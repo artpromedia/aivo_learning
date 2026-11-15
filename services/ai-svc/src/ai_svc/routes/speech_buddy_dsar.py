@@ -26,6 +26,7 @@ from typing import Any
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from ..internal_secret import is_deployed_environment
 from ..speech_buddy.s3_transcript_store import TranscriptIntegrityError, utc_now_iso
 from ..speech_buddy.transcript_store import get_default_store
 
@@ -83,7 +84,7 @@ def _internal_key() -> str | None:
     explicit = os.environ.get("INTERNAL_SERVICE_KEY")
     if explicit:
         return explicit
-    if os.environ.get("NODE_ENV") == "production":
+    if is_deployed_environment():  # production or staging (X9)
         return None
     return "aivo-internal-dev-key"
 

@@ -24,6 +24,8 @@ from typing import Any
 
 import httpx
 
+from brain_svc.internal_secret import internal_sender_secret, is_deployed_environment
+
 logger = logging.getLogger("brain-svc.audit")
 
 _AUDIT_TIMEOUT_S = float(os.environ.get("AUDIT_TIMEOUT_S", "1.5"))
@@ -38,11 +40,12 @@ def _service_token() -> str:
     token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
     if token:
         return token
-    if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
+    # Production and staging never present the public dev token (X9).
+    if is_deployed_environment():
         # Fail closed at call time rather than at module import time so the
         # rest of brain-svc can boot.
         return "\0PROD_TOKEN_NOT_CONFIGURED\0"
-    return "aivo-internal-dev-token"
+    return internal_sender_secret("INTERNAL_SERVICE_TOKEN")
 
 
 @cache

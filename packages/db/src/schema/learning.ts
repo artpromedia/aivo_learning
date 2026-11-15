@@ -115,6 +115,15 @@ export const lessonSessions = pgTable(
       t.learnerId,
       t.startedAt.desc(),
     ),
+    // Migration 0410: the family sessions page (family-svc reports-recs.ts,
+    // lib/session-page.ts) orders by the millisecond-truncated start, then
+    // id. started_at is timestamp WITHOUT time zone, so date_trunc on it is
+    // IMMUTABLE and indexable.
+    index("lesson_sessions_learner_started_ms_id_idx").on(
+      t.learnerId,
+      sql`date_trunc('milliseconds', ${t.startedAt}) DESC`,
+      t.id.desc(),
+    ),
   ],
 );
 

@@ -35,7 +35,7 @@
  * exercise the full route pipeline with a stub while production uses
  * createGoogleVerifier() (service-account JWT → OAuth, fail-closed 503).
  */
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqualString } from "@aivo/security";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { desc, eq } from "drizzle-orm";
 import type { JWTPayload } from "@aivo/security";
@@ -509,11 +509,8 @@ function rtdnPushTokenOk(request: FastifyRequest): boolean {
   const expected = process.env.RTDN_PUSH_TOKEN;
   if (!expected) return true;
   const got = (request.query as Record<string, unknown> | undefined)?.token;
-  if (typeof got !== "string" || got.length === 0) return false;
-  const a = Buffer.from(got);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return timingSafeEqual(a, b);
+  // Constant time over SHA-256 digests, so the secret's length is not revealed either.
+  return timingSafeEqualString(got, expected);
 }
 
 export interface GooglePlayRouteOptions {

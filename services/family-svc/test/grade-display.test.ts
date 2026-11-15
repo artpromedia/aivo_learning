@@ -11,7 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { gradeBandLabel } from "../src/lib/grade-display.js";
+import { gradeBandLabel, isGradeSource } from "../src/lib/grade-display.js";
 
 test("bare numerals gain exactly one prefix", () => {
   assert.equal(gradeBandLabel("4"), "Grade 4");
@@ -42,4 +42,11 @@ test("absence renders as absence, never a fabricated label", () => {
   assert.equal(gradeBandLabel(""), "");
   assert.equal(gradeBandLabel("   "), "");
   assert.equal(gradeBandLabel("Grade "), "");
+});
+
+test("D11: only the six recorded grade sources are known; anything else is unknown", () => {
+  for (const v of ["suggested_auto", "suggested_confirmed", "parent_selected", "parent_override", "legacy_band", "legacy_default"]) {
+    assert.equal(isGradeSource(v), true, v);
+  }
+  for (const v of [null, undefined, "", "made_up", "PARENT_SELECTED", 1]) assert.equal(isGradeSource(v), false, String(v));
 });

@@ -16,6 +16,7 @@
  * guardian's decision. A production pod that carries either one logs a
  * warning once and asks family-svc as usual.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { createLogger } from "@aivo/observability";
 
 const logger = createLogger("tutor-svc.family-consent");
@@ -67,7 +68,7 @@ function familySvcUrl(): string {
   return requireUrl("FAMILY_SVC_URL", "http://localhost:3007").replace(/\/+$/, "");
 }
 function internalKey(): string {
-  return process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+  return internalSenderSecret("INTERNAL_SERVICE_KEY");
 }
 
 export class ConsentError extends Error {

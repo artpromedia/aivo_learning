@@ -23,6 +23,7 @@
  * notification. Limit denials return the structured error envelope from
  * @aivo/billing-entitlements and open a durable upgrade request.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { mayAutoAcceptInvite, type ExistingInvitee } from "../lib/invite-eligibility.js";
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -74,7 +75,7 @@ const commsConfigured = () => !!(process.env.COMMS_SVC_URL || "").trim();
 const commsUrl = () => (process.env.COMMS_SVC_URL || (isProd() ? "" : "http://localhost:3010")).trim();
 const appUrl = () => (process.env.APP_URL || (isProd() ? "" : "http://localhost:5000")).trim();
 const internalKey = () =>
-  process.env.INTERNAL_SERVICE_KEY || (isProd() ? "" : "aivo-internal-dev-key");
+  internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 function hashInviteToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");

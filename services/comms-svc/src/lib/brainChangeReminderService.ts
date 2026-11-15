@@ -24,6 +24,7 @@
  * 0115) that web-v2's persistence layer writes to in postgres mode — in
  * production both services point at the same database.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { sql } from "drizzle-orm";
 import { BRAIN_CHANGE_REMINDER_AFTER_DAYS } from "@aivo/db";
 import type { JobOutcome } from "@aivo/scheduling";
@@ -70,7 +71,7 @@ export interface RunResult extends JobOutcome {
 function commsBase(): { url: string; key: string } {
   return {
     url: process.env.COMMS_SVC_URL ?? "http://localhost:3010",
-    key: process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key",
+    key: internalSenderSecret("INTERNAL_SERVICE_KEY"),
   };
 }
 

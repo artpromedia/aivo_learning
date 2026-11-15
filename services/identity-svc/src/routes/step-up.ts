@@ -8,6 +8,7 @@
  * Plus the `requireStepUp(scope)` Fastify preHandler factory used by routes
  * that perform destructive or sensitive operations.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import { eq, and, or, like } from "drizzle-orm";
 import crypto from "crypto";
@@ -66,7 +67,7 @@ function requireUrl(name: string, devDefault: string): string {
   return devDefault;
 }
 const COMMS_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3010");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 function isValidScope(s: unknown): s is StepUpScope {
   return typeof s === "string" && (STEP_UP_SCOPES as readonly string[]).includes(s);

@@ -5,7 +5,7 @@
  *   GET  /api/comms/preferences/:userId
  *   PUT  /api/comms/preferences/:userId
  *   GET  /api/comms/notifications/:userId      (mobile inbox alias)
- *   POST /api/comms/push                       (unchanged fence, now shared)
+ *   POST /api/comms/push                       (shared fence; X28: unknown user is 403)
  *
  * Before the fix any DISTRICT_ADMIN could read and write any user's
  * preferences and read any user's inbox, in any tenant. Real Postgres
@@ -302,11 +302,10 @@ test("a PLATFORM_ADMIN's write for a user in another tenant is audited with the 
   assert.equal(row.userId, parentId, "userId stays the user whose preferences changed");
   assert.equal(row.details.actorRole, "PLATFORM_ADMIN");
   assert.deepEqual(row.details.keys, ["email"]);
-  // Current behaviour, recorded under "Limits" in SECURITY_MODEL.md: the row
-  // is filed under the tenant in the CALLER's token, not the affected user's
-  // tenant. Pinned so that moving it is a deliberate change that also
-  // updates that document.
-  assert.equal(row.tenantId, tenantB);
+  // X28: the row is filed under the affected user's tenant (read from
+  // users), the rule of the other services' admin audits — no longer under
+  // the tenant in the admin's token. SECURITY_MODEL.md says the same.
+  assert.equal(row.tenantId, tenantA);
 });
 
 // ── /api/comms/push keeps its answers ───────────────────────────────────────
@@ -324,31 +323,48 @@ test("/api/comms/push: same fence and the same answers through the shared helper
   assert.equal(foreign.statusCode, 403);
   assert.deepEqual(foreign.json(), { error: "Cross-tenant push not allowed" });
 
+  // X28: an unknown user is answered exactly like a user in another tenant
+  // (it used to be a 404 decided first — an existence oracle).
   const unknown = await push(await tokenFor("DISTRICT_ADMIN", tenantA), crypto.randomUUID());
-  assert.equal(unknown.statusCode, 404);
-  assert.deepEqual(unknown.json(), { error: "User not found" });
+  assert.equal(unknown.statusCode, 403);
+  assert.deepEqual(unknown.json(), { error: "Cross-tenant push not allowed" });
 
   // A malformed id is "no such user", not a database error.
   const malformed = await push(await tokenFor("DISTRICT_ADMIN", tenantA), "not-a-uuid");
-  assert.equal(malformed.statusCode, 404);
+  assert.equal(malformed.statusCode, 403);
 
-  // Tenantless admin: 404 for an unknown user, 403 for a real one (unchanged order).
+  // Tenantless admin: one 403 for an unknown user and a real one alike.
   const tenantless = await tokenFor("DISTRICT_ADMIN", null);
-  assert.equal((await push(tenantless, crypto.randomUUID())).statusCode, 404);
+  const tenantlessUnknown = await push(tenantless, crypto.randomUUID());
   const tenantlessReal = await push(tenantless, parentId);
+  assert.equal(tenantlessUnknown.statusCode, 403);
   assert.equal(tenantlessReal.statusCode, 403);
+  assert.deepEqual(tenantlessUnknown.json(), tenantlessReal.json());
   assert.deepEqual(tenantlessReal.json(), { error: "Cross-tenant push not allowed" });
 
   // No self exemption on push: an admin naming their own (non-existent) id is still looked up.
   const selfId = crypto.randomUUID();
-  assert.equal((await push(await tokenFor("DISTRICT_ADMIN", tenantA, selfId), selfId)).statusCode, 404);
+  assert.equal((await push(await tokenFor("DISTRICT_ADMIN", tenantA, selfId), selfId)).statusCode, 403);
 
-  const own = await push(await tokenFor("DISTRICT_ADMIN", tenantA), parentId);
+  const ownAdmin = crypto.randomUUID();
+  const own = await push(await tokenFor("DISTRICT_ADMIN", tenantA, ownAdmin), parentId);
   assert.equal(own.statusCode, 200, own.body);
   assert.equal(own.json().reason, "no_devices");
 
-  const platform = await push(await tokenFor("PLATFORM_ADMIN", tenantB), parentId);
+  const platformAdmin = crypto.randomUUID();
+  const platform = await push(await tokenFor("PLATFORM_ADMIN", tenantB, platformAdmin), parentId);
   assert.equal(platform.statusCode, 200, platform.body);
+
+  // X28: each push row names the admin and is filed under the user's tenant.
+  const pushRows = await db
+    .select()
+    .from(s.auditEvents)
+    .where(orm.and(orm.eq(s.auditEvents.userId, parentId), orm.eq(s.auditEvents.resourceType, "notification")));
+  for (const adminId of [ownAdmin, platformAdmin]) {
+    const row = pushRows.find((r: any) => r.details?.channel === "push" && r.details?.actorId === adminId);
+    assert.ok(row, `the push by ${adminId} names its admin`);
+    assert.equal(row.tenantId, tenantA);
+  }
 
   // requireAdmin still stops everyone else before the fence.
   assert.equal((await push(await tokenFor("PARENT", tenantA, parentId), parentId)).statusCode, 403);

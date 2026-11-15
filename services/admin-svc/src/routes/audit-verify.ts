@@ -17,8 +17,13 @@
  * with `nextFromSeq`.
  */
 import { FastifyInstance } from "fastify";
-import { auditEvents, adminAuditLog, districtActivityLog } from "@aivo/db";
-import { computeAuditHash } from "@aivo/security";
+import {
+  auditEvents,
+  adminAuditLog,
+  districtActivityLog,
+  AUDIT_CHAIN_PROFILES,
+  chainRowMatchesProfiles,
+} from "@aivo/db";
 import { and, desc, gt, isNotNull, lt, lte, sql } from "drizzle-orm";
 import { getAdminSvcAuditLogVerifySchema } from "./schemas.js";
 import { capabilityPreHandler } from "../lib/auth.js";
@@ -55,7 +60,14 @@ export interface ChainResult {
 export interface ChainSpec {
   table: string;
   drizzleTable: any;
-  payloadKeys: readonly string[];
+  /**
+   * Every writer key profile of the table: a row is intact when its hash
+   * matches ANY of them (packages/db `chainRowMatchesProfiles`). The real
+   * chains take theirs from `AUDIT_CHAIN_PROFILES`.
+   */
+  payloadProfiles?: readonly (readonly string[])[];
+  /** A single profile (scratch chains in tests); used when `payloadProfiles` is absent. */
+  payloadKeys?: readonly string[];
 }
 
 export interface VerifyRange {
@@ -67,42 +79,6 @@ export interface VerifyOptions {
   batchSize?: number;
   maxSpan?: number;
 }
-
-const PAYLOAD_KEYS: Record<string, readonly string[]> = {
-  audit_events: [
-    "tenantId",
-    "userId",
-    "eventType",
-    "resourceType",
-    "resourceId",
-    "details",
-    "ipAddress",
-    "userAgent",
-  ],
-  admin_audit_log: [
-    "action",
-    "actorId",
-    "actorEmail",
-    "actorRole",
-    "onBehalfOfId",
-    "resourceType",
-    "resourceId",
-    "details",
-    "ipAddress",
-    "userAgent",
-    "tenantId",
-  ],
-  district_activity_log: [
-    "tenantId",
-    "action",
-    "actorId",
-    "actorName",
-    "onBehalfOfId",
-    "resourceType",
-    "resourceId",
-    "details",
-  ],
-};
 
 const firstRow = (r: any): any => (Array.isArray(r) ? r[0] : r?.rows?.[0]);
 
@@ -120,7 +96,9 @@ export async function verifyChain(
   range: VerifyRange = {},
   opts: VerifyOptions = {},
 ): Promise<ChainResult> {
-  const { table: tableName, drizzleTable: t, payloadKeys: keys } = spec;
+  const { table: tableName, drizzleTable: t } = spec;
+  const profiles = spec.payloadProfiles ?? (spec.payloadKeys ? [spec.payloadKeys] : []);
+  if (profiles.length === 0) throw new Error(`verifyChain: no writer profiles for ${tableName}`);
   const batchSize = opts.batchSize ?? AUDIT_VERIFY_BATCH_SIZE;
   const maxSpan = opts.maxSpan ?? AUDIT_VERIFY_MAX_SPAN;
 
@@ -191,10 +169,7 @@ export async function verifyChain(
       after = Number(row.seq);
       if (row.hash == null) continue; // legacy pre-chain row
       if (!linked) prev = row.prevHash ?? ""; // chain head: seed from its own prevHash
-      const payload: Record<string, any> = {};
-      for (const k of keys) payload[k] = row[k];
-      const expected = computeAuditHash(prev, payload);
-      if (expected !== row.hash || (linked && (row.prevHash ?? "") !== prev)) {
+      if (!chainRowMatchesProfiles(row, prev, profiles) || (linked && (row.prevHash ?? "") !== prev)) {
         return {
           ...base,
           lastVerifiedSeq,
@@ -223,13 +198,18 @@ export async function verifyChain(
   };
 }
 
+/**
+ * The real chains, verified against every writer profile packages/db
+ * records for them (X22: a single 8-key list reported genuine 9-, 6- and
+ * 5-key `audit_events` rows, and the legacy `admin_audit_log` rows, as broken).
+ */
 export const AUDIT_CHAINS: readonly ChainSpec[] = [
-  { table: "audit_events", drizzleTable: auditEvents, payloadKeys: PAYLOAD_KEYS.audit_events },
-  { table: "admin_audit_log", drizzleTable: adminAuditLog, payloadKeys: PAYLOAD_KEYS.admin_audit_log },
+  { table: "audit_events", drizzleTable: auditEvents, payloadProfiles: AUDIT_CHAIN_PROFILES.audit_events },
+  { table: "admin_audit_log", drizzleTable: adminAuditLog, payloadProfiles: AUDIT_CHAIN_PROFILES.admin_audit_log },
   {
     table: "district_activity_log",
     drizzleTable: districtActivityLog,
-    payloadKeys: PAYLOAD_KEYS.district_activity_log,
+    payloadProfiles: AUDIT_CHAIN_PROFILES.district_activity_log,
   },
 ];
 

@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { apiDocsEnabled } from "@aivo/security";
 import { VersionNotDraftError } from "./lib/draft-lock.js";
 import { createLogger, registerObservabilityPlugin, registerSafeErrorHandler } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
@@ -93,7 +94,11 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
       },
     },
   });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // Swagger UI (/docs, /docs/json) is never served in production and in
+  // staging only with IEP_SVC_DOCS_ENABLED=1 (X11, @aivo/security api-docs).
+  if (apiDocsEnabled("iep-svc")) {
+    await app.register(swaggerUI, { routePrefix: "/docs" });
+  }
 
   // ADR 0020 — enforce the `x-aivo-active-role` header (hint, never a grant)
   // against the caller's token. No-op when the header is absent.

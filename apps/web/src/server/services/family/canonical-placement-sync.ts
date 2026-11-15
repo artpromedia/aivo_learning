@@ -182,7 +182,8 @@ export function placementPatch(row: LocalPlacementRow, canonical: CanonicalLearn
  * for other roles is not a family's roster and is not asked for),
  * identity-svc is unconfigured, unreachable or too slow, it answered other
  * than 200 or with a body this cannot read, or nothing in the answer is the
- * actor's own (which includes identity-svc's `200 []` on an internal error).
+ * actor's own (an older identity-svc answered `200 []` on an internal error;
+ * since D9 that is a 503, which is "other than 200" above).
  * Never throws.
  */
 export async function readCanonicalPlacements(actor: { id: string; role: string; tenantId: string }): Promise<CanonicalPlacements | null> {

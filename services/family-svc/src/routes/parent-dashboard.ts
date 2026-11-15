@@ -538,8 +538,19 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
             .from(learners)
             .where(eq(learners.parentId, parentId)),
         );
-      } catch (_err) {
-        return { activities: [], learners: [] };
+      } catch (err) {
+        // D10: a roster read that failed is NOT an empty roster. Answering
+        // 200 { learners: [] } made the web BFF (/api/parent/learners), the
+        // guardian scope sync and the support inbox treat a database failure
+        // as "this parent has no learners". Typed 503 instead, the shape the
+        // other family-svc reads use for the same condition.
+        app.log.error({ err, parentId }, "parent roster read failed");
+        return reply.code(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          source: "learner_roster",
+          retryable: true,
+        });
       }
       const learnerIds = parentLearners.map((l: { id: string; name: string }) => l.id);
 

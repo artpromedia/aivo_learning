@@ -10,12 +10,12 @@
  * The θ→band step reuses @aivo/scoring `deliveryLevelFromTheta` — the SAME policy assessment-svc and
  * learning-svc already use — so the model never invents its own placement bands.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { canonicalSubjectKey, deliveryLevelFromTheta, normalizeGradeBand, type GradeBand } from "@aivo/scoring";
 
 const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
 const INTERNAL_SERVICE_TOKEN =
-  process.env.INTERNAL_SERVICE_TOKEN ||
-  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 function masteryModelEnabled(): boolean {
   const v = String(process.env.AIVO_MASTERY_MODEL_ENABLED ?? "").trim().toLowerCase();

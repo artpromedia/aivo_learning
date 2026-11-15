@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { curriculumUploads, learners, resolveLearnerAccess } from "@aivo/db";
@@ -32,7 +33,7 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
     "INTERNAL_AI_TOKEN must be set in production (shared secret between tutor-svc and ai-svc).",
   );
 }
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 // ── Legacy-write sunset (syllabus-sync WS7) ─────────────────────────────
 // The 2026-06-30 sunset has PASSED. By default the curriculum_uploads

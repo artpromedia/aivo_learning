@@ -698,6 +698,19 @@ function legacyBatchBaselineRetired(reply: any): boolean {
   return true;
 }
 
+/**
+ * X34: the ONE answer the discovery status route gives for a learner it will
+ * not describe — an id no learner row matches AND a learner the caller may
+ * not reach. They used to differ (a shaped 200 "empty" status vs 403), so the
+ * status code told a caller whether a learner id exists. Frozen, and copied
+ * per reply, so the two cases cannot drift apart (the same pattern as the
+ * family-svc quiz `QUIZ_NOT_AVAILABLE` contract).
+ */
+export const DISCOVERY_LEARNER_NOT_AVAILABLE = Object.freeze({
+  status: 404 as const,
+  body: Object.freeze({ error: "Learner not available" }),
+});
+
 export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
   app.get(
     "/api/assessments/learner/discovery/:learnerId/status",
@@ -717,27 +730,24 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       const db = (app as any).db;
       const user = (req as any).user;
       const { learnerId } = req.params as { learnerId: string };
+      const notAvailable = () =>
+        reply.status(DISCOVERY_LEARNER_NOT_AVAILABLE.status).send({ ...DISCOVERY_LEARNER_NOT_AVAILABLE.body });
 
+      // X34: an unknown id (stale session, deleted learner, a malformed id)
+      // and a learner the caller may not reach get the same frozen answer.
+      // The route used to answer a shaped 200 "empty" status for the first
+      // and 403 for the second — an existence oracle. No web or mobile client
+      // in this repository calls this route (the shaped 200 was written for a
+      // parent-dashboard badge that no longer reads it).
+      if (!ITEM_UUID_RE.test(learnerId)) return notAvailable();
       let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
       if (!learner) {
         [learner] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
       }
-      // No learner row matches this id (stale session, deleted learner, or
-      // parent dashboard iterating with a tenant-id by mistake). Return a
-      // shaped "empty" status with 200 so the dashboard's status-badge UI
-      // renders cleanly instead of spamming the console with 404s.
-      if (!learner) {
-        return reply.send({
-          learnerId: null,
-          baselineCompleted: false,
-          parentAssessmentCompleted: false,
-          assessmentId: null,
-          approvalStatus: null,
-        });
-      }
+      if (!learner) return notAvailable();
 
       if (!isServicePrincipal(user) && !(await canAccessLearner(db, user, learner))) {
-        return reply.status(403).send({ error: "Access denied" });
+        return notAvailable();
       }
 
       const [attempt] = await db

@@ -7,6 +7,7 @@ import {
 } from "@aivo/security";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { apiDocsEnabled } from "@aivo/security";
 import rawBody from "fastify-raw-body";
 import postgres from "postgres";
 import { createLogger } from "@aivo/observability";
@@ -129,7 +130,11 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
       },
     },
   });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // Swagger UI (/docs, /docs/json) is never served in production and in
+  // staging only with BILLING_SVC_DOCS_ENABLED=1 (X11, @aivo/security api-docs).
+  if (apiDocsEnabled("billing-svc")) {
+    await app.register(swaggerUI, { routePrefix: "/docs" });
+  }
 
   registerHealthRoutes(app);
   registerPlanRoutes(app, db);

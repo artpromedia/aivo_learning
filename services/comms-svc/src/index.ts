@@ -4,6 +4,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { apiDocsEnabled } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
@@ -117,7 +118,11 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
       },
     },
   });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // Swagger UI (/docs, /docs/json) is never served in production and in
+  // staging only with COMMS_SVC_DOCS_ENABLED=1 (X11, @aivo/security api-docs).
+  if (apiDocsEnabled("comms-svc")) {
+    await app.register(swaggerUI, { routePrefix: "/docs" });
+  }
 
   // Wire the email outbox so every sendEmail() call persists to Postgres
   // before Postmark is touched. The drain worker (started in start()) is the

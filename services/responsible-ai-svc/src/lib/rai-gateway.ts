@@ -11,6 +11,7 @@
  * unit test asserts the cache prevents repeat network calls and that a
  * denied tenant never reaches inference.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { EffectivePolicy } from "../registry/types.js";
 
 export interface RaiGatewayOptions {
@@ -89,7 +90,7 @@ export function createRaiGateway(options: RaiGatewayOptions = {}): RaiGateway {
       if (input.feature) url.searchParams.set("feature", input.feature);
       const res = await doFetch(url.toString(), {
         headers: {
-          "x-service-token": process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token",
+          "x-service-token": internalSenderSecret("INTERNAL_SERVICE_TOKEN"),
         },
       });
       if (!res.ok) throw new Error(`policy lookup ${res.status}`);

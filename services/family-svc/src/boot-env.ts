@@ -20,6 +20,12 @@ export const bootEnvContract: BootEnvContract = {
     // Signs internal calls (comms-svc dispatch, speech-buddy consent sync);
     // several routes fall back to an empty key in production otherwise.
     { name: "INTERNAL_SERVICE_KEY", kind: "secret" },
+    // Presented on x-service-token to brain-svc (holiday plans, planning
+    // assistant, curriculum context), curriculum-svc and integration-svc,
+    // and checked on POST /internal/holiday-progress. Without it a deployed
+    // pod has no credential for those calls (X9: it used to send the public
+    // dev token instead), so a deploy that forgot it fails at boot.
+    { name: "INTERNAL_SERVICE_TOKEN", kind: "secret" },
     // Optional integrations — validated when set.
     { name: "RECOMMENDATION_SVC_URL", kind: "url", required: false },
     { name: "SYLLABUS_S3_BUCKET", kind: "s3-bucket", required: false },

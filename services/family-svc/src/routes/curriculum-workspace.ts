@@ -15,6 +15,7 @@
  *     catalogue confirmed them — invalid codes block publish, unvalidated
  *     ones require an explicit acknowledgement and stay unclaimed.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
@@ -108,7 +109,7 @@ import {
 } from "./schemas.js";
 
 const CURRICULUM_SVC_URL = process.env.CURRICULUM_SVC_URL || "http://localhost:3013";
-const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 export const EDITABLE_STATUSES = ["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"] as const;
 const PUBLISHABLE_STATUSES = ["NEEDS_REVIEW", "APPROVED"] as const;
@@ -2115,7 +2116,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     const learnerIds: string[] = [...new Set<string>(rels.map((id) => String(id)))].slice(0, 40);
 
     const brainBase = process.env.BRAIN_SVC_URL || "http://localhost:8010";
-    const serviceToken = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+    const serviceToken = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
     const rows: Array<Record<string, unknown>> = [];
     const failures: Array<{ learnerId: string; error: string }> = [];
 

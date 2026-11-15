@@ -13,6 +13,7 @@
  * Self-contained (uses fetch) so tutor-svc takes no new workspace
  * dependency on responsible-ai-svc.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 const RAI_URL = (process.env.RESPONSIBLE_AI_SVC_URL ?? "http://localhost:3071").replace(/\/+$/, "");
@@ -34,7 +35,7 @@ interface CacheEntry {
 const cache = new Map<string, CacheEntry>();
 
 function serviceToken(): string {
-  return process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token";
+  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 async function resolveDecision(

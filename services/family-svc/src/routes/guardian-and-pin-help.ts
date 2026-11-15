@@ -33,6 +33,7 @@
  * best-effort email/notification side-channels never block the persisted
  * write — the audit + the row are the source of truth.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -64,7 +65,7 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const COMMS_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3010");
 const APP_URL = requireUrl("APP_URL", "http://localhost:5000");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 function hashToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");

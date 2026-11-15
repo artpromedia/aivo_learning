@@ -18,6 +18,7 @@
  *
  * Every route requires the content.manage capability.
  */
+import { internalServiceToken } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireCapability } from "../lib/auth.js";
 import { sql } from "drizzle-orm";
@@ -32,10 +33,9 @@ const learningBase = (): string => {
   if (IS_PROD) throw new Error("admin-svc: LEARNING_SVC_URL must be set in production");
   return "http://localhost:3006";
 };
-const serviceToken = (): string =>
-  process.env.INTERNAL_SERVICE_TOKEN ||
-  process.env.INTERNAL_SERVICE_KEY ||
-  (IS_PROD ? "" : "aivo-internal-dev-token");
+// INTERNAL_SERVICE_TOKEN, then INTERNAL_SERVICE_KEY, then the public dev
+// token in local development only (never in production or staging: X9).
+const serviceToken = (): string => internalServiceToken();
 
 async function callLearning(path: string, method: "GET" | "POST", body?: unknown) {
   const url = new URL(path, learningBase());

@@ -51,6 +51,21 @@ def test_wrong_service_token_is_rejected(monkeypatch):
     assert r.status_code == 401
 
 
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [("NODE_ENV", "staging"), ("ENV", "staging"), ("NODE_ENV", "production"), ("ENV", "Production")],
+)
+def test_deployed_environment_refuses_the_public_dev_token(monkeypatch, name, value):
+    # X9: staging used to accept the public dev token when INTERNAL_SERVICE_TOKEN
+    # was unset (only NODE_ENV/ENV == "production" was checked).
+    monkeypatch.delenv("INTERNAL_SERVICE_TOKEN", raising=False)
+    monkeypatch.delenv("NODE_ENV", raising=False)
+    monkeypatch.delenv("ENV", raising=False)
+    monkeypatch.setenv(name, value)
+    r = _get_protected(**{"X-Service-Token": "aivo-internal-dev-token"})
+    assert r.status_code == 401
+
+
 def test_missing_credentials_is_rejected():
     r = client.get(_PROTECTED, params=_PROTECTED_PARAMS)
     assert r.status_code == 401
@@ -213,3 +228,41 @@ def test_main_module_import_runs_boot_guard(monkeypatch):
     # Restore a clean module state for any later tests importing it.
     monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "restore-token")
     importlib.reload(main_module)
+
+
+# ── X17: non-ASCII service-token header is a 401, never a 500 ─────────
+#
+# Header bytes are latin-1 decoded, so ``X-Service-Token: s\xe9cret`` reaches
+# the gate as a non-ASCII ``str``; ``hmac.compare_digest`` raises TypeError on
+# non-ASCII ``str`` operands. The gates now compare UTF-8 encoded bytes.
+
+_NON_ASCII_TOKENS = ["sécret-rotated-token", "ÿ" * 20, "é"]
+
+
+@pytest.mark.parametrize("token", _NON_ASCII_TOKENS)
+def test_non_ascii_service_token_is_401_over_http(monkeypatch, token):
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "s3cret-rotated-token")
+    r = client.get(
+        _PROTECTED,
+        params=_PROTECTED_PARAMS,
+        headers=[(b"X-Service-Token", token.encode("latin-1"))],
+    )
+    assert r.status_code == 401
+
+
+@pytest.mark.parametrize("token", _NON_ASCII_TOKENS)
+def test_non_ascii_service_token_is_401_in_both_gates(monkeypatch, token):
+    from fastapi import HTTPException
+
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "s3cret-rotated-token")
+    with pytest.raises(HTTPException) as exc:
+        auth.require_service(x_service_token=token)
+    assert exc.value.status_code == 401
+    with pytest.raises(HTTPException) as exc:
+        auth.require_service_or_user(x_service_token=token, authorization=None)
+    assert exc.value.status_code == 401
+
+
+def test_require_service_still_accepts_the_configured_token(monkeypatch):
+    monkeypatch.setenv("INTERNAL_SERVICE_TOKEN", "s3cret-rotated-token")
+    assert auth.require_service(x_service_token="s3cret-rotated-token").mode == "service"

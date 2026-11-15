@@ -4,6 +4,7 @@ import rateLimit from "@fastify/rate-limit";
 import { familyRateLimitOptions } from "./lib/rate-limit.js";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { apiDocsEnabled } from "@aivo/security";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
@@ -104,7 +105,11 @@ export async function buildApp() {
       },
     },
   });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // Swagger UI (/docs, /docs/json) is never served in production and in
+  // staging only with FAMILY_SVC_DOCS_ENABLED=1 (X11, @aivo/security api-docs).
+  if (apiDocsEnabled("family-svc")) {
+    await app.register(swaggerUI, { routePrefix: "/docs" });
+  }
 
   app.decorate("db", db);
 

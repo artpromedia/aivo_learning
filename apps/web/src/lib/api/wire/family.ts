@@ -25,10 +25,14 @@ export function adaptLearners(w: ParentDashboardWire, parentId: string): Learner
       lastName: rest.join(" "),
       age: 0,
       gradeBand,
-      functioningLevel: 1,
+      // D12: the feed carries no level and no IEP fact. Same safe-unknown
+      // fallback as WITHHELD_LEVEL_FALLBACK below (never the densest
+      // screen), and both are marked as not facts about the learner.
+      functioningLevel: 2,
       status: "active",
       streakDays: 0,
       hasIep: false,
+      withheld: ["functioningLevel", "hasIep"],
       guardianIds: parentId ? [parentId] : [],
     };
   });

@@ -13,6 +13,7 @@ import {
   learnerCaregivers,
   learnerTeachers,
   learnerTherapists,
+  learnerParents,
   auditEvents,
   appendAudit,
 } from "@aivo/db";
@@ -118,6 +119,28 @@ async function fetchConnectedLearners(db: any, userId: string): Promise<any[]> {
   );
   if (ids.length === 0) return [];
   return db.select().from(learners).where(inArray(learners.id, ids));
+}
+
+/**
+ * D9: the learners this parent holds an ACCEPTED co-guardian seat on
+ * (learner_parents, status ACCEPTED or ACTIVE: the same "accepted" set
+ * family-svc, @aivo/db learner-access and this service's guardian check in
+ * lib/learner-grade.ts use). A seat counts only for a learner in the seat's
+ * own tenant; pending, suspended, declined, expired, revoked and removed
+ * seats never list a learner.
+ */
+async function fetchCoParentedLearners(db: any, userId: string): Promise<any[]> {
+  const seats: Array<{ learnerId: string; tenantId: string }> = await db
+    .select({ learnerId: learnerParents.learnerId, tenantId: learnerParents.tenantId })
+    .from(learnerParents)
+    .where(and(eq(learnerParents.userId, userId), inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"])));
+  if (seats.length === 0) return [];
+  const seatKeys = new Set(seats.map((s) => `${s.learnerId}:${s.tenantId}`));
+  const rows = await db
+    .select()
+    .from(learners)
+    .where(inArray(learners.id, [...new Set(seats.map((s) => s.learnerId))]));
+  return rows.filter((r: any) => seatKeys.has(`${r.id}:${r.tenantId}`));
 }
 
 function mergeLearners(a: any[], b: any[]): any[] {
@@ -326,8 +349,11 @@ export async function registerUserRoutes(app: FastifyInstance) {
             : eq(learners.parentId, user.sub);
 
           const owned = await db.select().from(learners).where(parentFilter);
-          const connected = await fetchConnectedLearners(db, user.sub);
-          return present(mergeLearners(owned, connected));
+          const [coParented, connected] = await Promise.all([
+            fetchCoParentedLearners(db, user.sub),
+            fetchConnectedLearners(db, user.sub),
+          ]);
+          return present(mergeLearners(mergeLearners(owned, coParented), connected));
         }
 
         if (user.role === "CAREGIVER" || user.role === "TEACHER" || user.role === "THERAPIST") {
@@ -353,8 +379,20 @@ export async function registerUserRoutes(app: FastifyInstance) {
           .where(eq(learners.tenantId, user.tenantId));
         return present(results);
       } catch (err) {
+        // The two refusals thrown above (a role with no learner list, an
+        // org actor without a tenant) keep the answer they have always had,
+        // an empty list: callers in those roles rely on it, and changing it
+        // is not part of D9. Anything else is an internal failure, and D9:
+        // it is a typed 503, never `200 []`, which every caller (the web BFF
+        // roster, the learner tier theme) reads as "no learners".
+        const status = (err as { statusCode?: unknown })?.statusCode;
+        if (status === 400 || status === 403) return [];
         app.log.error({ err: safeErrorForLog(err), userSub: user?.sub, role: user?.role }, "Failed to fetch learners");
-        return [];
+        return reply.code(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          retryable: true,
+        });
       }
     },
   );

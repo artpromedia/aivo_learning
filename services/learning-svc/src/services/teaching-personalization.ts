@@ -20,6 +20,7 @@
  * the closed reason code and the compile cache key. No learner interest
  * list, profile revision or signal provenance is written to it.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import {
   TEACHING_VARIANT_INTEREST_SLUGS,
   initialTeachingVariant,
@@ -51,8 +52,7 @@ const DECISION_TIMEOUT_MS = 1500;
 async function httpResolver(input: TeachingInterestRequest): Promise<InterestDecision | null> {
   const base = (process.env.TUTOR_SVC_URL ?? "").trim().replace(/\/+$/, "") || null;
   const token =
-    process.env.INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN");
   if (!base || !token) return null;
   try {
     const res = await fetch(`${base}/api/internal/tutor/lesson-personalization`, {

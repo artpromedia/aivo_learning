@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { createHash } from "node:crypto";
 import { eq, and, desc } from "drizzle-orm";
@@ -143,7 +144,7 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
     "tutor-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc).",
   );
 }
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
 // Flag-gated, best-effort, service-authenticated: a homework-source problem
@@ -159,8 +160,7 @@ const SCIENCE_SOLVER_SVC_URL = process.env.SCIENCE_SOLVER_SVC_URL ?? "http://loc
 // audit, gap-ledger rows 3/5). Same token convention as the gradebook call.
 function internalServiceHeaders(): Record<string, string> {
   const internalToken =
-    process.env.INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN");
   return {
     "content-type": "application/json",
     "x-internal-service": "tutor-svc",

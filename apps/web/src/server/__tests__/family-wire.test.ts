@@ -21,6 +21,12 @@ describe("adaptLearners (family-svc parent dashboard → Learner)", () => {
   it("returns an empty list when the parent has no learners", () => {
     expect(adaptLearners({ learners: [], activities: [] }, "p")).toEqual([]);
   });
+  it("D12: does not present the feed's missing level or IEP as facts", () => {
+    const [l] = adaptLearners({ learners: [{ id: "x", name: "Sam Carter" }], activities: [] }, "p");
+    // Never the densest screen for a level nobody told us (it was 1).
+    expect(l.functioningLevel).toBe(2);
+    expect(l.withheld).toEqual(["functioningLevel", "hasIep"]);
+  });
 });
 
 import { buildIep } from "@/lib/api/wire/family";

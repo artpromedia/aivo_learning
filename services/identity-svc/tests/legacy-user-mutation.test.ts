@@ -521,8 +521,10 @@ test(
           headers: await headers(),
           payload: { name: `Minted ${role}`, email, role },
         });
-        assert.equal(res.statusCode, 409, `${role}: ${res.body}`);
-        assert.equal(res.json().code, "managed_operator_lifecycle_required");
+        // X25: platform roles are no longer in the route's schema enum, so
+        // the request is refused at validation, before the handler runs.
+        assert.equal(res.statusCode, 400, `${role}: ${res.body}`);
+        assert.match(res.json().message ?? "", /role/, `${role}: names the rejected field`);
         assert.equal("temporaryPassword" in res.json(), false);
         const rows = await db.select().from(dbm.users).where(drizzle.eq(dbm.users.email, email));
         assert.equal(rows.length, 0, `${role}: no account created`);
@@ -546,6 +548,37 @@ test(
         payload: { name: "No Tenant", email: `minted-nt-${suffix}@aivo.test`, role: "TEACHER" },
       });
       assert.equal(noTenant.statusCode, 400, noTenant.body);
+
+      // X25: the account and its audit row commit together. admin_audit_log
+      // ip_address is varchar(45): an over-long forwarded address makes the
+      // append fail, with no mocking.
+      const unauditedEmail = `minted-unaudited-${suffix}@aivo.test`;
+      // The route answers the 500 itself and Fastify runs with `logger: false`
+      // here, so the failure counter is where operators see it.
+      const { exportMetrics } = await import("@aivo/observability");
+      const createFailures = () =>
+        exportMetrics()
+          .split("\n")
+          .filter((l) => l.startsWith("identity_admin_team_member_create_failed_total{"))
+          .reduce((sum, l) => sum + Number(l.slice(l.lastIndexOf(" ") + 1)), 0);
+      const failuresBefore = createFailures();
+      const unaudited = await app.inject({
+        method: "POST",
+        url: "/api/admin/create-team-member",
+        headers: { ...(await headers()), "x-forwarded-for": "f".repeat(80) },
+        payload: { name: "Unaudited", email: unauditedEmail, role: "TEACHER", tenantId: tenant.id },
+      });
+      assert.equal(unaudited.statusCode, 500, unaudited.body);
+      assert.equal(/insert into|Failed query|admin_audit_log/i.test(unaudited.body), false, "no query text");
+      assert.equal("temporaryPassword" in unaudited.json(), false);
+      const unauditedRows = await db.select().from(dbm.users).where(drizzle.eq(dbm.users.email, unauditedEmail));
+      assert.equal(unauditedRows.length, 0, "no account without its audit row");
+      assert.equal(createFailures(), failuresBefore + 1, "the rolled-back create is reported to operators");
+      const created = await db
+        .select()
+        .from(dbm.adminAuditLog)
+        .where(drizzle.and(drizzle.eq(dbm.adminAuditLog.action, "user.created_by_admin"), drizzle.eq(dbm.adminAuditLog.resourceId, ok.json().user.id)));
+      assert.equal(created.length, 1, "the created account has its audit row");
     } finally {
       await teardown(app, db);
     }

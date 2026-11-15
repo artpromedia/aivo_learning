@@ -84,9 +84,14 @@ export async function bootstrapOpsAlerts(
     persistPath && store.kind === "memory" ? new FileOpsAlertOutboxStore(persistPath) : undefined;
 
   if (opts.app) {
-    const expectedToken = process.env.INTERNAL_SERVICE_TOKEN;
+    // Fail closed (X8): with no INTERNAL_SERVICE_TOKEN configured the
+    // endpoints answer 503 instead of serving outbox state to anyone.
+    const expectedToken = process.env.INTERNAL_SERVICE_TOKEN || "";
     opts.app.get("/api/internal/ops-alerts-outbox", async (req, reply) => {
-      if (expectedToken && !serviceTokenMatches(req.headers["x-service-token"], expectedToken)) {
+      if (!expectedToken) {
+        return reply.code(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
+      }
+      if (!serviceTokenMatches(req.headers["x-service-token"], expectedToken)) {
         return reply.code(401).send({ error: "missing or invalid x-service-token" });
       }
       const stats = await client.stats_();
@@ -97,7 +102,10 @@ export async function bootstrapOpsAlerts(
 
     // Prometheus-format exposition (#209). Same auth as JSON endpoint.
     opts.app.get("/api/internal/metrics/ops-alerts-outbox", async (req, reply) => {
-      if (expectedToken && !serviceTokenMatches(req.headers["x-service-token"], expectedToken)) {
+      if (!expectedToken) {
+        return reply.code(503).send("# INTERNAL_SERVICE_TOKEN is not configured\n");
+      }
+      if (!serviceTokenMatches(req.headers["x-service-token"], expectedToken)) {
         return reply.code(401).send("# unauthorized\n");
       }
       const stats = await client.stats_();

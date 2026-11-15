@@ -129,4 +129,19 @@ describe("registerActiveRoleHook", () => {
     });
     assert.equal(r.statusCode, null);
   });
+
+  it("skips only /docs and paths under it, not a route that merely starts with /docs or /json (X11)", async () => {
+    const token = await tokenFor("teacher");
+    const headers = { authorization: bearer(token), [ACTIVE_ROLE_HEADER]: "parent" };
+    for (const url of ["/docs", "/docs/", "/docs/json", "/docs?x=1"]) {
+      const app = makeApp();
+      registerActiveRoleHook(app as never);
+      assert.equal((await app.run({ url, headers })).statusCode, null, url);
+    }
+    for (const url of ["/docs-export", "/documents", "/json", "/json-import", "/jsonl"]) {
+      const app = makeApp();
+      registerActiveRoleHook(app as never);
+      assert.equal((await app.run({ url, headers })).statusCode, 403, url);
+    }
+  });
 });

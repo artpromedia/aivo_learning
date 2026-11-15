@@ -3942,7 +3942,7 @@ export interface paths {
                         /** Format: email */
                         email: string;
                         /** @enum {string} */
-                        role: "PARENT" | "LEARNER" | "TEACHER" | "CAREGIVER" | "THERAPIST" | "PLATFORM_ADMIN" | "SALES" | "MARKETING" | "CUSTOMER_CARE" | "SUPPORT" | "FINANCE" | "DEVOPS";
+                        role: "PARENT" | "LEARNER" | "TEACHER" | "CAREGIVER" | "THERAPIST";
                         tenantId?: string;
                     };
                 };

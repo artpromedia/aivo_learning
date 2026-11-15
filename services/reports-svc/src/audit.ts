@@ -3,10 +3,11 @@
  * Every run (with params), download, and schedule create/update/delete is
  * audited. Failures never block the response.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
 
 function serviceToken(): string {
-  return process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token";
+  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 export type ReportAuditAction =

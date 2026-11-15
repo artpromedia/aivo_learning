@@ -128,9 +128,44 @@ test("adminScopeAllows: PLATFORM_ADMIN is global; DISTRICT_ADMIN only inside its
   // The helper grants the cross-tenant exception only; every other role
   // gets nothing from it, same tenant or not (callers decide same-tenant
   // membership separately).
-  for (const role of ["SCHOOL_ADMIN", "PARENT", "TEACHER", "CAREGIVER", "LEARNER", "district_admin"]) {
+  for (const role of ["SCHOOL_ADMIN", "PARENT", "TEACHER", "CAREGIVER", "LEARNER", "school_admin"]) {
     assert.equal(adminScopeAllows(user(role, TENANT), TENANT), false, role);
     assert.equal(adminScopeAllows(user(role, OTHER_TENANT), TENANT), false, role);
+  }
+});
+
+test("adminScopeAllows: the lowercase role spellings seats.ts accepts get the same decision (X31)", () => {
+  const user = (role: string, tenantId?: string | null) => ({ sub: ACTOR, role, tenantId }) as unknown as JWTPayload;
+
+  // seats.ts isPlatform / isDistrict accept both spellings; the shared
+  // helper used to accept only the enum spelling, so an own-tenant
+  // `district_admin` was refused on plans / household / store routes while
+  // seats.ts admitted it.
+  for (const [upper, lower] of [
+    ["PLATFORM_ADMIN", "platform_admin"],
+    ["DISTRICT_ADMIN", "district_admin"],
+  ] as const) {
+    for (const [actorTenant, target] of [
+      [TENANT, TENANT],
+      [OTHER_TENANT, TENANT],
+      [undefined, TENANT],
+      [TENANT, null],
+      [null, null],
+    ] as const) {
+      assert.equal(
+        adminScopeAllows(user(lower, actorTenant), target),
+        adminScopeAllows(user(upper, actorTenant), target),
+        `${lower} ${String(actorTenant)} -> ${String(target)}`,
+      );
+    }
+  }
+  assert.equal(adminScopeAllows(user("district_admin", TENANT), TENANT), true);
+  assert.equal(adminScopeAllows(user("district_admin", OTHER_TENANT), TENANT), false);
+  assert.equal(adminScopeAllows(user("platform_admin", OTHER_TENANT), TENANT), true);
+
+  // Only the two exact spellings are roles; anything else stays refused.
+  for (const role of ["District_Admin", " DISTRICT_ADMIN", "district-admin", "Platform_Admin", "platform_admin "]) {
+    assert.equal(adminScopeAllows(user(role, TENANT), TENANT), false, JSON.stringify(role));
   }
 });
 

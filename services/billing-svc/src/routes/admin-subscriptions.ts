@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { registerAdjustmentPolicyRoutes } from "./adjustment-policies.js";
 import { RecoveryError, readRecoverySubscription, revokePlanAccess } from "../lib/subscription-recovery.js";
 import { getStripe } from "../lib/stripe.js";
@@ -40,7 +41,7 @@ const log = createLogger("billing-svc.admin-subscriptions");
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const IDENTITY_URL = process.env.IDENTITY_SVC_URL || (IS_PROD ? "" : "http://localhost:3001");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {

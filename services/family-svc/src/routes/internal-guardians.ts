@@ -31,6 +31,7 @@
  *
  * The caller decides nothing from names or emails, so none leave here.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, eq } from "drizzle-orm";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { learnerAccessGrants, learnerParents, learners, withTenantContext } from "@aivo/db";
@@ -70,7 +71,7 @@ export const internalLearnerGuardiansSchema = {
 
 function internalKeyAccepted(headerValue: unknown): boolean {
   const expectedKey =
-    process.env.INTERNAL_SERVICE_KEY || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+    internalSenderSecret("INTERNAL_SERVICE_KEY");
   // Constant-time compare; an unset key never matches (SEC-2).
   return matchesLegacyInternalSecret(headerValue, expectedKey);
 }

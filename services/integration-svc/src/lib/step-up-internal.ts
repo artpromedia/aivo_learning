@@ -9,6 +9,7 @@
  * same delegation admin-svc and data-governance-svc use. A missing token,
  * an unreachable verifier or any non-valid answer is a refusal.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { StepUpScope } from "@aivo/security";
 
 // Resolved at CALL time so tests can point these at a stub verify-internal.
@@ -20,8 +21,7 @@ function identityUrl(): string {
 }
 function internalKey(): string {
   return (
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
+    internalSenderSecret("INTERNAL_SERVICE_KEY")
   );
 }
 

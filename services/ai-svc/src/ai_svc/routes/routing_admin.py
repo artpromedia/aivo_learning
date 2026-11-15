@@ -13,18 +13,18 @@ tasks the pools could not serve with a validated answer.
 from __future__ import annotations
 
 import hmac
-import os
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from ..internal_secret import internal_sender_secret
 from ..routing import flags, review_queue
 from ..services.self_hosted_route import halt_status, routing_counters
 
-_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
-)
+# The public dev default in local development only; production and staging
+# refuse to boot without INTERNAL_AI_TOKEN (X9).
+_INTERNAL_TOKEN = internal_sender_secret("INTERNAL_AI_TOKEN") or None
 if _INTERNAL_TOKEN is None:
     raise RuntimeError(
         "INTERNAL_AI_TOKEN must be set in production (shared with the calling services)."
@@ -37,7 +37,7 @@ async def _require_internal(
     if (
         x_internal_auth is None
         or _INTERNAL_TOKEN is None
-        or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN)
+        or not hmac.compare_digest(x_internal_auth.encode("utf-8"), _INTERNAL_TOKEN.encode("utf-8"))
     ):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 

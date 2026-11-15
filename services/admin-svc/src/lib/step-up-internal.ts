@@ -17,6 +17,7 @@
  * already does. One grant now authorizes at most one action, only for the
  * operator and login session that completed it.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 // Resolved at CALL time (not module load) so the value tracks the running
 // deployment's env — and so tests can point it at a stub verify-internal.
 function identityUrl(): string {
@@ -29,8 +30,7 @@ function identityUrl(): string {
 }
 function internalKey(): string {
   return (
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
+    internalSenderSecret("INTERNAL_SERVICE_KEY")
   );
 }
 

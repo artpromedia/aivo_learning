@@ -186,6 +186,18 @@ describe("GET /api/parent/learners — canonical family-svc roster", () => {
     expect((await json(res)).error?.code).toBe("ROSTER_UNAVAILABLE");
   });
 
+  it("reports family-svc's typed roster-read failure (D10) as unavailable, never as an empty roster", async () => {
+    // family-svc answered 200 { learners: [] } when its own roster query
+    // failed; it now answers this typed 503 (parent-dashboard.ts).
+    const res = await getAs("ppl-roster-db-down", async () => new Response(JSON.stringify({
+      error: "temporarily_unavailable", code: "temporarily_unavailable", source: "learner_roster", retryable: true,
+    }), { status: 503, headers: { "content-type": "application/json" } }));
+    expect(res.status).toBe(503);
+    const body = await json(res);
+    expect(body.error?.code).toBe("ROSTER_UNAVAILABLE");
+    expect(body.data).toBeUndefined();
+  });
+
   it("returns an empty roster only when family-svc confirms there are no learners", async () => {
     const res = await getAs("ppl-roster-empty", async () => new Response(JSON.stringify({ learners: [] }), { status: 200 }));
     expect(res.status).toBe(200);

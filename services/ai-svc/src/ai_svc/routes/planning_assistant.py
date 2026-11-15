@@ -12,18 +12,16 @@ agent and curriculum parser routes).
 from __future__ import annotations
 
 import hmac
-import os
 
 from fastapi import APIRouter, Header, HTTPException
 
+from ai_svc.internal_secret import internal_sender_secret
 from ai_svc.planning.contracts import PlanningTurnRequest, PlanningTurnResponse
 from ai_svc.planning.loop import run_planning_turn
 
-_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal"
-    if os.environ.get("NODE_ENV", "development") != "production"
-    else None
-)
+# The public dev default in local development only; production and staging
+# refuse to boot without INTERNAL_AI_TOKEN (X9).
+_INTERNAL_TOKEN = internal_sender_secret("INTERNAL_AI_TOKEN") or None
 if _INTERNAL_TOKEN is None:
     raise RuntimeError(
         "INTERNAL_AI_TOKEN must be set in production (shared with family-svc)."

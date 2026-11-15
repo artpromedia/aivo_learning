@@ -7,14 +7,15 @@
  * longer unlocks attachment bytes, so a leak of that widely-shared secret
  * can't exfiltrate support uploads. Unset token ⇒ the grant is disabled.
  */
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 export function hasAttachmentScopedToken(authorizationHeader: string | null): boolean {
   const expected = process.env.HELP_ATTACH_READ_TOKEN;
   if (!expected) return false;
   const auth = authorizationHeader ?? "";
   if (!auth.startsWith("Bearer ")) return false;
-  const presented = Buffer.from(auth.slice(7));
-  const wanted = Buffer.from(expected);
-  return presented.length === wanted.length && timingSafeEqual(presented, wanted);
+  // SHA-256 digests are a fixed length, so the compare is constant time and
+  // does not reveal the configured token's length either.
+  const digest = (value: string) => createHash("sha256").update(value, "utf8").digest();
+  return timingSafeEqual(digest(auth.slice(7)), digest(expected));
 }

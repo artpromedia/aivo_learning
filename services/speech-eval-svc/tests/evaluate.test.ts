@@ -56,6 +56,7 @@ function buildMultipartPayload(
 async function postEvaluate(
   app: Awaited<ReturnType<typeof buildApp>>,
   fields: Record<string, string> = { targetText: "the cat sat", language: "en-US" },
+  serviceToken = "aivo-internal-dev-token",
 ) {
   const { boundary, body } = buildMultipartPayload(fields, {
     field: "audio",
@@ -68,7 +69,7 @@ async function postEvaluate(
     url: "/api/speech-eval/evaluate",
     headers: {
       "content-type": `multipart/form-data; boundary=${boundary}`,
-      "x-service-token": "aivo-internal-dev-token",
+      "x-service-token": serviceToken,
       // The tenant ai-svc charges the governed ASR call to; the provider
       // refuses an empty tenant before any egress.
       "x-tenant-id": "tenant-test",
@@ -94,13 +95,16 @@ test("evaluate: explicit mock mode returns degraded scores with mock provenance"
 });
 
 test("evaluate: mock mode reached in production still refuses (no fabricated score)", async () => {
-  await withEnv({ SPEECH_EVAL_MODE: "mock" }, async () => {
+  // Production never accepts the public dev token (X9), so the caller
+  // presents a configured one and the request reaches the evaluate route.
+  const token = "synthetic-speech-eval-service-token-0123";
+  await withEnv({ SPEECH_EVAL_MODE: "mock", INTERNAL_SERVICE_TOKEN: token }, async () => {
     __resetAsrProvider();
     const app = await buildApp();
     const originalNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";
     try {
-      const res = await postEvaluate(app);
+      const res = await postEvaluate(app, undefined, token);
       assert.equal(res.statusCode, 503);
       const body = res.json();
       assert.equal(body.degraded, true);

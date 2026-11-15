@@ -11,6 +11,7 @@
  * `agent/orchestrator.ts` (unit-tested with faked deps), and the ai-svc
  * model turn is invoked over the shared X-Internal-Auth contract.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance } from "fastify";
 import { and, asc, desc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import {
@@ -250,7 +251,7 @@ const agentSessionEvidenceSchema = {
 const IS_PROD = process.env.NODE_ENV === "production";
 const AI_SVC_URL = process.env.AI_SVC_URL ?? "http://localhost:3004";
 const INTERNAL_AI_TOKEN =
-  process.env.INTERNAL_AI_TOKEN || (IS_PROD ? "" : "dev-tutor-svc-internal");
+  internalSenderSecret("INTERNAL_AI_TOKEN");
 if (IS_PROD && !INTERNAL_AI_TOKEN) {
   throw new Error(
     "tutor-svc: INTERNAL_AI_TOKEN must be set in production (shared with ai-svc tutor-agent routes).",

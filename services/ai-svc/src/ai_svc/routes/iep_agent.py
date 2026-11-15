@@ -24,6 +24,7 @@ from pydantic import ValidationError
 
 from ..audit import emit_ai_audit
 from ..contracts.iep_agent import ModelTurnRequest, ModelTurnResult, ModelTurnResultCore
+from ..internal_secret import internal_sender_secret
 from ..prompts.iep_agent_turn import build_iep_agent_turn_prompt, build_repair_addendum
 from ..prompts.versions import prompt_version
 from ..routing.errors import HighImpactReviewQueued, SelfHostedUnavailable
@@ -46,11 +47,9 @@ logger = logging.getLogger("ai-svc.iep_agent")
 # presenting the shared INTERNAL_AI_TOKEN via X-Internal-Auth. These turns
 # carry IEP evidence and burn LLM budget, so the route must not be
 # reachable without a credential even from inside the cluster.
-_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal"
-    if os.environ.get("NODE_ENV", "development") != "production"
-    else None
-)
+# The public dev default in local development only; production and staging
+# refuse to boot without INTERNAL_AI_TOKEN (X9).
+_INTERNAL_TOKEN = internal_sender_secret("INTERNAL_AI_TOKEN") or None
 if _INTERNAL_TOKEN is None:
     raise RuntimeError(
         "INTERNAL_AI_TOKEN must be set in production (shared with iep-svc)."
@@ -60,7 +59,9 @@ if _INTERNAL_TOKEN is None:
 async def _require_internal(
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ) -> None:
-    if x_internal_auth is None or _INTERNAL_TOKEN is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
+    if x_internal_auth is None or _INTERNAL_TOKEN is None or not hmac.compare_digest(
+        x_internal_auth.encode("utf-8"), _INTERNAL_TOKEN.encode("utf-8")
+    ):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 
 

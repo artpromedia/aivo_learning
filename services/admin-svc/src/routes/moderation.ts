@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { contentModerationLog } from "@aivo/db";
@@ -36,8 +37,7 @@ const MODERATION_SORTS: Record<string, { key: "confidence" | null; dir: "asc" | 
 };
 
 const INTERNAL_KEY =
-  process.env.INTERNAL_SERVICE_KEY ||
-  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 
 async function requireInternalKey(req: any, reply: any) {

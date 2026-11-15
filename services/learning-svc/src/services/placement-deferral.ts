@@ -35,6 +35,7 @@
  * retry needs no job: the first prepare after an adequate bank is imported
  * answers `baseline_required`.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, eq, sql } from "drizzle-orm";
 import { learners } from "@aivo/db";
 import type { PlacementDeferral } from "@aivo/lesson-shell";
@@ -243,7 +244,7 @@ export async function fetchBaselineBankCoverage(
   // The platform's server→service auth: x-service-token, with the shared
   // dev default outside production (assessment-svc refuses any token when
   // it has none configured, so the dev default never opens it by itself).
-  const token = env.INTERNAL_SERVICE_TOKEN || (env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  const token = internalSenderSecret("INTERNAL_SERVICE_TOKEN", env);
   if (!g || !base || !token) return null;
   try {
     const res = await doFetch(`${base}${BASELINE_BANK_COVERAGE_PATH}?grade=${encodeURIComponent(g)}`, {

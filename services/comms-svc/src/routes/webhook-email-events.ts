@@ -22,7 +22,8 @@
  *                signature verifies.
  */
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { createHmac, createPublicKey, timingSafeEqual, verify as cryptoVerify, type KeyObject } from "node:crypto";
+import { createHmac, createPublicKey, verify as cryptoVerify, type KeyObject } from "node:crypto";
+import { timingSafeEqualString } from "@aivo/security";
 import { emailEventsWebhookSchema } from "./schemas.js";
 import type { ProviderSuppression } from "../lib/email-suppression.js";
 
@@ -42,11 +43,9 @@ export interface NormalizedEmailEvent {
 const WEBHOOK_PATH = "/api/comms/webhook/email-events";
 export const WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS = 5 * 60;
 
+/** Constant time over SHA-256 digests, independent of either side's length. */
 function safeEqual(a: string, b: string): boolean {
-  const aBuf = Buffer.from(a);
-  const bBuf = Buffer.from(b);
-  if (aBuf.length !== bBuf.length) return false;
-  return timingSafeEqual(aBuf, bBuf);
+  return timingSafeEqualString(a, b);
 }
 
 /** Unix-seconds timestamp within ±5 minutes of now. */

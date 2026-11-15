@@ -24,6 +24,7 @@
  * without an import; that ReferenceError caused every tick to fail (Task #65).
  * We import `sql` explicitly here.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { sql } from "drizzle-orm";
 import { billingDailyJobRuns, subscriptions } from "@aivo/db";
 import type { JobOutcome } from "@aivo/scheduling";
@@ -74,7 +75,7 @@ async function defaultSendReminder(input: {
   expiresAt: Date;
 }): Promise<{ ok: boolean; error?: string }> {
   const url = process.env.COMMS_SVC_URL ?? "http://comms-svc:3010";
-  const internalKey = process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key";
+  const internalKey = internalSenderSecret("INTERNAL_SERVICE_KEY");
   try {
     const res = await fetch(`${url}/api/comms/internal/renewal-reminder`, {
       method: "POST",

@@ -30,9 +30,10 @@ _RESPONSIBLE_AI_SVC_URL = os.environ.get("RESPONSIBLE_AI_SVC_URL", "http://local
 DEV_SERVICE_TOKEN = "aivo-internal-dev-token"  # noqa: S105 — the published dev-only token
 
 
-def _is_production() -> bool:
+def _is_deployed() -> bool:
+    # Production AND staging: a deployed service never sends the dev token (X9).
     return any(
-        os.environ.get(key, "").strip().lower() == "production" for key in ("NODE_ENV", "ENV")
+        os.environ.get(key, "").strip().lower() in ("production", "staging") for key in ("NODE_ENV", "ENV")
     )
 
 
@@ -43,7 +44,7 @@ def service_token() -> str | None:
     configured = os.environ.get("INTERNAL_SERVICE_TOKEN", "").strip()
     if configured:
         return configured
-    return None if _is_production() else DEV_SERVICE_TOKEN
+    return None if _is_deployed() else DEV_SERVICE_TOKEN
 
 
 def responsible_ai_enabled() -> bool:

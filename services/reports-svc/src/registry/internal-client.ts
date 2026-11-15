@@ -18,6 +18,7 @@
  * data source turns these throws into ReportSourceUnavailableError so a run
  * fails loudly instead of serving invented rows.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 
 export interface FetchLike {
   (url: string, init?: { headers?: Record<string, string>; signal?: AbortSignal }): Promise<Response>;
@@ -26,8 +27,7 @@ export interface FetchLike {
 /** Service token used for Authorization: Bearer on internal endpoints. */
 export function serviceToken(): string {
   return (
-    process.env.INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token")
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN")
   );
 }
 

@@ -23,3 +23,23 @@ export function gradeBandLabel(raw: string | null | undefined): string {
   // pass already-human labels through untouched ("PreK", "Kindergarten").
   return hadPrefix ? `Grade ${bare}` : bare;
 }
+
+/**
+ * How a stored grade was chosen (learners.grade_source, migration 0382). The
+ * same set as @aivo/grade-placement's GradeSource, identity-svc's
+ * GRADE_SOURCES and apps/web learner-onboarding.ts; anything else (NULL for a
+ * row written before 0382, or an unknown spelling) is unknown.
+ */
+export const GRADE_SOURCES = [
+  "suggested_auto",
+  "suggested_confirmed",
+  "parent_selected",
+  "parent_override",
+  "legacy_band",
+  "legacy_default",
+] as const;
+export type GradeSource = (typeof GRADE_SOURCES)[number];
+
+export function isGradeSource(value: unknown): value is GradeSource {
+  return typeof value === "string" && (GRADE_SOURCES as readonly string[]).includes(value);
+}

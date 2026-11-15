@@ -24,12 +24,14 @@ import json
 import logging
 import os
 import pathlib
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import Any
 
 import httpx
 
+from ..internal_secret import is_deployed_environment
 from ..log_redaction import content_digest, hash_stable_id, redact_correlation_id
 from .types import AgeBand, SafetyFlag
 
@@ -78,6 +80,25 @@ def _iso_now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+_PLAIN_CORRELATION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
+
+
+def safety_queue_file_name(correlation_id: object) -> str:
+    """Queue file name for a correlation id; never contains a path separator.
+
+    The id is used verbatim only when it is a plain token; anything else
+    (``../x``, an absolute path, an over-long value) gets a SHA-256-derived
+    name, so the write always lands directly in the queue directory. The
+    flag is still queued: a child-safety alert is never dropped for its id.
+    Mirrors comms-svc ``src/lib/safety-queue.ts`` (X15).
+    """
+    cid = str(correlation_id)
+    if _PLAIN_CORRELATION_ID.fullmatch(cid):
+        return f"{cid}.json"
+    digest = hashlib.sha256(cid.encode("utf-8", "surrogatepass")).hexdigest()
+    return f"cid-sha256-{digest}.json"
+
+
 class EventEmitter:
     """Tiny event emitter that logs and (for safety hard flags) pages comms-svc."""
 
@@ -96,7 +117,7 @@ class EventEmitter:
             self._internal_key = internal_key
         elif env_key:
             self._internal_key = env_key
-        elif os.environ.get("NODE_ENV") == "production":
+        elif is_deployed_environment():  # production or staging (X9)
             # Fail-closed: comms-svc will reject empty key, surfacing the
             # misconfiguration loudly instead of using a predictable dev key.
             self._internal_key = ""
@@ -345,9 +366,13 @@ class EventEmitter:
                 headers={"x-internal-key": self._internal_key},
                 timeout=2.0,
             )
-            if r.status_code >= 500:
+            # X14: only a 2xx means comms-svc delivered or durably queued
+            # the flag. Every other answer (5xx, but also 401 from a key
+            # mismatch, 400, 404, 429, a redirect) used to drop a 4xx flag
+            # on the floor; it now lands in the local safety queue too.
+            if not 200 <= r.status_code < 300:
                 logger.error(
-                    "speech_buddy.safety.comms_5xx_queueing", extra={"status": r.status_code}
+                    "speech_buddy.safety.comms_non_2xx_queueing", extra={"status": r.status_code}
                 )
                 self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
         except Exception:
@@ -364,7 +389,7 @@ class EventEmitter:
                 os.environ.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR", ".data/speech-buddy/safety-queue")
             )
             qdir.mkdir(parents=True, exist_ok=True)
-            (qdir / f"{flag.correlation_id}.json").write_text(
+            (qdir / safety_queue_file_name(flag.correlation_id)).write_text(
                 json.dumps(
                     {
                         "category": flag.category,

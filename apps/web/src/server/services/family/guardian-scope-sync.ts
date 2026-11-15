@@ -44,11 +44,13 @@ interface FamilyLearner {
  * not close the learner's window: it stays retriable after the floor below.
  *
  * An EMPTY roster is not remembered either. family-svc's roster endpoint
- * (GET /api/family/activity-feed/:parentId) answers HTTP 200 with
- * `learners: []` when its own roster query throws, so an empty roster cannot
- * be told apart from an upstream database failure; remembering it would lock
- * a just-accepted guardian out for the whole TTL after such a failure. The
- * per-parent floor below still bounds what a truly empty roster costs.
+ * (GET /api/family/activity-feed/:parentId) used to answer HTTP 200 with
+ * `learners: []` when its own roster query threw; it now answers a typed 503
+ * (D10), but a deployed family-svc older than that, or a replica lagging an
+ * acceptance, can still send an empty roster that is not an answer about
+ * this learner. Remembering it would lock a just-accepted guardian out for
+ * the whole TTL. The per-parent floor below still bounds what a truly empty
+ * roster costs.
  */
 const SYNC_TTL_MS = 60_000;
 /** parent id -> learner id -> when family-svc last answered a read made for that learner. */
@@ -188,8 +190,8 @@ export async function syncGuardianLearnersFromFamilySvc(
     );
     if (!res.ok) return false;
     const body = (await res.json()) as { learners?: FamilyLearner[] } | null;
-    // An empty roster is what family-svc also sends when its own roster read
-    // failed: not an answer about this learner, so nothing is remembered.
+    // An empty roster is not an answer about this learner (see SYNC_TTL_MS),
+    // so nothing is remembered.
     if (!Array.isArray(body?.learners) || body.learners.length === 0) return false;
 
     await applyGuardianRoster(db, actor, body.learners);

@@ -20,6 +20,7 @@
  *   SPEECH_BUDDY_DEV_CONSENTS=tenant1:learner1:c1,tenantA:learnerB:cAB
  */
 
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance } from "fastify";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { and, desc, eq, isNull } from "drizzle-orm";
@@ -207,8 +208,7 @@ export async function registerSpeechBuddyConsentRoutes(app: FastifyInstance) {
     { schema: internalSpeechBuddyConsentVerifySchema },
     async (req, reply) => {
       const expectedKey =
-        process.env.INTERNAL_SERVICE_KEY ||
-        (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+        internalSenderSecret("INTERNAL_SERVICE_KEY");
       if (!matchesLegacyInternalSecret(req.headers["x-internal-key"], expectedKey)) {
         return reply.code(401).send({ error: "Unauthorized" });
       }

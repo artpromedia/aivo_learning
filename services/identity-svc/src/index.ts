@@ -7,6 +7,7 @@ import rateLimit from "@fastify/rate-limit";
 import IORedis from "ioredis";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { apiDocsEnabled } from "@aivo/security";
 import multipart from "@fastify/multipart";
 import fastifyStatic from "@fastify/static";
 import { promises as fsp } from "node:fs";
@@ -441,9 +442,13 @@ export async function buildApp() {
     },
   });
 
-  await app.register(swaggerUI, {
-    routePrefix: "/docs",
-  });
+  // Swagger UI (/docs, /docs/json) is never served in production and in
+  // staging only with IDENTITY_SVC_DOCS_ENABLED=1 (X11, @aivo/security api-docs).
+  if (apiDocsEnabled("identity-svc")) {
+    await app.register(swaggerUI, {
+      routePrefix: "/docs",
+    });
+  }
 
   app.decorate("db", db);
   registerSupportConsentRoutes(app, db);

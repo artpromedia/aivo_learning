@@ -327,6 +327,10 @@
           "minCases": 6
         },
         {
+          "file": "test/learner-detail-grade-placement.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/learner-interests.test.ts",
           "minCases": 7
         },
@@ -407,6 +411,10 @@
           "minCases": 6
         },
         {
+          "file": "test/x35-resolve-learner-row-id-rls.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/recommendations-honest.test.ts",
           "minCases": 2
         },
@@ -468,7 +476,7 @@
         },
         {
           "file": "test/sessions-cursor-paging.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "test/sg11-curriculum-application-status.test.ts",
@@ -888,6 +896,9 @@
         ],
         "handoff-receipt-writes-atomic-with-audit": [
           "src/server/__tests__/web-handoffs-atomicity.pg.test.ts"
+        ],
+        "web-audit-chain-serial-under-concurrent-appends": [
+          "src/server/__tests__/audit-chain-concurrency.pg.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -924,6 +935,10 @@
         {
           "file": "src/server/__tests__/web-handoffs-atomicity.pg.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "src/server/__tests__/audit-chain-concurrency.pg.test.ts",
+          "minCases": 3
         },
         {
           "file": "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",
@@ -1991,7 +2006,7 @@
         },
         {
           "file": "test/learner-baseline-access.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "test/placement-area-bank.test.ts",

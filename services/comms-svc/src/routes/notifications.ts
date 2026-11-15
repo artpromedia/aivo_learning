@@ -19,12 +19,13 @@ import { withUnsubscribeLink } from "../lib/unsubscribe.js";
 import { createLogger } from "@aivo/observability";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { emitCommsAudit } from "../lib/audit.js";
-import { resolveUserScope } from "../lib/user-scope.js";
+import { auditTenantOfUser, resolveUserScope } from "../lib/user-scope.js";
 import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
 import { safetyModeratorEmail } from "../lib/safety-moderator.js";
+import { writeSafetyQueueEntry } from "../lib/safety-queue.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -598,16 +599,18 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
       // within their own tenant; PLATFORM_ADMIN may target any tenant. A
       // tenantless district admin matches nobody (null === null is not scope).
-      // Same rule as the :userId routes (lib/user-scope.ts), with this
-      // route's own answers: an unknown user is a 404, and there is no self
-      // exemption (a push is an admin action, never "my own data").
+      // Same rule as the :userId routes (lib/user-scope.ts), and no self
+      // exemption (a push is an admin action, never "my own data"). X28: an
+      // unknown user gets the same 403 as a user in another tenant; it used
+      // to be a 404 decided before the tenant check, which let a district
+      // admin of any tenant (or of none) tell existing user ids apart.
       const pushScope = await resolveUserScope(db, caller, userId, { allowSelf: false });
-      if (pushScope === "unknown_user") {
-        return reply.code(404).send({ error: "User not found" });
-      }
       if (pushScope !== "allowed") {
         return reply.code(403).send({ error: "Cross-tenant push not allowed" });
       }
+      // X28: the audit row belongs to the affected user's tenant (read from
+      // users, before anything is sent), not the tenant in the caller's token.
+      const auditTenantId = await auditTenantOfUser(db, userId);
 
       // Resolve the user's registered devices, fan out via the push-router,
       // and prune any tokens the provider reports as invalid. Previously this
@@ -619,9 +622,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         db,
         request,
         eventType: delivery.status === "provider_accepted" ? "NOTIFICATION_SENT" : ["queued", "deferred"].includes(delivery.status) ? "NOTIFICATION_QUEUED" : delivery.status === "suppressed" ? "NOTIFICATION_SKIPPED" : "NOTIFICATION_FAILED",
-        tenantId: caller?.tenantId ?? null,
+        tenantId: auditTenantId,
+        // `userId` is the user who was pushed to; the admin who sent it is
+        // named in details (X28: the row used to name no actor).
         userId: userId,
         details: {
+          actorId: typeof caller?.sub === "string" ? caller.sub : null,
+          actorRole: caller?.role ?? null,
           channel: "push",
           template: "direct",
           devices: targets.length,
@@ -722,6 +729,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Access denied"))) return reply;
       const prefs = (request.body as any) ?? {};
       if (!validNotificationPreferences(prefs)) return reply.code(400).send({ error: "Invalid notification preferences", code: "notification_preferences_invalid" });
+      // X28: an admin's change is filed under the affected user's tenant
+      // (read before the write), not the tenant in the admin's token. The
+      // user's own change stays under their token's tenant.
+      const auditTenantId = user?.sub === userId ? (user?.tenantId ?? null) : await auditTenantOfUser(db, userId);
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const existing = await db
@@ -753,7 +764,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         db,
         request,
         eventType: "NOTIFICATION_PREFERENCE_UPDATED",
-        tenantId: user?.tenantId ?? null,
+        tenantId: auditTenantId,
         userId,
         // `userId` is the user whose preferences changed. When an admin made
         // the change for them, name the admin too, so the row cannot be read
@@ -2806,6 +2817,35 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         );
       }
       const undeliverable = !isConfigured() || recipients.length === 0;
+      // Write the flag to the durable safety queue; true only when the write
+      // landed. The write can fail (read-only root filesystem, full disk); a
+      // flag that reached neither a moderator nor the queue is never
+      // reported as "queued".
+      const queueHardFlag = async (reason: "moderator_unconfigured" | "no_recipients" | "send_failed"): Promise<boolean> => {
+        try {
+          // X15: the file name is derived from correlationId, never taken
+          // from it verbatim (see lib/safety-queue.ts).
+          const file = await writeSafetyQueueEntry(correlationId, {
+            category,
+            severity,
+            correlationId,
+            ageBand,
+            raisedAt,
+            learnerIdHash,
+            moderator_unpaged: true,
+            reason,
+            queued_at: new Date().toISOString(),
+          });
+          logger.error(
+            { file, category, correlationId, reason },
+            "Speech Buddy hard flag queued — moderator not paged",
+          );
+          return true;
+        } catch (qErr) {
+          logger.error({ err: qErr, category, correlationId, reason }, "Failed to queue hard flag locally");
+          return false;
+        }
+      };
       // Set when a moderator page that could not be made was written to the
       // safety queue while the guardian send continues.
       let moderatorQueued = false;
@@ -2818,41 +2858,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         // guardian can still be emailed (that send continues below).
         const isHard = pagesModerator;
         if (isHard) {
-          // Whether the flag actually reached the durable queue. The write
-          // can fail (read-only root filesystem, full disk); a flag that
-          // reached neither a moderator nor the queue is never reported as
-          // "queued" below.
-          let queuedOk = false;
-          try {
-            const fs = await import("node:fs/promises");
-            const path = await import("node:path");
-            const dir = process.env.SAFETY_QUEUE_DIR || ".data/safety-queue";
-            await fs.mkdir(dir, { recursive: true });
-            const file = path.join(dir, `${correlationId}.json`);
-            await fs.writeFile(
-              file,
-              JSON.stringify({
-                category,
-                severity,
-                correlationId,
-                ageBand,
-                raisedAt,
-                learnerIdHash,
-                moderator_unpaged: moderatorUnpaged,
-                queued_at: new Date().toISOString(),
-              }),
-            );
-            queuedOk = true;
-            logger.error(
-              { file, category, correlationId, moderatorUnpaged },
-              "Speech Buddy hard flag queued — no recipients/comms unconfigured",
-            );
-          } catch (qErr) {
-            logger.error(
-              { err: qErr, category, correlationId },
-              "Failed to queue hard flag locally",
-            );
-          }
+          const queuedOk = await queueHardFlag(moderatorUnpaged ? "moderator_unconfigured" : "no_recipients");
           if (process.env.SAFETY_HARD_FLAG_FAIL_FATAL === "1") {
             return reply
               .code(500)
@@ -2861,8 +2867,8 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           if (undeliverable) {
             if (!queuedOk) {
               // Neither delivered nor queued: 5xx, so the caller keeps its
-              // own durable copy (ai-svc queues locally on a 5xx) instead of
-              // believing a "queued" that did not happen.
+              // own durable copy (ai-svc queues locally on a non-2xx) instead
+              // of believing a "queued" that did not happen.
               return reply
                 .code(500)
                 .send({ error: "hard flag could not be delivered or queued", category, correlationId });
@@ -2894,12 +2900,20 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           results.push({ to: addr, status: "failed", error: err.message });
         }
       }
+      const acceptedCount = results.filter((r) => r.status !== "failed").length;
+      const failedCount = results.length - acceptedCount;
       // The audit row records a page only when a send to the moderator was
       // actually accepted — not when none was configured, and not when the
       // send threw (its result above is "failed").
       const moderatorSendAccepted =
         !!moderatorAddr && results.some((r) => r.to === moderatorAddr && r.status !== "failed");
-      await emitCommsAudit({
+      // X14: a configured moderator whose send failed is a moderator who was
+      // not paged — the same as an unconfigured one. Queue that page so the
+      // flag is tracked, exactly as for an unconfigured moderator.
+      const moderatorSendFailed = pagesModerator && !!moderatorAddr && !moderatorSendAccepted;
+      if (moderatorSendFailed) moderatorQueued = await queueHardFlag("send_failed");
+      const moderatorNotPaged = moderatorUnpaged || moderatorSendFailed;
+      const auditWritten = await emitCommsAudit({
         db,
         request,
         eventType: "SAFETY_ALERT_DISPATCHED",
@@ -2911,26 +2925,74 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           severity: severity ?? null,
           ageBand: ageBand ?? null,
           recipientCount: recipients.length,
+          acceptedCount,
+          failedCount,
           moderatorPaged: pagesModerator ? moderatorSendAccepted : null,
-          moderatorQueued: moderatorUnpaged ? moderatorQueued : null,
+          moderatorQueued: moderatorNotPaged ? moderatorQueued : null,
         },
       });
-      // moderatorUnpaged here means the guardian was emailed but the on-call
-      // moderator could not be. The flag is in the safety queue unless that
-      // write failed; then nothing tracks the missing page, so the caller
-      // gets a 5xx and keeps its own durable copy (the guardian send above
-      // is not withheld — a human is still told).
-      if (moderatorUnpaged && !moderatorQueued) {
+      // X14: the audit append no longer fails silently. A delivery that
+      // happened is not withdrawn because its audit row failed (the caller
+      // would re-send it), but the response and an error-level log say so.
+      if (!auditWritten) {
+        logger.error({ category, correlationId }, "Speech Buddy safety alert dispatched but its audit row was not written");
+      }
+      const audit = auditWritten ? undefined : ("failed" as const);
+      const moderatorState = moderatorUnpaged ? "unconfigured" : moderatorSendFailed ? "send_failed" : null;
+      // A moderator who was not paged (unconfigured, or the send failed) is
+      // tracked in the safety queue unless that write failed; then nothing
+      // tracks the missing page, so the caller gets a 5xx and keeps its own
+      // durable copy. Guardian sends above are never withheld — a human is
+      // still told when one can be.
+      if (moderatorState && !moderatorQueued) {
         return reply.code(500).send({
           error: "moderator not paged and the safety queue write failed",
           category,
           correlationId,
-          moderator: "unconfigured_unqueued",
+          moderator: `${moderatorState}_unqueued`,
+          results,
+          ...(audit ? { audit } : {}),
         });
       }
-      return moderatorUnpaged
-        ? { status: "ok", results, moderator: "unconfigured_queued" }
-        : { status: "ok", results };
+      if (moderatorState && process.env.SAFETY_HARD_FLAG_FAIL_FATAL === "1") {
+        return reply.code(500).send({
+          error: "moderator not paged",
+          category,
+          correlationId,
+          moderator: `${moderatorState}_queued`,
+          results,
+          ...(audit ? { audit } : {}),
+        });
+      }
+      if (acceptedCount === 0) {
+        // X14: every send failed. This used to answer 200 "ok", so the caller
+        // believed a human had been told. A hard flag that reached no one is
+        // in the safety queue (above): 202 "queued", the same answer as a flag
+        // with no recipients. A soft flag has no queue: 500 (a declared
+        // response of this route), so the caller knows nothing was delivered.
+        if (pagesModerator) {
+          return reply.code(202).send({
+            status: "queued",
+            correlationId,
+            moderator: `${moderatorState}_queued`,
+            results,
+            ...(audit ? { audit } : {}),
+          });
+        }
+        return reply.code(500).send({
+          error: "safety alert could not be delivered",
+          category,
+          correlationId,
+          results,
+          ...(audit ? { audit } : {}),
+        });
+      }
+      return {
+        status: failedCount > 0 ? "partial" : "ok",
+        results,
+        ...(moderatorState ? { moderator: `${moderatorState}_queued` } : {}),
+        ...(audit ? { audit } : {}),
+      };
     },
   );
 
@@ -3160,7 +3222,33 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const registered = await db.select({ userId: deviceTokens.userId, token: deviceTokens.token, tenantId: users.tenantId }).from(deviceTokens).innerJoin(users, eq(users.id, deviceTokens.userId)).where(inArray(deviceTokens.token, targets.map((t: any) => t.token)));
         if (registered.length !== new Set(targets.map((t: any) => t.token)).size || (user.role !== "PLATFORM_ADMIN" && registered.some((r: any) => r.tenantId !== user.tenantId))) return reply.code(403).send({ error: "push_recipient_scope_denied" });
         const deliveries = [];
-        for (const id of new Set<string>(registered.map((r: any) => r.userId))) deliveries.push(await pushToUser(db, id, message));
+        const tenantOfUser = new Map<string, string | null>(registered.map((r: any) => [r.userId, r.tenantId ?? null]));
+        for (const id of tenantOfUser.keys()) {
+          const delivery = await pushToUser(db, id, message);
+          deliveries.push(delivery);
+          // X28 (same class as POST /api/comms/push): an admin push fan-out
+          // wrote no audit row when it succeeded. One row per user pushed
+          // to, filed under that user's tenant (users.tenant_id, read
+          // above), naming the admin who sent it.
+          await emitCommsAudit({
+            db,
+            request,
+            eventType: delivery.status === "provider_accepted" ? "NOTIFICATION_SENT" : ["queued", "deferred"].includes(delivery.status) ? "NOTIFICATION_QUEUED" : delivery.status === "suppressed" ? "NOTIFICATION_SKIPPED" : "NOTIFICATION_FAILED",
+            tenantId: tenantOfUser.get(id) ?? null,
+            userId: id,
+            details: {
+              actorId: typeof user?.sub === "string" ? user.sub : null,
+              actorRole: user?.role ?? null,
+              channel: "push",
+              template: "fanout",
+              devices: delivery.devices,
+              sent: delivery.sent,
+              pruned: delivery.pruned,
+              status: delivery.status,
+              reason: delivery.reason,
+            },
+          });
+        }
         return { deliveries, sent: deliveries.reduce((n, d) => n + d.sent, 0) };
       } catch (err: any) {
         logger.error({ err }, "push fan-out failed");

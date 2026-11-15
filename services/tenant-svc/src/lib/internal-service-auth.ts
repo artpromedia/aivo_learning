@@ -10,17 +10,16 @@
  * listed in the enterprise auth hook's skipPaths (server.ts) because they
  * authenticate themselves; they never accept a user JWT.
  */
-import { timingSafeEqual } from "node:crypto";
+import { matchesLegacyInternalSecret } from "@aivo/security/internal-service-token";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { eq } from "drizzle-orm";
 import { tenants } from "@aivo/db";
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Constant time over SHA-256 digests, so the secret's length is not revealed either. */
 function bearerMatches(presented: string, expected: string): boolean {
-  const a = Buffer.from(presented);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return matchesLegacyInternalSecret(presented, expected);
 }
 
 export async function requireServiceToken(req: FastifyRequest, reply: FastifyReply) {

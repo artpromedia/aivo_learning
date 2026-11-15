@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance } from "fastify";
 import crypto from "crypto";
 import argon2 from "argon2";
@@ -150,7 +151,7 @@ async function sendPlatformStaffCredentials(opts: {
   roleLabel: string;
   tempPassword: string;
 }): Promise<CredentialDispatch> {
-  const internalKey = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+  const internalKey = internalSenderSecret("INTERNAL_SERVICE_KEY");
   let res: Response;
   try {
     res = await fetch(`${COMMS_SVC_URL}/api/comms/internal/staff-credentials`, {

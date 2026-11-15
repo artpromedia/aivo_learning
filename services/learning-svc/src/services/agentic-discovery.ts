@@ -18,6 +18,7 @@
  * route is advertised only when tutor-svc said `available: true` with a
  * usable path; tutor-svc's /open re-checks every gate regardless.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { PrepareLessonResponse } from "@aivo/lesson-shell";
 
 export type PrepareAgentic = NonNullable<PrepareLessonResponse["agentic"]>;
@@ -46,7 +47,7 @@ export async function resolveAgenticForPrepare(
   // The platform's server→service auth: x-service-token, with the shared
   // dev default outside production (tutor-svc's auth hook accepts it).
   const token =
-    env.INTERNAL_SERVICE_TOKEN || (env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN", env);
   if (!base || !token) return { ...UNREACHABLE };
   try {
     const res = await doFetch(

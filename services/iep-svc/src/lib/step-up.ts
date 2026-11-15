@@ -20,6 +20,7 @@
  * reason `step_up_not_enforced`. A signature is never recorded as step-up
  * verified on anything less than a real, consumed grant.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
 
 export const SIGNING_STEP_UP_SCOPE = "iep:sign";
@@ -44,7 +45,7 @@ function identityUrl(): string | null {
   return process.env.NODE_ENV === "production" ? null : "http://localhost:3001";
 }
 function internalKey(): string {
-  return process.env.INTERNAL_SERVICE_KEY || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  return internalSenderSecret("INTERNAL_SERVICE_KEY");
 }
 
 /** Ask identity-svc to verify and consume the grant. Fails closed. */

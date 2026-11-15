@@ -3997,14 +3997,7 @@
                       "LEARNER",
                       "TEACHER",
                       "CAREGIVER",
-                      "THERAPIST",
-                      "PLATFORM_ADMIN",
-                      "SALES",
-                      "MARKETING",
-                      "CUSTOMER_CARE",
-                      "SUPPORT",
-                      "FINANCE",
-                      "DEVOPS"
+                      "THERAPIST"
                     ]
                   },
                   "tenantId": {

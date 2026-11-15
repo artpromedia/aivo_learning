@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { learners, users } from "@aivo/db";
@@ -31,17 +32,19 @@ declare module "fastify" {
  * for the full policy. Same Bearer/cookie/x-service-token rules apply.
  */
 export function registerAuthHook(app: FastifyInstance): void {
-  const expectedServiceToken =
-    INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  const expectedServiceToken = INTERNAL_SERVICE_TOKEN || internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";
+    // Exact paths only (query ignored): a /health prefix match also let any
+    // route merely starting with /health through without a credential, the
+    // same class as the old /docs bypass (X11).
+    const path = url.split("?", 1)[0];
     if (
       req.method === "OPTIONS" ||
-      url === "/" ||
-      url.startsWith("/health") ||
-      url === "/api/tutors/version"
+      path === "/" ||
+      path === "/health" ||
+      path === "/api/tutors/version"
     ) {
       return;
     }

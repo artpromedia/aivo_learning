@@ -16,6 +16,7 @@
  * boot and `resolveGovernanceSubscribers()` reports the missing owners so no
  * DSAR can complete without them.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { validateReceipt } from "./receipt.js";
 
 export interface Subscriber {
@@ -186,7 +187,7 @@ export function governanceSubscribers(): Subscriber[] {
 }
 
 export const INTERNAL_KEY =
-  process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+  internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 /** Per-service response to a governance erase/export call. */
 export interface SubscriberResult {

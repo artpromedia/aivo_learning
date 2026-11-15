@@ -10,6 +10,7 @@
  * failed recognition can never mark a learner wrong (enforced by
  * decideRecognitionOutcome in the caller).
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import {
   recognizeSnapshotLocal,
   type ScratchPadCanvasSnapshot,
@@ -18,8 +19,7 @@ import {
 
 const MATH_RECOGNIZER_URL = process.env.MATH_RECOGNIZER_URL ?? "http://localhost:3062";
 const INTERNAL_SERVICE_TOKEN =
-  process.env.INTERNAL_SERVICE_TOKEN ||
-  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 export interface RecognizeSnapshotInput {
   recognitionType: ScratchPadRecognitionType;

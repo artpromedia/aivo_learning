@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import {
   LEAD_HANDOFF_KEY_PREFIX,
@@ -108,7 +109,7 @@ function resolveCommsSvcUrl(): string {
 
 async function sendNewsletterConfirmation(email: string): Promise<void> {
   const commsSvcUrl = resolveCommsSvcUrl();
-  const internalKey = process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key";
+  const internalKey = internalSenderSecret("INTERNAL_SERVICE_KEY");
   try {
     await fetch(`${commsSvcUrl}/api/comms/internal/newsletter-confirm`, {
       method: "POST",

@@ -20,12 +20,28 @@ export const LOCAL_SAFETY_MODERATOR_EMAIL = "safety@localhost";
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Domains that can never receive a moderator page: mDNS `.local`, and the
+ * RFC 2606 / RFC 6761 reserved names — the second-level documentation
+ * domains example.com/.net/.org (and any subdomain) and the reserved TLDs
+ * `.test`, `.example`, `.invalid`, `.localhost`.
+ */
+const PLACEHOLDER_SECOND_LEVEL = ["example.com", "example.net", "example.org"];
+const PLACEHOLDER_TLDS = ["local", "localhost", "test", "example", "invalid"];
+
+function isPlaceholderDomain(domain: string): boolean {
+  const d = domain.replace(/\.+$/, ""); // a trailing root dot names the same domain
+  const labels = d.split(".");
+  if (PLACEHOLDER_TLDS.includes(labels[labels.length - 1] ?? "")) return true;
+  return PLACEHOLDER_SECOND_LEVEL.some((reserved) => d === reserved || d.endsWith(`.${reserved}`));
+}
+
 /** Boot-contract validator: an address, not a placeholder or a local host. */
 export function validateSafetyModeratorEmail(value: string): string | null {
   const v = value.trim();
   if (!EMAIL_SHAPE.test(v)) return "SAFETY_MODERATOR_EMAIL must be an email address";
   const domain = v.slice(v.lastIndexOf("@") + 1).toLowerCase();
-  if (domain === "localhost" || domain.endsWith(".local") || domain.endsWith(".localhost") || domain.endsWith(".invalid")) {
+  if (domain === "localhost" || isPlaceholderDomain(domain)) {
     return "SAFETY_MODERATOR_EMAIL must be a deliverable address (not a local or placeholder domain)";
   }
   return null;

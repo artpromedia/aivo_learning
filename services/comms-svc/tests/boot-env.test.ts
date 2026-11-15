@@ -52,7 +52,24 @@ describe("comms-svc boot env contract", () => {
   }
 
   it("rejects an undeliverable moderator address in production", () => {
-    for (const bad of ["safety@aivo.local", "safety@localhost", "not-an-address", "ops@example.invalid"]) {
+    for (const bad of [
+      "safety@aivo.local",
+      "safety@localhost",
+      "not-an-address",
+      "ops@example.invalid",
+      // X16: RFC 2606 / RFC 6761 reserved placeholder domains.
+      "safety@example.com",
+      "safety@EXAMPLE.COM",
+      "safety@example.org",
+      "safety@example.net",
+      "safety@mail.example.com",
+      "safety@example.com.",
+      "moderator@example.test",
+      "safety@aivo.test",
+      "safety@aivo.example",
+      "safety@aivo.invalid",
+      "safety@aivo.localhost",
+    ]) {
       const problems = assertBootEnv(bootEnvContract, {
         env: { DATABASE_URL: DB, SAFETY_MODERATOR_EMAIL: bad } as NodeJS.ProcessEnv,
         nodeEnv: "production",
@@ -60,6 +77,17 @@ describe("comms-svc boot env contract", () => {
       });
       assert.equal(problems.length, 1, bad);
       assert.match(problems[0], /SAFETY_MODERATOR_EMAIL must be/);
+    }
+  });
+
+  it("does not mistake a real domain that merely contains a reserved name for a placeholder", () => {
+    for (const good of ["safety@notexample.com", "safety@example.com.au", "safety@testing.aivolearning.com", "safety@example-district.org"]) {
+      const problems = assertBootEnv(bootEnvContract, {
+        env: { DATABASE_URL: DB, SAFETY_MODERATOR_EMAIL: good } as NodeJS.ProcessEnv,
+        nodeEnv: "production",
+        collect: true,
+      });
+      assert.deepEqual(problems, [], good);
     }
   });
 

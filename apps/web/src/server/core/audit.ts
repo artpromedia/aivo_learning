@@ -56,9 +56,35 @@ export interface AuditInput {
   ip?: string;
 }
 
-/** Append one audit event to the per-tenant hash chain. Append-only. */
+/**
+ * Advisory-lock key for one tenant's chain. Namespaced so it cannot collide by
+ * design with the service-side chains (`packages/db` `appendAudit` locks on
+ * `hashtext(<table name>)`); a hashtext collision between two tenants only
+ * makes their appends wait for each other, never fork either chain.
+ */
+export function auditChainLockKey(tenantId: string): string {
+  return `apps/web:audit_events:${tenantId}`;
+}
+
+/**
+ * Append one audit event to the per-tenant hash chain. Append-only.
+ *
+ * The (read max seq + last hash, compute, insert) window is serial per tenant:
+ * the transaction first takes a transaction-scoped advisory lock on the
+ * tenant's chain (the same pattern as `packages/db` `appendAudit`, keyed per
+ * tenant here because this chain is per tenant). Under READ COMMITTED every
+ * statement after the lock sees the rows the previous holder committed, so
+ * concurrent appends get consecutive seqs and each links to the one before.
+ * Without the lock, concurrent appends on separate connections all read the
+ * same head and fork the chain (X20: 12 concurrent appends all got seq 1).
+ *
+ * When `db` is already a transaction the append runs as a savepoint inside it
+ * and the lock is held until that outer transaction ends, so the chain head
+ * stays serial for as long as the appended row is uncommitted.
+ */
 export async function appendAudit(db: Db, input: AuditInput) {
   return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${auditChainLockKey(input.tenantId)}))`);
     const [{ maxSeq } = { maxSeq: 0 }] = await tx
       .select({ maxSeq: sql<number>`coalesce(max(${auditEvents.seq}), 0)` })
       .from(auditEvents)
@@ -110,6 +136,24 @@ export async function verifyAuditChain(db: Db, tenantId: string): Promise<{ ok: 
     prevHash = r.hash;
   }
   return { ok: true };
+}
+
+/**
+ * Seqs that hold more than one row for a tenant: a chain that forked before
+ * appends were serialized (X20). Forked history is reported, never rewritten
+ * (the table is WORM): `verifyAuditChain` reports the first fork as its
+ * `brokenAtSeq`, and this lists every forked seq with its row count so an
+ * operator can see how much of the chain is affected.
+ */
+export async function findAuditChainForks(db: Db, tenantId: string): Promise<Array<{ seq: number; rows: number }>> {
+  const rows = await db
+    .select({ seq: auditEvents.seq, rows: sql<number>`count(*)::int` })
+    .from(auditEvents)
+    .where(eq(auditEvents.tenantId, tenantId))
+    .groupBy(auditEvents.seq)
+    .having(sql`count(*) > 1`)
+    .orderBy(auditEvents.seq);
+  return rows.map((r) => ({ seq: Number(r.seq), rows: Number(r.rows) }));
 }
 
 /** Query the audit log (admin read / export). */

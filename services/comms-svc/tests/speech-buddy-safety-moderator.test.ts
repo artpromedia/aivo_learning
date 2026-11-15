@@ -12,7 +12,9 @@
  *     SAFETY_HARD_FLAG_FAIL_FATAL=1 answers 500;
  *   - a flag that reached neither the moderator nor the queue (the queue
  *     write failed) is answered 500, never "queued";
- *   - soft flags never page the moderator and never queue.
+ *   - soft flags never page the moderator and never queue;
+ *   - X14: when every send fails the flag is queued and answered 202, not
+ *     200 "ok" (the DB-free cases are in speech-buddy-safety-delivery-truth).
  *
  * Synthetic data only (example.test recipients, random correlation ids).
  * Skipped without DATABASE_URL (the email outbox and audit rows are
@@ -301,9 +303,14 @@ test("a moderator send that fails is not audited as a page", { skip: SKIP }, asy
     const res = await post(payload);
     const results = (res.json().results ?? []) as Array<{ status: string }>;
     assert.ok(results.length === 2 && results.every((r) => r.status === "failed"), res.body);
+    // X14: a flag that reached no one is queued and answered 202, never 200 "ok".
+    assert.equal(res.statusCode, 202, res.body);
+    assert.equal(res.json().status, "queued");
+    assert.ok(await queued(String(payload.correlationId)), "the undelivered flag is in the safety queue");
     assert.deepEqual(await outboxRecipients(String(payload.correlationId)), []);
     const audit = await auditDetails(String(payload.correlationId));
     assert.equal(audit?.moderatorPaged, false, "the audit row must not claim a page that failed");
+    assert.equal(audit?.moderatorQueued, true);
   } finally {
     if (savedOutbox === undefined) delete process.env.EMAIL_OUTBOX_DISABLED;
     else process.env.EMAIL_OUTBOX_DISABLED = savedOutbox;

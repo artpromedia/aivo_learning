@@ -13,6 +13,7 @@
  * sha256 is also returned in the `X-Evidence-Sha256` header so the UI
  * can verify the file the user just downloaded matches what we record.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import { promises as fs } from "fs";
 import path from "path";
@@ -60,7 +61,7 @@ function requireUrl(name: string, devDefault: string): string {
   return devDefault;
 }
 const IDENTITY_URL = requireUrl("IDENTITY_SVC_URL", "http://localhost:3001");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 async function requireDataExportStepUp(req: any, reply: any) {
   // Always delegate to identity-svc — including the missing-token case —

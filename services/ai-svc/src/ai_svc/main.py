@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from ._observability import add_observability
 from .agent.tiering import assert_agent_tiers_self_hosted
+from .api_docs import fastapi_docs_kwargs
 from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
 from .routes.baseline_images import router as baseline_images_router
@@ -29,6 +30,8 @@ from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .services.llm_gateway import COST_PER_1K_TOKENS
 
 app = FastAPI(
+    # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
+    **fastapi_docs_kwargs(),
     title="AIVO AI Service",
     description="LLM Gateway + Content Generation + Tutor Chat + Homework Helper",
     version="1.1.0",

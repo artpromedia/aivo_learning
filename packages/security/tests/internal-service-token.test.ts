@@ -5,12 +5,15 @@ import {
   matchesInternalServiceToken,
   hasInternalServiceToken,
   internalServiceTokenCandidates,
+  internalSenderSecret,
+  isDeployedEnvironment,
 } from "../src/internal-service-token.js";
 
 const SAVED = {
   TOKEN: process.env.INTERNAL_SERVICE_TOKEN,
   KEY: process.env.INTERNAL_SERVICE_KEY,
   NODE_ENV: process.env.NODE_ENV,
+  ENV: process.env.ENV,
 };
 
 function setEnv(env: { TOKEN?: string; KEY?: string; prod?: boolean }) {
@@ -30,6 +33,8 @@ describe("internal-service-token", () => {
     else process.env.INTERNAL_SERVICE_KEY = SAVED.KEY;
     if (SAVED.NODE_ENV === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = SAVED.NODE_ENV;
+    if (SAVED.ENV === undefined) delete process.env.ENV;
+    else process.env.ENV = SAVED.ENV;
   });
 
   it("sender prefers INTERNAL_SERVICE_TOKEN, then INTERNAL_SERVICE_KEY", () => {
@@ -75,5 +80,50 @@ describe("internal-service-token", () => {
     assert.equal(hasInternalServiceToken(), false);
     assert.equal(matchesInternalServiceToken("aivo-internal-dev-token"), false);
     assert.equal(internalServiceTokenCandidates().length, 0);
+  });
+
+  // Deferred item X9: a deployed service (production OR staging) never sends
+  // or accepts the public dev fallbacks; the old guard only covered production.
+  it("staging is deployed: no dev fallback is sent or accepted", () => {
+    setEnv({});
+    process.env.NODE_ENV = "staging";
+    assert.equal(internalServiceToken(), "");
+    assert.equal(hasInternalServiceToken(), false);
+    assert.equal(matchesInternalServiceToken("aivo-internal-dev-token"), false);
+    assert.equal(matchesInternalServiceToken("aivo-internal-dev-key"), false);
+    process.env.NODE_ENV = "test";
+    process.env.ENV = "staging";
+    assert.equal(internalServiceToken(), "");
+    assert.equal(matchesInternalServiceToken("aivo-internal-dev-token"), false);
+  });
+
+  it("isDeployedEnvironment reads NODE_ENV and ENV, any case", () => {
+    for (const env of [
+      { NODE_ENV: "production" },
+      { NODE_ENV: "staging" },
+      { NODE_ENV: " Production " },
+      { ENV: "production" },
+      { NODE_ENV: "development", ENV: "staging" },
+    ]) {
+      assert.equal(isDeployedEnvironment(env), true, JSON.stringify(env));
+    }
+    for (const env of [{}, { NODE_ENV: "test" }, { NODE_ENV: "development" }, { NODE_ENV: "" }]) {
+      assert.equal(isDeployedEnvironment(env), false, JSON.stringify(env));
+    }
+  });
+
+  it("internalSenderSecret sends the configured value, the dev value only locally, else nothing", () => {
+    assert.equal(internalSenderSecret("INTERNAL_SERVICE_TOKEN", { INTERNAL_SERVICE_TOKEN: "tok" }), "tok");
+    assert.equal(internalSenderSecret("INTERNAL_SERVICE_KEY", { INTERNAL_SERVICE_KEY: "key", NODE_ENV: "production" }), "key");
+    // Each name keeps its own value: KEY never borrows TOKEN.
+    assert.equal(internalSenderSecret("INTERNAL_SERVICE_KEY", { INTERNAL_SERVICE_TOKEN: "tok", NODE_ENV: "production" }), "");
+    for (const env of [{}, { NODE_ENV: "test" }, { NODE_ENV: "development" }]) {
+      assert.equal(internalSenderSecret("INTERNAL_SERVICE_TOKEN", env), "aivo-internal-dev-token");
+      assert.equal(internalSenderSecret("INTERNAL_SERVICE_KEY", env), "aivo-internal-dev-key");
+    }
+    for (const env of [{ NODE_ENV: "production" }, { NODE_ENV: "staging" }, { ENV: "production" }, { NODE_ENV: "staging", INTERNAL_SERVICE_TOKEN: "" }]) {
+      assert.equal(internalSenderSecret("INTERNAL_SERVICE_TOKEN", env), "", JSON.stringify(env));
+      assert.equal(internalSenderSecret("INTERNAL_SERVICE_KEY", env), "", JSON.stringify(env));
+    }
   });
 });

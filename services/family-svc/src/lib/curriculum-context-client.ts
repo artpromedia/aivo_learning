@@ -5,8 +5,9 @@
  * question the same way. `null` means "the resolver could not be reached or
  * refused" — callers must treat that as unknown, never as "no curriculum".
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
-const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 export async function fetchCurriculumContext(
   learnerId: string,

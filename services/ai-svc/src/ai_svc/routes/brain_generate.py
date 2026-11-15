@@ -513,7 +513,9 @@ async def brain_generate(
     # caller's server-side auth context (header) and the request body must
     # name the SAME tenant. A missing header is a missing assertion, not a
     # default.
-    if not x_tenant_id or not hmac.compare_digest(x_tenant_id, req.tenant_id):
+    if not x_tenant_id or not hmac.compare_digest(
+        x_tenant_id.encode("utf-8"), req.tenant_id.encode("utf-8")
+    ):
         raise _refuse(
             403,
             "tenant-scope-violation",

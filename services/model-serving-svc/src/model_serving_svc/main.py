@@ -20,6 +20,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from model_serving_svc.api_docs import fastapi_docs_kwargs
 from model_serving_svc.routes import (
     dataset_releases,
     deployments,
@@ -54,6 +55,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
+    # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
+    **fastapi_docs_kwargs(),
     title="AIVO Model Serving Gateway",
     version="1.0.0",
     description="The one authenticated internal gateway for self-hosted AIVO model inference. "

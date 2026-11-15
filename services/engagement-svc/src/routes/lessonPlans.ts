@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { lessonPlans } from "@aivo/db";
@@ -30,7 +31,7 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
     "engagement-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc).",
   );
 }
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 export function registerLessonPlanRoutes(
   app: FastifyInstance,

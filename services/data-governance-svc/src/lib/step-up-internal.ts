@@ -10,6 +10,7 @@
  * usable across a different operator's session; a header-PRESENCE check
  * (the pre-round-10 DSAR shape) accepted literally anything.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
 import type { StepUpScope } from "@aivo/security";
 import { actorOf } from "../routes/context.js";
@@ -23,8 +24,7 @@ function identityUrl(): string {
 }
 function internalKey(): string {
   return (
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
+    internalSenderSecret("INTERNAL_SERVICE_KEY")
   );
 }
 

@@ -16,6 +16,7 @@
  * route returns 4xx so the client can surface the real failure.
  */
 
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, isNull, or } from "drizzle-orm";
@@ -79,8 +80,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 const LEARNING_SVC_URL = process.env.LEARNING_SVC_URL ?? "http://localhost:3005";
 const INTERNAL_SERVICE_TOKEN =
-  process.env.INTERNAL_SERVICE_TOKEN ||
-  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 /**
  * Fire-and-forget: attach the tutor's grading outcome as feedback on the

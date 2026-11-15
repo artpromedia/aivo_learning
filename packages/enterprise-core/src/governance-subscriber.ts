@@ -12,6 +12,7 @@
  * affected record counts so the orchestrator can compute a reconciliation
  * checksum. See ADR 0034.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance } from "fastify";
 // Side-effect-free subpath (node:crypto only): the constant-time receiver
 // check without loading @aivo/security's root index and its key material.
@@ -57,8 +58,7 @@ export interface GovernanceHandlers {
 function resolveInternalKey(explicit?: string): string {
   if (explicit) return explicit;
   return (
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
+    internalSenderSecret("INTERNAL_SERVICE_KEY")
   );
 }
 

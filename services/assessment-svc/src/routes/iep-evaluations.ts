@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import { eq, and, or, desc, isNull } from "drizzle-orm";
 import { iepEvaluations, learners, learnerTeachers, users } from "@aivo/db";
@@ -14,8 +15,7 @@ import {
 
 const COMMS_URL = process.env.COMMS_SVC_URL || "http://localhost:3010";
 const INTERNAL_KEY =
-  process.env.INTERNAL_SERVICE_KEY ||
-  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+  internalSenderSecret("INTERNAL_SERVICE_KEY");
 const APP_URL = process.env.APP_URL || "http://localhost:5000";
 
 // Best-effort email dispatch — comms-svc failures must never block the

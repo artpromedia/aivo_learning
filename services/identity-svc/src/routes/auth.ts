@@ -35,6 +35,7 @@ import {
   isProvisionableOperatorRole,
   internalServiceToken,
   internalServiceTokenCandidates,
+  matchesInternalServiceToken,
 } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
@@ -417,11 +418,9 @@ const emailMatches = (email: string) => sql`lower(${users.email}) = ${normalizeE
  * comparison the previous single-candidate checks used.
  */
 function timingSafeInternalKeyMatch(provided: string): boolean {
-  const a = Buffer.from(provided);
-  return internalServiceTokenCandidates().some((candidate) => {
-    const b = Buffer.from(candidate);
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  });
+  // Every candidate is compared over SHA-256 digests: neither which one
+  // matched nor any secret's length shows in the response time.
+  return matchesInternalServiceToken(provided);
 }
 
 /**

@@ -13,6 +13,7 @@
  *     subscription, 409 provider_price_required, 503 provider_unconfigured /
  *     provider_update_unconfirmed; none of them writes a local row).
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { authorizeEnrollment, withEnrollmentAuthorization, certificationRequestContext } from "../lib/enrollment-qualification.js";
@@ -131,7 +132,7 @@ function ensureAllocator(user: JWTPayload, tenantId: string, reply: FastifyReply
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const IDENTITY_URL = process.env.IDENTITY_SVC_URL || (IS_PROD ? "" : "http://localhost:3001");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 /**
  * Step-up gate for plan changes. Delegates to identity-svc's

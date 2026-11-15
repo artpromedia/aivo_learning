@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { learners, resolveLearnerAccess, type LearnerRelationship } from "@aivo/db";
@@ -14,6 +13,8 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
   matchesLegacyInternalSecret,
+  isServedApiDocsUrl,
+  internalSenderSecret,
 } from "@aivo/security";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
@@ -39,7 +40,7 @@ declare module "fastify" {
  */
 export function expectedInternalServiceToken(): string {
   const configured = process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
-  return configured || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  return configured || internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 /**
@@ -47,7 +48,8 @@ export function expectedInternalServiceToken(): string {
  * (Bearer header / access_token cookie) or a matching x-service-token
  * header for trusted internal callers (brain-svc, tutor-svc, etc).
  *
- * Skips healthcheck and swagger paths so probes / docs remain reachable.
+ * Skips healthcheck paths, and /docs only while the docs are served
+ * (isServedApiDocsUrl), so probes / local docs remain reachable.
  * In production INTERNAL_SERVICE_TOKEN must be set; in dev a fallback
  * keeps local hacking unblocked.
  */
@@ -56,13 +58,20 @@ export function registerAuthHook(app: FastifyInstance): void {
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";
-    if (
-      req.method === "OPTIONS" ||
-      url === "/" ||
-      url.startsWith("/health") ||
-      url.startsWith("/docs") ||
-      url.startsWith("/json")
-    ) {
+    // Probes hit "/" and "/health" exactly (query ignored). A prefix match
+    // also let any route merely starting with /health (e.g. /health-report)
+    // through without a credential: the same class as the /docs bypass (X11).
+    const path = url.split("?", 1)[0];
+    if (req.method === "OPTIONS" || path === "/" || path === "/health") {
+      return;
+    }
+
+    // API docs (X11): exempt only /docs itself and paths under it, and only
+    // while learning-svc actually serves them (development/test, or staging
+    // with LEARNING_SVC_DOCS_ENABLED=1). The old "/docs" / "/json" prefix
+    // bypass let any route starting with either prefix (e.g. /docs-export,
+    // /json-import) skip authentication.
+    if (isServedApiDocsUrl(url, "learning-svc")) {
       return;
     }
 
@@ -210,10 +219,8 @@ function headerValue(request: FastifyRequest, name: string): string | null {
 
 function serviceTokenMatches(presented: string | null): boolean {
   const expected = expectedInternalServiceToken();
-  if (!expected || !presented) return false;
-  const a = Buffer.from(presented);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  // Constant time over SHA-256 digests, so the secret's length is not revealed either.
+  return matchesLegacyInternalSecret(presented, expected);
 }
 
 /** The named internal caller, when the request carries a valid service token. */

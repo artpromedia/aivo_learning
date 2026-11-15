@@ -27,6 +27,7 @@
  * verbatim so the console surfaces it honestly rather than pretending the write
  * succeeded.
  */
+import { internalServiceToken } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireCapability } from "../lib/auth.js";
 import { logAuditEvent } from "./audit.js";
@@ -43,10 +44,9 @@ function requireUrl(name: string, devDefault: string): string {
 // Resolved at call time (not import time) so the value tracks env changes and
 // stays testable; requireUrl still fails closed in production when unset.
 const curriculumBase = (): string => requireUrl("CURRICULUM_SVC_URL", "http://localhost:3013");
-const serviceToken = (): string =>
-  process.env.INTERNAL_SERVICE_TOKEN ||
-  process.env.INTERNAL_SERVICE_KEY ||
-  (IS_PROD ? "" : "aivo-internal-dev-token");
+// INTERNAL_SERVICE_TOKEN, then INTERNAL_SERVICE_KEY, then the public dev
+// token in local development only (never in production or staging: X9).
+const serviceToken = (): string => internalServiceToken();
 
 type Method = "GET" | "POST" | "PUT" | "DELETE";
 

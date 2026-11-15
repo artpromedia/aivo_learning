@@ -8,7 +8,7 @@ import type { Learner } from "@/lib/contracts/types";
 import { NextResponse } from "next/server";
 import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
-import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
+import { toLearnerDto, gradeAge, gradeBand, UNKNOWN_LEVEL_FALLBACK } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
 import { fetchOnboardingStages } from "@/server/services/family/onboarding-stages";
 import {
@@ -51,6 +51,12 @@ export const dynamic = "force-dynamic";
  * family-svc's feed carries only `{id, name}`. The `age: 0` and `gradeBand: ""` set here are
  * placeholders the contract requires, not facts: GET replaces them from the canonical record
  * (familyOnlyPlacement) or marks the learner `placementUnavailable`.
+ *
+ * D12: the feed says nothing about the functioning level, the IEP or setup either. The level is
+ * the repository's safe-unknown fallback (UNKNOWN_LEVEL_FALLBACK, SUPPORTED: never the densest
+ * screen), and both it and `hasIep` are listed in `withheld`, the marker that says "not a fact
+ * about this learner". `status` starts as `setup_needed` and GET replaces it from the canonical
+ * onboarding stage when assessment-svc answers for the learner.
  */
 type FamilyRoster =
   | { kind: "notConfigured" }
@@ -105,10 +111,11 @@ async function fetchLearnersFromFamilySvc(actor: {
       lastName,
       age: 0,
       gradeBand: "",
-      functioningLevel: 1,
+      functioningLevel: UNKNOWN_LEVEL_FALLBACK,
       status: "setup_needed",
       streakDays: 0,
       hasIep: false,
+      withheld: ["functioningLevel", "hasIep"],
       guardianIds: [actor.id],
     };
   }) };
@@ -304,8 +311,10 @@ export async function GET() {
     if (fromFamily.kind === "unavailable") {
       return fail("ROSTER_UNAVAILABLE", "We could not load your learners right now. Please try again shortly.", 503);
     }
+    const familyOnlyIds = new Set<string>();
     if (fromFamily.kind === "ok") {
       const localIds = new Set(data.map((l) => l.id));
+      for (const l of fromFamily.learners) if (!localIds.has(l.id)) familyOnlyIds.add(l.id);
       // A family-only learner has no local row to read a grade or an age
       // from. Its placement is the canonical one when identity-svc answered
       // for it; otherwise it is marked `placementUnavailable`, so no surface
@@ -328,6 +337,9 @@ export async function GET() {
         if (!stage) continue;
         learner.onboardingStage = stage.onboardingStage;
         learner.setupComplete = stage.setupComplete;
+        // A family-only learner has no local evidence: its status is the
+        // canonical answer, not the placeholder.
+        if (familyOnlyIds.has(learner.id)) learner.status = stage.setupComplete ? "active" : "setup_needed";
       }
     }
 

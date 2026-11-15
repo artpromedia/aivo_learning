@@ -18,7 +18,9 @@ const DRIVER_MESSAGE =
 
 test("a 500 answers a generic body, never the driver message; a 4xx keeps its message", async () => {
   const tokenWas = process.env.INTERNAL_SERVICE_TOKEN;
-  delete process.env.INTERNAL_SERVICE_TOKEN;
+  // The internal route fails closed without a configured token (X8), so the
+  // probe presents one; the assertion is about the 500 body, not the auth.
+  process.env.INTERNAL_SERVICE_TOKEN = "synthetic-assessment-internal-token-0123";
   const { buildApp } = await import("../src/index.js");
   const failingDb = {
     select() {
@@ -28,7 +30,11 @@ test("a 500 answers a generic body, never the driver message; a 4xx keeps its me
   const app = await buildApp(failingDb as any);
   await app.ready();
   try {
-    const res = await app.inject({ method: "GET", url: "/internal/outbox-backlog" });
+    const res = await app.inject({
+      method: "GET",
+      url: "/internal/outbox-backlog",
+      headers: { "x-service-token": "synthetic-assessment-internal-token-0123" },
+    });
     assert.equal(res.statusCode, 500, res.body);
     assert.deepEqual(res.json(), { error: "Internal Server Error" });
     assert.doesNotMatch(res.body, /theta|administered|params|Failed query/);

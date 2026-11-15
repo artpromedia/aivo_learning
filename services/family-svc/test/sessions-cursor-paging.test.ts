@@ -20,7 +20,8 @@
  *      learner's row never surfaces another learner's sessions;
  *   7. a cursor past the oldest row returns [];
  *   8. endsAt is the recorded completion, or null when the session never
- *      completed (no fabricated start + 30 minutes).
+ *      completed (no fabricated start + 30 minutes) — on the sessions route
+ *      and on the calendar route (D2).
  *
  * Skips when DATABASE_URL is not set (repo convention; fails under
  * AIVO_REQUIRE_DB_CERTIFICATION=1).
@@ -331,5 +332,22 @@ test("endsAt is the recorded completion, or null when the session never complete
   for (const row of open.body) {
     assert.equal(row.endsAt, null, `${row.id}: an unknown end is null, never a fabricated time`);
     assert.equal(typeof row.startsAt, "string");
+  }
+});
+
+test("D2: the calendar route reports the same recorded end, or null, never start + 30 minutes", { skip: SKIP }, async () => {
+  const calendarUrl = (learnerId: string) => `/api/family/learners/${learnerId}/calendar`;
+  const done = await inject(calendarUrl(ctx.learnerId), ctx.tokens.parent);
+  assert.equal(done.status, 200);
+  const newest = done.body.find((e: any) => e.id === ctx.expectedIds[0]);
+  assert.ok(newest, "the newest session is a calendar event");
+  assert.equal(newest.endsAt, new Date(BASE + 25 * MINUTE).toISOString(), "the recorded completion");
+  const open = await inject(calendarUrl(ctx.tieLearnerId), ctx.tokens.parent);
+  assert.equal(open.status, 200);
+  const sessionEvents = open.body.filter((e: any) => ctx.tieIds.includes(e.id));
+  assert.equal(sessionEvents.length, 7);
+  for (const e of sessionEvents) {
+    assert.equal(e.endsAt, null, `${e.id}: a never-completed session's end is unknown`);
+    assert.ok(Number.isFinite(Date.parse(e.startsAt)));
   }
 });

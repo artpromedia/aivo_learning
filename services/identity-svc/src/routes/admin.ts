@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import {
   users,
@@ -54,6 +55,14 @@ import {
   mutateLegacyCustomerUser,
   type LegacyUserMutationInput,
 } from "../lib/legacy-user-mutation.js";
+import { createCounter, createLogger } from "@aivo/observability";
+import { describeScimUserWriteFailure } from "../lib/scim-user-write.js";
+
+// create-team-member answers a failed create itself (500 create_failed), and
+// Fastify runs with `logger: false` here, so the service's error handler never
+// sees the failure: this logger and counter are where operators see it.
+const teamMemberLogger = createLogger("identity-svc.admin");
+const teamMemberCreateFailed = createCounter("identity_admin_team_member_create_failed_total", ["sqlstate"]);
 
 // Sprint 10: legacy admin reads now live behind admin-svc. Mark them
 // deprecated for one cycle (default 90 days). Mutations remain canonical
@@ -91,8 +100,7 @@ async function sendDistrictAdminInvite(input: {
   inviteUrl: string;
 }): Promise<{ inviteUrl?: string }> {
   const internalKey =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+    internalSenderSecret("INTERNAL_SERVICE_KEY");
   const response = await fetch(`${COMMS_SVC_URL}/api/comms/internal/district-admin-invite`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-internal-key": internalKey },
@@ -946,20 +954,11 @@ export async function registerAdminRoutes(app: FastifyInstance) {
             email: { type: "string", format: "email" },
             role: {
               type: "string",
-              enum: [
-                "PARENT",
-                "LEARNER",
-                "TEACHER",
-                "CAREGIVER",
-                "THERAPIST",
-                "PLATFORM_ADMIN",
-                "SALES",
-                "MARKETING",
-                "CUSTOMER_CARE",
-                "SUPPORT",
-                "FINANCE",
-                "DEVOPS",
-              ],
+              // Customer roles only (X25). Platform staff are created through
+              // the staff lifecycle (/api/admin/staff); a platform role is
+              // refused by the schema, and the handler guard below stays as
+              // defense in depth.
+              enum: ["PARENT", "LEARNER", "TEACHER", "CAREGIVER", "THERAPIST"],
             },
             tenantId: { type: "string" },
           },
@@ -1000,30 +999,53 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
       const tempPassword = crypto.randomBytes(6).toString("base64url");
 
-      const [member] = await db
-        .insert(users)
-        .values({
-          email,
-          passwordHash: await argon2.hash(tempPassword),
-          name,
-          role: role as any,
-          tenantId,
-        })
-        .returning();
+      const passwordHash = await argon2.hash(tempPassword);
 
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.created_by_admin",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: member.id,
-        details: { email, role, tenantId: member.tenantId || null },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: member.tenantId || null,
-      });
+      // X25: the account and its audit row commit together. An account an
+      // operator minted with a temporary password never exists without its
+      // audit row; a failed append rolls the insert back.
+      let member: any;
+      try {
+        member = await db.transaction(async (tx: any) => {
+          const [inserted] = await tx
+            .insert(users)
+            .values({
+              email,
+              passwordHash,
+              name,
+              role: role as any,
+              tenantId,
+            })
+            .returning();
+          await appendAudit(tx, "admin_audit_log", adminAuditLog, {
+            action: "user.created_by_admin",
+            actorId: req.user.sub,
+            actorEmail: req.user.email || "",
+            actorRole: req.user.role,
+            onBehalfOfId: null,
+            resourceType: "user",
+            resourceId: inserted.id,
+            details: { email, role, tenantId: inserted.tenantId || null },
+            ipAddress: clientIp(req),
+            userAgent: (req.headers["user-agent"] as string) || null,
+            tenantId: inserted.tenantId || null,
+          });
+          return inserted;
+        });
+      } catch (err) {
+        // Shape-checked fields only: the driver message quotes the statement,
+        // including the new account's email and password hash.
+        const fields = describeScimUserWriteFailure(err);
+        teamMemberCreateFailed.increment(1, { sqlstate: fields.sqlstate });
+        teamMemberLogger.error("create-team-member failed; transaction rolled back", {
+          ...fields,
+          request_id: typeof req.id === "string" ? req.id : null,
+          tenantId: tenantId ?? null,
+        });
+        return reply
+          .status(500)
+          .send({ error: "Team member could not be created; no change was applied", code: "create_failed" });
+      }
 
       return {
         user: {

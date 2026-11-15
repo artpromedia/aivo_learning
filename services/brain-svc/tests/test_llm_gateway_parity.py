@@ -27,6 +27,7 @@ BRAIN_GENERATE = AI_SVC_SRC / "routes" / "brain_generate.py"
 ROUTING_RECEIPTS = AI_SVC_SRC / "services" / "routing_receipts.py"
 AI_SVC_GATEWAY = AI_SVC_SRC / "services" / "llm_gateway.py"
 AI_SVC_AUTH = AI_SVC_SRC / "auth.py"
+AI_SVC_INTERNAL_SECRET = AI_SVC_SRC / "internal_secret.py"
 
 
 def _literal(path: Path, name: str):
@@ -107,7 +108,11 @@ def test_internal_auth_header_and_dev_token_match_ai_svc():
     assert "require_internal_service" in route_source
     assert 'alias="X-Internal-Auth"' in auth_source
     assert 'alias="X-Tenant-Id"' in route_source and 'alias="X-Request-Id"' in route_source
-    assert f'"{ai_svc_client.DEV_INTERNAL_AI_TOKEN}"' in auth_source
+    # ai-svc resolves INTERNAL_AI_TOKEN through ai_svc.internal_secret (X9:
+    # the dev default applies in local development only); that module holds
+    # the dev token brain-svc must match.
+    assert 'internal_sender_secret("INTERNAL_AI_TOKEN")' in auth_source
+    assert f'"INTERNAL_AI_TOKEN": "{ai_svc_client.DEV_INTERNAL_AI_TOKEN}"' in AI_SVC_INTERNAL_SECRET.read_text()
 
 
 def test_brain_svc_carries_no_model_chain_while_ai_svc_still_does():

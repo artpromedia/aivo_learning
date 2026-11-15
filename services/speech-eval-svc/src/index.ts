@@ -4,6 +4,7 @@ import { resolveCorsOrigins } from "@aivo/security";
 import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { apiDocsEnabled } from "@aivo/security";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
@@ -52,7 +53,11 @@ export async function buildApp() {
       },
     },
   });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // Swagger UI (/docs, /docs/json) is never served in production and in
+  // staging only with SPEECH_EVAL_SVC_DOCS_ENABLED=1 (X11, @aivo/security api-docs).
+  if (apiDocsEnabled("speech-eval-svc")) {
+    await app.register(swaggerUI, { routePrefix: "/docs" });
+  }
 
   // B05 (F05): the attempts contract and the per-learner consent verdict
   // need the shared database. Optional: without DATABASE_URL the legacy

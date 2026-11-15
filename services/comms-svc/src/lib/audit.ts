@@ -51,7 +51,12 @@ export interface EmitCommsAuditInput {
   details?: Record<string, unknown>;
 }
 
-export async function emitCommsAudit(input: EmitCommsAuditInput): Promise<void> {
+/**
+ * Append one comms audit row. Never throws: a failed append is logged and
+ * reported as `false` so a caller that must say so (the Speech Buddy safety
+ * route, X14) can; callers that ignore the result keep the old behaviour.
+ */
+export async function emitCommsAudit(input: EmitCommsAuditInput): Promise<boolean> {
   const auth = (input.request as any).auth ?? {};
   try {
     await appendAudit(input.db, "audit_events", auditEvents, {
@@ -75,6 +80,7 @@ export async function emitCommsAudit(input: EmitCommsAuditInput): Promise<void> 
         null,
       userAgent: input.request.headers["user-agent"] ?? null,
     });
+    return true;
   } catch (err) {
     input.request.log.warn(
       {
@@ -84,5 +90,6 @@ export async function emitCommsAudit(input: EmitCommsAuditInput): Promise<void> 
       },
       "comms-svc audit append failed",
     );
+    return false;
   }
 }

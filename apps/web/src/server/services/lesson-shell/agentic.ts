@@ -15,6 +15,7 @@
  * invented `available: true`. The session route is used only when the
  * server explicitly said `available: true` with a usable path.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { PrepareLessonResponse } from "@aivo/lesson-shell/server";
 
 export type PrepareAgentic = NonNullable<PrepareLessonResponse["agentic"]>;
@@ -41,8 +42,7 @@ export async function resolveAgenticForPrepare(
   // with the shared dev default outside production (tutor-svc's auth hook
   // accepts exactly that pair).
   const token =
-    env.INTERNAL_SERVICE_TOKEN ||
-    (env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN", env);
   if (!base || !token) return { ...UNREACHABLE };
   try {
     const res = await doFetch(

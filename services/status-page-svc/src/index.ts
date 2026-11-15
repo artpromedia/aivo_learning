@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
+import { apiDocsEnabled } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
@@ -53,7 +54,11 @@ export async function buildApp(
       },
     },
   });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // Swagger UI (/docs, /docs/json) is never served in production and in
+  // staging only with STATUS_PAGE_SVC_DOCS_ENABLED=1 (X11, @aivo/security api-docs).
+  if (apiDocsEnabled("status-page-svc")) {
+    await app.register(swaggerUI, { routePrefix: "/docs" });
+  }
 
   // Persistence: components/incidents/updates/maintenances/subscribers live
   // in Postgres (one row per entity, optimistic locking) so state survives

@@ -81,7 +81,10 @@ import {
  * Append a SCIM audit event to the hash-chained admin audit log. Throws when
  * the append fails. USER mutations call this with their transaction handle:
  * an account change an IdP made must never exist without its audit row, so
- * the failure rolls the mutation (and the session revocation) back.
+ * the failure rolls the mutation (and the session revocation) back. GROUP
+ * mutations do the same (X24): the class-group write and its audit row share
+ * one transaction, and a refusal that writes nothing still fails the request
+ * when its audit row cannot be written.
  */
 async function appendScimAudit(
   db: any,
@@ -106,27 +109,6 @@ async function appendScimAudit(
     userAgent: (req.headers["user-agent"] as string) || null,
     tenantId: ctx.tenantId,
   });
-}
-
-/**
- * Best-effort variant for the GROUP routes: their mutation has already
- * committed, so a transient audit-write failure is swallowed rather than
- * reported to the IdP as a failed push.
- */
-async function emitScimAudit(
-  db: any,
-  action: string,
-  ctx: ScimContext,
-  resourceType: "user" | "group",
-  resourceId: string,
-  req: any,
-  details: Record<string, any> = {},
-) {
-  try {
-    await appendScimAudit(db, action, ctx, resourceType, resourceId, req, details);
-  } catch {
-    // intentionally swallowed — see comment above
-  }
 }
 
 const SCIM_PROVISIONABLE_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "THERAPIST"]);
@@ -771,16 +753,49 @@ export async function registerScimRoutes(app: FastifyInstance) {
       return scimError(reply, 400, "displayName is required", "invalidValue");
     }
 
-    const mapping = await applyClassGroupMapping(db, tenantId, displayName);
-    if (!mapping.ok) {
-      // Recorded for district review — explicitly NOT silently dropped.
-      await recordUnmappedGroup(db, tenantId, displayName, mapping.reason, {
-        externalId: body.externalId ?? null,
-        memberCount: memberIds.length,
+    // The mapping, the member sync and the audit row commit together (X24):
+    // a class an IdP created or re-staffed never exists without its audit row,
+    // and an unmapped push is recorded for review only with its audit row.
+    let outcome:
+      | { kind: "unmapped"; reason: "not_class_convention" | "unknown_school" }
+      | { kind: "mapped"; mapping: Extract<Awaited<ReturnType<typeof applyClassGroupMapping>>, { ok: true }> };
+    try {
+      outcome = await db.transaction(async (tx: any) => {
+        const mapping = await applyClassGroupMapping(tx, tenantId, displayName);
+        if (!mapping.ok) {
+          // Recorded for district review — explicitly NOT silently dropped.
+          await recordUnmappedGroup(tx, tenantId, displayName, mapping.reason, {
+            externalId: body.externalId ?? null,
+            memberCount: memberIds.length,
+          });
+          await appendScimAudit(tx, "SCIM_GROUP_UNMAPPED", req.scim as ScimContext, "group", displayName, req, {
+            reason: mapping.reason,
+          });
+          return { kind: "unmapped" as const, reason: mapping.reason };
+        }
+        const { applied, unknown } = await applyClassGroupMembers(
+          tx,
+          tenantId,
+          mapping.classroom,
+          mapping.school.id,
+          memberIds,
+        );
+        await appendScimAudit(
+          tx,
+          "SCIM_GROUP_MAPPED",
+          req.scim as ScimContext,
+          "group",
+          mapping.classroom.id,
+          req,
+          { displayName, created: mapping.created, members: applied.length, unknownMembers: unknown.length },
+        );
+        return { kind: "mapped" as const, mapping };
       });
-      await emitScimAudit(db, "SCIM_GROUP_UNMAPPED", req.scim as ScimContext, "group", displayName, req, {
-        reason: mapping.reason,
-      });
+    } catch (err) {
+      return scimUserWriteFailure(reply, req, "group_map", err);
+    }
+    if (outcome.kind === "unmapped") {
+      const mapping = outcome;
       const detail =
         mapping.reason === "unknown_school"
           ? `No school named "${parseClassGroupName(displayName)?.schoolName}" exists in this district. The push was recorded for review on the AIVO SIS page.`
@@ -788,22 +803,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
       return scimError(reply, 400, detail, "invalidValue");
     }
 
-    const { applied, unknown } = await applyClassGroupMembers(
-      db,
-      tenantId,
-      mapping.classroom,
-      mapping.school.id,
-      memberIds,
-    );
-    await emitScimAudit(
-      db,
-      "SCIM_GROUP_MAPPED",
-      req.scim as ScimContext,
-      "group",
-      mapping.classroom.id,
-      req,
-      { displayName, created: mapping.created, members: applied.length, unknownMembers: unknown.length },
-    );
+    const { mapping } = outcome;
     const fresh = await loadTenantClassroom(tenantId, mapping.classroom.id);
     const members = fresh ? await classGroupMembers(tenantId, fresh.classroom) : [];
     reply
@@ -856,53 +856,61 @@ export async function registerScimRoutes(app: FastifyInstance) {
     }
     let applied = 0;
     let removed = 0;
-    for (const op of ops) {
-      const verb = String(op.op || "").toLowerCase();
-      const path = String(op.path || "");
-      if (verb === "add" && (path === "members" || !path)) {
-        const ids = (Array.isArray(op.value) ? op.value : [op.value])
-          .map((v: any) => String(v?.value ?? v ?? ""))
-          .filter(Boolean);
-        const res = await applyClassGroupMembers(db, tenantId, found.classroom, found.school.id, ids);
-        applied += res.applied.length;
-      } else if (verb === "remove" && path.startsWith("members")) {
-        // Entra style: filter expression in path; Okta also sends op.value
-        // arrays. Support both.
-        const m = MEMBER_FILTER_RE.exec(path);
-        const ids = m
-          ? [m[1]]
-          : (Array.isArray(op.value) ? op.value : [op.value])
+    // Every operation and the audit row commit together (X24). A refused
+    // operation rolls back the ones applied before it, so the IdP's 400 means
+    // nothing changed.
+    try {
+      await db.transaction(async (tx: any) => {
+        for (const op of ops) {
+          const verb = String(op.op || "").toLowerCase();
+          const path = String(op.path || "");
+          if (verb === "add" && (path === "members" || !path)) {
+            const ids = (Array.isArray(op.value) ? op.value : [op.value])
               .map((v: any) => String(v?.value ?? v ?? ""))
               .filter(Boolean);
-        for (const userId of ids) {
-          await removeClassGroupMember(db, tenantId, found.classroom, found.school.id, userId);
-          removed += 1;
-        }
-      } else if (verb === "replace" && (path === "displayName" || !path)) {
-        const next = typeof op.value === "string" ? op.value : op.value?.displayName;
-        if (typeof next === "string" && next.trim()) {
-          const parsed = parseClassGroupName(next);
-          if (!parsed) {
-            return scimError(
-              reply,
-              400,
-              "displayName must keep the `Class: <School Name> / <Class Name>` convention",
-              "invalidValue",
-            );
+            const res = await applyClassGroupMembers(tx, tenantId, found.classroom, found.school.id, ids);
+            applied += res.applied.length;
+          } else if (verb === "remove" && path.startsWith("members")) {
+            // Entra style: filter expression in path; Okta also sends op.value
+            // arrays. Support both.
+            const m = MEMBER_FILTER_RE.exec(path);
+            const ids = m
+              ? [m[1]]
+              : (Array.isArray(op.value) ? op.value : [op.value])
+                  .map((v: any) => String(v?.value ?? v ?? ""))
+                  .filter(Boolean);
+            for (const userId of ids) {
+              await removeClassGroupMember(tx, tenantId, found.classroom, found.school.id, userId);
+              removed += 1;
+            }
+          } else if (verb === "replace" && (path === "displayName" || !path)) {
+            const next = typeof op.value === "string" ? op.value : op.value?.displayName;
+            if (typeof next === "string" && next.trim()) {
+              const parsed = parseClassGroupName(next);
+              if (!parsed) {
+                throw new ScimUserWriteRefusal(
+                  400,
+                  "displayName must keep the `Class: <School Name> / <Class Name>` convention",
+                  "invalidValue",
+                );
+              }
+              await tx
+                .update(classrooms)
+                .set({ name: parsed.className })
+                .where(eq(classrooms.id, found.classroom.id));
+            }
+          } else {
+            throw new ScimUserWriteRefusal(400, `Unsupported PatchOp: ${verb} ${path}`, "invalidPath");
           }
-          await db
-            .update(classrooms)
-            .set({ name: parsed.className })
-            .where(eq(classrooms.id, found.classroom.id));
         }
-      } else {
-        return scimError(reply, 400, `Unsupported PatchOp: ${verb} ${path}`, "invalidPath");
-      }
+        await appendScimAudit(tx, "SCIM_GROUP_PATCHED", req.scim as ScimContext, "group", id, req, {
+          added: applied,
+          removed,
+        });
+      });
+    } catch (err) {
+      return scimUserWriteFailure(reply, req, "group_patch", err);
     }
-    await emitScimAudit(db, "SCIM_GROUP_PATCHED", req.scim as ScimContext, "group", id, req, {
-      added: applied,
-      removed,
-    });
     const fresh = await loadTenantClassroom(tenantId, id);
     const members = fresh ? await classGroupMembers(tenantId, fresh.classroom) : [];
     reply
@@ -923,17 +931,24 @@ export async function registerScimRoutes(app: FastifyInstance) {
       ? body.members.map((m: any) => String(m?.value ?? "")).filter(Boolean)
       : [];
     // Full replace: clear teacher-of-record, then re-apply the pushed set.
-    await db.update(classrooms).set({ teacherId: null }).where(eq(classrooms.id, found.classroom.id));
-    const { applied } = await applyClassGroupMembers(
-      db,
-      tenantId,
-      { ...found.classroom, teacherId: null },
-      found.school.id,
-      memberIds,
-    );
-    await emitScimAudit(db, "SCIM_GROUP_REPLACED", req.scim as ScimContext, "group", id, req, {
-      members: applied.length,
-    });
+    // The clear, the re-apply and the audit row commit together (X24).
+    try {
+      await db.transaction(async (tx: any) => {
+        await tx.update(classrooms).set({ teacherId: null }).where(eq(classrooms.id, found.classroom.id));
+        const { applied } = await applyClassGroupMembers(
+          tx,
+          tenantId,
+          { ...found.classroom, teacherId: null },
+          found.school.id,
+          memberIds,
+        );
+        await appendScimAudit(tx, "SCIM_GROUP_REPLACED", req.scim as ScimContext, "group", id, req, {
+          members: applied.length,
+        });
+      });
+    } catch (err) {
+      return scimUserWriteFailure(reply, req, "group_replace", err);
+    }
     const fresh = await loadTenantClassroom(tenantId, id);
     const members = fresh ? await classGroupMembers(tenantId, fresh.classroom) : [];
     reply
@@ -944,31 +959,39 @@ export async function registerScimRoutes(app: FastifyInstance) {
   app.delete("/scim/v2/Groups/:id", async (req: any, reply) => {
     const { id } = req.params as { id: string };
     if (SCIM_GROUPS.some((g) => g.id === id)) {
-      await emitScimAudit(
-        db,
-        "SCIM_GROUP_DELETE_REFUSED",
-        req.scim as ScimContext,
-        "group",
-        id,
-        req,
-        { reason: "role_group", groupType: "role" },
-      );
+      try {
+        await appendScimAudit(
+          db,
+          "SCIM_GROUP_DELETE_REFUSED",
+          req.scim as ScimContext,
+          "group",
+          id,
+          req,
+          { reason: "role_group", groupType: "role" },
+        );
+      } catch (err) {
+        return scimUserWriteFailure(reply, req, "group_delete_refused", err);
+      }
       return scimError(reply, 400, ROLE_GROUP_REFUSAL, "mutability");
     }
     // Classes hold enrollment history — deleting them from an IdP group
     // push would destroy district data. Refuse with a clear next step.
     // Refusal is still an auditable attempt (an IdP tried to remove a
     // class group) — record it so the district can spot misconfigured
-    // push rules from their side.
-    await emitScimAudit(
-      db,
-      "SCIM_GROUP_DELETE_REFUSED",
-      req.scim as ScimContext,
-      "group",
-      id,
-      req,
-      { reason: "class_group_immutable", groupType: "class" },
-    );
+    // push rules from their side. An unrecorded attempt fails the request (X24).
+    try {
+      await appendScimAudit(
+        db,
+        "SCIM_GROUP_DELETE_REFUSED",
+        req.scim as ScimContext,
+        "group",
+        id,
+        req,
+        { reason: "class_group_immutable", groupType: "class" },
+      );
+    } catch (err) {
+      return scimUserWriteFailure(reply, req, "group_delete_refused", err);
+    }
     return scimError(
       reply,
       400,

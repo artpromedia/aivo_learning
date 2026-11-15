@@ -6,12 +6,13 @@
  * posts a hash-chained audit event to audit-svc. Fire-and-forget: failures
  * log only, never block the request.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { ImpersonatedRequestAuditEvent } from "@aivo/enterprise-core";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
 
 function serviceToken(): string {
-  return process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token";
+  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 export function emitImpersonationRequestAudit(event: ImpersonatedRequestAuditEvent): void {

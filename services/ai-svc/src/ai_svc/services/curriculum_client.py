@@ -33,6 +33,7 @@ from typing import Any
 
 import httpx
 
+from ..internal_secret import internal_sender_secret
 from ..log_redaction import content_digest
 
 logger = logging.getLogger("ai-svc.curriculum_client")
@@ -57,12 +58,11 @@ def _curriculum_url(path: str) -> str:
 
 
 # curriculum-svc requires auth (service token or verified JWT). We send the
-# internal service token; in dev both services share the documented fallback.
-_DEV_SERVICE_TOKEN = "aivo-internal-dev-token"  # noqa: S105 (dev-only fallback)
-
-
+# internal service token; in local development both services share the
+# documented fallback. Production and staging never send it (X9): an unset
+# token sends an empty header, which curriculum-svc refuses.
 def _service_headers() -> dict[str, str]:
-    return {"X-Service-Token": os.environ.get("INTERNAL_SERVICE_TOKEN") or _DEV_SERVICE_TOKEN}
+    return {"X-Service-Token": internal_sender_secret("INTERNAL_SERVICE_TOKEN")}
 
 
 # ai-svc speaks 7 subjects; curriculum-svc's catalogue currently covers a

@@ -12,6 +12,7 @@
  * Modeled on `expiryReminderService.ts`; writes the same `billing_daily_job_runs`
  * history for the admin Daily Batch card.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { sql } from "drizzle-orm";
 import type { JobOutcome } from "@aivo/scheduling";
 
@@ -68,7 +69,7 @@ async function defaultSendReminder(input: {
   daysLeft: number;
 }): Promise<{ ok: boolean; error?: string }> {
   const url = process.env.COMMS_SVC_URL ?? "http://comms-svc:3010";
-  const internalKey = process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key";
+  const internalKey = internalSenderSecret("INTERNAL_SERVICE_KEY");
   try {
     const res = await fetch(`${url}/api/comms/internal/trial-ending`, {
       method: "POST",

@@ -6,6 +6,7 @@
  * audit-svc. Like the safety evaluator emitter, audit-write failures never
  * block the response — they log a warn breadcrumb and return.
  */
+import { internalSenderSecret, isDeployedEnvironment } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
@@ -14,8 +15,9 @@ const AUDIT_TIMEOUT_MS = Number(process.env.AUDIT_TIMEOUT_MS ?? 1500);
 function serviceToken(): string {
   const configured = process.env.INTERNAL_SERVICE_TOKEN ?? "";
   if (configured) return configured;
-  if (process.env.NODE_ENV === "production") return "\0PROD_TOKEN_NOT_CONFIGURED\0";
-  return "aivo-internal-dev-token";
+  // Production and staging never present the public dev token (X9).
+  if (isDeployedEnvironment()) return "\0PROD_TOKEN_NOT_CONFIGURED\0";
+  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 export type RegistryAuditAction =

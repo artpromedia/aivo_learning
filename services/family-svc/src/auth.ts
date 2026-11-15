@@ -1,7 +1,8 @@
 import { FastifyRequest, FastifyReply } from "fastify";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import {
   learners,
+  runPrincipalScoped,
   authorizeLearnerRead,
   resolveTeacherLink,
   type LearnerReadDecision,
@@ -97,27 +98,43 @@ export { verifyParentOwnership, runPrincipalScoped as runScoped } from "@aivo/db
  * empty quiz list because the list route trusted `sub` verbatim. Resolution
  * order: the signed learnerId claim, then sub AS a learners.id (legacy
  * tokens), then sub as the learner's users.id. Null = not resolvable.
+ *
+ * X35: `learners` is row-level-secured, so on the non-bypassing app_runtime
+ * role an unscoped read sees no rows and a LEARNER token without the
+ * learnerId claim resolved to null (quiz submit answered 400 / 403). The
+ * lookup now runs through the service's tenant-context seam (`runScoped`,
+ * the same one the quiz routes use) and is bounded to the token's tenant, so
+ * a token can never resolve to a learner of another tenant either. A token
+ * whose tenant claim is not a UUID has no tenant context to enter; it reads
+ * unscoped as before (which on app_runtime sees no learner rows, as
+ * `runScoped` decides for such a caller everywhere).
  */
 export async function resolveLearnerRowId(
   db: ReturnType<typeof import("@aivo/db").createDb>,
-  claims: Pick<AuthUser, "sub" | "role" | "learnerId">,
+  claims: Pick<AuthUser, "sub" | "role" | "learnerId" | "tenantId">,
 ): Promise<string | null> {
   if (claims.role !== "LEARNER") return null;
   if (isUuid(claims.learnerId ?? "")) return claims.learnerId as string;
   if (!isUuid(claims.sub)) return null;
-  try {
-    const [byRow] = await db
+  const sub = claims.sub;
+  const scoped = isUuid(claims.tenantId);
+  const inTenant = (cond: ReturnType<typeof eq>) => (scoped ? and(cond, eq(learners.tenantId, claims.tenantId)) : cond);
+  const lookup = async (q: any): Promise<string | null> => {
+    const [byRow] = await q
       .select({ id: learners.id })
       .from(learners)
-      .where(eq(learners.id, claims.sub))
+      .where(inTenant(eq(learners.id, sub)))
       .limit(1);
     if (byRow) return byRow.id;
-    const [byUser] = await db
+    const [byUser] = await q
       .select({ id: learners.id })
       .from(learners)
-      .where(eq(learners.userId, claims.sub))
+      .where(inTenant(eq(learners.userId, sub)))
       .limit(1);
     return byUser?.id ?? null;
+  };
+  try {
+    return scoped ? await runPrincipalScoped(db, claims, lookup) : await lookup(db);
   } catch {
     return null;
   }

@@ -28,6 +28,7 @@
  * per tutorKey so a chatty learner costs one probe per window, not one per
  * turn; the probe itself gets a 1.5s budget (same as the prepare path).
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 
 export type TutorGovernanceMode = "embedded" | "tutor-killed" | "tutor-paused";
 
@@ -88,8 +89,7 @@ export async function resolveTutorGovernance(
   // x-service-token, with the shared dev default outside production. Without
   // a token the probe cannot authenticate — fail open, don't fail chat.
   const token =
-    env.INTERNAL_SERVICE_TOKEN ||
-    (env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN", env);
   if (!token) return { ...EMBEDDED };
 
   const hit = cache.get(tutorKey);

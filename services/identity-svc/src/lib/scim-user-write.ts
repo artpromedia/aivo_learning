@@ -26,7 +26,18 @@ const userWriteFailed = createCounter("identity_scim_user_write_failed_total", [
   "sqlstate",
 ]);
 
-export type ScimUserWriteOperation = "create" | "replace" | "patch" | "deactivate";
+export type ScimUserWriteOperation =
+  | "create"
+  | "replace"
+  | "patch"
+  | "deactivate"
+  // Group writes (X24): the class-group mutation and its audit row share one
+  // transaction, so a failure is reported through the same path.
+  | "group_map"
+  | "group_unmapped"
+  | "group_patch"
+  | "group_replace"
+  | "group_delete_refused";
 
 /** PostgreSQL SQLSTATE: exactly five upper-case alphanumerics. */
 const SQLSTATE_RE = /^[0-9A-Z]{5}$/;

@@ -23,6 +23,17 @@ describe("D10 authoritative roster (fetch fixtures, existing family endpoint)", 
     const result = await listLearnersForParent("parent-a", { authoritative: true });
     expect(result.data?.[0]).toMatchObject({ id: "a", firstName: "Sam", lastName: "Sample", guardianIds: ["parent-a"] });
   });
+  it("keeps family-svc's typed roster-read failure a failure, even with fixture fallback on", async () => {
+    vi.useFakeTimers(); vi.stubEnv("NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK", "true");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      error: "temporarily_unavailable", code: "temporarily_unavailable", source: "learner_roster", retryable: true,
+    }), { status: 503 })));
+    const pending = listLearnersForParent("parent-a", { authoritative: true });
+    await vi.advanceTimersByTimeAsync(600);
+    const result = await pending;
+    expect(result.status).toBe("error");
+    expect(result.data).toBeUndefined();
+  });
   it("keeps unavailable fixture fallback honest", async () => {
     vi.useFakeTimers(); vi.stubEnv("NEXT_PUBLIC_ALLOW_FIXTURE_FALLBACK", "true");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: "SERVICE_UNCONFIGURED" } }), { status: 503 })));

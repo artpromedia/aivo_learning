@@ -1,0 +1,51 @@
+-- D1 + D14: two read indexes whose queries already ship. No application
+-- query changes, no rewrite, no backfill.
+--
+-- Query audit (what each index serves):
+--   lesson_sessions  services/family-svc/src/routes/reports-recs.ts
+--                    GET /api/family/learners/:learnerId/sessions pages in
+--                    the TOTAL order lib/session-page.ts defines:
+--                      WHERE learner_id = $1
+--                        [AND (date_trunc('milliseconds', started_at), id)
+--                             < ($2::timestamp, $3::uuid)]
+--                      ORDER BY date_trunc('milliseconds', started_at) DESC,
+--                               id DESC
+--                      LIMIT $n
+--                    0409's lesson_sessions_learner_started_idx is on the raw
+--                    column, so it cannot satisfy that ORDER BY (a Sort over
+--                    every one of the learner's rows) or turn the row
+--                    comparison into an index condition. This index is the
+--                    exact key, so the page is an index range scan that stops
+--                    after LIMIT rows. 0409's index stays: learning-svc and
+--                    the calendar read ORDER BY started_at DESC.
+--                    Immutability: lesson_sessions.started_at is `timestamp`
+--                    (WITHOUT time zone; 0001_talented_blade), and
+--                    date_trunc(text, timestamp without time zone) is
+--                    IMMUTABLE in PostgreSQL 16 (pg_proc.provolatile = 'i';
+--                    only the timestamptz overload is STABLE, because it
+--                    reads the session TimeZone). The expression is therefore
+--                    indexable and independent of the connection's TimeZone.
+--   tutor_subscriptions  services/billing-svc/src/jobs/addon-grace-expiry.ts
+--                    (daily, G-049) reads rows WHERE status = 'grace_period'
+--                    AND grace_ends_at IS NOT NULL AND grace_ends_at <= now;
+--                    the only indexes are tutor_subs_user_idx and the
+--                    (user_id, tutor_sku) partial unique (0030), so each run
+--                    scans the table. Partial on the job's own predicate, so
+--                    it holds only the rows in grace.
+--
+-- Locking (repo precedent 0231, 0371, 0409): additive CREATE INDEX IF NOT
+-- EXISTS only. The drizzle migrator runs inside a transaction, so
+-- CONCURRENTLY is not available here; each build takes a SHARE lock on its
+-- table: reads continue, INSERT/UPDATE/DELETE wait for the build (every
+-- lesson session write; every add-on purchase / grace transition).
+-- lesson_sessions is a hot table: on a large table pre-create the SAME index
+-- CONCURRENTLY out of band first, per docs/devops/runbook-hot-indexes.md;
+-- IF NOT EXISTS then makes the statement below a no-op. Schema:
+-- packages/db/src/schema/learning.ts (lessonSessions) and billing.ts
+-- (tutorSubscriptions).
+CREATE INDEX IF NOT EXISTS "lesson_sessions_learner_started_ms_id_idx"
+  ON "lesson_sessions" ("learner_id", date_trunc('milliseconds', "started_at") DESC, "id" DESC);
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "tutor_subs_grace_expiry_idx"
+  ON "tutor_subscriptions" ("grace_ends_at")
+  WHERE "status" = 'grace_period';

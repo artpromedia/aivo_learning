@@ -2,6 +2,7 @@
 // Adds team membership CRUD, threaded comments with @-mentions, revision
 // history snapshots, and typed-name e-signatures that finalise the IEP
 // once all required signers per district policy have signed.
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import {
   iepProfiles,
@@ -55,7 +56,7 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const COMMS_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3010");
 const APP_URL = requireUrl("APP_URL", "http://localhost:5000");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 async function authenticate(req: any, reply: any): Promise<AuthClaims | null> {
   const auth = req.headers.authorization;

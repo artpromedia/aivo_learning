@@ -31,6 +31,7 @@
  * exposes the newest non-terminal request (id + original body) for the
  * scope, so a recovering client resumes instead of minting a twin.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { createHash, randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, lt } from "drizzle-orm";
@@ -110,8 +111,7 @@ function canonicalBodyDigest(body: {
 async function callTutorGenerate(payload: Record<string, unknown>): Promise<Record<string, unknown> | null> {
   const base = (process.env.TUTOR_SVC_URL ?? "").trim().replace(/\/+$/, "") || null;
   const token =
-    process.env.INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN");
   if (!base || !token) return null;
   try {
     const res = await fetch(`${base}/api/internal/tutor/representations/generate`, {
