@@ -502,6 +502,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   //       support.manage, or bound to another tenant
   //   400 { code: "invalid_version" }      — `expectedVersion` is not a
   //       non-empty string
+  //   404 { code: "ticket_not_found" }     — no such case, or one the caller
+  //       may not open (same answer, so a case's existence is not disclosed)
   //   409 { code: "ticket_changed", retryable: true } — the case is no longer
   //       the version the caller sent as `expectedVersion` (the one its
   //       operator was looking at), or it changed between this request's
@@ -531,7 +533,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       // A malformed id names no case. Answered here as the same 404 an
       // unknown id gets: handed to the uuid column it is a driver error, i.e.
       // a 500 whose default body repeats the failed statement.
-      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found" });
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
 
       const expectedVersion = body.expectedVersion;
       if (
@@ -549,7 +551,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         .where(eq(supportTickets.id, id))
         .limit(1);
       if (!current || !canAccessTicket(actor, current.tenantId ?? null)) {
-        return reply.code(404).send({ error: "ticket_not_found" });
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
       }
       // The version the operator acted on. When it is not the stored one the
       // PATCH was decided against a case that is no longer there. The write
@@ -662,7 +664,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       const text = String(req.body?.body ?? "").trim();
       if (!text) return reply.code(400).send({ error: "comment body is required" });
       // Same as PATCH: a malformed id is an unknown case, not a driver error.
-      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found" });
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
 
       const [ticket] = await db
         .select()
@@ -670,7 +672,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         .where(eq(supportTickets.id, id))
         .limit(1);
       if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
-        return reply.code(404).send({ error: "ticket_not_found" });
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
       }
 
       const [created] = await db

@@ -148,8 +148,7 @@ describe("support case PATCH refusals (C2)", () => {
     ["invalid_resolution", refusal(400, "invalid_resolution", "resolution must be a string"), errorsEn.invalidResolution],
     ["invalid_assignee", refusal(400, "invalid_assignee"), errorsEn.invalidAssignee],
     ["assignee_not_eligible", refusal(400, "assignee_not_eligible"), errorsEn.assigneeNotEligible],
-    // PATCH answers an unknown case with { error: "ticket_not_found" } and no code;
-    // bffMutate carries the error string as the code.
+    // PATCH answers an unknown case with { error, code: "ticket_not_found" }.
     ["ticket_not_found", refusal(404, "ticket_not_found"), errorsEn.notFound],
   ];
   for (const [code, response, message] of cases) {

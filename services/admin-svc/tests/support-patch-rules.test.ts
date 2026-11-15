@@ -890,6 +890,8 @@ test("PATCH keeps its authorization and tenant fences", async (t) => {
     for (const payload of [change, { assigneeId: "not-a-uuid" }, { resolution: 7 }]) {
       const res = await patchTicket(ctx, ticket.id, payload, otherTenantAgent);
       assert.equal(res.statusCode, 404, res.body);
+      // Typed like every other refusal: the console reads `code`, not `error`.
+      assert.deepEqual(res.json(), { error: "ticket_not_found", code: "ticket_not_found" });
     }
     assert.deepEqual(await snapshot(ctx.db, ticket.id), before, "no refused caller changed the case");
 
@@ -899,7 +901,7 @@ test("PATCH keeps its authorization and tenant fences", async (t) => {
       const url = `/api/admin-svc/support/tickets/${encodeURIComponent(badId)}`;
       const patched = await ctx.app.inject({ method: "PATCH", url, headers: { authorization: ctx.admin }, payload: change });
       assert.equal(patched.statusCode, 404, `${badId} → ${patched.body}`);
-      assert.deepEqual(patched.json(), { error: "ticket_not_found" });
+      assert.deepEqual(patched.json(), { error: "ticket_not_found", code: "ticket_not_found" });
       const commented = await ctx.app.inject({
         method: "POST",
         url: `${url}/comments`,
@@ -907,7 +909,7 @@ test("PATCH keeps its authorization and tenant fences", async (t) => {
         payload: { body: "Synthetic comment" },
       });
       assert.equal(commented.statusCode, 404, `${badId} → ${commented.body}`);
-      assert.deepEqual(commented.json(), { error: "ticket_not_found" });
+      assert.deepEqual(commented.json(), { error: "ticket_not_found", code: "ticket_not_found" });
       const anonymous = await ctx.app.inject({ method: "PATCH", url, payload: change });
       assert.equal(anonymous.statusCode, 401, anonymous.body);
       const outsider = await ctx.app.inject({
