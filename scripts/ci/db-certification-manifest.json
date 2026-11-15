@@ -95,6 +95,10 @@
           "minCases": 2
         },
         {
+          "file": "test/accept-invite-lost-race.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "test/access-invitation-accept-atomicity.test.ts",
           "minCases": 12
         },

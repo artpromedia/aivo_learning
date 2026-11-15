@@ -354,6 +354,17 @@ describe("AcceptInviteClient — role mismatch and the contributor's task", () =
     expect(getOrCreateParentAssessment).not.toHaveBeenCalled();
   });
 
+  it("an accept that bound nothing (the invitation was cancelled or removed first) says none is pending, never accepted", async () => {
+    // family-svc's answer when the accept lost to the parent's cancel or removal.
+    acceptInvite.mockResolvedValue({ status: "success", data: { accepted: [], count: 0, notAccepted: [] } });
+    await acceptLegacy();
+
+    expect(byTestId("invite-unavailable-consumed")).toBeTruthy();
+    expect(byTestId("invite-accepted")).toBeNull();
+    expect(byTestId("invite-role-mismatch")).toBeNull();
+    expect(getOrCreateParentAssessment).not.toHaveBeenCalled();
+  });
+
   it("an accepted contributor is offered their own task, from the server's task state", async () => {
     acceptInvite.mockResolvedValue({ status: "success", data: { accepted: [{ role: "teacher", learnerId: "learner-1" }], notAccepted: [] } });
 
