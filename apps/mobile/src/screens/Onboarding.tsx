@@ -2,6 +2,7 @@ import * as React from "react";
 import { type ExactGrade } from "@/lib/onboarding/exact-grade";
 import { readDob, type DobFields, type DobProblem } from "@/lib/onboarding/dob";
 import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 import { DobGradeNative, EMPTY_DOB, type SuggestionPlace } from "@mobile/components/onboarding/DobGradeNative";
 import { View, Text, Pressable, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
@@ -432,7 +433,7 @@ export function Onboarding({
         <Text style={s.sub}>{t("basicsSub")}</Text>
 
         <Text style={s.label}>{t("firstNameLabel")}</Text>
-        <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
+        <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} maxLength={LEARNER_NAME_MAX_LENGTH} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
 
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (

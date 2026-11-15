@@ -1,0 +1,11 @@
+/**
+ * The longest name a learner can be saved with.
+ *
+ * identity-svc stores the name in a 255-character column and refuses a longer
+ * one (services/identity-svc/src/lib/learner-name.ts holds the same number).
+ * The parent BFF refuses it before any store, and the web and native name
+ * fields stop at this length, so a parent never types a name that cannot be
+ * saved. Counted as `String.length`, which is what `maxLength` on an input
+ * and on a React Native TextInput count.
+ */
+export const LEARNER_NAME_MAX_LENGTH = 255;

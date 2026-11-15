@@ -44,7 +44,8 @@ Every typed error from these routes has this shape:
 
 | Code | Status | `retryable` | `detail` | Source |
 |---|---|---|---|---|
-| `INVALID_NAME` | 400 | (not sent, legacy `fail`) | | BFF |
+| `INVALID_NAME` | 400 | (not sent, legacy `fail`) | | BFF (first name missing) |
+| `INVALID_NAME` | 400 | false | `too_long` (over 255 characters) | BFF and identity-svc |
 | `INVALID_DATE_OF_BIRTH` | 400 | false | `format`, `not_a_date`, `in_future`, `too_young`, `too_old` | BFF and identity-svc |
 | `GRADE_OR_DOB_REQUIRED` | 400 | false | | BFF and identity-svc |
 | `INVALID_GRADE` | 400 | false | | BFF and identity-svc |

@@ -29,6 +29,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import AddLearnerPage from "../page";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 
 const suggestion = (over: Record<string, unknown> = {}) => ({
   status: "success",
@@ -94,6 +95,14 @@ beforeEach(() => {
 afterEach(() => {
   view?.unmount();
   view = null;
+});
+
+describe("add learner — first name", () => {
+  it("the field stops at the longest name that can be saved", async () => {
+    view = await renderWithIntl(<AddLearnerPage />);
+    expect((q("#ln-name") as HTMLInputElement).maxLength).toBe(LEARNER_NAME_MAX_LENGTH);
+    expect(LEARNER_NAME_MAX_LENGTH).toBe(255);
+  });
 });
 
 describe("add learner — date of birth and grade suggestion", () => {

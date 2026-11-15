@@ -119,6 +119,11 @@ describe("child settings edit — date of birth and exact grade", () => {
     expect(push).toHaveBeenCalledWith("/parent/learners/l-1");
   });
 
+  it("the name field stops at the longest name that can be saved", async () => {
+    view = await renderWithIntl(<EditLearnerPage />);
+    expect((q("#edit-name") as HTMLInputElement).maxLength).toBe(255);
+  });
+
   it("prefills and saves the whole name, not the first name alone (C6)", async () => {
     getLearner.mockResolvedValue(learner({ firstName: "Maya", lastName: "Okoro Diaz" }));
     view = await renderWithIntl(<EditLearnerPage />);

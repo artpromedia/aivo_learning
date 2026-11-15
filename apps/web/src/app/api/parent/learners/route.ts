@@ -1,6 +1,6 @@
 import { and, arrayContains, eq, inArray } from "drizzle-orm";
 import { resolveGradeForCreate, parseStoredGradeLevel, toStoredGradeLevel, type GradeResolution } from "@aivo/grade-placement";
-import { authorize, fail, guard, ok } from "@/server/core/http";
+import { authorize, fail, failTyped, guard, ok } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import { learners, iepProfiles, learnerCreateOperations } from "@/server/db/schema";
@@ -19,6 +19,7 @@ import {
   refreshLocalPlacement,
 } from "@/server/services/family/canonical-placement-sync";
 import { normalizeIepAnswer } from "@/lib/onboarding/exact-grade";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 import {
   ageFacts,
   forwardedGradeLevel,
@@ -395,6 +396,12 @@ export async function POST(req: Request) {
       | null;
     const firstName = String(body?.firstName ?? "").trim();
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
+    // identity-svc stores the name in a 255-character column. A longer name
+    // can never be saved, so it is refused here for certain rather than
+    // reported as an unknown outcome the client would retry.
+    if (firstName.length > LEARNER_NAME_MAX_LENGTH) {
+      return failTyped("INVALID_NAME", `A first name can be at most ${LEARNER_NAME_MAX_LENGTH} characters`, 400, { retryable: false, detail: "too_long" });
+    }
 
     // The one grade rule (shared with identity-svc), before any store.
     const located = locationFromBody(body);

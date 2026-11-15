@@ -18,6 +18,7 @@ import type { ExactGrade } from "@/lib/onboarding/exact-grade";
 import { readDob, type DobFields } from "@/lib/onboarding/dob";
 import { DobGradeFields, EMPTY_DOB, type SuggestionPlace } from "@/components/onboarding/DobGradeFields";
 import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 import type { DobProblem } from "@aivo/grade-placement";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
@@ -166,6 +167,7 @@ export default function AddLearnerPage() {
               <input
                 id="ln-name"
                 value={name}
+                maxLength={LEARNER_NAME_MAX_LENGTH}
                 onChange={(e) => setName(e.target.value)}
                 onBlur={() => setTouched(true)}
                 placeholder={ta("firstNamePlaceholder")}
