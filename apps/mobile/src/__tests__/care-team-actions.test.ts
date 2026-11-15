@@ -34,3 +34,12 @@ test("Remind sends the row's own role as the kind", () => {
 test("no Remove on the primary parent's own seat, which the service never removes", () => {
   assert.match(careTeam, /ACTIVE_STATUS\.includes\(m\.status\) && !m\.isPrimary \?/);
 });
+
+test("a reminder whose email did not go out is a failure, not \"We nudged\"", () => {
+  const remind = between(careTeam, "const remind = async", "const remove = async");
+  // The client's `reminded` carries family-svc's delivery outcome; a 2xx
+  // alone only says the link was reissued.
+  assert.match(remind, /res\.status === "error" \|\| !res\.data\?\.reminded\) \{[\s\S]*remindFailed[\s\S]*\} else flash\(t\("remindSent"/);
+  const fn = between(client, "export const remindTeamMember", "// Flipped → the current per-learner removal route");
+  assert.match(fn, /reminded: reminderWentOut\(emailDelivery\.status\)/);
+});

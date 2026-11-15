@@ -67,9 +67,9 @@ import { acceptAccessInvitation } from "./access-grants.js";
 import {
   handleSeatDenial,
   loadTeamLearnerContext,
-  reissueTeamInvitation,
   removeTeamMember,
-  type TeamInvitationReissue,
+  resendTeamInvitation,
+  type TeamInvitationResend,
 } from "./learner-team.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
@@ -2569,17 +2569,20 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         const lctx = await loadTeamLearnerContext(db, claims, row.learnerId);
         if (!lctx) return reply.code(404).send({ error: "Invite not found" });
 
-        // The same reissue as the current resend route (a fresh single-use
-        // token, the TTL restarted), plus this route's own contract: an
-        // invitation whose link lapsed is reopened, under the seat limit.
-        let outcome: TeamInvitationReissue;
+        // The same resend as the current route (a fresh single-use token, the
+        // TTL restarted, the email sent and its outcome awaited), plus this
+        // route's own contract: an invitation whose link lapsed is reopened,
+        // under the seat limit.
+        const ctx = await loadInviteContext(db, claims.tenantId, claims.sub, row.learnerId);
+        let outcome: TeamInvitationResend;
         try {
-          outcome = await reissueTeamInvitation(db, claims, {
+          outcome = await resendTeamInvitation(db, app, request, claims, {
             tenantId: lctx.tenantId,
             learnerId: row.learnerId,
             inviteId: id,
             role: kind,
             reopenLapsed: true,
+            ...ctx,
           });
         } catch (e) {
           if (e instanceof SeatLimitError) {
@@ -2600,17 +2603,11 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (outcome.code === 409) {
           return reply.code(400).send({ error: "Only a pending or lapsed invitation can be resent" });
         }
-
-        const ctx = await loadInviteContext(db, claims.tenantId, claims.sub, row.learnerId);
-        if (outcome.member.email) {
-          void sendTeamInviteEmail(app, {
-            to: outcome.member.email,
-            role: kind,
-            token: outcome.rawToken,
-            ...ctx,
-          });
-        }
-        return { success: true };
+        // `success` says the invitation was reissued, as it always has.
+        // `emailDelivery` says what happened to the email: this route used to
+        // send it without waiting and answered the same when nothing went out,
+        // so the page showed "Reminded" for a reminder that was never sent.
+        return { success: true, emailDelivery: outcome.emailDelivery };
       }
 
       if (kind === "teacher_parent") {

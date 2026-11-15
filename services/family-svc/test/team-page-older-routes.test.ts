@@ -484,3 +484,82 @@ test("Remind on an expired invitation does not take back a seat that has since g
   const current = await olderRemind(app, fam, { id: again.json().id, memberType: "caregiver" });
   assert.equal(current.statusCode, 200, current.body);
 });
+
+/**
+ * Run `fn` with comms-svc configured and answering as given. `null` makes the
+ * request fail at the network, as an unreachable comms-svc does.
+ */
+async function withComms<T>(answer: { status: number; body: unknown } | null, fn: () => Promise<T>): Promise<T> {
+  const savedUrl = process.env.COMMS_SVC_URL;
+  const realFetch = globalThis.fetch;
+  process.env.COMMS_SVC_URL = "http://comms.invalid";
+  globalThis.fetch = (async (input: any, init?: any) => {
+    if (!String(input).startsWith("http://comms.invalid")) return realFetch(input, init);
+    if (!answer) throw new Error("connect ECONNREFUSED");
+    return new Response(JSON.stringify(answer.body), {
+      status: answer.status,
+      headers: { "content-type": "application/json" },
+    });
+  }) as typeof fetch;
+  try {
+    return await fn();
+  } finally {
+    globalThis.fetch = realFetch;
+    if (savedUrl === undefined) delete process.env.COMMS_SVC_URL;
+    else process.env.COMMS_SVC_URL = savedUrl;
+  }
+}
+
+function currentResend(app: any, fam: { learnerId: string; auth: Record<string, string> }, id: string) {
+  return app.inject({
+    method: "POST",
+    url: `/api/learners/${fam.learnerId}/team/invitations/${id}/resend`,
+    headers: fam.auth,
+    payload: {},
+  });
+}
+
+test("Remind reports that the email was not sent when comms-svc is unreachable or rejects it", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { emailOutbox } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const fam = await setupFamily(db);
+  const email = `${uniq("caregiver")}@test.local`;
+  assert.equal((await invite(app, fam, "caregivers", email)).statusCode, 201);
+  const row = await listedRow(app, fam, "caregivers", email);
+
+  const unreachable = await withComms(null, () => olderRemind(app, fam, row));
+  assert.equal(unreachable.statusCode, 200, unreachable.body);
+  assert.equal(unreachable.json().success, true, "the field installed apps read is unchanged");
+  assert.equal(unreachable.json().emailDelivery?.status, "failed", "the reminder is not reported as sent");
+
+  // The current resend route, same row, same outage: the same answer.
+  const current = await withComms(null, () => currentResend(app, fam, row.id));
+  assert.equal(current.json().emailDelivery?.status, "failed");
+
+  const rejected = await withComms({ status: 500, body: { error: "provider down" } }, () => olderRemind(app, fam, row));
+  assert.equal(rejected.json().emailDelivery?.status, "failed");
+  const providerFailed = await withComms({ status: 200, body: { status: "failed" } }, () => olderRemind(app, fam, row));
+  assert.equal(providerFailed.json().emailDelivery?.status, "failed");
+
+  // Every attempt is on record, none of them as sent.
+  const attempts = await db.select().from(emailOutbox).where(eq(emailOutbox.toEmail, email));
+  assert.ok(attempts.some((a: any) => a.status === "failed"), "the failed reminder is recorded in the outbox");
+  assert.ok(!attempts.some((a: any) => a.status === "sent"));
+});
+
+test("Remind reports sent, queued or not_sent exactly as comms-svc answered", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fam = await setupFamily(db);
+  const email = `${uniq("teacher")}@test.local`;
+  assert.equal((await invite(app, fam, "teachers", email)).statusCode, 201);
+  const row = await listedRow(app, fam, "teachers", email);
+
+  const sent = await withComms({ status: 200, body: { status: "sent", messageId: "m-1" } }, () => olderRemind(app, fam, row));
+  assert.deepEqual(sent.json(), { success: true, emailDelivery: { status: "sent" } });
+  const queued = await withComms({ status: 202, body: { status: "queued" } }, () => olderRemind(app, fam, row));
+  assert.deepEqual(queued.json().emailDelivery, { status: "queued" });
+  // comms-svc with no provider configured sends nothing, and says so.
+  const devMode = await withComms({ status: 200, body: { status: "dev_mode" } }, () => olderRemind(app, fam, row));
+  assert.deepEqual(devMode.json().emailDelivery, { status: "not_sent", reason: "provider_not_configured" });
+});

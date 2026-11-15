@@ -138,6 +138,43 @@ describe("Team page, invited co-parent row", () => {
     expect(byText("Reminder sent", card(CO_PARENT_EMAIL))).toHaveLength(1);
   });
 
+  it.each([
+    ["failed", "Invite created, but the invitation email could not be sent because the messaging service is unreachable."],
+    ["not_sent", "provider_not_configured"],
+  ])("a reminder family-svc could not send (%s) is not shown as sent", async (status, reason) => {
+    stubFamilyService((call) =>
+      call.method === "POST" && call.path.endsWith("/resend")
+        ? json(200, { success: true, emailDelivery: { status, reason } })
+        : undefined,
+    );
+    await renderPage();
+
+    await click(byText("Remind", card(CO_PARENT_EMAIL))[0]);
+
+    expect(byText("Reminder sent", card(CO_PARENT_EMAIL))).toHaveLength(0);
+    const alert = view!.container.querySelector('[role="alert"]');
+    expect(alert?.textContent).toBe(
+      `Invitation to ${CO_PARENT_EMAIL} recorded, but the email could not be delivered. You can resend it.`,
+    );
+    // Still offered, so the parent can try again once email works.
+    const remind = byText("Remind", card(CO_PARENT_EMAIL))[0] as HTMLButtonElement;
+    expect(remind.disabled).toBe(false);
+  });
+
+  it.each(["sent", "queued", "pending"])("a reminder reported as %s is shown as sent", async (status) => {
+    stubFamilyService((call) =>
+      call.method === "POST" && call.path.endsWith("/resend")
+        ? json(200, { success: true, emailDelivery: { status } })
+        : undefined,
+    );
+    await renderPage();
+
+    await click(byText("Remind", card(CO_PARENT_EMAIL))[0]);
+
+    expect(byText("Reminder sent", card(CO_PARENT_EMAIL))).toHaveLength(1);
+    expect(view!.container.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it("offers neither action on the primary parent's own seat, which the service never removes", async () => {
     stubFamilyService(() => undefined);
     await renderPage();
