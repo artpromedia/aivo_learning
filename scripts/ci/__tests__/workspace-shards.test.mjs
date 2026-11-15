@@ -550,7 +550,12 @@ test("verify, db-certification and security-gate judge their legs fail closed, n
     assert.doesNotMatch(step.run, /<\s*<\(/, `${id} must not judge legs through a process substitution`);
     assert.match(step.run, /set -euo pipefail/, `${id} runs under set -e`);
   }
-  if (spawnSync("bash", ["-c", "command -v jq"]).status !== 0) return;
+  if (spawnSync("bash", ["-c", "command -v jq"]).status !== 0) {
+    // The fan-ins run under jq on the runner; in CI the executed half must
+    // never be skipped silently.
+    assert.ok(!process.env.CI, "jq is missing: the fan-in scripts cannot be executed, and CI must execute them");
+    return;
+  }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fan-in-"));
   try {
     // db-certification also runs `node .../db-certification.mjs combine`: a
