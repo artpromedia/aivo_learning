@@ -293,6 +293,77 @@ describe("effective availability start gate", () => {
   });
 });
 
+describe("a refused availability check (2026-11-15 tutor page defect)", () => {
+  const count = (text: string, needle: string) => text.split(needle).length - 1;
+
+  it("says the unauthorized message once, without 'sign in again' advice, and offers what the learner can do", async () => {
+    availabilityRead.mockReturnValue({ status: "unauthorized" });
+    const el = await mount();
+    const explanation = q("tutor-availability-explanation")!;
+    const message = "We couldn't check these lessons for you. Check again, pick another tutor, or ask a grown-up for help";
+    expect(count(el.textContent ?? "", message)).toBe(1);
+    expect(el.textContent).not.toMatch(/sign(ing)? in again|permission/i);
+    // The copy's actions exist next to it.
+    expect(q("tutor-availability-retry")?.textContent).toBe("Check again");
+    expect((q("tutor-availability-pick-another") as HTMLAnchorElement).getAttribute("href")).toBe("/learner/stages");
+    expect(explanation.contains(q("tutor-availability-retry"))).toBe(true);
+  });
+
+  it.each([["unavailable"], ["stale"], ["invalid"], ["loading"]])("says a %s status once", async (status) => {
+    availabilityRead.mockReturnValue({ status });
+    const el = await mount();
+    const explanation = q("tutor-availability-explanation")!;
+    const lines = Array.from(explanation.querySelectorAll("span.block.text-sm, p")).map((n) => n.textContent);
+    const unique = new Set(lines);
+    expect(lines.length).toBe(unique.size);
+    if (status === "loading") {
+      expect(explanation.textContent).toContain("Checking lessons…");
+      expect(explanation.textContent).not.toContain("We couldn't check this right now");
+    }
+    expect(el.textContent?.length).toBeGreaterThan(0);
+  });
+
+  it("a Start that cannot start looks and reads disabled, names why, and a press moves focus to the reason", async () => {
+    availabilityRead.mockReturnValue({ status: "unauthorized" });
+    await mount();
+    const start = q(TUTOR_IDS.startCta) as HTMLButtonElement;
+    expect(start.getAttribute("aria-disabled")).toBe("true");
+    expect(start.getAttribute("data-start-blocked")).toBe("true");
+    expect(start.className).toContain("cursor-not-allowed");
+    expect(start.style.background).not.toContain("linear-gradient");
+    expect(start.getAttribute("aria-describedby")).toBe("tutor-availability-explanation");
+    const explanation = q("tutor-availability-explanation")!;
+    expect(explanation.id).toBe("tutor-availability-explanation");
+    await act(async () => start.click());
+    expect(document.activeElement).toBe(explanation);
+    expect(revalidate).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("a Start that can start keeps its enabled look", async () => {
+    availabilityRead.mockReturnValue(ready());
+    await mount();
+    const start = q(TUTOR_IDS.startCta) as HTMLButtonElement;
+    expect(start.getAttribute("aria-disabled")).toBe("false");
+    expect(start.getAttribute("data-start-blocked")).toBe("false");
+    expect(start.className).not.toContain("cursor-not-allowed");
+    expect(start.style.background).toContain("linear-gradient");
+  });
+
+  it("a fresh denial on Start is said once and the press after it is not silent either", async () => {
+    availabilityRead.mockReturnValue(ready());
+    revalidate.mockResolvedValue({ allowed: false, state: "quota_exhausted" });
+    const el = await mount();
+    await act(async () => (q(TUTOR_IDS.startCta) as HTMLButtonElement).click());
+    expect(count(el.textContent ?? "", "You've used this week's lesson time")).toBe(1);
+    const start = q(TUTOR_IDS.startCta) as HTMLButtonElement;
+    expect(start.getAttribute("data-start-blocked")).toBe("true");
+    await act(async () => start.click());
+    expect(document.activeElement).toBe(q("tutor-availability-explanation"));
+    expect(revalidate).toHaveBeenCalledOnce();
+  });
+});
+
 describe("sample activities (board 4e)", () => {
   it("shows exactly three, named in words", async () => {
     const el = await mount();

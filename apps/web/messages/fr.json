@@ -24,7 +24,7 @@
     "unknown": "Nous ne pouvons pas vérifier cela maintenant",
     "stale": "Cette vérification a expiré. Recommençons",
     "loading": "Vérification des leçons…",
-    "unauthorized": "Tu n’as pas l’autorisation de consulter ces leçons. Reconnecte-toi",
+    "unauthorized": "Nous n’avons pas pu vérifier ces leçons pour toi. Vérifie à nouveau, choisis un autre tuteur ou demande de l’aide à un adulte",
     "invalid": "Nous ne pouvons pas valider cette vérification",
     "retry": "Vérifier à nouveau",
     "assignedGoal": "Ton objectif attribué reste le même",

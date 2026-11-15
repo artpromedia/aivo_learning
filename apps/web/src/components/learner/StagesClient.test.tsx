@@ -288,6 +288,37 @@ describe("the availability notice names its state by id", () => {
     await mount();
     expect(q("tutors-availability-notice")).toBeNull();
   });
+
+  // 2026-11-15: a refused check printed its sentence in the notice AND on
+  // every tile, and told a signed-in learner to sign in again.
+  const count = (text: string, needle: string) => text.split(needle).length - 1;
+
+  it("says a page-wide refusal once, in the notice, with a check-again control, and no sign-in advice", async () => {
+    availabilityOverride.result = { status: "unauthorized" };
+    const el = await mount();
+    const message = "We couldn't check these lessons for you. Check again, pick another tutor, or ask a grown-up for help";
+    expect(q("tutors-availability-notice")?.getAttribute("data-state")).toBe("unauthorized");
+    expect(count(el.textContent ?? "", message)).toBe(1);
+    expect(el.textContent).not.toMatch(/sign(ing)? in again|permission to check/i);
+    expect(q("tutors-availability-retry")?.textContent).toBe("Check again");
+    // Every tile still carries its state id for journeys.
+    expect(el.querySelectorAll('a[data-availability="unauthorized"]').length).toBeGreaterThan(0);
+  });
+
+  it("says still-checking once, and no tile claims the check failed", async () => {
+    availabilityOverride.result = { status: "loading" };
+    const el = await mount();
+    expect(count(el.textContent ?? "", "Checking lessons…")).toBe(1);
+    expect(el.textContent).not.toContain("We couldn't check this right now");
+    expect(q("tutors-availability-retry")).toBeNull();
+  });
+
+  it("keeps a one-tile failure on that tile", async () => {
+    availabilityOverride.result = { status: "ready", perTutor: {}, failures: { nova: "unavailable" }, expiresAt: Date.now() + 60000 };
+    await mount();
+    expect(q("tutors-card-nova-availability-unavailable")?.textContent).toContain("We couldn't check this right now");
+    expect(q("tutors-availability-notice")?.getAttribute("data-state")).toBe("unavailable");
+  });
 });
 
 describe("readiness cards stay reachable and learner-scoped", () => {

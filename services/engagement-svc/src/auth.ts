@@ -14,6 +14,8 @@ export interface AuthUser {
   email: string;
   role: string;
   tenantId?: string;
+  /** identity-svc learner tokens: the learners-row id (sub is the users.id). */
+  learnerId?: string;
 }
 
 let initialized = false;
@@ -59,6 +61,7 @@ export async function authenticateRequest(
       email: payload.email || "",
       role: payload.role || "",
       tenantId: payload.tenantId,
+      ...(typeof payload.learnerId === "string" ? { learnerId: payload.learnerId } : {}),
     };
   } catch {
     reply.status(401).send({ error: "Invalid or expired token" });

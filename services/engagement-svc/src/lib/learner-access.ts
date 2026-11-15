@@ -4,7 +4,9 @@
  * challenges, SEL check-ins, breaks, siblings, lesson plans, events).
  *
  * Decided by the canonical `resolveLearnerAccess` (@aivo/db, ADR 0011):
- *   - the learner themselves (learners.userId)
+ *   - the learner themselves (learners.userId, or a LEARNER token in the
+ *     learner's tenant presenting the learners-row id as sub or as the
+ *     verified learnerId claim — the web PIN session)
  *   - a guardian (learners.parentId or an ACCEPTED/ACTIVE learner_parents seat)
  *   - an ACCEPTED caregiver / teacher / therapist grant or legacy link, or an
  *     active therapist caseload
@@ -36,7 +38,8 @@ export interface LearnerOwnership {
   tenantId: string;
   /** Highest-authority relationship the caller holds with the learner. */
   relationship: LearnerAccessVia;
-  /** The caller is the learner (claims.sub === learners.userId). */
+  /** The caller is the learner (claims.sub === learners.userId, or a learner
+   *  session presenting the learners-row id — isLearnerSessionSelf). */
   isSelf: boolean;
 }
 
@@ -72,6 +75,23 @@ function supportReasonFrom(reply: FastifyReply): string | undefined {
   return value.trim().slice(0, 500);
 }
 
+/**
+ * The learner themself presenting the learners-ROW id. A web PIN session
+ * (apps/web signInLearner) is minted `sub` = learners.id with no learnerId
+ * claim; identity-svc learner tokens carry `sub` = users.id (the resolver's
+ * own "self") and the row id in the verified `learnerId` claim. Only a
+ * LEARNER token, only in the learner's tenant, only for that learner's row.
+ */
+function isLearnerSessionSelf(
+  claims: AuthUser,
+  role: string,
+  learner: { id: string; tenantId: string },
+): boolean {
+  if (role !== "LEARNER") return false;
+  if (!claims.tenantId || claims.tenantId !== learner.tenantId) return false;
+  return claims.sub === learner.id || (typeof claims.learnerId === "string" && claims.learnerId === learner.id);
+}
+
 export async function requireLearnerAccess(
   db: ReturnType<typeof import("@aivo/db").createDb>,
   reply: FastifyReply,
@@ -98,8 +118,9 @@ export async function requireLearnerAccess(
     .limit(1);
   if (!learner) return denied();
 
-  const isSelf = claims.sub === learner.userId;
   const role = String(claims.role || "").toUpperCase();
+  const sessionSelf = isLearnerSessionSelf(claims, role, learner);
+  const isSelf = claims.sub === learner.userId || sessionSelf;
   if (role === "PLATFORM_ADMIN" || role === "SERVICE") {
     return {
       learnerId: learner.id,
@@ -107,6 +128,12 @@ export async function requireLearnerAccess(
       relationship: "platform_admin",
       isSelf,
     };
+  }
+
+  if (sessionSelf) {
+    const admitted = options.relationships ?? null;
+    if (admitted !== null && !admitted.includes("self")) return denied();
+    return { learnerId: learner.id, tenantId: learner.tenantId, relationship: "self", isSelf: true };
   }
 
   const supportReason = supportReasonFrom(reply);

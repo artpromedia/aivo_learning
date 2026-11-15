@@ -31,9 +31,24 @@ import { emitAssessmentAudit } from "../lib/audit.js";
 type AuthClaims = {
   sub?: string;
   role?: "LEARNER" | "PARENT" | "ADMIN" | "SERVICE" | string;
+  tenantId?: string;
+  /** identity-svc learner tokens: the learners-row id (sub is the users.id). */
+  learnerId?: string;
 };
 
-type LearnerRow = { id: string; userId: string | null; parentId: string | null };
+type LearnerRow = { id: string; userId: string | null; parentId: string | null; tenantId?: string | null };
+
+/**
+ * The learner themself presenting the learners-ROW id: a web PIN session
+ * (apps/web signInLearner) is minted sub = learners.id with no learnerId
+ * claim; identity-svc learner tokens carry it in the verified learnerId
+ * claim. LEARNER role only, the learner's own tenant only.
+ */
+function isLearnerSessionSelf(auth: AuthClaims, learner: LearnerRow): boolean {
+  if (auth.role !== "LEARNER") return false;
+  if (!auth.tenantId || !learner.tenantId || auth.tenantId !== learner.tenantId) return false;
+  return auth.sub === learner.id || (typeof auth.learnerId === "string" && auth.learnerId === learner.id);
+}
 
 type AuthzResult =
   | { ok: true; learner: LearnerRow }
@@ -63,6 +78,7 @@ async function authorizeLearnerAccess(
   const role = auth.role;
   if (role === "ADMIN" || role === "SERVICE") return { ok: true, learner };
   if (role === "LEARNER" && auth.sub === learner.userId) return { ok: true, learner };
+  if (isLearnerSessionSelf(auth, learner)) return { ok: true, learner };
   if (role === "PARENT" && auth.sub === learner.parentId) return { ok: true, learner };
 
   return { ok: false, status: 403, error: "Forbidden" };

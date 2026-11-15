@@ -169,6 +169,13 @@ export async function loadAuthorizedLearner(
     actorTenantId: auth.tenantId,
     learnerId,
     supportReason,
+    // A learner acting for themselves arrives with either identity: the web
+    // BFF mints sub = learners.id (PIN login); identity-svc mints sub = the
+    // learner's users.id. The resolver accepts both as "self" for a LEARNER
+    // role in the learner's tenant only, by the token's subject and never by
+    // its learnerId claim. tutor-svc's routes use auth.sub only as
+    // attribution (audit userId, rate-limit subject), never as a users FK.
+    learnerSession: true,
   });
   if (decision.allow) {
     // Tenant-authority access decided by the supportReason (platform

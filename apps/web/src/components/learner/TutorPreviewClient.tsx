@@ -102,6 +102,9 @@ const SAMPLE_SLOTS = ["a", "b", "c"] as const;
 
 const ASSIGNMENT_ID = /^[A-Za-z0-9_-]{1,80}$/;
 
+/** Read failures whose copy offers "check again" (tutorAvailability.*). */
+const RETRYABLE_STATUSES: readonly string[] = ["unavailable", "stale", "invalid", "unauthorized"];
+
 /**
  * The stage href for Start, carrying ONLY an allowlisted, well-formed teacher
  * assignment identity. learning-svc validates tenant/learner/tutor/assignment
@@ -145,8 +148,17 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
   const availabilityState = tutorAvailabilityState(availability.result, tutorId);
   const availabilityStatus = availability.result.status;
   React.useEffect(() => { setDenial(null); startingRef.current = false; setStarting(false); }, [sessionUserId, learnerId, tutorId, gradeBand]);
+  const explanationRef = React.useRef<HTMLDivElement | null>(null);
+  // Start cannot start: the availability answer (or the last Start's
+  // revalidation) says no. The control then looks and reads disabled, and a
+  // press takes the learner to the sentence that says why.
+  const cannotStart = !!denial || !["available", "practice_only"].includes(availabilityState);
   const start = async () => {
-    if (startingRef.current || startBlocked || denial || !["available", "practice_only"].includes(availabilityState)) return;
+    if (startingRef.current || startBlocked) return;
+    if (cannotStart) {
+      explanationRef.current?.focus();
+      return;
+    }
     const key = currentKey.current;
     startingRef.current = true;
     setStarting(true);
@@ -598,11 +610,26 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
               </section>
             ) : null}
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
-              <div id="tutor-availability-explanation" className="w-full" aria-live="polite">
+              {/* The ONE place the availability answer is said (the line
+                  already speaks every non-ready status, loading included).
+                  Focusable (-1) so a press on a Start that cannot start
+                  moves the learner here instead of doing nothing. */}
+              <div
+                id="tutor-availability-explanation"
+                ref={explanationRef}
+                tabIndex={-1}
+                data-testid="tutor-availability-explanation"
+                className="w-full rounded-input focus-visible:outline"
+                aria-live="polite"
+              >
                 <TutorAvailability result={availability.result} tutorKey={tutorId} />
-                {availabilityStatus !== "ready" && <p role="status">{ta(availabilityStatus)}</p>}
-                {denial && <p role="status">{ta(denial)}</p>}
-                {(denial || ["unavailable", "stale", "invalid"].includes(availabilityStatus)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-12 px-4 focus-visible:outline">{ta("retry")}</button>}
+                {denial && denial !== availabilityState && <p role="status">{ta(denial)}</p>}
+                {(denial || RETRYABLE_STATUSES.includes(availabilityStatus)) && <button type="button" data-testid="tutor-availability-retry" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-12 px-4 focus-visible:outline">{ta("retry")}</button>}
+                {availabilityStatus === "unauthorized" && (
+                  <Link href="/learner/stages" data-testid="tutor-availability-pick-another" className="inline-flex min-h-12 items-center px-4 font-extrabold">
+                    {tp("pickAnotherTutor")}
+                  </Link>
+                )}
                 {assignedGoal && <p>{ta("assignedGoal")}</p>}
               </div>
               {!startBlocked ? (
@@ -610,14 +637,29 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                   type="button"
                   data-testid={TUTOR_IDS.startCta}
                   data-cta-kind={ctaKind}
-                  aria-disabled={starting || !!denial || !["available", "practice_only"].includes(availabilityState)}
+                  data-start-blocked={cannotStart ? "true" : "false"}
+                  aria-disabled={starting || cannotStart}
+                  aria-busy={starting || undefined}
                   aria-describedby="tutor-availability-explanation"
                   onClick={() => void start()}
-                  className="inline-flex min-h-14 items-center rounded-input px-[26px] font-heading text-lg font-semibold text-white transition-transform active:scale-[0.98]"
-                  style={{
-                    background: "linear-gradient(135deg, var(--aivo-primary, var(--brand-600)), var(--brand-700))",
-                    boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
-                  }}
+                  className={
+                    "inline-flex min-h-14 items-center rounded-input px-[26px] font-heading text-lg font-semibold transition-transform " +
+                    (cannotStart ? "cursor-not-allowed" : "text-white active:scale-[0.98]")
+                  }
+                  style={
+                    cannotStart
+                      ? {
+                          // Looks disabled, not merely announced as disabled:
+                          // a flat neutral fill with no lift, readable ink.
+                          background: "var(--learner-warm-soft-bg)",
+                          border: "1.5px dashed var(--learner-warm-control-border)",
+                          color: "var(--learner-warm-ink-soft)",
+                        }
+                      : {
+                          background: "linear-gradient(135deg, var(--aivo-primary, var(--brand-600)), var(--brand-700))",
+                          boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
+                        }
+                  }
                 >
                   {t("startWith", { name: shell.name })}
                 </button>

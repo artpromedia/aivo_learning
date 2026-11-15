@@ -24,7 +24,7 @@
     "unknown": "Não conseguimos verificar isso agora",
     "stale": "Esta verificação expirou. Vamos verificar de novo",
     "loading": "Verificando as lições…",
-    "unauthorized": "Você não tem permissão para consultar estas aulas. Entre novamente",
+    "unauthorized": "Não conseguimos verificar estas aulas para você. Verifique de novo, escolha outro tutor ou peça ajuda a um adulto",
     "invalid": "Não conseguimos confirmar esta verificação",
     "retry": "Verificar de novo",
     "assignedGoal": "Sua meta atribuída continua a mesma",

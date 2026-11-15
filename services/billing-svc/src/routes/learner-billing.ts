@@ -102,6 +102,35 @@ interface Scope {
   role: ScopeRole;
 }
 
+/**
+ * The learner themself presenting the learners-ROW id instead of their
+ * users.id. A web PIN session (apps/web signInLearner) is minted
+ * `sub` = learners.id with no `learnerId` claim; identity-svc learner tokens
+ * carry `sub` = users.id (matched above) and the row id in the verified
+ * `learnerId` claim. Only a LEARNER token, only in the learner's own tenant,
+ * and only for that learner's own row: it grants no other role anything.
+ */
+function isLearnerSessionSelf(
+  user: JWTPayload,
+  learner: { id: string; tenantId: string | null },
+): boolean {
+  if (String(user.role ?? "").toUpperCase() !== "LEARNER") return false;
+  if (!user.tenantId || !learner.tenantId || user.tenantId !== learner.tenantId) return false;
+  if (user.sub === learner.id) return true;
+  return typeof user.learnerId === "string" && user.learnerId === learner.id;
+}
+
+/**
+ * The users.id that acts in a scope, for user-keyed columns (the upgrade
+ * request's requested_by_user_id references users.id) and audit actors. The
+ * learner acts as their own user account (learners.userId) whichever learner
+ * identity they signed in with, so both identities write the same id.
+ */
+function actingUserId(scope: Scope): string {
+  if (scope.role === "learner" && scope.learner.userId) return scope.learner.userId;
+  return scope.user.sub;
+}
+
 /** Resolve + authorize the caller against a learner. */
 async function scopeLearner(
   db: any,
@@ -120,6 +149,7 @@ async function scopeLearner(
   if (user.role === PLATFORM_ADMIN_ROLE) role = "admin";
   else if (user.sub && user.sub === learner.parentId) role = "parent";
   else if (user.sub && user.sub === learner.userId) role = "learner";
+  else if (isLearnerSessionSelf(user, learner)) role = "learner";
   // A district/sponsor admin is authority ONLY over learners in their own
   // tenant. This is NOT the old bare-tenant fallback: a same-tenant LEARNER or
   // TEACHER (or any non-authority role) no longer resolves to a billing scope
@@ -349,7 +379,7 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
         parentId: scope.learner.parentId,
         name: scope.learner.name,
       },
-      requestedByUserId: scope.user.sub,
+      requestedByUserId: actingUserId(scope),
       requestedSubjectId: subjectId,
       requestedTutorKey: tutorKey,
       access,
@@ -358,7 +388,7 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
     await emitBillingAudit(db, log, {
       eventType: "learner.upgrade_requested",
       tenantId: scope.learner.tenantId,
-      userId: scope.user.sub,
+      userId: actingUserId(scope),
       resourceId: scope.learner.id,
       details: { reason: result.reason, recommendedPlanId: result.recommendedPlanId },
     });
