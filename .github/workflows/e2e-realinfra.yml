@@ -88,12 +88,36 @@ jobs:
         working-directory: e2e
         run: npm install --no-audit --no-fund
 
+      # Memory (7.9 GB, 2-core runner). Playwright's webServer here is
+      # e2e/playwright.config.ts's default, `next dev --turbopack` with a
+      # 6144 MB heap, beside the Postgres and NATS containers. No peak was
+      # recorded for it. The step prints memory before and after, the peak of
+      # its largest process (the dev server is Playwright's child) and a
+      # sample every 15 s, so a runner lost mid-step still leaves its last
+      # numbers in the log; the same telemetry as ci.yml infra-integration's
+      # twin step and real-service-journeys' sampler.
       - name: Run real-infra event-chain E2E
         working-directory: e2e
         env:
           CI: "1"
           E2E_REALINFRA: "1"
-        run: npx playwright test tests/realinfra --reporter=list
+        run: |
+          set -uo pipefail
+          free -m
+          ( while sleep 15; do
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')" | tee -a "${RUNNER_TEMP}/memory-peaks.log"
+            done ) &
+          sampler=$!
+          status=0
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'real-infra event chain (dev server): %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
+              npx playwright test tests/realinfra --reporter=list || status=$?
+          else
+            npx playwright test tests/realinfra --reporter=list || status=$?
+          fi
+          kill "${sampler}" 2>/dev/null
+          free -m
+          exit "${status}"
 
       # Real S3-compatible object storage (moto server): the reports artifact
       # store runs its live-endpoint suite — real byte round-trips, presigned
@@ -154,7 +178,7 @@ jobs:
         run: |
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'web build: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'web build: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm --filter @aivo/web build
           else
             pnpm --filter @aivo/web build
@@ -216,3 +240,20 @@ jobs:
           path: e2e/playwright-report/
           retention-days: 7
           if-no-files-found: ignore
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"

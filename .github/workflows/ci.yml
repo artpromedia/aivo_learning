@@ -129,7 +129,7 @@ jobs:
           set -euo pipefail
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'typecheck: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'typecheck: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm turbo typecheck --concurrency=2
           else
             pnpm turbo typecheck --concurrency=2
@@ -609,6 +609,23 @@ jobs:
           fi
           node --test "${tests[@]}"
 
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
+
   verify-web-test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -641,12 +658,29 @@ jobs:
           set -euo pipefail
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f "web unit shard ${{ matrix.shard }}/4: %e s; its largest process peaked at %M kB" \
+            /usr/bin/time -f "web unit shard ${{ matrix.shard }}/4: %e s; its largest process peaked at %M kB" -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
           else
             pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
           fi
           free -m
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   # verify-test = the full web suite (verify-web-test, 4 vitest shards) plus
   # every other workspace suite (verify-test-shard, one runner per entry of
@@ -976,7 +1010,7 @@ jobs:
           free -m
           echo "pnpm turbo build --concurrency=4 ${args[*]}"
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f "build ${TARGET}: %e s; its largest process peaked at %M kB" \
+            /usr/bin/time -f "build ${TARGET}: %e s; its largest process peaked at %M kB" -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm turbo build --concurrency=4 "${args[@]}"
           else
             pnpm turbo build --concurrency=4 "${args[@]}"
@@ -999,6 +1033,23 @@ jobs:
       - name: API client contract drift (api:check)
         if: ${{ matrix.target == 'packages' }}
         run: pnpm --filter @aivo/api-client run api:check
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   # Fail-closed fan-in under the job name the candidate-evidence policy and
   # the staging deploy's verify-candidate-ci gate require.
@@ -2897,7 +2948,7 @@ jobs:
           free -m
           status=0
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'real-infra event chain: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'real-infra event chain: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               npx playwright test tests/realinfra --reporter=list || status=$?
           else
             npx playwright test tests/realinfra --reporter=list || status=$?
@@ -2917,6 +2968,23 @@ jobs:
           path: e2e/playwright-report
           retention-days: 14
           if-no-files-found: ignore
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   # Cross-platform release floor: CI must never report green while the Mobile
   # workflow for the SAME commit is red or still running. GitHub cannot express
@@ -3127,7 +3195,7 @@ jobs:
           echo "runner: $(nproc) cores"
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'web build (public enquiry): %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'web build (public enquiry): %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm --filter @aivo/web build
           else
             pnpm --filter @aivo/web build
@@ -3148,12 +3216,12 @@ jobs:
         run: |
           free -m
           ( while sleep 15; do
-              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')"
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')" | tee -a "${RUNNER_TEMP}/memory-peaks.log"
             done ) &
           sampler=$!
           set +e
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm run test:public-enquiry
           else
             pnpm run test:public-enquiry
@@ -3219,6 +3287,23 @@ jobs:
           path: ${{ runner.temp }}/journeys/
           retention-days: 90
           if-no-files-found: error
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   cross-platform-status:
     needs: [verify, release-gate, admin-svc-district-certification]
