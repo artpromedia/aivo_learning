@@ -6,7 +6,8 @@
  * 1. EMAILS IN LOG CALLS. Fails when a log call in any Node service
  *    (`services/<svc>/src`) or app (`apps/<app>/src`) passes an
  *    email-carrying value: `{ email }`, `email: normalizedEmail`,
- *    `user.email`, `${email}` in a template, … Log the user id, or
+ *    `user.email`, `${email}` in a template, or a recipient field
+ *    (`{ to: payload.to }`, `{ to }`, `recipient`), … Log the user id, or
  *    `emailHash: emailLogHash(email)` (@aivo/security) when the address must
  *    correlate. Plain string literals (messages such as "invite email not
  *    sent") are not values and are ignored.
@@ -61,7 +62,10 @@ export const DEPLOY_LOG_LEVEL_FILES = [
   "infra/k8s/overlays/hetzner/kustomization.yaml",
 ];
 
-const LOG_CALLEE = /(?:^|\.)(?:log|logger|console|_log|baseLogger)$/i;
+// Any receiver whose last segment is `log`/`logger` or ends in `Log`/`Logger`
+// (`req.log`, `this.logger`, `rosterLogger`, `adminLoginLog`, …) or is
+// `console`. The named-logger forms were missed before the X19 review.
+const LOG_CALLEE = /(?:^|\.)(?:console|_?log|_?logger|[A-Za-z_$][\w$]*(?:Log|Logger))$/;
 const LOG_CALL = /\b([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\.\s*(info|warn|error|debug|trace|fatal|log)\s*\(/g;
 
 /** Redaction helpers whose argument may be an email. */
@@ -205,6 +209,28 @@ export function blankComments(src) {
   return out;
 }
 
+/**
+ * Recipient-address fields (X19 review): a mailer's address is usually named
+ * `to` or `recipient`, not `email` (`{ to: payload.to }`, `{ to }`), and the
+ * first version of this gate let 20 such lines through. A `to` / `recipient`
+ * key is flagged when it is shorthand (`{ to }`) or its value is a member
+ * read (`payload.to`, `s.target`); an identifier value (`to: desiredStatus`,
+ * a state transition) and an id or count (`recipient: r.userId`,
+ * `recipients.length`) are not addresses and pass.
+ */
+const RECIPIENT_KEY = /(?:^|[{,])\s*(to|recipient|toAddress|recipientAddress)\s*([:,}])/g;
+const NON_ADDRESS_VALUE = /(?:\.|^)(?:id|[A-Za-z_$][\w$]*Id|length|count|size)$/;
+
+export function recipientIdentifier(values) {
+  for (const m of values.matchAll(RECIPIENT_KEY)) {
+    if (m[2] !== ":") return m[1]; // shorthand `{ to }`
+    const rest = values.slice(m.index + m[0].length);
+    const value = rest.slice(0, rest.search(/[,}]|$/)).trim().replace(/\?\./g, ".");
+    if (value.includes(".") && !NON_ADDRESS_VALUE.test(value)) return m[1];
+  }
+  return null;
+}
+
 /** Findings for one source file: [{ line, identifier, snippet }]. */
 export function findEmailLogViolations(rawSrc) {
   const src = blankComments(rawSrc);
@@ -216,6 +242,15 @@ export function findEmailLogViolations(rawSrc) {
     const end = closeParen(src, open);
     const args = src.slice(open + 1, end - 1);
     const values = argumentValueText(args);
+    const recipient = recipientIdentifier(values);
+    if (recipient) {
+      findings.push({
+        line: src.slice(0, m.index).split("\n").length,
+        identifier: recipient,
+        snippet: `${callee}.${m[2]}(${args.replace(/\s+/g, " ").trim().slice(0, 120)})`,
+      });
+      continue;
+    }
     for (const id of values.matchAll(/[A-Za-z_$][\w$]*/g)) {
       const name = id[0];
       if (!/email/i.test(name) || ALLOWED_IDENTIFIERS.has(name.toLowerCase())) continue;

@@ -14,6 +14,7 @@ import {
   argumentValueText,
   findDebugLogLevels,
   findEmailLogViolations,
+  recipientIdentifier,
   scanDeployLogLevels,
   scanServices,
   scannedRoots,
@@ -44,6 +45,37 @@ test("flags every shape the red team found (pre-fix identity-svc / admin-svc lin
   const multi = findEmailLogViolations(`const a = 1;\n\nreq.log.warn(\n  { email },\n  "x",\n);`);
   assert.equal(multi[0].line, 3);
   assert.equal(multi[0].identifier, "email");
+});
+
+test("flags recipient-address fields and named loggers the first gate missed (X19 review)", () => {
+  // Each line was on this branch before the review, logging a raw address
+  // under a name that does not contain "email", or through a named logger.
+  const cases = [
+    `app.log.warn({ to: payload.to, role: payload.role, status: res.status }, "team-invite email dispatch returned non-2xx");`,
+    `app.log.error({ err: reason, to: args.to, learnerId: args.learnerId }, "access-invite email dispatch failed");`,
+    `logger.warn("iep-notify email dispatch failed", { template, to, err: err?.message });`,
+    `logger.error({ to: s.target, kind: event.kind }, "status_notification_failed");`,
+    `logger.error({ to, kind: event.kind, status: res.status }, "status_notification_rejected");`,
+    `log.warn({ recipient: user?.address }, "x");`,
+    `rosterLogger.error("roster write failed", { email: row.email });`,
+    `adminLoginLog.info("admin-login", { to: input.to });`,
+  ];
+  for (const src of cases) {
+    assert.equal(findEmailLogViolations(src).length, 1, `expected a finding for: ${src}`);
+  }
+  assert.equal(recipientIdentifier(argumentValueText(`{ to: payload.to }`)), "to");
+});
+
+test("recipient ids, counts and state transitions are not addresses", () => {
+  const ok = [
+    `log.info("subscription.upsert: status transition", { from: prevStatus, to: stripeStatus });`,
+    `log.warn({ planId: plan.id, toState: to, code }, "holiday lifecycle: activation refused");`,
+    `log.warn({ recipient: recipient.userId, error: result.error }, "notify_delivery_failed");`,
+    `logger.warn({ recipientCount: recipients.length }, "x");`,
+    `app.log.warn({ toHash: emailLogHash(payload.to), status: res.status }, "dispatch returned non-2xx");`,
+    `catalog.warn({ to: payload.to });`,
+  ];
+  for (const src of ok) assert.deepEqual(findEmailLogViolations(src), [], src);
 });
 
 test("allows redacted forms, message text and non-address email fields", () => {

@@ -18,7 +18,7 @@ import {
   learners,
   users,
 } from "@aivo/db";
-import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret, emailLogHash } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { and, eq, desc, asc, inArray, sql } from "drizzle-orm";
@@ -169,12 +169,12 @@ async function bestEffortSendEmail(template: string, to: string, data: Record<st
     if (!res.ok) {
       logger.warn("iep-notify email dispatch returned non-2xx", {
         template,
-        to,
+        toHash: emailLogHash(to),
         status: res.status,
       });
     }
   } catch (err: any) {
-    logger.warn("iep-notify email dispatch failed", { template, to, err: err?.message });
+    logger.warn("iep-notify email dispatch failed", { template, toHash: emailLogHash(to), err: err?.message });
   }
 }
 

@@ -46,6 +46,7 @@ import {
 } from "@aivo/db";
 import {
   defaultPermissionsForRelationship,
+  emailLogHash,
   type RelationshipKind,
 } from "@aivo/security";
 import { toCollaborationLimitError } from "@aivo/billing-entitlements";
@@ -125,13 +126,13 @@ async function sendGuardianInviteEmail(
     });
     if (!res.ok) {
       app.log.warn(
-        { to: payload.to, role: payload.role, status: res.status },
+        { toHash: emailLogHash(payload.to), role: payload.role, status: res.status },
         "guardian-invite email dispatch returned non-2xx",
       );
     }
   } catch (err: any) {
     app.log.warn(
-      { to: payload.to, err: err?.message },
+      { toHash: emailLogHash(payload.to), err: err?.message },
       "guardian-invite email dispatch failed",
     );
   }
@@ -162,13 +163,13 @@ async function sendPinHelpEmail(
     });
     if (!res.ok) {
       app.log.warn(
-        { to: payload.to, status: res.status },
+        { toHash: emailLogHash(payload.to), status: res.status },
         "pin-help email dispatch returned non-2xx",
       );
     }
   } catch (err: any) {
     app.log.warn(
-      { to: payload.to, err: err?.message },
+      { toHash: emailLogHash(payload.to), err: err?.message },
       "pin-help email dispatch failed",
     );
   }

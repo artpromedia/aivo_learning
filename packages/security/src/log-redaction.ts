@@ -8,8 +8,9 @@
  * as `toHash` (services/comms-svc/src/lib/address-hash.ts), so one address
  * correlates across services. Prefer the user id whenever one exists.
  *
- * scripts/ci/check-log-pii.mjs fails CI when a log call in admin-svc or
- * identity-svc interpolates an email field.
+ * scripts/ci/check-log-pii.mjs fails CI when a log call in any
+ * services/<svc>/src or apps/<app>/src tree passes an email or
+ * recipient-address value (`email`, `to: payload.to`, `{ to }`).
  */
 import { createHash } from "node:crypto";
 
