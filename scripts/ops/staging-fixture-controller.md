@@ -291,11 +291,31 @@ open, and judges only its own platform's.
   the note that the verb does not re-arm it. The curriculum shard's preflight
   selects the alias (`preflightAliasesForFlows`) and blocks on it.
 
-Each re-armed draft leaves one more document and (once its flow publishes or
-saves it) one more spent version in the fixture teacher's lists; the lists are
-newest-first, so the fresh drafts are always on top. Run titles are
-namespace-scoped, so two runs never share a draft — which also means every run's
-converge prepares a fresh set (up to six drafts).
+Run titles are namespace-scoped, so two runs never share a draft — which also
+means every run's converge prepares a fresh set (up to six drafts).
+
+**Pruning older drafts (D13).** After a re-arm, the same mutating verb holding
+the lease ARCHIVES the teacher's older generated fixture drafts through the
+teacher's own route (`POST …/teacher/curriculum/versions/:id/archive`, as the
+fixture teacher): a version whose title is `E2E <any namespace> curriculum
+<slot> <platform>`, whose status is `DRAFT`, `NEEDS_REVIEW` or `APPROVED`, that
+this run did not resolve, and whose `createdAt` is at least 24 hours old
+(`CURRICULUM_PRUNE_MIN_AGE_MS`: another run's lane may still adopt a younger
+one, and a lane cannot re-arm). A row with no readable `createdAt`, any
+`PUBLISHED` version (its archive would end live assignments — publication
+evidence) and the teacher's non-fixture work are never touched. An archive the
+route refuses is reported on the alias detail; it never fails the re-armed
+drafts. A converge that re-arms nothing prunes nothing.
+
+What still accumulates: archived rows remain rows (the versions list is capped
+at 100 newest-first and has no default status filter, so the fresh drafts stay
+on top), every re-arm still leaves one **document**, and every published fixture
+version stays. family-svc has no teacher route that deletes or archives a
+curriculum document, and archiving a published version would end its
+assignments, so neither is pruned. Removing them would need a family-svc
+teacher route that archives an uploaded document (hiding it from
+`GET …/teacher/curriculum/documents`) and a versions list that excludes
+`ARCHIVED` by default; both are product changes outside the controller.
 
 ## Verbs
 

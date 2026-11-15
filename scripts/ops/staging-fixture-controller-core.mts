@@ -1238,6 +1238,12 @@ export interface ControllerApi {
       session: Session,
       input: { filename: string; contentType: string; contentBase64: string; title: string; subject: string; gradeLevel: string; termCount: number },
     ): Promise<{ documentId: string; parseJobId: string | null }>;
+    /**
+     * POST /api/teacher/curriculum/versions/:id/archive — the teacher's own
+     * archive of an unpublished draft (D13 prune). Optional: an entrypoint
+     * that does not wire it re-arms without pruning and says so.
+     */
+    archiveVersion?(session: Session, versionId: string): Promise<void>;
   };
   // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
   /**
@@ -1468,6 +1474,42 @@ export const CURRICULUM_DRAFT_SLOTS: ReadonlyArray<{ slot: string; env: string; 
 /** The namespace-scoped title that marks ONE flow's fixture draft (per platform) in the teacher's own list. */
 export function curriculumFixtureTitle(namespace: string, slot: string, platform: BridgePlatform): string {
   return `E2E ${namespace} curriculum ${slot} ${platform}`;
+}
+
+/** Matches a title `curriculumFixtureTitle` generated, for ANY run namespace. */
+const CURRICULUM_FIXTURE_TITLE_RE = new RegExp(
+  `^E2E \\S+ curriculum (?:${CURRICULUM_DRAFT_SLOTS.map((s) => s.slot).join("|")}) (?:android|ios)$`,
+);
+/**
+ * Minimum age before an older generated fixture draft is archived (D13).
+ * Another run's seeding converge arms its drafts long before its
+ * teacher-curriculum lane adopts them (app builds run in between), and that
+ * lane only re-checks them; it cannot re-arm. A day is far longer than any
+ * Mobile E2E run, so a pruned draft can never be one a live run still needs.
+ */
+export const CURRICULUM_PRUNE_MIN_AGE_MS = 24 * 60 * 60_000;
+/** The statuses the teacher archive route accepts that are not a publication (family-svc archive route). */
+export const CURRICULUM_PRUNABLE_STATUSES: readonly string[] = ["DRAFT", "NEEDS_REVIEW", "APPROVED"];
+
+/**
+ * The teacher's versions a re-arm archives (D13): generated fixture drafts
+ * (title from `curriculumFixtureTitle`, any namespace), still an unpublished
+ * draft status, not one this run resolved (`keep`), and created at least
+ * CURRICULUM_PRUNE_MIN_AGE_MS before `now`. A row without a readable
+ * createdAt is kept: its age cannot be proven. PUBLISHED (and ARCHIVED) rows
+ * are never candidates.
+ */
+export function curriculumPruneCandidates(
+  versions: ReadonlyArray<{ id: string; title: string; status: string; createdAt?: string | null }>,
+  keep: ReadonlySet<string>,
+  now: Date,
+): Array<{ id: string; title: string; status: string }> {
+  return versions.filter((v) => {
+    if (keep.has(v.id) || !CURRICULUM_FIXTURE_TITLE_RE.test(v.title)) return false;
+    if (!CURRICULUM_PRUNABLE_STATUSES.includes(v.status)) return false;
+    const created = v.createdAt ? Date.parse(v.createdAt) : Number.NaN;
+    return Number.isFinite(created) && now.getTime() - created >= CURRICULUM_PRUNE_MIN_AGE_MS;
+  });
 }
 
 /** The manifest resolvedIds key of one slot's draft (`publishAndroidVersionId`). */
@@ -5265,6 +5307,37 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           d.reason = d.versionId ? await notPublishable(d.versionId) : `the re-arm produced no draft for "${d.title}"`;
         }
       }
+      // PRUNE (D13): every re-arm adds one document and one draft per stale
+      // slot, and run namespaces differ, so the fixture teacher's lists grew
+      // without bound toward the 100-row cap. After a re-arm, ARCHIVE the
+      // teacher's older generated fixture drafts through the teacher's own
+      // archive route — never a row write, never a published version (its
+      // archive would end live assignments, which is evidence), never a draft
+      // this run resolved, and never one young enough that another run's lane
+      // could still be about to adopt it.
+      let pruneDetail = "";
+      if (mayRearm && stale.length > 0) {
+        if (!curriculum.archiveVersion) {
+          pruneDetail = "older fixture drafts not pruned: the teacher archive route is not wired";
+        } else {
+          const keep = new Set(drafts.map((d) => d.versionId).filter((id): id is string => !!id));
+          const candidates = curriculumPruneCandidates(await curriculum.versions(teacherSession), keep, now);
+          let archived = 0;
+          const failures: string[] = [];
+          for (const v of candidates) {
+            try {
+              await curriculum.archiveVersion(teacherSession, v.id);
+              archived += 1;
+            } catch (err) {
+              failures.push(`${v.id} (${err instanceof Error ? err.message : String(err)})`);
+            }
+          }
+          pruneDetail =
+            `${archived} older generated fixture draft(s) archived through the teacher archive route` +
+            (failures.length > 0 ? `; ${failures.length} could not be archived: ${failures.join(", ")}` : "");
+          log(`[curriculum.version_publishable] ${pruneDetail}`);
+        }
+      }
       const shared = shareReasons();
       postcondition(
         "curriculum-version.one-draft-per-flow",
@@ -5301,7 +5374,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               (rearmed.length > 0
                 ? ` — re-armed ${rearmed.map((d) => `${d.slot} ${d.platform}`).join(", ")}` +
                   (rearmed.some((d) => d.previous) ? ": the previous fixture version was no longer a publishable draft" : "")
-                : ""),
+                : "") +
+              (pruneDetail ? `; ${pruneDetail}` : ""),
           ),
           resolvedIds,
           { publishable: true, draftsPerFlow: 1 },
