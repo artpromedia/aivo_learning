@@ -123,6 +123,17 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
       gradeLevel: enrolledGradeLevel(grade),
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
     });
+    if (res.status === "success") {
+      // O30 (web child-settings parity): the save landed in identity-svc; ask
+      // for the one read-back that brings the guardian's stored row up to
+      // date, so the profile header shown next has the saved grade, age and
+      // name. Fail-soft: the save has landed whatever this answers.
+      try {
+        await api.readBackLearnerAfterSave(learnerId);
+      } catch {
+        // The header then shows the row as stored until the next roster read.
+      }
+    }
     setBusy(false);
     if (res.status === "success") {
       // Server-confirmed: reflect the new name in the nav context, then leave.

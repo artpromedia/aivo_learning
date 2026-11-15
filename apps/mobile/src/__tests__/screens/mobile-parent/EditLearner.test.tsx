@@ -8,6 +8,7 @@ const mockGoBack = jest.fn();
 const mockNavigate = jest.fn();
 const mockUpdate = jest.fn();
 const mockSuggest = jest.fn();
+const mockReadBack = jest.fn();
 // The screen reads the learner with deps [learnerId] and the context with [].
 jest.mock("@mobile/useData", () => ({
   useData: (_load: unknown, deps: unknown[]) => (deps.length === 0 && mockContextResult !== undefined ? mockContextResult : mockLearnerResult),
@@ -16,6 +17,7 @@ jest.mock("@mobile/shared", () => ({
   api: {
     getLearner: jest.fn(),
     updateLearner: (...a: unknown[]) => mockUpdate(...a),
+    readBackLearnerAfterSave: (...a: unknown[]) => mockReadBack(...a),
     getParentOnboardingContext: jest.fn(),
     suggestLearnerGrade: (...a: unknown[]) => mockSuggest(...a),
   },
@@ -67,6 +69,57 @@ test("EditLearner prefills the exact grade and saves it without a date of birth 
   expect(screen.getByTestId("onboarding-grade-4").props.accessibilityState).toMatchObject({ checked: true });
   fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith("learner-1", { name: "Ada", gradeLevel: "Grade 4" }));
+});
+
+/*
+ * O30 (web child-settings parity): one read-back after a save that landed,
+ * none after a save that failed, and a failed read-back never blocks leaving.
+ */
+describe("EditLearner: the read-back after a save", () => {
+  const seeded = () => {
+    mockLearnerResult = {
+      status: "success",
+      data: { id: "learner-1", firstName: "Ada", gradeBand: "g35", gradeLevel: "Grade 4" },
+      reload: mockReload,
+    };
+  };
+  beforeEach(() => {
+    mockReadBack.mockReset();
+    mockUpdate.mockReset();
+    mockNavigate.mockReset();
+  });
+
+  test("a save that landed reads the learner back once, then leaves", async () => {
+    mockUpdate.mockResolvedValue({ status: "success", data: { success: true } });
+    mockReadBack.mockResolvedValue({ status: "success", data: { id: "learner-1" } });
+    seeded();
+    render(<EditLearner />);
+    fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalled());
+    expect(mockReadBack).toHaveBeenCalledTimes(1);
+    expect(mockReadBack).toHaveBeenCalledWith("learner-1");
+    expect(mockUpdate.mock.invocationCallOrder[0]).toBeLessThan(mockReadBack.mock.invocationCallOrder[0]);
+  });
+
+  test("a failed read-back does not stop the parent leaving", async () => {
+    mockUpdate.mockResolvedValue({ status: "success", data: { success: true } });
+    mockReadBack.mockRejectedValue(new Error("network"));
+    seeded();
+    render(<EditLearner />);
+    fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalled());
+    expect(mockReadBack).toHaveBeenCalledTimes(1);
+  });
+
+  test("a save that failed makes no read-back", async () => {
+    mockUpdate.mockResolvedValue({ status: "error", error: { code: "server", message: "x" } });
+    seeded();
+    render(<EditLearner />);
+    fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect(mockReadBack).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
 });
 
 /*
