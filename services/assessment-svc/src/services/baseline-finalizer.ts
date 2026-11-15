@@ -251,22 +251,33 @@ function learnerLogRef(learnerId: string): string {
   return createHash("sha256").update(learnerId).digest("hex").slice(0, 16);
 }
 
-/** Postgres error facts (SQLSTATE/constraint/table) from a driver error or its cause. */
-function pgErrorFacts(err: any): {
+/**
+ * Postgres error facts (SQLSTATE, constraint, table, column) from a driver
+ * error or its cause. postgres.js, the driver behind @aivo/db, names the
+ * fields `constraint_name`, `table_name` and `column_name`; node-postgres
+ * names them `constraint`, `table` and `column`. Both are read: with only the
+ * second set, a NOT NULL failure on staging (SQLSTATE 23502) was logged
+ * without the table or the column that refused the row.
+ */
+export function pgErrorFacts(err: any): {
   sqlstate: string | null;
   constraint: string | null;
   table: string | null;
+  column: string | null;
 } {
+  const text = (...values: unknown[]): string | null =>
+    (values.find((value) => typeof value === "string" && value.length > 0) as string | undefined) ?? null;
   for (const e of [err, err?.cause, err?.originalError]) {
     if (e && typeof e.code === "string" && /^[0-9A-Z]{5}$/.test(e.code)) {
       return {
         sqlstate: e.code,
-        constraint: typeof e.constraint === "string" ? e.constraint : null,
-        table: typeof e.table === "string" ? e.table : null,
+        constraint: text(e.constraint_name, e.constraint),
+        table: text(e.table_name, e.table),
+        column: text(e.column_name, e.column),
       };
     }
   }
-  return { sqlstate: null, constraint: null, table: null };
+  return { sqlstate: null, constraint: null, table: null, column: null };
 }
 
 /**
@@ -1324,6 +1335,7 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         sqlstate: facts.sqlstate,
         constraint: facts.constraint,
         table: facts.table,
+        column: facts.column,
         build_sha: buildSha(),
         err_message: err?.message,
         ref,
