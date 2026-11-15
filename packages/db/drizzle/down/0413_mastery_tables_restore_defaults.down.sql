@@ -1,0 +1,22 @@
+-- ============================================================================
+-- DOWN migration for journaled migration 0413_mastery_tables_restore_defaults
+-- Reverses: drizzle/0413_mastery_tables_restore_defaults.sql
+-- Hand-written and reviewed. Apply via:
+--   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
+--
+-- Rollback analysis (reviewed): 0413 sets column defaults on the six mastery
+-- tables to the values migrations 0123, 0176, 0262 and their successors
+-- already declare. On a database built by the migrations it changed nothing,
+-- so there is nothing to take back. On a drifted database (a table that
+-- mastery-svc's create_all made before 0123 ran) it restored defaults that
+-- were missing, and which columns those were is not recorded. Dropping them
+-- again would bring back the failure 0413 fixes: assessment-svc's baseline
+-- finalize leaves learner_skill_mastery.created_at to its default and fails
+-- with SQL state 23502 without one. Code older than 0413 either relies on
+-- these defaults or supplies its own values, so keeping them is safe for it.
+-- This down therefore removes the journal entry only.
+-- No rows are dropped, deleted or rewritten here, so there is nothing to
+-- export (no destructive-exports.json entry).
+-- ============================================================================
+
+SELECT 1;
