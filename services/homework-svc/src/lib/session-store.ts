@@ -7,6 +7,7 @@ import type {
   HomeworkProfile,
   adaptHomeworkForProfile,
 } from "../services/homework-profile-adapter.js";
+import { homeworkRouteLog } from "./route-log.js";
 
 export interface HomeworkSessionRecord {
   id: string;
@@ -159,8 +160,8 @@ export async function persistHomeworkSessionStart(
     return { assignmentId: assignment.id, sessionId: session.id };
   } catch (err) {
     if (process.env.NODE_ENV === "production") throw err;
-    request.log.warn(
-      { learnerId: input.learnerId, subject: input.subject, err: (err as Error).message },
+    homeworkRouteLog.logger.warn(
+      { learnerId: input.learnerId, subject: input.subject, err },
       "homework-svc DB persist failed; using non-production memory fallback",
     );
     return undefined;

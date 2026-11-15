@@ -33,6 +33,7 @@ import {
   recentHomeworkSessionsSchema,
   sessionOnlySchema,
 } from "./schemas.js";
+import { homeworkRouteLog } from "../lib/route-log.js";
 
 const SESSIONS = new Map<string, HomeworkSessionRecord>();
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -606,8 +607,8 @@ export function registerHomeworkSessionRoutes(
           const summary = summarizeCompletedSession(session);
           await eventPublisher.publishSessionCompleted(summary);
         } catch (publishError) {
-          request.log.warn(
-            { sessionId: session.id, err: (publishError as Error).message },
+          homeworkRouteLog.logger.warn(
+            { sessionId: session.id, err: publishError },
             "homework-svc failed to publish homework.session.completed; session still completed",
           );
         }

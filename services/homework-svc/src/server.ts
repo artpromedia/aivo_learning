@@ -12,6 +12,7 @@ import { registerUploadRoutes } from "./routes/uploads.js";
 import { type HomeworkOcrProvider } from "./services/homework-ocr.js";
 import { defaultOcrOrchestrator } from "./services/ocr/orchestrator.js";
 import { registerConfiguredEngines } from "./services/ocr/engines/index.js";
+import { homeworkRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("homework-svc");
 
@@ -72,7 +73,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     // active engines so a deploy can confirm local OCR is wired (empty = text-only).
     const engines = registerConfiguredEngines(defaultOcrOrchestrator);
     if (engines.length > 0) {
-      app.log.info({ engines }, "homework-svc: OCR engines registered");
+      homeworkRouteLog.logger.info({ engines }, "homework-svc: OCR engines registered");
     }
   }
   registerUploadRoutes(app, options.ocrProvider ?? defaultOcrOrchestrator, db);
