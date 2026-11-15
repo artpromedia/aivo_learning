@@ -1057,9 +1057,18 @@ export function buildLiveApi(
         if (!res.ok) {
           throw new Error(`canonical roster probe failed (HTTP ${res.status}) — family-svc must answer before a learner id can be trusted`);
         }
-        const wire = (await res.json().catch(() => null)) as { learners?: Array<{ id?: string }> } | null;
+        const wire = (await res.json().catch(() => null)) as { learners?: Array<{ id?: string; relationship?: unknown }> } | null;
         if (!Array.isArray(wire?.learners)) throw new Error("canonical roster probe returned no learners[] — refusing to guess");
-        return new Set(wire.learners.map((l) => l?.id).filter((id): id is string => Boolean(id)));
+        // D10: the roster also lists the parent's co-parent seats
+        // (`relationship: "co_parent"`), which the parent does not own; only
+        // owner entries (or a pre-D10 entry with no relationship) are this
+        // parent's learners, as web guardianship reads them.
+        return new Set(
+          wire.learners
+            .filter((l) => l?.relationship === undefined || l?.relationship === "owner")
+            .map((l) => l?.id)
+            .filter((id): id is string => Boolean(id)),
+        );
       },
       async createLearner(session, input) {
         const r = await req("POST", "/api/parent/learners", { firstName: input.firstName, grade: input.gradeBand }, session);

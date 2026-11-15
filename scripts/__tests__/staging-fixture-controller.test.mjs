@@ -2572,6 +2572,23 @@ test("teacher curriculum archive (D13 prune) calls the teacher's own archive rou
   assert.equal(t2.sent.length, 1, "a 409 is never replayed");
 });
 
+test("canonical roster probe (D10) counts the parent's owned learners, never a co-parent seat", async () => {
+  const t = fakeTransport([
+    json200({
+      activities: [],
+      learners: [
+        { id: "owned-1", name: "A", relationship: "owner" },
+        { id: "legacy-1", name: "B" },
+        { id: "seat-1", name: "C", relationship: "co_parent", permissions: [] },
+        { id: "other-1", name: "D", relationship: "something_new" },
+      ],
+    }),
+  ]);
+  const ids = await buildLiveApi(BASE, {}, t.transport).family.canonicalLearnerIds(PARENT_SESSION);
+  assert.deepEqual([...ids].sort(), ["legacy-1", "owned-1"]);
+  assert.equal(t.sent[0].url, `${BASE}/api/bff/family/api/family/activity-feed/${PARENT_SESSION.userId}`);
+});
+
 test("describeUpstreamError keeps the plain error string when the body carries only that", () => {
   assert.equal(describeUpstreamError({ error: "Teacher role required" }), "Teacher role required");
   assert.equal(describeUpstreamError({ error: "File rejected: magic_mismatch", code: "magic_mismatch" }), "File rejected: magic_mismatch (code magic_mismatch)");
