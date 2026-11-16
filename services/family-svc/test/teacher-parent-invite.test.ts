@@ -452,3 +452,79 @@ test(
     }
   },
 );
+
+test(
+  "teacher → parent invite: a teacher who was removed and seated again keeps the live link when the parent accepts",
+  { skip: SKIP },
+  async () => {
+    // Remove keeps the seat as a REVOKED row, and since migration 0414 the
+    // same account can be seated again beside it. The accept then finds two
+    // rows for this learner and teacher. It used to take whichever came
+    // first: taking the removed one set it ACCEPTED beside the live seat,
+    // which the live-seat index refuses, and the accept answered 500.
+    const { app, db } = await bootstrap();
+    const f = await seed(db);
+    try {
+      const { learnerTeachers, users } = await import("@aivo/db");
+      const { eq, asc } = await import("drizzle-orm");
+      const [teacher] = await db.select({ email: users.email }).from(users).where(eq(users.id, f.teacherId));
+      const link = {
+        tenantId: f.tenantId,
+        learnerId: f.learnerId,
+        teacherEmail: teacher.email,
+        teacherUserId: f.teacherId,
+        invitedBy: f.parentId,
+        source: "parent_invited",
+      };
+      // The removed seat is the older row, the seat that replaced it the newer.
+      const [removed] = await db
+        .insert(learnerTeachers)
+        .values({ ...link, status: "REVOKED", invitedAt: new Date(Date.now() - 86_400_000), revokedAt: new Date() } as any)
+        .returning();
+      const [seated] = await db
+        .insert(learnerTeachers)
+        .values({ ...link, status: "ACCEPTED", acceptedAt: new Date() } as any)
+        .returning();
+
+      const teacherToken = await tokenFor({ sub: f.teacherId, role: "TEACHER", tenantId: f.tenantId, email: teacher.email });
+      const inviteRes = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/invite-parent",
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: { learnerId: f.learnerId, parentEmail: f.parentEmail },
+      });
+      assert.equal(inviteRes.statusCode, 201, inviteRes.body);
+
+      const parentToken = await tokenFor({ sub: f.parentId, role: "PARENT", tenantId: f.tenantId, email: f.parentEmail });
+      const acceptRes = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/accept-invite",
+        headers: { authorization: `Bearer ${parentToken}` },
+      });
+      assert.equal(acceptRes.statusCode, 200, acceptRes.body);
+      assert.equal(
+        (acceptRes.json() as any).accepted.filter((a: any) => a.role === "teacher_parent").length,
+        1,
+        acceptRes.body,
+      );
+
+      const links = await db
+        .select()
+        .from(learnerTeachers)
+        .where(eq(learnerTeachers.learnerId, f.learnerId))
+        .orderBy(asc(learnerTeachers.invitedAt));
+      assert.deepEqual(
+        links.map((row: any) => [row.id, row.status]),
+        [
+          [removed.id, "REVOKED"],
+          [seated.id, "ACCEPTED"],
+        ],
+        "the removed row stays removed; the live seat is the one the accept confirmed",
+      );
+      assert.equal(links[1].classroomId, f.classroomId, "the classroom is recorded on the live seat");
+    } finally {
+      await cleanup(db, f);
+      await teardown(app, db);
+    }
+  },
+);

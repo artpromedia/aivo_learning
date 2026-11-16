@@ -66,6 +66,7 @@ import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { acceptAccessInvitation } from "./access-grants.js";
 import {
   handleSeatDenial,
+  isLiveSeatConflict,
   loadTeamLearnerContext,
   removeTeamMember,
   resendTeamInvitation,
@@ -923,6 +924,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             entitlement: e.entitlement,
           });
         }
+        // The live-seat index refused the row the read above did not see
+        // (a concurrent invite, or a seat this route's read does not count):
+        // the same answer as the read gives.
+        if (isLiveSeatConflict(e)) return reply.code(409).send({ error: "Teacher already invited" });
         throw e;
       }
 
@@ -1047,6 +1052,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             entitlement: e.entitlement,
           });
         }
+        // As for the teacher invite above.
+        if (isLiveSeatConflict(e)) return reply.code(409).send({ error: "Caregiver already invited" });
         throw e;
       }
 
@@ -2063,6 +2070,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             tx.select({ email: users.email }).from(users).where(eq(users.id, row.teacherUserId)).limit(1),
         );
 
+        // A teacher who was removed and seated again has an ended row and a
+        // live one for this learner. Take the live one, else the newest:
+        // staging and production allowed one row per learner and account
+        // until migration 0414, so any row used to be the only one, and
+        // setting an ended row ACCEPTED beside a live one is refused by the
+        // live-seat index.
         const [existingLink] = await db
           .select({ id: learnerTeachers.id, status: learnerTeachers.status })
           .from(learnerTeachers)
@@ -2071,6 +2084,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               eq(learnerTeachers.learnerId, row.learnerId),
               eq(learnerTeachers.teacherUserId, row.teacherUserId),
             ),
+          )
+          .orderBy(
+            sql`(${learnerTeachers.status} in ('PENDING', 'ACCEPTED', 'ACTIVE', 'SUSPENDED')) desc`,
+            desc(learnerTeachers.invitedAt),
           )
           .limit(1);
         // Claim the invitation and link the teacher in ONE transaction, the
