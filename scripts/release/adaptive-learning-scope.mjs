@@ -65,7 +65,7 @@ function loadWorkOrder() {
 function routeStates(flagsDoc) {
   const states = new Map();
   for (const route of flagsDoc?.routes ?? []) {
-    if (route?.route && route.production) states.set(route.route, { enabled: route.production.enabled ?? null, detail: route.production.detail ?? "" });
+    if (route?.route && route.production) states.set(route.route, { enabled: route.production.enabled ?? null, detail: route.production.detail ?? "", serviceAssignmentHasProductionCaller: route.production.serviceAssignmentHasProductionCaller ?? null });
   }
   return states;
 }

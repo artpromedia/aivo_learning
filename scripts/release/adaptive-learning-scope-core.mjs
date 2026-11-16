@@ -68,7 +68,8 @@ export const STATUS_ORDER = Object.freeze(["out_of_scope", "blocked", "mapped", 
  * The learner routes a row can name:
  *   lesson_shell_prepare  learning-svc lesson shell: authored templates
  *   k_lesson_session      tutor-svc `k-lesson/1`: pack plans for the K planning
- *                         band only, objective derived by the planner
+ *                         band only; objective assigned by a service caller
+ *                         or derived by rotation over the kindergarten packs
  *   tutor_agent_plan      tutor-svc agentic session: pack plans for an
  *                         assigned objective; flag- and certification-gated
  *   prek_observation      adult-recorded Pre-K observation
@@ -217,7 +218,7 @@ export function validateSource(source, { workOrderRows = [], fileExists = () => 
  *   candidateSha      the candidate the matrix is evaluated for, or null
  *   journeyEvidence   validated entries for this row
  *   certificateJourney (certificatePath, journeyId) -> { candidateSha, status, deviceClasses:Set, profiles:Set } | null
- *   routeState        route -> { enabled: boolean | null, detail } | null
+ *   routeState        route -> { enabled: boolean | null, detail, serviceAssignmentHasProductionCaller? } | null
  *                     (the candidate's committed production flags)
  */
 export function computeRow(decl, objectives, context = {}) {
@@ -336,14 +337,23 @@ export function computeRow(decl, objectives, context = {}) {
       }
     }
     if (route === "k_lesson_session") {
-      // tutor-svc routes/kLessons.ts refuses every planning band but K and
-      // opens with an empty body: the planner derives the objective from the
-      // kindergarten candidates, so an objective whose only reviewed loop is
-      // in a pack labelled for another grade cannot be assigned through it.
+      // tutor-svc routes/kLessons.ts refuses every planning band but K. Its
+      // objective is either derived by rotation across the kindergarten-
+      // labelled packs, or assigned by a SERVICE caller and planned from the
+      // first K-2 band-group pack that closes it. So an objective whose only
+      // reviewed loop is in a grade-1 or grade-2 pack is reachable only by a
+      // service assignment, and only if a committed caller supplies one; an
+      // objective taught only outside the K-2 group is not reachable at all.
       const otherGrades = asList(decl.enrolled?.grades).filter((g) => String(g) !== "K");
       if (otherGrades.length) pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session serves the K planning band only; the row also enrols grade(s) ${otherGrades.join(", ")}`, "runtime owner (tutor-svc)");
-      const unreachable = objectives.filter((o) => o.serving.packs.length > 0 && o.serving.packs.every((pk) => pk.gradeLabel !== "K"));
-      if (unreachable.length) pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session derives its objective from the kindergarten packs and takes no assigned objective: ${unreachable.length} objective(s) are taught only by a pack labelled for another grade (first: ${unreachable[0].id} in ${unreachable[0].serving.packs[0].id})`, "runtime owner (tutor-svc)");
+      const K2 = new Set(["K", "1", "2"]);
+      const taught = objectives.filter((o) => o.serving.packs.length > 0);
+      const outsideGroup = taught.filter((o) => o.serving.packs.every((pk) => !K2.has(String(pk.gradeLabel))));
+      if (outsideGroup.length) pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session plans from the K-2 band group only: ${outsideGroup.length} objective(s) are taught only by a pack outside it (first: ${outsideGroup[0].id} in ${outsideGroup[0].serving.packs[0].id})`, "runtime owner (tutor-svc)");
+      const assignedOnly = taught.filter((o) => !outsideGroup.includes(o) && o.serving.packs.every((pk) => pk.gradeLabel !== "K"));
+      if (assignedOnly.length && state?.serviceAssignmentHasProductionCaller !== true) {
+        pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session reaches ${assignedOnly.length} objective(s) only through a service-assigned objective, because their reviewed loop is in a grade-1 or grade-2 pack (first: ${assignedOnly[0].id} in ${assignedOnly[0].serving.packs[0].id}); no committed caller supplies that assignment, so a kindergarten learner is not served them`, "runtime owner (learning-svc assignment entry with tutor-svc K lessons)");
+      }
     }
     if (route === "lesson_shell_prepare") {
       const measured = context.measuredEnforce ?? (() => null);

@@ -117,15 +117,27 @@ describe("status is computed from evidence", () => {
     assert.ok(row.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_ENABLED));
   });
 
-  test("the kindergarten lesson route serves the K band only and cannot be assigned an objective taught by another grade's pack", () => {
+  test("the kindergarten lesson route serves the K band only; a grade-1 or grade-2 pack is reached only by a service assignment that a committed caller supplies", () => {
     const decl = sequence({ enrolled: { grades: ["K"] }, entrypoints: [{ product: "family", role: "learner", route: "k_lesson_session" }] });
     const kPack = (id) => objective(id, { grade: "K", serving: { packs: [{ id: "math-k-lessons-fall-2026", version: "1.0.0", contentDigest: "d".repeat(64), gradeLabel: "K", exactGrade: true, skillId: `skill.${id}`, levels: ["STANDARD", "SUPPORTED"] }], templates: [] }, review: { graphServable: true, packs: [{ id: "math-k-lessons-fall-2026", reviewOfRecord: { kind: "owner_attested", date: "2026-11-14" } }], draftPhases: [] } });
     const usable = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), kPack("o2")], ctx());
     assert.equal(usable.status, ROW_STATUS.PROVISIONALLY_USABLE, JSON.stringify(usable.reasons));
-    // objective("o2") is bound only by a grade-1 pack: unreachable through a planner-derived K objective.
-    const mixed = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), objective("o2")], ctx());
+    // objective("o2") is bound only by a grade-1 pack: the rotation over the
+    // kindergarten packs never reaches it, and no committed caller assigns it.
+    const noCaller = { enabled: null, detail: "", serviceAssignmentHasProductionCaller: false };
+    const mixed = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), objective("o2")], ctx({ routeState: () => noCaller }));
     assert.equal(mixed.status, ROW_STATUS.AUTHORED);
-    assert.ok(mixed.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /takes no assigned objective/.test(r.detail)));
+    assert.ok(mixed.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /only through a service-assigned objective/.test(r.detail)));
+    // An unknown route state is treated the same way: absence of a caller is the default.
+    const unknown = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), objective("o2")], ctx());
+    assert.ok(unknown.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /only through a service-assigned objective/.test(r.detail)));
+    // With a committed caller the grade-1 pack is reachable through the K-2 band group.
+    const withCaller = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), objective("o2")], ctx({ routeState: () => ({ ...noCaller, serviceAssignmentHasProductionCaller: true }) }));
+    assert.equal(withCaller.status, ROW_STATUS.PROVISIONALLY_USABLE, JSON.stringify(withCaller.reasons));
+    // A pack outside the K-2 band group is never reachable, caller or not.
+    const grade3 = objective("o3", { serving: { packs: [{ id: "math-3-fall-2026", version: "1.0.0", contentDigest: "d".repeat(64), gradeLabel: "3", exactGrade: false, skillId: "skill.o3", levels: ["STANDARD", "SUPPORTED"] }], templates: [] }, review: { graphServable: true, packs: [{ id: "math-3-fall-2026", reviewOfRecord: { kind: "owner_attested", date: "2026-11-14" } }], draftPhases: [] } });
+    const outside = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), grade3], ctx({ routeState: () => ({ ...noCaller, serviceAssignmentHasProductionCaller: true }) }));
+    assert.ok(outside.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /K-2 band group only/.test(r.detail)), JSON.stringify(outside.reasons));
     const otherBand = computeRow({ ...decl, enrolled: { grades: ["K", "1"] }, kind: "sequence" }, [kPack("o1")], ctx());
     assert.ok(otherBand.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /K planning band only/.test(r.detail)));
   });

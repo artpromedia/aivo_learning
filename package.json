@@ -168,7 +168,7 @@
     "release:certificate:validate": "node scripts/release/production-certificate.mjs validate",
     "release:adaptive-scope": "node scripts/release/adaptive-learning-scope.mjs --write",
     "release:adaptive-scope:check": "node scripts/release/adaptive-learning-scope.mjs --check",
-    "release:adaptive-scope:test": "node --test scripts/release/__tests__/adaptive-learning-scope.test.mjs scripts/release/__tests__/adaptive-evidence.test.mjs",
+    "release:adaptive-scope:test": "node --test scripts/release/__tests__/adaptive-learning-scope.test.mjs scripts/release/__tests__/adaptive-evidence.test.mjs scripts/release/__tests__/adaptive-runtime-policy.test.mjs",
     "release:adaptive-policy": "node scripts/release/adaptive-runtime-policy.mjs",
     "release:adaptive-policy:check": "node scripts/release/adaptive-runtime-policy.mjs --check",
     "release:adaptive-gates": "node scripts/release/adaptive-gates.mjs",
