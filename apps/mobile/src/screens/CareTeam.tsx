@@ -355,7 +355,10 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
           <View>
             <View style={[s.onTeamHead, tablet && { marginTop: 0 }]}>
               <Text style={s.cardHead}>{t("onTeam")}</Text>
-              {r.status === "success" ? <Text style={s.count}>{t("peopleCount", { count: (r.data ?? []).filter((m) => !removed.has(m.id)).length })}</Text> : null}
+              {/* People on the team now, as the web Team page counts them. A
+                  removed, declined or lapsed seat stays listed below as
+                  history; it is not a person on the team. */}
+              {r.status === "success" ? <Text testID="care-team-people-count" style={s.count}>{t("peopleCount", { count: (r.data ?? []).filter((m) => !removed.has(m.id) && ACTIVE_STATUS.includes(m.status)).length })}</Text> : null}
             </View>
             <ParentResultBoundary<TeamMember[]> result={r} isEmpty={(d) => (d ?? []).filter((m) => !removed.has(m.id)).length === 0}>
               {(team) => (
