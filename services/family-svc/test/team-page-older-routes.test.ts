@@ -563,3 +563,102 @@ test("Remind reports sent, queued or not_sent exactly as comms-svc answered", { 
   const devMode = await withComms({ status: 200, body: { status: "dev_mode" } }, () => olderRemind(app, fam, row));
   assert.deepEqual(devMode.json().emailDelivery, { status: "not_sent", reason: "provider_not_configured" });
 });
+
+/** Every row the Team page lists for this address, oldest first. */
+async function listedRows(app: any, fam: { learnerId: string; auth: Record<string, string> }, plural: Plural, email: string) {
+  const res = await app.inject({
+    method: "GET",
+    url: `/api/family/collaboration/${fam.learnerId}/members`,
+    headers: fam.auth,
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  return ((res.json()[plural] ?? []) as any[])
+    .filter((row) => row[EMAIL_FIELD[plural]] === email)
+    .sort((a, b) => new Date(a.invitedAt).getTime() - new Date(b.invitedAt).getTime());
+}
+
+test(
+  "An address removed and invited again gets a new invitation beside the removed row, for every role",
+  { skip: SKIP },
+  async () => {
+    // The journey: Remove on the Team page (the current removal route), then
+    // Send for the same address. Removal keeps the row as REVOKED, so the
+    // list then holds two rows for the address. Every step below must act on
+    // the new invitation and leave the removed row as it is.
+    const { app, db } = await bootstrap();
+    const ROLES: { plural: Plural; role: string; accountRole: string }[] = [
+      { plural: "teachers", role: "teacher", accountRole: "TEACHER" },
+      { plural: "caregivers", role: "caregiver", accountRole: "CAREGIVER" },
+      { plural: "therapists", role: "therapist", accountRole: "THERAPIST" },
+      { plural: "parents", role: "parent", accountRole: "PARENT" },
+    ];
+    for (const { plural, role, accountRole } of ROLES) {
+      const fam = await setupFamily(db);
+      const email = `${uniq(role)}@test.local`;
+
+      const first = await invite(app, fam, plural, email);
+      assert.equal(first.statusCode, 201, `${role}: ${first.body}`);
+      const removed = await app.inject({
+        method: "DELETE",
+        url: `/api/learners/${fam.learnerId}/team/members/${first.json().id}`,
+        headers: fam.auth,
+      });
+      assert.equal(removed.statusCode, 200, `${role}: ${removed.body}`);
+
+      // A new invitation, not the removed row handed back as "already invited".
+      const second = await invite(app, fam, plural, email);
+      assert.equal(second.statusCode, 201, `${role}: ${second.body}`);
+      assert.notEqual(second.json().id, first.json().id, `${role}: a new row`);
+      assert.equal(second.json().status, "PENDING", role);
+      assert.notEqual(second.json().idempotent, true, role);
+
+      // The Team page lists both, each with its own status.
+      const rows = await listedRows(app, fam, plural, email);
+      assert.deepEqual(
+        rows.map((r) => [r.id, r.status]),
+        [
+          [first.json().id, "REVOKED"],
+          [second.json().id, "PENDING"],
+        ],
+        `${role}: the removed row and the new invitation`,
+      );
+
+      // The removed row holds no seat: one pending seat, the new invitation's.
+      const entitlements = await app.inject({
+        method: "GET",
+        url: `/api/learners/${fam.learnerId}/team/entitlements`,
+        headers: fam.auth,
+      });
+      assert.equal(entitlements.json().roles[role].pendingReservedCount, 1, `${role}: ${entitlements.body}`);
+
+      // Remind reaches the new invitation and never reopens the removed row.
+      const remindNew = await olderRemind(app, fam, rows[1]);
+      assert.equal(remindNew.statusCode, 200, `${role}: ${remindNew.body}`);
+      const remindRemoved = await olderRemind(app, fam, rows[0]);
+      assert.equal(remindRemoved.statusCode, 400, `${role}: ${remindRemoved.body}`);
+      assert.deepEqual(remindRemoved.json(), { error: "Invite was revoked" }, role);
+      // Sending again is the same invitation, not a third row.
+      const third = await invite(app, fam, plural, email);
+      assert.equal(third.statusCode, 200, `${role}: ${third.body}`);
+      assert.equal(third.json().id, second.json().id, role);
+
+      // The invitee accepts: the new invitation is theirs, the removed row stays removed.
+      const invitee = await account(db, fam.tenantId, accountRole, email);
+      const accept = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/accept-invite",
+        headers: invitee.auth,
+        payload: { role, learnerId: fam.learnerId },
+      });
+      assert.equal(accept.json().count, 1, `${role}: ${accept.body}`);
+      assert.deepEqual(
+        (await listedRows(app, fam, plural, email)).map((r) => [r.id, r.status]),
+        [
+          [first.json().id, "REVOKED"],
+          [second.json().id, "ACCEPTED"],
+        ],
+        `${role}: only the new invitation was accepted`,
+      );
+    }
+  },
+);
