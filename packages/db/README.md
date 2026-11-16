@@ -48,11 +48,11 @@ Staging already ran the seven PreK/K migrations under their old tags
 1792526404499–506, from `twf6vb-integration` @ c5287fc3), then main's tree
 healed and migrated it to `0394_baseline_finalization_state`. The integrated
 journal carries those seven bodies byte-identical as `0395`–`0401`, then the
-five classroom-alignment migrations (`0402`–`0406`) and seven follow-ups
+five classroom-alignment migrations (`0402`–`0406`) and eight follow-ups
 (`0407_math_surface_erasure_fence`, `0408_shadowed_constraint_reassert`,
 `0409_hot_table_learner_indexes`, `0410_session_paging_grace_expiry_indexes`,
 `0411_safety_hard_flag_queue`, `0412_tutor_addon_grace_provision`,
-`0413_mastery_tables_restore_defaults`).
+`0413_mastery_tables_restore_defaults`, `0414_team_seat_unique_live_only`).
 
 `scripts/migrations/staging-reconcile-rehearsal.sh` rebuilds that history on a
 local PostgreSQL (throwaway databases only), deploys the integrated tree
@@ -69,15 +69,17 @@ Operator sequence (Database Migrations workflow, from the commit on main):
 
 | Env | Step | Expected |
 |---|---|---|
-| staging | `action=dry-run` | `plan: 7 bookkeeping row(s); heal=2 [0399_baseline_access_preferences_version, 0400_k_facilitator_observations]; migrator tail=12 [0402 … 0413]`, no `NOTE:` line, no `AMBIGUOUS STATE` |
-| staging | `action=backfill-journal-heal` | `applied: 2 healed, 7 bookkeeping row(s) inserted; 12 migration(s) left for the migrator.` |
-| staging | `action=migrate` | drift `0 bookkeeping row(s); heal=0 [-]; migrator tail=12 […]`, then `clean` at head 1794779106857 |
-| production | `action=dry-run` | `0 bookkeeping row(s); heal=0 [-]; migrator tail=19 [0395 … 0413]` |
+| staging | `action=dry-run` | `plan: 7 bookkeeping row(s); heal=2 [0399_baseline_access_preferences_version, 0400_k_facilitator_observations]; migrator tail=13 [0402 … 0414]`, no `NOTE:` line, no `AMBIGUOUS STATE` |
+| staging | `action=backfill-journal-heal` | `applied: 2 healed, 7 bookkeeping row(s) inserted; 13 migration(s) left for the migrator.` |
+| staging | `action=migrate` | drift `0 bookkeeping row(s); heal=0 [-]; migrator tail=13 […]`, then `clean` at head 1794805195078 |
+| production | `action=dry-run` | `0 bookkeeping row(s); heal=0 [-]; migrator tail=20 [0395 … 0414]` |
 | production | `action=migrate` | `clean` (needs candidate evidence, backup proof, reviewer) |
 
 Stop if staging's dry-run lists a classroom-alignment tag as a row or heal, a
 PreK/K tag in the migrator tail, or a `NOTE:` naming
 `0405_weekly_plan_objective_ids`; stop if production's shows any row or heal.
+Stop on either environment if `0414_team_seat_unique_live_only` is anywhere
+but the migrator tail.
 `action=migrate` before the heal is refused by the drift gate (nothing runs).
 The seven old-tag rows stay in staging's `drizzle.__drizzle_migrations`; they
 match no journal `when`, so `db:migrate:down` refuses on staging until they are
@@ -88,6 +90,30 @@ deploy: with `0395`–`0408` still unrecorded, their evidence places the
 data-only `0405` and `0408` below schema evidence, and the backfill refuses
 (`UNPROVEN DATA-ONLY`) rather than assume they ran. `docs/devops/runbook-hot-indexes.md`
 gives the order.
+
+Staging and production carry nine indexes on `learner_teachers`,
+`learner_caregivers` and `learner_therapists` that no migration created (read
+from both catalogs on 2026-11-16). Four are unique and count removed seats,
+which made a second invitation to a removed address fail; `0414` drops those
+four, builds four that count live seats only (status `PENDING`, `ACCEPTED`,
+`ACTIVE`, `SUSPENDED`) and builds `idx_learner_teachers_learner` and
+`idx_learner_caregivers_learner`. Two of the indexes it builds exist on the
+real databases already, so it drops and re-creates them: with a bare
+`CREATE INDEX IF NOT EXISTS` the backfill tool would read the entry as partly
+applied and heal it without running its `DROP INDEX` statements. The other
+three (`learner_teachers_learner_id_idx`, `learner_caregivers_learner_id_idx`,
+`idx_learner_therapists_learner`) are left alone and stay the one difference
+between the real schemas and a migration-built one. The rehearsal gives its
+staging-shaped and production-like databases the same nine indexes and checks
+all of this. After `action=migrate`, check:
+
+```sql
+SELECT indexname FROM pg_indexes
+ WHERE tablename IN ('learner_teachers', 'learner_caregivers') ORDER BY 1;
+-- expect the four *_live_*_uq, the two idx_*_learner, the two *_learner_id_idx,
+-- idx_learner_teachers_classroom and the two primary keys; no *_pending_email_uq
+-- and no *_compound_idx
+```
 
 ## Seeds
 

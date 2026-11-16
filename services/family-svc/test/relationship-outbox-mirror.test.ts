@@ -204,7 +204,11 @@ test("member removal enqueues relationship.revoked; suspend enqueues relationshi
     email: parent.email,
   });
 
-  const mkMember = async () => {
+  // One account per seat. The suspended seat below is still a live seat, and
+  // the database allows an account one live seat per learner (migration 0414;
+  // staging and production always did), so the member that is removed is a
+  // second caregiver, not the suspended one seated twice.
+  const mkMember = async (caregiver: { id: string; email: string }) => {
     const [m] = await db
       .insert(learnerCaregivers)
       .values({
@@ -222,7 +226,7 @@ test("member removal enqueues relationship.revoked; suspend enqueues relationshi
   };
 
   // Suspend.
-  const suspended = await mkMember();
+  const suspended = await mkMember(caregiver);
   const sres = await app.inject({
     method: "POST",
     url: `/api/learners/${learner.id}/team/members/${suspended.id}/suspend`,
@@ -237,7 +241,8 @@ test("member removal enqueues relationship.revoked; suspend enqueues relationshi
   assert.equal((srows[0].payload as any).role, "caregiver");
 
   // Remove (soft delete → REVOKED).
-  const removed = await mkMember();
+  const secondCaregiver = await mkUser(db, tenant.id, "CAREGIVER");
+  const removed = await mkMember(secondCaregiver);
   const rres = await app.inject({
     method: "DELETE",
     url: `/api/learners/${learner.id}/team/members/${removed.id}`,
@@ -253,7 +258,7 @@ test("member removal enqueues relationship.revoked; suspend enqueues relationshi
   assert.ok(row.idempotencyKey.startsWith(`rel:${removed.id}:revoked:`));
   assert.equal((row.payload as any).kind, "revoked");
   assert.equal((row.payload as any).reason, "parent_removed");
-  assert.equal((row.payload as any).userId, caregiver.id);
+  assert.equal((row.payload as any).userId, secondCaregiver.id);
 });
 
 test("decline-invite enqueues relationship.declined", { skip: SKIP }, async () => {
