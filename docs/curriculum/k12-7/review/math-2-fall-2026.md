@@ -285,7 +285,7 @@ Not done: no subject-specialist read; no trial with learners; no check in the ru
 
 ## Independent red-team pass
 
-**Who did this.** A second AI agent (`redteam-math`), on 2026-11-16, working from the pack source and not from the author's notes. It is **not** a human subject-specialist review and does not replace one. The review of record is unchanged (the owner direction of 2026-11-16).
+**Who did this.** A second AI agent (`redteam-math`), on 2026-11-16, re-deriving every answer from the pack source rather than taking it from the author's notes. It is **not** a human subject-specialist review and does not replace one. The review of record is unchanged (the owner direction of 2026-11-16).
 
 ### What was checked
 
@@ -353,6 +353,6 @@ No added activity carries an evidence claim, and none says it covers the followi
 
 - `pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs packages/content-pack/src/seeds/math-2-fall-2026.ts math2Fall2026 nova --skills ccss-math.2.OA.B.2,ccss-math.2.NBT.A.1,ccss-math.2.NBT.B.5,ccss-math.2.MD.A.1,ccss-math.2.G.A.1` → exit 0, last line `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.`
 - `pnpm --dir packages/content-pack exec vitest run src/__tests__/superseded-seeds.test.ts` → 1 file, 4 tests, all pass (the 20 activities and 6 assets of 2.0.0 are unchanged). A separate deep-equal check against the retained 2.0.0 copy found no difference and the same order.
-- `pnpm --dir packages/content-pack exec vitest run` → 30 files, 1223 tests, all pass at the last run (1193 at the first run of this pass; the count rose as other packs were added to the shared tree).
+- `pnpm --dir packages/content-pack exec vitest run` → 30 files, 1223 tests, all pass at the last run (1193 at the first run of this pass; other agents were changing the shared tree in between, and which tests were added was not checked).
 
 Not done in this pass: no run in the product, no trial with learners, no check of the planner beyond a first plan per skill and level, no human read.

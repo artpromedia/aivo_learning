@@ -140,6 +140,9 @@ describe("status is computed from evidence", () => {
     assert.ok(outside.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /K-2 band group only/.test(r.detail)), JSON.stringify(outside.reasons));
     const otherBand = computeRow({ ...decl, enrolled: { grades: ["K", "1"] }, kind: "sequence" }, [kPack("o1")], ctx());
     assert.ok(otherBand.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /K planning band only/.test(r.detail)));
+    // An entry point may be declared for only some of the row's grades: the K route for K.
+    const scoped = computeRow({ ...decl, enrolled: { grades: ["K", "1"] }, entrypoints: [{ product: "family", role: "learner", route: "k_lesson_session", grades: ["K"] }], kind: "sequence" }, [kPack("o1"), kPack("o2")], ctx());
+    assert.ok(!scoped.reasons.toProvisionallyUsable.some((r) => /K planning band only/.test(r.detail)), JSON.stringify(scoped.reasons));
   });
 
   test("an inventory row is never more than authored", () => {
@@ -210,6 +213,14 @@ describe("the source cannot declare what must be computed", () => {
   const validate = (source) => validateSource(source, { workOrderRows: rows, fileExists: (p) => p !== "tests/missing.test.ts", rightsIds: new Set(["rights:ok"]), journeyIds: new Set(["journey.family-learning"]) });
 
   test("the base fixture is valid", () => assert.deepEqual(validate(base()), []));
+
+  test("an entry point cannot name a grade the row does not enrol", () => {
+    const source = base();
+    source.sequences[0] = sequence({ enrolled: { grades: ["K"] }, entrypoints: [{ product: "family", role: "learner", route: "k_lesson_session", grades: ["K", "3"] }] });
+    assert.ok(validate(source).some((m) => /names grade\(s\) 3 the row does not enrol/.test(m)), validate(source).join("\n"));
+    source.sequences[0].entrypoints[0].grades = ["K"];
+    assert.deepEqual(validate(source), []);
+  });
 
   for (const field of FORBIDDEN_ROW_FIELDS) {
     test(`a row may not carry "${field}"`, () => {

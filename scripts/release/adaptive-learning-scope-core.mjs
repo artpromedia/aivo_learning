@@ -174,6 +174,10 @@ export function validateSource(source, { workOrderRows = [], fileExists = () => 
     for (const e of entrypoints) {
       if (!ROUTES.includes(e?.route)) p(`${where}: entrypoint route must be one of ${ROUTES.join(", ")}`);
       if (!e?.product || !e?.role) p(`${where}: entrypoint needs product and role`);
+      // An entry point may serve only some of the row's enrolled grades (the
+      // kindergarten lesson route serves K); it can never add one.
+      const outside = asList(e?.grades).filter((g) => !asList(row?.enrolled?.grades).map(String).includes(String(g)));
+      if (outside.length) p(`${where}: entrypoint ${e?.route} names grade(s) ${outside.join(", ")} the row does not enrol`);
     }
     if (asList(row?.profiles).length === 0) p(`${where}: at least one learning profile is required`);
     if (asList(row?.platforms).length === 0) p(`${where}: at least one platform is required`);
@@ -330,6 +334,9 @@ export function computeRow(decl, objectives, context = {}) {
     // route can run at all; a route that is switched off is not usable.
     const state = context.routeState ? context.routeState(route) : null;
     if (state && state.enabled === false) pp(REASON.ROUTE_NOT_ENABLED, `${route}: ${state.detail}`, "runtime owner");
+    // The enrolled grades this route is declared to serve: an entry point's own
+    // `grades`, else every grade the row enrols.
+    const routeGrades = uniq(asList(decl.entrypoints).filter((e) => e.route === route).flatMap((e) => asList(e.grades ?? decl.enrolled?.grades)).map(String));
     if (route === "tutor_agent_plan" || route === "prek_observation" || route === "k_lesson_session") {
       for (const level of wantedLevels) {
         const unbound = objectives.filter((o) => !o.loop.levelsBound.includes(level));
@@ -344,8 +351,8 @@ export function computeRow(decl, objectives, context = {}) {
       // reviewed loop is in a grade-1 or grade-2 pack is reachable only by a
       // service assignment, and only if a committed caller supplies one; an
       // objective taught only outside the K-2 group is not reachable at all.
-      const otherGrades = asList(decl.enrolled?.grades).filter((g) => String(g) !== "K");
-      if (otherGrades.length) pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session serves the K planning band only; the row also enrols grade(s) ${otherGrades.join(", ")}`, "runtime owner (tutor-svc)");
+      const otherGrades = routeGrades.filter((g) => g !== "K");
+      if (otherGrades.length) pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session serves the K planning band only; the entry point is declared for grade(s) ${otherGrades.join(", ")}`, "runtime owner (tutor-svc)");
       const K2 = new Set(["K", "1", "2"]);
       const taught = objectives.filter((o) => o.serving.packs.length > 0);
       const outsideGroup = taught.filter((o) => o.serving.packs.every((pk) => !K2.has(String(pk.gradeLabel))));
@@ -358,7 +365,7 @@ export function computeRow(decl, objectives, context = {}) {
     if (route === "lesson_shell_prepare") {
       const measured = context.measuredEnforce ?? (() => null);
       const tutors = uniq(objectives.map((o) => o.tutor));
-      for (const grade of asList(decl.enrolled?.grades)) {
+      for (const grade of routeGrades) {
         for (const tutor of tutors) {
           const state = measured(tutor, String(grade));
           if (state !== "S") pp(REASON.ROUTE_NOT_BOUND, `lesson_shell_prepare: measured enforce-mode prepare for ${tutor} at grade ${grade} is ${state ?? "not measured"} (needs S, objective-bound serve)`, "runtime owner (learning-svc lesson shell)");

@@ -16,18 +16,28 @@ file holds the findings behind them and the ones that are not row-shaped.
 | A6 | **Cross-domain bridges: 0 of 4,691 catalogue skills have a reviewed decision.** The registry requires a real reviewer record for every decision and none was synthesised; no cross-domain relation is used in a progress decision. | Needs subject specialists and a construct review. | Curriculum owner (cross-domain reviewers) |
 | A7 | **High-school course inventory.** 192 of 216 high-school math objectives are band standards anchored at grade 9; no approved assignment to Algebra I, Geometry, Algebra II or electives exists. A course map was not invented. | Needs the official pathway source retrieved like the other framework sources, then a curriculum decision. | Curriculum-math (high-school course owner) |
 | A8 | **Graph wording that disagrees with its own evidence statements**: `c3.depth.1.Eco.1` is labelled "Tell needs from wants" while both evidence statements, the C3 indicator and all six bank items are about scarcity forcing a choice; `ccss-math.1.NBT.C.4` is titled "within 100" while its evidence is two-digit plus a multiple of ten; `ccss-math.2.OA.B.2` says "quickly" while its evidence says "at the learner's own pace". The lessons teach to the evidence statements. No graph was edited (the graphs are attested). | Graph edits need their own review. | Curriculum owner |
+| A9 | **The lesson shell records the instruction contract; it does not enforce it.** `AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT` is unset in every committed values file, so a serve that fails a hard conformance check proceeds, labelled `unqualified_practice`, and no coverage cell is `supported`: every production lesson-shell serve is unqualified practice today. | Switching to `enforce` turns those serves into typed refusals; which grades that empties is a release decision, measured by `docs/release/coverage-matrix.json`. | Release owner with the learning-svc owner |
+| A10 | **Staging does not mirror production's draft policy.** Draft concept content and draft tutor content are denied only when `NODE_ENV` is `production`; staging runs `NODE_ENV=staging`, so staging serves the draft cells bundle and layered tutor drafts, and `LEARNING_SVC_FAIL_OPEN` resolves to fail-open there (`docs/release/adaptive-runtime-policy.json`). A staging journey is therefore not evidence of production behaviour for those paths. | Setting `AIVO_DRAFT_CONCEPT_CONTENT=deny` / `AIVO_DRAFT_TUTOR_CONTENT=deny` in the staging values is a platform decision; no Helm value was changed by K12-7. | Platform / infrastructure owner with the release owner |
+| A11 | **The publish floor requires every pack to carry at least three activities at each of the five functioning levels**, including a level the pack does not claim for its skills. The writing authors met it with unscored PRE_SYMBOLIC facilitator routines on instruction and reteach (participation only, stated as such in each script) while leaving the six (skill, PRE_SYMBOLIC) pairs unbound. | Whether the floor should stop requiring a level a pack declares it cannot honestly evidence is a curriculum-tooling decision; the floor was not relaxed. | Curriculum owner with the content-pack owner |
 
 ## B. Defects found in content that was already reviewed (left untouched)
 
 Existing activities are reviewed content and were not edited. Each is described in the pack's review note.
 
-| Pack | Activity | Finding |
+| Pack | Activity or asset | Finding |
 |---|---|---|
-| `math-2-fall-2026` | `math-2-form-03`, `math-2-ind-05`, `math-2-form-01` | Speed wording. `math-2-ind-05` is the independent item the planner binds for the fluency skill `2.OA.B.2` at three levels |
+| `math-2-fall-2026` | `math-2-inst-01`, `math-2-form-01`, `math-2-form-03`, `math-2-ind-05`, the `math-2-summ-01` rubric | Speed wording. `math-2-ind-05` is the independent item the planner binds for the fluency skill `2.OA.B.2` at three levels |
+| `math-1-fall-2026` | `math-1-inst-01` | Speed wording ("fast adding trick") |
+| `math-1-fall-2026` | `math-1-summ-01` with `math-1-reteach-01` | The summative (13 − 5 = 8) repeats the numbers of the reteach, so it is answerable by recall |
 | `math-1-fall-2026` | `math-1-trans-01` | Measures elapsed time, outside the evidence statements of its skill |
+| `math-1-fall-2026` | `math-1-ind-01` | Shares the "shells" scenario with a v3 bank item (different numbers) |
 | `math-2-fall-2026` | `math-2-trans-01` | Measures tool selection, outside the evidence statements of its skill |
 | `math-1-fall-2026` / `math-2-fall-2026` | several | Spoken-number LOW_VERBAL variants on keyed choice items; rubrics that score follow-up turns the prompt never asks for |
-| `math-2-fall-2026` | asset `img-rods-52` | Draws six segments per rod |
+| `math-1-fall-2026` | asset `img-rods-52` | Draws six segments per rod |
+| `math-2-fall-2026` | asset `img-blocks-247` | Draws a hundred flat as a 5×5 grid. The same error in three added pictures was corrected by the red-team pass, so this one now differs from them |
+
+These items are the ones the planner binds first for a STANDARD or SUPPORTED learner in several skills, so they
+shape that learner's first plan more than the added content does.
 
 Owner: curriculum-math. A fix is a new pack version with its own review.
 
@@ -41,6 +51,28 @@ Owner: curriculum-math. A fix is a new pack version with its own review.
 | C4 | Three tutor pedagogy packs carry no misconception entry whose `skillAreas` prefix matches the depth-graph skills (`csta.depth.`, `c3.depth.`), so plans for those skills carry no misconception hypotheses. There is no civics entry at all. | `services/tutor-svc/src/agent/pedagogy/` |
 | C5 | `delivery_levels_status` has one value, `placed`, for both a sufficient and a provisional placement and no value for deferred; the distinction lives only in the measurement record. A closed Discovery section with zero independent answers is reported `insufficient`, told apart from "some answers, too few" only by its reason and item count. | `docs/assessment/k12-7-placement-policy.md` |
 | C6 | The default bank version is cached per process: a newly approved version is picked up on restart. | Pre-existing |
+| C7 | The kindergarten step renderer speaks only the prompt on "hear again": choice and bin labels (up to three sentences in the grade 1–2 packs) are never read aloud, so several items partly measure reading. Bins are also derived from card values in first-appearance order, so the first card of every sort belongs in the first bin and number tags can display out of order. | Reported by the coding and social-studies red-team passes; `services/tutor-svc/src/lib/k-lesson-steps.ts` (`binsOf`), `KLessonStep.tsx`, `KLessonStepNative.tsx`. Needs per-choice audio and a seeded shuffle of choices and bins |
+| C8 | For a skill with no prerequisite in its own pack, the planner opens the lesson with the skill's own two formative checks before any instruction; a later skill in the same pack re-serves the identical checks of its prerequisite. | Reported by the coding red-team pass; `services/tutor-svc/src/agent/planner.ts` |
+| C9 | The plain plan route (`POST /api/tutors/:tutorKey/plan`, tutor-sdk `planSession`) ignores authored level variants and applies the generic level transforms: at LOW_VERBAL it truncates every choice label over 18 characters and at NON_VERBAL it recasts sort and tag tasks as yes/no taps. It is on in production and returns pack activities as a list, with no planned loop and no objective binding. | Reported by the writing author; whether that route may serve packs below SUPPORTED is a platform decision |
+
+### C2. Decision-path defects left open by the runtime trace
+
+Found, reproduced and pinned by tests in `docs/adaptive-learning/k12-7-decision-path-trace.md` §9, where each has
+its reproduction and suggested fix. D-1 to D-4 were fixed in this work; these were not.
+
+| Id | Finding (short) | Owner |
+|---|---|---|
+| D-5 | A prerequisite "teach" decision is labelled and promised on the goal card but not enacted: the served steps are the same for a learner with gaps and one without | Pedagogy policy owner with the lesson-shell owner |
+| D-6 | After a failed check the support reveals the key and the re-check re-asks the same item; its pass is recorded as independent with full credit | Lesson-shell runtime with the educational-measurement owner |
+| D-7 | A teacher-assigned lesson records the assignment's objective but the planner does not use it; nothing tells the caller the lesson teaches something else | learning-svc assignment entry (intent to be confirmed) |
+| D-8 | A fresh item inserted because the current one was exposed is itself labelled guided, so it cannot give independent evidence | `@aivo/lesson-shell` owner |
+| D-9 | An already-open session still accepts and scores an answer after consent is withdrawn | learning-svc with the privacy owner (policy decision) |
+| D-10 | An adult observation on a plan segment with no mastery criterion fails the whole outcome request | tutor-svc outcome contract owner |
+| D-11 | The hub cannot say that a required support is unavailable; prepare can | learning-svc readiness |
+| D-12 | The hub labels a cell practice-only where the serve delivers a bound prerequisite bridge | learning-svc readiness |
+| D-13 | An unbound practice goal card still carries the plan's bridge warm-up for an objective the lesson does not teach | learning-svc prepare |
+| D-14 | A resume offer under a newer assignment revision does not say the session belongs to the older one | learning-svc assignment entry |
+| G-K1 | No committed caller assigns an objective to a kindergarten lesson, so the service-assigned objective added in this work reaches no learner: a kindergarten learner is served kindergarten-labelled packs only | learning-svc assignment entry with tutor-svc K lessons (crosses two services and needs an authorization decision) |
 
 ## D. Evidence statements no activity covers yet
 
@@ -48,11 +80,19 @@ The loop binds, so the objective counts as structurally complete; these parts of
 
 | Skill | Not covered |
 |---|---|
-| `ccss-math.1.OA.A.1` | Select or write an equation with an unknown |
+| `ccss-math.1.OA.A.1` | Select or write an equation with an unknown; compare, put-together and take-apart stories (the one compare item was untaught and was replaced by the red-team pass) |
 | `ccss-math.1.MD.B.3` | Set a clock (the activities match clocks) |
 | `ccss-math.2.G.A.1` | Cube and faces; "pick every shape with…" |
-| `ccss-math.2.NBT.B.5` | The learner producing a jotting |
+| `ccss-math.2.NBT.B.5` | The learner producing a jotting; a subtraction story |
+| `ccss-math.1.NBT.B.2`, `ccss-math.1.NBT.C.4`, `ccss-math.2.NBT.A.1` | Every "builds with materials" statement is met by reading a pre-built picture; `1.NBT.C.4` "tells which place changed" is not elicited |
+| `ccss-math.2.MD.A.1` | The learner never places the ruler |
 | `csta.depth.1.DA.05` | Copy and delete are absent from the graph's evidence statements and are not taught |
+| `csta.depth.1.AP.11` | Generating the steps of a plan is taught but never scored |
+| `csta.depth.1.AP.12` | Putting steps in order is never scored |
+| `csta.depth.2.AP.15` | The summative scores the order of the debugging steps only |
+| `csta.depth.2.NI.04` | "Uses the secret in a practice sign-in" is described, not performed |
+| `c3.depth.1.Eco.1` | The acted-out choice in statement 1 is evidenced by selection |
+| `c3.depth.1.His.1` | "Places cards" in statement 1 is evidenced by selection |
 
 Owner: the subject's curriculum owner.
 
