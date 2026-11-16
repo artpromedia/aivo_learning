@@ -185,6 +185,25 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     expect(onFresh).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["prek", "k2"] as const)("every gate action has a 64px target for %s", (register) => {
+    for (const state of ALL_STATES) {
+      render(<LessonStateScreen {...baseProps} state={state} register={register} resume={{ stepIndex: 2, lessonTitle: "Comparing fractions" }} onResumeKeepGoing={() => {}} onResumeStartFresh={() => {}} />);
+      for (const cta of ctas()) {
+        expect(cta.style.minHeight).toBe("64px");
+        expect(cta.style.minWidth).toBe("64px");
+      }
+      act(() => root!.unmount());
+      host?.remove();
+      root = null;
+      host = null;
+    }
+  });
+
+  it.each(["g38", "g912", null] as const)("preserves default targets for register %s", (register) => {
+    render(<LessonStateScreen {...baseProps} state="resume" register={register} resume={{ stepIndex: 2, lessonTitle: "Comparing fractions" }} onResumeKeepGoing={() => {}} onResumeStartFresh={() => {}} />);
+    for (const cta of ctas()) expect(cta.style.minHeight).toBe("");
+  });
+
   it("offline: single honest retry CTA that re-runs prepare", () => {
     const onRetry = vi.fn();
     render(<LessonStateScreen {...baseProps} state="offline" onRetry={onRetry} />);

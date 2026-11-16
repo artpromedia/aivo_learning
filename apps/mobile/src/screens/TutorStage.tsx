@@ -787,6 +787,7 @@ function LessonTutorStage() {
   } else if (session.status === "systemState" && session.systemState) {
     body = (
       <SystemStateCard
+        register={registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null)}
         state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume" | "placement_deferred">}
         preparing={tutorPreparing}
         tutorName={tutorName}
@@ -799,6 +800,7 @@ function LessonTutorStage() {
   } else if (session.status === "resumeOffer" && session.resume) {
     body = (
       <ResumeCard
+        register={registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null)}
         resume={session.resume}
         onKeepGoing={() => {
           // A REAL resume: the chip/banner may say "Resumed" until the

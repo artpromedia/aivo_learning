@@ -18,6 +18,7 @@ import {
 import type { PrepareLessonResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { Button } from "@/components/primitives/Button";
+import type { LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
 import { tutorOrFallback } from "./identity";
 
 // `placement_deferred` serves a lesson (useLessonSession starts it like
@@ -47,6 +48,7 @@ export const STATE_ICONS: Record<LessonStateScreenState, LucideIcon> = {
 };
 
 export interface LessonStateScreenProps {
+  register?: LearnerRegister | null;
   state: LessonStateScreenState;
   tutor: TutorShellIdentity | null;
   tutorSlug: string;
@@ -77,6 +79,7 @@ interface Cta {
  * per-state icon primary, tutor avatar secondary, one primary CTA per card.
  */
 export function LessonStateScreen({
+  register,
   state,
   tutor: tutorIn,
   tutorSlug,
@@ -96,6 +99,7 @@ export function LessonStateScreen({
   const tutor = tutorOrFallback(tutorIn, tutorSlug);
   const name = tutor.name;
   const StateIcon = STATE_ICONS[state];
+  const targetStyle = register === "prek" || register === "k2" ? { minHeight: 64, minWidth: 64 } : undefined;
 
   const backCta = (label: string, variant: Cta["variant"] = "primary"): Cta => ({
     label,
@@ -303,11 +307,11 @@ export function LessonStateScreen({
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           {ctas.map((cta) =>
             cta.href ? (
-              <Button key={cta.label} variant={cta.variant} size="sm" href={cta.href} data-testid={cta.testId}>
+              <Button key={cta.label} variant={cta.variant} size="sm" href={cta.href} data-testid={cta.testId} style={targetStyle}>
                 {cta.label}
               </Button>
             ) : (
-              <Button key={cta.label} variant={cta.variant} size="sm" onClick={cta.onClick} data-testid={cta.testId}>
+              <Button key={cta.label} variant={cta.variant} size="sm" onClick={cta.onClick} data-testid={cta.testId} style={targetStyle}>
                 {cta.label}
               </Button>
             ),

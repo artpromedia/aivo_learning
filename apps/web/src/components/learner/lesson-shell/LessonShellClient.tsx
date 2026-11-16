@@ -697,6 +697,7 @@ export function LessonShellClient({
       return (
         <ShellStateRoot uiState={uiState}>
           <LessonStateScreen
+            register={outcomeRegister}
             state="offline"
             tutor={view.tutor}
             tutorSlug={tutorSlug}
@@ -746,6 +747,7 @@ export function LessonShellClient({
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
+          register={outcomeRegister}
           state={view.systemState}
           preparing={tutorPreparing}
           tutor={view.tutor}
@@ -775,6 +777,7 @@ export function LessonShellClient({
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
+          register={outcomeRegister}
           state="resume"
           tutor={view.tutor}
           tutorSlug={tutorSlug}
