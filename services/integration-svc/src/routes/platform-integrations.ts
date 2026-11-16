@@ -374,8 +374,9 @@ export function registerPlatformIntegrationRoutes(
     eventType: string,
     resourceId: string,
     details: Record<string, unknown>,
+    auditDb = db,
   ) {
-    await appendAudit(db, "audit_events", auditEvents, {
+    await appendAudit(auditDb, "audit_events", auditEvents, {
       tenantId,
       userId: typeof claims.sub === "string" && UUID_RE.test(claims.sub) ? claims.sub : null,
       eventType,
@@ -810,36 +811,37 @@ export function registerPlatformIntegrationRoutes(
       const actorId = typeof claims.sub === "string" && UUID_RE.test(claims.sub) ? claims.sub : null;
       const receiptId = randomUUID();
       let syncLog: any;
+      let failureReason = "unavailable";
       try {
-        [syncLog] = await db
-          .insert(integrationSyncLogs)
-          .values({
-            connectionId: connection.id,
+        syncLog = await db.transaction(async (tx: any) => {
+          const [log] = await tx
+            .insert(integrationSyncLogs)
+            .values({
+              connectionId: connection.id,
+              syncType,
+              status: "pending",
+              triggeredBy: actorId,
+              details: { receiptId, source: "platform_operator_retry", reason },
+            })
+            .returning();
+
+          await tx
+            .update(integrationConnections)
+            .set({ status: "syncing", updatedAt: new Date() })
+            .where(eq(integrationConnections.id, connection.id));
+
+          failureReason = "audit_unavailable";
+          await audited(claims, String(connection.tenantId), "integration.connection_retry.enqueued", connection.id, {
+            syncId: log.id,
+            receiptId,
             syncType,
-            status: "pending",
-            triggeredBy: actorId,
-            details: { receiptId, source: "platform_operator_retry", reason },
-          })
-          .returning();
-
-        await db
-          .update(integrationConnections)
-          .set({ status: "syncing", updatedAt: new Date() })
-          .where(eq(integrationConnections.id, connection.id));
-      } catch (err) {
-        integrationRouteLog.logger.error({ err }, "integration retry log create failed");
-        return reply.code(503).send(UNAVAILABLE);
-      }
-
-      try {
-        await audited(claims, String(connection.tenantId), "integration.connection_retry.enqueued", connection.id, {
-          syncId: syncLog.id,
-          receiptId,
-          syncType,
-          reason,
+            reason,
+          }, tx);
+          return log;
         });
-      } catch {
-        return reply.code(503).send({ ...UNAVAILABLE, reason: "audit_unavailable" });
+      } catch (err) {
+        integrationRouteLog.logger.error({ err }, "integration retry transaction failed");
+        return reply.code(503).send({ ...UNAVAILABLE, reason: failureReason });
       }
 
       const durable = queue !== null && (queue as any).constructor?.name !== "InMemorySyncQueue";

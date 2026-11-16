@@ -70,7 +70,7 @@ export const connectionLogsSchema = z.object({
     recordsFailed: count,
     recordsSkipped: count,
     errorCount: count,
-    errorSummaries: z.array(z.string()),
+    errorSummaries: z.array(z.object({ code: z.string().nullable(), summary: z.string() })),
     startedAt: z.string().nullable(),
     completedAt: z.string().nullable(),
     durationMs: z.number().nullable(),

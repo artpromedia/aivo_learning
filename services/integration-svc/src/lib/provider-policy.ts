@@ -12,6 +12,7 @@
 import { eq, inArray } from "drizzle-orm";
 import { integrationProviders, integrationProviderVersions } from "@aivo/db";
 import { getInstructionalConnector, instructionalProviders } from "../instructional/registry.js";
+import { integrationRouteLog } from "./route-log.js";
 
 export interface BuiltinConnectorDefinition {
   id: string;
@@ -338,7 +339,7 @@ export async function resolvePublishedProviderPolicy(
   tenantId?: string,
 ): Promise<EffectiveProviderPolicy | null> {
   if (!db || typeof db.select !== "function") {
-    return defaultBuiltinPolicy(canonicalId);
+    throw new Error("Provider registry database unavailable");
   }
   try {
     const [row] = await db
@@ -356,13 +357,13 @@ export async function resolvePublishedProviderPolicy(
         .from(integrationProviderVersions)
         .where(eq(integrationProviderVersions.id, row.publishedVersionId))
         .limit(1);
-      versionRow = v ?? null;
+      if (!v) throw new Error("Published provider snapshot missing");
+      versionRow = v;
     }
     return evaluateRowPolicy(row, versionRow, tenantId);
-  } catch {
-    // Mock test doubles that don't model integration_providers gracefully
-    // fall back to built-in metadata.
-    return defaultBuiltinPolicy(canonicalId);
+  } catch (err) {
+    integrationRouteLog.logger.error({ err }, "provider registry policy unavailable");
+    throw err;
   }
 }
 

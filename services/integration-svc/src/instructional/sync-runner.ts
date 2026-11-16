@@ -337,6 +337,13 @@ export async function runInstructionalJob(
       errors: [{ message: policy.reason, code: policy.reason }],
     };
   }
+  if (policy && policy.capabilities.length === 0 && job.type !== "instructional.delete") {
+    return {
+      status: "skipped",
+      counts,
+      errors: [{ message: "No published capabilities for this provider", code: "capability_inactive" }],
+    };
+  }
   const adapterFamily = policy?.adapterFamily ?? connection.connectorId;
 
   const connector = getInstructionalConnector(adapterFamily);
@@ -369,8 +376,7 @@ export async function runInstructionalJob(
     probe: null,
     flags,
   });
-  const policyCapabilities =
-    policy?.capabilities && policy.capabilities.length > 0 ? new Set(policy.capabilities) : null;
+  const policyCapabilities = policy ? new Set(policy.capabilities) : null;
   const usable = (cap: string) =>
     (!policyCapabilities || policyCapabilities.has(cap)) &&
     capabilities.some((c) => c.capability === cap && c.status === "ACTIVE");

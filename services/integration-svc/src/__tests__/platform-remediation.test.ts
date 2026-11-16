@@ -30,6 +30,7 @@ import { HttpRosterWriter, RosterRoleConflictError } from "../pipeline/load.js";
 import { enqueueSisImportJob, runSisImportJob } from "../services/sis-import-job.js";
 import { drainLmsPassbackOnce } from "../passback/worker.js";
 import { InMemorySyncQueue } from "../queue/retry.js";
+import { integrationConnections } from "@aivo/db";
 
 const TENANT_A = "11111111-1111-4111-8111-111111111111";
 const TENANT_B = "22222222-2222-4222-8222-222222222222";
@@ -85,6 +86,12 @@ describe("I02/I03: provider policy & registry validation contracts", () => {
     expect(implementedCapabilitiesForFamily("google_classroom")).toContain("COURSE_DISCOVERY");
     expect(implementedCapabilitiesForFamily("powerschool")).toEqual(["ROSTER_SYNC"]);
     expect(defaultScopesForFamily("clever")).toEqual(["read:district_admin"]);
+  });
+
+  it("rejects unreadable registry policy rather than enabling a built-in provider", async () => {
+    const failure = new Error("registry unavailable");
+    const db = { select: () => { throw failure; } };
+    await expect(resolvePublishedProviderPolicy(db, "clever", TENANT_A)).rejects.toBe(failure);
   });
 
   it("maps provider policy rejection reasons cleanly", () => {
@@ -255,6 +262,27 @@ describe("I04: LTI multi-tenant control plane & posture RBAC", () => {
 
     await app.close();
   });
+
+  it("rejects school-admin registration writes before accessing persistence", async () => {
+    const db = { select: vi.fn(), insert: vi.fn(), update: vi.fn(), delete: vi.fn() };
+    const app = Fastify({ logger: false });
+    registerLtiRoutes(app, db);
+    const schoolToken = await tokenFor("SCHOOL_ADMIN", { tenantId: TENANT_A });
+    try {
+      for (const method of ["POST", "PUT", "DELETE"] as const) {
+        const res = await app.inject({
+          method,
+          url: method === "POST" ? "/api/lti/platforms" : `/api/lti/platforms/${CONN_A}`,
+          headers: { authorization: `Bearer ${schoolToken}` },
+          ...(method === "DELETE" ? {} : { payload: { tenantId: TENANT_A } }),
+        });
+        expect(res.statusCode).toBe(403);
+      }
+      for (const operation of Object.values(db)) expect(operation).not.toHaveBeenCalled();
+    } finally {
+      await app.close();
+    }
+  });
 });
 
 describe("I05: tenant-scoped LMS assignment writes & passback worker non-starvation", () => {
@@ -410,6 +438,70 @@ describe("I05: tenant-scoped LMS assignment writes & passback worker non-starvat
 describe("I06/I07: platform integrations logs redaction, retry RBAC, and posture", () => {
   beforeAll(async () => {
     await initKeys();
+  });
+
+  it("rolls back retry state and the pending log when the audit append fails", async () => {
+    let status = "error";
+    const pending: unknown[] = [];
+    const queue = new InMemorySyncQueue();
+    const db: any = {
+      select: () => {
+        let rows: unknown[] = [];
+        const q: any = {
+          from: (table: any) => {
+            rows = table === integrationConnections
+              ? [{ id: CONN_A, tenantId: TENANT_A, connectorId: "clever", status }]
+              : [];
+            return q;
+          },
+          where: () => q,
+          limit: async () => rows,
+        };
+        return q;
+      },
+      insert: () => ({
+        values: (values: unknown) => ({
+          returning: async () => {
+            pending.push(values);
+            return [{ id: "retry-log" }];
+          },
+        }),
+      }),
+      update: () => ({
+        set: (values: { status: string }) => ({
+          where: async () => { status = values.status; },
+        }),
+      }),
+      execute: async () => { throw new Error("audit unavailable"); },
+      transaction: async (fn: (tx: any) => Promise<unknown>) => {
+        const previous = status;
+        const length = pending.length;
+        try {
+          return await fn(db);
+        } catch (err) {
+          status = previous;
+          pending.length = length;
+          throw err;
+        }
+      },
+    };
+    const app = Fastify({ logger: false });
+    registerPlatformIntegrationRoutes(app, db, queue);
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: `/api/platform/integrations/connections/${CONN_A}/retry`,
+        headers: { authorization: `Bearer ${await tokenFor("DEVOPS")}` },
+        payload: { syncType: "delta" },
+      });
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toMatchObject({ reason: "audit_unavailable" });
+      expect(status).toBe("error");
+      expect(pending).toEqual([]);
+      expect(queue.jobs).toEqual([]);
+    } finally {
+      await app.close();
+    }
   });
 
   it("redacts secrets/emails/tokens from connection logs and enforces retry authorization + state checks", async () => {

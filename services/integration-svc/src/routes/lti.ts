@@ -173,7 +173,7 @@ export function resolveLaunchTarget(
   return resolved.toString();
 }
 
-const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
+const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 const AGS_WRITE_ROLES = new Set([
   "PLATFORM_ADMIN",
   "DISTRICT_ADMIN",
@@ -266,6 +266,7 @@ function parseAgsEndpoints(value: unknown): string[] | undefined | null {
 async function requirePlatformAdmin(
   req: { headers: Record<string, unknown> },
   reply: { code: (n: number) => { send: (b: unknown) => unknown } },
+  allowSchoolRead = false,
 ): Promise<{ sub: string; role: string; tenantId: string } | null> {
   const auth = req.headers["authorization"];
   if (typeof auth !== "string" || !auth.startsWith("Bearer ")) {
@@ -278,7 +279,7 @@ async function requirePlatformAdmin(
       role: string;
       tenantId?: string;
     };
-    if (!PLATFORM_REGISTRATION_ROLES.has(payload.role)) {
+    if (!PLATFORM_REGISTRATION_ROLES.has(payload.role) && !(allowSchoolRead && payload.role === "SCHOOL_ADMIN")) {
       reply.code(403).send({ error: "Admin access required" });
       return null;
     }
@@ -894,12 +895,13 @@ export function registerLtiRoutes(
    * POST /api/lti/platforms — register/update a platform (+ deployments).
    *
    * PLATFORM_ADMIN may specify `?tenantId=` / `body.tenantId` (falling back
-   * to claims.tenantId); district/school admins remain strictly locked to
-   * their token's tenant. NOT feature-gated so operators can configure LMS
+   * to claims.tenantId); district admins remain strictly locked to
+   * their token's tenant. School admins may read, but not mutate, the registry.
+   * NOT feature-gated so operators can configure LMS
    * platforms before enabling AIVO_FEATURE_LTI_13.
    */
   app.get<{ Querystring: { tenantId?: string } }>("/api/lti/platforms", async (request, reply) => {
-    const claims = await requirePlatformAdmin(request, reply);
+    const claims = await requirePlatformAdmin(request, reply, true);
     if (!claims) return;
     if (!db) return reply.code(503).send({ error: "LTI registry not available (no database)" });
     const tenantId = resolveLtiAdminTenant(claims, request.query?.tenantId, reply);

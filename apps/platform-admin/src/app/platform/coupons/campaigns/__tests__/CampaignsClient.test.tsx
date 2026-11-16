@@ -155,7 +155,7 @@ describe("A04 Campaigns draft vs publish authority split", () => {
       publishBtn!.click();
     });
 
-    const dialogConfirm = [...container!.querySelectorAll('[role="dialog"] button')].find(
+    const dialogConfirm = [...container!.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
       (b) => b.textContent?.trim() === "Publish",
     );
     expect(dialogConfirm).toBeTruthy();

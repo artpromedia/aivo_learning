@@ -103,7 +103,7 @@ export function CrossServiceEvidence({ kind, data }: { kind: Kind; data: unknown
         pill(item.status),
         number(item.recordsSynced),
         number(item.recordsFailed),
-        item.errorSummaries.join("; ") || missing,
+        item.errorSummaries.map((error) => error.summary).join("; ") || missing,
       ]))}
       {times(value.readAt)}{paging(null, value.nextCursor)}
     </div>;

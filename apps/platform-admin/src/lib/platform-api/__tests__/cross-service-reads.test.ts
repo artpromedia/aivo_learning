@@ -137,7 +137,7 @@ describe("I06/I07 integration remediation reads and retry", () => {
           recordsFailed: 2,
           recordsSkipped: 0,
           errorCount: 1,
-          errorSummaries: ["token_expired"],
+          errorSummaries: [{ code: "token_expired", summary: "Authorization expired" }],
           startedAt: "2026-08-13T09:00:00Z",
           completedAt: "2026-08-13T09:01:00Z",
           durationMs: 1000,
