@@ -70,6 +70,17 @@ function routeStates(flagsDoc) {
   return states;
 }
 
+/** Repo-relative paths of every suite the P07 database certification requires. */
+function dbCertifiedSuites() {
+  const path = "scripts/ci/db-certification-manifest.json";
+  if (!exists(path)) return null;
+  const out = new Set();
+  for (const service of readJson(path).services ?? []) {
+    for (const suite of service.suites ?? []) out.add(`${service.dir}/${suite.file}`);
+  }
+  return out;
+}
+
 function assessmentInventory() {
   const out = { v3ReviewHandoff: null, placementBank: null };
   if (exists(PATHS.handoff)) {
@@ -132,7 +143,7 @@ export function buildMatrix({ candidateSha = null } = {}) {
 
   const rights = new Map(Object.entries(launch.rights ?? {}));
   const journeyIds = new Set((requirements.journeys ?? []).map((j) => j.id));
-  const problems = validateSource(source, { workOrderRows: objectives, fileExists: exists, rightsIds: new Set(rights.keys()), journeyIds });
+  const problems = validateSource(source, { workOrderRows: objectives, fileExists: exists, rightsIds: new Set(rights.keys()), journeyIds, dbCertifiedSuites: dbCertifiedSuites() });
   if (problems.length) return { problems, matrix: null };
 
   const byId = new Map(objectives.map((o) => [o.id, o]));
@@ -181,6 +192,12 @@ export function buildMatrix({ candidateSha = null } = {}) {
     inputs[path] = exists(path) ? sha256File(path) : null;
   }
   for (const shard of workOrder.shards) inputs[`docs/curriculum/k12-7/${shard.file}`] = shard.sha256;
+  // The database certification manifest changes whenever any service adds a
+  // suite. Only the membership of the suites this source CITES as ci-real-db
+  // bears on a row, so that — not the whole file — is what the matrix binds to.
+  const certified = dbCertifiedSuites();
+  const cited = [...(source.sequences ?? [])].flatMap((row) => (row.provisionalMode?.evidence ?? []).filter((ev) => ev.class === "ci-real-db").map((ev) => ev.path)).sort();
+  inputs["scripts/ci/db-certification-manifest.json#cited-suites"] = createHash("sha256").update(JSON.stringify(cited.map((path) => [path, certified ? certified.has(path) : null]))).digest("hex");
 
   const matrix = {
     schema: MATRIX_SCHEMA,

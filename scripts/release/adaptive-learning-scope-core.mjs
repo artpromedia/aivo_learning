@@ -153,7 +153,7 @@ export function resolveObjectives(decl, workOrderRows) {
 }
 
 /** Structural problems of the hand-maintained source. Empty = valid. */
-export function validateSource(source, { workOrderRows = [], fileExists = () => true, rightsIds = null, journeyIds = null } = {}) {
+export function validateSource(source, { workOrderRows = [], fileExists = () => true, rightsIds = null, journeyIds = null, dbCertifiedSuites = null } = {}) {
   const problems = [];
   const p = (msg) => problems.push(msg);
   if (source?.schema !== SOURCE_SCHEMA) p(`schema must be ${SOURCE_SCHEMA}`);
@@ -216,6 +216,12 @@ export function validateSource(source, { workOrderRows = [], fileExists = () => 
       for (const ev of asList(mode.evidence)) {
         if (!EVIDENCE_CLASSES.includes(ev?.class) && !SUPPLEMENTARY_EVIDENCE_CLASSES.includes(ev?.class)) p(`${where}: provisional evidence class must be one of ${[...EVIDENCE_CLASSES, ...SUPPLEMENTARY_EVIDENCE_CLASSES].join(", ")}`);
         if (typeof ev?.path !== "string" || !fileExists(ev.path)) p(`${where}: provisional evidence ${ev?.path ?? "(none)"} does not exist`);
+        // `ci-real-db` means the P07 attestation: per-suite executed/skipped
+        // counts. A suite outside the database certification manifest runs,
+        // at best, as a job conclusion, so the class cannot be claimed for it.
+        if (ev?.class === "ci-real-db" && dbCertifiedSuites && !dbCertifiedSuites.has(ev.path)) {
+          p(`${where}: ${ev.path} is declared ci-real-db but is not a required suite in scripts/ci/db-certification-manifest.json`);
+        }
       }
     }
     const blocked = row?.blocked;

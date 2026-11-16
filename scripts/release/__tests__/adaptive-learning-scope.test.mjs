@@ -241,6 +241,14 @@ describe("the source cannot declare what must be computed", () => {
     assert.ok(validate(source).some((m) => /provisional evidence class must be one of/.test(m)));
   });
 
+  test("ci-real-db may be claimed only for a suite the database certification requires", () => {
+    const source = base();
+    source.sequences[0].provisionalMode = { mode: "on_grade_start", deferred: ["placement interpretation"], evidence: [{ path: "tests/ok.test.ts", class: "ci-real-db" }] };
+    const withManifest = (suites) => validateSource(source, { workOrderRows: rows, fileExists: () => true, rightsIds: new Set(["rights:ok"]), journeyIds: new Set(["journey.family-learning"]), dbCertifiedSuites: new Set(suites) });
+    assert.ok(withManifest(["services/x/tests/other.test.ts"]).some((m) => /declared ci-real-db but is not a required suite/.test(m)));
+    assert.deepEqual(withManifest(["tests/ok.test.ts"]), []);
+  });
+
   test("an entry point cannot name a grade the row does not enrol", () => {
     const source = base();
     source.sequences[0] = sequence({ enrolled: { grades: ["K"] }, entrypoints: [{ product: "family", role: "learner", route: "k_lesson_session", grades: ["K", "3"] }] });

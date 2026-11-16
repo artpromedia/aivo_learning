@@ -537,7 +537,8 @@
   "docs/curriculum/k12-7/work-order/social-studies.json": "40e7cf134e3578ba536d27792ee6b6d972183715efcce139eaf9874e2f9fb2a0",
   "docs/curriculum/k12-7/work-order/speech.json": "cbfeb40229d6ff5211a65b6f133156625f4633405c11ae4e6b1c0f07c4bff06e",
   "docs/curriculum/k12-7/work-order/world-languages.json": "a29caa79e98d902a6cbabff98d6c097414068a37294e65479d4c3e8045383eb8",
-  "docs/curriculum/k12-7/work-order/writing.json": "09f1e0faeffe708acab0ad4c2ab2d65ffcf2c925d6ac68e22e0e5740864a36b8"
+  "docs/curriculum/k12-7/work-order/writing.json": "09f1e0faeffe708acab0ad4c2ab2d65ffcf2c925d6ac68e22e0e5740864a36b8",
+  "scripts/ci/db-certification-manifest.json#cited-suites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
  },
  "rows": [
   {
