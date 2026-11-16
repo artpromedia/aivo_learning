@@ -382,9 +382,41 @@ construction.
   Both providers have hit this: the Gemini pin was itself a workaround for an Anthropic
   credit shortage, and it later failed the same way when the Gemini balance ran out.
   Switching providers moves the funding requirement; it does not remove it.
-5. `AGENT_ENABLED_TUTORS` set per environment before flipping `tutorAgenticMode` on — the
-   scorecard Secret and digest envs are already wired by the deploy workflows + Helm values.
+5. `AGENT_ENABLED_TUTORS` set per environment — the scorecard Secret and digest
+   envs are wired by the deploy workflows and Helm values, and pre-deploy
+   (`verify-certification`) verifies every enabled tutor passed before rollout.
 
-Until certification passes for a build, no release manifest exists, staging/production deploys
-are blocked by `verify-certification`, and `tutorAgenticMode` stays OFF everywhere — which is
-exactly what the flag registry demands.
+Until certification passes for a build, no release manifest exists and staging/production
+deploys are blocked by `verify-certification`. Even with the rollout flags committed ON, pods
+fail closed at boot if the mounted sealed scorecard is missing, stale, digest-mismatched,
+or shows any enabled tutor other than `passed`.
+
+## Enablement
+
+- **Baseline certification evidence:** `main` build run `43884430886` (job
+  `133387331754`, commit `d4c36e9e`) sealed a `post-image-http` agent scorecard
+  under `AIVO_CERTIFICATION_SERVING=auto` on the disclosed interim Anthropic
+  model because owned GPU serving was unavailable. All 14 tutors passed 7/7 live
+  scenarios each against the 0.75 threshold with zero hard fails (`pixel` and
+  `atlas` scored 0.857; the other twelve scored 1.0). Every merge to `main`
+  re-certifies against its new image digests automatically in `Build & Publish
+  Artifacts` → `agent-certification.yml`.
+- **Committed configuration (`infra/k8s/base/enterprise/feature-flags-configmap.yaml`,
+  `infra/helm/aivo-service/values-{staging,production}-{tutor,ai}-svc.yaml`):**
+  - `AIVO_FEATURE_TUTOR_AGENTIC_MODE: "true"` in `aivo-enterprise-flags`
+    (mounted non-optionally by both `tutor-svc` and `ai-svc`).
+  - `TUTOR_AGENTIC_ENABLED: "1"` and `AGENT_ENABLED_TUTORS:
+    nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse`
+    in both `tutor-svc` and `ai-svc` Helm `env` maps for `staging` and `production`.
+- **Pre-deploy and drift gates:** `scripts/ci/check-agent-enabled-tutors-scorecard.mjs`
+  runs in `verify-certification` (`deploy-staging.yml` and `deploy-production.yml`)
+  to fail deployment before rollout if any enabled tutor is missing, failed, or
+  hard-failed in the sealed scorecard. `scripts/ci/check-guardrail-flags-render.mjs`
+  and `ci.yml` enforce lockstep parity between `tutor-svc` and `ai-svc`.
+- **Rollback & full gate trace:** See
+  [`docs/release/k12-7-agentic-enablement.md`](../release/k12-7-agentic-enablement.md)
+  for the full gate trace (model tier routing, third-party AI consent & fallback
+  behavior, tenant/tutor switches, web/mobile `/api/tutor/agent/*` entry points,
+  reachable K12-7 packs, instant rollback via `AIVO_FEATURE_TUTOR_AGENTIC_MODE`,
+  and owner-only environment/approval actions).
+

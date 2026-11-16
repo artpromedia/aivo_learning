@@ -714,7 +714,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode,
     label: "Agentic tutor mode (eval-gated, all subjects)",
     description:
-      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Implemented for all 14 tutors (services/tutor-svc/src/agent + services/ai-svc/src/ai_svc/agent, session route /api/tutors/agent-session); deterministic player when off. Defaults OFF and must stay OFF until live-agent certification passes: production boot verification requires a sealed scorecard bound to the exact deployed image digests (AGENT_SCORECARD_PATH / AGENT_IMAGE_DIGEST) with every enabled tutor passing. The scripted all-14 behavior harness proves guard/ladder plumbing only, not live decision quality.",
+      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Implemented for all 14 tutors (services/tutor-svc/src/agent + services/ai-svc/src/ai_svc/agent, session route /api/tutor/agent/session/*); deterministic player when off. Code default stays false (runtime opt-in); enabled in aivo-enterprise-flags after main build run 43884430886 sealed a passing post-image-http scorecard for all 14 tutors. Production/staging boot verification still fails closed without a sealed scorecard bound to the exact deployed image digests (AGENT_SCORECARD_PATH / AGENT_IMAGE_DIGEST) with every enabled tutor passing.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,

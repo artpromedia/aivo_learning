@@ -255,6 +255,11 @@ jobs:
       - name: guardrail-flag render gate self-test
         run: node --test scripts/ci/__tests__/check-guardrail-flags-render.test.mjs
 
+      - name: agentic tutor config parity and scorecard gate self-test
+        run: |
+          node scripts/ci/check-agent-enabled-tutors-scorecard.mjs --config-only
+          node --test scripts/ci/__tests__/check-agent-enabled-tutors-scorecard.test.mjs
+
       # D11: learning-svc production pods do not mount aivo-enterprise-flags,
       # so AIVO_LESSON_SCRIPT_MODE must be pinned explicitly in
       # values-production-learning-svc.yaml — and must be authored_only —

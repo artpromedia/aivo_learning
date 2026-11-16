@@ -7,7 +7,8 @@
    "production": {
     "valuesFiles": [
      "infra/helm/aivo-service/values.yaml",
-     "infra/helm/aivo-service/values-production.yaml"
+     "infra/helm/aivo-service/values-production.yaml",
+     "infra/helm/aivo-service/values-production-assessment-svc.yaml"
     ],
     "envFromDeclaredIn": "infra/helm/aivo-service/values-production.yaml",
     "mounts": [
@@ -18,7 +19,8 @@
    "staging": {
     "valuesFiles": [
      "infra/helm/aivo-service/values.yaml",
-     "infra/helm/aivo-service/values-staging.yaml"
+     "infra/helm/aivo-service/values-staging.yaml",
+     "infra/helm/aivo-service/values-staging-assessment-svc.yaml"
     ],
     "envFromDeclaredIn": "infra/helm/aivo-service/values-staging.yaml",
     "mounts": [
@@ -102,13 +104,13 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:105",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:113",
      "value": "authored_only"
     },
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:105",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:113",
      "value": "authored_only"
     }
    ]
@@ -133,7 +135,7 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:94",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102",
      "value": "false"
     },
     {
@@ -145,7 +147,7 @@
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:94",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102",
      "value": "false"
     },
     {
@@ -185,10 +187,10 @@
     "where": "services/learning-svc/src/services/concepts/registry.ts"
    },
    "staging": {
-    "value": "allow (unset, NODE_ENV=staging)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/learning-svc/src/services/concepts/registry.ts"
+    "value": "deny",
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-staging.yaml:108"
    },
    "declaredButNotMounted": []
   },
@@ -212,13 +214,13 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:219",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227",
      "value": "true"
     },
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:219",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227",
      "value": "true"
     }
    ]
@@ -243,13 +245,13 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:204",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:204",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212",
      "value": "false"
     }
    ]
@@ -274,13 +276,13 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:207",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:207",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
      "value": "false"
     }
    ]
@@ -404,10 +406,10 @@
     "where": "services/learning-svc/src/lib/downstream.ts"
    },
    "staging": {
-    "value": "true (unset, NODE_ENV=staging)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/learning-svc/src/lib/downstream.ts"
+    "value": "false",
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-staging.yaml:110"
    },
    "declaredButNotMounted": []
   },
@@ -416,16 +418,16 @@
    "service": "tutor-svc",
    "effect": "operator rollout flag for the agentic tutor surface; can only withhold it",
    "production": {
-    "value": "false",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "value": "true",
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:84"
    },
    "staging": {
-    "value": "false",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "value": "true",
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:84"
    },
    "declaredButNotMounted": []
   },
@@ -434,16 +436,16 @@
    "service": "tutor-svc",
    "effect": "evidence gate for the agentic tutor surface: needs 1 plus a current, sha-verified live-model scorecard bound to the build",
    "production": {
-    "value": "unset (off)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/tutor-svc/src/agent/eval-gate.ts"
+    "value": "1",
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:62"
    },
    "staging": {
-    "value": "unset (off)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/tutor-svc/src/agent/eval-gate.ts"
+    "value": "1",
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:49"
    },
    "declaredButNotMounted": []
   },
@@ -452,16 +454,16 @@
    "service": "tutor-svc",
    "effect": "per-tutor certification boundary: unset in production or staging enables no tutor agent",
    "production": {
-    "value": "unset (no tutor enabled)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/tutor-svc/src/agent/tutor-controls.ts"
+    "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63"
    },
    "staging": {
-    "value": "unset (no tutor enabled)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/tutor-svc/src/agent/tutor-controls.ts"
+    "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:50"
    },
    "declaredButNotMounted": []
   },
@@ -476,10 +478,10 @@
     "where": "services/tutor-svc/src/content-packs/draft-supplements.ts"
    },
    "staging": {
-    "value": "allow (unset, NODE_ENV=staging)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/tutor-svc/src/content-packs/draft-supplements.ts"
+    "value": "deny",
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-staging.yaml:109"
    },
    "declaredButNotMounted": []
   },
@@ -527,13 +529,13 @@
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:75"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:78"
    },
    "staging": {
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:75"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:78"
    },
    "declaredButNotMounted": []
   },
@@ -543,27 +545,27 @@
    "effect": "baseline item presentation: reviewed_bank serves the reviewed calibrated bank only",
    "production": {
     "value": "reviewed_bank",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/assessment-svc/src/services/baseline-item-mode.ts"
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-production-assessment-svc.yaml:32"
    },
    "staging": {
     "value": "reviewed_bank",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/assessment-svc/src/services/baseline-item-mode.ts"
+    "source": "explicit",
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-staging-assessment-svc.yaml:25"
    },
    "declaredButNotMounted": [
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:117",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:125",
      "value": "reviewed_bank"
     },
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:117",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:125",
      "value": "reviewed_bank"
     }
    ]
@@ -588,7 +590,7 @@
     {
      "environment": "production",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:81",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:89",
      "value": "true"
     },
     {
@@ -600,7 +602,7 @@
     {
      "environment": "staging",
      "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:81",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:89",
      "value": "true"
     },
     {
@@ -706,12 +708,12 @@
   {
    "route": "tutor_agent_plan",
    "production": {
-    "enabled": false,
-    "detail": "the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
+    "enabled": true,
+    "detail": "AIVO_FEATURE_TUTOR_AGENTIC_MODE, TUTOR_AGENTIC_ENABLED and AGENT_ENABLED_TUTORS are set in the committed configuration; the evidence gate still requires a sealed scorecard bound to the running image at boot"
    },
    "staging": {
-    "enabled": false,
-    "detail": "the agentic tutor surface is off in the committed staging configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
+    "enabled": true,
+    "detail": "AIVO_FEATURE_TUTOR_AGENTIC_MODE, TUTOR_AGENTIC_ENABLED and AGENT_ENABLED_TUTORS are set in the committed configuration; the evidence gate still requires a sealed scorecard bound to the running image at boot"
    }
   },
   {

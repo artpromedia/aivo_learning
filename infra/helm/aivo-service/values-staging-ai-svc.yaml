@@ -47,6 +47,10 @@ envFrom:
 # Value matches the staging bucket name from .env.staging.example; update if
 # the actual bucket name differs.
 env:
+  # Agentic tutor evidence gate and per-tutor certification boundary (keep in
+  # lockstep with values-staging-tutor-svc.yaml).
+  TUTOR_AGENTIC_ENABLED: "1"
+  AGENT_ENABLED_TUTORS: "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse"
   # Same temporary text fallback as production; key comes from secret imports.
   AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"
   AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-opus-5"

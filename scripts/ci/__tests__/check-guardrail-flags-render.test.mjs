@@ -17,6 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  analyzeAgenticTutorParity,
   analyzeDeployBootstrap,
   analyzeFlagsMap,
   analyzeServiceRender,
@@ -264,3 +265,22 @@ test("analyzeDeployBootstrap: the real deploy applies the map before the helm lo
     ["FLAGS-BOOTSTRAP-MISSING"],
   );
 });
+
+test("analyzeAgenticTutorParity: tutor-svc and ai-svc match in staging/production and drift is caught", () => {
+  for (const env of ["production", "staging"]) {
+    const res = analyzeAgenticTutorParity(env);
+    assert.deepEqual(res.findings, [], `${env}: ${JSON.stringify(res.findings)}`);
+  }
+  const drift = analyzeAgenticTutorParity("production", {
+    flagsMapText: 'metadata:\n  name: aivo-enterprise-flags\ndata:\n  AIVO_FEATURE_TUTOR_AGENTIC_MODE: "true"\n',
+    layersByService: {
+      "tutor-svc": [{ file: "tutor.yaml", text: 'env:\n  TUTOR_AGENTIC_ENABLED: "1"\n  AGENT_ENABLED_TUTORS: "nova,sage"\n' }],
+      "ai-svc": [{ file: "ai.yaml", text: 'env:\n  TUTOR_AGENTIC_ENABLED: "1"\n  AGENT_ENABLED_TUTORS: "nova"\n' }],
+    },
+  });
+  assert.deepEqual(
+    drift.findings.map((f) => f.rule),
+    ["AGENT-ENABLED-TUTORS-DRIFT"],
+  );
+});
+

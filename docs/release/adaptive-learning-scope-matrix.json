@@ -31,8 +31,8 @@
    {
     "route": "tutor_agent_plan",
     "production": {
-     "enabled": false,
-     "detail": "the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
+     "enabled": true,
+     "detail": "AIVO_FEATURE_TUTOR_AGENTIC_MODE, TUTOR_AGENTIC_ENABLED and AGENT_ENABLED_TUTORS are set in the committed configuration; the evidence gate still requires a sealed scorecard bound to the running image at boot"
     }
    },
    {
@@ -209,30 +209,30 @@
     "flag": "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
     "service": "tutor-svc",
     "production": {
-     "value": "false",
-     "source": "code_default",
-     "via": "code_default",
-     "where": "packages/feature-flags/src/enterprise-flags.ts"
+     "value": "true",
+     "source": "explicit",
+     "via": "mounted_configmap",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:84"
     }
    },
    {
     "flag": "TUTOR_AGENTIC_ENABLED",
     "service": "tutor-svc",
     "production": {
-     "value": "unset (off)",
-     "source": "code_default",
-     "via": "code_default",
-     "where": "services/tutor-svc/src/agent/eval-gate.ts"
+     "value": "1",
+     "source": "explicit",
+     "via": "helm_env",
+     "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:62"
     }
    },
    {
     "flag": "AGENT_ENABLED_TUTORS",
     "service": "tutor-svc",
     "production": {
-     "value": "unset (no tutor enabled)",
-     "source": "code_default",
-     "via": "code_default",
-     "where": "services/tutor-svc/src/agent/tutor-controls.ts"
+     "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
+     "source": "explicit",
+     "via": "helm_env",
+     "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63"
     }
    },
    {
@@ -272,7 +272,7 @@
      "value": "true",
      "source": "explicit",
      "via": "mounted_configmap",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:75"
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:78"
     }
    },
    {
@@ -280,9 +280,9 @@
     "service": "assessment-svc",
     "production": {
      "value": "reviewed_bank",
-     "source": "code_default",
-     "via": "code_default",
-     "where": "services/assessment-svc/src/services/baseline-item-mode.ts"
+     "source": "explicit",
+     "via": "helm_env",
+     "where": "infra/helm/aivo-service/values-production-assessment-svc.yaml:32"
     }
    },
    {
@@ -519,7 +519,7 @@
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
-  "docs/release/adaptive-runtime-policy.json": "c19934bffbd224dd78a003c240c78d268f9b8ef768842585a9f3bb3da9c31cba",
+  "docs/release/adaptive-runtime-policy.json": "ccac05edf8bf13934719836b6a310de1e6324230e35d3907f0e34c1677a6ad5f",
   "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "1a1008645aba6d98b5c687acbb83729232e8a9db29919b0020b5f60779a8deb9",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
   "docs/curriculum/k12-7/work-order/art.json": "e8d3b2b3e1bc9b0d378acf71266c04d0007e064d6cef6b522e5a1df1d883e46a",
@@ -17554,11 +17554,6 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "early-childhood curriculum owner with the assessment owner (observation protocols)"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      }
     ],
     "toQualified": [
@@ -17574,7 +17569,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "declare a practice or entry-check mode with repository evidence on this route"
   },
   {
    "id": "seq.k.kindergarten-lessons.k-route",
@@ -18688,11 +18683,6 @@
       "owner": "curriculum-coding (subject specialist) with pixel renderer owner"
      },
      {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
-     },
-     {
       "code": "level_not_bound",
       "detail": "tutor_agent_plan: 2 objective(s) do not bind a loop at LOW_VERBAL (first: u.coding.csta.1a-ap-10)",
       "owner": "curriculum-coding (subject specialist) with pixel renderer owner"
@@ -18726,7 +18716,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "bind the route to these objectives for the enrolled grades (see the reason for what is missing)"
   },
   {
    "id": "seq.k.social-studies.c3-k2",
@@ -18957,11 +18947,6 @@
       "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner"
      },
      {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
-     },
-     {
       "code": "route_not_bound",
       "detail": "k_lesson_session reaches 5 objective(s) only through a service-assigned objective, because their reviewed loop is in a grade-1 or grade-2 pack (first: u.social-studies.c3.d2-civ-1-k-2 in social-studies-2-fall-2026); no committed caller supplies that assignment, so a kindergarten learner is not served them",
       "owner": "runtime owner (learning-svc assignment entry with tutor-svc K lessons)"
@@ -18985,7 +18970,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "bind the route to these objectives for the enrolled grades (see the reason for what is missing)"
   },
   {
    "id": "seq.g1-2.math.numeracy-ladder",
@@ -19112,11 +19097,6 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-math (subject specialist) with nova renderer owner"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      }
     ],
     "toQualified": [
@@ -19132,7 +19112,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "declare a practice or entry-check mode with repository evidence on this route"
   },
   {
    "id": "seq.g1-2.math.measurement-geometry",
@@ -19256,11 +19236,6 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-math (subject specialist) with nova renderer owner"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      }
     ],
     "toQualified": [
@@ -19276,7 +19251,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "declare a practice or entry-check mode with repository evidence on this route"
   },
   {
    "id": "seq.g1-2.reading.first-unit",
@@ -19401,11 +19376,6 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-reading (subject specialist) with sage renderer owner"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      }
     ],
     "toQualified": [
@@ -19421,7 +19391,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "declare a practice or entry-check mode with repository evidence on this route"
   },
   {
    "id": "seq.g1-2.reading.foundations",
@@ -19543,11 +19513,6 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-reading (subject specialist) with sage renderer owner"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      }
     ],
     "toQualified": [
@@ -19563,7 +19528,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "declare a practice or entry-check mode with repository evidence on this route"
   },
   {
    "id": "seq.g1-2.writing.first-units",
@@ -19688,11 +19653,6 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-writing (subject specialist) with sage renderer owner"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      }
     ],
     "toQualified": [
@@ -19708,7 +19668,7 @@
      }
     ]
    },
-   "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+   "next": "declare a practice or entry-check mode with repository evidence on this route"
   },
   {
    "id": "seq.g3-5.math.ccss",
@@ -19963,11 +19923,6 @@
       "owner": "curriculum-math (subject specialist) with nova renderer owner"
      },
      {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
-     },
-     {
       "code": "level_not_bound",
       "detail": "tutor_agent_plan: 99 objective(s) do not bind a loop at STANDARD (first: u.math.ccss.3-g-a-1)",
       "owner": "curriculum-math (subject specialist) with nova renderer owner"
@@ -20174,11 +20129,6 @@
       "code": "route_not_bound",
       "detail": "lesson_shell_prepare: measured enforce-mode prepare for spark at grade 7 is E (needs S, objective-bound serve)",
       "owner": "runtime owner (learning-svc lesson shell)"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      },
      {
       "code": "level_not_bound",
@@ -20543,11 +20493,6 @@
       "code": "provisional_mode_undeclared",
       "detail": "no practice or entry-check mode is declared for this row",
       "owner": "curriculum-math (high-school course owner)"
-     },
-     {
-      "code": "route_not_enabled",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)",
-      "owner": "runtime owner"
      },
      {
       "code": "level_not_bound",

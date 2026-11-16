@@ -120,11 +120,13 @@ describe("the committed policy", () => {
 
   test("a flag declared only in a ConfigMap the pod does not mount is a code default, and the declaration is listed", () => {
     // learning-svc and assessment-svc do not mount aivo-enterprise-flags.
-    for (const name of ["AIVO_FEATURE_GENERATED_LESSONS", "AIVO_BASELINE_ITEM_MODE"]) {
+    for (const name of ["AIVO_FEATURE_GENERATED_LESSONS", "AIVO_FEATURE_ADAPTIVE_BASELINE_V2"]) {
       const f = flag(name);
       assert.equal(f.production.source, "code_default", name);
       assert.ok(f.declaredButNotMounted.some((u) => u.environment === "production" && u.configMap === "aivo-enterprise-flags"), name);
     }
+    const baselineMode = flag("AIVO_BASELINE_ITEM_MODE");
+    assert.deepEqual([baselineMode.production.source, baselineMode.production.via, baselineMode.staging.source, baselineMode.staging.via], ["explicit", "helm_env", "explicit", "helm_env"]);
     assert.ok(!policy.pods["learning-svc"].production.mounts.includes("configMap:aivo-enterprise-flags"));
     assert.ok(policy.pods["tutor-svc"].production.mounts.includes("configMap:aivo-enterprise-flags"));
   });
@@ -134,9 +136,10 @@ describe("the committed policy", () => {
     assert.deepEqual([f.production.value, f.production.via, f.staging.value, f.staging.via], ["authored_only", "helm_env", "authored_only", "helm_env"]);
   });
 
-  test("the agentic tutor surface is off in the committed production configuration, and the K route's assignment has no committed caller", () => {
+  test("the agentic tutor surface is enabled in the committed production configuration (boot still requires a sealed scorecard), and the K route's assignment has no committed caller", () => {
     const route = (name) => policy.routes.find((r) => r.route === name).production;
-    assert.equal(route("tutor_agent_plan").enabled, false);
+    assert.equal(route("tutor_agent_plan").enabled, true);
+    assert.match(route("tutor_agent_plan").detail, /sealed scorecard/);
     assert.equal(route("lesson_shell_prepare").enforcement, "record");
     assert.equal(route("k_lesson_session").serviceAssignmentHasProductionCaller, false);
   });

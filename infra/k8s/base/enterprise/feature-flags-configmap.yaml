@@ -48,11 +48,14 @@ metadata:
 #   - ADAPTIVE_BASELINE_V2: ON, the production onboarding baseline
 #     (assessment-svc); OFF answers 503 and web falls back to the legacy
 #     local baseline.
-#   - TUTOR_AGENTIC_MODE: OFF. Certification-held: boot verification
-#     refuses to enable it without a sealed scorecard bound to the exact
-#     running image digests (docs/quality/agent-certification.md). Flip only
-#     after agent-certification.yml produces a certified artifact for the
-#     deployed digests.
+#   - TUTOR_AGENTIC_MODE: ON (rollout flag). Main build run 43884430886
+#     (job 133387331754, commit d4c36e9e) sealed a post-image-http agent
+#     scorecard under serving mode auto (14/14 tutors passed, 7/7 live
+#     scenarios each against the 0.75 threshold with zero hard fails,
+#     served on the disclosed interim model). Boot verification in ai-svc
+#     and tutor-svc still refuses to start without a sealed scorecard bound
+#     to the exact running image digests (docs/quality/agent-certification.md).
+#     Remove this key to roll back.
 #   - GENERATED_LESSONS: OFF. Back-compat KILL SWITCH for the lesson
 #     script pipeline: an explicit false forces AIVO_LESSON_SCRIPT_MODE to
 #     authored_only regardless of the mode value (one flip stops all
@@ -74,6 +77,11 @@ data:
   AIVO_FEATURE_DATA_GOVERNANCE_CENTER: "true"
   AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: "true"
   AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS: "true"
+  # Agentic tutor surface rollout flag (main build run 43884430886 certified
+  # all 14 tutors, 7/7 scenarios each, 0 hard fails). Boot verification and the
+  # runtime evidence gate remain fail-closed without a sealed image-digest-bound
+  # scorecard; remove this key to roll back.
+  AIVO_FEATURE_TUTOR_AGENTIC_MODE: "true"
   # Adaptive-learning P0: the server-authoritative IRT baseline
   # (assessment-svc /api/baseline/*) is the production onboarding baseline.
   # The web routing keys on ASSESSMENT_SVC_URL (aivo-svc-urls); this flag

@@ -89,10 +89,10 @@
       "flag": "AIVO_DRAFT_CONCEPT_CONTENT",
       "service": "learning-svc",
       "environment": "staging",
-      "value": "allow (unset)",
-      "source": "code_default",
-      "where": "services/learning-svc/src/services/concepts/registry.ts:133",
-      "effect": "Whether a draft_pending_review concept bundle (today: science.cells.plant-animal) may serve. Unset denies only when NODE_ENV === \"production\"; staging runs NODE_ENV=staging (values-staging.yaml:55), so STAGING SERVES THE DRAFT BUNDLE and its draft entry check. Denied → prepare empty_curriculum / concept_content_pending_review; entry check unavailable / content_pending_review."
+      "value": "deny",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-staging.yaml:108",
+      "effect": "Pinned explicit deny in staging to match production (A10). Draft science-cells concept bundle and entry check refuse in both environments."
     },
     {
       "flag": "AIVO_DRAFT_EXPLANATION_CONTENT",
@@ -251,10 +251,10 @@
       "flag": "LEARNING_SVC_FAIL_OPEN",
       "service": "learning-svc",
       "environment": "staging",
-      "value": "true (unset, NODE_ENV=staging)",
-      "source": "code_default",
-      "where": "services/learning-svc/src/lib/downstream.ts:51",
-      "effect": "Downstream-failure policy for brain-svc reads (curriculum context, adaptation profile). Unset fails closed only when NODE_ENV === \"production\"; staging (NODE_ENV=staging) falls back to best-effort defaults. Effect on the canonical target resolver's degraded provenance was not traced line by line."
+      "value": "false",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-staging.yaml:110",
+      "effect": "Pinned explicit false in staging to match production (A10): brain-svc failure fails closed (503) rather than falling back to defaults."
     },
     {
       "flag": "AIVO_ASSIGNMENT_ROSTER_ENFORCEMENT",
@@ -278,55 +278,55 @@
       "flag": "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
       "service": "tutor-svc",
       "environment": "production",
-      "value": "false (key absent from the mounted ConfigMap)",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:273",
-      "effect": "Operator rollout flag for the agentic tutor surface. tutor-svc DOES mount aivo-enterprise-flags (values-production-tutor-svc.yaml:48-57, values-staging-tutor-svc.yaml:35-44) but that map's data has no such key (its header comment says OFF). Off: POST /api/tutor/agent/session/open answers 403 AGENTIC_DISABLED (routes/agentSession.ts:691), so no agent session exists and POST …/plan|replan|outcome have nothing to act on."
+      "value": "true",
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:80",
+      "effect": "Operator rollout flag for the agentic tutor surface. Mounted via aivo-enterprise-flags (values-production-tutor-svc.yaml:48-57). Enabled after main build run 43884430886 certified all 14 tutors; boot verification and runtime open still fail closed without a sealed scorecard bound to the running image digests."
     },
     {
       "flag": "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
       "service": "tutor-svc",
       "environment": "staging",
-      "value": "false (key absent from the mounted ConfigMap)",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:273",
-      "effect": "Operator rollout flag for the agentic tutor surface. tutor-svc DOES mount aivo-enterprise-flags (values-production-tutor-svc.yaml:48-57, values-staging-tutor-svc.yaml:35-44) but that map's data has no such key (its header comment says OFF). Off: POST /api/tutor/agent/session/open answers 403 AGENTIC_DISABLED (routes/agentSession.ts:691), so no agent session exists and POST …/plan|replan|outcome have nothing to act on."
+      "value": "true",
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:80",
+      "effect": "Operator rollout flag for the agentic tutor surface. Mounted via aivo-enterprise-flags (values-staging-tutor-svc.yaml:35-44). Enabled after main build run 43884430886 certified all 14 tutors; boot verification and runtime open still fail closed without a sealed scorecard bound to the running image digests."
     },
     {
       "flag": "TUTOR_AGENTIC_ENABLED",
       "service": "tutor-svc",
       "environment": "production",
-      "value": "unset (off)",
-      "source": "code_default",
-      "where": "services/tutor-svc/src/agent/eval-gate.ts:71",
-      "effect": "Evidence gate: needs \"1\" plus a current, sha-verified scorecard. Unset: agentic mode is off even if the rollout flag were on."
+      "value": "1",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:62",
+      "effect": "Evidence gate operator enablement: requires \"1\" plus a sealed, sha-verified, image-digest-bound scorecard (eval-gate.ts)."
     },
     {
       "flag": "TUTOR_AGENTIC_ENABLED",
       "service": "tutor-svc",
       "environment": "staging",
-      "value": "unset (off)",
-      "source": "code_default",
-      "where": "services/tutor-svc/src/agent/eval-gate.ts:71",
-      "effect": "Evidence gate: needs \"1\" plus a current, sha-verified scorecard. Unset: agentic mode is off even if the rollout flag were on."
+      "value": "1",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:49",
+      "effect": "Evidence gate operator enablement: requires \"1\" plus a sealed, sha-verified, image-digest-bound scorecard (eval-gate.ts)."
     },
     {
       "flag": "AGENT_ENABLED_TUTORS",
       "service": "tutor-svc",
       "environment": "production",
-      "value": "unset (no tutor enabled)",
-      "source": "code_default",
-      "where": "services/tutor-svc/src/agent/tutor-controls.ts:147",
-      "effect": "Per-tutor certification boundary. Unset in production/staging (NODE_ENV or ENV is production|staging): no tutor agent is enabled (403 AGENTIC_DISABLED_FOR_TUTOR / tutor_not_enabled)."
+      "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63",
+      "effect": "Per-tutor certification boundary. All 14 canonical tutors listed; boot verification and pre-deploy verify-certification refuse any tutor not marked passed in the sealed scorecard."
     },
     {
       "flag": "AGENT_ENABLED_TUTORS",
       "service": "tutor-svc",
       "environment": "staging",
-      "value": "unset (no tutor enabled)",
-      "source": "code_default",
-      "where": "services/tutor-svc/src/agent/tutor-controls.ts:147",
-      "effect": "Per-tutor certification boundary. Unset in production/staging (NODE_ENV or ENV is production|staging): no tutor agent is enabled (403 AGENTIC_DISABLED_FOR_TUTOR / tutor_not_enabled)."
+      "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:50",
+      "effect": "Per-tutor certification boundary. All 14 canonical tutors listed; boot verification and pre-deploy verify-certification refuse any tutor not marked passed in the sealed scorecard."
     },
     {
       "flag": "AIVO_DRAFT_TUTOR_CONTENT",
@@ -341,10 +341,10 @@
       "flag": "AIVO_DRAFT_TUTOR_CONTENT",
       "service": "tutor-svc",
       "environment": "staging",
-      "value": "allow (unset)",
-      "source": "code_default",
-      "where": "services/tutor-svc/src/content-packs/draft-supplements.ts:90",
-      "effect": "Whether agent-authored draft supplements (pending human review) are layered on a reviewed pack for plan composition — including the Kindergarten lesson route and POST /api/tutors/:tutorKey/plan. Unset denies only when NODE_ENV === \"production\"; STAGING (NODE_ENV=staging) ALLOWS drafts: e.g. Nova's K lesson is planned from math-k-fall-2026 + its draft supplement in staging and from math-k-lessons-fall-2026 (reviewed) in production. A plan that cites a draft records the supplement digest and status draft_pending_review."
+      "value": "deny",
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-staging.yaml:109",
+      "effect": "Pinned explicit deny in staging to match production (A10): agent-authored draft supplements are denied in both staging and production."
     },
     {
       "flag": "AIVO_ALLOW_SCAFFOLD_CONTENT",
@@ -438,21 +438,21 @@
     },
     {
       "flag": "AIVO_BASELINE_ITEM_MODE",
-      "service": "assessment-svc (read-only)",
+      "service": "assessment-svc",
       "environment": "production",
       "value": "reviewed_bank",
-      "source": "code_default",
-      "where": "services/assessment-svc/src/services/baseline-item-mode.ts:106",
-      "effect": "Baseline items come from the reviewed calibrated bank only. The ConfigMap states reviewed_bank (feature-flags-configmap.yaml:117); no values-<env>-assessment-svc.yaml mounts that map on assessment-svc, so the pod-effective source is the code default — same value."
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-production-assessment-svc.yaml:32",
+      "effect": "Baseline items come from the reviewed calibrated bank only. Explicitly pinned in values-production-assessment-svc.yaml (A5); assessment-svc does not mount aivo-enterprise-flags."
     },
     {
       "flag": "AIVO_BASELINE_ITEM_MODE",
-      "service": "assessment-svc (read-only)",
+      "service": "assessment-svc",
       "environment": "staging",
       "value": "reviewed_bank",
-      "source": "code_default",
-      "where": "services/assessment-svc/src/services/baseline-item-mode.ts:106",
-      "effect": "Baseline items come from the reviewed calibrated bank only. The ConfigMap states reviewed_bank (feature-flags-configmap.yaml:117); no values-<env>-assessment-svc.yaml mounts that map on assessment-svc, so the pod-effective source is the code default — same value."
+      "source": "explicit",
+      "where": "infra/helm/aivo-service/values-staging-assessment-svc.yaml:25",
+      "effect": "Baseline items come from the reviewed calibrated bank only. Explicitly pinned in values-staging-assessment-svc.yaml (A5); assessment-svc does not mount aivo-enterprise-flags."
     },
     {
       "flag": "AIVO_BASELINE_ESTIMATOR",
@@ -542,8 +542,8 @@
         "POST …/replan",
         "POST …/outcome"
       ],
-      "enabledInProduction": false,
-      "why": "AIVO_FEATURE_TUTOR_AGENTIC_MODE, TUTOR_AGENTIC_ENABLED and AGENT_ENABLED_TUTORS are not set in any committed file; open answers 403 AGENTIC_DISABLED. lesson-shell prepare still returns an `agentic` block from tutor-svc's availability answer, which says unavailable.",
+      "enabledInProduction": true,
+      "why": "AIVO_FEATURE_TUTOR_AGENTIC_MODE=\"true\", TUTOR_AGENTIC_ENABLED=\"1\" and AGENT_ENABLED_TUTORS (all 14 tutors) are set in the committed configuration; pods and open/plan still fail closed unless a sealed scorecard bound to the running image digests is mounted at boot.",
       "wouldEnforceIfEnabled": [
         "loop completeness per objective skill (instruction, guided, independent, transfer, reflection) else 422 no_usable_content",
         "band authored else 409 band_not_authored",

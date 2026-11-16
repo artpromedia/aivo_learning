@@ -123,7 +123,7 @@ before(async () => {
   if (SKIP) return;
   for (const key of ["AIVO_DRAFT_TUTOR_CONTENT", "AIVO_FEATURE_TUTOR_AGENTIC_MODE", "TUTOR_AGENTIC_ENABLED", "AGENT_ENABLED_TUTORS"]) priorEnv[key] = process.env[key];
   process.env.AIVO_DRAFT_TUTOR_CONTENT = "deny"; // production's effective value
-  delete process.env.AIVO_FEATURE_TUTOR_AGENTIC_MODE; // as committed: not set anywhere
+  delete process.env.AIVO_FEATURE_TUTOR_AGENTIC_MODE; // negative gate check: rollout flag unset
   delete process.env.TUTOR_AGENTIC_ENABLED;
   delete process.env.AGENT_ENABLED_TUTORS;
   h = await bootstrap();
@@ -234,8 +234,8 @@ function writeReceipt(caseName: string, observed: Record<string, unknown>): void
   );
 }
 
-describe("K12-7 tutor-agent path — production gate", { skip: SKIP }, () => {
-  it("with the committed configuration (no agentic flag, no evidence gate) the agent session cannot be opened: typed 403", async () => {
+describe("K12-7 tutor-agent path — fail-closed gate", { skip: SKIP }, () => {
+  it("without the rollout flag and evidence gate the agent session cannot be opened: typed 403", async () => {
     const r = await call("POST", "/api/tutor/agent/session/open", { learnerId: h.learnerId, tutorKey: "spark" });
     assert.equal(r.status, 403, r.raw.slice(0, 300));
     assert.equal(r.body.code, "AGENTIC_DISABLED");

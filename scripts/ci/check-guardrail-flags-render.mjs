@@ -58,6 +58,12 @@ import {
   analyzeRender,
   compareOverlays,
 } from "./check-admin-svc-helm-render.mjs";
+import {
+  checkAgenticConfigForEnv,
+  ENVIRONMENTS as AGENTIC_ENVIRONMENTS,
+} from "./check-agent-enabled-tutors-scorecard.mjs";
+
+export { checkAgenticConfigForEnv as analyzeAgenticTutorParity };
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -413,6 +419,9 @@ export function runGate({ log = console.log } = {}) {
       fs.readFileSync(path.join(ROOT, DEPLOY_SCRIPT_REL), "utf8"),
     ),
   );
+  for (const env of AGENTIC_ENVIRONMENTS) {
+    findings.push(...checkAgenticConfigForEnv(env, { rootDir: ROOT }).findings);
+  }
   return writeFindings(findings);
 }
 

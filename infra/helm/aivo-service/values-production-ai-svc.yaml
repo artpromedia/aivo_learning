@@ -53,6 +53,10 @@ envFrom:
 # SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID). Value matches the production bucket
 # name from .env.production.example; update if the actual bucket differs.
 env:
+  # Agentic tutor evidence gate and per-tutor certification boundary (keep in
+  # lockstep with values-production-tutor-svc.yaml).
+  TUTOR_AGENTIC_ENABLED: "1"
+  AGENT_ENABLED_TUTORS: "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse"
   # Temporary investor-demo bridge: owned responses remain first. Disable
   # this flag and roll ai-svc once the owned models reliably serve traffic.
   # ANTHROPIC_API_KEY comes from existing secret imports, never this file.

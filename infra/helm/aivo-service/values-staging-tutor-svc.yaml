@@ -42,3 +42,9 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+
+# Agentic tutor evidence gate and per-tutor certification boundary (keep in
+# lockstep with values-staging-ai-svc.yaml).
+env:
+  TUTOR_AGENTIC_ENABLED: "1"
+  AGENT_ENABLED_TUTORS: "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse"
