@@ -1,0 +1,27 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "consent-required",
+  "input": {
+    "readiness": {
+      "state": "locked",
+      "reasons": [
+        "consent_required"
+      ],
+      "nextBasis": "learner_evidence",
+      "preparation": null,
+      "asOf": "2026-11-16T00:00:00.000Z",
+      "etag": "readiness-v1",
+      "objective": {
+        "id": "science-target",
+        "title": "Investigate energy transfer",
+        "version": "v1"
+      }
+    }
+  },
+  "expected": {
+    "kind": "unavailable",
+    "primary": "request_adult_help",
+    "evidence": "pending",
+    "serviceField": "readinessV2.reasons=consent_required"
+  }
+}

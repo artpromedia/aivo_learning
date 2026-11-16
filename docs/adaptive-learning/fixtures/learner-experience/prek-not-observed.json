@@ -1,0 +1,18 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "prek-not-observed",
+  "context": {
+    "enrolledGrade": "PRE_K"
+  },
+  "input": {
+    "prepareStatus": "ready",
+    "prekLevel": "not_observed",
+    "register": "prek"
+  },
+  "expected": {
+    "kind": "prek_not_observed",
+    "primary": "try_another_play",
+    "evidence": "not_observed",
+    "serviceField": "prekLevel=not_observed"
+  }
+}

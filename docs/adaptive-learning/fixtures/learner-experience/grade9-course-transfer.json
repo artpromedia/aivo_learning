@@ -1,0 +1,21 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "grade9-course-transfer",
+  "context": {
+    "enrolledGrade": "9"
+  },
+  "input": {
+    "prepareStatus": "ready",
+    "step": {
+      "purpose": "transfer",
+      "objectiveRole": "target"
+    },
+    "register": "g912"
+  },
+  "expected": {
+    "kind": "phase",
+    "primary": "continue",
+    "evidence": "pending",
+    "serviceField": "step.purpose=transfer"
+  }
+}

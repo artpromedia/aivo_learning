@@ -1,0 +1,16 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "unscored-answer",
+  "input": {
+    "answer": {
+      "validity": "unscored",
+      "countsTowardMastery": false
+    }
+  },
+  "expected": {
+    "kind": "limited_evidence",
+    "primary": "practice",
+    "evidence": "none",
+    "serviceField": "answer.countsTowardMastery=false"
+  }
+}

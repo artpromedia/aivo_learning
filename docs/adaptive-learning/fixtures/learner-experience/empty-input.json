@@ -1,0 +1,11 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "empty-input",
+  "input": {},
+  "expected": {
+    "kind": "unavailable",
+    "primary": "check_later",
+    "evidence": "pending",
+    "serviceField": "readinessV2=absent_or_no_objective"
+  }
+}

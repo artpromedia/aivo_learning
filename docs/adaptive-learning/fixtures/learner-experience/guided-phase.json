@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "guided-phase",
+  "input": {
+    "step": {
+      "purpose": "teaching"
+    },
+    "answer": {
+      "independence": "guided",
+      "validity": "valid",
+      "countsTowardMastery": false
+    }
+  },
+  "expected": {
+    "kind": "phase",
+    "primary": "continue",
+    "evidence": "guided",
+    "serviceField": "step.purpose=teaching"
+  }
+}

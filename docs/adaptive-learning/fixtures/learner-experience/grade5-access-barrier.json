@@ -1,0 +1,29 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "grade5-access-barrier",
+  "context": {
+    "enrolledGrade": "5"
+  },
+  "input": {
+    "prepareStatus": "ready",
+    "step": {
+      "purpose": "independent_check"
+    },
+    "answer": {
+      "validity": "access_barrier",
+      "accessBarrier": {
+        "supportKeys": [
+          "read_aloud"
+        ]
+      },
+      "countsTowardMastery": false
+    },
+    "register": "g38"
+  },
+  "expected": {
+    "kind": "phase",
+    "primary": "keep_place_and_retry",
+    "evidence": "access_barrier",
+    "serviceField": "step.purpose=independent_check"
+  }
+}

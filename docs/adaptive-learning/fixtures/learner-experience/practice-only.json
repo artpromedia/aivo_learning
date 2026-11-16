@@ -1,0 +1,27 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "practice-only",
+  "input": {
+    "readiness": {
+      "state": "practice_only",
+      "reasons": [
+        "model_unqualified"
+      ],
+      "nextBasis": "learner_evidence",
+      "preparation": null,
+      "asOf": "2026-11-16T00:00:00.000Z",
+      "etag": "readiness-v1",
+      "objective": {
+        "id": "science-target",
+        "title": "Investigate energy transfer",
+        "version": "v1"
+      }
+    }
+  },
+  "expected": {
+    "kind": "limited_evidence",
+    "primary": "practice",
+    "evidence": "pending",
+    "serviceField": "readinessV2.state=practice_only"
+  }
+}

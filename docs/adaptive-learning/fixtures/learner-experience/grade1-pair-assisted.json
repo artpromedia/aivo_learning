@@ -1,0 +1,27 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "grade1-pair-assisted",
+  "context": {
+    "enrolledGrade": "1"
+  },
+  "input": {
+    "prepareStatus": "ready",
+    "step": {
+      "purpose": "practice",
+      "objectiveRole": "target"
+    },
+    "answer": {
+      "independence": "supported",
+      "validity": "valid",
+      "countsTowardMastery": false,
+      "reasonCode": "partner_assisted"
+    },
+    "register": "k2"
+  },
+  "expected": {
+    "kind": "phase",
+    "primary": "continue",
+    "evidence": "supported",
+    "serviceField": "step.purpose=practice"
+  }
+}

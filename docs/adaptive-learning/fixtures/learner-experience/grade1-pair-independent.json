@@ -1,0 +1,26 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "grade1-pair-independent",
+  "context": {
+    "enrolledGrade": "1"
+  },
+  "input": {
+    "prepareStatus": "ready",
+    "step": {
+      "purpose": "independent_check",
+      "objectiveRole": "target"
+    },
+    "answer": {
+      "independence": "independent",
+      "validity": "valid",
+      "countsTowardMastery": true
+    },
+    "register": "k2"
+  },
+  "expected": {
+    "kind": "phase",
+    "primary": "continue",
+    "evidence": "independent",
+    "serviceField": "step.purpose=independent_check"
+  }
+}

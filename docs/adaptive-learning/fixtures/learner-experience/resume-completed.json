@@ -1,0 +1,16 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "resume-completed",
+  "input": {
+    "resume": {
+      "status": "unavailable",
+      "reason": "completed"
+    }
+  },
+  "expected": {
+    "kind": "interrupted",
+    "primary": "continue",
+    "evidence": "pending",
+    "serviceField": "resume.reason=completed"
+  }
+}

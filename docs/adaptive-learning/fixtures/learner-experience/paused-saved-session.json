@@ -1,0 +1,21 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "paused-saved-session",
+  "input": {
+    "resume": {
+      "status": "paused",
+      "session": {
+        "sessionId": "s1",
+        "stepIndex": 2,
+        "lessonTitle": "Energy",
+        "savedAt": "2026-11-16T00:00:00.000Z"
+      }
+    }
+  },
+  "expected": {
+    "kind": "interrupted",
+    "primary": "resume",
+    "evidence": "pending",
+    "serviceField": "resume.status=paused"
+  }
+}

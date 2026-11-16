@@ -1,0 +1,15 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "prek-prompted",
+  "input": {
+    "prepareStatus": "ready",
+    "prekLevel": "prompted",
+    "register": "prek"
+  },
+  "expected": {
+    "kind": "ready",
+    "primary": "start_lesson",
+    "evidence": "supported",
+    "serviceField": "prepareStatus=ready"
+  }
+}
