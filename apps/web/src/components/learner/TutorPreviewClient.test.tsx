@@ -403,6 +403,17 @@ describe("sample activities (board 4e)", () => {
 });
 
 describe("readiness controls preview entry honestly", () => {
+  it("shows Start for a service-ready placement probe without an objective", async () => {
+    revalidate.mockResolvedValue({ allowed: true });
+    readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readinessV2: { state: "ready", reasons: [], objective: null } }] });
+    availabilityRead.mockReturnValue(ready());
+    const el = await mount();
+    expect(el.querySelector('[data-testid="learner-next-step"]')).toBeNull();
+    expect(q(TUTOR_IDS.startCta)).not.toBeNull();
+    await act(async () => q(TUTOR_IDS.startCta)!.click());
+    expect(revalidate).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledWith(expect.stringContaining("/learner/stage/"));
+  });
   it("routes the service baseline action to the existing learner baseline runner", async () => {
     readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readinessV2: { state: "locked", reasons: ["baseline_required"], objective: null } }] });
     const el = await mount();

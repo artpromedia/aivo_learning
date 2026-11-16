@@ -200,7 +200,7 @@ export function resolveLearnerOutcome(input: LearnerOutcomeInput): LearnerOutcom
             : input.answer.practice === "guided" ? "answer.practice=guided" : `answer.independence=${input.answer.independence}`);
   }
   if (reentry) return finish("ready", "return_to_goal", "return_to_goal", "lessonGoal.role=target;previousRole=bridge");
-  if (input.prepareStatus === "ready" || (readiness?.state === "ready" && readiness.objective)) {
+  if (input.prepareStatus === "ready" || readiness?.state === "ready") {
     return finish("ready", "start_lesson", "ready", input.prepareStatus === "ready" ? "prepareStatus=ready" : "readinessV2.state=ready");
   }
   return finish("unavailable", "check_later", "pending", "readinessV2=absent_or_no_objective");

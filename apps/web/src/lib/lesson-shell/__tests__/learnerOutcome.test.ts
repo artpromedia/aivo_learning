@@ -14,6 +14,12 @@ const readiness = (state: TutorReadinessV2["state"], reasons: string[] = []): Tu
 const bridge = { goal: "Investigate energy", warmUp: "Compare energy", role: "bridge", supports: [] } as const;
 
 describe("learner outcome fixtures", () => {
+  it("allows a service-ready placement probe without an objective", () => {
+    expect(resolveLearnerOutcome({ readiness: { ...readiness("ready"), objective: null } })).toMatchObject({
+      kind: "ready", learner: { primary: { action: "start_lesson" } },
+      adult: { objective: null }, serviceField: "readinessV2.state=ready",
+    });
+  });
   it.each(fixtures)("$case", (fixture) => {
     expect(fixture.fixtureVersion).toBe("learner-experience/1");
     const result = resolveLearnerOutcome(fixture.input);
