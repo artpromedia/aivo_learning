@@ -239,7 +239,7 @@ function OverviewTab({
                       <div className="font-extrabold">
                         {t.has("reauthRequiredTitle") ? t("reauthRequiredTitle") : "Reauthorization required"}
                       </div>
-                      <div className="mt-0.5 text-[11px] leading-snug text-amber-800">
+                      <div className="mt-0.5 text-xs leading-snug text-amber-800">
                         {t.has("reauthDistrictOwnerBody")
                           ? t("reauthDistrictOwnerBody")
                           : "Your district administrator owns provider credentials — ask your district administrator to reconnect this integration."}
@@ -250,7 +250,7 @@ function OverviewTab({
                     {t("mappedCount", { mapped: h.mappedCourses, courses: h.courses })}
                   </div>
                   <div>{t("itemsCount", { count: h.items })}</div>
-                  <div className="flex flex-wrap gap-1 pt-0.5 text-[11px]" data-testid={`school-sync-eligibility-${row.provider}`}>
+                  <div className="flex flex-wrap gap-1 pt-0.5 text-xs" data-testid={`school-sync-eligibility-${row.provider}`}>
                     <span className="rounded-chip border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-700">
                       {t.has("eligibilityRosterOn") ? t("eligibilityRosterOn") : "Roster: Enabled"}
                     </span>

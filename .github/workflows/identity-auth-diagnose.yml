@@ -6,7 +6,8 @@ name: Diagnose — Identity Auth
 # responses >= 500) with email addresses masked and authorization headers
 # redacted — the stack trace names the throwing line without kubectl access.
 #
-# Mutates nothing in the cluster.
+# Mutates nothing in the cluster. Pod-exec schema reads still bind the target
+# GitHub Environment so production credentials require its approval.
 on:
   workflow_dispatch:
     inputs:
@@ -46,6 +47,7 @@ concurrency:
 jobs:
   diagnose:
     runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
     timeout-minutes: 10
     env:
       NAMESPACE: ${{ inputs.environment == 'production' && 'aivo-prod' || 'aivo-staging' }}
