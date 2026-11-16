@@ -528,7 +528,7 @@
         },
         {
           "file": "test/teacher-parent-invite.test.ts",
-          "minCases": 4
+          "minCases": 5
         },
         {
           "file": "test/teacher-parity-concurrency.test.ts",
@@ -564,7 +564,7 @@
         },
         {
           "file": "test/team-page-older-routes.test.ts",
-          "minCases": 14
+          "minCases": 17
         },
         {
           "file": "test/therapist-scope.test.ts",

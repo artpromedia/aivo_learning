@@ -1010,3 +1010,89 @@ test(
     }
   },
 );
+
+// ── when the live-seat index refuses an invite ──────────────────────────────
+//
+// The invite routes read "is there a live seat for this address" and then
+// insert. The live-seat indexes of migration 0414 refuse the insert when the
+// read missed a seat; the routes used to let that error out as a 500.
+
+test("Two Sends for one address at the same moment make one invitation, and the other Send answers it", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  await assertLiveSeatIndexes(db);
+  for (const seat of TEAM_SEATS) {
+    const fam = await setupFamily(db);
+    const email = `${uniq(seat.role)}@test.local`;
+    const answers = await Promise.all([invite(app, fam, seat.plural, email), invite(app, fam, seat.plural, email)]);
+    assert.deepEqual(
+      answers.map((res) => res.statusCode).sort(),
+      [200, 201],
+      `${seat.role}: ${answers.map((res) => res.body).join(" | ")}`,
+    );
+    const created = answers.find((res) => res.statusCode === 201)!.json();
+    const repeated = answers.find((res) => res.statusCode === 200)!.json();
+    assert.equal(repeated.id, created.id, `${seat.role}: the same invitation`);
+    assert.equal(repeated.idempotent, true, seat.role);
+    const rows = await listedRows(app, fam, seat.plural, email);
+    assert.deepEqual(rows.map((r) => [r.id, r.status]), [[created.id, "PENDING"]], `${seat.role}: one row`);
+  }
+});
+
+test("Send answers the live invitation whose stored address differs only in letter case", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { learnerTeachers, learnerCaregivers } = await import("@aivo/db");
+  for (const seat of TEAM_SEATS) {
+    const fam = await setupFamily(db);
+    const local = uniq(seat.role);
+    const stored = `${local.toUpperCase()}@Test.Local`;
+    const base = { tenantId: fam.tenantId, learnerId: fam.learnerId, invitedBy: fam.parentId, status: "PENDING" };
+    // A row written before addresses were lower-cased on the way in.
+    const [existing] =
+      seat.role === "teacher"
+        ? await db.insert(learnerTeachers).values({ ...base, teacherEmail: stored } as any).returning()
+        : await db.insert(learnerCaregivers).values({ ...base, caregiverEmail: stored } as any).returning();
+
+    const res = await invite(app, fam, seat.plural, `${local}@test.local`);
+    assert.equal(res.statusCode, 200, `${seat.role}: ${res.body}`);
+    assert.equal(res.json().id, existing.id, seat.role);
+    assert.equal(res.json().idempotent, true, seat.role);
+
+    // The older invite route says what it says for any address already invited.
+    const older = await app.inject({
+      method: "POST",
+      url: `/api/family/collaboration/${fam.learnerId}/invite/${seat.role}`,
+      headers: fam.auth,
+      payload: { email: `${local}@test.local` },
+    });
+    assert.equal(older.statusCode, 409, `${seat.role}: ${older.body}`);
+    assert.deepEqual(older.json(), { error: `${seat.role === "teacher" ? "Teacher" : "Caregiver"} already invited` });
+  }
+});
+
+test("Send for another address of an account that already holds the seat answers 409, not a second seat", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { users } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  for (const seat of TEAM_SEATS) {
+    const fam = await setupFamily(db);
+    const email = `${uniq(seat.role)}@test.local`;
+    const first = await invite(app, fam, seat.plural, email);
+    assert.equal(first.statusCode, 201, first.body);
+    const invitee = await account(db, fam.tenantId, seat.accountRole, email);
+    assert.equal((await respond(app, "accept", invitee.auth, seat.role, fam.learnerId)).json().count, 1);
+
+    // The account moves to a new address; the seat still carries the old one.
+    const moved = `${uniq(seat.role)}@test.local`;
+    await db.update(users).set({ email: moved } as any).where(eq(users.id, invitee.id));
+
+    const res = await invite(app, fam, seat.plural, moved);
+    assert.equal(res.statusCode, 409, `${seat.role}: ${res.body}`);
+    assert.equal(res.json().code, "team_seat_exists", seat.role);
+    assert.deepEqual(
+      (await listedRows(app, fam, seat.plural, email)).map((r) => [r.id, r.status]),
+      [[first.json().id, "ACCEPTED"]],
+      `${seat.role}: the seat is untouched`,
+    );
+    assert.deepEqual(await listedRows(app, fam, seat.plural, moved), [], `${seat.role}: no second seat`);
+  }
+});

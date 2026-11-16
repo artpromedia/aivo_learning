@@ -67,6 +67,36 @@ import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { familyRouteLog } from "../lib/route-log.js";
 
 const INVITE_TTL_HOURS = 72;
+
+/** The statuses of a live team seat: invited or seated, not ended. */
+const LIVE_SEAT_STATUSES = ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"];
+
+/**
+ * The unique indexes over live team seats: one live invitation per address
+ * while no account holds it, one live seat per account (migration 0414 for
+ * teachers and caregivers, 0135 for parents; therapists have none).
+ */
+const LIVE_SEAT_UNIQUE_INDEXES: ReadonlySet<string> = new Set([
+  "learner_teachers_live_pending_email_uq",
+  "learner_teachers_live_account_uq",
+  "learner_caregivers_live_pending_email_uq",
+  "learner_caregivers_live_account_uq",
+  "uniq_learner_parents_user_active",
+]);
+
+/**
+ * Whether the database refused a write because the person already holds a
+ * live seat on this learner's team. Drizzle wraps the driver's error, so the
+ * cause chain is walked.
+ */
+export function isLiveSeatConflict(err: unknown): boolean {
+  let e = err as { code?: unknown; constraint_name?: unknown; cause?: unknown } | null | undefined;
+  for (let depth = 0; e && depth < 4; depth += 1) {
+    if (String(e.code) === "23505" && LIVE_SEAT_UNIQUE_INDEXES.has(String(e.constraint_name ?? ""))) return true;
+    e = e.cause as typeof e;
+  }
+  return false;
+}
 // Resolved at call time (not module load) so the fail-loud email path reflects
 // the CURRENT env — a test/runtime that toggles NODE_ENV or COMMS_SVC_URL is
 // honoured, and production genuinely fails loud when comms-svc is unset.
@@ -1179,6 +1209,34 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               parentId: lctx.parentId,
               role,
               entitlement: e.entitlement,
+            });
+          }
+          if (isLiveSeatConflict(e)) {
+            // The read at the top saw no live seat and the insert was then
+            // refused by the live-seat index: another Send for the same
+            // person committed in between, the stored address differs only
+            // in letter case, or the account already holds a seat under
+            // another address. The insert and its seat reservation rolled
+            // back together. Answer what the read answers when it sees the
+            // row; with no live row for this address the seat belongs to the
+            // account, and that is a conflict the parent can be told about.
+            const live = await runScoped(db, claims, (tx) =>
+              tx
+                .select()
+                .from(table as any)
+                .where(
+                  and(
+                    eq((table as any).learnerId, learnerId),
+                    sql`lower(${(table as any)[emailCol]}) = ${email}`,
+                    inArray((table as any).status, LIVE_SEAT_STATUSES),
+                  ),
+                )
+                .limit(1),
+            );
+            if (live.length > 0) return reply.code(200).send({ ...live[0], idempotent: true });
+            return reply.code(409).send({
+              error: "This person already has a seat on this learner's team.",
+              code: "team_seat_exists",
             });
           }
           throw e;
