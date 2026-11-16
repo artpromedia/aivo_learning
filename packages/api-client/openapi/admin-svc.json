@@ -8684,6 +8684,15 @@
         }
       }
     },
+    "/api/admin-svc/orders": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/admin-svc/deals/{dealId}": {
       "get": {
         "parameters": [
