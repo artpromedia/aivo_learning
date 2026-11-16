@@ -32,23 +32,33 @@
  *
  * Composition, not selection, is the construct of the opinion skill: its
  * first independent task, its transfer task and its summative all ask the
- * learner to COMPOSE (write, type, dictate, or assemble from strips and
- * cards) and are rubric-scored. Transcription is not scored: an adult may
- * write down the learner's exact words. An adult supplying a reason or the
- * ending is help and is scored as helped. For the capitalization skill the
- * reverse holds: the learner's own choice is the construct.
+ * learner to COMPOSE (write, type, or dictate) and are rubric-scored.
+ * Transcription is not scored: an adult may write down the learner's exact
+ * words, whole sentences or one word or phrase at a time. An adult supplying
+ * or rewording a reason or the ending is help and is scored as helped. For
+ * the capitalization skill the reverse holds: the learner's own choice is
+ * the construct.
  *
- * Product names in this pack (Zibbo, Flipzo, Twirlo, Snazzle) are invented
- * for the unit; no real brand is used. Place and holiday names are real.
+ * Product names in this pack (Zibbo, Trundlo, Flipzo, Twirlo, Snazzle) are
+ * invented for the unit; no real brand is used. Place and holiday names are
+ * real.
  *
- * Functioning levels. Every activity declares STANDARD, SUPPORTED,
- * LOW_VERBAL and NON_VERBAL with authored LOW_VERBAL and NON_VERBAL
- * variants; both skills are claimed at those four levels. No skill is
- * claimed at PRE_SYMBOLIC. The publish floor requires pack-level coverage of
- * all five levels, so facilitator-led real-object routines are authored on
- * three activities only (the two instruction activities and the reteach of
- * the opinion skill); they are shared participation routines, are not scored
- * as the grade-2 skill, and no loop exists at that level.
+ * Functioning levels. Every activity declares STANDARD, SUPPORTED and
+ * LOW_VERBAL with an authored LOW_VERBAL variant. Every activity except the
+ * three composing tasks of the opinion skill also declares NON_VERBAL with
+ * an authored speech-free variant. The capitalization skill is claimed at
+ * all four of those levels. The opinion skill is claimed at STANDARD,
+ * SUPPORTED and LOW_VERBAL only: its evidence statements ask for the
+ * learner's own reasons and concluding sentence "by writing, typing, or
+ * dictating", and assembling a letter from reason cards an adult wrote is
+ * not that (see `composing()` below; decided by the independent red-team
+ * pass and recorded in the review notes). No skill is claimed at
+ * PRE_SYMBOLIC. The publish floor requires pack-level coverage of all five
+ * levels, so facilitator-led real-object routines are authored on three
+ * activities only (the two instruction activities and the reteach of the
+ * opinion skill); they are shared participation routines, nothing in them is
+ * scored or counts as evidence of a grade-2 skill, and no loop exists at
+ * that level.
  *
  * Agent-authored. See docs/curriculum/k12-7/review/writing-2-fall-2026.md.
  */
@@ -61,6 +71,19 @@ type Level = "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBO
 const core = (): Level[] => ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"];
 /** Core levels plus an unscored PRE_SYMBOLIC participation routine. */
 const coreWithRoutine = (): Level[] => [...core(), "PRE_SYMBOLIC"];
+/**
+ * Levels of the three rubric-scored composing tasks of the opinion skill
+ * (independent, transfer, summative). NON_VERBAL is NOT declared (red-team
+ * decision, 2026-11-16): the evidence statements ask for the learner's own
+ * reasons and concluding sentence "by writing, typing, or dictating" and,
+ * unlike the grade-1 opinion skill, do not name assembling or a speech
+ * device. Building a letter from reason cards an adult wrote is recognition
+ * (the same act `w2-rc-ind-02` scores as recognition), and a ready-made
+ * ending starter supplies the concluding sentence, so neither is honest
+ * evidence of this skill. `ccss-writing.2.W.1.reasons-closure` therefore
+ * does not bind at NON_VERBAL.
+ */
+const composing = (): Level[] => ["STANDARD", "SUPPORTED", "LOW_VERBAL"];
 
 const PLAN_ROWS = `<g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='6' y='6' width='328' height='32' rx='6'/><rect x='6' y='42' width='328' height='32' rx='6'/><rect x='6' y='78' width='328' height='32' rx='6'/><rect x='6' y='114' width='328' height='32' rx='6'/></g><rect x='6' y='6' width='74' height='32' rx='6' fill='#e0863b'/><rect x='6' y='42' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='78' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='114' width='74' height='32' rx='6' fill='#8e44ad'/><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'><text x='43' y='27'>I think</text><text x='43' y='63'>Reason 1</text><text x='43' y='99'>Reason 2</text><text x='43' y='135'>Ending</text></g>`;
 const LETTER_PLAN_MODEL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'>${PLAN_ROWS}<g font-family='sans-serif' font-size='10.5' fill='#123'><text x='88' y='26'>A blanket fort is the best.</text><text x='88' y='62'>A fort is a cozy place to read.</text><text x='88' y='98'>You can build it a new way every time.</text><text x='88' y='134'>That is why a blanket fort is my favorite.</text></g></svg>`;
@@ -84,6 +107,15 @@ const NV_PRINT = [
   "no spoken response required",
 ];
 const LV_SORT = ["each card is read aloud before it is placed", "the groups are named aloud before the learner starts"];
+/**
+ * LOW_VERBAL composing: the learner dictates, one word or phrase at a time.
+ * No reason or ending is supplied; only the opinion and reason starters are.
+ */
+const COMPOSING_LV_SUPPORTS = [
+  "four plan strips: the starters 'I think', 'One reason is' and 'Another reason is', and a strip labeled 'Ending' that supplies no words",
+  "blank cards: an adult writes the learner's own spoken words exactly as said, one word or phrase per card, and the learner places them on the strips",
+  "the question is repeated on request; no ready-made reason card or ending card is offered",
+];
 const NV_SORT = ["select-then-place: touch a card, then touch its group", "no spoken response required"];
 
 /** Capitalization skill: the learner's own choice is the construct. */
@@ -224,27 +256,27 @@ const draft: Omit<ContentPack, "review"> = {
     },
     LOW_VERBAL: {
       description:
-        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Keyed tasks stay scorable selections, sorts or placements answered by touching or pointing. Composing tasks are built with sentence-starter strips, picture-word reason cards, and blank cards for the learner's own single words. The starter strips are a partial cue, and each such variant says so in its evidence claim.",
+        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Keyed tasks stay scorable selections, sorts or placements answered by touching or pointing. Composing tasks are dictated one word or phrase at a time: an adult writes exactly what the learner says on blank cards and the learner places them on plan strips. The strips supply starters for the opinion and the two reasons only; the reasons and the ending are the learner's own words, and no ready-made reason or ending card is offered. The starters are a partial cue, and each such variant says so in its evidence claim.",
       supports: [
         "short-phrase prompt audio",
         "choices, cards and groups read aloud one at a time before answering",
-        "sentence-starter strips, picture-word reason cards and blank cards for composing",
+        "plan strips and blank cards for composing, with the learner's own spoken words written down exactly",
       ],
       responseModes: ["selection", "pointing", "manipulation"],
     },
     NON_VERBAL: {
       description:
-        "Both skills are claimed at this level and every activity has a speech-free variant. Special-name capitals are shown by touching, pointing to, looking at or placing a card. Opinion letters are assembled from sentence strips and reason cards the learner chooses or adds, or with the learner's own AAC system; this pack treats that as the learner's dictation. The grade-2 evidence statements say 'writing, typing, or dictating' and do not name assembling, so this reading is flagged for the human reviewer. An adult may read a built letter back but never chooses a card for the learner.",
+        "Only the capitalization skill is claimed at this level: special-name capitals are shown by touching, pointing to, looking at or placing a card, and every capitalization activity has a speech-free variant. The opinion skill (reasons and an ending) is NOT claimed at this level. Its evidence statements ask for the learner's own reasons and concluding sentence 'by writing, typing, or dictating' and, unlike the grade-1 opinion skill, do not name assembling or a speech device; picking reason cards an adult wrote is recognition, not the learner's own reasons. Its three composing tasks (independent, transfer, summative) therefore do not declare this level and no loop binds. Its teaching and recognition activities (instruction, guided practice, the reason sort, both checks and the reteach) keep speech-free variants so a learner who does not speak can take part in them; they show recognition only and say so in their evidence claims. Whether composing with a learner's own AAC system should count as dictating is a decision for a human reviewer and the skill graph.",
       supports: [
         "choices read aloud one at a time; touch, point or look to answer",
-        "sentence strips and picture-word reason cards, or the learner's own AAC system, for composing",
+        "select-then-place for every sort and tag task",
         "no spoken response required",
       ],
       responseModes: ["selection", "pointing", "manipulation"],
     },
     PRE_SYMBOLIC: {
       description:
-        "No skill in this pack is claimed at this level. Backing a written opinion with reasons and an ending, and capitalizing the names of holidays, products and places, are both work with symbolic text, and no evidence statement of these two skills describes a pre-symbolic performance. Facilitator-led real-object routines are authored on three activities only (the two instruction activities and the reteach of the opinion skill): choosing between two real objects while the adult names what the learner does with the chosen one, and a shared 'finished' routine. They are shared participation routines observed by the adult, are not scored as the grade-2 skill, and do not form a lesson. The capitalization skill has no routine at this level.",
+        "No skill in this pack is claimed at this level. Backing a written opinion with reasons and an ending, and capitalizing the names of holidays, products and places, are both work with symbolic text, and no evidence statement of these two skills describes a pre-symbolic performance. Facilitator-led real-object routines are authored on three activities only (the two instruction activities and the reteach of the opinion skill): choosing between two real objects while the adult names what the learner does with the chosen one, and a shared 'finished' routine. They are shared participation routines observed by the adult: nothing in them is scored, taking part is all that is noted, they are not evidence of any grade-2 skill, and they do not form a lesson. The capitalization skill has no routine at this level.",
       supports: [
         "two-real-object choice tray with pause-and-wait observation",
         "a consistent 'finished' routine: the word, the sign and a finished box",
@@ -316,7 +348,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: this is a shared choosing routine; it is not scored as the grade-2 skill. Offer two real, safe objects the learner enjoys, such as a textured ball and a soft brush, one in each hand at the learner's eye level. Wait for a reach, a held look or a lean, and give the chosen object. Name the choice, then name two things you see the learner do with it: 'You squeeze it. You roll it.' Offer the pair again on swapped sides and name what you see in the same way.",
+              "Facilitator: this is a shared choosing routine. Nothing is scored and it is not evidence of the grade-2 skill; note only that the learner took part. Offer two real, safe objects the learner enjoys, such as a textured ball and a soft brush, one in each hand at the learner's eye level. Wait for a reach, a held look or a lean, and give the chosen object. Name the choice, then name two things you see the learner do with it: 'You squeeze it. You roll it.' Offer the pair again on swapped sides and name what you see in the same way.",
             responseMode: "gesture",
             supports: ["two familiar real objects offered at eye level", "pause-and-wait, then the adult names the observed choice and two things the learner does with it"],
           },
@@ -539,34 +571,17 @@ const draft: Omit<ContentPack, "review"> = {
       rubric: reasonsEndingRubric(),
       tags: ["context:pen-pal-letters"],
       adaptations: {
-        functioningLevels: core(),
+        // NON_VERBAL is deliberately not declared: see `composing()`.
+        functioningLevels: composing(),
         variants: {
           LOW_VERBAL: {
             prompt:
-              "The pen pals ask: is recess better in the morning or in the afternoon? No right or wrong. Build your letter with the strips and cards. Start with what you think. Add at least two reasons that tell why. Then land the ending. You can add your own words on a blank card.",
+              "The pen pals ask: is recess better in the morning or in the afternoon? No right or wrong. Build your letter on the plan strips. Start with what you think. Add at least two reasons of your own that tell why. Then land the ending in your own words. Say your words one at a time. A grown-up writes them on cards for you to place.",
             responseMode: "manipulation",
-            supports: [
-              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
-              "picture-word reason cards for morning recess and for afternoon recess, mixed with cards that do not tell why",
-              "blank cards: an adult writes the learner's own single words exactly as said",
-            ],
+            supports: COMPOSING_LV_SUPPORTS,
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Built with sentence-starter strips and a reason-card bank that includes cards that do not tell why: the learner chooses, adds and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
-            },
-          },
-          NON_VERBAL: {
-            prompt:
-              "Is recess better in the morning or in the afternoon? Choose what you think. Then build your letter with the strips and cards or your talker: what you think, at least two reasons that tell why, and an ending.",
-            responseMode: "manipulation",
-            supports: [
-              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
-              "picture-word reason cards for both choices, mixed with cards that do not tell why, or the learner's own AAC system",
-              "no spoken response required; an adult reads the built letter back but never chooses a card",
-            ],
-            evidenceClaim: {
-              demand: "cued_formulation",
-              note: "Assembled from sentence-starter strips and a reason-card bank or the learner's own AAC vocabulary: the learner chooses and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
+              note: "Dictated one word or phrase at a time: an adult writes exactly what the learner says and the learner places the cards on the plan strips. The reasons and the ending are the learner's own words. The starters for the opinion and the reasons are a partial cue, so this is not unprompted generation. A reason or ending that an adult supplies or rewords is scored With help. Scored on the same rubric.",
             },
           },
         },
@@ -747,34 +762,17 @@ const draft: Omit<ContentPack, "review"> = {
       rubric: reasonsEndingRubric(),
       tags: ["context:field-day-vote"],
       adaptations: {
-        functioningLevels: core(),
+        // NON_VERBAL is deliberately not declared: see `composing()`.
+        functioningLevels: composing(),
         variants: {
           LOW_VERBAL: {
             prompt:
-              "New place: the gym. The class votes for a field-day game: a relay race or a bean-bag toss. No right or wrong. Build a speech card with the strips and cards. Say which game you think the class should pick. Add at least two reasons that tell why. Then land the ending. You can add your own words on a blank card.",
+              "New place: the gym. The class votes for a field-day game: a relay race or a bean-bag toss. No right or wrong. Build a speech card on the plan strips. Start with the game you think the class should pick. Add at least two reasons of your own that tell why. Then land the ending in your own words. Say your words one at a time. A grown-up writes them on cards for you to place.",
             responseMode: "manipulation",
-            supports: [
-              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
-              "picture-word reason cards for the relay race and for the bean-bag toss, mixed with cards that do not tell why",
-              "blank cards: an adult writes the learner's own single words exactly as said",
-            ],
+            supports: COMPOSING_LV_SUPPORTS,
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Built with sentence-starter strips and a reason-card bank in a new context: the learner chooses, adds and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
-            },
-          },
-          NON_VERBAL: {
-            prompt:
-              "The class votes for a field-day game: a relay race or a bean-bag toss. Choose the game you think the class should pick. Then build a speech card with the strips and cards or your talker: what you think, at least two reasons that tell why, and an ending.",
-            responseMode: "manipulation",
-            supports: [
-              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
-              "picture-word reason cards for both games, mixed with cards that do not tell why, or the learner's own AAC system",
-              "no spoken response required; an adult reads the built card back but never chooses a card",
-            ],
-            evidenceClaim: {
-              demand: "cued_formulation",
-              note: "Assembled from sentence-starter strips and a reason-card bank or the learner's own AAC vocabulary in a new context. The strips are a partial cue. Scored on the same rubric.",
+              note: "Dictated one word or phrase at a time in a new context: an adult writes exactly what the learner says and the learner places the cards on the plan strips. The reasons and the ending are the learner's own words. The starters for the opinion and the reasons are a partial cue. A reason or ending that an adult supplies or rewords is scored With help. Scored on the same rubric.",
             },
           },
         },
@@ -798,34 +796,17 @@ const draft: Omit<ContentPack, "review"> = {
       rubric: reasonsEndingRubric(),
       tags: ["context:pen-pal-letters"],
       adaptations: {
-        functioningLevels: core(),
+        // NON_VERBAL is deliberately not declared: see `composing()`.
+        functioningLevels: composing(),
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Show what you know. The pen pals ask: which is better to send a pen pal, a drawing or a riddle? No right or wrong. Build your letter with the strips and cards. Say what you think. Add at least two reasons that tell why. Then land the ending. You can add your own words on a blank card.",
+              "Show what you know. The pen pals ask: which is better to send a pen pal, a drawing or a riddle? No right or wrong. Build your letter on the plan strips. Start with what you think. Add at least two reasons of your own that tell why. Then land the ending in your own words. Say your words one at a time. A grown-up writes them on cards for you to place.",
             responseMode: "manipulation",
-            supports: [
-              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
-              "picture-word reason cards for a drawing and for a riddle, mixed with cards that do not tell why",
-              "blank cards: an adult writes the learner's own single words exactly as said",
-            ],
+            supports: COMPOSING_LV_SUPPORTS,
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Built with sentence-starter strips and a reason-card bank that includes cards that do not tell why: the learner chooses, adds and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
-            },
-          },
-          NON_VERBAL: {
-            prompt:
-              "Show what you know. Which is better to send a pen pal: a drawing or a riddle? Choose what you think. Then build your letter with the strips and cards or your talker: what you think, at least two reasons that tell why, and an ending.",
-            responseMode: "manipulation",
-            supports: [
-              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
-              "picture-word reason cards for both choices, mixed with cards that do not tell why, or the learner's own AAC system",
-              "no spoken response required; an adult reads the built letter back but never chooses a card",
-            ],
-            evidenceClaim: {
-              demand: "cued_formulation",
-              note: "Assembled from sentence-starter strips and a reason-card bank or the learner's own AAC vocabulary: the learner chooses and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
+              note: "Dictated one word or phrase at a time: an adult writes exactly what the learner says and the learner places the cards on the plan strips. The reasons and the ending are the learner's own words. The starters for the opinion and the reasons are a partial cue, so this is not unprompted generation. A reason or ending that an adult supplies or rewords is scored With help. Scored on the same rubric.",
             },
           },
         },

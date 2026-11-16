@@ -8,16 +8,21 @@ is a GO. No step below has been executed against staging or production.
 
 ## 1. What changes at runtime
 
+"Learner-visible" is judged against the committed production configuration
+(`docs/release/adaptive-runtime-policy.json`), not against any live environment.
+
 | Area | Change | Learner-visible in the committed production configuration? |
 |---|---|---|
-| Content packs (code) | Eight new sealed packs (`coding-1-depth`, `coding-2-depth`, `social-studies-1`, `social-studies-2`, `ela-1-foundations`, `ela-2-foundations`, `writing-1`, `writing-2`, all `-fall-2026`, version 1.0.0) and two re-versioned packs (`math-1-fall-2026`, `math-2-fall-2026`: 2.0.0 → 2.1.0, additions only) | **No.** Content packs for grades 1–12 are served only by the agentic tutor surface, which is off (`docs/release/adaptive-runtime-policy.json`: `AIVO_FEATURE_TUTOR_AGENTIC_MODE` and `TUTOR_AGENTIC_ENABLED` are not set). The kindergarten lesson route serves the K planning band from kindergarten-labelled packs only. The packs become reachable when agent certification enables that surface, or when a route is given a trusted assigned objective |
-| Superseded pack versions (code) | `math-1-fall-2026@2.0.0` and `math-2-fall-2026@2.0.0` are retained byte-for-byte for pinned-plan resolution only | Only to a plan that already pinned them |
-| Draft supplements (code) | The two agent drafts on `math-1` and `math-2` were promoted into the sealed 2.1.0 packs and removed; 20 other supplements are unchanged | No (drafts are denied in production) |
-| Placement bank selection (assessment-svc) | See `docs/assessment/k12-7-placement-bank-selection.md` | See that document |
-| v3 bank import path (importer + workflow) | A governed, opt-in path (`--v3-handoff`, workflow input `bank: v3-handoff`). With the committed handoff it accepts 0 items and writes nothing | No |
-| Lesson shell / tutor service changes | See `docs/adaptive-learning/k12-7-decision-path-trace.md` | See that document |
+| Kindergarten lesson route (tutor-svc) | The route now rotates its objective across the kindergarten-labelled packs, skipping skills the learner has completed; before, every lesson planned the lead pack's first skill. A **service** caller may assign `objectiveSkillIds`; a learner's or parent's request body still never selects the objective | **Yes, for kindergarten learners.** The first lesson is unchanged; later lessons differ. The service assignment has no committed caller, so it changes nothing for a learner today |
+| Lesson shell (learning-svc) | Evidence rows are credited to the skill the served lesson taught (a practice or bridge serve no longer stamps the plan target's standard); the hub uses the same governed placement as prepare; the hub shows a learner whose consent was withdrawn as locked, as prepare already refused them; the cells concept template keys its evidence by graph skill (draft content, denied in production) | **Yes.** New evidence rows only: rows written before rollout keep their stamping. A learner the hub previously showed as ready but prepare refused is now shown locked |
+| Placement bank selection (assessment-svc) | A new approved bank version becomes the default only if it preserves every subject pool of the version it replaces (`coverage-monotonic/1`); a start with no servable bank is a typed `503 bank_unavailable`. See `docs/assessment/k12-7-placement-bank-selection.md` | **Only when a narrower version is approved**: with the committed banks the default is unchanged (`v2.0.0`) |
+| Content packs (code) | Eight new sealed packs at version 1.0.0 — `coding-1-depth`, `coding-2-depth`, `social-studies-1`, `social-studies-2`, `writing-1`, `writing-2`, `ela-1-foundations`, `ela-2-foundations` (all `-fall-2026`) — and two re-versioned packs (`math-1-fall-2026`, `math-2-fall-2026`: 2.0.0 → 2.1.0, additions only) | **No.** They are labelled for grade 1 or grade 2. The agentic tutor surface that plans them is off, and the kindergarten route reaches them only through a service-assigned objective that no committed caller supplies. They become reachable when agent certification enables that surface or a caller is added |
+| Superseded pack versions (code) | `math-1-fall-2026@2.0.0` and `math-2-fall-2026@2.0.0` are retained byte for byte and resolved only by an exact pin | No (section 3) |
+| Draft supplements (code) | The two agent drafts on `math-1` and `math-2` were promoted into the sealed 2.1.0 packs and removed; the other supplements are unchanged | No (drafts are denied in production) |
+| v3 bank import path (importer and workflow) | A governed, opt-in path (`--v3-handoff`, workflow input `bank: v3-handoff`). With the committed handoff it accepts 0 items and writes nothing | No |
+| Web and mobile baseline screens | The typed bank refusal is shown as an unavailable assessment rather than a generic error | Only when that refusal occurs |
 | Database schema | No migration is added | — |
-| Flags | None changed. No Helm value and no ConfigMap entry is edited | — |
+| Flags | None changed. No Helm value and no ConfigMap entry is edited. One new variable is read and is unset everywhere: `AIVO_BASELINE_BANK_ACCEPT_NARROWER` (names one `baseline-core` version allowed to become the default although it covers fewer scopes; who may set it is an open governance decision, `docs/curriculum/k12-7/open-items.md` A4) | — |
 
 ## 2. Before rollout
 
@@ -55,12 +60,17 @@ decision in section 4 is made knowing how many plans at `2.1.0` exist afterwards
 1. Deploy through the existing pipeline. There is no data step, no flag flip and no bank import in this
    candidate. Do **not** dispatch `Import — Assessment bank` with `bank: v3-handoff` as part of this rollout:
    the committed handoff accepts nothing, and the default (`v1-v2`) behaviour is unchanged.
-2. Paused sessions: a tutor plan that pinned `math-1-fall-2026@2.0.0` or `math-2-fall-2026@2.0.0` resolves the
-   retained version by id, version and review digest (`getSupersededSeededPack`), so it resumes on the content
-   it was composed from. New plans compose from `2.1.0`. A plan that pinned a draft supplement on either pack
-   (non-production only) takes the existing explicit recovery path, because that draft no longer exists.
-3. Nothing else is version-pinned by this candidate: lesson-shell sessions pin lesson-shell templates, which
-   are not changed.
+2. Paused sessions on a re-versioned pack. A pin on `math-1-fall-2026@2.0.0` or `math-2-fall-2026@2.0.0` resolves
+   the retained version by id, version and review digest (`getSupersededSeededPack`), and only that way. In
+   practice no production plan can hold such a pin: the planner refused every skill of both 2.0.0 packs at every
+   level (the gap 2.1.0 closes), so the only plans that pinned them were composed with the draft supplement, which
+   exists only where drafts are allowed. That supplement was promoted and removed, so those plans take the
+   existing explicit recovery path (a new plan version is composed). Both facts are asserted in
+   `services/tutor-svc/tests/k12-7-pack-loops.test.ts`. New plans compose from `2.1.0`.
+3. Kindergarten lessons in flight keep their stored plan: the rotation applies when the next lesson is opened.
+4. Lesson-shell sessions pin lesson-shell templates. The one template changed is the draft cells concept
+   (its computed digest changes); it is denied in production, and an in-flight session elsewhere keeps its
+   stored lesson and its previous evidence key.
 
 ## 4. Rollback
 
@@ -68,6 +78,8 @@ Rollback is a redeploy of the previous release; there is no data to restore.
 
 | What | Reversible? | Effect of rolling back |
 |---|---|---|
+| Kindergarten objective rotation | Yes — code | The previous release plans the lead pack's first skill again. Lessons completed under rotation keep their evidence; a plan stored for a rotated objective resolves, because the packs themselves are unchanged |
+| Lesson-shell evidence stamping and hub parity | Yes — code | New rows are stamped the previous way again. Rows written while the candidate ran stay as written and are the more accurate ones; no backfill is needed in either direction |
 | New packs (1.0.0) | Yes — code | A plan composed from one of them (possible only where the agentic surface is on) no longer finds its pinned pack and takes the explicit recovery path: a new plan version is composed from what the previous release serves, or the typed `content_unavailable` state. No plan is silently re-pointed |
 | `math-1` / `math-2` 2.1.0 | Yes — code | Plans pinned at `2.1.0` take the same recovery path; plans pinned at `2.0.0` resolve the previous release's current pack exactly as before |
 | Placement bank selection | Yes — code | See `docs/assessment/k12-7-placement-bank-selection.md`. No bank version is written or modified by this candidate, so the frozen banks in the database are untouched by rollout and by rollback |
@@ -88,7 +100,8 @@ Existing signals to watch; this candidate adds none of its own and no dashboard 
 | Baseline start refusals | assessment-svc `/api/baseline/:id/start` | A rise in fail-closed starts ("no frozen assessment bank") for a subject or grade that started before |
 | Bank version served | `DATABASE_URL=<environment> pnpm assessment:bank:inventory --json --require-servable` | A default version other than the one expected, or a scope that lost its pool |
 | Plan recovery after resume | tutor-svc plan resolution audit events | Resumed sessions reporting an unavailable pinned pack |
-| Kindergarten lesson route | tutor-svc `TUTOR_K_LESSON_OPENED` audit events and the `k-lessons` 409 codes | A rise in `CONTENT_UNAVAILABLE` or `not_plannable` |
+| Kindergarten lesson route | tutor-svc `TUTOR_K_LESSON_OPENED` and `TUTOR_LEARNING_PLAN_CREATED` audit events (`objectiveSource`) and the `k-lessons` 409 / 422 codes | A rise in `CONTENT_UNAVAILABLE`, `not_plannable` or `no_usable_content`; the same skill opened repeatedly for one learner after completion (rotation not advancing); any `objectiveSource: service_assigned` before a caller is deliberately added |
+| Hub and prepare agreement | learning-svc hub (`GET …/lesson-shell/tutors`) against prepare outcomes | A tutor shown `ready` whose prepare answers `missing_brain`, or the reverse |
 
 ## 6. What this candidate does not establish
 
