@@ -380,7 +380,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Welcome, Vowel Detectives! A detective looks for clues. Our clues are in the spelling, and they tell us what the vowel in a word will say. Look at my notebook. Clue one: the word 'kit' has ONE vowel letter, i, and a consonant closes it in at the end. A closed-in vowel is usually short: /i/, kit. Clue two: 'kite' has a silent e at the end. The silent e makes the vowel long, so it says its name: kite. Clue three: 'mail' has two vowels working as a team, a and i. A vowel team like ai, ea or oa is long too: the a says its name, mail. So before I read a word, I ask three quick things. How many vowel letters do I see? Is there a silent e at the end? Is there a vowel team? Then I say the vowel short or long and read the word: short in kit, long in kite, long in mail.",
+        "Welcome, Vowel Detectives! Our clues are in the spelling. They tell us what the vowel in a word will say. Look at my notebook. Clue one: 'kit' has ONE vowel letter, and a consonant closes it in at the end. A closed-in vowel is usually short: kit. Clue two: 'kite' has a silent e at the end. The silent e makes the vowel long, so it says its name: kite. Clue three: 'mail' has two vowels working as a team. A team like ai, ea or oa is long too: mail. So before I read a word, I ask three quick things. How many vowel letters? A silent e at the end? A vowel team? Then I say the vowel short or long, and read the word.",
       difficulty: "intro",
       assetRefs: ["img-rf3a-notebook"],
       tags: ["context:vowel-detectives"],
@@ -618,12 +618,12 @@ const draft: Omit<ContentPack, "review"> = {
     // ── reteach ──
     {
       id: "e2f-rf3a-reteach-01",
-      title: "Another way in: dot the vowels, then stretch the word",
+      title: "Another way in: dot the vowels",
       skillId: RF3A,
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's check vowels a new way, with a pencil and your voice. Step one: put a dot under every vowel letter in the word. Step two: count the dots. One dot with a consonant after it? The vowel is closed in, so try the short sound. Two dots? Look closer. If the second dot is under an e at the very end, that e is silent. If the two dots are side by side, the vowels are a team. Either way, the first vowel says its name. Step three is the stretch test: say the word slowly, and if you can hear a letter's NAME inside it, the vowel is long. Try it with me. 'Rob' has one dot: short o. 'Robe' has two dots, and the last one is under a silent e, so the o says its name. Now you try one step: write the word 'bite' and put a dot under each vowel letter.",
+        "Let's check vowels a new way, with a pencil and your voice. Step one: put a dot under every vowel letter in the word. Step two: count the dots. One dot with a consonant after it? The vowel is closed in, so try the short sound. Two dots? Look closer. If the second dot is under an e at the very end, that e is silent. If the two dots are side by side, the vowels are a team. Either way, the first vowel says its name. Try it with me. 'Rob' has one dot: short o. 'Robe' has two dots, and the last one is under a silent e, so the o says its name. Now you try one step: write the word 'bite' and put a dot under each vowel letter.",
       difficulty: "intro",
       assetRefs: ["img-rf3a-dots"],
       tags: ["context:vowel-detectives"],
@@ -804,7 +804,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "A new case for the Vowel Detectives: the teams that do not say a letter's name. You know the teams ai, ea and oa. Today's four teams make brand-new sounds. Look at the key card. The team oo usually says /oo/, as in zoo. Sometimes it says the shorter sound in hook. The team ow says /ow/, as in town, or it says the long o, as in grow. The team oy says /oy/, as in joy. The team aw says /aw/, as in paw. Two of these teams have two sounds, so a detective tries one sound and checks for a real word. Watch me. The letters are s, c, oo, p. I try the zoo sound first: scoop. That is a word I know, so I stop. Next: s, t, oo, d. With the zoo sound it does not sound like a word I know. I try the hook sound: stood. That fits. Spot the team, try a sound, and check that you get a real word.",
+        "A new case for the Vowel Detectives: the teams that do not say a letter's name. You know the teams ai, ea and oa. Today's four teams make brand-new sounds. Look at the key card. The team oo usually says /oo/, as in zoo. Sometimes it says the shorter sound in hook. The team ow says /ow/, as in town, or it says the long o, as in grow. The team oy says /oy/, as in joy. The team aw says /aw/, as in paw. Four teams, and two of them have two sounds.",
       difficulty: "intro",
       assetRefs: ["img-rf3b-key-card"],
       tags: ["context:vowel-detectives"],
@@ -812,14 +812,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...ALL_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt:
-              "Four new teams. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. Two sounds? Try one. Not a real word? Try the other. Point to each team on the key card as it is named.",
+            prompt: "Four new teams. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. Point to each team on the key card as it is named.",
             responseMode: "pointing",
             supports: ["one team named at a time, with a pause", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
-            prompt:
-              "Look at the key card. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. When a team has two sounds, try one, and try the other if it is not a real word. Touch each team as it is named.",
+            prompt: "Look at the key card. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. Touch each team as it is named.",
             responseMode: "pointing",
             supports: ["one team named at a time, with a pause", "no spoken response required and nothing is scored"],
           },
@@ -828,6 +826,35 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: use two soft toys whose sounds you can make, such as a cow and an owl. Hold one up, make its sound with a long, clear vowel, and pause. Offer both toys and wait for the learner to look at, reach for or touch one, then make that toy's sound again. This shared sound-and-toy routine is a first experience of sounds belonging to things; it is not scored as the grade-2 skill.",
             responseMode: "manipulation",
             supports: ["two soft animal toys with sounds the adult can make", "pause-and-wait after each sound, with the adult noting looks, reaches and touches"],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3b-inst-02",
+      title: "Two sounds? Try one, then check for a real word",
+      skillId: RF3B,
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "What does a detective do when a team has two sounds? Try one sound, and check for a real word. Watch me. The letters are s, c, oo, p. I try the zoo sound first: scoop. That is a word I know, so I stop. Next: s, t, oo, d. With the zoo sound it does not sound like a word I know. So I try the hook sound: stood. That fits. It works the same way for ow: try the town sound, then the grow sound. Spot the team, try a sound, and check that you get a real word.",
+      difficulty: "intro",
+      assetRefs: ["img-rf3b-key-card"],
+      tags: ["context:vowel-detectives"],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "A team with two sounds? Try one sound. Is it a real word? If not, try the other. s, c, oo, p: the zoo sound makes scoop. s, t, oo, d: the hook sound makes stood. Point to the key word that worked each time.",
+            responseMode: "pointing",
+            supports: ["one word worked through at a time, with a pause", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch. When a team has two sounds, try one, and try the other if the word is not real. Scoop uses the zoo sound. Stood uses the hook sound. Touch the key word that worked each time.",
+            responseMode: "pointing",
+            supports: ["one word worked through at a time, with a pause", "no spoken response required and nothing is scored"],
           },
         },
       },
@@ -1049,7 +1076,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's use paper keys for the teams with two sounds. Make two keys for oo: write 'zoo' on one and 'hook' on the other. Make two keys for ow: 'town' and 'grow'. When you meet oo or ow in a word, hold up the first key and try its sound. Ask: is that a word I know? If not, flip to the second key. Try it with me. The letters are b, l, ow. Town key first: it rhymes with 'now', and that is not a word I know. Grow key: blow. Yes, like blowing out a candle. The teams oy and aw are easier. They need only one key each: oy says /oy/, and aw says /aw/. Now you try one step. The word is 'tool'. Hold up the zoo key and say the word with that sound. Is it a word you know?",
+        "Let's use paper keys for the teams with two sounds. Make two keys for oo: write 'zoo' on one and 'hook' on the other. Make two keys for ow: 'town' and 'grow'. When you meet oo or ow in a word, hold up the first key and try its sound. Ask: is that a word I know? If not, flip to the second key. Try it with me. The letters are b, l, ow. Town key first: it rhymes with 'now', and that is not a word I know. Grow key: blow. Yes, like blowing out a candle. Now you try one step. The word is 'tool'. Hold up the zoo key and say the word with that sound. Is it a word you know?",
       difficulty: "intro",
       assetRefs: ["img-rf3b-keys"],
       tags: ["context:vowel-detectives"],
@@ -1297,6 +1324,6 @@ export const ela2FoundationsFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["RF.2.3a", "RF.2.3b", "RF.1.3c"],
   releaseNotes:
-    "Version 1.0.0: first lesson pack for two grade-2 reading-foundations skills of the k12w1-reading-k-8 graph — spot the vowel sound while reading (RF.2.3a) and more vowel teams: oo, ow, oy and aw (RF.2.3b) — plus two prerequisite probes (formative checks only, new forms) for the grade-1 skill both stand on, silent e and vowel teams (RF.1.3c), which is taught in ela-1-foundations-fall-2026 and not here. 24 activities in the unit 'Vowel Detectives': a full seven-phase loop per grade-2 skill (instruction, two guided steps, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion). Target words are print inside inline-SVG cards and are never read aloud in a scored step; answers are pictures, tagged cards or sorts, with authored LOW_VERBAL and NON_VERBAL variants on every keyed activity. PRE_SYMBOLIC is not claimed for either skill. " +
+    "Version 1.0.0: first lesson pack for two grade-2 reading-foundations skills of the k12w1-reading-k-8 graph — spot the vowel sound while reading (RF.2.3a) and more vowel teams: oo, ow, oy and aw (RF.2.3b) — plus two prerequisite probes (formative checks only, new forms) for the grade-1 skill both stand on, silent e and vowel teams (RF.1.3c), which is taught in ela-1-foundations-fall-2026 and not here. 25 activities in the unit 'Vowel Detectives': a full seven-phase loop per grade-2 skill (instruction, two guided steps, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion). Target words are print inside inline-SVG cards and are never read aloud in a scored step; answers are pictures, tagged cards or sorts, with authored LOW_VERBAL and NON_VERBAL variants on every keyed activity. PRE_SYMBOLIC is not claimed for either skill. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

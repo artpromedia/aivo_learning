@@ -266,7 +266,7 @@ const draft: Omit<ContentPack, "review"> = {
     },
     NON_VERBAL: {
       description:
-        "Only the capitalization skill is claimed at this level: special-name capitals are shown by touching, pointing to, looking at or placing a card, and every capitalization activity has a speech-free variant. The opinion skill (reasons and an ending) is NOT claimed at this level. Its evidence statements ask for the learner's own reasons and concluding sentence 'by writing, typing, or dictating' and, unlike the grade-1 opinion skill, do not name assembling or a speech device; picking reason cards an adult wrote is recognition, not the learner's own reasons. Its three composing tasks (independent, transfer, summative) therefore do not declare this level and no loop binds. Its teaching and recognition activities (instruction, guided practice, the reason sort, both checks and the reteach) keep speech-free variants so a learner who does not speak can take part in them; they show recognition only and say so in their evidence claims. Whether composing with a learner's own AAC system should count as dictating is a decision for a human reviewer and the skill graph.",
+        "Only the capitalization skill is claimed at this level: special-name capitals are shown by touching, pointing to, looking at or placing a card, and every capitalization activity has a speech-free variant. The opinion skill (reasons and an ending) is NOT claimed at this level. Its evidence statements ask for the learner's own reasons and concluding sentence 'by writing, typing, or dictating' and, unlike the grade-1 opinion skill, do not name assembling or a speech device; picking reason cards an adult wrote is recognition, not the learner's own reasons. Its three composing tasks (independent, transfer, summative) therefore do not declare this level and no loop binds. Its teaching and recognition activities (instruction, guided practice, the reason sort, both checks and the reteach) keep speech-free variants so a learner who does not speak can take part in them; the keyed ones show recognition only and say so in their evidence claims. Whether composing with a learner's own AAC system should count as dictating is a decision for a human reviewer and the skill graph.",
       supports: [
         "choices read aloud one at a time; touch, point or look to answer",
         "select-then-place for every sort and tag task",
@@ -383,7 +383,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: this is a shared finishing routine; it is not scored as the grade-2 skill. After a short favorite activity, such as rolling a ball back and forth five times, mark the end the same way every time: say 'Finished', make the finished sign, and place the object in a finished box together. On later turns, pause before the last step and wait. Watch for a look at the box, a reach toward it, or the learner's own finished signal.",
+              "Facilitator: this is a shared finishing routine. Nothing is scored and it is not evidence of the grade-2 skill; note only that the learner took part. After a short favorite activity, such as rolling a ball back and forth five times, mark the end the same way every time: say 'Finished', make the finished sign, and place the object in a finished box together. On later turns, pause before the last step and wait. Watch for a look at the box, a reach toward it, or the learner's own finished signal.",
             responseMode: "gesture",
             supports: ["a consistent 'finished' routine: the word, the sign and a finished box", "pause-and-wait before the last step"],
           },
@@ -400,7 +400,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "A quick warm-up before we open the mailbag. Imani wrote: 'I think the monkey bars are the best part of the playground.' Which sentence gives a reason for Imani's opinion?",
+        "A short warm-up before we open the mailbag. Imani wrote: 'I think the monkey bars are the best part of the playground.' Which sentence gives a reason for Imani's opinion?",
       difficulty: "core",
       evidenceClaim: {
         demand: "recognition",
@@ -449,7 +449,7 @@ const draft: Omit<ContentPack, "review"> = {
         note: "Readiness probe for the grade-1 opinion skill: choosing the closing shows recognition only. It is not evidence of composing.",
       },
       choices: [
-        { id: "closing", label: "That is why I pick grapes.", correct: true },
+        { id: "closing", label: "Now you know why I pick grapes.", correct: true },
         { id: "fact", label: "Grapes grow on vines.", correct: false },
         { id: "new-topic", label: "I also like fast trucks.", correct: false },
       ],
@@ -683,7 +683,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "new-reason", label: "I can also stay up late.", correct: false },
         { id: "the-end", label: "The end.", correct: false },
-        { id: "ending", label: "That is why Saturday is the day I like best.", correct: true },
+        { id: "ending", label: "So Saturday is the day I like best.", correct: true },
       ],
       tags: [
         "context:pen-pal-letters",
@@ -737,7 +737,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: this is a shared stacking-and-finishing routine with real objects; it is not scored as the grade-2 skill. Build a stack of three or four large soft blocks together, naming each one as it goes on: 'One. Another one.' Hold out the last block and wait for a look, a reach or a touch. Place it together, then mark the end the same way every time: say 'Finished', make the finished sign, and pause before anything new starts.",
+              "Facilitator: this is a shared stacking-and-finishing routine with real objects. Nothing is scored and it is not evidence of the grade-2 skill; note only that the learner took part. Build a stack of three or four large soft blocks together, naming each one as it goes on: 'One. Another one.' Hold out the last block and wait for a look, a reach or a touch. Place it together, then mark the end the same way every time: say 'Finished', make the finished sign, and pause before anything new starts.",
             responseMode: "manipulation",
             supports: ["three or four large soft blocks", "pause-and-wait before the last block, then the same 'finished' word and sign every time"],
           },
@@ -817,12 +817,12 @@ const draft: Omit<ContentPack, "review"> = {
     // Formative checks only, under the prerequisite's true skill id; new equivalent forms.
     {
       id: "w2-probe-caps-form-01",
-      title: "Warm-up check: names and a day",
+      title: "Warm-up check: the chess line",
       skillId: "ccss-writing.1.L.2a",
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "A quick warm-up before our new capitals. Three cards say the same words, but their capital letters are different. Which card has every capital letter in the right place?",
+        "A short warm-up before our new capitals. Three cards say the same words, but their capital letters are different. Which card has every capital letter in the right place?",
       difficulty: "core",
       choices: [
         { id: "first-only", label: "Tara and jamal play chess every tuesday.", correct: false },
@@ -969,9 +969,9 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       choices: [
         { id: "country", label: "country", value: "Plain word: stays small" },
-        { id: "canada", label: "canada", value: "Special name: needs a capital" },
-        { id: "flipzo", label: "flipzo, the name on a puzzle box", value: "Special name: needs a capital" },
-        { id: "puzzle", label: "puzzle", value: "Plain word: stays small" },
+        { id: "japan", label: "japan", value: "Special name: needs a capital" },
+        { id: "trundlo", label: "trundlo, the name on a game box", value: "Special name: needs a capital" },
+        { id: "game", label: "game", value: "Plain word: stays small" },
       ],
       tags: ["context:pen-pal-letters"],
       adaptations: {
@@ -1176,7 +1176,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "transfer",
       prompt:
-        "New place: a trip scrapbook. Elena is writing a caption under a photo: 'On independence day we rode a bus to denver and saw the rocky mountains.' The caption is cut into five cards. Tap EVERY card that needs capital letters.",
+        "New place: a trip scrapbook. Elena is writing a caption under a photo: 'On independence day we rode a bus to denver and saw the rocky mountains.' Five parts of the caption are on cards. Tap EVERY card that needs capital letters.",
       difficulty: "stretch",
       choices: [
         { id: "independence-day", label: "independence day", correct: true },
@@ -1380,6 +1380,6 @@ export const writing2Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["W.2.1", "L.2.2a", "W.1.1", "L.1.2a"],
   releaseNotes:
-    "Version 1.0.0: first grade-2 writing pack, on the k12w1-writing-k-8 graph — back your opinion and land the ending (W.2.1 reasons and closure) and capitalize holidays, products and places (L.2.2a). 26 activities in the unit 'Pen-Pal Mailbag': a full seven-phase loop per taught skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), rubric-scored composing tasks for the opinion skill, two prerequisite-probe formative checks each for the grade-1 skills W.1.1 and L.1.2a, authored LOW_VERBAL and NON_VERBAL variants on every activity and five inline-SVG assets. No skill is claimed at PRE_SYMBOLIC; three unscored participation routines are authored there. " +
+    "Version 1.0.0: first grade-2 writing pack, on the k12w1-writing-k-8 graph — back your opinion and land the ending (W.2.1 reasons and closure) and capitalize holidays, products and places (L.2.2a). 26 activities in the unit 'Pen-Pal Mailbag': a full seven-phase loop per taught skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), rubric-scored composing tasks for the opinion skill, two prerequisite-probe formative checks each for the grade-1 skills W.1.1 and L.1.2a, an authored LOW_VERBAL variant on every activity, an authored NON_VERBAL variant on every activity except the three composing tasks of the opinion skill, and five inline-SVG assets. The opinion skill is not claimed at NON_VERBAL: its evidence statements ask for the learner's own reasons and concluding sentence by writing, typing or dictating, and choosing ready-made reason cards is not that. No skill is claimed at PRE_SYMBOLIC; three unscored participation routines are authored there. An independent red-team pass by a second AI agent revised this version before sealing. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

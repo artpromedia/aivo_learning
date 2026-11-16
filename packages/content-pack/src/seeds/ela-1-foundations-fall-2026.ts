@@ -1353,35 +1353,63 @@ const draft: Omit<ContentPack, "review"> = {
     // ── instruction ──
     {
       id: "e1f-rf3c-inst-01",
-      title: "Two new cars: the silent e and the vowel teams",
+      title: "A new car: the silent e",
       skillId: RF3C,
       type: "narration",
       phase: "instruction",
       prompt:
-        "Two new cars join the train today. First, the silent e. Read this word with me: c, a, n … can. Now a letter e hooks on at the end. This e is a quiet car. It makes no sound. Its job is to tell the vowel before it to say its own name. So the a says /ay/, and the word is cane, like a candy cane. Short a in can, long a in cane. Second, the vowel teams. Sometimes two vowels ride in one car and make ONE sound. In the teams ai, ea and oa, you hear the name of the first letter. Look: t, r, ai, n. The ai says /ay/: train. In seat, the ea says /ee/. In toast, the oa says /oh/. So when you read a word, look for a silent e at the end, or two vowels riding together. Either one tells you the vowel says its name.",
+        "A new car joins the train today: the silent e. Read this word with me: c, a, n … can. Now a letter e hooks on at the end. This e is a quiet car. It makes no sound. Its job is to tell the vowel before it to say its own name. So the a says /ay/, and the word is cane, like a candy cane. Short a in can, long a in cane. When you read a word, look right to the end. If a silent e is waiting there, the vowel before it says its name.",
       difficulty: "intro",
-      assetRefs: ["img-rf3c-can-cane", "img-rf3c-vowel-teams"],
+      assetRefs: ["img-rf3c-can-cane"],
       tags: ["context:sound-train"],
       adaptations: {
         functioningLevels: [...ALL_LEVELS],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "A silent e at the end makes no sound. It makes the vowel say its name. Can … cane. Two vowels in one car make one sound: ai in train, ea in seat, oa in toast. Point to the silent e, then to each vowel team.",
+              "A silent e at the end makes no sound. It makes the vowel say its name. Can … cane. Short a in can. Long a in cane. Point to the silent e, then to the vowel it changes.",
             responseMode: "pointing",
-            supports: ["one pattern shown at a time, with a pause", "pointing along is the only response and nothing is scored"],
+            supports: ["the two words shown side by side, with a pause", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Watch. Can. Add e at the end: cane. The e is silent and the a says its name. Two vowels together make one sound: train, seat, toast. Touch the silent e, then touch each vowel team as it is named.",
+              "Watch. Can. Add e at the end: cane. The e is silent and the a says its name. Touch the silent e, then touch the vowel it changes.",
             responseMode: "pointing",
-            supports: ["one pattern shown at a time, with a pause", "no spoken response required and nothing is scored"],
+            supports: ["the two words shown side by side, with a pause", "no spoken response required and nothing is scored"],
           },
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: use large letter tiles for c, a and n, a separate bright e tile, and a real, clean tin can with no sharp edge. Build c-a-n, say 'can' and let the learner hold the can. Then guide the learner's hand to slide the e tile onto the end, and say 'cane'. Pause before each slide and watch for a reach toward the e tile. This shared tile routine is a first experience of a word changing; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
             supports: ["large letter tiles with one bright e tile, and a clean tin can with no sharp edge", "pause-and-wait before each slide, with the adult noting any reach for the e tile"],
+          },
+        },
+      },
+    },
+    {
+      id: "e1f-rf3c-inst-02",
+      title: "Another new car: two vowels riding together",
+      skillId: RF3C,
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "One more new car: the vowel team. Sometimes two vowels ride in one car and make ONE sound. In the teams ai, ea and oa, you hear the name of the first letter. Look at the cards. t, r, ai, n: the ai says /ay/, so the word is train. In seat, the ea says /ee/. In toast, the oa says /oh/. So now you have two things to look for when you read a word: a silent e at the end, or two vowels riding together. Either one tells you the vowel says its name.",
+      difficulty: "intro",
+      assetRefs: ["img-rf3c-vowel-teams"],
+      tags: ["context:sound-train"],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Two vowels in one car make one sound. You hear the name of the first one. ai in train. ea in seat. oa in toast. Point to each vowel team as it is named.",
+            responseMode: "pointing",
+            supports: ["one vowel team shown at a time, with a pause", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt: "Watch. Two vowels together make one sound: train, seat, toast. Touch each vowel team as it is named.",
+            responseMode: "pointing",
+            supports: ["one vowel team shown at a time, with a pause", "no spoken response required and nothing is scored"],
           },
         },
       },
@@ -1806,12 +1834,12 @@ const draft: Omit<ContentPack, "review"> = {
     // ── instruction ──
     {
       id: "e1f-rf4a-inst-01",
-      title: "The train stops at a story card",
+      title: "The train stops at a story card: pick, read, check",
       skillId: RF4A,
       type: "narration",
       phase: "instruction",
       prompt:
-        "The Sound Train stops at a story card. Reading a whole card is more than saying the words: I read to find something out. First, I pick what I want to find out. The title is 'The Stop', so I wonder: who gets on the train? Next, I read every line on both pages at my own speed. If a word is new, I sound it out. 'The train is at the stop. Raj gets on. He has a red bag. The train can go!' Last, I check: did the card tell me what I wanted to know? Yes. Line two says Raj gets on. I can find more, too. What does Raj have with him? I look back at the card: a red bag. Pick what you want to find out, read at your own speed, then check by looking back at the lines.",
+        "The Sound Train stops at a story card. Reading a whole card is more than saying the words: I read to find something out. Here is how. First, I pick what I want to find out. Next, I read every line on both pages at my own speed, and if a word is new, I sound it out. Last, I check: did the card tell me what I wanted to know? I look back at the lines to be sure. Pick, read, check.",
       difficulty: "intro",
       assetRefs: ["img-rf4a-story-stop-1", "img-rf4a-story-stop-2"],
       tags: ["context:sound-train"],
@@ -1820,13 +1848,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Read to find something out. One: pick what you want to know. Who gets on the train? Two: read every line on both pages, at your own speed. Three: check. Line two says Raj gets on. Point to each line as it is read.",
+              "Read to find something out. One: pick what you want to know. Two: read every line on both pages, at your own speed. Three: check by looking back at the lines. Point to the card each time a step is said.",
             responseMode: "pointing",
             supports: ["the three steps are given one at a time", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Watch the three steps. Pick what you want to know: who gets on the train? Read every line on both pages at your own speed. Check: line two says Raj gets on. Touch each line as it is read, then touch the line that answers the question.",
+              "Watch the three steps. Pick what you want to know. Read every line on both pages at your own speed. Check by looking back at the lines. Touch the card each time a step is named.",
             responseMode: "pointing",
             supports: ["the three steps are given one at a time", "no spoken response required and nothing is scored"],
           },
@@ -1835,6 +1863,35 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: share the story card with a toy train and a small red bag. Read one line, then pause and let the learner hold or move the object the line is about: the train, then the bag. Wait before each line and watch for a look at the card, a reach for the object or a sound. This shared-reading routine is a first experience of a story having parts; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
             supports: ["the printed story card, a toy train and a small red bag", "pause-and-wait before each line, with the adult noting looks, reaches and sounds"],
+          },
+        },
+      },
+    },
+    {
+      id: "e1f-rf4a-inst-02",
+      title: "Watch me pick, read and check",
+      skillId: RF4A,
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Watch me do it with this card. The title is 'The Stop', so I wonder: who gets on the train? That is what I want to find out. Now I read. 'The train is at the stop. Raj gets on. He has a red bag. The train can go!' Did the card tell me? Yes. Line two says Raj gets on. I can find more, too. What does Raj have with him? I look back at the card: a red bag. I picked, I read, and I checked.",
+      difficulty: "intro",
+      assetRefs: ["img-rf4a-story-stop-1", "img-rf4a-story-stop-2"],
+      tags: ["context:sound-train"],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Watch me. I want to know: who gets on the train? I read every line. 'The train is at the stop. Raj gets on. He has a red bag. The train can go!' I check. Line two says Raj gets on. Point to each line as it is read.",
+            responseMode: "pointing",
+            supports: ["one line read at a time, with a pause", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch. The question is: who gets on the train? Every line is read: 'The train is at the stop. Raj gets on. He has a red bag. The train can go!' Touch each line as it is read, then touch the line that answers the question.",
+            responseMode: "pointing",
+            supports: ["one line read at a time, with a pause", "no spoken response required and nothing is scored"],
           },
         },
       },
@@ -2208,6 +2265,6 @@ export const ela1FoundationsFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["RF.1.2b", "RF.1.3b", "RF.1.3c", "RF.1.4a"],
   releaseNotes:
-    "Version 1.0.0: first lesson pack for four connected grade-1 reading-foundations skills of the k12w1-reading-k-8 graph — blend sounds into a whole word (RF.1.2b), sound out regular short words (RF.1.3b), silent e and the vowel teams ai, ea and oa (RF.1.3c), and read a grade-1 text with understanding (RF.1.4a). 44 activities in the unit 'The Sound Train': a full seven-phase loop per skill (instruction, two guided steps, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion). Target words and story cards are print inside inline-SVG cards and are never read aloud in a scored step; answers are pictures, tagged cards or sorts, with authored LOW_VERBAL and NON_VERBAL variants on every keyed activity. PRE_SYMBOLIC is not claimed for any skill. " +
+    "Version 1.0.0: first lesson pack for four connected grade-1 reading-foundations skills of the k12w1-reading-k-8 graph — blend sounds into a whole word (RF.1.2b), sound out regular short words (RF.1.3b), silent e and the vowel teams ai, ea and oa (RF.1.3c), and read a grade-1 text with understanding (RF.1.4a). 46 activities in the unit 'The Sound Train': a full seven-phase loop per skill (instruction, two guided steps, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion). Target words and story cards are print inside inline-SVG cards and are never read aloud in a scored step; answers are pictures, tagged cards or sorts, with authored LOW_VERBAL and NON_VERBAL variants on every keyed activity. PRE_SYMBOLIC is not claimed for any skill. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

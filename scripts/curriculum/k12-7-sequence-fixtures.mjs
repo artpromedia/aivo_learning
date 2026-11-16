@@ -66,6 +66,12 @@ export const SEQUENCES = [
     tutor: "nova",
     skills: ["ccss-math.1.MD.B.3", "ccss-math.1.G.A.2", "ccss-math.2.MD.A.1", "ccss-math.2.G.A.1"],
   },
+  {
+    id: "g1-2-writing-first-units",
+    title: "Grades 1-2 writing: sentence conventions and opinion pieces",
+    tutor: "sage",
+    skills: ["ccss-writing.1.L.2a", "ccss-writing.1.L.2b", "ccss-writing.1.W.1", "ccss-writing.1.W.5.topic-focus", "ccss-writing.2.W.1.reasons-closure", "ccss-writing.2.L.2a"],
+  },
 ];
 
 async function importFrom(rel) {

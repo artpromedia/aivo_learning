@@ -228,6 +228,53 @@ describe("K12-7 — Grade 1–2 math loops completed in math-1 and math-2", () =
   });
 });
 
+/**
+ * Grade 1–2 first units in writing and reading. `intentionallyUnbound` names
+ * the (skill, level) pairs a pack does not claim: the author judged that no
+ * performance at that level evidences the skill. Those pairs must REFUSE — a
+ * plan there would be a relabelled level — and every other declared level
+ * must bind a full loop.
+ */
+interface UnitSkill { skillId: string; packId: string; intentionallyUnbound: readonly TutorFunctioningLevel[] }
+const WRITING_UNITS: readonly UnitSkill[] = [
+  { skillId: "ccss-writing.1.L.2a", packId: "writing-1-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-writing.1.L.2b", packId: "writing-1-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-writing.1.W.1", packId: "writing-1-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-writing.1.W.5.topic-focus", packId: "writing-1-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  // Its evidence statements say "writing, typing, or dictating": the independent pass judged that assembling
+  // cards is none of those, so NON_VERBAL is not claimed either (docs/curriculum/k12-7/review/writing-2-fall-2026.md).
+  { skillId: "ccss-writing.2.W.1.reasons-closure", packId: "writing-2-fall-2026", intentionallyUnbound: ["NON_VERBAL", "PRE_SYMBOLIC"] },
+  { skillId: "ccss-writing.2.L.2a", packId: "writing-2-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+];
+
+function describeUnits(title: string, tutor: string, units: readonly UnitSkill[]) {
+  describe(title, () => {
+    const def = getTutorDefinition(tutor)!;
+    for (const { skillId, packId, intentionallyUnbound } of units) {
+      const bound = def.functioningLevels.filter((l) => !intentionallyUnbound.includes(l));
+      it(`${skillId} binds through ${packId} at ${bound.join("/")}${intentionallyUnbound.length ? `; refuses at ${intentionallyUnbound.join("/")}` : ""}`, () => {
+        for (const level of intentionallyUnbound) assert.ok(def.functioningLevels.includes(level), `${level} is a level ${tutor} declares`);
+        for (const band of ["1", "2"] as const) {
+          for (const level of bound) {
+            const { plan, pack, draft } = planFor(tutor, band, skillId, level);
+            const label = `${skillId} @ enrolled ${band}/${level}`;
+            assert.equal(pack.id, packId, label);
+            assert.equal(pack.gradeBand, skillGrade.get(skillId), `${label}: taught by the pack of the skill's own grade`);
+            assert.equal(draft, null, `${label}: no draft content in production`);
+            assertFullLoop(plan, skillId, label);
+          }
+          for (const level of intentionallyUnbound) {
+            // No candidate may plan it: not this pack, and not another pack standing in for it.
+            assert.throws(() => planFor(tutor, band, skillId, level), /no candidate teaches/, `${skillId} @ enrolled ${band}/${level}: a typed refusal, never a relabelled level`);
+          }
+        }
+      });
+    }
+  });
+}
+
+describeUnits("K12-7 — Grade 1–2 writing first units", "sage", WRITING_UNITS);
+
 describe("K12-7 — review of record on the packs this candidate adds or re-versions", () => {
   const PACKS: ReadonlyArray<[id: string, version: string]> = [
     ["coding-1-depth-fall-2026", "1.0.0"],
@@ -236,6 +283,8 @@ describe("K12-7 — review of record on the packs this candidate adds or re-vers
     ["social-studies-2-fall-2026", "1.0.0"],
     ["math-1-fall-2026", "2.1.0"],
     ["math-2-fall-2026", "2.1.0"],
+    ["writing-1-fall-2026", "1.0.0"],
+    ["writing-2-fall-2026", "1.0.0"],
   ];
   for (const [id, version] of PACKS) {
     it(`${id}@${version} is sealed and records the owner attestation of 2026-11-16 in the one accepted form`, () => {

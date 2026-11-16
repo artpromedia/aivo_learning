@@ -56,6 +56,19 @@ export function canonicalJson(value) {
 }
 export const sealOf = (packet) => { const { seal: _seal, ...body } = packet; return sha256(canonicalJson(body)); };
 
+const RUNTIME_PATHS = ["services", "packages", "apps"];
+/** true / false when git can compare the two commits; null when it cannot (unknown commit, shallow history). */
+function runtimeChangedBetween(from, to) {
+  if (!from || !to) return null;
+  if (from === to) return false;
+  try {
+    execFileSync("git", ["diff", "--quiet", from, to, "--", ...RUNTIME_PATHS], { cwd: ROOT, stdio: "ignore" });
+    return false;
+  } catch (err) {
+    return err?.status === 1 ? true : null;
+  }
+}
+
 function buildPacket({ gatesPath }) {
   const files = new Map();
   const cite = (path) => { if (path && exists(path) && !files.has(path)) files.set(path, { path, sha256: sha256(readFileSync(rel(path))), bytes: readFileSync(rel(path)).length }); return path; };
@@ -142,12 +155,21 @@ function buildPacket({ gatesPath }) {
     ? readdirSync(rel(receiptDir)).filter((f) => f.endsWith(".receipt.json")).sort().map((f) => {
       const path = `${receiptDir}/${f}`;
       const doc = readJson(cite(path));
-      return { path, sha256: files.get(path).sha256, case: doc.case ?? f.replace(".receipt.json", ""), evidenceClass: doc.evidenceClass ?? null, recordedAtSha: doc.gitSha ?? doc.sha ?? null, matchesCandidate: (doc.gitSha ?? doc.sha ?? null) === sha };
+      const recordedAtSha = doc.gitSha ?? doc.sha ?? null;
+      return {
+        path, sha256: files.get(path).sha256, case: doc.case ?? f.replace(".receipt.json", ""), evidenceClass: doc.evidenceClass ?? null,
+        recordedAtSha, matchesCandidate: recordedAtSha === sha,
+        recordedOnCleanTree: typeof doc.workingTree === "string" ? /^clean/i.test(doc.workingTree) : null,
+        // A receipt is written by a test run and committed afterwards, so its
+        // commit is normally an ancestor of the candidate. What matters is
+        // whether runtime code changed in between; that is read from git.
+        runtimeCodeChangedSince: runtimeChangedBetween(recordedAtSha, sha),
+      };
     })
     : [];
   const traces = {
     receipts,
-    receiptNote: "Receipts are functional assertions from synthetic data on the machine that produced them. They are not learner outcomes, and a receipt recorded at another commit is not evidence for this candidate.",
+    receiptNote: "Receipts are functional assertions from synthetic data on the machine that produced them. They are not learner outcomes. A receipt recorded at an earlier commit speaks for this candidate only if no runtime code (services, packages, apps) changed in between and it was recorded on a clean tree; both are read from git and the receipt, not asserted.",
     deviceAndAccessibility: { state: "not_executed", reason: "no device, simulator, screen-reader, switch or AAC run exists for this candidate; the lesson coverage register records every platform journey as NOT_EXECUTED", register: { journeysExecuted: register.totals?.journeysExecuted ?? null, servingSupported: register.totals?.servingSupported ?? null } },
     environmentReports: [
       placement ? { report: "docs/assessment/k12-7-placement-inventory.json", environment: placement.label ?? null, notAStagingOrProductionInventory: placement.notAStagingOrProductionInventory === true } : null,
@@ -223,7 +245,7 @@ function renderPacketMarkdown(packet) {
     "",
     "## 3. Traces",
     "",
-    packet.traces.receipts.length ? t(["Receipt", "Evidence class", "Recorded at this candidate"], packet.traces.receipts.map((r) => [`\`${r.path}\``, String(r.evidenceClass), r.matchesCandidate ? "yes" : "no"])) : "No journey receipts are present.",
+    packet.traces.receipts.length ? t(["Receipt", "Evidence class", "Recorded at", "Clean tree", "Runtime code changed since"], packet.traces.receipts.map((r) => [`\`${r.path}\``, String(r.evidenceClass), r.recordedAtSha ? `\`${String(r.recordedAtSha).slice(0, 9)}\`${r.matchesCandidate ? " (this candidate)" : ""}` : "unknown", r.recordedOnCleanTree === null ? "unknown" : r.recordedOnCleanTree ? "yes" : "no", r.runtimeCodeChangedSince === null ? "unknown" : r.runtimeCodeChangedSince ? "yes" : "no"])) : "No journey receipts are present.",
     "",
     packet.traces.receiptNote,
     "",
