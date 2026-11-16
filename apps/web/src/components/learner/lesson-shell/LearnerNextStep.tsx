@@ -20,6 +20,7 @@ export function LearnerNextStep({ outcome, availableActions, onAction, onReadAlo
   const young = outcome.register === "prek" || outcome.register === "k2";
   const message = t(outcome.learner.messageKey, outcome.learner.values);
   const target = cn("motion-reduce:transform-none motion-reduce:transition-none", young && "min-h-16 min-w-16");
+  const targetStyle = young ? { minHeight: 64, minWidth: 64 } : undefined;
   return (
     <section aria-labelledby={headingId} data-testid="learner-next-step" data-register={outcome.register ?? "unknown"} className="rounded-card border border-default bg-card p-4 text-ink">
       <div role="status" aria-live="polite" aria-atomic="true">
@@ -30,12 +31,12 @@ export function LearnerNextStep({ outcome, availableActions, onAction, onReadAlo
       </div>
       <div className="mt-3 flex flex-wrap gap-3">
         {[outcome.learner.primary, outcome.learner.secondary].map((item, index) => item && availableActions.includes(item.action) ? (
-          <Button key={item.action} type="button" variant={index === 0 && outcome.register !== "g912" ? "primary" : "secondary"} className={target} onClick={() => onAction(item.action)}>
+          <Button key={item.action} type="button" variant={index === 0 && outcome.register !== "g912" ? "primary" : "secondary"} className={target} style={targetStyle} onClick={() => onAction(item.action)}>
             {t(item.labelKey)}
           </Button>
         ) : null)}
         {onReadAloud && (
-          <Button type="button" variant="secondary" className={target} onClick={() => onReadAloud(message)} leftIcon={<Volume2 className="size-5" aria-hidden="true" />}>
+          <Button type="button" variant="secondary" className={target} style={targetStyle} onClick={() => onReadAloud(message)} leftIcon={<Volume2 className="size-5" aria-hidden="true" />}>
             {t("learnerOutcome.hearIt")}
           </Button>
         )}

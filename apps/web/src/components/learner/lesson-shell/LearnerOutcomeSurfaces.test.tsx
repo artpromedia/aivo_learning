@@ -41,7 +41,11 @@ describe("LearnerNextStep", () => {
       buttons.forEach((button, i) => {
         expect(button.className).toContain("focus-visible:");
         expect(button.className).toContain("motion-reduce:");
-        if (register === "prek" || register === "k2") expect(button.className).toContain("min-h-16");
+        if (register === "prek" || register === "k2") {
+          expect(button.className).toContain("min-h-16");
+          expect(button.style.minHeight).toBe("64px");
+          expect(button.style.minWidth).toBe("64px");
+        }
         act(() => button.click());
         expect(onAction).toHaveBeenLastCalledWith(actions[i]!.action);
       });
