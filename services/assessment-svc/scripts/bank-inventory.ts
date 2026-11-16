@@ -14,6 +14,17 @@
  *   --bank <id>       bank id (default baseline-core)
  *   --version <v>     inspect this version (default: the production-rule winner)
  *   --file <bank.json> inventory a bank JSON offline (no database)
+ *   --require-servable exit 2 (after printing the report) when the
+ *                     production/staging rule serves NO version of the bank —
+ *                     an empty database, only pending or unfrozen versions.
+ *                     Opt-in: without it the report is information, never a
+ *                     gate, and the exit code is 0 whatever it found (1 only
+ *                     for a usage or connection error), as before.
+ *
+ * The report says which version a NEW baseline would be served from under the
+ * coverage-monotonic default rule, the eligible item counts of that version per
+ * selection (subject, grade, difficulty band, content language, response and
+ * support mode), and what is excluded and why (K12-7).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -21,13 +32,14 @@ import { bankInventoryFromFile, bankInventoryReport, renderBankInventory } from 
 
 interface CliArgs {
   json: boolean;
+  requireServable: boolean;
   bank?: string;
   version?: string;
   file?: string;
 }
 
 function parseArgs(argv: readonly string[]): CliArgs {
-  const args: CliArgs = { json: false };
+  const args: CliArgs = { json: false, requireServable: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => {
@@ -37,10 +49,11 @@ function parseArgs(argv: readonly string[]): CliArgs {
     };
     if (a === "--") continue;
     else if (a === "--json") args.json = true;
+    else if (a === "--require-servable") args.requireServable = true;
     else if (a === "--bank") args.bank = value();
     else if (a === "--version") args.version = value();
     else if (a === "--file") args.file = value();
-    else throw new Error(`unknown argument ${a} (usage: [--json] [--bank <id>] [--version <v>] [--file <bank.json>])`);
+    else throw new Error(`unknown argument ${a} (usage: [--json] [--bank <id>] [--version <v>] [--file <bank.json>] [--require-servable])`);
   }
   return args;
 }
@@ -53,6 +66,7 @@ async function main() {
     // against the directory the operator invoked pnpm from.
     const file = path.resolve(process.env.INIT_CWD ?? process.cwd(), args.file);
     const bank = JSON.parse(readFileSync(file, "utf8"));
+    if (args.requireServable) throw new Error("--require-servable needs a database: a bank file has no serving rule to apply");
     if (args.bank && args.bank !== bank.bankId) throw new Error(`--bank ${args.bank} does not match ${file} (${bank.bankId})`);
     if (args.version && args.version !== bank.version) {
       throw new Error(`--version ${args.version} does not match ${file} (${bank.version})`);
@@ -70,6 +84,12 @@ async function main() {
     }
   }
   process.stdout.write(args.json ? `${JSON.stringify(report, null, 2)}\n` : `${renderBankInventory(report)}\n`);
+  if (args.requireServable && report.winning.production === null) {
+    console.error(
+      `bank-inventory: no frozen, review-approved version of ${report.bankId} is servable in production/staging (--require-servable)`,
+    );
+    process.exitCode = 2;
+  }
 }
 
 main().catch((err) => {

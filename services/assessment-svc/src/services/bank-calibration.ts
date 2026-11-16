@@ -8,7 +8,11 @@
  *
  * Sessions are only used when their pinned bank snapshot hash matches the
  * snapshot being calibrated — responses collected against drifted item
- * parameters would poison the estimates. The output is a REPORT; writing
+ * parameters would poison the estimates. A session that pinned NO pool hash
+ * is not used either (K12-7): it cannot say which item version it answered —
+ * the retired client-authoritative route kept no `bankRef`, and its items
+ * came from the client — and it used to be counted as if it matched. The
+ * output is a REPORT; writing
  * updated difficulties back into the authored bank is a deliberate,
  * reviewed second step (item-bank import flow), never automatic.
  *
@@ -48,6 +52,8 @@ export interface CalibrationReport {
   sessionsSeen: number;
   sessionsUsed: number;
   sessionsSkippedDriftedBank: number;
+  /** Sessions with responses but no pinned pool hash: never evidence for any item version. */
+  sessionsSkippedUnpinned: number;
   responsesUsed: number;
   /** Responses to items in another language: never part of this report's statistics. */
   responsesOtherLanguage: number;
@@ -71,16 +77,19 @@ export function calibrationReportForSnapshot(
   const responses: CalibrationResponse[] = [];
   let used = 0;
   let drifted = 0;
+  let unpinned = 0;
   let otherLanguage = 0;
 
   for (const raw of sessionStates) {
     const state = (raw ?? {}) as PersistedSessionState;
     const administered = state.run?.administered;
     if (!Array.isArray(administered) || administered.length === 0) continue;
-    if (
-      state.bankRef?.itemPoolSnapshotHash &&
-      !snapshotFingerprintsEqual(state.bankRef.itemPoolSnapshotHash, snapshot.itemPoolSnapshotHash)
-    ) {
+    const pinnedHash = state.bankRef?.itemPoolSnapshotHash;
+    if (typeof pinnedHash !== "string" || pinnedHash.length === 0) {
+      unpinned += 1;
+      continue;
+    }
+    if (!snapshotFingerprintsEqual(pinnedHash, snapshot.itemPoolSnapshotHash)) {
       drifted += 1;
       continue;
     }
@@ -111,6 +120,7 @@ export function calibrationReportForSnapshot(
     sessionsSeen: sessionStates.length,
     sessionsUsed: used,
     sessionsSkippedDriftedBank: drifted,
+    sessionsSkippedUnpinned: unpinned,
     responsesUsed: responses.length,
     responsesOtherLanguage: otherLanguage,
     updates,

@@ -12,22 +12,37 @@
  *   3. A pinned version that is not servable is a typed refusal in every
  *      environment — never another version, never the dev seed.
  *
+ *   4. REACH (K12-7). The default is coverage-monotonic: a newer approved
+ *      version that holds a qualified pool for ONE subject only is HELD
+ *      (typed `narrower_than_serving_default`) and the serving default keeps
+ *      every other subject's pool at every grade — under the plain semver
+ *      rule it won, and every other subject lost its pool. A session replays
+ *      from the version it pinned (its `bankRef` when `bankParams` carries no
+ *      version), whatever the default is by then.
+ *
  * The fake-DB cases need no Postgres; the last suite repeats the ordering +
- * pinning proof and the v2 content round trip on a real database (unique
- * bank id, cleaned up).
+ * pinning proof, the v2 content round trip and the reach proof on a real
+ * database (unique bank ids, cleaned up).
  */
 import { test, beforeEach, afterEach, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import {
   BankVersionUnavailableError,
+  acceptedNarrowerVersions,
   buildBaselineSnapshotFromDb,
   clearBankCacheForTest,
   compareBankVersions,
   loadFrozenBank,
+  selectDefaultBankVersionFromDb,
   selectServingBankVersion,
 } from "../src/services/assessment-bank-db.js";
-import { verifySnapshot, snapshotRef } from "../src/services/baseline-bank.js";
+import { verifySnapshot, snapshotRef, subjectBankVersionsOf } from "../src/services/baseline-bank.js";
+import { resolveBaselineSnapshot, sessionSnapshotParams } from "../src/services/baseline-bank-provider.js";
+import { assessBankCoverage, gradeLabel } from "../src/services/baseline-bank-readiness.js";
+import { bankVersionReach, lostReach, summarizeReach } from "../src/services/bank-version-reach.js";
+import { baselineCoverageForGrade, BASELINE_COVERAGE_GRADES } from "../src/services/baseline-coverage.js";
+import { assessmentBankVersions } from "@aivo/db";
 import { bankRowsFromJson, fakeBankDb, readBankJson } from "./helpers/bank-json-db.js";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 
@@ -202,6 +217,301 @@ test("a pinned version that is absent — or pending in production — is a type
   );
 });
 
+/* ----------------------- K12-7: reach of the default --------------------- */
+
+/**
+ * SYNTHETIC fixture items — not curriculum content, never imported anywhere:
+ * a qualified pool for ONE subject, `perGrade` items at every grade K-12 on
+ * the authored ladder, so the pool passes every floor on its own.
+ */
+function fixtureSubjectPool(subject: string, perGrade = 4): Array<Record<string, any>> {
+  const rows: Array<Record<string, any>> = [];
+  for (let grade = 0; grade <= 12; grade += 1) {
+    for (let n = 0; n < perGrade; n += 1) {
+      rows.push({
+        itemKey: `k12-7-fixture.${subject}.g${grade}.${n}`,
+        subject,
+        skillId: `k12-7-fixture.${subject}.g${grade}.skill${n}`,
+        gradeBand: gradeLabel(grade),
+        standardCode: null,
+        surface: "multiple_choice",
+        prompt: `K12-7 fixture item (synthetic, not curriculum content): ${subject} grade ${gradeLabel(grade)} #${n}`,
+        choices: [
+          { id: "a", label: "Fixture choice A" },
+          { id: "b", label: "Fixture choice B" },
+        ],
+        answerKey: "a",
+        hints: [],
+        modalities: ["visual"],
+        lightReading: false,
+        irtA: 1,
+        irtB: Number(((grade - 4) * 0.55).toFixed(2)),
+        irtC: 0,
+        calibrationMethod: "authored_provisional",
+        calibrationSampleSize: 0,
+        calibrationRunId: null,
+      });
+    }
+  }
+  return rows;
+}
+
+const NARROW_MATH = fixtureSubjectPool("math");
+const reachItems = (rows: Array<Record<string, any>>) =>
+  rows.map((r) => ({ subject: r.subject, gradeBand: r.gradeBand ?? null, measure: r.measure ?? null, contentLanguage: r.contentLanguage ?? null }));
+/** Every learner × grade × selection the reach cases replay. */
+const REACH_GRID = ["legacy-pin-learner-a", "5f0c3a52-7a4e-4d0b-9a55-1c2b3d4e5f60"].flatMap((learnerId) =>
+  [null, "K", "3", "7", "Grade 10", "12"].flatMap((gradeBand) =>
+    [undefined, "discovery-v1"].map((selectionVersion) => ({ learnerId, gradeBand, countPerSubject: 6, selectionVersion })),
+  ),
+);
+const subjectsOf = (snapshot: { items: Array<{ baseline: { subjectId?: string } }> }) =>
+  [...new Set(snapshot.items.map((it) => it.baseline.subjectId))].sort();
+/** The frozen version rows exactly as the loader reads them from this in-memory database. */
+const frozenRowsOf = (bank: ReturnType<typeof fakeBankDb>): Promise<any[]> =>
+  bank.db.select().from(assessmentBankVersions).where().orderBy();
+const v2Only = () => fakeBankDb([{ id: "v2id", version: "v2.0.0", reviewState: "approved" }], { v2id: V2_ROWS });
+const v2ThenNarrow = (reviewState = "approved") =>
+  fakeBankDb(
+    [
+      { id: "v2id", version: "v2.0.0", reviewState: "approved" },
+      { id: "v3id", version: "v3.0.0", reviewState },
+    ],
+    { v2id: V2_ROWS, v3id: NARROW_MATH },
+  );
+
+test("K12-7 hazard, characterized: the plain semver rule hands the default to a one-subject version that no start can use", () => {
+  const rows = [
+    { version: "v2.0.0", reviewState: "approved" },
+    { version: "v3.0.0", reviewState: "approved" },
+  ];
+  // Without reach (the rule before K12-7) the newest approved version simply wins…
+  assert.equal(selectServingBankVersion(rows, { prodLike: true })!.row.version, "v3.0.0");
+  // …and that version alone fails the legacy adequacy gate at every grade (one subject), so in
+  // production/staging every /start would answer bank_insufficient; elsewhere every other subject loses its pool.
+  for (const g of BASELINE_COVERAGE_GRADES.filter((g) => g.label !== "PreK")) {
+    const coverage = assessBankCoverage(NARROW_MATH, g.stored);
+    assert.equal(coverage.adequate, false, g.label);
+    assert.deepEqual(coverage.subjectsInWindow, ["math"], g.label);
+    assert.equal(assessBankCoverage(V2_ROWS as any, g.stored).adequate, true, `v2 @ ${g.label}`);
+  }
+  // The pool itself IS qualified for its one subject: math keeps every scope v2's math had.
+  const lost = lostReach(bankVersionReach(reachItems(V2_ROWS)), bankVersionReach(reachItems(NARROW_MATH)));
+  assert.ok(lost.length > 0);
+  assert.equal(lost.some((scope) => /\/(pool|section)\/math@/.test(scope)), false, "math gives nothing up");
+});
+
+test("K12-7: a newer approved version with ONE subject's pool is held; every other subject keeps its pool at every grade, in both selections", async () => {
+  process.env.NODE_ENV = "production"; // the gates fail closed here: a lost pool would throw
+  const before = v2Only();
+  const pinned = new Map<string, { ref: ReturnType<typeof snapshotRef>; subjects: Array<string | undefined> }>();
+  for (const params of REACH_GRID) {
+    const snapshot = (await buildBaselineSnapshotFromDb(before.db, params))!;
+    pinned.set(JSON.stringify(params), { ref: snapshotRef(snapshot), subjects: subjectsOf(snapshot) });
+  }
+
+  // v3.0.0 — frozen, APPROVED, a qualified math pool and nothing else — is published.
+  clearBankCacheForTest();
+  const warned: string[] = [];
+  const realWarn = console.warn;
+  console.warn = (...args: unknown[]) => void warned.push(args.map(String).join(" "));
+  let after: ReturnType<typeof v2ThenNarrow>;
+  try {
+    after = v2ThenNarrow();
+    assert.equal((await loadFrozenBank(after.db))!.version, "v2.0.0", "the serving default is unchanged");
+  } finally {
+    console.warn = realWarn;
+  }
+  assert.ok(
+    warned.some((line) => line.includes("baseline-core@v3.0.0") && line.includes("narrower_than_serving_default")),
+    "the held version is logged with its typed reason",
+  );
+
+  // A NEW start (unpinned) draws exactly the pool it drew before v3 existed: same version, same
+  // subjects, same content hash — for every grade, in the legacy and the discovery-v1 selection.
+  for (const params of REACH_GRID) {
+    const was = pinned.get(JSON.stringify(params))!;
+    const now = (await buildBaselineSnapshotFromDb(after.db, params))!;
+    assert.equal(now.bankVersion, "v2.0.0", JSON.stringify(params));
+    assert.deepEqual(subjectsOf(now), was.subjects, JSON.stringify(params));
+    assert.equal(now.itemPoolSnapshotHash, was.ref.itemPoolSnapshotHash, JSON.stringify(params));
+    assert.doesNotThrow(() => verifySnapshot(now, was.ref));
+    assert.equal(now.items.some((it) => it.baseline.id.startsWith("k12-7-fixture.")), false, "no fixture item is mixed in");
+  }
+
+  // The decision, as the inventory reports it.
+  clearBankCacheForTest();
+  const narrow = v2ThenNarrow();
+  const decision = (await selectDefaultBankVersionFromDb(narrow.db, "baseline-core", await frozenRowsOf(narrow), { prodLike: true }))!;
+  assert.equal(decision.row.version, "v2.0.0");
+  assert.equal(decision.unreviewed, false);
+  assert.equal(decision.held.length, 1);
+  assert.equal(decision.held[0].row.version, "v3.0.0");
+  assert.equal(decision.held[0].reason, "narrower_than_serving_default");
+  assert.equal(decision.held[0].keeps, "v2.0.0");
+  for (const scope of ["legacy/start@7", "legacy/pool/reading@7", "legacy/pool/science@12", "discovery-v1/start@K", "discovery-v1/section/ela.reading@3"]) {
+    assert.ok(decision.held[0].lostScopes.includes(scope), `lost ${scope}`);
+  }
+  assert.equal(decision.held[0].lostScopes.some((scope) => /\/math@/.test(scope)), false);
+  assert.deepEqual(summarizeReach(["legacy/pool/reading@K", "legacy/pool/reading@1", "legacy/pool/reading@unknown"]), [
+    "legacy/pool/reading at grade(s) K-1, no grade",
+  ]);
+});
+
+test("K12-7: only frozen, approved material is weighed — a pending newer version is neither served nor read in production", async () => {
+  process.env.NODE_ENV = "production";
+  const pendingNarrow = v2ThenNarrow("pending_review");
+  assert.equal((await loadFrozenBank(pendingNarrow.db))!.version, "v2.0.0");
+  assert.deepEqual(pendingNarrow.itemQueries, ["v2id"], "the pending version's items are never loaded to decide the default");
+  clearBankCacheForTest();
+  // A pending version that would keep every pool still does not serve: reach never substitutes for review.
+  const pendingFull = fakeBankDb(
+    [
+      { id: "v2id", version: "v2.0.0", reviewState: "approved" },
+      { id: "v3id", version: "v3.0.0", reviewState: "pending_review" },
+    ],
+    { v2id: V2_ROWS, v3id: [...V2_ROWS, ...NARROW_MATH] },
+  );
+  const bank = (await loadFrozenBank(pendingFull.db))!;
+  assert.equal(bank.version, "v2.0.0");
+  assert.equal(bank.items.length, 321);
+});
+
+test("K12-7: a newer version that keeps every pool becomes the default; a session pinned BEFORE it replays the identical snapshot", async () => {
+  // The pre-K12-7 persisted shape of a legacy session: bankParams without a
+  // version, the bank it started on in bankRef. The hash is the golden one
+  // discovery-selection.test.ts pinned for this learner on the v2 bank before
+  // any of this existed.
+  const GOLDEN_V2_HASH = "fnv1a64-d5c54759e32173dc";
+  const persisted = {
+    bankParams: { gradeBand: "7", countPerSubject: 6 },
+    bankRef: { bankId: "baseline-core", bankVersion: "v2.0.0", itemPoolSnapshotHash: GOLDEN_V2_HASH },
+  };
+  const started = await resolveBaselineSnapshot(v2Only().db, { learnerId: "legacy-pin-learner-a", ...persisted.bankParams });
+  assert.equal(started.itemPoolSnapshotHash, GOLDEN_V2_HASH);
+
+  // v3.0.0 = everything v2 holds plus the new math pool: nothing is given up, so it serves.
+  clearBankCacheForTest();
+  const superset = () =>
+    fakeBankDb(
+      [
+        { id: "v2id", version: "v2.0.0", reviewState: "approved" },
+        { id: "v3id", version: "v3.0.0", reviewState: "approved" },
+      ],
+      { v2id: V2_ROWS, v3id: [...V2_ROWS, ...NARROW_MATH] },
+    );
+  assert.equal((await loadFrozenBank(superset().db))!.version, "v3.0.0");
+
+  // The rebuild the service used before K12-7 (bankParams alone) lands on the new default and cannot replay…
+  clearBankCacheForTest();
+  const unpinned = await resolveBaselineSnapshot(superset().db, { learnerId: "legacy-pin-learner-a", ...persisted.bankParams });
+  assert.throws(() => verifySnapshot(unpinned, persisted.bankRef), /bank_snapshot_mismatch/);
+
+  // …the session's own pin rebuilds the frozen version it started on: same version, same content hash.
+  clearBankCacheForTest();
+  const params = sessionSnapshotParams("legacy-pin-learner-a", persisted);
+  assert.equal(params.bankVersion, "v2.0.0");
+  const replayed = await resolveBaselineSnapshot(superset().db, params);
+  assert.equal(replayed.bankVersion, "v2.0.0");
+  assert.equal(replayed.itemPoolSnapshotHash, GOLDEN_V2_HASH);
+  assert.doesNotThrow(() => verifySnapshot(replayed, persisted.bankRef));
+
+  // A Discovery session's own bankParams pin wins over bankRef; the dev seed is never pinned as a DB bank version.
+  assert.equal(
+    sessionSnapshotParams("l", { bankParams: { bankVersion: "v1.0.0" }, bankRef: { bankId: "baseline-core", bankVersion: "v2.0.0" } }).bankVersion,
+    "v1.0.0",
+  );
+  assert.equal(
+    "bankVersion" in sessionSnapshotParams("l", { bankParams: { gradeBand: "3" }, bankRef: { bankId: "baseline-fallback", bankVersion: "itembank-v1" } }),
+    false,
+  );
+  assert.equal("bankVersion" in sessionSnapshotParams("l", { bankParams: { gradeBand: "3" } }), false);
+});
+
+test("K12-7: the session records which bank version each subject's pool came from; a record naming another version is refused", async () => {
+  const snapshot = (await buildBaselineSnapshotFromDb(v2Only().db, { learnerId: "pin-learner", gradeBand: "5", countPerSubject: 6 }))!;
+  const sources = subjectBankVersionsOf(snapshot);
+  assert.deepEqual(Object.keys(sources), ["math", "reading", "science", "sel", "social_studies", "writing"]);
+  assert.deepEqual([...new Set(Object.values(sources))], ["v2.0.0"], "one frozen version per snapshot — never a mix");
+  // Rebuilding with the recorded map verifies; a map naming another version is a typed refusal.
+  clearBankCacheForTest();
+  const rebuilt = await buildBaselineSnapshotFromDb(v2Only().db, {
+    learnerId: "pin-learner",
+    gradeBand: "5",
+    countPerSubject: 6,
+    bankVersion: "v2.0.0",
+    subjectBankVersions: sources,
+  });
+  assert.equal(rebuilt!.itemPoolSnapshotHash, snapshot.itemPoolSnapshotHash);
+  await assert.rejects(
+    () =>
+      buildBaselineSnapshotFromDb(v2Only().db, {
+        learnerId: "pin-learner",
+        gradeBand: "5",
+        bankVersion: "v2.0.0",
+        subjectBankVersions: { ...sources, math: "v3.0.0" },
+      }),
+    (err: unknown) => err instanceof BankVersionUnavailableError && err.bankVersion === "v3.0.0",
+  );
+});
+
+test("K12-7: an operator can accept a deliberate narrowing by naming the exact version — nothing else does", async () => {
+  assert.deepEqual([...acceptedNarrowerVersions("baseline-core", {})], []);
+  assert.deepEqual(
+    [...acceptedNarrowerVersions("baseline-core", {
+      AIVO_BASELINE_BANK_ACCEPT_NARROWER: " baseline-core@v3.0.0 , other-bank@v9.0.0, @v1, baseline-core@, garbage ",
+    })],
+    ["v3.0.0"],
+  );
+  const before = process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER;
+  try {
+    process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = "other-bank@v3.0.0";
+    assert.equal((await loadFrozenBank(v2ThenNarrow().db))!.version, "v2.0.0", "another bank's acceptance changes nothing");
+    clearBankCacheForTest();
+    process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = "baseline-core@v3.0.0";
+    const narrow = v2ThenNarrow();
+    const decision = (await selectDefaultBankVersionFromDb(narrow.db, "baseline-core", await frozenRowsOf(narrow), { prodLike: true }))!;
+    assert.equal(decision.row.version, "v3.0.0");
+    assert.deepEqual(decision.held, []);
+    assert.equal(decision.acceptedNarrowing.length, 1);
+    assert.equal(decision.acceptedNarrowing[0].replaced, "v2.0.0");
+    assert.ok(decision.acceptedNarrowing[0].lostScopes.includes("legacy/pool/reading@7"));
+  } finally {
+    if (before === undefined) delete process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER;
+    else process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = before;
+  }
+});
+
+test("K12-7: each newer version is judged against the default it would replace (real v1 → v2 → narrow v3 → full v4)", () => {
+  const v1Rows = bankRowsFromJson(readBankJson("assessment-bank-v1.json"));
+  const reach: Record<string, string[]> = {
+    "v1.0.0": bankVersionReach(reachItems(v1Rows)),
+    "v2.0.0": bankVersionReach(reachItems(V2_ROWS)),
+    "v3.0.0": bankVersionReach(reachItems(NARROW_MATH)),
+    "v4.0.0": bankVersionReach(reachItems([...V2_ROWS, ...NARROW_MATH])),
+  };
+  const rows = Object.keys(reach).map((version) => ({ version, reviewState: "approved" }));
+  const pick = (versions: string[]) =>
+    selectServingBankVersion(
+      rows.filter((r) => versions.includes(r.version)),
+      { prodLike: true, reachOf: (row) => reach[row.version] },
+    )!;
+  // The committed banks: v2 keeps everything v1 validly serves, so v2 is the default (as before K12-7).
+  assert.deepEqual(lostReach(reach["v1.0.0"], reach["v2.0.0"]), []);
+  assert.equal(pick(["v1.0.0", "v2.0.0"]).row.version, "v2.0.0");
+  assert.deepEqual(pick(["v1.0.0", "v2.0.0"]).held, []);
+  // The narrow v3 is held against v2…
+  const withNarrow = pick(["v1.0.0", "v2.0.0", "v3.0.0"]);
+  assert.equal(withNarrow.row.version, "v2.0.0");
+  assert.deepEqual(withNarrow.held.map((h) => [h.row.version, h.keeps]), [["v3.0.0", "v2.0.0"]]);
+  // …and v4, which carries every v2 pool, takes over from v2 (it is never compared with the held v3).
+  const withFull = pick(["v1.0.0", "v2.0.0", "v3.0.0", "v4.0.0"]);
+  assert.equal(withFull.row.version, "v4.0.0");
+  assert.deepEqual(withFull.held.map((h) => [h.row.version, h.keeps]), [["v3.0.0", "v4.0.0"]]);
+  // A pinned load is never subject to the default rule: the held version is still exactly loadable.
+  assert.equal(selectServingBankVersion(rows, { version: "v3.0.0", prodLike: true, reachOf: (row) => reach[row.version] })!.row.version, "v3.0.0");
+});
+
 /* --------------------------- real Postgres ------------------------------ */
 
 const SKIP = dbSuiteSkip();
@@ -209,7 +519,15 @@ const URL = process.env.AIVO_TEST_DATABASE_URL || process.env.DATABASE_URL || ""
 let db: any;
 let teardown: (() => Promise<void>) | null = null;
 const BANK_ID = `pin-test-${randomUUID().slice(0, 8)}`;
+/** K12-7 reach fixture bank: the real v2 content as the serving default, then newer fixture versions. */
+const REACH_BANK_ID = `k12-7-fixture-${randomUUID().slice(0, 8)}`;
 const versionIds: string[] = [];
+let insertFixtureVersion: (
+  bankId: string,
+  version: string,
+  rows: any[],
+  opts?: { reviewState?: string; frozen?: boolean },
+) => Promise<void>;
 
 before(async () => {
   if (SKIP) return;
@@ -217,25 +535,31 @@ before(async () => {
   const provisioned = await provisionTestDatabase(URL);
   db = provisioned.db;
   teardown = provisioned.teardown;
-  const insertVersion = async (version: string, rows: any[]) => {
+  insertFixtureVersion = async (bankId, version, rows, opts = {}) => {
+    const frozen = opts.frozen ?? true;
     const [v] = await db
       .insert(assessmentBankVersions)
       .values({
-        bankId: BANK_ID,
+        bankId,
         version,
         contentHash: `sha256:${"0".repeat(64)}`,
-        reviewedBy: "bank-version-pinning test",
+        reviewedBy: "bank-version-pinning test (synthetic reviewer)",
         reviewedAt: new Date(),
-        reviewState: "approved",
-        frozen: true,
-        frozenAt: new Date(),
+        reviewState: opts.reviewState ?? "approved",
+        frozen,
+        frozenAt: frozen ? new Date() : null,
       })
       .returning();
     versionIds.push(v.id);
     await db.insert(assessmentBankItems).values(rows.map((r) => ({ ...r, bankVersionId: v.id })));
   };
+  const insertVersion = (version: string, rows: any[]) => insertFixtureVersion(BANK_ID, version, rows);
   await insertVersion("v2.0.0", V2_ROWS);
-  await insertVersion("v10.0.0", V2_ROWS.slice(0, 5).map((r) => ({ ...r, itemKey: `${r.itemKey}-v10` })));
+  // A FULL bank under the higher version (re-keyed, so a test can tell which
+  // version served). It used to be a 5-item slice — a newer version narrower
+  // than v2, which the K12-7 reach rule deliberately no longer serves; the
+  // narrow case has its own suite below.
+  await insertVersion("v10.0.0", V2_ROWS.map((r) => ({ ...r, itemKey: `${r.itemKey}-v10` })));
 });
 
 after(async () => {
@@ -263,7 +587,8 @@ test("Postgres: varchar ORDER BY puts v2 above v10; the loader still serves v10,
   );
   const latest = await loadFrozenBank(db, BANK_ID);
   assert.equal(latest!.version, "v10.0.0");
-  assert.equal(latest!.items.length, 5);
+  assert.equal(latest!.items.length, 321);
+  assert.ok(latest!.items.every((it) => it.itemKey.endsWith("-v10")));
   const pinned = await loadFrozenBank(db, BANK_ID, "v2.0.0");
   assert.equal(pinned!.version, "v2.0.0");
   assert.equal(pinned!.items.length, 321);
@@ -279,4 +604,90 @@ test("Postgres: the v2 content round-trips unchanged, so the fake-DB snapshot pi
   );
   const byKey = (items: any[]) => [...items].sort((a, b) => a.itemKey.localeCompare(b.itemKey));
   assert.deepEqual(byKey(fromDb!.items), byKey(fromFake!.items));
+});
+
+test("Postgres (K12-7): a NEWER frozen, approved version holding one subject's pool leaves every other subject and grade served as before", { skip: SKIP }, async () => {
+  const { assessmentBankVersions: versions } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const frozenRows = () =>
+    db.select().from(versions).where(and(eq(versions.bankId, REACH_BANK_ID), eq(versions.frozen, true)));
+  /** What a NEW baseline can measure from the default, per grade and subject, under both selections. */
+  const reachOfDefault = async () => {
+    clearBankCacheForTest();
+    const bank = (await loadFrozenBank(db, REACH_BANK_ID))!;
+    return {
+      version: bank.version,
+      itemCount: bank.items.length,
+      fixtureItems: bank.items.filter((it) => it.itemKey.startsWith("k12-7-fixture.")).length,
+      grades: BASELINE_COVERAGE_GRADES.filter((g) => g.label !== "PreK").map((g) => {
+        const c = baselineCoverageForGrade(bank.items, g.stored, { selection: "legacy" });
+        return {
+          grade: g.label,
+          legacyStart: c.legacy.adequate,
+          discoveryStart: c.discovery.adequate,
+          subjects: c.subjects.map((s) => [s.subject, s.itemsInWindow, s.measurable]),
+          sections: c.discovery.sections.map((s) => [s.section, s.availability, s.inWindow]),
+        };
+      }),
+    };
+  };
+  const envBefore = process.env.NODE_ENV;
+  try {
+    // The serving default: the real, review-approved v2 content.
+    await insertFixtureVersion(REACH_BANK_ID, "v2.0.0", V2_ROWS);
+    process.env.NODE_ENV = "production";
+    const before = await reachOfDefault();
+    assert.equal(before.version, "v2.0.0");
+    assert.equal(before.itemCount, 321);
+    assert.ok(before.grades.every((g) => g.legacyStart && g.discoveryStart), "v2 starts at every grade K-12");
+
+    // Published afterwards, all NEWER than the default:
+    //   v3.0.0  frozen + approved, a qualified math pool and nothing else  → held
+    //   v4.0.0  every v2 pool plus the math pool, approved but NOT frozen   → never read
+    //   v5.0.0  every v2 pool plus the math pool, frozen but pending review → never served in production
+    await insertFixtureVersion(REACH_BANK_ID, "v3.0.0", NARROW_MATH);
+    await insertFixtureVersion(REACH_BANK_ID, "v4.0.0", [...V2_ROWS, ...NARROW_MATH], { frozen: false });
+    await insertFixtureVersion(REACH_BANK_ID, "v5.0.0", [...V2_ROWS, ...NARROW_MATH], { reviewState: "pending_review" });
+
+    for (const env of ["production", "staging", "test"]) {
+      process.env.NODE_ENV = env;
+      assert.deepEqual(await reachOfDefault(), before, `${env}: reach of the default is unchanged`);
+    }
+
+    process.env.NODE_ENV = "production";
+    clearBankCacheForTest();
+    const decision = (await selectDefaultBankVersionFromDb(db, REACH_BANK_ID, await frozenRows(), { prodLike: true }))!;
+    assert.equal(decision.row.version, "v2.0.0");
+    assert.deepEqual(
+      decision.held.map((h) => [h.row.version, h.reason, h.keeps]),
+      [["v3.0.0", "narrower_than_serving_default", "v2.0.0"]],
+      "only the approved narrow version is held: the pending and the unfrozen one were never candidates",
+    );
+    for (const scope of ["legacy/start@K", "legacy/start@12", "legacy/pool/reading@6", "legacy/pool/writing@12", "discovery-v1/start@9"]) {
+      assert.ok(decision.held[0].lostScopes.includes(scope), `v3 would give up ${scope}`);
+    }
+
+    // The held version is still exactly loadable by a pin (it is frozen and approved) — it is only not the default.
+    clearBankCacheForTest();
+    assert.equal((await loadFrozenBank(db, REACH_BANK_ID, "v3.0.0"))!.items.length, NARROW_MATH.length);
+    // The unfrozen and (in production) the pending version are not loadable even by a pin.
+    assert.equal(await loadFrozenBank(db, REACH_BANK_ID, "v4.0.0"), null);
+    assert.equal(await loadFrozenBank(db, REACH_BANK_ID, "v5.0.0"), null);
+
+    // Once the full version is review-approved it keeps every pool and becomes the default.
+    await db.update(versions).set({ reviewState: "approved" }).where(and(eq(versions.bankId, REACH_BANK_ID), eq(versions.version, "v5.0.0")));
+    const afterApproval = await reachOfDefault();
+    assert.equal(afterApproval.version, "v5.0.0");
+    assert.equal(afterApproval.fixtureItems, NARROW_MATH.length);
+    assert.ok(afterApproval.grades.every((g) => g.legacyStart && g.discoveryStart));
+    for (const [i, g] of afterApproval.grades.entries()) {
+      for (const [subject, inWindow] of g.subjects) {
+        const was = before.grades[i].subjects.find((s) => s[0] === subject)!;
+        assert.ok((inWindow as number) >= (was[1] as number), `${subject} @ ${g.grade} keeps its pool`);
+      }
+    }
+  } finally {
+    process.env.NODE_ENV = envBefore;
+    clearBankCacheForTest();
+  }
 });

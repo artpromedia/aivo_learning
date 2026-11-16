@@ -80,7 +80,7 @@ import {
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { applyBaselineDeliveryLevel } from "./curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "./baseline-decision-provenance.js";
-import { resolveBaselineSnapshot } from "./baseline-bank-provider.js";
+import { resolveBaselineSnapshot, sessionSnapshotParams } from "./baseline-bank-provider.js";
 import {
   measuredInLanguageBySubject,
   placementLanguageResult,
@@ -505,7 +505,8 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   try {
     snapshot = persisted.generatedBank
       ? makeSnapshot(persisted.generatedBank)
-      : await resolveBaselineSnapshot(db, { learnerId: learner.id, ...persisted.bankParams });
+      : // The frozen bank version the session PINNED, never the default by now.
+        await resolveBaselineSnapshot(db, sessionSnapshotParams(learner.id, persisted));
   } catch (err: any) {
     const ref = newSupportRef();
     log?.error?.({ err_message: err?.message, session_id: row.id, ref }, "baseline_finalize_failed");

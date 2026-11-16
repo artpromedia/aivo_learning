@@ -1,0 +1,1976 @@
+{
+  "label": "local disposable PostgreSQL 16 with the committed v1 and v2 banks imported at d4c36e9e94054ec3c614f195da79e800829a0281",
+  "notAStagingOrProductionInventory": true,
+  "statement": "This is NOT a staging or production inventory. It describes a throwaway local database and says nothing about what any deployed environment holds; the live answer for a deployment is the same command run with that deployment's operator credentials.",
+  "environment": {
+    "database": "PostgreSQL 16.15, local, disposable (database aivo_agent_placement, created from the migrated template and dropped after use)",
+    "banksImportedWith": [
+      "DATABASE_URL=... pnpm assessment:bank:import",
+      "DATABASE_URL=... pnpm assessment:bank:import:v2"
+    ],
+    "banksImportedAtGitSha": "d4c36e9e94054ec3c614f195da79e800829a0281",
+    "bankFiles": {
+      "packages/item-bank/data/assessment-bank-v1.json": {
+        "sha256": "8f38346c6d6f65619caf87b0f408499a27aea9ae13999d35752a2e70b30a786c",
+        "importedContentHash": "sha256:1af80d398bd5c141d974abd5161c1ef09f30df407f98eb2e42bb677c7ef1e52c",
+        "items": 12
+      },
+      "packages/item-bank/data/assessment-bank-v2.json": {
+        "sha256": "9763b35897e77ae4dbafc5ae6fdbf4c53917c83773d59281e3cf803fc08b1112",
+        "importedContentHash": "sha256:3e29d98d49f1f03414f16fdaac48ee54c3e510c64b787052c167b6b2b23d94aa",
+        "items": 321
+      }
+    },
+    "inventoryCode": "the K12-7 working tree of services/assessment-svc on top of 05478a50857271f63003fa9af4e822aef38bf3bb (the bank files are byte-identical at both SHAs)",
+    "runOn": "2026-11-16"
+  },
+  "importedBanks": {
+    "command": "DATABASE_URL=postgres://<local>/aivo_agent_placement pnpm assessment:bank:inventory --json",
+    "exitCode": 0,
+    "report": {
+      "inventoryVersion": "bank-inventory/1",
+      "source": {
+        "kind": "db"
+      },
+      "bankId": "baseline-core",
+      "versions": [
+        {
+          "version": "v2.0.0",
+          "reviewState": "approved",
+          "frozen": true,
+          "frozenAt": "2026-11-16T16:30:21.116Z",
+          "contentHash": "sha256:3e29d98d49f1f03414f16fdaac48ee54c3e510c64b787052c167b6b2b23d94aa",
+          "itemCount": 321
+        },
+        {
+          "version": "v1.0.0",
+          "reviewState": "approved",
+          "frozen": true,
+          "frozenAt": "2026-11-16T16:29:47.826Z",
+          "contentHash": "sha256:1af80d398bd5c141d974abd5161c1ef09f30df407f98eb2e42bb677c7ef1e52c",
+          "itemCount": 12
+        }
+      ],
+      "winning": {
+        "production": "v2.0.0",
+        "nonProduction": "v2.0.0"
+      },
+      "versionOrdering": {
+        "preSemverWinning": {
+          "production": "v2.0.0",
+          "nonProduction": "v2.0.0"
+        },
+        "differs": false
+      },
+      "selection": {
+        "rule": "coverage-monotonic/1",
+        "excludedVersions": [
+          {
+            "version": "v1.0.0",
+            "reason": "superseded",
+            "items": 12
+          }
+        ],
+        "excludedItemsByReason": {
+          "superseded": 12
+        },
+        "acceptedNarrowing": []
+      },
+      "inspected": {
+        "version": "v2.0.0",
+        "reviewState": "approved",
+        "frozen": true,
+        "selectedBy": "winning_production"
+      },
+      "integrity": {
+        "storedContentHash": "sha256:3e29d98d49f1f03414f16fdaac48ee54c3e510c64b787052c167b6b2b23d94aa",
+        "recomputedContentHash": "sha256:3e29d98d49f1f03414f16fdaac48ee54c3e510c64b787052c167b6b2b23d94aa",
+        "contentHashMatches": true,
+        "servingDigest": "sha256:ce2e7ebbbbb15f5640ba08cece09b1d259fa950b461b840a28ebacd1a0a6117e"
+      },
+      "blueprint": {
+        "version": "discovery-coverage/1",
+        "hash": "sha256:61e5c9dc5dbb577284b103beb70f5c690115ad0937d606045a3c2cfcedeb58c5",
+        "provisionalPolicy": {
+          "blueprintVersion": "discovery-coverage/1",
+          "signOff": "IMPLEMENTATION-CONTRACT \u00a79 Q4 (product + psychometrics)",
+          "constants": {
+            "DISCOVERY_V1_MATH_ITEM_CAP": 8,
+            "DISCOVERY_V1_READING_ITEM_CAP": 8,
+            "DISCOVERY_V1_WRITING_ITEM_CAP": 6,
+            "DISCOVERY_V1_SEL_MIN_TASKS": 4,
+            "DISCOVERY_V1_PREREQUISITE_DEPTH": 4
+          }
+        }
+      },
+      "items": {
+        "total": 321,
+        "bySubject": {
+          "math": 82,
+          "reading": 81,
+          "science": 50,
+          "sel": 22,
+          "social_studies": 41,
+          "writing": 45
+        },
+        "bySectionGrade": {
+          "math": {
+            "1": 7,
+            "2": 6,
+            "3": 7,
+            "4": 6,
+            "5": 7,
+            "6": 6,
+            "7": 6,
+            "8": 6,
+            "9": 6,
+            "10": 6,
+            "11": 6,
+            "12": 6,
+            "K": 7
+          },
+          "ela.reading": {
+            "1": 6,
+            "2": 7,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 7,
+            "7": 6,
+            "8": 6,
+            "9": 6,
+            "10": 6,
+            "11": 6,
+            "12": 6,
+            "K": 7
+          },
+          "ela.writing": {
+            "2": 4,
+            "3": 4,
+            "4": 5,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "sel": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "K": 3
+          },
+          "speech": {}
+        },
+        "excludedBySubjectGrade": {
+          "science": {
+            "1": 4,
+            "2": 4,
+            "3": 5,
+            "4": 4,
+            "5": 5,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "social_studies": {
+            "3": 4,
+            "4": 5,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          }
+        },
+        "withoutIrt": 0
+      },
+      "surfaces": {
+        "multiple_choice": 321
+      },
+      "contentColumns": {
+        "measure": {
+          "unrecorded": 321
+        },
+        "contentLanguage": {
+          "unrecorded": 321
+        },
+        "responseModes": {
+          "unrecorded": 321
+        },
+        "withRubric": 0,
+        "notServedAsScoredAcademic": 0
+      },
+      "accessPaths": {
+        "lightReading": 93,
+        "modalities": {
+          "visual": 63,
+          "auditory": 50,
+          "kinesthetic": 1,
+          "reading": 273
+        },
+        "auditoryBySection": {
+          "math": 10,
+          "ela.reading": 19,
+          "ela.writing": 1,
+          "sel": 10,
+          "speech": 0
+        }
+      },
+      "calibration": {
+        "byMethod": {
+          "authored_provisional": {
+            "items": 309,
+            "sampleSizeMin": 0,
+            "sampleSizeMax": 0,
+            "zeroSample": 309
+          },
+          "field_calibrated_2pl": {
+            "items": 12,
+            "sampleSizeMin": 590,
+            "sampleSizeMax": 1105,
+            "zeroSample": 0
+          }
+        },
+        "runIds": []
+      },
+      "servingClamp": {
+        "maxAbsDifficulty": 3,
+        "outside": 74,
+        "bySubjectGrade": {
+          "math": {
+            "9": 2,
+            "10": 5,
+            "11": 6,
+            "12": 6
+          },
+          "reading": {
+            "9": 2,
+            "10": 5,
+            "11": 6,
+            "12": 6
+          },
+          "science": {
+            "9": 1,
+            "10": 3,
+            "11": 4,
+            "12": 4
+          },
+          "social_studies": {
+            "9": 1,
+            "10": 3,
+            "11": 4,
+            "12": 4
+          },
+          "writing": {
+            "9": 1,
+            "10": 3,
+            "11": 4,
+            "12": 4
+          }
+        }
+      },
+      "gradeCoverage": [
+        {
+          "grade": "K",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 27,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 26,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 8,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 13,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "1",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 33,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 32,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "thin",
+              "reason": "no_items_for_grade",
+              "inWindow": 13,
+              "ladderMissing": [
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 16,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "2",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 40,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 38,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "thin",
+              "reason": "no_items_for_grade",
+              "inWindow": 17,
+              "ladderMissing": [
+                "1",
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 19,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "3",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 46,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 45,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "thin",
+              "reason": "no_items_for_grade",
+              "inWindow": 21,
+              "ladderMissing": [
+                "1",
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 22,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "4",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 45,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 44,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "thin",
+              "reason": "no_items_for_grade",
+              "inWindow": 25,
+              "ladderMissing": [
+                "1",
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 19,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "5",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 44,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 44,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "thin",
+              "reason": "no_items_for_grade",
+              "inWindow": 29,
+              "ladderMissing": [
+                "1"
+              ]
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 16,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "6",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 44,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 43,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 29,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 12,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "7",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 43,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 43,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 29,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 9,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "8",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 43,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 43,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 28,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 6,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "9",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 42,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 43,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 28,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "thin",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 3,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "10",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 36,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 36,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 24,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "11",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 30,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 30,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 20,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        },
+        {
+          "grade": "12",
+          "adequate": true,
+          "sections": {
+            "math": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 24,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 24,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "available",
+              "reason": null,
+              "inWindow": 16,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": []
+        }
+      ],
+      "eligibility": {
+        "uncalibratedPolicy": "frozen-bank rows always carry IRT parameters and are served whatever their calibration method (authored_provisional items back only a provisional claim); only an item with no IRT parameters (a bank JSON only) is excluded, as uncalibrated_no_irt",
+        "legacy": {
+          "eligible": 321,
+          "bySubject": {
+            "math": 82,
+            "reading": 81,
+            "science": 50,
+            "sel": 22,
+            "social_studies": 41,
+            "writing": 45
+          },
+          "byGrade": {
+            "1": 20,
+            "2": 25,
+            "3": 29,
+            "4": 29,
+            "5": 29,
+            "6": 28,
+            "7": 24,
+            "8": 24,
+            "9": 24,
+            "10": 24,
+            "11": 24,
+            "12": 24,
+            "K": 17
+          },
+          "bySubjectGrade": {
+            "math": {
+              "1": 7,
+              "2": 6,
+              "3": 7,
+              "4": 6,
+              "5": 7,
+              "6": 6,
+              "7": 6,
+              "8": 6,
+              "9": 6,
+              "10": 6,
+              "11": 6,
+              "12": 6,
+              "K": 7
+            },
+            "reading": {
+              "1": 6,
+              "2": 7,
+              "3": 6,
+              "4": 6,
+              "5": 6,
+              "6": 7,
+              "7": 6,
+              "8": 6,
+              "9": 6,
+              "10": 6,
+              "11": 6,
+              "12": 6,
+              "K": 7
+            },
+            "science": {
+              "1": 4,
+              "2": 4,
+              "3": 5,
+              "4": 4,
+              "5": 5,
+              "6": 4,
+              "7": 4,
+              "8": 4,
+              "9": 4,
+              "10": 4,
+              "11": 4,
+              "12": 4
+            },
+            "sel": {
+              "1": 3,
+              "2": 4,
+              "3": 3,
+              "4": 3,
+              "5": 3,
+              "6": 3,
+              "K": 3
+            },
+            "social_studies": {
+              "3": 4,
+              "4": 5,
+              "5": 4,
+              "6": 4,
+              "7": 4,
+              "8": 4,
+              "9": 4,
+              "10": 4,
+              "11": 4,
+              "12": 4
+            },
+            "writing": {
+              "2": 4,
+              "3": 4,
+              "4": 5,
+              "5": 4,
+              "6": 4,
+              "7": 4,
+              "8": 4,
+              "9": 4,
+              "10": 4,
+              "11": 4,
+              "12": 4
+            }
+          },
+          "byDifficultyBand": {
+            "-3 <= b < -2": 14,
+            "-2 <= b < -1": 38,
+            "-1 <= b < 0": 52,
+            "0 <= b < 1": 54,
+            "1 <= b < 2": 45,
+            "2 <= b <= 3": 44,
+            "b > 3 (served at 3)": 74
+          },
+          "bySubjectDifficultyBand": {
+            "math": {
+              "-3 <= b < -2": 6,
+              "-2 <= b < -1": 12,
+              "-1 <= b < 0": 11,
+              "0 <= b < 1": 11,
+              "1 <= b < 2": 13,
+              "2 <= b <= 3": 10,
+              "b > 3 (served at 3)": 19
+            },
+            "reading": {
+              "-3 <= b < -2": 5,
+              "-2 <= b < -1": 12,
+              "-1 <= b < 0": 12,
+              "0 <= b < 1": 11,
+              "1 <= b < 2": 12,
+              "2 <= b <= 3": 10,
+              "b > 3 (served at 3)": 19
+            },
+            "science": {
+              "-2 <= b < -1": 5,
+              "-1 <= b < 0": 9,
+              "-3 <= b < -2": 1,
+              "0 <= b < 1": 9,
+              "1 <= b < 2": 6,
+              "2 <= b <= 3": 8,
+              "b > 3 (served at 3)": 12
+            },
+            "sel": {
+              "-3 <= b < -2": 2,
+              "-2 <= b < -1": 7,
+              "-1 <= b < 0": 5,
+              "0 <= b < 1": 6,
+              "1 <= b < 2": 2
+            },
+            "social_studies": {
+              "-1 <= b < 0": 7,
+              "0 <= b < 1": 8,
+              "1 <= b < 2": 6,
+              "2 <= b <= 3": 8,
+              "b > 3 (served at 3)": 12
+            },
+            "writing": {
+              "-2 <= b < -1": 2,
+              "-1 <= b < 0": 8,
+              "0 <= b < 1": 9,
+              "1 <= b < 2": 6,
+              "2 <= b <= 3": 8,
+              "b > 3 (served at 3)": 12
+            }
+          },
+          "byContentLanguage": {
+            "unrecorded": 321
+          },
+          "byResponseMode": {
+            "unrecorded": 321
+          },
+          "bySupportMode": {
+            "support_prompt:hint": 321,
+            "auditory_path": 50,
+            "light_reading": 93
+          },
+          "byCalibrationMethod": {
+            "authored_provisional": 309,
+            "field_calibrated_2pl": 12
+          },
+          "excluded": {
+            "total": 0,
+            "byReason": {},
+            "byReasonSubject": {}
+          }
+        },
+        "discovery-v1": {
+          "eligible": 230,
+          "bySubject": {
+            "math": 82,
+            "reading": 81,
+            "sel": 22,
+            "writing": 45
+          },
+          "byGrade": {
+            "1": 16,
+            "2": 21,
+            "3": 20,
+            "4": 20,
+            "5": 20,
+            "6": 20,
+            "7": 16,
+            "8": 16,
+            "9": 16,
+            "10": 16,
+            "11": 16,
+            "12": 16,
+            "K": 17
+          },
+          "bySubjectGrade": {
+            "math": {
+              "1": 7,
+              "2": 6,
+              "3": 7,
+              "4": 6,
+              "5": 7,
+              "6": 6,
+              "7": 6,
+              "8": 6,
+              "9": 6,
+              "10": 6,
+              "11": 6,
+              "12": 6,
+              "K": 7
+            },
+            "reading": {
+              "1": 6,
+              "2": 7,
+              "3": 6,
+              "4": 6,
+              "5": 6,
+              "6": 7,
+              "7": 6,
+              "8": 6,
+              "9": 6,
+              "10": 6,
+              "11": 6,
+              "12": 6,
+              "K": 7
+            },
+            "sel": {
+              "1": 3,
+              "2": 4,
+              "3": 3,
+              "4": 3,
+              "5": 3,
+              "6": 3,
+              "K": 3
+            },
+            "writing": {
+              "2": 4,
+              "3": 4,
+              "4": 5,
+              "5": 4,
+              "6": 4,
+              "7": 4,
+              "8": 4,
+              "9": 4,
+              "10": 4,
+              "11": 4,
+              "12": 4
+            }
+          },
+          "byDifficultyBand": {
+            "-3 <= b < -2": 13,
+            "-2 <= b < -1": 33,
+            "-1 <= b < 0": 36,
+            "0 <= b < 1": 37,
+            "1 <= b < 2": 33,
+            "2 <= b <= 3": 28,
+            "b > 3 (served at 3)": 50
+          },
+          "bySubjectDifficultyBand": {
+            "math": {
+              "-3 <= b < -2": 6,
+              "-2 <= b < -1": 12,
+              "-1 <= b < 0": 11,
+              "0 <= b < 1": 11,
+              "1 <= b < 2": 13,
+              "2 <= b <= 3": 10,
+              "b > 3 (served at 3)": 19
+            },
+            "reading": {
+              "-3 <= b < -2": 5,
+              "-2 <= b < -1": 12,
+              "-1 <= b < 0": 12,
+              "0 <= b < 1": 11,
+              "1 <= b < 2": 12,
+              "2 <= b <= 3": 10,
+              "b > 3 (served at 3)": 19
+            },
+            "sel": {
+              "-3 <= b < -2": 2,
+              "-2 <= b < -1": 7,
+              "-1 <= b < 0": 5,
+              "0 <= b < 1": 6,
+              "1 <= b < 2": 2
+            },
+            "writing": {
+              "-2 <= b < -1": 2,
+              "-1 <= b < 0": 8,
+              "0 <= b < 1": 9,
+              "1 <= b < 2": 6,
+              "2 <= b <= 3": 8,
+              "b > 3 (served at 3)": 12
+            }
+          },
+          "byContentLanguage": {
+            "unrecorded": 230
+          },
+          "byResponseMode": {
+            "unrecorded": 230
+          },
+          "bySupportMode": {
+            "support_prompt:hint": 230,
+            "auditory_path": 40,
+            "light_reading": 78
+          },
+          "byCalibrationMethod": {
+            "authored_provisional": 221,
+            "field_calibrated_2pl": 9
+          },
+          "excluded": {
+            "total": 91,
+            "byReason": {
+              "out_of_blueprint": 91
+            },
+            "byReasonSubject": {
+              "out_of_blueprint": {
+                "science": 50,
+                "social_studies": 41
+              }
+            }
+          }
+        }
+      },
+      "gaps": [
+        "ela.writing: thin at grade(s) 1-5 (no_items_for_grade: fewer than 4 in-window items or a prerequisite-ladder grade missing)",
+        "sel: unsupported at grade(s) 10-12 (no_age_appropriate_sel_tasks: no in-window item(s))",
+        "sel: thin at grade(s) 9 (no_age_appropriate_sel_tasks: fewer than 4 in-window item(s))",
+        "speech: unsupported at grade(s) K-12 (no_reviewed_speech_tasks: no learner tasks in discovery-coverage/1; governed external evidence only)",
+        "serving clamp: 74 item(s) have authored |b| > 3 and are served flattened to \u00b13 (estimates at the clamp are floor/ceiling-bound)",
+        "calibration: 309 of 321 item(s) are authored_provisional with sample size 0 (not field-calibrated)"
+      ]
+    }
+  },
+  "emptyDatabase": {
+    "description": "The same command against a second throwaway database created from the same migrated template, with no bank version imported.",
+    "command": "DATABASE_URL=postgres://<local>/aivo_agent_placement_empty pnpm assessment:bank:inventory --json",
+    "exitCode": 0,
+    "exitCodeWithRequireServable": {
+      "scriptExit": 2,
+      "throughRootPnpmScript": 1
+    },
+    "report": {
+      "inventoryVersion": "bank-inventory/1",
+      "source": {
+        "kind": "db"
+      },
+      "bankId": "baseline-core",
+      "versions": [],
+      "winning": {
+        "production": null,
+        "nonProduction": null
+      },
+      "versionOrdering": {
+        "preSemverWinning": {
+          "production": null,
+          "nonProduction": null
+        },
+        "differs": false
+      },
+      "selection": {
+        "rule": "coverage-monotonic/1",
+        "excludedVersions": [],
+        "excludedItemsByReason": {},
+        "acceptedNarrowing": []
+      },
+      "inspected": null,
+      "integrity": null,
+      "blueprint": {
+        "version": "discovery-coverage/1",
+        "hash": "sha256:61e5c9dc5dbb577284b103beb70f5c690115ad0937d606045a3c2cfcedeb58c5",
+        "provisionalPolicy": {
+          "blueprintVersion": "discovery-coverage/1",
+          "signOff": "IMPLEMENTATION-CONTRACT \u00a79 Q4 (product + psychometrics)",
+          "constants": {
+            "DISCOVERY_V1_MATH_ITEM_CAP": 8,
+            "DISCOVERY_V1_READING_ITEM_CAP": 8,
+            "DISCOVERY_V1_WRITING_ITEM_CAP": 6,
+            "DISCOVERY_V1_SEL_MIN_TASKS": 4,
+            "DISCOVERY_V1_PREREQUISITE_DEPTH": 4
+          }
+        }
+      },
+      "items": {
+        "total": 0,
+        "bySubject": {},
+        "bySectionGrade": {
+          "math": {},
+          "ela.reading": {},
+          "ela.writing": {},
+          "sel": {},
+          "speech": {}
+        },
+        "excludedBySubjectGrade": {},
+        "withoutIrt": 0
+      },
+      "surfaces": {},
+      "contentColumns": {
+        "measure": {},
+        "contentLanguage": {},
+        "responseModes": {},
+        "withRubric": 0,
+        "notServedAsScoredAcademic": 0
+      },
+      "accessPaths": {
+        "lightReading": 0,
+        "modalities": {},
+        "auditoryBySection": {
+          "math": 0,
+          "ela.reading": 0,
+          "ela.writing": 0,
+          "sel": 0,
+          "speech": 0
+        }
+      },
+      "calibration": {
+        "byMethod": {},
+        "runIds": []
+      },
+      "servingClamp": {
+        "maxAbsDifficulty": 3,
+        "outside": 0,
+        "bySubjectGrade": {}
+      },
+      "gradeCoverage": [
+        {
+          "grade": "K",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of K; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of K; 4 are required (SUBJECT_THETA_MIN_ITEMS)"
+          ]
+        },
+        {
+          "grade": "1",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "K"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "K"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 1; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) K (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 1; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) K (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "2",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "1",
+                "K"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "1",
+                "K"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "1",
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 2; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 1, K (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 2; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 1, K (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "3",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "2",
+                "1",
+                "K"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "2",
+                "1",
+                "K"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "2",
+                "1",
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 3; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 2, 1, K (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 3; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 2, 1, K (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "4",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "3",
+                "2",
+                "1",
+                "K"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "3",
+                "2",
+                "1",
+                "K"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "3",
+                "2",
+                "1",
+                "K"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 4; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 3, 2, 1, K (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 4; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 3, 2, 1, K (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "5",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "4",
+                "3",
+                "2",
+                "1"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "4",
+                "3",
+                "2",
+                "1"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "4",
+                "3",
+                "2",
+                "1"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 5; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 4, 3, 2, 1 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 5; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 4, 3, 2, 1 (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "6",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "5",
+                "4",
+                "3",
+                "2"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "5",
+                "4",
+                "3",
+                "2"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "5",
+                "4",
+                "3",
+                "2"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 6; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 5, 4, 3, 2 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 6; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 5, 4, 3, 2 (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "7",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "6",
+                "5",
+                "4",
+                "3"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "6",
+                "5",
+                "4",
+                "3"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "6",
+                "5",
+                "4",
+                "3"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 7; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 6, 5, 4, 3 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 7; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 6, 5, 4, 3 (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "8",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "7",
+                "6",
+                "5",
+                "4"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "7",
+                "6",
+                "5",
+                "4"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "7",
+                "6",
+                "5",
+                "4"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 8; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 7, 6, 5, 4 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 8; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 7, 6, 5, 4 (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "9",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "8",
+                "7",
+                "6",
+                "5"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "8",
+                "7",
+                "6",
+                "5"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "8",
+                "7",
+                "6",
+                "5"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 9; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 8, 7, 6, 5 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 9; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 8, 7, 6, 5 (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "10",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "9",
+                "8",
+                "7",
+                "6"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "9",
+                "8",
+                "7",
+                "6"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "9",
+                "8",
+                "7",
+                "6"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 10; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 9, 8, 7, 6 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 10; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 9, 8, 7, 6 (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "11",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "10",
+                "9",
+                "8",
+                "7"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "10",
+                "9",
+                "8",
+                "7"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "10",
+                "9",
+                "8",
+                "7"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 11; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 10, 9, 8, 7 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 11; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 10, 9, 8, 7 (ladder depth 4 below the enrolled grade)"
+          ]
+        },
+        {
+          "grade": "12",
+          "adequate": false,
+          "sections": {
+            "math": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "11",
+                "10",
+                "9",
+                "8"
+              ]
+            },
+            "ela.reading": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "11",
+                "10",
+                "9",
+                "8"
+              ]
+            },
+            "ela.writing": {
+              "availability": "unsupported",
+              "reason": "no_items_for_grade",
+              "inWindow": 0,
+              "ladderMissing": [
+                "11",
+                "10",
+                "9",
+                "8"
+              ]
+            },
+            "sel": {
+              "availability": "unsupported",
+              "reason": "no_age_appropriate_sel_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            },
+            "speech": {
+              "availability": "unsupported",
+              "reason": "no_reviewed_speech_tasks",
+              "inWindow": 0,
+              "ladderMissing": []
+            }
+          },
+          "blockers": [
+            "math: only 0 item(s) within 3 grade(s) of 12; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "math: no prerequisite probe at grade(s) 11, 10, 9, 8 (ladder depth 4 below the enrolled grade)",
+            "ela.reading: only 0 item(s) within 3 grade(s) of 12; 4 are required (SUBJECT_THETA_MIN_ITEMS)",
+            "ela.reading: no prerequisite probe at grade(s) 11, 10, 9, 8 (ladder depth 4 below the enrolled grade)"
+          ]
+        }
+      ],
+      "eligibility": {
+        "uncalibratedPolicy": "frozen-bank rows always carry IRT parameters and are served whatever their calibration method (authored_provisional items back only a provisional claim); only an item with no IRT parameters (a bank JSON only) is excluded, as uncalibrated_no_irt",
+        "legacy": {
+          "eligible": 0,
+          "bySubject": {},
+          "byGrade": {},
+          "bySubjectGrade": {},
+          "byDifficultyBand": {},
+          "bySubjectDifficultyBand": {},
+          "byContentLanguage": {},
+          "byResponseMode": {},
+          "bySupportMode": {},
+          "byCalibrationMethod": {},
+          "excluded": {
+            "total": 0,
+            "byReason": {},
+            "byReasonSubject": {}
+          }
+        },
+        "discovery-v1": {
+          "eligible": 0,
+          "bySubject": {},
+          "byGrade": {},
+          "bySubjectGrade": {},
+          "byDifficultyBand": {},
+          "bySubjectDifficultyBand": {},
+          "byContentLanguage": {},
+          "byResponseMode": {},
+          "bySupportMode": {},
+          "byCalibrationMethod": {},
+          "excluded": {
+            "total": 0,
+            "byReason": {},
+            "byReasonSubject": {}
+          }
+        }
+      },
+      "gaps": [
+        "no versions of bank baseline-core exist",
+        "start blocked (math/reading floors) at grade(s) K-12: math: only 0 item(s) within 3 grade(s) of K; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: only 0 item(s) within 3 grade(s) of K; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: only 0 item(s) within 3 grade(s) of 1; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) K (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 1; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) K (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 2; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 1, K (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 2; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 1, K (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 3; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 2, 1, K (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 3; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 2, 1, K (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 4; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 3, 2, 1, K (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 4; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 3, 2, 1, K (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 5; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 4, 3, 2, 1 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 5; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 4, 3, 2, 1 (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 6; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 5, 4, 3, 2 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 6; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 5, 4, 3, 2 (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 7; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 6, 5, 4, 3 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 7; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 6, 5, 4, 3 (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 8; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 7, 6, 5, 4 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 8; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 7, 6, 5, 4 (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 9; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 8, 7, 6, 5 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 9; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 8, 7, 6, 5 (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 10; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 9, 8, 7, 6 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 10; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 9, 8, 7, 6 (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 11; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 10, 9, 8, 7 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 11; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 10, 9, 8, 7 (ladder depth 4 below the enrolled grade); math: only 0 item(s) within 3 grade(s) of 12; 4 are required (SUBJECT_THETA_MIN_ITEMS); math: no prerequisite probe at grade(s) 11, 10, 9, 8 (ladder depth 4 below the enrolled grade); ela.reading: only 0 item(s) within 3 grade(s) of 12; 4 are required (SUBJECT_THETA_MIN_ITEMS); ela.reading: no prerequisite probe at grade(s) 11, 10, 9, 8 (ladder depth 4 below the enrolled grade)",
+        "math: unsupported at grade(s) K-12 (no_items_for_grade: no in-window item(s))",
+        "ela.reading: unsupported at grade(s) K-12 (no_items_for_grade: no in-window item(s))",
+        "ela.writing: unsupported at grade(s) K-12 (no_items_for_grade: no in-window item(s))",
+        "sel: unsupported at grade(s) K-12 (no_age_appropriate_sel_tasks: no in-window item(s))",
+        "speech: unsupported at grade(s) K-12 (no_reviewed_speech_tasks: no learner tasks in discovery-coverage/1; governed external evidence only)"
+      ]
+    }
+  }
+}

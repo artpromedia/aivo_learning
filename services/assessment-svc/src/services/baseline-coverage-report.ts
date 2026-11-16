@@ -17,6 +17,7 @@
 import { createHash } from "node:crypto";
 import { SUBJECT_THETA_MIN_ITEMS } from "@aivo/adaptive-baseline";
 import { compareBankVersions, selectServingBankVersion } from "./assessment-bank-db.js";
+import { bankVersionReach } from "./bank-version-reach.js";
 import { MIN_ITEMS_IN_WINDOW, MIN_SUBJECTS_IN_WINDOW } from "./baseline-bank-readiness.js";
 import { baselineGradeWindow } from "./baseline-grade-window.js";
 import {
@@ -110,9 +111,22 @@ export function buildBaselineCoverageReport(
       sha256: createHash("sha256").update(f.raw).digest("hex"),
     };
   });
+  // The serving rule is coverage-monotonic (K12-7): a newer approved file
+  // that would give up a pool an older approved one serves does not win.
   const winner = selectServingBankVersion(
     parsed.map((p) => ({ version: p.bank.version, reviewState: p.reviewState, file: p })),
-    { prodLike: true },
+    {
+      prodLike: true,
+      reachOf: (row) =>
+        bankVersionReach(
+          inventoryItemsFromBankJson(row.file.bank).map((it) => ({
+            subject: it.subject,
+            gradeBand: it.gradeBand,
+            measure: it.measure ?? null,
+            contentLanguage: it.contentLanguage ?? null,
+          })),
+        ),
+    },
   );
   const serving = winner ? column(winner.row.file) : null;
   const others = parsed

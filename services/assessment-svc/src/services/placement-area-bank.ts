@@ -8,9 +8,11 @@
  * contracts' `derivePlacementAreas`). This module answers the bank half from
  * the served items themselves, never from a hard-coded list:
  *
- *   - served bank = THE serving rule (`selectServingBankVersion`, the same
- *     rule `loadFrozenBank` and the bank inventory use) over the frozen
- *     versions of the bank; with none, outside production/staging only, the
+ *   - served bank = THE serving rule (`selectDefaultBankVersionFromDb`, the
+ *     same coverage-monotonic rule `loadFrozenBank` and the bank inventory
+ *     use — a newer approved version that would give up a pool the default
+ *     serves is held, so it never removes a subject from this answer) over
+ *     the frozen versions of the bank; with none, outside production/staging only, the
  *     dev seed the baseline falls back to (`buildBaselineSnapshot` stamps the
  *     same identity);
  *   - placement item = an item a snapshot may score as a placement
@@ -31,7 +33,7 @@ import { BASELINE_FALLBACK_BANK, BASELINE_FALLBACK_SUBJECTS } from "@aivo/item-b
 import {
   BASELINE_BANK_ID,
   isProdLike,
-  selectServingBankVersion,
+  selectDefaultBankVersionFromDb,
   servesAsScoredAcademicItem,
 } from "./assessment-bank-db.js";
 
@@ -103,10 +105,20 @@ export async function loadServedPlacementBank(
   const prodLike = options.prodLike ?? isProdLike();
   const seedFallback = options.seedFallback ?? bankId === BASELINE_BANK_ID;
   const frozen = await db
-    .select({ id: assessmentBankVersions.id, version: assessmentBankVersions.version, reviewState: assessmentBankVersions.reviewState })
+    .select({
+      id: assessmentBankVersions.id,
+      version: assessmentBankVersions.version,
+      reviewState: assessmentBankVersions.reviewState,
+      contentHash: assessmentBankVersions.contentHash,
+    })
     .from(assessmentBankVersions)
     .where(and(eq(assessmentBankVersions.bankId, bankId), eq(assessmentBankVersions.frozen, true)));
-  const serving = selectServingBankVersion<{ id: string; version: string; reviewState: string }>(frozen, { prodLike });
+  const serving = await selectDefaultBankVersionFromDb<{ id: string; version: string; reviewState: string; contentHash: string }>(
+    db,
+    bankId,
+    frozen,
+    { prodLike },
+  );
   if (!serving) return !prodLike && seedFallback ? seedPlacementBank() : null;
   const key = `${bankId}@${serving.row.version}`;
   let subjects = subjectsByVersion.get(key);

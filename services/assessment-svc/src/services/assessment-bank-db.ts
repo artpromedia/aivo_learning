@@ -37,9 +37,13 @@ import type { DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem, type SnapshotItemRole } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
 import { snapshotContentLanguage } from "./placement-locale.js";
+import { servesAsScoredAcademicItem, servesInDiscoverySection } from "./bank-item-eligibility.js";
+import { bankVersionReach, lostReach, summarizeReach } from "./bank-version-reach.js";
+import { baselineGradeWindow } from "./baseline-grade-window.js";
 import {
   assessBankCoverage,
   assessCoverageBlueprint,
+  assessLegacySelectionPool,
   assessSnapshotCoverage,
   blueprintReportAsBankCoverage,
   BankInsufficientError,
@@ -194,31 +198,222 @@ export interface BankVersionCandidate {
 }
 
 /**
- * THE serving rule, shared by `loadFrozenBank` and the operational bank
- * inventory so both always name the same winner:
+ * The default-selection rule this build serves by (K12-7). Recorded on the
+ * inventory so an operator can tell which rule produced a winner.
+ */
+export const BANK_DEFAULT_RULE = "coverage-monotonic/1";
+
+/**
+ * Why an approved, frozen version is NOT the default although it is newer
+ * than the one that serves. Closed set.
+ */
+export type BankVersionHeldReason = "narrower_than_serving_default";
+
+/** An approved frozen version the default rule passed over, with what it would have given up. */
+export interface HeldBankVersion<V> {
+  row: V;
+  reason: BankVersionHeldReason;
+  /** The version that keeps serving instead. */
+  keeps: string;
+  /** Reach scopes (bank-version-reach.ts) the serving default holds and this version does not. */
+  lostScopes: string[];
+}
+
+/** A version that became the default although narrower, because an operator named it. */
+export interface AcceptedNarrowerBankVersion<V> {
+  row: V;
+  /** The default it replaced. */
+  replaced: string;
+  lostScopes: string[];
+}
+
+export interface ServingBankSelection<V> {
+  row: V;
+  unreviewed: boolean;
+  /** Newer approved versions that were not selected (empty for a pinned load and without `reachOf`). */
+  held: HeldBankVersion<V>[];
+  /** Narrowings an operator explicitly accepted on the way to `row`. */
+  acceptedNarrowing: AcceptedNarrowerBankVersion<V>[];
+}
+
+export interface SelectServingBankVersionOptions<V> {
+  version?: string;
+  prodLike: boolean;
+  /**
+   * The reach of a version (`bankVersionReach` over ALL its items). Given, the
+   * default is COVERAGE-MONOTONIC; absent, it is the plain semver-latest
+   * approved row (callers that cannot see items — none in the serving path).
+   */
+  reachOf?: (row: V) => readonly string[];
+  /**
+   * Versions (exact `version` strings of this bank) an operator accepted as
+   * the default although narrower — `AIVO_BASELINE_BANK_ACCEPT_NARROWER`.
+   */
+  acceptNarrower?: ReadonlySet<string>;
+}
+
+/**
+ * Operator acceptance of a narrower default, by exact version:
+ * `AIVO_BASELINE_BANK_ACCEPT_NARROWER="<bankId>@<version>[,<bankId>@<version>…]"`.
+ * Unset (every deployment today) accepts nothing. Returns the accepted
+ * versions of `bankId`. A malformed entry accepts nothing.
+ */
+export function acceptedNarrowerVersions(
+  bankId: string,
+  env: Record<string, string | undefined> = process.env,
+): Set<string> {
+  const out = new Set<string>();
+  for (const entry of String(env.AIVO_BASELINE_BANK_ACCEPT_NARROWER ?? "").split(",")) {
+    const trimmed = entry.trim();
+    const at = trimmed.indexOf("@");
+    if (at <= 0 || at === trimmed.length - 1) continue;
+    if (trimmed.slice(0, at) === bankId) out.add(trimmed.slice(at + 1));
+  }
+  return out;
+}
+
+/**
+ * THE serving rule, shared by `loadFrozenBank`, the served placement areas
+ * and the operational bank inventory so all of them always name the same
+ * winner:
  *   - pinned (`version` given): exactly that frozen row; served when
  *     approved, or — outside production/staging only — when pending (with the
  *     same loud warning as the latest rule);
- *   - latest: the semver-highest APPROVED frozen row; outside
- *     production/staging, the semver-highest frozen row of any review state
- *     when none is approved.
+ *   - default: over the APPROVED frozen rows in semver order, oldest first,
+ *     a newer version takes over only when it keeps every reach scope the
+ *     current default validly serves (`reachOf`; see bank-version-reach.ts).
+ *     A newer version that would give a scope up is HELD with the typed
+ *     reason `narrower_than_serving_default` and the older default keeps
+ *     serving — publishing a pool for one subject can never remove another
+ *     subject's pool, or turn a start that worked into `bank_insufficient`.
+ *     An operator can accept a deliberate narrowing by naming the exact
+ *     version (`acceptNarrower`). Outside production/staging, the
+ *     semver-highest frozen row of any review state when none is approved.
+ * A snapshot is always drawn from ONE version, approved and frozen: the rule
+ * never mixes versions and never promotes pending or unfrozen material.
  * `frozenVersions` must already be the FROZEN rows of one bankId.
  */
 export function selectServingBankVersion<V extends BankVersionCandidate>(
   frozenVersions: readonly V[],
-  opts: { version?: string; prodLike: boolean },
-): { row: V; unreviewed: boolean } | null {
+  opts: SelectServingBankVersionOptions<V>,
+): ServingBankSelection<V> | null {
   if (opts.version !== undefined) {
     const row = frozenVersions.find((v) => v.version === opts.version);
     if (!row) return null;
-    if (row.reviewState === "approved") return { row, unreviewed: false };
-    return opts.prodLike ? null : { row, unreviewed: true };
+    if (row.reviewState === "approved") return { row, unreviewed: false, held: [], acceptedNarrowing: [] };
+    return opts.prodLike ? null : { row, unreviewed: true, held: [], acceptedNarrowing: [] };
   }
   const ordered = [...frozenVersions].sort((a, b) => compareBankVersions(b.version, a.version));
-  const approved = ordered.find((v) => v.reviewState === "approved");
-  if (approved) return { row: approved, unreviewed: false };
-  if (ordered.length > 0 && !opts.prodLike) return { row: ordered[0], unreviewed: true };
-  return null;
+  const approved = ordered.filter((v) => v.reviewState === "approved");
+  if (approved.length === 0) {
+    if (ordered.length > 0 && !opts.prodLike) return { row: ordered[0], unreviewed: true, held: [], acceptedNarrowing: [] };
+    return null;
+  }
+  if (!opts.reachOf || approved.length === 1) {
+    return { row: approved[0], unreviewed: false, held: [], acceptedNarrowing: [] };
+  }
+  // Oldest first: each newer version is judged against the default it would replace.
+  const ascending = [...approved].reverse();
+  let serving = ascending[0];
+  const held: HeldBankVersion<V>[] = [];
+  const acceptedNarrowing: AcceptedNarrowerBankVersion<V>[] = [];
+  for (const candidate of ascending.slice(1)) {
+    const lostScopes = lostReach(opts.reachOf(serving), opts.reachOf(candidate));
+    if (lostScopes.length === 0) {
+      serving = candidate;
+    } else if (opts.acceptNarrower?.has(candidate.version)) {
+      acceptedNarrowing.push({ row: candidate, replaced: serving.version, lostScopes });
+      serving = candidate;
+    } else {
+      held.push({ row: candidate, reason: "narrower_than_serving_default", keeps: serving.version, lostScopes });
+    }
+  }
+  // A version held against an older default is still held once a later one serves.
+  return { row: serving, unreviewed: false, held: held.map((h) => ({ ...h, keeps: serving.version })), acceptedNarrowing };
+}
+
+function loadedItemFromRow(r: any): LoadedItem {
+  return {
+    itemKey: r.itemKey,
+    subject: r.subject,
+    skillId: r.skillId,
+    graphSkillId: typeof r.graphSkillId === "string" && r.graphSkillId ? r.graphSkillId : null,
+    subDomain: typeof r.subDomain === "string" && r.subDomain ? r.subDomain : null,
+    standardCode: typeof r.standardCode === "string" && r.standardCode ? r.standardCode : null,
+    gradeBand: r.gradeBand ?? null,
+    surface: r.surface,
+    prompt: r.prompt,
+    choices: r.choices,
+    answerKey: r.answerKey,
+    hints: r.hints ?? [],
+    modalities: r.modalities ?? [],
+    lightReading: Boolean(r.lightReading),
+    irtA: Number(r.irtA),
+    irtB: Number(r.irtB),
+    irtC: Number(r.irtC ?? 0),
+    calibrationMethod: typeof r.calibrationMethod === "string" && r.calibrationMethod ? r.calibrationMethod : "authored",
+    calibrationRunId: r.calibrationRunId ?? null,
+    measure: typeof r.measure === "string" ? r.measure : null,
+    contentLanguage: typeof r.contentLanguage === "string" ? r.contentLanguage : null,
+  };
+}
+
+/** A frozen version row with the columns the loader reads. */
+interface FrozenVersionRow extends BankVersionCandidate {
+  id: string;
+  contentHash: string;
+}
+
+/**
+ * One frozen version's items, cached by bankId@version (a frozen version is
+ * immutable). The caller has already decided the version may be read here
+ * (it is pinned-servable, or approved and being weighed for the default).
+ */
+async function loadVersionBank(db: any, bankId: string, row: FrozenVersionRow): Promise<LoadedBank> {
+  const cacheKey = `${bankId}@${row.version}`;
+  const hit = cache.get(cacheKey);
+  if (hit) return hit;
+  const versionId = row.id;
+  const rows = await db.select().from(assessmentBankItems).where(eq(assessmentBankItems.bankVersionId, versionId));
+  const bank: LoadedBank = { version: row.version, contentHash: row.contentHash, items: rows.map(loadedItemFromRow) };
+  cache.set(cacheKey, bank);
+  return bank;
+}
+
+/** Reach per bankId@version and resolved grade window (the legacy gate reads the window from the environment). */
+const reachCache = new Map<string, string[]>();
+
+/**
+ * THE default serving rule over a database: `selectServingBankVersion` with
+ * each approved version's reach computed from its own items. Reads only the
+ * bank tables. With no approved version, or exactly one, no item is read to
+ * decide (there is nothing to compare). `frozenVersions` must be the FROZEN
+ * rows of `bankId` (with `id`, `version`, `reviewState`, `contentHash`).
+ */
+export async function selectDefaultBankVersionFromDb<V extends FrozenVersionRow>(
+  db: any,
+  bankId: string,
+  frozenVersions: readonly V[],
+  opts: { prodLike: boolean },
+): Promise<ServingBankSelection<V> | null> {
+  const approved = frozenVersions.filter((v) => v.reviewState === "approved");
+  if (approved.length < 2) return selectServingBankVersion(frozenVersions, { prodLike: opts.prodLike });
+  const window = baselineGradeWindow();
+  const reach = new Map<string, string[]>();
+  for (const row of approved) {
+    const key = `${bankId}@${row.version}|${window.below}/${window.above}`;
+    let scopes = reachCache.get(key);
+    if (!scopes) {
+      scopes = bankVersionReach((await loadVersionBank(db, bankId, row)).items);
+      reachCache.set(key, scopes);
+    }
+    reach.set(row.version, scopes);
+  }
+  return selectServingBankVersion(frozenVersions, {
+    prodLike: opts.prodLike,
+    reachOf: (row) => reach.get(row.version) ?? [],
+    acceptNarrower: acceptedNarrowerVersions(bankId),
+  });
 }
 
 /**
@@ -242,6 +437,11 @@ export function selectServingBankVersion<V extends BankVersionCandidate>(
  *      is not servable here; the latest rule is never substituted for it.
  *      The cache is keyed bankId@version (`@latest` for the unpinned rule),
  *      so a pinned load never answers from another version's entry.
+ *   4. Reach (K12-7). The unpinned default is coverage-monotonic
+ *      (`selectDefaultBankVersionFromDb`): a newer approved version that
+ *      would give up a pool or a start the serving default validly measures
+ *      is HELD (typed `narrower_than_serving_default`, logged here, listed by
+ *      the inventory) and the older default keeps serving.
  */
 export async function loadFrozenBank(
   db: any,
@@ -257,7 +457,10 @@ export async function loadFrozenBank(
     .from(assessmentBankVersions)
     .where(and(eq(assessmentBankVersions.bankId, bankId), eq(assessmentBankVersions.frozen, true)))
     .orderBy(desc(assessmentBankVersions.version));
-  const serving = selectServingBankVersion<any>(frozenVersions, { version, prodLike: isProdLike() });
+  const serving =
+    version !== undefined
+      ? selectServingBankVersion<any>(frozenVersions, { version, prodLike: isProdLike() })
+      : await selectDefaultBankVersionFromDb<any>(db, bankId, frozenVersions, { prodLike: isProdLike() });
   if (!serving) return null;
   const selected = serving.row;
   if (serving.unreviewed) {
@@ -266,84 +469,31 @@ export async function loadFrozenBank(
         `(review_state=${selected.reviewState}) because NODE_ENV is not production/staging.`,
     );
   }
-  const rows = await db
-    .select()
-    .from(assessmentBankItems)
-    .where(eq(assessmentBankItems.bankVersionId, selected.id));
-  const items: LoadedItem[] = rows.map((r: any) => ({
-    itemKey: r.itemKey,
-    subject: r.subject,
-    skillId: r.skillId,
-    graphSkillId: typeof r.graphSkillId === "string" && r.graphSkillId ? r.graphSkillId : null,
-    subDomain: typeof r.subDomain === "string" && r.subDomain ? r.subDomain : null,
-    standardCode: typeof r.standardCode === "string" && r.standardCode ? r.standardCode : null,
-    gradeBand: r.gradeBand ?? null,
-    surface: r.surface,
-    prompt: r.prompt,
-    choices: r.choices,
-    answerKey: r.answerKey,
-    hints: r.hints ?? [],
-    modalities: r.modalities ?? [],
-    lightReading: Boolean(r.lightReading),
-    irtA: Number(r.irtA),
-    irtB: Number(r.irtB),
-    irtC: Number(r.irtC ?? 0),
-    calibrationMethod: typeof r.calibrationMethod === "string" && r.calibrationMethod ? r.calibrationMethod : "authored",
-    calibrationRunId: r.calibrationRunId ?? null,
-    measure: typeof r.measure === "string" ? r.measure : null,
-    contentLanguage: typeof r.contentLanguage === "string" ? r.contentLanguage : null,
-  }));
-  const bank: LoadedBank = { version: selected.version, contentHash: selected.contentHash, items };
+  for (const held of serving.held) {
+    console.warn(
+      `[assessment-svc] bank ${bankId}@${held.row.version} is approved and frozen but is NOT the default ` +
+        `(${held.reason}): it would give up ${held.lostScopes.length} scope(s) that ${bankId}@${held.keeps} serves — ` +
+        `${summarizeReach(held.lostScopes).join("; ")}. ${bankId}@${held.keeps} keeps serving. Publish a version that ` +
+        `also carries those pools, or accept the narrowing with AIVO_BASELINE_BANK_ACCEPT_NARROWER=${bankId}@${held.row.version}.`,
+    );
+  }
+  for (const accepted of serving.acceptedNarrowing) {
+    console.warn(
+      `[assessment-svc] bank ${bankId}@${accepted.row.version} replaced ${bankId}@${accepted.replaced} as the default ` +
+        `by operator acceptance (AIVO_BASELINE_BANK_ACCEPT_NARROWER) although it gives up ${accepted.lostScopes.length} ` +
+        `scope(s): ${summarizeReach(accepted.lostScopes).join("; ")}.`,
+    );
+  }
+  const bank = await loadVersionBank(db, bankId, selected);
   cache.set(cacheKey, bank);
   return bank;
 }
 
 /* ------------------------ Serving eligibility ---------------------------- */
 
-/**
- * The source language items are authored in, and so the language every
- * snapshot is served in today: the snapshot's `contentLanguage` is decided per
- * subject by the locale certification gate (`snapshotContentLanguage`,
- * K-T0), which serves the source language until a subject's placement items
- * are certified AND reviewed in the learner's language (K-T4).
- */
-export const SERVED_CONTENT_LANGUAGE = "en";
-
-/**
- * Whether an item may be served as a SCORED ACADEMIC item in a snapshot
- * (legacy selection scores every item it serves; the adult capability counts
- * what legacy selection could serve): its measure is the academic one and its
- * content is in the served language. NULL = not recorded = an item imported
- * before migration 0297 — eligible, so every existing bank (v1 / v2 and any
- * deployed one) selects byte-identically and in-flight snapshot hashes keep
- * verifying. Only an item whose recorded measure / language says otherwise —
- * a reviewed Speech or SEL task, content in another language — is excluded:
- * contract §1.2 forbids an academic Speech / SEL score.
- */
-export function servesAsScoredAcademicItem(it: { measure: string | null; contentLanguage: string | null }): boolean {
-  return (it.measure === null || it.measure === "academic_irt") && servesInSnapshotLanguage(it);
-}
-
-function servesInSnapshotLanguage(it: { contentLanguage: string | null }): boolean {
-  return it.contentLanguage === null || it.contentLanguage === SERVED_CONTENT_LANGUAGE;
-}
-
-/**
- * `discovery-v1` eligibility: in the served language, and either academic
- * (NULL / academic_irt) or carrying exactly its blueprint section's measure
- * (an SEL task in the SEL section). A Speech task's section has no learner
- * tasks, so it is never selected either way. The bank inventory judges its
- * per-grade blueprint coverage over the same items.
- */
-export function servesInDiscoverySection(
-  it: { subject: string; measure: string | null; contentLanguage: string | null },
-  bp: DiscoveryCoverageBlueprint,
-): boolean {
-  if (!servesInSnapshotLanguage(it)) return false;
-  if (it.measure === null || it.measure === "academic_irt") return true;
-  const key = sectionForBankSubject(it.subject);
-  return key !== null && bp.sections.some((s) => s.key === key && s.measure === it.measure);
-}
+// The item-level filters live in bank-item-eligibility.ts (shared with the
+// reach guard and the inventory); re-exported for every existing importer.
+export { SERVED_CONTENT_LANGUAGE, servesAsScoredAcademicItem, servesInDiscoverySection } from "./bank-item-eligibility.js";
 
 /** Deterministic 32-bit hash for stable per-learner item selection. */
 function hash32(s: string): number {
@@ -405,6 +555,16 @@ export interface BuildFromDbParams {
    */
   bankVersion?: string;
   /**
+   * The bank version each subject's items were drawn from, as the session
+   * recorded it at start (raw bank subject → version; K12-7). A snapshot is
+   * drawn from ONE version, so every entry equals `bankVersion`; an entry
+   * naming another version means the session was composed by a build that
+   * mixes versions, which this one cannot rebuild — a typed
+   * `BankVersionUnavailableError`, never a single-version substitute. Absent
+   * on every session started before it was recorded.
+   */
+  subjectBankVersions?: Readonly<Record<string, string>>;
+  /**
    * The selection algorithm the session pinned at start. Absent = the legacy
    * algorithm, byte-identical (in-flight snapshot hashes keep verifying);
    * `"discovery-v1"` = the four-area coverage-blueprint selection. Typed as a
@@ -444,6 +604,24 @@ export class BankVersionUnavailableError extends Error {
   }
 }
 
+/**
+ * No frozen, review-approved bank version is servable in production/staging
+ * (an empty bank database, only pending versions, only unfrozen ones). Typed
+ * (K12-7) so `/start` can answer the refusal by code: it used to be a plain
+ * `Error`, which reached the client as an untyped 500.
+ */
+export class BankUnavailableError extends Error {
+  readonly code = "bank_unavailable";
+  readonly reason = "no_servable_bank";
+
+  constructor(readonly bankId: string) {
+    super(
+      "assessment-svc: no frozen assessment bank found — refusing to serve a baseline from synthetic content in production. Import a curriculum-reviewed bank (pnpm assessment:bank:import).",
+    );
+    this.name = "BankUnavailableError";
+  }
+}
+
 function isBaselineSelectionVersion(v: unknown): v is BaselineSelectionVersion {
   return typeof v === "string" && (BASELINE_SELECTION_VERSIONS as readonly string[]).includes(v);
 }
@@ -468,12 +646,11 @@ export async function buildBaselineSnapshotFromDb(
   const bank = db ? await loadFrozenBank(db, BASELINE_BANK_ID, params.bankVersion) : null;
   if (!bank) {
     if (params.bankVersion !== undefined) throw new BankVersionUnavailableError(BASELINE_BANK_ID, params.bankVersion);
-    if (isProdLike()) {
-      throw new Error(
-        "assessment-svc: no frozen assessment bank found — refusing to serve a baseline from synthetic content in production. Import a curriculum-reviewed bank (pnpm assessment:bank:import).",
-      );
-    }
+    if (isProdLike()) throw new BankUnavailableError(BASELINE_BANK_ID);
     return null;
+  }
+  for (const sourceVersion of Object.values(params.subjectBankVersions ?? {})) {
+    if (sourceVersion !== bank.version) throw new BankVersionUnavailableError(BASELINE_BANK_ID, sourceVersion);
   }
   if (selectionVersion !== undefined) {
     return buildDiscoverySnapshot(bank, params, SELECTION_BLUEPRINTS[selectionVersion]);
@@ -506,6 +683,26 @@ export async function buildBaselineSnapshotFromDb(
       `[assessment-svc] bank coverage is inadequate for grade band "${gradeBand ?? "unknown"}": ` +
         `${coverage.blockers.join("; ")}. Serving anyway because NODE_ENV is not production/staging.`,
     );
+  }
+
+  // POOL ADEQUACY (K12-7). The gate above counts items inside the
+  // ENV-resolved window (delivery-policy/2 reaches down to K), but the pool
+  // below is drawn from the FIXED ±GRADE_WINDOW. With a widened gate a bank
+  // holding only far-below-grade items passed it and the selection then held
+  // nothing: the run opened with no item to serve. The pool the learner will
+  // actually draw from must meet the same floors. Under the default window
+  // this is the gate's own verdict, so nothing changes there.
+  if (coverage.adequate) {
+    const pool = assessLegacySelectionPool(legacyItems, gradeBand);
+    if (!pool.adequate) {
+      if (isProdLike()) {
+        throw new BankInsufficientError(pool, assessCoverageBlueprint(legacyItems, gradeBand, DISCOVERY_COVERAGE_BLUEPRINT_V1));
+      }
+      console.warn(
+        `[assessment-svc] the legacy selection pool is inadequate for grade band "${gradeBand ?? "unknown"}": ` +
+          `${pool.blockers.join("; ")}. Serving anyway because NODE_ENV is not production/staging.`,
+      );
+    }
   }
 
   // GRADE-WINDOW SELECTION. The pool a learner draws from is bounded to
@@ -746,4 +943,5 @@ function buildDiscoverySnapshot(
 /** Test seam: clear the in-process frozen-bank cache. */
 export function clearBankCacheForTest(): void {
   cache.clear();
+  reachCache.clear();
 }

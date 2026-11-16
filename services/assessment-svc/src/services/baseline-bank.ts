@@ -257,6 +257,22 @@ export function snapshotRef(s: BankSnapshot): BankSnapshotRef {
 }
 
 /**
+ * The bank version each subject's items came from (raw bank subject →
+ * version), for the session's own record (K12-7). A snapshot is drawn from
+ * one bank version, so every subject names `snapshot.bankVersion`; the map is
+ * what a session persists so the source of each subject's pool is stated per
+ * subject rather than implied. Sorted by subject; items without a subject are
+ * not listed.
+ */
+export function subjectBankVersionsOf(snapshot: Pick<BankSnapshot, "bankVersion" | "items">): Record<string, string> {
+  const subjects = new Set<string>();
+  for (const it of snapshot.items) {
+    if (it.baseline.subjectId) subjects.add(it.baseline.subjectId);
+  }
+  return Object.fromEntries([...subjects].sort().map((subject) => [subject, snapshot.bankVersion]));
+}
+
+/**
  * Re-pin a session to its bank. Throws if the rebuilt snapshot's id/version
  * differs or its content hash drifted — so a server can never silently score
  * a learner against a different bank than the one the session started on.

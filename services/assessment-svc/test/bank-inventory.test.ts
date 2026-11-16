@@ -28,14 +28,19 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { stableStringify } from "@aivo/aivo-intelligence-contracts";
 import {
+  DIFFICULTY_BANDS,
   HASH_NEUTRAL_VALUES,
+  NO_DIFFICULTY_BAND,
   bankInventoryFromFile,
   bankInventoryReport,
   compressGrades,
+  difficultyBandOf,
   inventoryItemsFromBankJson,
   preSemverServingVersion,
   recomputeImportContentHash,
   renderBankInventory,
+  tabulateInventory,
+  type InventoryItem,
 } from "../src/services/bank-inventory.js";
 import { SERVED_CONTENT_LANGUAGE, selectServingBankVersion } from "../src/services/assessment-bank-db.js";
 import { readBankJson } from "./helpers/bank-json-db.js";
@@ -282,6 +287,91 @@ test("the recomputed content hash is the importer's and moves with any hashed co
 
 /* ---------------------------- real Postgres ------------------------------ */
 
+test("K12-7 file mode: eligible v2 items per selection — by subject, grade, difficulty band, language, response and support mode", () => {
+  const r = bankInventoryFromFile(V2 as any, "packages/item-bank/data/assessment-bank-v2.json");
+  assert.equal(r.selection, null, "a file has no versions to choose between");
+  const sum = (m: Record<string, number>) => Object.values(m).reduce((a, b) => a + b, 0);
+
+  // Legacy selection may serve every v2 item (none records a non-academic measure or another language).
+  const legacy = r.eligibility.legacy;
+  assert.equal(legacy.eligible, 321);
+  assert.deepEqual(legacy.excluded, { total: 0, byReason: {}, byReasonSubject: {} });
+  assert.deepEqual(legacy.bySubject, r.items.bySubject);
+  assert.equal(sum(legacy.byGrade), 321);
+  assert.deepEqual(Object.keys(legacy.byGrade).sort(), ["1", "10", "11", "12", "2", "3", "4", "5", "6", "7", "8", "9", "K"]);
+  for (const [subject, cells] of Object.entries(legacy.bySubjectGrade)) assert.equal(sum(cells), legacy.bySubject[subject], subject);
+  // Every item is in exactly one difficulty band; the two clamp bands hold what the serving clamp flattens.
+  assert.equal(sum(legacy.byDifficultyBand), 321);
+  assert.ok(Object.keys(legacy.byDifficultyBand).every((band) => (DIFFICULTY_BANDS as readonly string[]).includes(band)));
+  assert.equal(
+    (legacy.byDifficultyBand[DIFFICULTY_BANDS[0]] ?? 0) + (legacy.byDifficultyBand[DIFFICULTY_BANDS[DIFFICULTY_BANDS.length - 1]] ?? 0),
+    r.servingClamp.outside,
+  );
+  assert.deepEqual(legacy.byContentLanguage, { unrecorded: 321 });
+  assert.deepEqual(legacy.byResponseMode, { unrecorded: 321 });
+  assert.equal((legacy.bySupportMode["support_prompt:hint"] ?? 0) + (legacy.bySupportMode["support_prompt:worked_example"] ?? 0), 321);
+  assert.equal(legacy.bySupportMode.auditory_path, r.accessPaths.modalities.auditory);
+  assert.equal(legacy.bySupportMode.light_reading, r.accessPaths.lightReading);
+  assert.deepEqual(legacy.byCalibrationMethod, { authored_provisional: 309, field_calibrated_2pl: 12 });
+
+  // discovery-v1 never administers science or social studies: excluded, by name, with their counts.
+  const discovery = r.eligibility["discovery-v1"];
+  assert.equal(discovery.eligible, 230);
+  assert.deepEqual(discovery.bySubject, { math: 82, reading: 81, writing: 45, sel: 22 });
+  assert.deepEqual(discovery.excluded, {
+    total: 91,
+    byReason: { out_of_blueprint: 91 },
+    byReasonSubject: { out_of_blueprint: { science: 50, social_studies: 41 } },
+  });
+  assert.equal(discovery.eligible + discovery.excluded.total, r.items.total);
+
+  const text = renderBankInventory(r);
+  assert.match(text, /eligible items, legacy selection: 321 of 321/);
+  assert.match(text, /eligible items, discovery-v1 selection: 230 of 321/);
+  assert.match(text, /excluded: 91 — out_of_blueprint 91 \(science 50, social_studies 41\)/);
+  assert.match(text, /uncalibrated policy: frozen-bank rows always carry IRT parameters/);
+});
+
+test("K12-7: every exclusion reason is counted by name — wrong language, measure mismatch, no learner tasks, no IRT", () => {
+  assert.deepEqual(
+    [-3.5, -3, -2.5, -2, -0.01, 0, 1, 2, 3, 3.01].map(difficultyBandOf),
+    [0, 1, 1, 2, 3, 4, 5, 6, 6, 7].map((i) => DIFFICULTY_BANDS[i]),
+  );
+  assert.equal(difficultyBandOf(null), NO_DIFFICULTY_BAND);
+  const base = inventoryItemsFromBankJson(V2 as any);
+  const math = base.find((it) => it.subject === "math")!;
+  const reading = base.find((it) => it.subject === "reading")!;
+  const sel = base.find((it) => it.subject === "sel")!;
+  const items: InventoryItem[] = [
+    math,
+    { ...math, itemKey: "fixture.math.es", contentLanguage: "es-MX" },
+    { ...reading, itemKey: "fixture.reading.as-sel", measure: "sel_task" },
+    { ...sel, itemKey: "fixture.sel.task", measure: "sel_task", responseModes: ["touch", "speech"] },
+    { ...reading, itemKey: "fixture.speech.task", subject: "speech", measure: "communication_measure" },
+    { ...math, itemKey: "fixture.math.no-irt", irtA: null, irtB: null, irtC: null },
+    { ...math, itemKey: "fixture.science", subject: "science" },
+  ];
+  const r = tabulateInventory(items);
+  // Legacy scores what it serves: only academic-measure items in the served language, with IRT.
+  assert.equal(r.eligibility.legacy.eligible, 2);
+  assert.deepEqual(r.eligibility.legacy.bySubject, { math: 1, science: 1 });
+  assert.deepEqual(r.eligibility.legacy.excluded.byReason, { wrong_language: 1, measure_mismatch: 3, uncalibrated_no_irt: 1 });
+  // discovery-v1: an SEL task serves in the SEL section only; Speech has no learner tasks; science is out of blueprint.
+  const d = r.eligibility["discovery-v1"];
+  assert.deepEqual(d.bySubject, { math: 1, sel: 1 });
+  assert.deepEqual(d.byResponseMode, { unrecorded: 1, touch: 1, speech: 1 });
+  assert.deepEqual(d.excluded.byReason, {
+    wrong_language: 1,
+    measure_mismatch: 1,
+    section_without_learner_tasks: 1,
+    uncalibrated_no_irt: 1,
+    out_of_blueprint: 1,
+  });
+  assert.deepEqual(d.excluded.byReasonSubject.section_without_learner_tasks, { speech: 1 });
+  assert.equal(d.eligible + d.excluded.total, items.length);
+  assert.equal(r.eligibility.legacy.eligible + r.eligibility.legacy.excluded.total, items.length);
+});
+
 test("the pre-semver winner is the database order's first approved row; it can differ from the semver winner", () => {
   const row = (version: string, reviewState = "approved") => ({ version, reviewState });
   // What `ORDER BY version DESC` returns for these labels (varchar collation order).
@@ -310,6 +400,8 @@ let teardown: (() => Promise<void>) | null = null;
 const BANK_ID = `inventory-test-${randomUUID().slice(0, 8)}`;
 /** A second bank whose labels (the checked-in v1.0.0 / v2.0.0 pair) order the same under both rules. */
 const SAME_ORDER_BANK_ID = `${BANK_ID}-same-order`;
+/** K12-7: a bank whose newest approved version is narrower than its default (held), beside pending / unfrozen / older ones. */
+const HELD_BANK_ID = `${BANK_ID}-held`;
 /** A bank the REAL importer writes (its non-academic item would make the 0297 rollback refuse: always deleted). */
 const IMPORTED_BANK_ID = `${BANK_ID}-imported`;
 const versionIds: string[] = [];
@@ -321,7 +413,14 @@ before(async () => {
   db = provisioned.db;
   teardown = provisioned.teardown;
   const rows = inventoryItemsFromBankJson(V2 as any);
-  const insert = async (version: string, reviewState: string, items: typeof rows, contentHash: string, bankId = BANK_ID) => {
+  const insert = async (
+    version: string,
+    reviewState: string,
+    items: typeof rows,
+    contentHash: string,
+    bankId = BANK_ID,
+    frozen = true,
+  ) => {
     const [v] = await db
       .insert(assessmentBankVersions)
       .values({
@@ -331,8 +430,8 @@ before(async () => {
         reviewedBy: "bank-inventory test",
         reviewedAt: new Date(),
         reviewState,
-        frozen: true,
-        frozenAt: new Date(),
+        frozen,
+        frozenAt: frozen ? new Date() : null,
       })
       .returning();
     versionIds.push(v.id);
@@ -340,11 +439,20 @@ before(async () => {
   };
   // The v2 content under this test's bank id, stored with the hash the
   // importer computes for it (the hash covers bankId + version), a
-  // semver-higher approved v10 (5 items, deliberately wrong stored hash) and
-  // a pending v11.
+  // semver-higher approved v10 (the same full content, deliberately wrong
+  // stored hash) and a pending v11. v10 used to be a 5-item slice — a newer
+  // version narrower than v2, which the K12-7 reach rule holds instead of
+  // serving; HELD_BANK_ID below carries that case.
   await insert("v2.0.0", "approved", rows, recomputeImportContentHash(BANK_ID, "v2.0.0", rows));
-  await insert("v10.0.0", "approved", rows.slice(0, 5), `sha256:${"1".repeat(64)}`);
+  await insert("v10.0.0", "approved", rows, `sha256:${"1".repeat(64)}`);
   await insert("v11.0.0", "pending_review", rows.slice(0, 2), `sha256:${"2".repeat(64)}`);
+  // K12-7: an approved full v2, a NEWER approved version holding five math
+  // items only (held), a newer pending version, and one never frozen.
+  await insert("v2.0.0", "approved", rows, recomputeImportContentHash(HELD_BANK_ID, "v2.0.0", rows), HELD_BANK_ID);
+  await insert("v3.0.0", "approved", rows.filter((r) => r.subject === "math").slice(0, 5), `sha256:${"5".repeat(64)}`, HELD_BANK_ID);
+  await insert("v4.0.0", "pending_review", rows.slice(0, 2), `sha256:${"6".repeat(64)}`, HELD_BANK_ID);
+  await insert("v5.0.0", "approved", rows.slice(0, 3), `sha256:${"7".repeat(64)}`, HELD_BANK_ID, false);
+  await insert("v1.0.0", "approved", rows.slice(0, 4), `sha256:${"8".repeat(64)}`, HELD_BANK_ID);
   await insert("v1.0.0", "approved", rows.slice(0, 2), `sha256:${"3".repeat(64)}`, SAME_ORDER_BANK_ID);
   await insert("v2.0.0", "approved", rows.slice(0, 3), `sha256:${"4".repeat(64)}`, SAME_ORDER_BANK_ID);
 });
@@ -388,7 +496,7 @@ test("DB mode: loader's semver winner, versions + review state, stored vs recomp
     winner.versions.map((v) => [v.version, v.reviewState, v.itemCount]),
     [
       ["v11.0.0", "pending_review", 2],
-      ["v10.0.0", "approved", 5],
+      ["v10.0.0", "approved", 321],
       ["v2.0.0", "approved", 321],
     ],
   );
@@ -492,4 +600,56 @@ test("DB mode: a bank the real importer froze verifies, its rubric re-keyed by j
   assert.equal(offline.integrity?.recomputedContentHash, r.integrity?.storedContentHash);
   assert.equal(offline.integrity?.servingDigest, r.integrity?.servingDigest);
   assert.deepEqual(r.contentColumns, offline.contentColumns);
+});
+
+test("K12-7 DB mode: the inventory names the version a new baseline is served from and every version left out, with its typed reason", { skip: SKIP }, async () => {
+  const statements: string[] = [];
+  const r = await bankInventoryReport(recordingDb(statements), { bankId: HELD_BANK_ID });
+  for (const s of statements) assert.match(s, /^\s*select\b/i, `read-only: ${s}`);
+  // The loader's own winner: the full v2, although v3 (approved, frozen) and v4 / v5 are newer.
+  const { loadFrozenBank, clearBankCacheForTest } = await import("../src/services/assessment-bank-db.js");
+  const nodeEnv = process.env.NODE_ENV;
+  try {
+    for (const env of ["production", "test"]) {
+      process.env.NODE_ENV = env;
+      clearBankCacheForTest();
+      assert.equal((await loadFrozenBank(db, HELD_BANK_ID))!.version, "v2.0.0", env);
+    }
+  } finally {
+    process.env.NODE_ENV = nodeEnv;
+    clearBankCacheForTest();
+  }
+  assert.deepEqual(r.winning, { production: "v2.0.0", nonProduction: "v2.0.0" });
+  assert.deepEqual(r.inspected, { version: "v2.0.0", reviewState: "approved", frozen: true, selectedBy: "winning_production" });
+  assert.equal(r.integrity?.contentHashMatches, true);
+  assert.equal(r.selection?.rule, "coverage-monotonic/1");
+  assert.deepEqual(
+    r.selection?.excludedVersions.map((v) => [v.version, v.reason, v.items, v.keeps ?? null]),
+    [
+      ["v5.0.0", "unfrozen", 3, null],
+      ["v4.0.0", "unapproved", 2, null],
+      ["v3.0.0", "narrower_than_serving_default", 5, "v2.0.0"],
+      ["v1.0.0", "superseded", 4, null],
+    ],
+  );
+  assert.deepEqual(r.selection?.excludedItemsByReason, { unfrozen: 3, unapproved: 2, narrower_than_serving_default: 5, superseded: 4 });
+  const held = r.selection!.excludedVersions.find((v) => v.version === "v3.0.0")!;
+  assert.ok(held.lostScopes!.includes("legacy/pool/reading@7"));
+  assert.ok(held.lostSummary!.some((line) => line.startsWith("legacy/start at grade(s) K-12")));
+  assert.deepEqual(r.selection?.acceptedNarrowing, []);
+  // The eligible counts describe the SERVED version (v2), never the held one.
+  assert.equal(r.eligibility.legacy.eligible, 321);
+  assert.equal(r.eligibility["discovery-v1"].eligible, 230);
+  assert.match(r.gaps.join("\n"), /default rule \(coverage-monotonic\/1\): v3\.0\.0 is approved and frozen but is NOT served \(narrower_than_serving_default\)/);
+  const text = renderBankInventory(r);
+  assert.match(text, /winning \(production\/staging rule\): v2\.0\.0; \(dev\/test rule\): v2\.0\.0/);
+  assert.match(
+    text,
+    /versions NOT served to a new baseline \(production\/staging\): v5\.0\.0 \[unfrozen, 3 items\]; v4\.0\.0 \[unapproved, 2 items\]; v3\.0\.0 \[narrower_than_serving_default, 5 items, v2\.0\.0 keeps serving\]; v1\.0\.0 \[superseded, 4 items\]/,
+  );
+  // An empty bank: nothing selected, nothing eligible, said plainly.
+  const none = await bankInventoryReport(db, { bankId: `${HELD_BANK_ID}-absent` });
+  assert.deepEqual(none.selection, { rule: "coverage-monotonic/1", excludedVersions: [], excludedItemsByReason: {}, acceptedNarrowing: [] });
+  assert.equal(none.eligibility.legacy.eligible, 0);
+  assert.equal(none.eligibility["discovery-v1"].eligible, 0);
 });

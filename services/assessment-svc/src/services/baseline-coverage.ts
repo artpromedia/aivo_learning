@@ -28,6 +28,7 @@ import { servesAsScoredAcademicItem, servesInDiscoverySection } from "./assessme
 import {
   assessBankCoverage,
   assessCoverageBlueprint,
+  assessLegacySelectionPool,
   parseGrade,
   type SectionAvailability,
 } from "./baseline-bank-readiness.js";
@@ -134,7 +135,16 @@ export function baselineCoverageForGrade(
   const parsedGrade = parseGrade(grade);
 
   const legacyItems = legacyServable(items);
-  const legacy = assessBankCoverage(legacyItems, grade);
+  // What a legacy /start enforces: the gate (env-resolved window) AND the pool
+  // the selection actually draws from (fixed window). Identical under the
+  // default window; under a widened gate the pool is the stricter one (K12-7).
+  const gate = assessBankCoverage(legacyItems, grade);
+  const pool = assessLegacySelectionPool(legacyItems, grade);
+  const legacy = {
+    ...gate,
+    adequate: gate.adequate && pool.adequate,
+    blockers: [...new Set([...gate.blockers, ...pool.blockers])],
+  };
 
   const discoveryItems = discoveryServable(items, bp).map((it) => ({
     subject: it.subject,

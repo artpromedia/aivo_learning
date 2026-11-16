@@ -10,11 +10,55 @@
  * Usage (from packages/db):
  *   DATABASE_URL=... tsx scripts/import-assessment-bank.ts \
  *     ../item-bank/data/assessment-bank-v1.json
+ *
+ * ── v3 review handoff (K12-7; docs/assessment/k12-7-v3-review-handoff.md) ──
+ *
+ *   [DATABASE_URL=...] tsx scripts/import-assessment-bank.ts \
+ *     --v3-handoff ../item-bank/data/assessment-bank-v3-review \
+ *     --bank ../item-bank/data/assessment-bank-v3 \
+ *     [--validate-only] [--report <file.json>] [--withdraw-review]
+ *
+ * The v3 authoring bank is never imported as a file. Its owner attestation
+ * grants no import; the review handoff records the import decision per item,
+ * bound to the item's exact content hash. This mode
+ *   1. reads the handoff and the bank (through scripts/curriculum/
+ *      item-bank-v3.mjs) and validates them against each other and the seed
+ *      graphs with `validateHandoff` (lib/assessment-bank-v3-handoff.mjs) —
+ *      the one validation the curriculum-side `--check`, this CLI and the
+ *      import workflow all run, so an invalid revision is refused identically
+ *      on every path, naming each offending item, before any write;
+ *   2. derives a bank holding ONLY the accepted items — bankId
+ *      `assessment-bank-v3`, version `v3.0.0-<handoff release id>`, every item
+ *      `review.status: "approved"` from its validated records, `graphSkillId`
+ *      from the handoff — and imports it through the same path as v1 / v2
+ *      (same guard, content hash, review-state computation and freeze).
+ * Zero accepted items is a successful no-op: the report is printed, NO bank
+ * version is written and no database connection is made. `--validate-only`
+ * stops after step 1 plus the derivation and needs no DATABASE_URL.
+ *
+ * Idempotency and immutability are the frozen-version rules above: an
+ * identical re-run is a no-op; a handoff that derives different content under
+ * a release id that is already frozen is refused ("publish a new version") —
+ * cut a new handoff release id (k12-7-v3-review-handoff.mjs --release).
+ *
+ * REVOCATION (an accepted item is later rejected). Frozen content is never
+ * edited, so it takes two steps:
+ *   a. take the old version out of serving: from the commit of the handoff
+ *      release that produced it, run this mode with `--withdraw-review`. It
+ *      derives the IDENTICAL content with the review claim removed (every
+ *      item `pending_human_review`); the content hash does not cover review
+ *      fields, so the frozen-identical path above takes the version's
+ *      review_state from approved back to pending_review. It never inserts:
+ *      a version that is not frozen in the database, or whose hash differs,
+ *      is refused.
+ *   b. record the rejection in the handoff (the entry becomes `rejected`, and
+ *      that content hash can never be accepted again), cut a NEW handoff
+ *      release id and import it: a new bank version without the item.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { and, eq } from "drizzle-orm";
 
 import {
@@ -28,6 +72,14 @@ import {
   discoveryColumns,
   discoveryHashMaterial,
 } from "./lib/assessment-bank-import-guard.mjs";
+import {
+  buildSeedGraphIndex,
+  deriveImportBank,
+  formatProblems,
+  formatReport,
+  validateHandoff,
+} from "./lib/assessment-bank-v3-handoff.mjs";
+import { readBankV3Dir } from "../../../scripts/curriculum/item-bank-v3.mjs";
 
 interface BankItem {
   itemKey: string;
@@ -152,7 +204,7 @@ export function bankMajorVersion(version: string): number {
   return m ? Number(m[1]) : 0;
 }
 
-function contentHashOf(bank: AssessmentBank): string {
+export function contentHashOf(bank: AssessmentBank): string {
   const items = [...bank.items]
     .sort((left, right) => left.itemKey.localeCompare(right.itemKey))
     .map((item) => ({
@@ -214,7 +266,7 @@ async function insertItems(
  * claim (v1-style banks put reviewedBy/reviewedAt at the top only); an item
  * WITH one speaks for itself.
  */
-function computeReviewState(bank: AssessmentBank): "approved" | "pending_review" {
+export function computeReviewState(bank: AssessmentBank): "approved" | "pending_review" {
   const bankLevelApproved =
     bank.contentReview?.status !== "pending_human_review" && Boolean(bank.reviewedAt);
   const itemApproved = (i: BankItem) =>
@@ -284,13 +336,17 @@ async function freeze(db: Database, bankVersionId: string, hash: string) {
     .where(eq(assessmentBankVersions.id, bankVersionId));
 }
 
-async function main() {
-  const file = process.argv[2];
-  if (!file) throw new Error("usage: import-assessment-bank.ts <bank.json>");
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is required");
+interface ImportOptions {
+  /**
+   * Review withdrawal (v3 handoff `--withdraw-review`): only recompute
+   * review_state on a version that is already frozen with this exact content;
+   * never insert or re-import.
+   */
+  frozenVersionOnly?: boolean;
+}
 
-  const bank = JSON.parse(readFileSync(file, "utf8")) as AssessmentBank;
+/** The one import path: every bank (v1, v2, a derived v3 handoff bank) goes through it. */
+async function importBank(bank: AssessmentBank, url: string, options: ImportOptions = {}) {
   // Fail before connecting: nothing is written for a bank the tables cannot hold faithfully.
   assertImportableBank(bank);
   const crosswalk = loadGraphSkillCrosswalk();
@@ -319,6 +375,20 @@ async function main() {
       ),
     )
     .limit(1);
+
+  if (options.frozenVersionOnly) {
+    if (!existing?.frozen) {
+      throw new Error(
+        `${bank.bankId}@${bank.version} is not a frozen version in this database; there is no review claim to withdraw`,
+      );
+    }
+    if (existing.contentHash !== hash) {
+      throw new Error(
+        `${bank.bankId}@${bank.version} is frozen with a different content hash than this handoff derives; ` +
+          `withdraw the review from the handoff release (commit) that produced the frozen version`,
+      );
+    }
+  }
 
   if (existing?.frozen) {
     if (existing.contentHash !== hash) {
@@ -397,6 +467,175 @@ async function main() {
     `Imported and froze ${bank.bankId}@${bank.version}: ${bank.items.length} authored items, ` +
       `review_state=${reviewState}, hash ${hash}.`,
   );
+}
+
+/* ---------------------- v3 review handoff (K12-7) ------------------------ */
+
+const V3_USAGE =
+  "usage: import-assessment-bank.ts --v3-handoff <handoffDir> --bank <v3BankDir> " +
+  "[--validate-only] [--report <file.json>] [--withdraw-review]";
+
+/** An expected refusal: printed as its message, exit code 1, no stack trace. */
+class HandoffRefusal extends Error {}
+
+interface V3HandoffOptions {
+  handoffDir: string;
+  bankDir: string;
+  validateOnly: boolean;
+  withdrawReview: boolean;
+  reportFile?: string;
+}
+
+export function parseV3HandoffArgs(args: readonly string[]): V3HandoffOptions {
+  const valued: Record<string, "handoffDir" | "bankDir" | "reportFile"> = {
+    "--v3-handoff": "handoffDir",
+    "--bank": "bankDir",
+    "--report": "reportFile",
+  };
+  const options: Partial<V3HandoffOptions> & { validateOnly: boolean; withdrawReview: boolean } = {
+    validateOnly: false,
+    withdrawReview: false,
+  };
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === "--validate-only") options.validateOnly = true;
+    else if (arg === "--withdraw-review") options.withdrawReview = true;
+    else if (Object.hasOwn(valued, arg)) {
+      const value = args[i + 1];
+      if (value === undefined || value.startsWith("--")) throw new HandoffRefusal(`${arg} needs a value\n${V3_USAGE}`);
+      options[valued[arg]] = value;
+      i += 1;
+    } else {
+      throw new HandoffRefusal(`unknown argument ${arg}\n${V3_USAGE}`);
+    }
+  }
+  if (!options.handoffDir || !options.bankDir) throw new HandoffRefusal(V3_USAGE);
+  return options as V3HandoffOptions;
+}
+
+/**
+ * The seed-graph index from the @aivo/skill-graphs SOURCES (this script runs
+ * under tsx, so no build is needed and a stale dist can never answer).
+ */
+async function loadSeedGraphIndex(): Promise<Map<string, unknown>> {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const entry = resolve(here, "../../skill-graphs/src/index.ts");
+  if (!existsSync(entry)) throw new HandoffRefusal(`${entry} is missing: the seed graphs are required to validate the handoff`);
+  const graphs = (await import(pathToFileURL(entry).href)) as {
+    SEED_GRAPHS: unknown[];
+    normalizeCurriculumSkillId: (id: string) => string;
+  };
+  return buildSeedGraphIndex(graphs.SEED_GRAPHS, graphs.normalizeCurriculumSkillId);
+}
+
+/** Every file of the handoff directory as { name: text } — the layout is closed, so all of them are read. */
+function readHandoffFiles(dir: string): Record<string, string> {
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) throw new HandoffRefusal(`${dir} is not a handoff directory`);
+  const files: Record<string, string> = {};
+  for (const name of readdirSync(dir).sort()) {
+    const path = join(dir, name);
+    if (!statSync(path).isFile()) throw new HandoffRefusal(`${path}: the handoff directory holds files only`);
+    files[name] = readFileSync(path, "utf8");
+  }
+  return files;
+}
+
+async function importV3Handoff(args: readonly string[]) {
+  const options = parseV3HandoffArgs(args);
+  const files = readHandoffFiles(options.handoffDir);
+  let bank: { bankId?: string; items: unknown[] };
+  try {
+    bank = readBankV3Dir(options.bankDir);
+  } catch (error) {
+    throw new HandoffRefusal(`cannot read the v3 bank at ${options.bankDir}: ${(error as Error).message}`);
+  }
+  const graphIndex = await loadSeedGraphIndex();
+
+  // THE validation: identical for a direct CLI run and for the workflow.
+  const result = validateHandoff({ files, bank, graphIndex });
+  const report = result.report as Record<string, unknown> & {
+    totals: { items: number };
+    handoff: { release?: { id?: string } } | null;
+  };
+  const valid = result.problems.length === 0;
+  const derived = valid
+    ? (deriveImportBank(result, { withdrawReview: options.withdrawReview }) as AssessmentBank | null)
+    : null;
+  const mode = options.withdrawReview ? "withdraw-review" : options.validateOnly ? "validate-only" : "import";
+  report.mode = options.validateOnly && options.withdrawReview ? "withdraw-review (validate-only)" : mode;
+  report.outcome = !valid ? "refused" : derived ? "derived" : "nothing_accepted";
+  report.derived = derived
+    ? {
+        bankId: derived.bankId,
+        version: derived.version,
+        items: derived.items.length,
+        contentHash: contentHashOf(derived),
+        reviewState: computeReviewState(derived),
+      }
+    : null;
+
+  for (const line of formatReport(report)) console.log(line);
+  console.log("");
+  if (options.reportFile) {
+    writeFileSync(options.reportFile, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(`validation report written to ${options.reportFile}`);
+  }
+  if (!valid) {
+    throw new HandoffRefusal(
+      `refusing the v3 review handoff: ${result.problems.length} problem(s) — nothing was written to the database:\n` +
+        formatProblems(result.problems),
+    );
+  }
+
+  const release = report.handoff?.release?.id ?? "?";
+  if (!derived) {
+    if (options.withdrawReview) {
+      throw new HandoffRefusal(
+        `--withdraw-review: handoff release ${release} accepts no item, so it names no bank version to withdraw; ` +
+          `run it from the handoff release that produced the frozen version`,
+      );
+    }
+    console.log(
+      `nothing accepted for import: 0 of ${report.totals.items} item(s) are accepted in handoff release ${release} — ` +
+        `no bank version was written and no database connection was made.`,
+    );
+    return;
+  }
+
+  const summary = report.derived as { contentHash: string; reviewState: string };
+  console.log(
+    `derived ${derived.bankId}@${derived.version}: ${derived.items.length} accepted item(s) of ${report.totals.items}, ` +
+      `review_state=${summary.reviewState}, hash ${summary.contentHash}.`,
+  );
+  if (options.validateOnly) {
+    console.log("validate-only: no database connection was made and nothing was written.");
+    return;
+  }
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new HandoffRefusal("DATABASE_URL is required");
+  await importBank(derived, url, { frozenVersionOnly: options.withdrawReview });
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  // A v1 / v2 bank is one JSON file path; every option belongs to the v3 handoff mode.
+  if (args.some((arg) => arg.startsWith("--"))) {
+    try {
+      await importV3Handoff(args);
+    } catch (error) {
+      if (!(error instanceof HandoffRefusal)) throw error;
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+    return;
+  }
+  const file = process.argv[2];
+  if (!file) throw new Error("usage: import-assessment-bank.ts <bank.json>");
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is required");
+
+  const bank = JSON.parse(readFileSync(file, "utf8")) as AssessmentBank;
+  await importBank(bank, url);
 }
 
 // Only run as a script — importing the module (tests reuse the crosswalk and

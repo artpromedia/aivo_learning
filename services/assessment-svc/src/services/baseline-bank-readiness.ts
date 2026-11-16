@@ -167,6 +167,55 @@ export function assessBankCoverage(
   };
 }
 
+/**
+ * The pool the LEGACY SELECTION actually draws from for `gradeBand`, judged
+ * against the same floors as `assessBankCoverage` (K12-7).
+ *
+ * `assessBankCoverage` counts items inside the ENV-resolved window
+ * (`withinBaselineGradeWindow`: AIVO_DELIVERY_POLICY=2 reaches down to K,
+ * AIVO_BASELINE_GRADE_WINDOW sets it outright). The legacy selection does
+ * not: it draws from a FIXED ±GRADE_WINDOW so a pinned session's pool hash
+ * replays whatever the flags say later. With a widened gate the two
+ * disagreed — a bank holding only far-below-grade items passed the gate and
+ * the selection then held nothing at all, so a start opened a run with no
+ * item to serve instead of answering `bank_insufficient`. Both must hold for
+ * a legacy start; with the default window they are the same check.
+ */
+export function assessLegacySelectionPool(
+  items: readonly CoverageItem[],
+  gradeBand: string | null,
+): BankCoverageReport {
+  const grade = parseGrade(gradeBand);
+  const inWindow = items.filter((it) => {
+    if (grade === null) return true;
+    const g = parseGrade(it.gradeBand);
+    if (g === null) return true;
+    return Math.abs(g - grade) <= GRADE_WINDOW;
+  });
+  const subjects = [...new Set(inWindow.map((it) => it.subject))].sort();
+  const blockers: string[] = [];
+  if (inWindow.length < MIN_ITEMS_IN_WINDOW) {
+    blockers.push(
+      `only ${inWindow.length} item(s) within ${GRADE_WINDOW} grade(s) of ` +
+        `${gradeBand ?? "the learner's grade"}; ${MIN_ITEMS_IN_WINDOW} are required for a defensible placement`,
+    );
+  }
+  if (subjects.length < MIN_SUBJECTS_IN_WINDOW) {
+    blockers.push(
+      `only ${subjects.length} subject(s) covered (${subjects.join(", ") || "none"}); ` +
+        `${MIN_SUBJECTS_IN_WINDOW} are required for a multidomain placement`,
+    );
+  }
+  return {
+    adequate: blockers.length === 0,
+    gradeBand,
+    grade,
+    itemsInWindow: inWindow.length,
+    subjectsInWindow: subjects,
+    blockers,
+  };
+}
+
 /* ======================================================================== */
 /* Blueprint-aware readiness (discovery-coverage/1, contract §6)            */
 /* ======================================================================== */

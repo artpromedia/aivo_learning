@@ -13,6 +13,14 @@
  * the serving clamp flattens, and the per-grade blueprint verdict with a gap
  * list.
  *
+ * K12-7 (additive): for the version a NEW baseline would actually be served
+ * from, the ELIGIBLE item counts per selection — by subject, grade,
+ * difficulty band, content language, response mode and support mode — and
+ * what is EXCLUDED and why: whole versions (`unfrozen`, `unapproved`,
+ * `narrower_than_serving_default`, `superseded`) and items of the served
+ * version (`wrong_language`, `measure_mismatch`, `out_of_blueprint`,
+ * `section_without_learner_tasks`, `uncalibrated_no_irt`).
+ *
  * Reads ONLY `assessment_bank_versions` and `assessment_bank_items` — never a
  * learner, session, profile or tenant table (the test pins the SQL touched).
  * Staff-only: exposed through the operator CLI
@@ -25,14 +33,23 @@ import { count, desc, eq, inArray } from "drizzle-orm";
 import { assessmentBankItems, assessmentBankVersions } from "@aivo/db";
 import { stableStringify, type CoverageReason, type DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
 import {
+  BANK_DEFAULT_RULE,
   BASELINE_BANK_ID,
   SERVED_CONTENT_LANGUAGE,
   compareBankVersions,
-  selectServingBankVersion,
+  selectDefaultBankVersionFromDb,
   servesAsScoredAcademicItem,
   servesInDiscoverySection,
   type BankVersionCandidate,
+  type BankVersionHeldReason,
 } from "./assessment-bank-db.js";
+import {
+  ITEM_EXCLUSION_REASONS,
+  discoveryItemExclusion,
+  legacyItemExclusion,
+  type ItemExclusionReason,
+} from "./bank-item-eligibility.js";
+import { summarizeReach } from "./bank-version-reach.js";
 import { MAX_ABS_DIFFICULTY } from "./baseline-difficulty.js";
 import {
   assessCoverageBlueprint,
@@ -106,6 +123,76 @@ export interface BankJsonFile {
   version: string;
   calibration?: { method?: string; runId?: string };
   items: Array<Record<string, any>>;
+}
+
+/** Why a whole bank version is not the one a NEW baseline is served from in production/staging. */
+export type VersionExclusionReason =
+  /** Never frozen: not served anywhere, by any rule, pinned or not. */
+  | "unfrozen"
+  /** Frozen but not review-approved: never served in production/staging. */
+  | "unapproved"
+  /** Approved and frozen, newer than the default, but it would give up a pool the default serves (held). */
+  | BankVersionHeldReason
+  /** Approved and frozen, older than the default: served only to a session that pinned it. */
+  | "superseded";
+
+/** Authored-difficulty bands (IRT b), with the two bands the serving clamp flattens. */
+export const DIFFICULTY_BAND_EDGES = [-MAX_ABS_DIFFICULTY, -2, -1, 0, 1, 2, MAX_ABS_DIFFICULTY] as const;
+export const DIFFICULTY_BANDS = [
+  `b < -${MAX_ABS_DIFFICULTY} (served at -${MAX_ABS_DIFFICULTY})`,
+  `-${MAX_ABS_DIFFICULTY} <= b < -2`,
+  "-2 <= b < -1",
+  "-1 <= b < 0",
+  "0 <= b < 1",
+  "1 <= b < 2",
+  `2 <= b <= ${MAX_ABS_DIFFICULTY}`,
+  `b > ${MAX_ABS_DIFFICULTY} (served at ${MAX_ABS_DIFFICULTY})`,
+] as const;
+/** Items with no IRT parameters (a bank JSON only) have no difficulty band. */
+export const NO_DIFFICULTY_BAND = "no IRT parameters";
+
+/** The difficulty band of an authored b. */
+export function difficultyBandOf(b: number | null): string {
+  if (b === null || !Number.isFinite(b)) return NO_DIFFICULTY_BAND;
+  if (b < -MAX_ABS_DIFFICULTY) return DIFFICULTY_BANDS[0];
+  if (b > MAX_ABS_DIFFICULTY) return DIFFICULTY_BANDS[DIFFICULTY_BANDS.length - 1];
+  for (let i = 1; i < DIFFICULTY_BAND_EDGES.length - 1; i += 1) {
+    if (b < DIFFICULTY_BAND_EDGES[i]) return DIFFICULTY_BANDS[i];
+  }
+  return DIFFICULTY_BANDS[DIFFICULTY_BANDS.length - 2];
+}
+
+/**
+ * The items ONE selection may put in a snapshot from the inspected version
+ * (bank-item-eligibility.ts — the filters the snapshot builder applies), and
+ * the items it leaves out, by reason. Counts are items of the whole version:
+ * which of them a learner meets is then decided per grade by the window.
+ */
+export interface EligibleItemBreakdown {
+  eligible: number;
+  bySubject: Record<string, number>;
+  byGrade: Record<string, number>;
+  bySubjectGrade: Record<string, Record<string, number>>;
+  byDifficultyBand: Record<string, number>;
+  bySubjectDifficultyBand: Record<string, Record<string, number>>;
+  /** Recorded language, or `unrecorded` (served as the source language). */
+  byContentLanguage: Record<string, number>;
+  /** Recorded response mode → items declaring it (an item can declare several), or `unrecorded`. */
+  byResponseMode: Record<string, number>;
+  /**
+   * Support / access paths, NOT exclusive: the supported-retest prompt the
+   * item serves (`support_prompt:hint` when it authors a hint, else
+   * `support_prompt:worked_example`), an auditory delivery path
+   * (`auditory_path`) and light reading (`light_reading`).
+   */
+  bySupportMode: Record<string, number>;
+  byCalibrationMethod: Record<string, number>;
+  excluded: {
+    total: number;
+    byReason: Partial<Record<ItemExclusionReason, number>>;
+    /** Reason → raw subject → items. */
+    byReasonSubject: Partial<Record<ItemExclusionReason, Record<string, number>>>;
+  };
 }
 
 export interface BankInventoryReport {
@@ -201,6 +288,40 @@ export interface BankInventoryReport {
     >;
     blockers: string[];
   }>;
+  /**
+   * K12-7 — the default-selection decision (null in file mode: a file has no
+   * versions to choose between). `excludedVersions` lists every version that
+   * is NOT the production/staging default, with the typed reason and its item
+   * count; `excludedItemsByReason` totals those items per reason.
+   */
+  selection: {
+    rule: string;
+    excludedVersions: Array<{
+      version: string;
+      reason: VersionExclusionReason;
+      items: number;
+      /** `narrower_than_serving_default` only: the version that keeps serving, and what would be given up. */
+      keeps?: string;
+      lostScopes?: string[];
+      lostSummary?: string[];
+    }>;
+    excludedItemsByReason: Partial<Record<VersionExclusionReason, number>>;
+    /** Narrower versions an operator accepted as the default (AIVO_BASELINE_BANK_ACCEPT_NARROWER). */
+    acceptedNarrowing: Array<{ version: string; replaced: string; lostSummary: string[] }>;
+  } | null;
+  /** K12-7 — eligible and excluded items of the inspected version, per selection. */
+  eligibility: {
+    /**
+     * What "uncalibrated" excludes: a frozen-bank row always carries IRT
+     * parameters and is served whatever its calibration method (an
+     * `authored_provisional` item can back only a provisional claim — it is
+     * not excluded); only an item with NO IRT parameters is excluded, and
+     * only a bank JSON can hold one.
+     */
+    uncalibratedPolicy: string;
+    legacy: EligibleItemBreakdown;
+    "discovery-v1": EligibleItemBreakdown;
+  };
   /** Human-readable gaps, most severe first. */
   gaps: string[];
 }
@@ -393,7 +514,15 @@ export function tabulateInventory(
   bp: DiscoveryCoverageBlueprint = DISCOVERY_COVERAGE_BLUEPRINT_V1,
 ): Omit<
   BankInventoryReport,
-  "inventoryVersion" | "source" | "bankId" | "versions" | "winning" | "versionOrdering" | "inspected" | "integrity"
+  | "inventoryVersion"
+  | "source"
+  | "bankId"
+  | "versions"
+  | "winning"
+  | "versionOrdering"
+  | "inspected"
+  | "integrity"
+  | "selection"
 > {
   const bySubject: Record<string, number> = {};
   const bySectionGrade = emptyBySection(bp, () => ({}) as Record<string, number>);
@@ -453,6 +582,12 @@ export function tabulateInventory(
       bump((clampBySubjectGrade[it.subject] ??= {}), grade);
     }
   }
+
+  const eligibility = {
+    uncalibratedPolicy: UNCALIBRATED_POLICY,
+    legacy: eligibleBreakdown(items, (it) => legacyItemExclusion(it)),
+    "discovery-v1": eligibleBreakdown(items, (it) => discoveryItemExclusion(it, bp)),
+  };
 
   // Judged over what discovery-v1 would actually serve (its readiness gate
   // filters the same way before `assessCoverageBlueprint`).
@@ -555,8 +690,66 @@ export function tabulateInventory(
     calibration: { byMethod, runIds: [...runIds].sort() },
     servingClamp: { maxAbsDifficulty: MAX_ABS_DIFFICULTY, outside, bySubjectGrade: clampBySubjectGrade },
     gradeCoverage,
+    eligibility,
     gaps,
   };
+}
+
+const UNCALIBRATED_POLICY =
+  "frozen-bank rows always carry IRT parameters and are served whatever their calibration method " +
+  "(authored_provisional items back only a provisional claim); only an item with no IRT parameters " +
+  "(a bank JSON only) is excluded, as uncalibrated_no_irt";
+
+/** Tally the items a selection may serve, and the ones it leaves out by reason. */
+function eligibleBreakdown(
+  items: readonly InventoryItem[],
+  exclusionOf: (it: { subject: string; measure: string | null; contentLanguage: string | null; hasIrt: boolean }) => ItemExclusionReason | null,
+): EligibleItemBreakdown {
+  const out: EligibleItemBreakdown = {
+    eligible: 0,
+    bySubject: {},
+    byGrade: {},
+    bySubjectGrade: {},
+    byDifficultyBand: {},
+    bySubjectDifficultyBand: {},
+    byContentLanguage: {},
+    byResponseMode: {},
+    bySupportMode: {},
+    byCalibrationMethod: {},
+    excluded: { total: 0, byReason: {}, byReasonSubject: {} },
+  };
+  for (const it of items) {
+    const reason = exclusionOf({
+      subject: it.subject,
+      measure: it.measure ?? null,
+      contentLanguage: it.contentLanguage ?? null,
+      hasIrt: it.irtB !== null,
+    });
+    if (reason !== null) {
+      out.excluded.total += 1;
+      out.excluded.byReason[reason] = (out.excluded.byReason[reason] ?? 0) + 1;
+      bump((out.excluded.byReasonSubject[reason] ??= {}), it.subject);
+      continue;
+    }
+    out.eligible += 1;
+    const grade = gradeKey(it.gradeBand);
+    const band = difficultyBandOf(it.irtB);
+    bump(out.bySubject, it.subject);
+    bump(out.byGrade, grade);
+    bump((out.bySubjectGrade[it.subject] ??= {}), grade);
+    bump(out.byDifficultyBand, band);
+    bump((out.bySubjectDifficultyBand[it.subject] ??= {}), band);
+    bump(out.byContentLanguage, it.contentLanguage ?? "unrecorded");
+    if (it.responseModes && it.responseModes.length > 0) for (const m of it.responseModes) bump(out.byResponseMode, m);
+    else bump(out.byResponseMode, "unrecorded");
+    // The supported-retest prompt the item serves (baseline-bank.ts `supportForItem`).
+    const hasHint = it.hints.some((h) => typeof h === "string" && h.trim().length > 0);
+    bump(out.bySupportMode, hasHint ? "support_prompt:hint" : "support_prompt:worked_example");
+    if (it.modalities.includes("auditory")) bump(out.bySupportMode, "auditory_path");
+    if (it.lightReading) bump(out.bySupportMode, "light_reading");
+    bump(out.byCalibrationMethod, it.calibrationMethod);
+  }
+  return out;
 }
 
 /* ------------------------------- Sources -------------------------------- */
@@ -571,6 +764,7 @@ export function bankInventoryFromFile(bank: BankJsonFile, filePath: string): Ban
     versions: [],
     winning: { production: null, nonProduction: null },
     versionOrdering: null,
+    selection: null,
     inspected: { version: bank.version, reviewState: "file", frozen: false, selectedBy: "file" },
     integrity: {
       storedContentHash: null,
@@ -648,8 +842,32 @@ export async function bankInventoryReport(
     itemCount: itemCount.get(r.id) ?? 0,
   }));
   const frozen = ordered.filter((r) => r.frozen === true);
-  const production = selectServingBankVersion(frozen, { prodLike: true })?.row ?? null;
-  const nonProduction = selectServingBankVersion(frozen, { prodLike: false })?.row ?? null;
+  // THE serving rule (the coverage-monotonic default `loadFrozenBank` serves
+  // by): a newer approved version that would give up a pool is held.
+  const productionSelection = await selectDefaultBankVersionFromDb<any>(db, bankId, frozen, { prodLike: true });
+  const production = productionSelection?.row ?? null;
+  const nonProduction = (await selectDefaultBankVersionFromDb<any>(db, bankId, frozen, { prodLike: false }))?.row ?? null;
+  const heldByVersion = new Map((productionSelection?.held ?? []).map((h) => [h.row.version as string, h]));
+  const excludedVersions: NonNullable<BankInventoryReport["selection"]>["excludedVersions"] = [];
+  for (const r of ordered) {
+    if (production && r.version === production.version) continue;
+    const items = itemCount.get(r.id) ?? 0;
+    const held = heldByVersion.get(r.version);
+    if (r.frozen !== true) excludedVersions.push({ version: r.version, reason: "unfrozen", items });
+    else if (r.reviewState !== "approved") excludedVersions.push({ version: r.version, reason: "unapproved", items });
+    else if (held) {
+      excludedVersions.push({
+        version: r.version,
+        reason: held.reason,
+        items,
+        keeps: held.keeps,
+        lostScopes: held.lostScopes,
+        lostSummary: summarizeReach(held.lostScopes),
+      });
+    } else excludedVersions.push({ version: r.version, reason: "superseded", items });
+  }
+  const excludedItemsByReason: Partial<Record<VersionExclusionReason, number>> = {};
+  for (const v of excludedVersions) excludedItemsByReason[v.reason] = (excludedItemsByReason[v.reason] ?? 0) + v.items;
   const dbOrderedFrozen = rows.filter((r) => r.frozen === true);
   const preSemverWinning = {
     production: preSemverServingVersion(dbOrderedFrozen, { prodLike: true })?.version ?? null,
@@ -691,6 +909,16 @@ export async function bankInventoryReport(
     versions,
     winning: { production: production?.version ?? null, nonProduction: nonProduction?.version ?? null },
     versionOrdering: { preSemverWinning, differs: flips.length > 0 },
+    selection: {
+      rule: BANK_DEFAULT_RULE,
+      excludedVersions,
+      excludedItemsByReason,
+      acceptedNarrowing: (productionSelection?.acceptedNarrowing ?? []).map((a) => ({
+        version: a.row.version,
+        replaced: a.replaced,
+        lostSummary: summarizeReach(a.lostScopes),
+      })),
+    },
     inspected: inspectedRow
       ? {
           version: inspectedRow.version,
@@ -708,6 +936,19 @@ export async function bankInventoryReport(
         `${before ?? "nothing"}. Sessions persist no bankVersion until Phase 3, so after deploy an unpinned ` +
         `in-flight session started on ${before ?? "nothing"} rebuilds on ${now ?? "nothing"} and fails snapshot ` +
         `verification (bank_snapshot_mismatch)`,
+    );
+  }
+  for (const v of excludedVersions) {
+    if (v.reason !== "narrower_than_serving_default") continue;
+    report.gaps.push(
+      `default rule (${BANK_DEFAULT_RULE}): ${v.version} is approved and frozen but is NOT served (${v.reason}) — it would ` +
+        `give up ${v.lostScopes?.length ?? 0} scope(s) ${v.keeps} serves: ${(v.lostSummary ?? []).join("; ")}. ${v.keeps} keeps serving`,
+    );
+  }
+  for (const a of report.selection?.acceptedNarrowing ?? []) {
+    report.gaps.push(
+      `default rule (${BANK_DEFAULT_RULE}): ${a.version} replaced ${a.replaced} by operator acceptance ` +
+        `(AIVO_BASELINE_BANK_ACCEPT_NARROWER) although narrower: ${a.lostSummary.join("; ")}`,
     );
   }
   if (inspectedRow) {
@@ -807,6 +1048,43 @@ export function renderBankInventory(r: BankInventoryReport): string {
         .join("")}`,
     );
   }
+  if (r.selection) {
+    lines.push(`default rule: ${r.selection.rule} (a newer approved version serves only when it keeps every pool the default serves)`);
+    lines.push(
+      `versions NOT served to a new baseline (production/staging): ${
+        r.selection.excludedVersions
+          .map((v) => `${v.version} [${v.reason}, ${v.items} items${v.keeps ? `, ${v.keeps} keeps serving` : ""}]`)
+          .join("; ") || "none"
+      }`,
+    );
+    lines.push(`  items excluded with their version, by reason: ${kv(r.selection.excludedItemsByReason as Record<string, number>)}`);
+  }
+  const inOrder = (m: Record<string, number>, order: readonly string[]) =>
+    [...order.filter((k) => k in m), ...Object.keys(m).filter((k) => !order.includes(k)).sort()]
+      .map((k) => `${k} ${m[k]}`)
+      .join(", ") || "none";
+  for (const [selection, e] of [
+    ["legacy", r.eligibility.legacy],
+    ["discovery-v1", r.eligibility["discovery-v1"]],
+  ] as const) {
+    lines.push(`eligible items, ${selection} selection: ${e.eligible} of ${r.items.total}`);
+    lines.push(`  by subject: ${kv(e.bySubject)}`);
+    lines.push(`  by grade: ${inOrder(e.byGrade, [...INVENTORY_GRADES, UNGRADED])}`);
+    lines.push(`  by difficulty band: ${inOrder(e.byDifficultyBand, [...DIFFICULTY_BANDS, NO_DIFFICULTY_BAND])}`);
+    lines.push(`  by content language: ${kv(e.byContentLanguage)} (unrecorded = served as "${SERVED_CONTENT_LANGUAGE}")`);
+    lines.push(`  by response mode: ${kv(e.byResponseMode)}`);
+    lines.push(`  by support mode (not exclusive): ${kv(e.bySupportMode)}`);
+    lines.push(`  by calibration method: ${kv(e.byCalibrationMethod)}`);
+    lines.push(
+      `  excluded: ${e.excluded.total}` +
+        (e.excluded.total > 0
+          ? ` — ${ITEM_EXCLUSION_REASONS.filter((reason) => e.excluded.byReason[reason])
+              .map((reason) => `${reason} ${e.excluded.byReason[reason]} (${kv(e.excluded.byReasonSubject[reason] ?? {})})`)
+              .join("; ")}`
+          : ""),
+    );
+  }
+  lines.push(`  uncalibrated policy: ${r.eligibility.uncalibratedPolicy}`);
   lines.push("gaps:");
   for (const gap of r.gaps) lines.push(`  - ${gap}`);
   if (r.gaps.length === 0) lines.push("  (none)");

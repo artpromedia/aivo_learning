@@ -18,7 +18,7 @@
 import { pickFallbackBaseline } from "@aivo/item-bank";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
-import { buildBaselineSnapshotFromDb, type BuildFromDbParams } from "./assessment-bank-db.js";
+import { BASELINE_BANK_ID, buildBaselineSnapshotFromDb, type BuildFromDbParams } from "./assessment-bank-db.js";
 import { snapshotContentLanguage } from "./placement-locale.js";
 import { applyPlacementLanguage, type PlacementLanguagePin } from "./placement-language.js";
 
@@ -33,6 +33,8 @@ export interface BuildSnapshotParams {
   placementLanguage?: PlacementLanguagePin;
   /** Pinned bank version (DB bank only; see BuildFromDbParams). */
   bankVersion?: string;
+  /** Recorded per-subject source versions (DB bank only; see BuildFromDbParams). */
+  subjectBankVersions?: BuildFromDbParams["subjectBankVersions"];
   /** Pinned selection algorithm (DB bank only; see BuildFromDbParams). */
   selectionVersion?: BuildFromDbParams["selectionVersion"];
   /** K-T0: the learner's instruction language, when resolved (see BuildFromDbParams). */
@@ -99,6 +101,38 @@ export function buildBaselineSnapshot(params: BuildSnapshotParams): BankSnapshot
     contentLanguage: snapshotContentLanguage(items, params.instructionalLocale),
     items,
   });
+}
+
+/** What a persisted session holds about its bank (a structural subset of the session state). */
+export interface PersistedBankPin {
+  bankParams?: Omit<BuildSnapshotParams, "learnerId"> | null;
+  bankRef?: { bankId?: string; bankVersion?: string } | null;
+}
+
+/**
+ * The params a PERSISTED session rebuilds its snapshot from — its own
+ * `bankParams`, with the bank version it pinned.
+ *
+ * Every session persists the bank it started on in `bankRef`
+ * (`bankId` + `bankVersion` + the pool hash), but only Discovery sessions
+ * also wrote `bankParams.bankVersion`. A legacy session therefore rebuilt
+ * from "the latest servable version": the moment another version became the
+ * default mid-run its rebuild named a different bank and the run could not
+ * be replayed (`bank_snapshot_mismatch`; in production/staging a narrower
+ * default failed the rebuild's adequacy gate instead). The pinned version is
+ * now read from `bankRef` when `bankParams` does not carry it, so a session
+ * always rebuilds the frozen version it started on. Only for the DB bank:
+ * the dev seed and a generated pool are not versions of it and keep their
+ * own rebuild.
+ */
+export function sessionSnapshotParams(learnerId: string, persisted: PersistedBankPin): BuildSnapshotParams {
+  const bankParams = persisted.bankParams ?? {};
+  const pinned =
+    bankParams.bankVersion ??
+    (persisted.bankRef?.bankId === BASELINE_BANK_ID && typeof persisted.bankRef.bankVersion === "string"
+      ? persisted.bankRef.bankVersion
+      : undefined);
+  return { learnerId, ...bankParams, ...(pinned !== undefined ? { bankVersion: pinned } : {}) };
 }
 
 /**

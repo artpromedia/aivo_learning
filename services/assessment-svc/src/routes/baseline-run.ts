@@ -79,7 +79,7 @@ import {
   selectStatusSession,
 } from "../services/baseline-run-state.js";
 import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
-import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
+import { resolveBaselineSnapshot, sessionSnapshotParams } from "../services/baseline-bank-provider.js";
 import {
   applyPlacementLanguage,
   decidePlacementLanguage,
@@ -92,6 +92,7 @@ import { measuredInLanguageOf } from "../services/measured-in-language.js";
 import {
   makeSnapshot,
   resolveItem,
+  subjectBankVersionsOf,
   uncalibratedItemCount,
   type BankSnapshot,
   type RenderSafeItem,
@@ -162,7 +163,7 @@ import {
   coverageBlueprintHash,
   coverageItemsNeeded,
 } from "../services/discovery-coverage-blueprint.js";
-import { BASELINE_SELECTION_VERSIONS } from "../services/assessment-bank-db.js";
+import { BASELINE_BANK_ID, BASELINE_SELECTION_VERSIONS } from "../services/assessment-bank-db.js";
 import { activeBaselineSelection } from "../services/baseline-coverage.js";
 import {
   DISCOVERY_SECTION_KEYS,
@@ -257,8 +258,19 @@ interface BankParams {
    * rollout knob is on; never back-filled onto a legacy session.
    */
   selectionVersion?: (typeof BASELINE_SELECTION_VERSIONS)[number];
-  /** The frozen bank version the session pinned at start (Discovery only). */
+  /**
+   * The frozen bank version the session pinned at start. Written for every
+   * session served from the DB bank (K12-7); before that, for Discovery
+   * sessions only — an older legacy session's pin is its `bankRef.bankVersion`
+   * (`sessionSnapshotParams`). Never set for the dev seed.
+   */
   bankVersion?: string;
+  /**
+   * The bank version each subject's items were drawn from (raw bank subject →
+   * version), recorded at start for every session served from the DB bank
+   * (K12-7). Carried on every state rewrite with the rest of `bankParams`.
+   */
+  subjectBankVersions?: Record<string, string>;
   /**
    * K-T4: the language each subject is measured in, decided once at start
    * (`placement-language.ts`) and re-applied on every rebuild, so a session
@@ -527,7 +539,9 @@ async function resolveSessionSnapshot(
   persisted: PersistedState,
 ): Promise<BankSnapshot> {
   if (persisted.generatedBank) return makeSnapshot(persisted.generatedBank);
-  return resolveBaselineSnapshot(db, { learnerId, ...persisted.bankParams });
+  // The frozen bank version the session PINNED (bankParams, else its bankRef) —
+  // never whatever version is the default by now.
+  return resolveBaselineSnapshot(db, sessionSnapshotParams(learnerId, persisted));
 }
 
 export async function registerBaselineRunRoutes(app: FastifyInstance) {
@@ -1016,13 +1030,38 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             blockers: err.report?.blockers ?? [],
           });
         }
+        // No frozen, review-approved bank version is servable here (an empty
+        // bank database, only pending or unfrozen versions). The same kind of
+        // operator-actionable UNAVAILABLE state as bank_insufficient, typed
+        // the same way: it used to surface as an untyped 500, which a client
+        // can only read as a transient failure and retry forever (K12-7).
+        if (err?.code === "bank_unavailable") {
+          assessmentRouteLog.logger.error(
+            { learner_grade_band: bankParams.gradeBand, reason: err.reason },
+            "baseline_bank_unavailable",
+          );
+          return reply.status(503).send({
+            error: "bank_unavailable",
+            code: "bank_unavailable",
+            reason: err.reason,
+            retryable: false,
+            gradeBand: bankParams.gradeBand,
+          });
+        }
         throw err;
       }
 
       // Pin the resolved bank version so respond/finalize rebuild the SAME
-      // frozen bank + sectioned selection (Discovery only; a legacy session
-      // carries no bankVersion and keeps the latest-servable rebuild).
-      if (isDiscovery) bankParams.bankVersion = snapshot.bankVersion;
+      // frozen bank (and, for Discovery, the same sectioned selection), and
+      // record which version each subject's pool came from. Every session
+      // served from the DB bank pins it (K12-7): a legacy session used to
+      // keep "the latest servable" rebuild, which stopped replaying the moment
+      // another version became the default. The dev seed is not a version of
+      // the DB bank and is never pinned as one.
+      if (isDiscovery || snapshot.bankId === BASELINE_BANK_ID) {
+        bankParams.bankVersion = snapshot.bankVersion;
+        bankParams.subjectBankVersions = subjectBankVersionsOf(snapshot);
+      }
 
       // LLM POOL PERSONALIZATION — psychometrically governed (WS4).
       //
@@ -1740,7 +1779,29 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       /** The state version this answer is scored against (optimistic guard). */
       const readVersion: number = row.stateVersion ?? 0;
       const session = hydrateServerSession(persisted);
-      const snapshot = await resolveSessionSnapshot(db, learner.id, persisted);
+      // The run's PINNED bank. When it cannot be rebuilt — its version is no
+      // longer servable here (withdrawn from review, absent), or no bank is —
+      // the answer is refused with the same typed 409 /pause and /finalize
+      // give, naming why; nothing is scored and the run stays resumable. This
+      // rebuild used to sit outside any handler, so the refusal reached the
+      // client as an untyped 500 (K12-7).
+      let snapshot: BankSnapshot;
+      try {
+        snapshot = await resolveSessionSnapshot(db, learner.id, persisted);
+      } catch (err: any) {
+        const reason =
+          err?.code === "bank_version_unavailable" || err?.code === "bank_unavailable" || err?.code === "bank_insufficient"
+            ? (err.code as string)
+            : null;
+        if (reason === null) throw err;
+        assessmentRouteLog.logger.error(
+          { err_message: err?.message, session_id: row.id, reason },
+          "baseline_respond_snapshot_failed",
+        );
+        return reply
+          .status(409)
+          .send({ error: "bank_integrity_error", code: "bank_integrity_error", reason, retryable: false });
+      }
 
       // ─────────────────────────────────────────────────────────────────
       // FROZEN-INSTANCE ENFORCEMENT (ADR 0014 Decision 5). When the state

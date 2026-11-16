@@ -8,14 +8,32 @@
 # found"). Staging gets its bank from the Provision workflow's import job;
 # production had no import path at all — this workflow is it.
 #
-# Two banks are imported: v1 (12 field-calibrated items, the original
-# production bank) and v2 (321 items, full K-12 coverage — human curriculum
-# review completed and signed off by Ofem E. Ofem (Director), 2026-08-14).
-# The serving layer picks the LATEST frozen review-approved version, so once
-# v2 lands, grades 6-12 baselines start serving; re-importing a version whose
-# content is unchanged but whose review claim changed syncs review_state
-# (recomputed from the per-item review blocks — the claim can never exceed
-# the items).
+# bank = v1-v2 (the default, unchanged). Two banks are imported: v1 (12
+# field-calibrated items, the original production bank) and v2 (321 items,
+# full K-12 coverage — human curriculum review completed and signed off by
+# Ofem E. Ofem (Director), 2026-08-14). The serving layer picks the LATEST
+# frozen review-approved version, so once v2 lands, grades 6-12 baselines
+# start serving; re-importing a version whose content is unchanged but whose
+# review claim changed syncs review_state (recomputed from the per-item review
+# blocks — the claim can never exceed the items).
+#
+# bank = v3-handoff (K12-7; docs/assessment/k12-7-v3-review-handoff.md). The
+# v3 authoring bank is never imported as a file: its owner attestation grants
+# no import. What is imported is derived from the review handoff
+# (packages/item-bank/data/assessment-bank-v3-review/) and holds ONLY the
+# items whose exact content hash carries an accepted subject-specialist
+# review and an accepted assessment-reviewer adjudication from two different
+# reviewers, under bank id `assessment-bank-v3` and version
+# `v3.0.0-<handoff release id>`. A handoff that accepts nothing is a
+# successful no-op: no bank version is written. Before the environment is
+# touched, the `v3-handoff-staged` job validates the handoff and rehearses
+# the whole import against a DISPOSABLE Postgres service container (migrate,
+# v1 + v2, the v3 import, count verification, an idempotent re-run) and
+# uploads the validation report; the environment job runs only if it passed.
+# `withdraw_review` is the revocation path for a frozen v3 version: dispatch
+# this workflow from the ref of the handoff release that produced the version;
+# it takes that version's review_state back to pending_review (content
+# untouched) and never inserts anything.
 #
 # Safe to re-run: frozen versions are immutable and an identical re-import is
 # a no-op; a content mismatch on a frozen version fails the run instead of
@@ -31,13 +49,232 @@ on:
         type: choice
         options: [staging, production]
         required: true
+      bank:
+        description: "Bank to import: v1-v2 (frozen files) or v3-handoff (accepted items of the v3 review handoff)"
+        type: choice
+        options: [v1-v2, v3-handoff]
+        default: v1-v2
+        required: true
+      withdraw_review:
+        description: "v3-handoff only — withdraw the review claim of this ref's frozen v3 version (revocation); imports nothing"
+        type: boolean
+        default: false
+        required: false
 
 permissions:
   contents: read
 
+env:
+  # The v3 review handoff and the bank it binds, relative to packages/db
+  # (where `pnpm --filter @aivo/db exec` runs the importer).
+  V3_HANDOFF_DIR: ../item-bank/data/assessment-bank-v3-review
+  V3_BANK_DIR: ../item-bank/data/assessment-bank-v3
+
 jobs:
+  # ---------------------------------------------------------------------------
+  # v3-handoff only: validate the handoff and rehearse the import end to end
+  # against a disposable database. No environment, no cluster credentials, no
+  # secrets — nothing here can reach staging or production.
+  # ---------------------------------------------------------------------------
+  v3-handoff-staged:
+    name: v3 handoff — validate + staged import (disposable Postgres)
+    if: inputs.bank == 'v3-handoff'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_v3_handoff_staged
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_v3_handoff_staged"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # The job's own throwaway service container — never an environment DB.
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_v3_handoff_staged
+      # The tsx importer leaves its pool to close on the idle timeout.
+      PG_POOL_IDLE_TIMEOUT_SEC: "1"
+      WITHDRAW_REVIEW: ${{ inputs.withdraw_review && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      # Everything this job produces for the artifact goes here (outside the checkout).
+      - name: Prepare the report directory
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/v3-handoff"
+          echo "REPORT_DIR=${RUNNER_TEMP}/v3-handoff" >> "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install @aivo/db and @aivo/skill-graphs workspaces (lockfile-pinned)
+        run: pnpm install --frozen-lockfile --filter @aivo/db... --filter @aivo/skill-graphs...
+
+      # The curriculum-side check resolves graph skills from the built seed
+      # graphs; the importer reads the seed sources under tsx.
+      - name: Build @aivo/skill-graphs (the curriculum-side check imports its dist)
+        run: pnpm --filter @aivo/skill-graphs run build
+
+      - name: Handoff in sync with the bank and every rule holds (curriculum-side check)
+        run: node scripts/curriculum/k12-7-v3-review-handoff.mjs --check
+
+      - name: Handoff rule self-tests (planted defects are refused)
+        run: >-
+          node --test
+          packages/db/scripts/__tests__/assessment-bank-v3-handoff.test.mjs
+          scripts/curriculum/__tests__/k12-7-v3-review-handoff.test.mjs
+
+      - name: Validate the handoff with the importer (no database) and write the report
+        run: |
+          set -euo pipefail
+          pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts \
+            --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" \
+            --validate-only --report "${REPORT_DIR}/validation-report.json" \
+            | tee "${REPORT_DIR}/validation.log"
+
+      - name: Migrate the disposable database (complete journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Import v1 + v2 into the disposable database
+        run: |
+          set -euo pipefail
+          pnpm assessment:bank:import
+          pnpm assessment:bank:import:v2
+
+      - name: Staged v3 handoff import, count verification and idempotent re-run
+        run: |
+          set -euo pipefail
+          report="${REPORT_DIR}/validation-report.json"
+          fail() { echo "::error title=Staged v3 handoff import::$1"; exit 1; }
+          v3_import() {
+            pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts \
+              --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" "$@"
+          }
+          # Every version row with its item count and an item-content digest.
+          snapshot() {
+            psql "${DATABASE_URL}" -v ON_ERROR_STOP=1 -AtX <<'SQL'
+          SELECT v.bank_id, v.version, v.content_hash, v.review_state, v.frozen, v.frozen_at,
+                 (SELECT count(*) FROM assessment_bank_items i WHERE i.bank_version_id = v.id),
+                 (SELECT md5(coalesce(string_agg(to_jsonb(i)::text, '|' ORDER BY i.item_key), ''))
+                    FROM assessment_bank_items i WHERE i.bank_version_id = v.id)
+            FROM assessment_bank_versions v
+           ORDER BY v.bank_id, v.version;
+          SQL
+          }
+          v3_row() {
+            psql "${DATABASE_URL}" -v ON_ERROR_STOP=1 -v version="$1" -AtX <<'SQL'
+          SELECT v.frozen, v.review_state, v.content_hash,
+                 (SELECT count(*) FROM assessment_bank_items i WHERE i.bank_version_id = v.id)
+            FROM assessment_bank_versions v
+           WHERE v.bank_id = 'assessment-bank-v3' AND v.version = :'version';
+          SQL
+          }
+          v3_versions() {
+            psql "${DATABASE_URL}" -v ON_ERROR_STOP=1 -AtX \
+              -c "SELECT count(*) FROM assessment_bank_versions WHERE bank_id = 'assessment-bank-v3'"
+          }
+
+          snapshot > "${REPORT_DIR}/staged-before-v3.txt"
+          [ "$(v3_versions)" = "0" ] || fail "the disposable database already holds an assessment-bank-v3 version"
+
+          # 1. The staged import: the same command the environment job runs.
+          v3_import --report "${REPORT_DIR}/staged-import-report.json" | tee "${REPORT_DIR}/staged-import.log"
+          snapshot > "${REPORT_DIR}/staged-after-v3.txt"
+
+          # 2. Verify what was written against the validated report.
+          outcome="$(jq -r '.outcome' "${report}")"
+          accepted="$(jq -r '.totals.byDecision.accepted' "${report}")"
+          items="$(jq -r '.totals.items' "${report}")"
+          if [ "${outcome}" = "nothing_accepted" ]; then
+            [ "${accepted}" = "0" ] || fail "the report says nothing_accepted but counts ${accepted} accepted item(s)"
+            [ "$(v3_versions)" = "0" ] || fail "nothing is accepted, yet an assessment-bank-v3 version was written"
+            grep -q "nothing accepted for import" "${REPORT_DIR}/staged-import.log" \
+              || fail "the importer did not state that nothing was accepted"
+            diff "${REPORT_DIR}/staged-before-v3.txt" "${REPORT_DIR}/staged-after-v3.txt" \
+              || fail "a no-op import changed the database"
+            result="nothing accepted for import (0 of ${items}) — no bank version written"
+          elif [ "${outcome}" = "derived" ]; then
+            version="$(jq -r '.derived.version' "${report}")"
+            derived_items="$(jq -r '.derived.items' "${report}")"
+            derived_hash="$(jq -r '.derived.contentHash' "${report}")"
+            [ "${derived_items}" = "${accepted}" ] || fail "derived ${derived_items} item(s) but ${accepted} are accepted"
+            [ "$(v3_versions)" = "1" ] || fail "expected exactly one assessment-bank-v3 version, found $(v3_versions)"
+            row="$(v3_row "${version}")"
+            expected="t|approved|${derived_hash}|${derived_items}"
+            [ "${row}" = "${expected}" ] || fail "assessment-bank-v3@${version} is '${row}', expected '${expected}'"
+            # v1 / v2 are exactly as they were.
+            diff "${REPORT_DIR}/staged-before-v3.txt" <(grep -v '^assessment-bank-v3|' "${REPORT_DIR}/staged-after-v3.txt") \
+              || fail "the v3 import changed another bank's rows"
+            result="assessment-bank-v3@${version}: ${derived_items} accepted item(s) of ${items}, frozen, approved"
+          else
+            fail "unexpected validation outcome '${outcome}'"
+          fi
+
+          # 3. Re-run: identical content is a no-op.
+          v3_import | tee "${REPORT_DIR}/staged-rerun.log"
+          snapshot > "${REPORT_DIR}/staged-after-rerun.txt"
+          diff "${REPORT_DIR}/staged-after-v3.txt" "${REPORT_DIR}/staged-after-rerun.txt" \
+            || fail "the re-run changed the database: the import is not idempotent"
+          grep -Eq "already frozen and identical - no-op|nothing accepted for import" "${REPORT_DIR}/staged-rerun.log" \
+            || fail "the re-run did not report a no-op"
+
+          # 4. Revocation rehearsal (withdraw_review only): same content, pending_review.
+          if [ "${WITHDRAW_REVIEW}" = "true" ]; then
+            [ "${outcome}" = "derived" ] || fail "withdraw_review: this ref's handoff accepts nothing, so it names no version to withdraw"
+            v3_import --withdraw-review | tee "${REPORT_DIR}/staged-withdraw.log"
+            row="$(v3_row "${version}")"
+            expected="t|pending_review|${derived_hash}|${derived_items}"
+            [ "${row}" = "${expected}" ] || fail "after --withdraw-review assessment-bank-v3@${version} is '${row}', expected '${expected}'"
+            snapshot > "${REPORT_DIR}/staged-after-withdraw.txt"
+            diff <(cut -d'|' -f1-3,5- "${REPORT_DIR}/staged-after-v3.txt") <(cut -d'|' -f1-3,5- "${REPORT_DIR}/staged-after-withdraw.txt") \
+              || fail "--withdraw-review changed more than review_state"
+            result="${result}; review withdrawal rehearsed (pending_review, content unchanged)"
+          fi
+
+          {
+            echo "## v3 review handoff — staged import (disposable Postgres)"
+            echo ""
+            echo "- handoff release: \`$(jq -r '.handoff.release.id' "${report}")\`"
+            echo "- items: ${items}; accepted: ${accepted}"
+            echo "- staged result: ${result}"
+            echo "- re-run: no-op (database identical)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the validation report and staged-import evidence (always, incl. failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-handoff-validation-report
+          path: ${{ runner.temp }}/v3-handoff/
+          retention-days: 90
+          if-no-files-found: error
+
   import:
-    name: Import frozen v1 + v2 banks (idempotent)
+    name: ${{ inputs.bank == 'v3-handoff' && 'Import v3 review-handoff bank (accepted items only)' || 'Import frozen v1 + v2 banks (idempotent)' }}
+    needs: [v3-handoff-staged]
+    # v1-v2: the staged job is skipped and this job runs exactly as before.
+    # v3-handoff: this job runs ONLY after the staged validation + import
+    # passed; a failed or cancelled staged job stops here.
+    if: >-
+      ${{ !cancelled() && (
+        (inputs.bank != 'v3-handoff' && needs.v3-handoff-staged.result == 'skipped') ||
+        (inputs.bank == 'v3-handoff' && needs.v3-handoff-staged.result == 'success')
+      ) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Binds GitHub Environment approval; production requires a reviewer.
@@ -92,6 +329,7 @@ jobs:
         run: bash scripts/ops/db-cluster-tunnel.sh up
 
       - name: Import assessment banks v1 + v2 (frozen content is immutable — identical re-import only syncs review_state)
+        if: inputs.bank != 'v3-handoff'
         env:
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
@@ -104,6 +342,32 @@ jobs:
             echo "v1 + v2 banks imported (or already present) in the ${ENVIRONMENT} platform DB."
             echo "Baselines in ${ENVIRONMENT} serve from the latest frozen, review-approved bank"
             echo "(v2: full K-12 coverage — grades 6-12 baselines start working)."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The same CLI, validation and derivation the staged job just rehearsed.
+      # Zero accepted items: the report is printed and nothing is written.
+      - name: Import the v3 review handoff (accepted items only — or withdraw the review claim)
+        if: inputs.bank == 'v3-handoff'
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          WITHDRAW_REVIEW: ${{ inputs.withdraw_review && 'true' || 'false' }}
+          # The tsx importer leaves its pool to close on the idle timeout.
+          PG_POOL_IDLE_TIMEOUT_SEC: "1"
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "${WITHDRAW_REVIEW}" = "true" ]; then flags+=(--withdraw-review); fi
+          pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts \
+            --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" "${flags[@]}" \
+            | tee v3-handoff-import.log
+          {
+            echo "## Assessment bank import — v3 review handoff"
+            echo ""
+            echo "Target: the ${ENVIRONMENT} platform DB (bank id \`assessment-bank-v3\`; \`baseline-core\` v1 / v2 are not touched)."
+            echo ""
+            echo '```'
+            grep -E "^(items |nothing accepted for import|derived |Imported and froze|.*already frozen and identical|.*review_state )" v3-handoff-import.log || true
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
