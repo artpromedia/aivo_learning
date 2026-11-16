@@ -22,6 +22,7 @@ import { FocusHeading } from "./FocusHeading";
 import { StatusCard } from "./StatusCard";
 import { ExchangeRunner } from "./ExchangeRunner";
 import { maskEmail } from "./mask";
+import { clearSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
 
 type InviteState =
   | { name: "review" }
@@ -88,6 +89,8 @@ export function InviteAccept({
   };
 
   const switchAccount = () => {
+    // The account in this tab is being left: forget its unsaved child.
+    clearSessionPendingLearnerCreate();
     void clerk.signOut().finally(() => {
       window.location.assign(`/signin?invite=${encodeURIComponent(token)}&returnTo=${encodeURIComponent(`/invite/${token}`)}`);
     });

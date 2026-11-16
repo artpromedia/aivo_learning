@@ -62,6 +62,7 @@ import { trackAuthEvent } from "@/lib/auth/analytics";
 import { StatusCard } from "./StatusCard";
 import { FocusHeading } from "./FocusHeading";
 import { IdentityReview } from "./IdentityReview";
+import { clearSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
 
 type Phase =
   | { name: "loading" }
@@ -270,6 +271,8 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
   const failure = phase.failure;
 
   const signOutToStart = () => {
+    // The account in this tab is being left: forget its unsaved child.
+    clearSessionPendingLearnerCreate();
     void clerk.signOut().finally(() => {
       // Replacement, not assign: the abandoned exchange card must not remain
       // a Back target once the user restarts sign-in.

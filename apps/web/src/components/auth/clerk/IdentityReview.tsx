@@ -32,6 +32,7 @@ import { Button } from "@/components/primitives/Button";
 import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
+import { clearSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
 
 export type IdentityReviewVariant = "adopt" | "generic";
 
@@ -76,6 +77,8 @@ export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) 
   };
 
   const switchMethod = () => {
+    // The account in this tab is being left: forget its unsaved child.
+    clearSessionPendingLearnerCreate();
     void clerk.signOut().finally(() => {
       window.location.assign("/signin");
     });

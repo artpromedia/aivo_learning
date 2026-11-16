@@ -23,6 +23,12 @@
  * it is kept only while the outcome is unknown, only in storage private to
  * the tab or to the signed-in guardian on the device, and never logged.
  *
+ * A tab outlives a sign-in. The web record is therefore also removed whenever
+ * the account in the tab ends or is switched (clearSessionPendingLearnerCreate,
+ * called by every web sign-out): the next person to use the tab must not find
+ * the previous account's child in it. On native the key carries the
+ * guardian's id, so another account never reads it.
+ *
  * Pure and free of runtime imports, so the native suites can load it under
  * `node --experimental-strip-types --test`.
  */
@@ -122,4 +128,13 @@ export function writeSessionPendingLearnerCreate(pending: PendingLearnerCreate |
   } catch {
     /* persistence only narrows a rare duplicate; it never blocks the save */
   }
+}
+
+/**
+ * Web: forget the pending save because the account in this tab is ending
+ * (sign-out, or signing out to use another account). Synchronous, so it has
+ * run before the navigation that follows a sign-out.
+ */
+export function clearSessionPendingLearnerCreate(): void {
+  writeSessionPendingLearnerCreate(null);
 }
