@@ -14,7 +14,7 @@ const readiness = (state: TutorReadinessV2["state"], reasons: string[] = []): Tu
 const bridge = { goal: "Investigate energy", warmUp: "Compare energy", role: "bridge", supports: [] } as const;
 
 describe("learner outcome fixtures", () => {
-  it.each([[], ["objective_unaligned"]])("describes practice-only availability without claiming a pending assessment: %j", (reasons) => {
+  it.each([{ reasons: [] }, { reasons: ["objective_unaligned"] }])("describes practice-only availability without claiming a pending assessment: $reasons", ({ reasons }) => {
     const result = resolveLearnerOutcome({ readiness: readiness("practice_only", reasons) });
     expect(result.learner.messageKey).toBe("learnerOutcome.limited_evidence.practice_available");
     expect(result.learner.primary.action).toBe("practice");
