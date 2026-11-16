@@ -120,6 +120,14 @@ No transfer prompt names the routine or carries a cue.
 - **Drawing help (Geo).** If the adult draws the outline, chooses the things or shows where to put them, the rubric's independence criterion is "With help". The three criteria are scored separately so that a helped map is never recorded as independent.
 - **Rubric-scored drawing in the kindergarten stage.** That renderer records every drawing as "support" (an adult scores the rubric later) and routes a "support" result on independent practice to the skill's reteach step. So after `ss1-geo-independent-01` every learner is sent once to `ss1-geo-reteach-01` (trace around real things). The reteach was written to work as a hands-on follow-up, but a reviewer should know the route is not evidence that the learner missed anything.
 
+### Renderer behaviour a reviewer should know about
+
+Found while checking the content against the serving code; none of it was changed.
+
+- In the kindergarten stage (`services/tutor-svc/src/lib/k-lesson-steps.ts`), a sort shows its cards and boxes in authored order with no shuffling, and a one-to-one drag (each card to its own box) lines up card n with box n, so the key could be read off by position. This pack therefore has no one-to-one drag. Ordering events and placing map labels are asked as keyed choices among pictured strips, spots or finished maps instead, and the one sort (`ss1-eco-summative-01`, four plans into two boxes) is ordered so that no positional pattern is right.
+- In the general tutor surface (`services/tutor-svc/src/lib/tutorSurfaceResponseNormalizer.ts`), a `drag_drop` zone is labeled with the text of the first card that belongs in it. If `ss1-eco-summative-01` is served through that surface rather than the kindergarten stage it will not render as intended. This affects every pack that uses `drag_drop` for a sort, not only this one.
+- Because ordering is asked as a choice among strips, evidence statement 1 of His.1 ("places three or more event cards on a timeline strip") is evidenced by recognizing the correctly ordered strip, not by placing cards. A reviewer may prefer a real card-placing step once a renderer can present one without giving the order away.
+
 ## 8. Facts and figures a person should verify
 
 - **Needs and wants** (`ss1-eco-instruction-02`, `ss1-eco-guided-02`): "A need is something people must have to live and stay healthy, like food, water, clothes and a safe place to live." "Needs come first" is stated as the usual way people choose; confirm the wording suits your programs.
@@ -130,7 +138,7 @@ No transfer prompt names the routine or carries a cue.
 
 ## 9. Overlap with the assessment bank
 
-The v3 bank items for these three skills were read before writing. No prompt or scenario is reused (the verifier's prompt check passes). Two near-neighbours are worth a person's eye:
+The v3 bank items for these three skills were read before writing. No prompt or scenario is reused (the verifier's prompt check passes). Two near-neighbors are worth a person's eye:
 
 - The bank has a constructed item "Make a map of our classroom". `ss1-geo-instruction-01` shows a finished map of a fictional classroom as the worked example, with different things on it (coat hooks, round table, reading tent). The learner's own map-making tasks use the learner's table and a place of the learner's choice, not "our classroom".
 - Bank items place things "by the door", "in the middle" and "by the window". Those are the basic position words of a room map and this pack uses them too, with different rooms and things, and with corners added.

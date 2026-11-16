@@ -249,7 +249,9 @@ describe("composeLearningPlan", () => {
   });
 
   it("drafts: reviewed-only Nova content still refuses; with draft supplements allowed the plan binds and pins draft provenance", () => {
-    const math1 = getSeededPack("math-1-fall-2026")!;
+    // K12-7: the math-1 and math-2 drafts were promoted into the sealed 2.1.0
+    // packs, so the pack that still needs its draft to close a loop is math-k.
+    const mathK = getSeededPack("math-k-fall-2026")!;
     const compose = (contentPack: ContentPack, draftSupplement?: DraftSupplementProvenance | null) =>
       composeLearningPlan({
         tutorKey: "nova",
@@ -263,8 +265,8 @@ describe("composeLearningPlan", () => {
         draftSupplement,
         now: NOW,
       });
-    // Reviewed only (drafts denied): the sealed math packs close no loop.
-    for (const pack of [getStarterContentPack("nova")!, math1]) {
+    // Reviewed only (drafts denied): the starter and the sealed kindergarten pack close no loop.
+    for (const pack of [getStarterContentPack("nova")!, mathK]) {
       const reviewedOnly = withDraftSupplements(pack, draftTutorContentDecision({ NODE_ENV: "production" }));
       assert.equal(reviewedOnly.draft, null);
       assert.throws(
@@ -272,14 +274,14 @@ describe("composeLearningPlan", () => {
         (err: unknown) => err instanceof PlannerError && err.code === "no_usable_content",
       );
     }
-    // Drafts allowed: the pending-review supplement closes the 1.OA.A.1 loop.
-    const { pack, draft } = withDraftSupplements(math1, draftTutorContentDecision({ AIVO_DRAFT_TUTOR_CONTENT: "allow" }));
+    // Drafts allowed: the pending-review supplement closes the K.CC.B.5 loop.
+    const { pack, draft } = withDraftSupplements(mathK, draftTutorContentDecision({ AIVO_DRAFT_TUTOR_CONTENT: "allow" }));
     assert.ok(draft);
     const plan = compose(pack, draft);
     assert.deepEqual(validateTutorLearningPlanV2(plan), []);
-    assert.deepEqual(plan.objective.skillIds, ["ccss-math.1.OA.A.1"]);
+    assert.deepEqual(plan.objective.skillIds, ["ccss-math.K.CC.B.5"]);
     const ref = plan.provenance.contentPackRefs[0]!;
-    assert.equal(ref.contentDigest, math1.review!.contentDigest, "the review digest attests the base content only");
+    assert.equal(ref.contentDigest, mathK.review!.contentDigest, "the review digest attests the base content only");
     assert.deepEqual(ref.draftSupplement, draft, "the plan pins the exact draft supplement");
     const cited = plan.segments.flatMap((s) => s.activityRefs);
     assert.ok(cited.some((id) => draft!.activityIds.includes(id)), "the plan actually cites draft content");
@@ -287,8 +289,10 @@ describe("composeLearningPlan", () => {
     // reviewed-backed phase keeps its reviewed items.
     const transfer = plan.segments.find((s) => s.phase === "transfer")!;
     assert.ok(transfer.activityRefs.every((id) => id.startsWith("draft-")));
-    const concept = plan.segments.find((s) => s.phase === "concept")!;
-    assert.ok(concept.activityRefs.every((id) => !id.startsWith("draft-")));
+    // (For math-k the concept segment is itself the draft instruction; guided
+    // practice is the reviewed-backed phase.)
+    const guided = plan.segments.find((s) => s.phase === "guided_practice")!;
+    assert.ok(guided.activityRefs.every((id) => !id.startsWith("draft-")));
     // A draft cited without its provenance is refused, never silently carried.
     assert.throws(
       () => compose(pack, null),
