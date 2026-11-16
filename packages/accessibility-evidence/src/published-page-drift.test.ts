@@ -48,31 +48,45 @@ function parsePublishedTable(markdown: string): PublishedRow[] {
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+const matrixPath = path.join(repoRoot, "docs", "release", "launch-coverage-matrix.json");
 
-describe("published /accessibility table matches the evidence store", () => {
-  const published = parsePublishedTable(fs.readFileSync(pagePath, "utf8"));
+describe("published /accessibility page matches the evidence store (never overclaims)", () => {
+  const markdown = fs.readFileSync(pagePath, "utf8");
+  const matrix = JSON.parse(fs.readFileSync(matrixPath, "utf8")) as {
+    advertisedClaims?: Array<{ id: string; state: string }>;
+  };
+  const atClaimState = matrix.advertisedClaims?.find((c) => c.id === "assistive-technology-tested-combos")?.state;
 
-  it("publishes exactly one row per evidence row, in store order", () => {
-    expect(published.map((p) => norm(p.technology))).toEqual(
-      ACCESSIBILITY_EVIDENCE.results.map((r) => norm(publishedTechnologyLabel(r))),
-    );
-  });
+  if (atClaimState === "withdrawn") {
+    it("does not publish unverified tested-AT combination tables or withdrawn AT names while claim is withdrawn", () => {
+      expect(markdown).not.toContain("## Tested assistive-technology combinations");
+      expect(markdown).not.toMatch(/\b(NVDA|VoiceOver|TalkBack)\b/);
+    });
+  } else {
+    const published = parsePublishedTable(markdown);
 
-  it("every published cell matches the store (technology, environment, result, date)", () => {
-    for (const [i, r] of ACCESSIBILITY_EVIDENCE.results.entries()) {
-      const p = published[i];
-      expect(norm(p.technology), `row ${i} technology`).toBe(norm(publishedTechnologyLabel(r)));
-      expect(norm(p.environment), `row ${i} environment`).toBe(norm(publishedEnvironment(r)));
-      expect(norm(p.result), `row ${i} result`).toBe(norm(publishedResultLabel(r)));
-      expect(norm(p.tested), `row ${i} tested date`).toBe(norm(publishedTestedLabel(r)));
-    }
-  });
+    it("publishes exactly one row per evidence row, in store order", () => {
+      expect(published.map((p) => norm(p.technology))).toEqual(
+        ACCESSIBILITY_EVIDENCE.results.map((r) => norm(publishedTechnologyLabel(r))),
+      );
+    });
 
-  it('the page never publishes a tested date for a not-yet-tested combination', () => {
-    for (const [i, r] of ACCESSIBILITY_EVIDENCE.results.entries()) {
-      if (r.result === "not_yet_tested") {
-        expect(norm(published[i].tested)).toBe("not yet tested");
+    it("every published cell matches the store (technology, environment, result, date)", () => {
+      for (const [i, r] of ACCESSIBILITY_EVIDENCE.results.entries()) {
+        const p = published[i];
+        expect(norm(p.technology), `row ${i} technology`).toBe(norm(publishedTechnologyLabel(r)));
+        expect(norm(p.environment), `row ${i} environment`).toBe(norm(publishedEnvironment(r)));
+        expect(norm(p.result), `row ${i} result`).toBe(norm(publishedResultLabel(r)));
+        expect(norm(p.tested), `row ${i} tested date`).toBe(norm(publishedTestedLabel(r)));
       }
-    }
-  });
+    });
+
+    it('the page never publishes a tested date for a not-yet-tested combination', () => {
+      for (const [i, r] of ACCESSIBILITY_EVIDENCE.results.entries()) {
+        if (r.result === "not_yet_tested") {
+          expect(norm(published[i].tested)).toBe("not yet tested");
+        }
+      }
+    });
+  }
 });

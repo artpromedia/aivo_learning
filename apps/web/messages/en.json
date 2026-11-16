@@ -859,7 +859,7 @@
       "useOrgTitle": "Use your district account",
       "useOrgBody": "If your district has configured single sign-on, use your work account through your district’s identity provider.",
       "panelHeading": "Tools that scale with your district.",
-      "panelBody": "Manage schools, classrooms, and learners from one secure dashboard. Built for the people who run K–12.",
+      "panelBody": "Manage schools, classrooms, and learners from one secure dashboard. Built for the people who run schools and districts.",
       "backToFamilies": "Family or learner? Use the standard sign-in"
     },
     "signup": {
@@ -1976,8 +1976,8 @@
       "weeklyMinutes": "{minutes} minutes of learning per week (pooled)",
       "unlimitedTime": "Unlimited learning time",
       "freeTutors": "2 tutors: Sage (Reading & Writing) and Nova (Math)",
-      "proSubjects": "Unlimited Reading, Writing & Math, plus 2 subjects you choose",
-      "premiumSubjects": "All 16 subjects with all 14 AI tutors",
+      "proSubjects": "Unlimited Reading, Writing & Math, plus additional subject choices",
+      "premiumSubjects": "All catalogued subjects with all 14 AI tutors",
       "enterpriseBody": "For schools and districts — sponsored seats billed by contract.",
       "enterpriseCta": "Contact sales",
       "choosePrompt": "Select a plan to continue.",
@@ -15607,9 +15607,9 @@
       "platformEyebrow": "The platform"
     },
     "homeMeta": {
-      "title": "Aivo Learning — Adaptive AI Learning for Neurodiverse K–12",
+      "title": "Aivo Learning — Adaptive AI Learning & Personalized Learner Support",
       "description": "Aivo builds a private Virtual Brain for every learner and 14 AI tutors that adapt in real time — with IEP-aligned progress for families, teachers, and schools. Start free.",
-      "keywords": "adaptive learning, neurodiverse education, AI tutor, special education software, IEP goal tracking, COPPA, FERPA, WCAG 2.2 AA, K-12 learning platform"
+      "keywords": "adaptive learning, personalized education, AI tutor, special education software, IEP goal tracking, COPPA, FERPA, WCAG 2.2 AA, learning platform"
     },
     "nav": {
       "howItWorks": "How it works",
@@ -15647,7 +15647,7 @@
         "focus": "Aivo Focus",
         "aivoPad": "Aivo Pad",
         "whyAivo": "Why Aivo",
-        "iepNeurodiverse": "For IEP and neurodiverse families",
+        "iepNeurodiverse": "For IEP and support families",
         "homeschool": "For homeschool families",
         "familyPricing": "Family pricing",
         "getStarted": "How to get started",
@@ -15689,7 +15689,7 @@
       }
     },
     "hero": {
-      "badge": "Built for neurodiverse learners",
+      "badge": "Built for diverse learning profiles",
       "headline": "A calmer, more personal way to",
       "headlineAccent": "learn.",
       "sub": "AI-powered learning support, personalized Virtual Brains, IEP-aligned goal tracking, and clear progress dashboards for families, teachers, and schools.",
@@ -15726,7 +15726,7 @@
     },
     "safeSpace": {
       "title": "A safe space to grow",
-      "sub": "Traditional learning tools can be overwhelming. Aivo is built from the ground up for neurodivergent needs.",
+      "sub": "Traditional learning tools can be overwhelming. Aivo is built from the ground up for calm, sensory-aware, individualized learning.",
       "cards": [
         {
           "emoji": "💗",
@@ -15791,7 +15791,7 @@
     "newsletter": {
       "badge": "The calm corner",
       "title": "Gentle ideas for big little minds",
-      "body": "Monthly, practical tips on neurodiverse learning, sensory-friendly routines, and Aivo updates. No spam — unsubscribe anytime.",
+      "body": "Monthly, practical tips on personalized learning, sensory-friendly routines, and Aivo updates. No spam — unsubscribe anytime.",
       "placeholder": "you@email.com",
       "subscribe": "Subscribe",
       "subscribing": "Subscribing…",
@@ -15957,9 +15957,9 @@
     ],
     "how": {
       "meta": {
-        "title": "How Aivo Works — Adaptive AI Learning for Neurodiverse K–12",
+        "title": "How Aivo Works — Adaptive AI Learning & Learner Support",
         "description": "See how Aivo turns one short assessment into a private Virtual Brain, adapts 14 AI tutors in real time, and keeps families, teachers, and districts aligned with IEP-ready progress — privately and securely.",
-        "keywords": "adaptive learning platform, neurodiverse education, AI tutor, Virtual Brain, IEP goal tracking, special education software, COPPA, FERPA, WCAG 2.2 AA"
+        "keywords": "adaptive learning platform, personalized education, AI tutor, Virtual Brain, IEP goal tracking, special education software, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "How it works",
       "hero": {
@@ -16000,9 +16000,9 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What is Aivo and how does it work?",
-        "a": "Aivo is an adaptive AI learning platform built for neurodiverse K–12 learners. A parent or teacher completes a short, calm assessment. Aivo uses it to build a Virtual Brain — a living model of how a child learns best — and 14 subject tutors adapt their pacing, examples, and sensory presentation to that profile in real time. Progress is mapped to IEP-style goals and shared with families, teachers, and schools. Learner data is never used to train third-party AI models.",
+        "a": "Aivo is an adaptive AI learning platform built for learners who benefit from personalized, sensory-aware instruction. A parent or teacher completes a short, calm assessment. Aivo uses it to build a Virtual Brain — a living model of how a child learns best — and 14 subject tutors adapt their pacing, examples, and sensory presentation to that profile in real time. Progress is mapped to IEP-style goals and shared with families, teachers, and schools. Learner data is never used to train third-party AI models.",
         "facts": [
-          "Built for neurodiverse K–12 learners",
+          "Built for learners with diverse learning profiles",
           "14 subject tutors plus a Cloud Coach",
           "Adapts pace, modality, and sensory load live",
           "IEP-aligned goals and progress monitoring",
@@ -16191,8 +16191,8 @@
             "a": "Aivo's 14 subject tutors teach to the Virtual Brain, adjusting difficulty, pacing, examples, modality, and sensory presentation in real time. There are no timers or time pressure, and sensory-friendly modes reduce visual noise and motion."
           },
           {
-            "q": "Is Aivo suitable for neurodiverse learners?",
-            "a": "Yes. Aivo is engineered for neurodiverse K–12 learners, with calm, low-distraction design, sensory controls, and IEP-aligned goals so learning fits the plan a child already has."
+            "q": "Is Aivo suitable for learners with sensory or pacing needs?",
+            "a": "Yes. Aivo is designed for calm, low-distraction learning, with sensory controls and IEP-aligned goals so learning fits the plan a child already has."
           },
           {
             "q": "Does Aivo use my child's data to train AI models?",
@@ -16227,9 +16227,9 @@
     },
     "tutorsPage": {
       "meta": {
-        "title": "Meet the Aivo AI Tutors — 14 Adaptive Subject Guides for K–12",
+        "title": "Meet the Aivo AI Tutors — 14 Adaptive Subject Guides",
         "description": "Explore Aivo's 14 AI tutors — from Nova for math to Sage for reading. Each teaches to your child's Virtual Brain, adapting pace, examples, and sensory load, with IEP-aligned progress.",
-        "keywords": "AI tutors, adaptive tutoring, math tutor, reading tutor, science tutor, special education, neurodiverse learning, K-12 tutoring"
+        "keywords": "AI tutors, adaptive tutoring, math tutor, reading tutor, science tutor, special education, personalized learning, adaptive tutoring"
       },
       "breadcrumb": "AI tutors",
       "hero": {
@@ -16240,12 +16240,12 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How Aivo works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Built for neurodiverse K–12 learners · COPPA- and FERPA-aligned"
+        "trust": "Built for diverse learning needs · COPPA- and FERPA-aligned"
       },
       "answer": {
         "eyebrow": "In short",
         "q": "What are Aivo's AI tutors?",
-        "a": "Aivo's AI tutors are 14 subject specialists covering 16 subjects — math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
+        "a": "Aivo's AI tutors are 14 subject specialists across our curriculum catalog — math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach. Each tutor teaches to a learner's Virtual Brain, adapting pace, examples, modality, and sensory presentation in real time. The tutors share one private learner profile, so support stays consistent across subjects and progress maps to IEP-style goals.",
         "facts": [
           "14 subject tutors, plus a Cloud Coach",
           "Adapt pace, examples, and sensory load live",
@@ -16286,7 +16286,7 @@
         "items": [
           {
             "q": "How many AI tutors does Aivo have?",
-            "a": "Aivo has 14 subject tutors covering 16 subjects — mathematics, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach that guides the overall experience."
+            "a": "Aivo has 14 subject tutors across our subject catalog — mathematics, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art — plus a Cloud Coach that guides the overall experience."
           },
           {
             "q": "Can my child work with more than one tutor?",
@@ -16327,7 +16327,7 @@
       "teamTitle": "Meet the rest of the team",
       "teamSub": "All {count} tutors share your learner's private Virtual Brain.",
       "metaTitle": "{name} — Aivo's {subject} AI Tutor",
-      "metaDescription": "{summary} Built for neurodiverse K–12 learners, with IEP-aligned progress.",
+      "metaDescription": "{summary} Built for personalized, sensory-aware learning, with IEP-aligned progress.",
       "ctaTitle": "Start learning with {name}",
       "ctaBody": "Create a free family account, or talk to our team about bringing Aivo to your school.",
       "ctaPrimary": "Start free",
@@ -16337,9 +16337,9 @@
     },
     "families": {
       "meta": {
-        "title": "Aivo for Families — Adaptive Learning Support for Neurodiverse Kids",
-        "description": "Aivo offers adaptive learning support for neurodiverse children. Start with the Free plan and explore family options.",
-        "keywords": "learning app for neurodiverse kids, homework help, special education at home, IEP tracking for parents, autism ADHD learning, K-12"
+        "title": "Aivo for Families — Adaptive Learning Support at Home",
+        "description": "Aivo offers adaptive, sensory-aware learning support for children. Start with the Free plan and explore family options.",
+        "keywords": "adaptive learning app for kids, homework help, special education at home, IEP tracking for parents, sensory-friendly learning"
       },
       "breadcrumb": "For families",
       "hero": {
@@ -16350,7 +16350,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "See how it works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Aivo offers adaptive learning support for neurodiverse children. Start with the Free plan and explore family options.",
+        "trust": "Aivo offers adaptive, sensory-aware learning support for children. Start with the Free plan and explore family options.",
         "highlights": [
           {
             "value": "14",
@@ -16448,7 +16448,7 @@
         "items": [
           {
             "q": "What ages is Aivo for?",
-            "a": "Aivo is designed for K–12 learners, with a special focus on neurodiverse children who benefit from calm, adaptive, sensory-aware learning."
+            "a": "Aivo is designed for school-age learners, with a focus on children who benefit from calm, adaptive, sensory-aware learning."
           },
           {
             "q": "Do I need a diagnosis or IEP to use Aivo?",
@@ -16485,7 +16485,7 @@
       "meta": {
         "title": "Aivo for Schools & Districts — Special Education Software at Scale",
         "description": "Aivo helps districts deliver IEP-aligned, neuro-affirming learning at scale — with SSO and rostering, role-based admin, COPPA/FERPA alignment, and a SOC 2 program in progress.",
-        "keywords": "special education software, district edtech, IEP software, FERPA-aware learning platform, SSO rostering, MTSS, K-12 districts"
+        "keywords": "special education software, district edtech, IEP software, FERPA-aware learning platform, SSO rostering, MTSS, school districts"
       },
       "breadcrumb": "For schools",
       "hero": {
@@ -16802,13 +16802,13 @@
       "meta": {
         "title": "Aivo for Special Education — IEP-Aligned, Neuro-Affirming Learning",
         "description": "Aivo is built for special education: a private Virtual Brain per learner, sensory-aware adaptive tutors, IEP-aligned goals and progress monitoring, and evidence ready for IEP meetings.",
-        "keywords": "special education software, IEP goal tracking, neurodiverse learning, accommodations, progress monitoring, autism ADHD dyslexia learning"
+        "keywords": "special education software, IEP goal tracking, individualized learning, accommodations, progress monitoring, sensory-friendly instruction"
       },
       "breadcrumb": "Special education",
       "hero": {
         "eyebrow": "Special education",
         "title": "Built for special education, not adapted for it",
-        "sub": "Aivo is engineered for neurodiverse learners from the ground up — sensory-aware, IEP-aligned, and calm by default — so every student gets support that fits how they learn.",
+        "sub": "Aivo is designed for individualized learning support from the ground up — sensory-aware, IEP-aligned, and calm by default — so every student gets pacing that fits how they learn.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How Aivo works",
@@ -17102,20 +17102,20 @@
     },
     "features": {
       "meta": {
-        "title": "Aivo Features — The Adaptive Learning Platform for Neurodiverse K–12",
+        "title": "Aivo Features — The Adaptive Learning Platform for Individualized Support",
         "description": "Explore Aivo's platform: a private Virtual Brain per learner, 14 adaptive AI tutors, sensory-aware design, IEP-aligned goals, insight dashboards, and human-in-the-loop AI.",
-        "keywords": "adaptive learning features, AI tutor platform, IEP goal tracking, sensory-friendly learning, special education platform, neurodiverse K-12"
+        "keywords": "adaptive learning features, AI tutor platform, IEP goal tracking, sensory-friendly learning, special education platform, individualized learning"
       },
       "breadcrumb": "Features",
       "hero": {
         "eyebrow": "Platform",
         "title": "Everything your learner needs, in one calm place",
-        "sub": "Aivo pairs a private Virtual Brain with adaptive tutors, sensory-aware design, and IEP-aligned progress — a complete platform built for how neurodiverse children actually learn.",
+        "sub": "Aivo pairs a private Virtual Brain with adaptive tutors, sensory-aware design, and IEP-aligned progress — a platform built around how each child learns.",
         "ctaPrimary": "Start free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "How Aivo works",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Built for neurodiverse K–12 · COPPA- and FERPA-aligned · WCAG 2.2 AA",
+        "trust": "Built for diverse learning profiles · COPPA- and FERPA-aligned · WCAG 2.2 AA",
         "panelTitle": "What's inside Aivo",
         "highlights": [
           {
@@ -17135,7 +17135,7 @@
       "answer": {
         "eyebrow": "In short",
         "q": "What is the Aivo platform?",
-        "a": "Aivo is an adaptive AI learning platform for neurodiverse K–12 learners. It builds a private Virtual Brain for each child, then lets 14 subject tutors teach to it — adapting pace, examples, modality, and sensory load in real time. Learning maps to IEP-style goals with plain-language dashboards for families and educators, and the AI runs with human oversight and no third-party model training.",
+        "a": "Aivo is an adaptive AI learning platform built for personalized student support. It builds a private Virtual Brain for each child, then lets 14 subject tutors teach to it — adapting pace, examples, modality, and sensory load in real time. Learning maps to IEP-style goals with plain-language dashboards for families and educators, and the AI runs with human oversight and no third-party model training.",
         "facts": [
           "A private Virtual Brain per learner",
           "14 adaptive subject tutors",
@@ -17218,11 +17218,11 @@
         "items": [
           {
             "q": "What subjects does Aivo cover?",
-            "a": "Aivo has 14 subject tutors covering 16 subjects: math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art."
+            "a": "Aivo has 14 subject tutors spanning math, reading, writing, science, social studies, coding, speech, social-emotional learning, geography, music, physical education, world languages, engineering, executive function, life skills, and art."
           },
           {
             "q": "Who is Aivo for?",
-            "a": "Aivo is built for neurodiverse K–12 learners and the families, teachers, schools, and districts who support them — though any learner who benefits from a calmer, more personalized approach can use it."
+            "a": "Aivo is built for learners who benefit from personalized, sensory-aware support and the families, teachers, schools, and districts who support them — and any learner who prefers a calmer approach can use it."
           },
           {
             "q": "Does Aivo replace teachers?",
@@ -17406,7 +17406,7 @@
       "meta": {
         "title": "The Virtual Brain — How Aivo Personalizes Every Session",
         "description": "The Virtual Brain is Aivo's private, per-learner model of how a child learns best. See how it's built, how it adapts pace and sensory load in real time, and how it stays private.",
-        "keywords": "Virtual Brain, adaptive learning model, personalized learning AI, learner profile, neurodiverse personalization, privacy"
+        "keywords": "Virtual Brain, adaptive learning model, personalized learning AI, learner profile, individualized personalization, privacy"
       },
       "breadcrumb": "The Virtual Brain",
       "hero": {
@@ -17707,7 +17707,7 @@
     "pricing": {
       "meta": {
         "title": "Aivo Pricing — Free, Pro, Premium & Enterprise Plans",
-        "description": "Aivo offers adaptive learning support for neurodiverse children. Start with Free and review family options.",
+        "description": "Aivo offers adaptive learning support for families. Start with Free and review family options.",
         "keywords": "Aivo pricing, special education software pricing, learning app cost, free plan, Aivo Pro, Aivo Premium, school district pricing"
       },
       "breadcrumb": "Pricing",
@@ -17837,7 +17837,7 @@
         "meta": {
           "title": "About Aivo Learning — Our Mission, Values & Leadership Team",
           "description": "Aivo Learning was founded so no learner is left behind. Meet our mission, principles, and a leadership team of healthcare, education, business, and public-service veterans building AI-powered adaptive learning for all abilities.",
-          "keywords": "about Aivo Learning, special education mission, edtech leadership team, neurodiverse learning company, AI adaptive learning"
+          "keywords": "about Aivo Learning, special education mission, edtech leadership team, adaptive learning company, AI adaptive learning"
         },
         "breadcrumb": "About",
         "hero": {
@@ -17848,7 +17848,7 @@
         "answer": {
           "eyebrow": "In short",
           "q": "What is Aivo Learning?",
-          "a": "Aivo Learning is an AI-powered adaptive learning platform built for neurodiverse K–12 learners. It creates a private Virtual Brain — a model of how each student learns best — and pairs it with patient AI tutors and clear dashboards for families and educators. Aivo is led by a team of healthcare, education, business, and public-service leaders, and is designed to be inclusive, measurably effective, and joyful, so no learner is left behind.",
+          "a": "Aivo Learning is an AI-powered adaptive learning platform built for personalized, sensory-aware learning. It creates a private Virtual Brain — a model of how each student learns best — and pairs it with patient AI tutors and clear dashboards for families and educators. Aivo is led by a team of healthcare, education, business, and public-service leaders, and is designed to be inclusive, measurably effective, and joyful, so no learner is left behind.",
           "facts": [
             "Founded to leave no learner behind",
             "A private Virtual Brain for every student",
@@ -18038,7 +18038,7 @@
                 "location": "Remote"
               },
               {
-                "title": "Content Writer — K-12 Learning",
+                "title": "Content Writer — Adaptive Learning",
                 "type": "Contract",
                 "location": "Remote"
               }
@@ -18135,7 +18135,7 @@
         "meta": {
           "title": "Aivo Learning Blog — Personalized Learning, IEPs & Accessibility",
           "description": "Short, honest writing about how personalized learning actually works — for parents, teachers, and school leaders. Routines, IEPs, sensory supports, and progress.",
-          "keywords": "Aivo blog, personalized learning, IEP tips for parents, sensory-friendly learning, neurodiverse education"
+          "keywords": "Aivo blog, personalized learning, IEP tips for parents, sensory-friendly learning, adaptive education"
         },
         "breadcrumb": "Blog",
         "hero": {
@@ -18627,8 +18627,8 @@
     "aivoPad": {
       "meta": {
         "title": "Aivo Pad — a calmer, more personal way to learn",
-        "description": "Aivo Pad is the Aivo Learning tablet purpose-built for neurodiverse learners: sensory-friendly display, camera privacy shutter, durable bumper, magnetic stylus, and the Aivo Learning Suite built in. Join the free waitlist — or reserve with a refundable deposit.",
-        "keywords": "Aivo Pad, learning tablet, neurodiverse tablet, special education tablet, sensory-friendly tablet, kids learning device, Aivo Learning"
+        "description": "Aivo Pad is the Aivo Learning tablet designed for calm, focused study: sensory-friendly display, camera privacy shutter, durable bumper, magnetic stylus, and the Aivo Learning Suite built in. Join the free waitlist — or reserve with a refundable deposit.",
+        "keywords": "Aivo Pad, learning tablet, sensory-friendly tablet, special education tablet, calm learning tablet, kids learning device, Aivo Learning"
       },
       "breadcrumb": "Aivo Pad",
       "common": {
@@ -18641,7 +18641,7 @@
       "hero": {
         "eyebrow": "Aivo Hardware",
         "tagline": "A calmer, more personal way to learn.",
-        "support": "Purpose-built for neurodiverse learners, Aivo Pad combines supportive hardware, adaptive learning tools, and the Aivo Learning Suite in one focused experience.",
+        "support": "Designed for focused, sensory-aware study, Aivo Pad combines supportive hardware, adaptive learning tools, and the Aivo Learning Suite in one calm experience.",
         "availability": "Waitlist open",
         "colorLabel": "Color",
         "chooseColor": "Choose a color",
@@ -18703,7 +18703,7 @@
       "why": {
         "eyebrow": "Why Aivo Pad",
         "title": "Designed around the learner—not the device.",
-        "sub": "Most tablets are built for everyone, which means they're built for no one in particular. Aivo Pad starts from how neurodiverse minds actually learn.",
+        "sub": "Most tablets are built for everyone, which means they're built for no one in particular. Aivo Pad starts from how children with diverse focus and sensory needs actually learn.",
         "items": [
           {
             "title": "Sensory-friendly experience",
@@ -19304,12 +19304,12 @@
     },
     "home": {
       "meta": {
-        "title": "Aivo Learning — neurodiverse-first adaptive learning and learner support",
+        "title": "Aivo Learning — sensory-aware adaptive learning and learner support",
         "description": "Aivo gives learners who struggle with conventional instruction personalized daily support, keeps families and educators aligned, and turns learning activity into progress evidence adults can act on.",
-        "keywords": "adaptive learning, neurodiverse learners, IEP support, special education, MTSS, learner profile"
+        "keywords": "adaptive learning, diverse learning profiles, IEP support, special education, MTSS, learner profile"
       },
       "hero": {
-        "eyebrow": "Neurodiverse-first adaptive learning and learner support",
+        "eyebrow": "Sensory-aware adaptive learning and learner support",
         "headline": "Every learner understood. Every lesson adapted. Every adult aligned.",
         "body": "Aivo gives learners who struggle with conventional instruction personalized daily support, keeps families and educators aligned, and turns learning activity into progress evidence adults can act on.",
         "card": {
@@ -19785,7 +19785,7 @@
               "a": "No. Aivo runs in the browser and on ordinary tablets and computers. The Aivo Pad is an optional, purpose-built device, never a requirement."
             },
             {
-              "q": "What does \"neurodiverse-first\" mean in practice?",
+              "q": "What does \"learner-first\" mean in practice?",
               "a": "The platform is designed from the profile up for learners whose needs conventional instruction misses: pacing, sensory load, modality, and functioning levels framed around growth."
             }
           ]
@@ -20238,7 +20238,7 @@
       "whyAivo": {
         "meta": {
           "title": "Why Aivo — every learner understood | Aivo Learning",
-          "description": "Why we build a neurodiverse-first adaptive learning platform: the learners conventional instruction misses, and the principles we refuse to trade away."
+          "description": "Why we build a calm, adaptive learning platform from the ground up: the learners conventional instruction misses, and the principles we refuse to trade away."
         },
         "breadcrumb": "Why Aivo",
         "hero": {
@@ -20255,7 +20255,7 @@
             "title": "The principles we build by",
             "items": [
               {
-                "title": "Neurodiverse-first, not retrofitted",
+                "title": "Learner-first, not retrofitted",
                 "body": "Adaptation is the core design, not an accessibility patch on a mainstream product."
               },
               {
@@ -20299,7 +20299,7 @@
             "title": "Which family are you?",
             "items": [
               {
-                "title": "IEP and neurodiverse families",
+                "title": "IEP and family support",
                 "body": "Your child has an IEP, a 504, or learns differently, and school support alone is not enough. Aivo aligns daily practice to their goals and keeps the whole team honest."
               },
               {
@@ -20333,12 +20333,12 @@
       },
       "iepNeurodiverse": {
         "meta": {
-          "title": "Aivo for IEP and neurodiverse families | Aivo Learning",
+          "title": "Aivo for IEP and support families | Aivo Learning",
           "description": "Daily practice aligned to your child's IEP goals, honest progress documentation, and every adult on the same page. Free to start."
         },
-        "breadcrumb": "IEP & neurodiverse families",
+        "breadcrumb": "IEP & family support",
         "hero": {
-          "eyebrow": "For IEP & neurodiverse families",
+          "eyebrow": "For IEP & family support",
           "title": "Daily support that takes your child's plan seriously",
           "lede": "Help your child learn in a way that works for them, and see meaningful progress. Aivo aligns daily sessions to their goals and keeps the documentation current for every meeting.",
           "note": "Free to start. No card required to begin."
@@ -20486,7 +20486,7 @@
       "familyPricing": {
         "meta": {
           "title": "Family pricing | Aivo Learning",
-          "description": "Aivo offers adaptive learning support for neurodiverse children. Start with the Free plan and explore family options."
+          "description": "Aivo offers adaptive learning support for children and families. Start with the Free plan and explore family options."
         },
         "breadcrumb": "Family pricing",
         "hero": {
@@ -21331,7 +21331,7 @@
           },
           {
             "title": "What we are looking for",
-            "body": "Partners studying adaptive instruction for neurodiverse learners, IEP-aligned practice effects, and family-team alignment. If your question would raise our evidence level honestly in either direction, we want to talk."
+            "body": "Partners studying adaptive instruction for diverse learning profiles, IEP-aligned practice effects, and family-team alignment. If your question would raise our evidence level honestly in either direction, we want to talk."
           }
         ],
         "close": {
@@ -21572,13 +21572,13 @@
       "trustAccessibility": {
         "meta": {
           "title": "Accessibility | Aivo Learning — Trust Center",
-          "description": "Accessibility is the product for a neurodiverse-first platform. WCAG 2.2 AA internally tested; external ACR planned."
+          "description": "Accessibility is central to a learner-first platform. WCAG 2.2 AA internally tested; external ACR planned."
         },
         "breadcrumb": "Accessibility",
         "hero": {
           "eyebrow": "Trust Center · Accessibility",
           "title": "For this platform, accessibility is the product",
-          "lede": "A neurodiverse-first platform that fails accessible use has failed entirely. Here is where our accessibility work stands, stated honestly."
+          "lede": "An adaptive learning platform that fails accessible use has failed entirely. Here is where our accessibility work stands, stated honestly."
         },
         "wcagTitle": "WCAG 2.2 AA conformance",
         "wcagBody": "The platform is built and tested against WCAG 2.2 AA: keyboard paths, screen reader support, contrast, reflow, and reduced-motion budgets are exercised in automated and manual passes.",
@@ -21705,7 +21705,7 @@
           },
           {
             "title": "Learner engagement over time",
-            "body": "Sustained engagement patterns for neurodiverse learners.",
+            "body": "Sustained engagement patterns for learners with diverse learning profiles.",
             "level": "capability"
           },
           {
@@ -21816,7 +21816,7 @@
         "description": "Create a parent account and begin on Aivo Free: adaptive reading, writing and math practice with a plain-language learner profile. No credit card required."
       },
       "hero": {
-        "eyebrow": "Neurodiverse-first adaptive learning",
+        "eyebrow": "Sensory-aware adaptive learning",
         "title": "Learning that adapts to the learner.",
         "body": "Explore personalized reading, writing and math practice with Aivo.",
         "cta": "Start on Aivo Free",

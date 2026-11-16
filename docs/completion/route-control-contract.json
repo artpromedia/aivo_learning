@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 378,
-        "apis": 288,
+        "apis": 289,
         "controls": 738
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 474,
-      "apis": 315,
+      "apis": 316,
       "screens": 108,
       "controls": 1811
     }
@@ -2319,8 +2319,8 @@
           "controls": []
         },
         {
-          "route": "/families/iep-neurodiverse",
-          "file": "apps/web/src/app/(marketing)/families/iep-neurodiverse/page.tsx",
+          "route": "/families/iep-support",
+          "file": "apps/web/src/app/(marketing)/families/iep-support/page.tsx",
           "persona": "public",
           "controls": []
         },
@@ -8196,6 +8196,13 @@
           "route": "/api/district/analytics/engagement-report",
           "methods": [
             "GET"
+          ]
+        },
+        {
+          "route": "/api/e2e-fixtures/analytics-probe",
+          "methods": [
+            "GET",
+            "POST"
           ]
         },
         {

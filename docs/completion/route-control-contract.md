@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 378 | 288 | 738 |
+| apps/web | 378 | 289 | 738 |
 | apps/platform-admin | 81 | 17 | 707 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 296 |
-| **Repo** | **474 + 108 screens** | **315** | **1811** |
+| **Repo** | **474 + 108 screens** | **316** | **1811** |
 
 ## apps/web
 
@@ -130,7 +130,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/families` | public | — |
 | `/families/get-started` | public | — |
 | `/families/homeschool` | public | — |
-| `/families/iep-neurodiverse` | public | — |
+| `/families/iep-support` | public | — |
 | `/families/pricing` | public | — |
 | `/families/recover` | public | — |
 | `/families/welcome-back` | public | — |

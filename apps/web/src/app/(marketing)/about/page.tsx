@@ -45,7 +45,7 @@ export default async function AboutPage() {
     legalName: LEGAL_NAME,
     url: SITE_URL,
     logo: abs("/assets/aivo-logo-purple.png"),
-    description: "Aivo Learning is an AI-powered adaptive learning platform built for neurodiverse K–12 learners.",
+    description: "Aivo Learning is an AI-powered adaptive learning platform built for learners who benefit from personalized, sensory-aware support.",
     foundingDate: "2024",
     founder: team.members.filter((m) => /Co-Founder/i.test(m.role)).map((m) => ({ "@type": "Person", name: m.name, jobTitle: m.role })),
   };

@@ -2,12 +2,12 @@
 
 **Version:** 3.1 · **Last updated:** November 2, 2026
 
-Aivo Learning is built for neurodiverse learners, so accessibility is core product work, not an afterthought. This page states our target, the assistive-technology combinations we have actually tested, and our known limitations. "Supported" appears here only next to a combination we tested, with a date. Where we have not tested, we say "not yet tested" instead of guessing.
+Aivo Learning builds accessibility into core product work, not as an afterthought. This page states our target, current assistive-technology testing status, and known limitations. "Supported" appears here only when backed by dated, candidate-bound verification results. Where testing has not been bound to a release candidate, we state that plainly instead of guessing.
 
 <a id="target"></a>
 ## Our target
 
-We target conformance with the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA. Conformance is measured by testing, and our current evidence is published below. An external accessibility audit and a resulting Accessibility Conformance Report (ACR) are planned. No ACR is available today, and we do not claim one.
+We target conformance with the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA. Conformance is measured by testing, and our current evidence status is published below. An external accessibility audit and a resulting Accessibility Conformance Report (ACR) are planned. No ACR is available today, and we do not claim one.
 
 <a id="built-in"></a>
 ## What we build for
@@ -24,24 +24,15 @@ These commitments apply across the web app, the mobile app, and the learner expe
 - Accessibility features are never paywalled.
 
 <a id="tested"></a>
-## Tested assistive-technology combinations
+## Assistive-technology testing status
 
-| Technology | Environment | Result | Tested |
-|---|---|---|---|
-| NVDA 2026.1 | Chrome 128, Windows 11 | Passes core journeys | July 2026 |
-| JAWS 2026 | Edge 128, Windows 11 | Passes core journeys | July 2026 |
-| VoiceOver | Safari, iOS 19 | Passes learner journeys | June 2026 |
-| TalkBack | Aivo app, Android 16 | Partial, one known issue | July 2026 |
-| Switch scanning (2-switch) | Learner app, iPadOS 19 | Passes learner journeys | July 2026 |
-| Dragon voice control | Chrome, Windows 11 | Not yet tested | Not yet tested |
-
-Combinations we intend to cover but have not yet tested, including AAC devices and eye-gaze systems, are listed as not yet tested until real results exist.
+Candidate-bound assistive-technology matrix results are not yet published for this release. Specific desktop or mobile assistive-technology combinations are not claimed as tested or supported until candidate-bound verification evidence is recorded.
 
 <a id="limitations"></a>
 ## Known limitations
 
-- TalkBack support on Android is partial: one known issue is open and being fixed. We publish the current state here rather than claiming full support.
-- Assistive technologies we have not yet tested are labeled "not yet tested" above. Absence of a test result is not a claim of support.
+- Assistive-technology combinations across screen readers, switch scanning, voice control, AAC devices, and eye-gaze systems are not yet backed by release-bound matrix results, so no combination is claimed as tested or supported here.
+- Absence of a published test result is not a claim of support.
 
 <a id="feedback"></a>
 ## Report a barrier

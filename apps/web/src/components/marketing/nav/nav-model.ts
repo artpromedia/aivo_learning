@@ -49,7 +49,7 @@ export const NAV: readonly NavEntry[] = [
     id: "families",
     key: "families",
     items: [
-      { key: "iepNeurodiverse", href: "/families/iep-neurodiverse" },
+      { key: "iepNeurodiverse", href: "/families/iep-support" },
       { key: "homeschool", href: "/families/homeschool" },
       { key: "familyPricing", href: "/families/pricing" },
       { key: "getStarted", href: "/families/get-started" },
@@ -113,7 +113,7 @@ export const LEGACY_REDIRECTS: readonly { from: string; to: string }[] = [
   { from: "/tutors", to: "/platform/tutors" },
   { from: "/focus", to: "/platform/focus" },
   { from: "/how-it-works", to: "/platform" },
-  { from: "/for-families", to: "/families/iep-neurodiverse" },
+  { from: "/for-families", to: "/families/iep-support" },
   { from: "/for-schools", to: "/institutions/schools-districts" },
   { from: "/for-districts", to: "/institutions/schools-districts" },
   { from: "/for-special-education", to: "/institutions/special-education" },

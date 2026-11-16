@@ -56,7 +56,7 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
     status: "published",
     version: "2.3",
     lastUpdated: "November 2, 2026",
-    contentSha256: "5a20dc32b43f99570b1c1b959377762f15c19080758649555aad1e88c7dbaf2c",
+    contentSha256: "557664a178b6dbc4bcc0a28addf7ee847dce2e1f27c64f1081b14cb70220f6b9",
     summary: "How AIVO Learning collects, uses, protects, and deletes personal information.",
     changeSummary: [
       "The product name is now written “Aivo” in the body text. No change to terms, rights, obligations or meaning.",
@@ -100,7 +100,7 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
     status: "published",
     version: "2.3",
     lastUpdated: "November 2, 2026",
-    contentSha256: "0159707e741ff9165abfed5597b8f29a3d4dece498405a3e64e930e6bce906a3",
+    contentSha256: "8e4b0764419df2f435e59d7e86605659e637391a719152d3a6c48d121173f6e7",
     summary: "How AIVO Learning protects student education records under FERPA.",
     changeSummary: [
       "The product name is now written “Aivo” in the body text. No change to terms, rights, obligations or meaning.",
@@ -111,8 +111,8 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
     status: "published",
     version: "3.1",
     lastUpdated: "November 2, 2026",
-    contentSha256: "79e369eb17ab23c7841153703f3f98448fa50a8e260150e5f05b981ab8c49c79",
-    summary: "AIVO Learning's accessibility target, tested assistive-technology combinations, and known limitations.",
+    contentSha256: "2fa9f57e895cd03140b594cf5fe8b9d3068508e35ccf20b73380178b39ec92fa",
+    summary: "AIVO Learning's accessibility target, assistive-technology testing status, and known limitations.",
     changeSummary: [
       "The product name is now written “Aivo” in the body text. No change to terms, rights, obligations or meaning.",
     ],

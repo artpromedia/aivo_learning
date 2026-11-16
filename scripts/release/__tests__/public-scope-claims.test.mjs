@@ -201,39 +201,47 @@ describe("the real public-claims gate refuses planted overclaims", () => {
   });
 
   test("advertised coverage must match the matrix: a K-12 phrase with no registered claim is P1", () => {
-    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const base = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const adv = structuredClone(base);
+    adv.advertisedClaims.find((c) => c.id === "audience-k12").state = "advertised";
     const plant = { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Adaptive tutoring for K-12.</p>;\n" };
-    assert.equal(runGate(fixtureRoot({ plant })).code, 0, "registered in the committed matrix (under its owner exception)");
+    assert.equal(runGate(fixtureRoot({ plant, matrix: adv })).code, 0, "passes when audience-k12 is advertised in the fixture matrix");
+    const m = structuredClone(adv);
     m.advertisedClaims = m.advertisedClaims.filter((c) => c.id !== "audience-k12");
     const { code, report } = runGate(fixtureRoot({ plant, matrix: m }));
     assert.equal(code, 1);
     assert.ok(report.findings.some((f) => f.severity === "P1" && /coverage claim "K-12".*not registered/.test(f.message)), JSON.stringify(report.findings));
-    const withdrawn = structuredClone(JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8")));
+    const withdrawn = structuredClone(base);
     withdrawn.advertisedClaims.find((c) => c.id === "audience-k12").state = "withdrawn";
     assert.equal(runGate(fixtureRoot({ plant, matrix: withdrawn })).code, 1, "a withdrawn claim no longer explains the phrase");
     // A 12th-grade phrase is a grade claim too.
-    const grade = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Built for learners through 12th grade.</p>;\n" } }));
+    const grade = runGate(fixtureRoot({ plant: { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Built for learners through 12th grade.</p>;\n" }, matrix: adv }));
     assert.equal(grade.code, 1);
     assert.ok(grade.report.findings.some((f) => f.severity === "P1" && /"12th grade"/.test(f.message)));
   });
 
   test("a coverage phrase is explained only by a claim of ITS dimension matching THAT phrase (neurodiverse beside a registered K-12)", () => {
-    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const base = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const adv = structuredClone(base);
+    for (const id of ["audience-k12", "audience-neurodivergent"]) adv.advertisedClaims.find((c) => c.id === id).state = "advertised";
     const plant = { "apps/web/src/components/marketing/P11Probe.tsx": "export const P = () => <p>Built for neurodiverse K-12 learners.</p>;\n" };
-    assert.equal(runGate(fixtureRoot({ plant })).code, 0, "both phrases are registered in the committed matrix");
+    assert.equal(runGate(fixtureRoot({ plant, matrix: adv })).code, 0, "both phrases are registered in the advertised fixture matrix");
+    const m = structuredClone(adv);
     m.advertisedClaims = m.advertisedClaims.filter((c) => c.id !== "audience-neurodivergent");
     const { code, report } = runGate(fixtureRoot({ plant, matrix: m }));
     assert.equal(code, 1);
     assert.ok(report.findings.some((f) => f.severity === "P1" && /coverage claim "neurodiverse".*learningProfile dimension/.test(f.message)), JSON.stringify(report.findings));
     // A claim registered for another dimension explains nothing either.
-    const wrongDim = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const wrongDim = structuredClone(adv);
     wrongDim.advertisedClaims.find((c) => c.id === "audience-neurodivergent").dimensions = ["subject"];
     assert.equal(runGate(fixtureRoot({ plant, matrix: wrongDim })).code, 1);
   });
 
   test("the mobile store listing is its own surface: a web-only claim does not explain a store-listing phrase", () => {
+    const adv = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    adv.advertisedClaims.find((c) => c.id === "audience-k12").state = "advertised";
     const listing = "## App Information\n\n**Subtitle (30 max):** Adaptive tutoring for K-12\n";
-    const { code, report } = runGate(fixtureRoot({ plant: { "apps/mobile/store/appstore/LISTING.md": listing } }));
+    const { code, report } = runGate(fixtureRoot({ plant: { "apps/mobile/store/appstore/LISTING.md": listing }, matrix: adv }));
     assert.equal(code, 1, "audience-k12 is registered for the web only");
     assert.ok(report.findings.some((f) => f.file === "apps/mobile/store/appstore/LISTING.md" && /mobile-store surface/.test(f.message)), JSON.stringify(report.findings));
     // The committed store listing no longer carries it.
@@ -241,12 +249,15 @@ describe("the real public-claims gate refuses planted overclaims", () => {
   });
 
   test("RELEASE mode fails on every advertised claim resting on unqualified slices; the per-change gate lists them, and no date changes that", () => {
-    const root = fixtureRoot();
+    const m = JSON.parse(readFileSync(join(ROOT, "docs/release/launch-coverage-matrix.json"), "utf8"));
+    const expectedAdvertised = ["assistive-technology-tested-combos", "audience-k12", "audience-neurodivergent", "subject-count-16"].sort();
+    for (const id of expectedAdvertised) m.advertisedClaims.find((c) => c.id === id).state = "advertised";
+    const root = fixtureRoot({ matrix: m });
     const release = runGate(root, ["--release"]);
     assert.equal(release.code, 1);
     assert.equal(release.report.mode, "release");
     const failed = release.report.findings.filter((f) => f.severity === "P1" && /^advertised claim (\S+) rests on slices that are not qualified/.test(f.message)).map((f) => /^advertised claim (\S+)/.exec(f.message)[1]).sort();
-    assert.deepEqual(failed, MATRIX_CLAIMS_ADVERTISED());
+    assert.deepEqual(failed, expectedAdvertised);
     // The per-change gate lists them in text too, and stays a pure copy/matrix check on any clock.
     const text = spawnSync(process.execPath, [GATE, "--root", root], { encoding: "utf8" });
     assert.equal(text.status, 0);
@@ -373,12 +384,12 @@ describe("the real repository", () => {
     assert.equal(r.status, 0, JSON.stringify(report.findings.slice(0, 10), null, 2));
   });
 
-  test("fails RELEASE mode on exactly the advertised claims resting on unqualified slices — the honest state until they qualify or the copy is narrowed", () => {
+  test("passes RELEASE mode after narrowing public copy and withdrawing unqualified claims", () => {
     const r = spawnSync(process.execPath, [GATE, "--json", "--release"], { encoding: "utf8", cwd: ROOT });
     const report = JSON.parse(r.stdout);
-    assert.equal(r.status, 1);
-    const other = report.findings.filter((f) => !/^advertised claim \S+ rests on slices that are not qualified/.test(f.message));
-    assert.deepEqual(other, [], "release mode adds only the qualification findings");
-    assert.equal(report.summary.p1, MATRIX_CLAIMS_ADVERTISED().length);
+    assert.equal(r.status, 0, JSON.stringify(report.findings.slice(0, 10), null, 2));
+    assert.equal(report.summary.p0, 0);
+    assert.equal(report.summary.p1, 0);
+    assert.deepEqual(report.launchScopeUnqualified, []);
   });
 });
