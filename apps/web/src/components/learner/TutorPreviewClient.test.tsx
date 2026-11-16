@@ -403,6 +403,25 @@ describe("sample activities (board 4e)", () => {
 });
 
 describe("readiness controls preview entry honestly", () => {
+  it("routes the service baseline action to the existing learner baseline runner", async () => {
+    readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readinessV2: { state: "locked", reasons: ["baseline_required"], objective: null } }] });
+    const el = await mount();
+    const outcome = el.querySelector('[data-testid="learner-next-step"]')!;
+    expect(outcome.textContent).toContain("Start a check before this lesson");
+    expect(q(TUTOR_IDS.startCta)).toBeNull();
+    await act(async () => outcome.querySelector("button")!.click());
+    expect(push).toHaveBeenCalledWith(expect.stringMatching(/^\/learner\/baseline\?learnerId=/));
+    expect(prepareLessonShell).not.toHaveBeenCalled();
+  });
+  it("practice-only uses the same revalidated start flow as the existing start control", async () => {
+    revalidate.mockResolvedValue({ allowed: true });
+    readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readinessV2: { state: "practice_only", reasons: [], objective: null } }] });
+    availabilityRead.mockReturnValue(ready());
+    const el = await mount();
+    await act(async () => el.querySelector<HTMLButtonElement>('[data-testid="learner-next-step"] button')!.click());
+    expect(revalidate).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledWith(expect.stringContaining("/learner/stage/"));
+  });
   it("shows an unavailable panel and keeps the pick-another-tutor route", async () => {
     readinessApi.get.mockResolvedValue({
       status: "ok",
@@ -421,6 +440,11 @@ describe("readiness controls preview entry honestly", () => {
         tutorSlug: "cadence",
         readinessV2: {
           state: "preparing",
+          reasons: [],
+          objective: null,
+          nextBasis: "fresh_start",
+          asOf: "2026-01-02T00:00:00Z",
+          etag: "job-1",
           preparation: { requestId: "job-1", status: "running", updatedAt: "2026-01-02T00:00:00Z" },
         },
       }],

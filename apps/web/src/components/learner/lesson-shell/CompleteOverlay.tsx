@@ -44,6 +44,7 @@ export function CompleteOverlay({
   rewards,
   probeLearnerId,
   sessionId,
+  nextStep,
 }: {
   summary: SessionSummary;
   tutor: TutorShellIdentity;
@@ -75,6 +76,7 @@ export function CompleteOverlay({
    */
   probeLearnerId?: string | null;
   sessionId?: string | null;
+  nextStep?: React.ReactNode;
 }) {
   const t = useTranslations("learner.lesson");
   const tr = useTranslations("learner.recognition");
@@ -204,6 +206,7 @@ export function CompleteOverlay({
           </div>
           <p className="mt-1 text-sm font-bold leading-relaxed text-ink">{summary.nextUp}</p>
         </div>
+        {nextStep}
 
         {summary.homeworkTie && (
           <div className="mt-3 rounded-lg border border-subtle bg-surface px-4 py-3.5">

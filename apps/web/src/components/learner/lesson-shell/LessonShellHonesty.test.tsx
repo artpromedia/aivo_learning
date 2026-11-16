@@ -216,6 +216,22 @@ const languageLine = () =>
   ) ?? null;
 
 describe("lesson shell honesty: served language", () => {
+  it("shows phase evidence beside the goal rather than changing the feedback", () => {
+    render(makeView({ step: { ...lesson.steps[guidedIndex], purpose: "independent_check" }, lastAnswer: { attemptKey: "a1", verdict: { independence: "independent", validity: "valid", countsTowardMastery: true } } }));
+    expect(host.querySelector('[data-testid="lesson-phase-strip"]')?.textContent).toContain("Try it on your own");
+    expect(host.querySelector('[data-testid="lesson-evidence-line"]')?.textContent).toBe("This one counts toward your goal");
+  });
+  it("offers the next recommendation after completion without inferring bridge re-entry", () => {
+    render(makeView({ status: "complete", lessonGoal: { goal: "Energy", role: "bridge", warmUp: "Compare energy", supports: [] }, summary: {
+      learnerId: "l1", learner: "Learner", tutorSlug: "nova", tutorName: "Nova", subject: "math", lesson: "Energy", skillCode: "energy", completed: true,
+      date: "2026-11-16", mins: 5, hintsUsed: 0, breaks: 0, stars: 0, masteryFrom: 0, masteryTo: 0, confidence: {}, flagsUsed: [], supportsActive: [], nextUp: "Compare energy transfers", homeworkTie: null,
+    } }));
+    const next = host.querySelector('[data-testid="learner-next-step"]')!;
+    expect(next.textContent).toContain("This lesson is complete");
+    expect(next.textContent).not.toContain("Back to your goal");
+    expect(next.querySelector("button")?.textContent).toBe("Keep going");
+    expect(host.textContent).toContain("Compare energy transfers");
+  });
   it("says nothing about language when the server reported no language state", () => {
     render(makeView({ languageState: null }));
     expect(languageLine()).toBeNull();

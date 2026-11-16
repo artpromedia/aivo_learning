@@ -34,7 +34,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import { TutorTileBox } from "@/components/learner/TutorTile";
@@ -71,6 +71,8 @@ import { TopicIntake } from "@/components/learner/TopicIntake";
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
 import { availabilityNotice, tutorAvailabilityState, type AvailabilityResult } from "@/lib/api/effective-availability";
 import { TutorAvailability } from "./TutorAvailability";
+import { LearnerNextStep } from "./lesson-shell/LearnerNextStep";
+import { registerForGrade, resolveLearnerOutcome, type LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
 import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
@@ -693,6 +695,8 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                       radius={8}
                       level={levelByTutor.get(tut.id)}
                       readiness={readinessByTutor.get(tut.id)}
+                      register={registerForGrade(gradeBand)}
+                      learnerId={learnerId}
                     />
                   ))}
                 </div>
@@ -853,6 +857,8 @@ export function TutorCard({
   radius,
   level,
   readiness,
+  register,
+  learnerId,
   availability = { status: "loading" },
 }: {
   tutor: Tutor;
@@ -863,6 +869,8 @@ export function TutorCard({
   level?: TutorLevel;
   /** FX04: server readiness; absent = no claim either way. */
   readiness?: TutorReadiness;
+  register?: LearnerRegister | null;
+  learnerId?: string;
   availability?: AvailabilityResult;
 }) {
   const t = useTranslations("learner.stages");
@@ -880,6 +888,8 @@ export function TutorCard({
         : null;
 
   const tr = useTranslations("learner.readiness");
+  const router = useRouter();
+  const outcome = readiness?.readinessV2 ? resolveLearnerOutcome({ readiness: readiness.readinessV2, register }) : null;
   // FX04: "preparing" never taps through to the no_lesson_for_grade state;
   // "none" stays visible and honest with the existing "See why" verb.
   const readinessState = readiness ? effectiveReadiness(readiness) : undefined;
@@ -913,6 +923,7 @@ export function TutorCard({
       : t("verbMeet", { name: tutor.name });
 
   return (
+    <div className="min-w-0 space-y-2">
     <Link
       href={`/learner/stages/${tutor.id}`}
       data-readiness={readinessState}
@@ -987,5 +998,13 @@ export function TutorCard({
         </span>
       </span>
     </Link>
+    {outcome && outcome.kind !== "ready" && (
+      <LearnerNextStep outcome={outcome} availableActions={["practice", "start_lesson", "request_adult_help", "check_later", ...(learnerId ? ["baseline" as const] : [])]} onAction={(action) => {
+        if (action === "request_adult_help") openHelp();
+        else if (action === "baseline" && learnerId) router.push(`/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`);
+        else router.push(`/learner/stages/${tutor.id}`);
+      }} />
+    )}
+    </div>
   );
 }
