@@ -67,6 +67,7 @@ import { acceptAccessInvitation } from "./access-grants.js";
 import {
   handleSeatDenial,
   isLiveSeatConflict,
+  liveSeatFirst,
   loadTeamLearnerContext,
   removeTeamMember,
   resendTeamInvitation,
@@ -2085,10 +2086,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               eq(learnerTeachers.teacherUserId, row.teacherUserId),
             ),
           )
-          .orderBy(
-            sql`(${learnerTeachers.status} in ('PENDING', 'ACCEPTED', 'ACTIVE', 'SUSPENDED')) desc`,
-            desc(learnerTeachers.invitedAt),
-          )
+          .orderBy(liveSeatFirst(learnerTeachers.status), desc(learnerTeachers.invitedAt))
           .limit(1);
         // Claim the invitation and link the teacher in ONE transaction, the
         // claim first. The teacher can revoke after the PENDING read above;
