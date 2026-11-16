@@ -98,13 +98,31 @@ The loop binds, so the objective counts as structurally complete; these parts of
 
 Owner: the subject's curriculum owner.
 
+## F. Supports and routes the new packs depend on and do not ship
+
+| Pack(s) | What is missing | Owner |
+|---|---|---|
+| `writing-1-fall-2026`, `writing-2-fall-2026` | The card kit the LOW_VERBAL and NON_VERBAL composing variants rely on (starter strips, picture-word cards, stop-mark cards) is described in `supports`, not authored as assets | Curriculum-writing with the sage renderer owner |
+| `ela-1-foundations-fall-2026` | No recorded audio for the oral-blending sounds: an adult or a device voice supplies them. No braille or large-print path for the word cards and story cards | Curriculum-reading with the accessibility owner |
+| `ela-1-foundations-fall-2026`, `ela-2-foundations-fall-2026` | Answer choices of the connected-text items and the grade-2 bin names are not decodable-controlled and must be heard; no surface was confirmed to speak them (C7) | sage renderer owner |
+| every grade-2 pack with a prerequisite probe | A learner who misses the grade-1 probe simply continues: the grade-2 pack carries no reteach for the grade-1 skill, and nothing routes the learner to the grade-1 pack. `ccss-ela.1.RF.2a`, `ccss-ela.1.RF.3g` and the kindergarten prerequisites are not probed at all | Runtime owner (planner) with the curriculum owners |
+| all new packs | Every support a variant names (tap to count, drag to trade, snap, enlarge on touch, hear again) is unverified on a real surface | Renderer owners |
+
 ## E. Not executed in this work
 
-- No learner journey against a deployed environment, a simulator or a device; no assistive technology.
+- No learner journey against a deployed environment, a simulator or a device; no assistive technology
+  (screen reader, switch, AAC). No lesson from any new pack was rendered in the product.
 - No staging or production database was read; the placement inventory is a disposable local database with the
-  committed banks.
-- The import workflow's new staged job has not run on GitHub.
+  committed banks, and every database-backed test ran against a local PostgreSQL with synthetic rows.
+- No GitHub Actions run: the CI steps added to `ci.yml`, the new job in the bank-import workflow and the five
+  suites added to the database certification manifest have not executed there.
 - The mobile component test extended for the typed bank refusal was not run (the mobile app's dependencies are
   not part of the workspace install).
+- No human has read the new content. Both passes over it were performed by AI agents; the review of record is
+  the owner attestation quoted in each pack's release notes.
+- No trademark search on the invented product names in the grade-2 writing pack, and no check of the
+  password advice in the grade-2 coding pack against any district's policy.
+- Text-to-speech of the oral-blending items and of the practice secrets was not listened to; no recorded audio
+  exists for them.
 - No claim about learning gains, measurement stability or equity: those need a separately designed,
   supervised pilot.

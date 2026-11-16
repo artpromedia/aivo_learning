@@ -566,6 +566,45 @@
       "proves": "BX05: 196 real lesson-shell prepares (14 tutors x 14 grades, record and enforce) against a real database: no cell moved down the ladder"
     },
     {
+      "id": "tutor-svc-suite",
+      "lane": "runtime",
+      "needsDatabase": true,
+      "timeoutMinutes": 30,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@aivo/tutor-svc",
+        "test"
+      ],
+      "proves": "the whole tutor-svc suite against a real database: nothing else in the service regressed under the registered packs, the kindergarten route change or the pinned-pack resolver"
+    },
+    {
+      "id": "learning-svc-suite",
+      "lane": "runtime",
+      "needsDatabase": true,
+      "timeoutMinutes": 40,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@aivo/learning-svc",
+        "test"
+      ],
+      "proves": "the whole learning-svc suite against a real database: nothing else in the lesson shell regressed under the evidence-scope and hub-parity fixes"
+    },
+    {
+      "id": "assessment-svc-suite",
+      "lane": "assessment",
+      "needsDatabase": true,
+      "timeoutMinutes": 30,
+      "command": [
+        "pnpm",
+        "--filter",
+        "@aivo/assessment-svc",
+        "test"
+      ],
+      "proves": "the whole assessment-svc suite against a real database: nothing else in placement regressed under the bank-selection rule and typed refusals"
+    },
+    {
       "id": "db-certification-manifest-check",
       "lane": "runtime",
       "command": [
