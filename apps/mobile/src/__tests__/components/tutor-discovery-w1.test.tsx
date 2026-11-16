@@ -68,6 +68,14 @@ jest.mock("@/lib/api/tutor-readiness", () => ({
 
 import { Tutors } from "@mobile/screens/Tutors";
 
+test("a V2 baseline gate mounts the shared outcome and routes to the existing baseline screen", async () => {
+  mockReadiness.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "nova", readiness: "none", readinessV2: { state: "locked", reasons: ["baseline_required"], objective: null } }] });
+  render(<Tutors />);
+  const action = await screen.findByTestId("learner-action-baseline");
+  fireEvent.press(action);
+  expect(mockNavigate).toHaveBeenCalledWith("baseline");
+});
+
 const WAIT = { timeout: 4000 };
 
 const learnerAt = (functioningLevel: number, gradeBand = "3-5") => ({

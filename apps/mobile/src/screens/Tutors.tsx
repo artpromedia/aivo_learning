@@ -23,6 +23,8 @@ import { useLearnerPresentationResolution } from "@mobile/presentationResolution
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
 import { availabilityNotice } from "@/lib/api/effective-availability";
 import { NativeTutorAvailability } from "@mobile/components/NativeTutorAvailability";
+import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
+import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -413,6 +415,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   const ready = locked ? undefined : readinessByTutor.get(tut.id);
                   const readinessState = ready ? effectiveReadiness(ready) : undefined;
                   const preparation = ready?.readinessV2?.preparation;
+                  const outcome = ready?.readinessV2 ? resolveLearnerOutcome({ readiness: ready.readinessV2, register: registerForGrade(gradeBand) }) : null;
                   const readinessLine = !ready
                     ? null
                     : readinessState === "practice_only"
@@ -432,6 +435,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                       ? t("verbJumpBack")
                       : t("verbMeet", { name: tut.name });
                   return (
+                    <View key={tut.id} style={{ width: cols === 1 ? "100%" : "31%", gap: 8 }}>
                     <Pressable
                       key={tut.id}
                       onPress={() => openPreview(tut.id)}
@@ -445,7 +449,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                       style={[
                         s.card,
                         s.tutorCard,
-                        { borderRadius: p.vars.radius, width: cols === 1 ? "100%" : "31%" },
+                        { borderRadius: p.vars.radius, width: "100%" },
                         locked && { backgroundColor: C.warmSoftBg },
                       ]}
                     >
@@ -490,6 +494,8 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         </Text>
                       </View>
                     </Pressable>
+                    {outcome && outcome.kind !== "ready" && <LearnerNextStepNative outcome={outcome} availableActions={["practice", "start_lesson", "check_later", "baseline"]} onAction={(action) => action === "baseline" ? navigate("baseline") : openPreview(tut.id)} onReadAloud={speak} />}
+                    </View>
                   );
                 })}
               </View>

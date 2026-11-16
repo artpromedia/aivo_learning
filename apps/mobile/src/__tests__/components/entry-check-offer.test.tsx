@@ -63,6 +63,15 @@ jest.mock("@/lib/api/tutor-readiness", () => ({
 
 import { TutorPreview } from "@mobile/screens/TutorPreview";
 
+test("a V2 baseline gate mounts its action without allowing Start", async () => {
+  mockReadiness.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readiness: "none", readinessV2: { state: "locked", reasons: ["baseline_required"], objective: null } }] });
+  render(<TutorPreview />);
+  const action = await screen.findByTestId("learner-action-baseline");
+  expect(screen.queryByTestId("tutor-preview-start")).toBeNull();
+  fireEvent.press(action);
+  expect(mockNavigate).toHaveBeenCalledWith("baseline");
+});
+
 const WAIT = { timeout: 8000 };
 
 const cadenceUnlocked = () => ok([

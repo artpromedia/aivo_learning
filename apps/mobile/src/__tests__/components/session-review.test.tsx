@@ -17,6 +17,8 @@ import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 const mockGetSummary = jest.fn();
+const mockGetAdaptiveSummary = jest.fn();
+jest.mock("@/lib/api/adaptive-learning", () => ({ getSessionAdaptiveSummary: (...args: unknown[]) => mockGetAdaptiveSummary(...args) }));
 jest.mock("@/lib/api/lesson-shell", () => ({
   getLessonShellSummary: (...args: unknown[]) => mockGetSummary(...args),
 }));
@@ -93,10 +95,18 @@ function learnerIntentFor(sessionId: string) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockGetAdaptiveSummary.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED" } });
   mockRoute.intent = intentFor("s-42");
 });
 
 describe("SessionReview", () => {
+  it("mounts the adult explainer only after the requested learner matches the summary", async () => {
+    mockGetSummary.mockResolvedValue({ status: "success", data: { sessionId: "s-42", summary: summaryFixture() } });
+    mockGetAdaptiveSummary.mockResolvedValue({ status: "success", data: { sessionId: "s-42", contract: null } });
+    render(<SessionReview />);
+    expect(await screen.findByTestId("lesson-evidence-explainer-native")).toBeTruthy();
+    expect(mockGetAdaptiveSummary).toHaveBeenCalledWith(LEARNER_ID, "s-42");
+  });
   it("reads the session named by the route intent — a different link reads a different session", async () => {
     mockGetSummary.mockImplementation(() => ok({ sessionId: "s-42", summary: summaryFixture(), createdAt: "2026-08-01T15:30:00.000Z" }));
     const first = render(<SessionReview />);
