@@ -1,0 +1,32 @@
+# =============================================================================
+# assessment-svc — production-specific Helm value overrides
+# =============================================================================
+# Loaded AFTER values-production.yaml by deploy-from-manifest.sh (pattern:
+# values-<env>-<name>.yaml), so keys here take precedence over the shared
+# production defaults. Keys not present here are inherited unchanged —
+# including envFrom (aivo-common-env + aivo-svc-urls only), which this file
+# deliberately does NOT override.
+#
+# K12-7 open item A5 — the baseline item mode is STATED, not inherited from
+# the code default. assessment-svc reads AIVO_BASELINE_ITEM_MODE
+# (services/assessment-svc/src/services/baseline-item-mode.ts), but its
+# production pods do not mount the aivo-enterprise-flags ConfigMap that
+# declares it, so the value resolved to the code default and no deploy
+# artifact said what production serves. Mounting the whole flags map here
+# would silently change the production value of every OTHER flag
+# assessment-svc reads (AIVO_FEATURE_ADAPTIVE_BASELINE_V2,
+# AIVO_FEATURE_BASELINE_LLM_PERSONALIZATION and the rest of that map), so only
+# this key is pinned — to the same value production already resolves
+# (reviewed_bank), i.e. no behaviour change.
+#
+# `env` is a map: Helm deep-merges it with values-production.yaml's env (the
+# shared NODE_ENV/CORS/OTEL/... keys stay), and a container `env` entry wins
+# over any envFrom copy of the same key. Changing production's baseline item
+# mode is a deliberate edit HERE (an llm mode also refuses to boot without a
+# sealed assessment-generation scorecard), held by the CI gate
+# scripts/ci/check-assessment-svc-item-mode.mjs (+ its self-test). The gate
+# also refuses an `envFrom` in this file: a list replaces the shared one.
+# =============================================================================
+
+env:
+  AIVO_BASELINE_ITEM_MODE: "reviewed_bank"

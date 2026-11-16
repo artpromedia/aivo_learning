@@ -1,0 +1,25 @@
+# =============================================================================
+# assessment-svc — staging-specific Helm value overrides
+# =============================================================================
+# Loaded AFTER values-staging.yaml by deploy-from-manifest.sh (pattern:
+# values-<env>-<name>.yaml), so keys here take precedence over the shared
+# staging defaults. Keys not present here are inherited unchanged — including
+# envFrom (aivo-common-env + aivo-svc-urls only), which this file deliberately
+# does NOT override.
+#
+# K12-7 open item A5 — the baseline item mode is STATED, not inherited from
+# the code default. assessment-svc reads AIVO_BASELINE_ITEM_MODE
+# (services/assessment-svc/src/services/baseline-item-mode.ts), but its
+# staging pods do not mount the aivo-enterprise-flags ConfigMap that declares
+# it, so the value resolved to the code default. Only this key is pinned — to
+# the same value staging already resolves (reviewed_bank), i.e. no behaviour
+# change — and the whole flags map is deliberately NOT mounted (see
+# values-production-assessment-svc.yaml for why).
+#
+# Staging states the same mode as production so a staging journey exercises
+# the item path production serves. Held by the CI gate
+# scripts/ci/check-assessment-svc-item-mode.mjs (+ its self-test).
+# =============================================================================
+
+env:
+  AIVO_BASELINE_ITEM_MODE: "reviewed_bank"

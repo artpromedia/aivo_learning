@@ -259,10 +259,13 @@ jobs:
       # so AIVO_LESSON_SCRIPT_MODE must be pinned explicitly in
       # values-production-learning-svc.yaml — and must be authored_only —
       # rather than silently resolving to the code default.
-      - name: learning-svc production lesson-mode pin gate
+      # K12-7 A5: the same rule for assessment-svc's AIVO_BASELINE_ITEM_MODE.
+      - name: learning-svc lesson-mode and assessment-svc item-mode pin gates
         run: |
           node scripts/ci/check-learning-svc-lesson-mode.mjs
           node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
+          node scripts/ci/check-assessment-svc-item-mode.mjs
+          node --test scripts/ci/__tests__/check-assessment-svc-item-mode.test.mjs
 
       # Deployed pods run with a read-only root filesystem. A storage helper
       # that falls back to a directory under the application path therefore
