@@ -2135,6 +2135,150 @@
           "minCases": 7
         }
       ]
+    },
+    {
+      "id": "tutor-svc",
+      "dir": "services/tutor-svc",
+      "runner": "node-test",
+      "testRoot": "tests",
+      "recursive": false,
+      "databaseEnv": "DATABASE_URL",
+      "dbMarkers": [
+        "dbSuiteSkip(",
+        "dbSuiteDatabaseUrl(",
+        "process.env.DATABASE_URL",
+        "process.env.AIVO_TEST_DATABASE_URL",
+        "process.env.AIVO_C02_PG_RUNTIME_URL",
+        "provisionTestDatabase",
+        "createDb("
+      ],
+      "strictGateMarkers": [
+        "dbSuiteSkip(",
+        "dbSuiteDatabaseUrl("
+      ],
+      "runtimeRole": {
+        "env": "AIVO_C02_PG_RUNTIME_URL",
+        "role": "app_runtime",
+        "usedBySuites": true,
+        "probeTables": [
+          "learners",
+          "users"
+        ]
+      },
+      "concurrency": 3,
+      "timeoutMinutes": 25,
+      "acceptance": {
+        "k-lessons": [
+          "tests/k-lessons-route.test.ts",
+          "tests/k12-7-k-lessons-objective.test.ts"
+        ],
+        "c05-fencing-and-decision-races": [
+          "tests/c05-fix5-external-ambiguity.test.ts",
+          "tests/c05-fix6-retake-origin.test.ts",
+          "tests/c05-fix8-abandoned-pending.test.ts",
+          "tests/c05-fix9-fence-origin.test.ts",
+          "tests/c05-probe-decision-races.test.ts",
+          "tests/c05-probe-verify0-fence.test.ts",
+          "tests/c05-probe-verify1-recovery.test.ts",
+          "tests/c05-probe-verify2-fencing.test.ts",
+          "tests/c05-probe-verify4-ledger-fence.test.ts",
+          "tests/c05-probe-verify5-attempt-binding.test.ts",
+          "tests/c05-probe-verify6-cap-overlap.test.ts",
+          "tests/c05-probe-verify7-cap-fence.test.ts",
+          "tests/c05-probe-verify8-external-ambiguity.test.ts",
+          "tests/c05-probe-verify9-foreign-pending.test.ts",
+          "tests/c05-probe-verify10-pending-credit.test.ts",
+          "tests/c05-probe-verify11-abandoned-pending.test.ts",
+          "tests/c05-probe-verify12-fence-order.test.ts"
+        ],
+        "runtime-role-homework-rls": [
+          "tests/homework-district-admin-rls-role.test.ts"
+        ],
+        "homework-safety-and-access": [
+          "tests/b03-homework-correction.test.ts",
+          "tests/homework-caregiver-grant-read.test.ts",
+          "tests/homework-governed-safety.test.ts",
+          "tests/homework-parent-route-admin-fence.db.test.ts",
+          "tests/homework-upload-gate.test.ts"
+        ],
+        "entitlements-and-free-plan": [
+          "tests/addon-grace-expiry.test.ts",
+          "tests/free-plan-gate.test.ts",
+          "tests/learner-entitlements-plan.test.ts",
+          "tests/tutor-gate-tenant-rows.test.ts"
+        ],
+        "agent-ops-and-availability": [
+          "tests/agent-decision-concurrency.test.ts",
+          "tests/b02-cms-pack-discovery.test.ts",
+          "tests/b02-ops-status.test.ts",
+          "tests/b04-p1-fail-closed.test.ts",
+          "tests/b04-tutor-availability.test.ts",
+          "tests/k12-7-agent-plan-paths.test.ts"
+        ]
+      },
+      "nonDbSkipGates": [
+        {
+          "file": "tests/agent-domain-code.test.ts",
+          "gate": "python3 CLI on PATH",
+          "reason": "Runs python3 subprocess code-runner cases only when python3 is present on PATH; fail-closed and JavaScript subprocess cases run everywhere with no Postgres."
+        },
+        {
+          "file": "tests/internal-code-runs.test.ts",
+          "gate": "python3 CLI on PATH",
+          "reason": "Exercises python3 assessed-code subprocess receipts only when python3 is present on PATH; auth, fail-closed, JavaScript and audit-event cases run everywhere with no Postgres."
+        }
+      ],
+      "suites": [
+        { "file": "tests/addon-grace-expiry.test.ts", "minCases": 4 },
+        { "file": "tests/agent-decision-concurrency.test.ts", "minCases": 20 },
+        { "file": "tests/b02-cms-pack-discovery.test.ts", "minCases": 1 },
+        { "file": "tests/b02-ops-status.test.ts", "minCases": 2 },
+        { "file": "tests/b03-homework-correction.test.ts", "minCases": 6 },
+        { "file": "tests/b04-p1-fail-closed.test.ts", "minCases": 2 },
+        { "file": "tests/b04-tutor-availability.test.ts", "minCases": 3 },
+        { "file": "tests/b05-idempotent-submit.test.ts", "minCases": 1 },
+        { "file": "tests/b05-receipt-confirmation.test.ts", "minCases": 1 },
+        { "file": "tests/b10-theme-fatigue.test.ts", "minCases": 4 },
+        { "file": "tests/c05-fix5-external-ambiguity.test.ts", "minCases": 3 },
+        { "file": "tests/c05-fix6-retake-origin.test.ts", "minCases": 5 },
+        { "file": "tests/c05-fix8-abandoned-pending.test.ts", "minCases": 4 },
+        { "file": "tests/c05-fix9-fence-origin.test.ts", "minCases": 5 },
+        { "file": "tests/c05-probe-decision-races.test.ts", "minCases": 4 },
+        { "file": "tests/c05-probe-verify0-fence.test.ts", "minCases": 1 },
+        { "file": "tests/c05-probe-verify1-recovery.test.ts", "minCases": 4 },
+        { "file": "tests/c05-probe-verify10-pending-credit.test.ts", "minCases": 2 },
+        { "file": "tests/c05-probe-verify11-abandoned-pending.test.ts", "minCases": 1 },
+        { "file": "tests/c05-probe-verify12-fence-order.test.ts", "minCases": 4 },
+        { "file": "tests/c05-probe-verify2-fencing.test.ts", "minCases": 2 },
+        { "file": "tests/c05-probe-verify4-ledger-fence.test.ts", "minCases": 1 },
+        { "file": "tests/c05-probe-verify5-attempt-binding.test.ts", "minCases": 3 },
+        { "file": "tests/c05-probe-verify6-cap-overlap.test.ts", "minCases": 1 },
+        { "file": "tests/c05-probe-verify7-cap-fence.test.ts", "minCases": 2 },
+        { "file": "tests/c05-probe-verify8-external-ambiguity.test.ts", "minCases": 2 },
+        { "file": "tests/c05-probe-verify9-foreign-pending.test.ts", "minCases": 2 },
+        { "file": "tests/co-learn-route.test.ts", "minCases": 3 },
+        { "file": "tests/free-plan-gate.test.ts", "minCases": 2 },
+        { "file": "tests/homework-caregiver-grant-read.test.ts", "minCases": 9 },
+        { "file": "tests/homework-district-admin-rls-role.test.ts", "minCases": 4 },
+        { "file": "tests/homework-fixture-helper.test.ts", "minCases": 6 },
+        { "file": "tests/homework-governed-safety.test.ts", "minCases": 3 },
+        { "file": "tests/homework-parent-route-admin-fence.db.test.ts", "minCases": 6 },
+        { "file": "tests/homework-upload-gate.test.ts", "minCases": 2 },
+        { "file": "tests/ix03-answer-requests.test.ts", "minCases": 13 },
+        { "file": "tests/ix03-contract-answer-withholding.test.ts", "minCases": 5 },
+        { "file": "tests/k-lessons-route.test.ts", "minCases": 15 },
+        { "file": "tests/k12-7-agent-plan-paths.test.ts", "minCases": 6 },
+        { "file": "tests/k12-7-k-lessons-objective.test.ts", "minCases": 8 },
+        { "file": "tests/kt3-chat-response-language.test.ts", "minCases": 2 },
+        { "file": "tests/learner-entitlements-plan.test.ts", "minCases": 15 },
+        { "file": "tests/learner-self-access.db.test.ts", "minCases": 19 },
+        { "file": "tests/p2-session-binding.test.ts", "minCases": 1 },
+        { "file": "tests/p4-representation-generate.test.ts", "minCases": 1 },
+        { "file": "tests/pf-evidence-lifecycle.db.test.ts", "minCases": 11 },
+        { "file": "tests/tutor-gate-tenant-rows.test.ts", "minCases": 4 },
+        { "file": "tests/ws3-ops-fixtures.test.ts", "minCases": 2 },
+        { "file": "tests/ws3-tutor-ops-outcomes-audit.test.ts", "minCases": 1 }
+      ]
     }
   ]
 }

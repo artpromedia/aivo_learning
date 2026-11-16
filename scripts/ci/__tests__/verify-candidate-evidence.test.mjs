@@ -325,8 +325,8 @@ describe("acceptance: every gap HOLDs", () => {
     has(v, "db-certification:db-certification-manifest-missing");
   });
 
-  test("the g3a learning-svc and integration-svc legs and the assessment-svc leg are required: a run without a leg's job, or an attestation without its service, HOLDs", () => {
-    for (const [leg, svc] of [["db-certification-learning", "learning-svc"], ["db-certification-integration", "integration-svc"], ["db-certification-assessment", "assessment-svc"]]) {
+  test("the g3a learning-svc and integration-svc legs, assessment-svc leg and tutor-svc leg are required: a run without a leg's job, or an attestation without its service, HOLDs", () => {
+    for (const [leg, svc] of [["db-certification-learning", "learning-svc"], ["db-certification-integration", "integration-svc"], ["db-certification-assessment", "assessment-svc"], ["db-certification-tutor", "tutor-svc"]]) {
       // The leg's job is absent from the CI run (e.g. dropped from the candidate's ci.yml).
       const noJob = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("db-certification", (runs) => { runs[0].jobs = runs[0].jobs.filter((j) => j.name !== leg); return runs; }) }) });
       assert.equal(noJob.decision, DECISION.HOLD, leg);
@@ -2410,7 +2410,7 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
   test("the policy pins every required family/IEP suite (P07-critical ones named) with at most the manifest's case count", () => {
     const art = F.policy().evidence.find((e) => e.id === "db-certification").artifacts[0];
     const pinned = art.requiredSuites.services;
-    assert.deepEqual(Object.keys(pinned).sort(), ["assessment-svc", "family-svc", "iep-svc", "integration-svc", "learning-svc", "web"]);
+    assert.deepEqual(Object.keys(pinned).sort(), ["assessment-svc", "family-svc", "iep-svc", "integration-svc", "learning-svc", "tutor-svc", "web"]);
     for (const [svcId, suites] of Object.entries(pinned)) {
       assert.ok(art.requiredServices.includes(svcId));
       const svc = F.DB_CERT.manifest.services.find((s) => s.id === svcId);
@@ -2434,7 +2434,7 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
     // delete and the credential-refresh bounded retry (integration-svc). The
     // floor pins EVERY suite of both legs, as it does for family-svc, iep-svc
     // and web, and both legs' jobs are required.
-    for (const svcId of ["learning-svc", "integration-svc", "assessment-svc"]) {
+    for (const svcId of ["learning-svc", "integration-svc", "assessment-svc", "tutor-svc"]) {
       const svc = F.DB_CERT.manifest.services.find((s) => s.id === svcId);
       assert.deepEqual(Object.keys(pinned[svcId]).sort(), svc.suites.map((s) => s.file).sort(), `${svcId}: every manifest suite is pinned`);
     }
@@ -2446,6 +2446,9 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
     for (const [f, n] of [["test/baseline-finalize-e2e.test.ts", 7], ["test/baseline-measurement-persistence.test.ts", 15], ["test/family-learning-profile.test.ts", 8], ["test/governing-revision-parity.test.ts", 4], ["test/baseline-grade-coverage.test.ts", 1], ["test/baseline-bank-insufficient.test.ts", 1], ["test/official-evidence-materializer.test.ts", 5], ["test/db-certification-gate.test.ts", 5]]) {
       assert.equal(pinned["assessment-svc"][f], n, `assessment-svc ${f} is pinned at ${n}`);
     }
+    for (const [f, n] of [["tests/k-lessons-route.test.ts", 15], ["tests/k12-7-k-lessons-objective.test.ts", 8], ["tests/homework-district-admin-rls-role.test.ts", 4], ["tests/agent-decision-concurrency.test.ts", 20], ["tests/c05-probe-decision-races.test.ts", 4], ["tests/k12-7-agent-plan-paths.test.ts", 6]]) {
+      assert.equal(pinned["tutor-svc"][f], n, `tutor-svc ${f} is pinned at ${n}`);
+    }
     for (const f of ["tests/lesson-shell-p04-durable-completion.test.ts", "tests/completion-reconciler.test.ts", "tests/lesson-shell-c04-probe-concurrent-writers.test.ts", "tests/lesson-shell-answer-receipts.test.ts", "tests/usage-ledger.test.ts", "tests/entitlement-runtime-tenant-rows.test.ts"]) {
       assert.ok(pinned["learning-svc"][f] >= 1, `learning-svc ${f} is pinned`);
     }
@@ -2454,8 +2457,8 @@ describe("P07 DB certification: the release policy and the evaluator-ref manifes
     }
     assert.equal(pinned["learning-svc"]["tests/lesson-shell-p04-durable-completion.test.ts"], 11, "all 11 durable-completion cases");
     const dbJobs = F.policy().evidence.find((e) => e.id === "db-certification").requiredJobs;
-    for (const j of ["db-certification-learning", "db-certification-integration", "db-certification-assessment"]) assert.ok(dbJobs.includes(j), `${j} is a required job`);
-    assert.deepEqual([...art.requiredServices].sort(), ["assessment-svc", "family-svc", "iep-svc", "integration-svc", "learning-svc", "web"]);
+    for (const j of ["db-certification-learning", "db-certification-integration", "db-certification-assessment", "db-certification-tutor"]) assert.ok(dbJobs.includes(j), `${j} is a required job`);
+    assert.deepEqual([...art.requiredServices].sort(), ["assessment-svc", "family-svc", "iep-svc", "integration-svc", "learning-svc", "tutor-svc", "web"]);
     // Malformed pins never validate.
     const bad = (edit) => {
       const p = F.policy();
@@ -2658,7 +2661,7 @@ describe("fetch layer (Actions REST API, GET only)", () => {
     const job = (name, id) => ({ id, name, status: "completed", conclusion: "success", started_at: F.iso(3), completed_at: F.iso(2), run_attempt: 1 });
     const routes = {
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/workflows/299163572/runs": { body: { total_count: 1, workflow_runs: [ciRun] } },
-      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/jobs": { body: { total_count: 7, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification-web", 4), job("db-certification-learning", 5), job("db-certification-integration", 6), job("db-certification-assessment", 7), job("db-certification", 3)] } },
+      "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/jobs": { body: { total_count: 8, jobs: [job("db-certification-family", 1), job("db-certification-iep", 2), job("db-certification-web", 4), job("db-certification-learning", 5), job("db-certification-integration", 6), job("db-certification-assessment", 7), job("db-certification-tutor", 8), job("db-certification", 3)] } },
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/777/artifacts": { body: { total_count: 1, artifacts: [{ id: 91, name: "db-certification-attestation", digest: good, expired: false, created_at: F.iso(2.5), workflow_run: { id: 777, head_sha: F.SHA } }] } },
       "/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/artifacts/91/zip": { status: 302, headers: { location: "https://blob.example.net/a.zip?sig=secret-signature" } },
       "https://blob.example.net/a.zip": { buffer: zip },

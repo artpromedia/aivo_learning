@@ -1350,12 +1350,12 @@ describe("the committed certification (real repository)", () => {
   });
 
   test("CLI: removing the database (and runtime credential) makes EVERY real leg FAIL without running anything", () => {
-    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc", "assessment-svc"]);
+    assert.deepEqual(real.manifest.services.map((s) => s.id), ["family-svc", "iep-svc", "web", "learning-svc", "integration-svc", "assessment-svc", "tutor-svc"]);
     for (const svc of real.manifest.services) {
       const service = svc.id;
       const out = fs.mkdtempSync(path.join(SCRATCH, `cli-${service}-`));
       const childEnv = { ...process.env };
-      for (const k of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "GITHUB_SHA", "GITHUB_STEP_SUMMARY", "NODE_TEST_CONTEXT"]) delete childEnv[k];
+      for (const k of ["DATABASE_URL", "AIVO_TEST_DATABASE_URL", "AIVO_RLS_RUNTIME_DATABASE_URL", "AIVO_C02_PG_RUNTIME_URL", "GITHUB_SHA", "GITHUB_STEP_SUMMARY", "NODE_TEST_CONTEXT"]) delete childEnv[k];
       const res = spawnSync(process.execPath, [CLI, "run", "--service", service, "--out", out, "--raw-dir", path.join(out, "raw")], { encoding: "utf8", env: childEnv });
       assert.equal(res.status, 1, `${service}: ${res.stdout}${res.stderr}`);
       const att = JSON.parse(fs.readFileSync(path.join(out, `${service}.attestation.json`), "utf8"));
@@ -1522,6 +1522,7 @@ describe("the committed certification (real repository)", () => {
       "learning-svc": ["dbSuiteSkip("],
       "integration-svc": ["dbSuiteSkip(", "dbSuiteDatabaseUrl("],
       "assessment-svc": ["dbSuiteSkip(", "dbSuiteDatabaseUrl("],
+      "tutor-svc": ["dbSuiteSkip(", "dbSuiteDatabaseUrl("],
     });
   });
 
@@ -1579,6 +1580,7 @@ describe("the committed certification (real repository)", () => {
       "db-certification-learning": "learning-svc",
       "db-certification-integration": "integration-svc",
       "db-certification-assessment": "assessment-svc",
+      "db-certification-tutor": "tutor-svc",
     };
     assert.deepEqual(Object.values(legs).sort(), real.manifest.services.map((s) => s.id).sort(), "a leg for every manifest service, and no other");
     const fan = jobs["db-certification"];

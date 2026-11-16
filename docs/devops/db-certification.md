@@ -1,9 +1,10 @@
-# Real-Postgres family + IEP + web + learning + integration + assessment certification (P07)
+# Real-Postgres family + IEP + web + learning + integration + assessment + tutor certification (P07)
 
 `verify` — the required status context on `main` — cannot pass unless every
 DB-gated `family-svc`, `iep-svc`, `apps/web`, `learning-svc`,
-`integration-svc` and `assessment-svc` suite has **executed against a real,
-fully migrated Postgres 16 with zero skipped, todo or failed cases**.
+`integration-svc`, `assessment-svc` and `tutor-svc` suite has **executed
+against a real, fully migrated Postgres 16 with zero skipped, todo or failed
+cases**.
 
 Why: green CI run 35805408452 (verify-test job 107004991344) reported 375
 family-svc and 159 iep-svc real-Postgres cases as `# SKIP` — the app_runtime
@@ -56,8 +57,8 @@ only its narrow fixture bank, so both execute in one leg.
 | Process-tree supervisor (timeouts kill the whole suite tree) | `scripts/ci/db-certification-supervisor.mjs` |
 | node:test machine reporter (NDJSON) | `scripts/ci/db-certification-node-reporter.mjs` |
 | Negative harness (no DB; fixtures shaped from real reporter output, paths normalised and secrets planted, plus a live node:test reporter run) | `scripts/ci/__tests__/db-certification.test.mjs`, `scripts/ci/__fixtures__/db-certification/` |
-| Strict in-suite gates (`AIVO_REQUIRE_DB_CERTIFICATION=1`) | `services/family-svc/test/helpers/db-gate.ts`, `services/iep-svc/src/routes/__tests__/{global-setup,helpers}.ts`, `apps/web/src/test/pg-gate.ts`, `services/learning-svc/src/routes/__tests__/helpers/db-gate.ts`, `services/integration-svc/src/__tests__/helpers/db-gate.ts`, `services/assessment-svc/test/helpers/db-gate.ts` (each proven by a `db-certification-gate` suite where the service has one) |
-| CI legs + fan-in | `.github/workflows/ci.yml` jobs `db-certification-family`, `db-certification-iep`, `db-certification-web`, `db-certification-learning`, `db-certification-integration`, `db-certification-assessment`, `db-certification` (all `verify` needs) |
+| Strict in-suite gates (`AIVO_REQUIRE_DB_CERTIFICATION=1`) | `services/family-svc/test/helpers/db-gate.ts`, `services/iep-svc/src/routes/__tests__/{global-setup,helpers}.ts`, `apps/web/src/test/pg-gate.ts`, `services/learning-svc/src/routes/__tests__/helpers/db-gate.ts`, `services/integration-svc/src/__tests__/helpers/db-gate.ts`, `services/assessment-svc/test/helpers/db-gate.ts`, `services/tutor-svc/tests/helpers/db-gate.ts` (each proven by a `db-certification-gate` suite where the service has one) |
+| CI legs + fan-in | `.github/workflows/ci.yml` jobs `db-certification-family`, `db-certification-iep`, `db-certification-web`, `db-certification-learning`, `db-certification-integration`, `db-certification-assessment`, `db-certification-tutor`, `db-certification` (all `verify` needs) |
 
 ## The services
 
@@ -69,6 +70,7 @@ only its narrow fixture bank, so both execute in one leg.
 | `learning-svc` | node:test over `tests/`, `src/routes/__tests__/`, `evals/__tests__/` (non-recursive, exactly the package `test` globs), concurrency 3 | `DATABASE_URL`, packages/db journal | none: the service connects as the owner and no suite uses `app_runtime` |
 | `integration-svc` | vitest over `src/__tests__/` + `__tests__/` (the vitest `include`), files serialized | `DATABASE_URL`, packages/db journal; the strict gate refuses an `AIVO_TEST_DATABASE_URL` naming another database | none |
 | `assessment-svc` | node:test over `test/` (non-recursive, exactly the package `test` glob), concurrency 3 | `DATABASE_URL`, packages/db journal, plus the reviewed v2 bank (`pnpm assessment:bank:import:v2`) imported before the run; the strict gate refuses an `AIVO_TEST_DATABASE_URL` naming another database, and a missing or inadequate bank fails the grade-band suite (`prerequisiteSkipOrFail`) | none: the service connects as the owner and no suite uses `app_runtime` |
+| `tutor-svc` | node:test over `tests/` (non-recursive, matching the package `test` glob), concurrency 3 | `DATABASE_URL`, packages/db journal (`pnpm --filter @aivo/db run db:migrate`) | `app_runtime` via `AIVO_C02_PG_RUNTIME_URL`, used by homework district-admin RLS suite and probed after the run |
 
 `src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts` is
 DB-gated too, but its `DATABASE_URL` is the **platform** (packages/db)
