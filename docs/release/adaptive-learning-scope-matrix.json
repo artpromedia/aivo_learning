@@ -420,8 +420,8 @@
     "out_of_scope": 0,
     "blocked": 2,
     "mapped": 1,
-    "authored": 10,
-    "provisionally_usable": 0,
+    "authored": 9,
+    "provisionally_usable": 1,
     "qualified": 0
    },
    "outOfScope": 5
@@ -514,7 +514,7 @@
   }
  ],
  "inputs": {
-  "docs/release/adaptive-learning-scope.source.json": "20c049a2170f65f1aa59aa153f1ab5fc4adee9d0f94f34ed436447e0183ba57d",
+  "docs/release/adaptive-learning-scope.source.json": "57b92e20b328ef5874735e907aaef05a8f725b667f0810240c725c8ddddf56e7",
   "docs/curriculum/k12-7/work-order.json": "251319df66261e94ca901ea905dc3c7ee629bf5ce6371eb512e925e2de0aa19c",
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
@@ -538,7 +538,7 @@
   "docs/curriculum/k12-7/work-order/speech.json": "cbfeb40229d6ff5211a65b6f133156625f4633405c11ae4e6b1c0f07c4bff06e",
   "docs/curriculum/k12-7/work-order/world-languages.json": "a29caa79e98d902a6cbabff98d6c097414068a37294e65479d4c3e8045383eb8",
   "docs/curriculum/k12-7/work-order/writing.json": "09f1e0faeffe708acab0ad4c2ab2d65ffcf2c925d6ac68e22e0e5740864a36b8",
-  "scripts/ci/db-certification-manifest.json#cited-suites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  "scripts/ci/db-certification-manifest.json#cited-suites": "73a785abcdd081c2ba4a201a437baf5b5ab4b8288bc5b3f7514ece178692a41b"
  },
  "rows": [
   {
@@ -18421,8 +18421,8 @@
      }
     ]
    },
-   "notes": "The one pack route that is on in the committed production configuration. The route derives its objective by rotation across the kindergarten-labelled packs, skipping completed skills (K12-7; before it, only the lead pack's first skill was ever planned). Its database-backed route tests run in CI only in the billing-integration-suites (tutor) leg, whose evidence class is a job conclusion: tutor-svc is not in the P07 database certification, so no per-suite executed/skipped record exists for them. The evidence is declared as what it is and the status is computed from it.",
-   "status": "authored",
+   "notes": "The one pack route that is on in the committed production configuration. The route derives its objective by rotation across the kindergarten-labelled packs, skipping completed skills (K12-7; before it, only the lead pack's first skill was ever planned). Its database-backed route tests run under tutor-svc's P07 database-certification leg (db-certification-tutor) with ci-real-db executed/skipped accounting under runtimeRole app_runtime; k-lesson-shell-gates.test.ts uses fakeDb/stubFetch and remains ci-job-conclusion. The evidence is declared as what it is and the status is computed from it.",
+   "status": "provisionally_usable",
    "blocked": null,
    "provisionalMode": {
     "mode": "on_grade_start",
@@ -18435,7 +18435,7 @@
     "evidence": [
      {
       "path": "services/tutor-svc/tests/k-lessons-route.test.ts",
-      "class": "ci-job-conclusion"
+      "class": "ci-real-db"
      },
      {
       "path": "services/tutor-svc/tests/k-lesson-shell-gates.test.ts",
@@ -18443,7 +18443,7 @@
      },
      {
       "path": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
-      "class": "ci-job-conclusion"
+      "class": "ci-real-db"
      }
     ]
    },
@@ -18456,13 +18456,7 @@
    },
    "reasons": {
     "toAuthored": [],
-    "toProvisionallyUsable": [
-     {
-      "code": "provisional_evidence_class_insufficient",
-      "detail": "the declared evidence is ci-job-conclusion: supplementary only — it does not show which suites ran or whether a case skipped. A provisional mode needs at least one of deployed, deployed-device, ci-real-service, ci-real-db",
-      "owner": "platform / CI owner with the runtime owner"
-     }
-    ],
+    "toProvisionallyUsable": [],
     "toQualified": [
      {
       "code": "rights_not_cleared",
@@ -18481,7 +18475,7 @@
      }
     ]
    },
-   "next": "execute this route's suites against a real database or real services with a per-suite record (for a tutor-svc route: add the service to the database certification)"
+   "next": "clear rights, accept the measurement and execute the candidate journey"
   },
   {
    "id": "seq.k.coding.csta-1a",

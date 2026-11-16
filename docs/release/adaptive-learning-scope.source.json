@@ -196,7 +196,7 @@
         "evidence": [
           {
             "path": "services/tutor-svc/tests/k-lessons-route.test.ts",
-            "class": "ci-job-conclusion"
+            "class": "ci-real-db"
           },
           {
             "path": "services/tutor-svc/tests/k-lesson-shell-gates.test.ts",
@@ -204,7 +204,7 @@
           },
           {
             "path": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
-            "class": "ci-job-conclusion"
+            "class": "ci-real-db"
           }
         ]
       },
@@ -215,7 +215,7 @@
         ],
         "journey": "journey.family-learning"
       },
-      "notes": "The one pack route that is on in the committed production configuration. The route derives its objective by rotation across the kindergarten-labelled packs, skipping completed skills (K12-7; before it, only the lead pack's first skill was ever planned). Its database-backed route tests run in CI only in the billing-integration-suites (tutor) leg, whose evidence class is a job conclusion: tutor-svc is not in the P07 database certification, so no per-suite executed/skipped record exists for them. The evidence is declared as what it is and the status is computed from it."
+      "notes": "The one pack route that is on in the committed production configuration. The route derives its objective by rotation across the kindergarten-labelled packs, skipping completed skills (K12-7; before it, only the lead pack's first skill was ever planned). Its database-backed route tests run under tutor-svc's P07 database-certification leg (db-certification-tutor) with ci-real-db executed/skipped accounting under runtimeRole app_runtime; k-lesson-shell-gates.test.ts uses fakeDb/stubFetch and remains ci-job-conclusion. The evidence is declared as what it is and the status is computed from it."
     },
     {
       "id": "seq.k.coding.csta-1a",
