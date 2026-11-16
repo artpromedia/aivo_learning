@@ -67,31 +67,53 @@ tags:
     centerElement: true
 - tapOn:
     id: "care-team-invite-send"
+# The seat this invitation creates is the ONE card that holds both the invited
+# address and the invited status. Neither id alone names it any more: Remove
+# revokes a seat and the row stays listed as "Access removed", so every earlier
+# run leaves a card with this same address (run 43794410020, android shard 2:
+# the invitation did not go through, and that older card still answered a wait
+# on the address alone), and the status alone would accept any invited seat.
+# The wait is on the invited status inside that card, with the full 30 s the
+# invitation is given. An auto-accept leaves no such card and fails here.
 - scrollUntilVisible:
     element:
-      id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+      id: "care-team-seat-.*-status-invited"
+      childOf:
+        id: "care-team-seat-[0-9a-f-]{36}"
+        containsDescendants:
+          - id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+          - id: "care-team-seat-.*-status-invited"
     direction: DOWN
     timeout: 30000
     centerElement: true
 # The owning/primary parent seat legitimately renders status-accepted, so the
-# pending check is the invited seat's own status — an auto-accept would leave
-# no status-invited element and fail this assertion the same way.
+# pending check is the invited seat's own status, read from the card that
+# carries the invited address.
 - assertVisible:
     id: "care-team-seat-.*-status-invited"
-- scrollUntilVisible:
-    element:
-      id: "care-team-seat-.*-status-invited"
-    direction: DOWN
-    timeout: 20000
-# Remove is inside the invited seat's card, directly below its invited status —
-# the bare id regex would be ambiguous now that the primary seat also renders.
+    childOf:
+      id: "care-team-seat-[0-9a-f-]{36}"
+      containsDescendants:
+        - id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+        - id: "care-team-seat-.*-status-invited"
+# Remove is the one inside that same card: an "Access removed" card has no
+# Remove, and another role's seat is another card.
 - tapOn:
     id: "care-team-seat-.*-remove"
-    below:
-      id: "care-team-seat-.*-status-invited"
+    childOf:
+      id: "care-team-seat-[0-9a-f-]{36}"
+      containsDescendants:
+        - id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+        - id: "care-team-seat-.*-status-invited"
+# The removal is confirmed by the server before the card leaves the list. What
+# must be gone is the invited seat for this address; cards of earlier removals
+# keep the address and are expected.
 - extendedWaitUntil:
     notVisible:
-      id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+      id: "care-team-seat-[0-9a-f-]{36}"
+      containsDescendants:
+        - id: "care-team-seat-email-${MAESTRO_CARE_TEAM_INVITE_EMAIL}"
+        - id: "care-team-seat-.*-status-invited"
     timeout: 30000
 - runFlow:
     file: ../helpers/adult-sign-in.yaml
