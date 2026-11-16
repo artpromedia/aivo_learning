@@ -26,8 +26,15 @@ on:
       service:
         description: "Deployment whose logs to inspect"
         type: choice
-        options: [identity-svc, web-platform-admin, comms-svc, web-learner, assessment-svc]
+        options: [identity-svc, web-platform-admin, comms-svc, web-learner, assessment-svc, family-svc]
         default: identity-svc
+      # Optional. When set, request lines answered 400 or above whose path
+      # matches this pattern are printed too (a refused invitation is a 4xx,
+      # not an error entry). Letters, digits and / _ - . only.
+      path_contains:
+        description: "Also print 4xx/5xx request lines whose path contains this text (optional)"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -46,6 +53,7 @@ jobs:
       # first use (never interpolated into run bodies).
       SINCE: ${{ inputs.since }}
       SERVICE: ${{ inputs.service }}
+      PATH_CONTAINS: ${{ inputs.path_contains }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,7 +100,7 @@ jobs:
           # and a job that runs under a fleet lock (assessment-svc's finalize
           # reconciliation) logs on whichever pod held the lock.
           OUT="$(kubectl -n "${NAMESPACE}" logs -l "app.kubernetes.io/instance=${SERVICE}" --all-containers --prefix --timestamps --since="${SINCE}" --tail=-1 --max-log-requests=20 2>&1 \
-                 | env "DIAG_SERVICE=${SERVICE}" node scripts/ci/diagnose-identity/error-log-filter.mjs)" || true
+                 | env "DIAG_SERVICE=${SERVICE}" "DIAG_PATH_CONTAINS=${PATH_CONTAINS}" node scripts/ci/diagnose-identity/error-log-filter.mjs)" || true
           echo "${OUT}"
           {
             echo '### 2. error-shaped log entries'

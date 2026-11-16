@@ -23,6 +23,28 @@ const MAX_PRINTED = 80;
  */
 const FACT_KEYS = ["stage", "sqlstate", "constraint", "table", "ref", "build_sha", "session_id", "err_message"];
 
+/**
+ * Named events printed although they are logged below error level, with the
+ * facts each carries. The web BFF writes `baseline_contributors.leg_failed`
+ * for every invite-and-require composite that did not complete; by its own
+ * rule the line holds statuses, fixed step names, machine codes and request
+ * ids only, no person's data.
+ */
+const NAMED_EVENTS = {
+  "baseline_contributors.leg_failed": ["operation", "leg", "step", "status", "code", "retryable", "requestId", "correlationId"],
+};
+
+/**
+ * Optional: request lines answered 400 or above whose path contains this text
+ * are printed too. A refused invitation or a rate limit is a 4xx request
+ * line, not an error entry. Anything but letters, digits and / _ - . turns
+ * the option off.
+ */
+const PATH_CONTAINS = /^[A-Za-z0-9/_.-]{1,80}$/.test(process.env.DIAG_PATH_CONTAINS ?? "") ? process.env.DIAG_PATH_CONTAINS : null;
+
+const statusOf = (json) => json.res?.statusCode ?? json.statusCode ?? json.status_code;
+const pathOf = (json) => json.req?.url ?? json.path ?? json.url;
+
 const oneLine = (value, max) => String(value).replace(/\s+/g, " ").slice(0, max);
 
 /**
@@ -66,22 +88,33 @@ function isErrorEntry(json) {
   if (typeof level === "string" && (level === "error" || level === "fatal"))
     return true;
   if (json.err) return true;
-  const status = json.res?.statusCode ?? json.statusCode;
-  return typeof status === "number" && status >= 500;
+  if (typeof json.msg === "string" && Object.hasOwn(NAMED_EVENTS, json.msg)) return true;
+  const status = statusOf(json);
+  if (typeof status !== "number") return false;
+  if (status >= 500) return true;
+  const path = pathOf(json);
+  return PATH_CONTAINS !== null && status >= 400 && typeof path === "string" && path.includes(PATH_CONTAINS);
 }
 
 function renderEntry(json) {
   const time = json.time ?? json.timestamp ?? "";
   const when =
     typeof time === "number" ? new Date(time).toISOString() : String(time);
-  const req = json.req ? ` ${json.req.method ?? ""} ${json.req.url ?? ""}` : "";
-  const status = json.res?.statusCode ? ` status=${json.res.statusCode}` : "";
+  // The path without its query string: a query can carry an address or a token.
+  const path = pathOf(json);
+  const method = json.req?.method ?? json.method ?? "";
+  const req = typeof path === "string" ? ` ${method} ${path.split("?")[0]}` : "";
+  const code = statusOf(json);
+  const status = typeof code === "number" ? ` status=${code}` : "";
   const head = `- ${when} [${json.level ?? "?"}] ${json.msg ?? ""}${req}${status}`;
   const lines = [clean(head)];
   const facts = FACT_KEYS.filter((k) => json[k] !== undefined && json[k] !== null).map((k) =>
     k === "err_message" ? `err_message=${failedQueryFacts(String(json[k]))}` : `${k}=${oneLine(json[k], 400)}`,
   );
   if (facts.length > 0) lines.push(clean(`    ${facts.join(" ")}`));
+  const named = typeof json.msg === "string" && Object.hasOwn(NAMED_EVENTS, json.msg) ? NAMED_EVENTS[json.msg] : [];
+  const eventFacts = named.filter((k) => json[k] !== undefined && json[k] !== null).map((k) => `${k}=${oneLine(json[k], 120)}`);
+  if (eventFacts.length > 0) lines.push(clean(`    ${eventFacts.join(" ")}`));
   const err = json.err;
   if (err) {
     if (err.type || err.message) {
