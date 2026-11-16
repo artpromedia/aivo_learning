@@ -92,7 +92,6 @@ function preview(app: any, auth: Record<string, string>, id: string) {
 
 test("an invitation that is no longer open does not preview as pending", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const fx = await setup(db);
   const inAWeek = new Date(Date.now() + 7 * DAY);
 
   const cases: [stored: string, expiresAt: Date | null, shown: string][] = [
@@ -105,6 +104,11 @@ test("an invitation that is no longer open does not preview as pending", { skip:
     ["DECLINED", inAWeek, "declined"],
   ];
   for (const [stored, expiresAt, shown] of cases) {
+    // A family per case. The six rows used to share one learner and one
+    // address; the PENDING and the ACCEPTED one are two live seats for that
+    // address, which the database refuses since migration 0414 (and which
+    // staging and production never allowed).
+    const fx = await setup(db);
     const row = await fx.invitation(stored, expiresAt);
     const res = await preview(app, fx.auth, row.id);
     assert.equal(res.statusCode, 200, res.body);

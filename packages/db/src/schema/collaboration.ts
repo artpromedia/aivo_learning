@@ -88,6 +88,14 @@ export const learnerParents = pgTable(
   ],
 );
 
+/**
+ * A team seat that is live: invited or seated, not removed, declined,
+ * cancelled or expired. The same list migration 0135 uses for
+ * learner_parents and family-svc uses for "already invited". Written the way
+ * pg_get_indexdef prints it (migration 0414).
+ */
+const LIVE_TEAM_SEAT = `"status"::text = ANY (ARRAY['PENDING'::text, 'ACCEPTED'::text, 'ACTIVE'::text, 'SUSPENDED'::text])`;
+
 export const learnerTeachers = pgTable("learner_teachers", {
   id: uuid("id").defaultRandom().primaryKey(),
   tenantId: uuid("tenant_id")
@@ -139,7 +147,22 @@ export const learnerTeachers = pgTable("learner_teachers", {
   revokedAt: timestamp("revoked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("idx_learner_teachers_learner").on(table.learnerId),
+  index("idx_learner_teachers_classroom").on(table.classroomId),
+  // Migration 0414: unique among LIVE seats only. A removed, declined,
+  // cancelled or expired row is history and never blocks a new invitation
+  // or a new seat. Predicates are spelled exactly as the migration and
+  // pg_get_indexdef spell them.
+  // One live invitation per address while no account holds the seat.
+  uniqueIndex("learner_teachers_live_pending_email_uq")
+    .on(table.learnerId, sql.raw(`lower("teacher_email"::text)`))
+    .where(sql.raw(`"teacher_user_id" IS NULL AND ${LIVE_TEAM_SEAT}`)),
+  // One live seat per account.
+  uniqueIndex("learner_teachers_live_account_uq")
+    .on(table.learnerId, table.teacherUserId)
+    .where(sql.raw(`"teacher_user_id" IS NOT NULL AND ${LIVE_TEAM_SEAT}`)),
+]);
 
 export const learnerCaregivers = pgTable("learner_caregivers", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -177,8 +200,19 @@ export const learnerCaregivers = pgTable("learner_caregivers", {
   revokedAt: timestamp("revoked_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => [
+  index("idx_learner_caregivers_learner").on(table.learnerId),
+  // Migration 0414: unique among LIVE seats only (see learner_teachers).
+  uniqueIndex("learner_caregivers_live_pending_email_uq")
+    .on(table.learnerId, sql.raw(`lower("caregiver_email"::text)`))
+    .where(sql.raw(`"caregiver_user_id" IS NULL AND ${LIVE_TEAM_SEAT}`)),
+  uniqueIndex("learner_caregivers_live_account_uq")
+    .on(table.learnerId, table.caregiverUserId)
+    .where(sql.raw(`"caregiver_user_id" IS NOT NULL AND ${LIVE_TEAM_SEAT}`)),
+]);
 
+// No unique index on learner_therapists: the staging and production tables
+// have none, so existing rows may repeat (migration 0414 leaves it alone).
 export const learnerTherapists = pgTable("learner_therapists", {
   id: uuid("id").defaultRandom().primaryKey(),
   tenantId: uuid("tenant_id")

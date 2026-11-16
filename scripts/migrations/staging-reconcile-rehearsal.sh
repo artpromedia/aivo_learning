@@ -62,9 +62,11 @@ EXPECT_HEAL="0399_baseline_access_preferences_version, 0400_k_facilitator_observ
 # indexes; both index migrations are built by the migrator here, since the
 # rehearsal does not pre-create them), 0411 (the safety hard-flag queue
 # table, X13), 0412 (data only: the seven-day tutor add-on grace
-# provision, P14/O21) and 0413 (catalog only: the mastery tables' column
-# defaults stated again).
-EXPECT_TAIL="0402_curriculum_version_revision, 0403_curriculum_ingestion_fidelity, 0404_curriculum_link_intents, 0405_weekly_plan_objective_ids, 0406_pacing_application_receipts, 0407_math_surface_erasure_fence, 0408_shadowed_constraint_reassert, 0409_hot_table_learner_indexes, 0410_session_paging_grace_expiry_indexes, 0411_safety_hard_flag_queue, 0412_tutor_addon_grace_provision, 0413_mastery_tables_restore_defaults"
+# provision, P14/O21), 0413 (catalog only: the mastery tables' column
+# defaults stated again) and 0414 (the team-seat unique indexes, live seats
+# only; it must be in the migrator tail, never a heal: see
+# TEAM_SEAT_OUT_OF_BAND below).
+EXPECT_TAIL="0402_curriculum_version_revision, 0403_curriculum_ingestion_fidelity, 0404_curriculum_link_intents, 0405_weekly_plan_objective_ids, 0406_pacing_application_receipts, 0407_math_surface_erasure_fence, 0408_shadowed_constraint_reassert, 0409_hot_table_learner_indexes, 0410_session_paging_grace_expiry_indexes, 0411_safety_hard_flag_queue, 0412_tutor_addon_grace_provision, 0413_mastery_tables_restore_defaults, 0414_team_seat_unique_live_only"
 EXPECT_TAIL_N="$(awk -F', ' '{print NF}' <<<"${EXPECT_TAIL}")"
 MAIN_HEAD_WHEN=1794499200000
 
@@ -269,6 +271,66 @@ SQL
 )"
 seed() { psql "$(url_for "$1")" --no-psqlrc -q -v ON_ERROR_STOP=1 -f - <<<"$2"; }
 
+# --- team-seat indexes no migration creates ----------------------------------
+# Staging and production carry these nine indexes on the team tables (read
+# from both catalogs on 2026-11-16; the definitions are identical). No
+# migration in any tree creates them, so the rehearsal adds them to its
+# staging-shaped and production-like databases before the integrated tree is
+# deployed. The four UNIQUE ones count removed seats, which is the failure
+# 0414 repairs; 0414 drops them, builds the live-seat ones and re-creates the
+# idx_* pair. The other three (the *_learner_id_idx twins and the therapists
+# index) are left alone by every migration. One removed teacher invitation is
+# seeded with them: the row that blocked a second invitation on staging.
+TEAM_SEAT_OUT_OF_BAND="$(cat <<'SQL'
+\set ON_ERROR_STOP on
+BEGIN;
+CREATE UNIQUE INDEX learner_teachers_pending_email_uq ON public.learner_teachers USING btree (learner_id, lower((teacher_email)::text)) WHERE (teacher_user_id IS NULL);
+CREATE UNIQUE INDEX learner_teachers_compound_idx ON public.learner_teachers USING btree (learner_id, teacher_user_id);
+CREATE INDEX idx_learner_teachers_learner ON public.learner_teachers USING btree (learner_id);
+CREATE INDEX learner_teachers_learner_id_idx ON public.learner_teachers USING btree (learner_id);
+CREATE UNIQUE INDEX learner_caregivers_pending_email_uq ON public.learner_caregivers USING btree (learner_id, lower((caregiver_email)::text)) WHERE (caregiver_user_id IS NULL);
+CREATE UNIQUE INDEX learner_caregivers_compound_idx ON public.learner_caregivers USING btree (learner_id, caregiver_user_id);
+CREATE INDEX idx_learner_caregivers_learner ON public.learner_caregivers USING btree (learner_id);
+CREATE INDEX learner_caregivers_learner_id_idx ON public.learner_caregivers USING btree (learner_id);
+CREATE INDEX idx_learner_therapists_learner ON public.learner_therapists USING btree (learner_id);
+INSERT INTO learner_teachers (id,tenant_id,learner_id,teacher_email,invited_by,status,revoked_at) VALUES
+ ('70000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','removed-teacher@example.invalid','20000000-0000-0000-0000-000000000001','REVOKED',now());
+COMMIT;
+SQL
+)"
+TEAM_SEAT_OLD_UNIQUE="'learner_teachers_pending_email_uq','learner_teachers_compound_idx','learner_caregivers_pending_email_uq','learner_caregivers_compound_idx'"
+TEAM_SEAT_LIVE_UNIQUE="'learner_teachers_live_pending_email_uq','learner_teachers_live_account_uq','learner_caregivers_live_pending_email_uq','learner_caregivers_live_account_uq'"
+TEAM_SEAT_PLAIN="'idx_learner_teachers_learner','idx_learner_caregivers_learner'"
+TEAM_SEAT_LEFT_ALONE="'learner_teachers_learner_id_idx','learner_caregivers_learner_id_idx','idx_learner_therapists_learner'"
+index_count() { q "$1" "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND indexname IN ($2)"; }
+# A second invitation to the removed teacher's address, as family-svc inserts
+# it. Prints "ok" or the name of the unique index that refused it.
+reinvite_removed_teacher() { # db, id
+  psql "$(url_for "$1")" --no-psqlrc -Atq -c "INSERT INTO learner_teachers (id,tenant_id,learner_id,teacher_email,invited_by,status)
+      VALUES ('$2','10000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','Removed-Teacher@example.invalid','20000000-0000-0000-0000-000000000001','PENDING')
+      RETURNING 'ok'" 2>&1 |
+    sed -nE 's/.*violates unique constraint "([^"]+)".*/\1/p; /^ok$/p' | head -1
+}
+# Before 0414: the production shape refuses the second invitation.
+team_seat_shape() { # label, db
+  seed "$2" "${TEAM_SEAT_OUT_OF_BAND}" && ok "$1 team-seat indexes created out of band, one removed invitation seeded"
+  expect_eq "$1 second invitation to a removed address is refused, as on staging" "learner_teachers_pending_email_uq" \
+    "$(reinvite_removed_teacher "$2" 70000000-0000-0000-0000-000000000002)"
+}
+# After 0414: old unique indexes gone, live-seat ones built, the second
+# invitation inserts and a third live one is refused. The three indexes no
+# migration owns are then dropped from the throwaway database, so the
+# whole-schema comparison with a fresh chain stays exact.
+team_seat_after() { # label, db
+  expect_eq "$1 old unique / live unique / idx_* pair / left alone" "0/4/2/3" \
+    "$(index_count "$2" "${TEAM_SEAT_OLD_UNIQUE}")/$(index_count "$2" "${TEAM_SEAT_LIVE_UNIQUE}")/$(index_count "$2" "${TEAM_SEAT_PLAIN}")/$(index_count "$2" "${TEAM_SEAT_LEFT_ALONE}")"
+  expect_eq "$1 second invitation to a removed address inserts" "ok" "$(reinvite_removed_teacher "$2" 70000000-0000-0000-0000-000000000002)"
+  expect_eq "$1 a second live invitation is still refused" "learner_teachers_live_pending_email_uq" \
+    "$(reinvite_removed_teacher "$2" 70000000-0000-0000-0000-000000000003)"
+  q "$2" "DROP INDEX learner_teachers_learner_id_idx, learner_caregivers_learner_id_idx, idx_learner_therapists_learner" \
+    && ok "$1 the three indexes no migration owns dropped from the throwaway before the schema comparison"
+}
+
 # =============================================================================
 log "work dir ${WORK_DIR}; integrated tree ${REPO} @ $(git -C "${REPO}" rev-parse --short HEAD)"
 export_tree "${CLAUDE_REF}" "${TREE_CLAUDE}"
@@ -314,6 +376,7 @@ done
 expect_eq "(b) staging head at 0394_baseline_finalization_state" "${MAIN_HEAD_WHEN}" \
   "$(q "${DB_STAGING}" "SELECT max(created_at) FROM drizzle.__drizzle_migrations")"
 echo "    journal after b: $(journal_rows "${DB_STAGING}")"
+team_seat_shape "(b)" "${DB_STAGING}"
 table_counts "${DB_STAGING}" "${WORK_DIR}/dumps/counts-before-integrated.txt"
 q "${DB_STAGING}" "SELECT jsonb_agg(to_jsonb(t) ORDER BY learner_id) FROM (SELECT learner_id, prefs, version, baseline_response_mode, baseline_read_aloud FROM learner_accessibility_prefs) t" \
   >"${WORK_DIR}/dumps/prefs-before.json"
@@ -343,6 +406,7 @@ expect_eq "(c) migrate drift line" "0 bookkeeping row(s); heal=0 [-]; migrator t
 ( cd "${REPO}" && DATABASE_URL="$(url_for "${DB_STAGING}")" node packages/db/scripts/backfill-drizzle-journal.mjs --expect-clean ) \
   >"${WORK_DIR}/logs/c5-int-expect-clean.log" 2>&1 && ok "(c) --expect-clean" || bad "(c) --expect-clean"
 echo "    journal after c: $(journal_rows "${DB_STAGING}")"
+team_seat_after "(c)" "${DB_STAGING}"
 
 # --- (d) verification --------------------------------------------------------
 log "(d) data survival"
@@ -397,14 +461,16 @@ log "(e) production-like: main ${MAIN_REF:0:12} head, no branch objects"
 createdb_ "${DB_PROD}"
 wf_retry "${TREE_MAIN}" migrate "${DB_PROD}" e1-prod-main-migrate || die "(e1) main migrate"
 seed "${DB_PROD}" "${SEED_A}" && ok "(e) seed A inserted"
+team_seat_shape "(e)" "${DB_PROD}"
 wf "${TREE_INT}" dry-run "${DB_PROD}" e2-prod-int-dry-run || bad "(e2) dry-run"
 P="$(plan_line e2-prod-int-dry-run)"
 echo "    OBSERVED ${P}"
 expect_eq "(e) rows/heal" "0/" "$(rows_of "${P}")/$(heal_of "${P}" | sed 's/^-$//')"
-expect_eq "(e) migrator tail = 7 Claude + Devin five + 0407 + 0408 + 0409 + 0410 + 0411 + 0412 + 0413" "$(IFS=,; echo "${CLAUDE_TAGS[*]}" | sed 's/,/, /g'), ${EXPECT_TAIL}" "$(tail_of "${P}")"
+expect_eq "(e) migrator tail = 7 Claude + Devin five + 0407 + 0408 + 0409 + 0410 + 0411 + 0412 + 0413 + 0414" "$(IFS=,; echo "${CLAUDE_TAGS[*]}" | sed 's/,/, /g'), ${EXPECT_TAIL}" "$(tail_of "${P}")"
 wf "${TREE_INT}" migrate "${DB_PROD}" e3-prod-int-migrate || bad "(e3) migrate"
 ( cd "${REPO}" && DATABASE_URL="$(url_for "${DB_PROD}")" node packages/db/scripts/backfill-drizzle-journal.mjs --expect-clean ) \
   >"${WORK_DIR}/logs/e4-prod-expect-clean.log" 2>&1 && ok "(e) --expect-clean" || bad "(e) --expect-clean"
+team_seat_after "(e)" "${DB_PROD}"
 expect_eq "(e) weekly plan objectives gained ids" "3" "$(q "${DB_PROD}" "SELECT count(*) FROM weekly_plans, jsonb_array_elements(objectives) e WHERE jsonb_typeof(e)='object' AND e ? 'id'")"
 expect_eq "(e) quiz duplicate parked" "1" "$(q "${DB_PROD}" "SELECT count(*) FROM quiz_responses_dedup_backfill")"
 schema_norm "${DB_PROD}" "${WORK_DIR}/dumps/schema-prod.sql"
