@@ -1,0 +1,108 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane P1's six commits (caba9f002, 30168f802, f8d2158ff, 2d3f51a9d, c3c984e58, 4867645e4) and found all five items closed. I checked this myself; I did not rely on the report. I re-ran the checks and put the old code back to test four things: the consent route, sso.ts and oidc-rp.ts together, the observability sanitize wiring, and safety-hard-flag.ts. Each time the new tests failed on the old code (1, 6, 5 and 2 failures) and pass on HEAD. No log line I read carries an address, token or query parameter, and nothing listed as an owner decision was implemented. I found one weakness and fixed it in 277b92542. The date-of-birth privacy harness (services/identity-svc/tests/helpers/dob-grade.ts) only captured Fastify's own logger. After the dead-log move, users.ts route lines go through identityRouteLog instead, so the \"no log line carries a date of birth\" check could no longer see a route line that leaked one. The harness now captures those lines too, with sanitize applied. Its 8 suites pass (32 tests). The current happy-path runs write no route lines, so no coverage had actually been lost yet; the fix stops that gap from opening later.",
+ "items": [
+  {
+   "id": "P1-error-objects",
+   "state": "closed",
+   "what": "Checked packages/observability/src/log-error.ts. sanitize() reduces any error-like value through summarizeError: it keeps the name, SQLSTATE, constraint, table and column, plus the statement with literals replaced by ?. It drops params, detail, hint and the driver message. scrubLogText strips the drizzle 'Failed query ... params:' tail and addresses from any string, which covers { err: String(err) }, { err: e.message } and safe-error-handler's err_message and stack fields. The pino-style error(err, msg) path also goes through sanitize. With the old index.ts wiring put back, 5 of the new log-error.test.ts cases fail. I also typechecked the widened Logger overloads in eight more consumers (otel-bootstrap, ops-alerts, learning, tutor, billing, iep, data-governance, integration): all clean.",
+   "commits": [
+    "caba9f002"
+   ]
+  },
+  {
+   "id": "P1-dead-logs",
+   "state": "closed",
+   "what": "The lane's five services have no req.log, request.log, reply.log, app.log or fastify.log left, except admin-svc support.ts, which belongs to lane M and is pinned. I grepped for other forms (server.log, instance.log, destructured { log } = req, bracket access, loggers handed on as log: values) and found none. The helpers that take a logger (holiday-proposer, planning-assistant, the baseline helpers, evidence-ledger, bounded-read) now receive the real loggers. I read every multi-line call that became live for address, name, body or payload fields: the only staff lines use emailLogHash, the billing line logs billingOk, and the AI fallback logs only the status. The gate in check-log-pii.mjs finds logger: false in all 25 services that use it, scans only those services, and a stale baseline pin also fails. It passes and its 14 self-tests pass. Follow-up 277b92542 points the date-of-birth privacy harness at identityRouteLog, which keeps that privacy check able to see route lines.",
+   "commits": [
+    "30168f802",
+    "f8d2158ff",
+    "277b92542"
+   ],
+   "remains": "Outside lane P1, still pinned in DEAD_LOGGER_BASELINE (370 uses in 95 files) for the service lanes to clear, plus admin-svc support.ts (lane M, 1 use)."
+  },
+  {
+   "id": "P1-sso-refusals",
+   "state": "closed",
+   "what": "Both routes call decideSsoAccountAccess and refuseSsoSignIn, which log sso_signin_refused with rail, reason, slug, tenantId, userId, emailHash and tenantStatus. Statuses and bodies are unchanged. OIDC now checks the stored platform role before the tenant. I confirmed in released-family.ts that the order makes no difference: decideTenantSessionAccess always allows a platform-role account in its home tenant, and the user is looked up by the IdP's tenant. On a scratch PostgreSQL 16 database all 9 cases of sso-signin-refusals.test.ts pass, driving the signed SAML ACS and the OIDC callback through a local IdP. With the old sso.ts and oidc-rp.ts, the 6 refusal cases fail.",
+   "commits": [
+    "4867645e4"
+   ]
+  },
+  {
+   "id": "P1-consent-revoke",
+   "state": "closed",
+   "what": "The update now only matches a record with revoked_at IS NULL. When nothing matches, the route re-reads the parent's own record and answers 200 with it unchanged, with no audit row. Another parent's id or an unknown id still gets 404. Two concurrent revokes cannot both write: in READ COMMITTED the second update re-checks the row after the first commits and matches nothing. The response shape is unchanged for the web and mobile callers. The new case fails on the old route and 4 of 4 pass on HEAD. support-consents.ts was already idempotent. The task text settles the burndown-status question of 200 versus 409 in favour of 200, and decision-sheet.md does not list it.",
+   "commits": [
+    "c3c984e58"
+   ]
+  },
+  {
+   "id": "P1-safety-mail",
+   "state": "closed",
+   "what": "I re-read every tag comms-svc puts on outbox mail, including the routes that use the template id as the tag, against AVAILABLE_TEMPLATES. Only speech_buddy_safety and safety_alert are safety categories; ops_alert is excluded on purpose, since alerting on it would page through the channel that just failed. The tag and template_alias columns exist on email_outbox. The dead-letter read covers both categories and raises one critical ops alert per category, with the same re-alert interval and retry, and only outbox ids in the context. 17 of 17 tests pass on real Postgres; with the old safety-hard-flag.ts, the 2 new cases fail.",
+   "commits": [
+    "2d3f51a9d"
+   ],
+   "remains": "The only change outside the lane is safety-hard-flag.ts and its two tests (lane K), as the teammate declared."
+  }
+ ],
+ "corrections": [
+  "The dob-grade privacy harness (services/identity-svc/tests/helpers/dob-grade.ts) captured only Fastify's logger. After 30168f802 it could no longer see users.ts route lines, so a date of birth leaking through one would have passed. Fixed in 277b92542: the harness now captures identityRouteLog through @aivo/observability, sanitize included.",
+  "The teammate's unproven note about a full typecheck is now partly covered: otel-bootstrap, ops-alerts, learning-svc, tutor-svc, billing-svc, iep-svc, data-governance-svc and integration-svc all typecheck clean against the widened Logger."
+ ],
+ "newItems": [
+  "The same repeat-revoke defect exists for invites: identity-svc DELETE /api/district/parents/invites/:id (parents.ts:438) and the similar invite revokes (district-invitations.ts:506, district-admins.ts:489, school.ts:842) overwrite revoked_at on an already-revoked invite and write a second audit row. The parent-invite audit details also store the raw invite email. This is outside lane P1 and not changed."
+ ],
+ "unproven": [
+  "Typecheck of the remaining consumers of @aivo/observability (apps/web and the other services) was not run after the widened Logger overloads.",
+  "How much live log volume the former no-op lines add in a deployed pod was not measured.",
+  "CI resolving xml-crypto from the SSO test through createRequire was not checked on a runner; it resolves locally with the same pnpm layout."
+ ],
+ "checks": [
+  {
+   "command": "pnpm --filter @aivo/observability vitest run",
+   "result": "pass",
+   "detail": "58 tests. With the old index.ts wiring, 5 log-error cases fail"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs && node --test scripts/ci/__tests__/check-log-pii.test.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings, 679 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 findings, 669 route files"
+  },
+  {
+   "command": "identity-svc tsx --test sso-signin-refusals + consent-revoke-audit-atomicity (scratch PG16)",
+   "result": "pass",
+   "detail": "13 of 13. With the old routes, 7 fail (1 consent case, 6 SSO refusal cases)"
+  },
+  {
+   "command": "comms-svc node --test safety-queue-resend + safety-hard-flag-queue-pg (scratch PG16)",
+   "result": "pass",
+   "detail": "17 of 17. With the old safety-hard-flag.ts, 2 fail"
+  },
+  {
+   "command": "identity-svc dob-grade-* and other dob-grade helper suites (scratch PG16), after 277b92542",
+   "result": "pass",
+   "detail": "32 of 32"
+  },
+  {
+   "command": "npx tsc --noEmit in otel-bootstrap, ops-alerts, learning, tutor, billing, iep, data-governance, integration",
+   "result": "pass"
+  },
+  {
+   "command": "audit:network-policy-render / audit:guardrail-flags-render",
+   "result": "not-run",
+   "detail": "RENDER-TOOL-MISSING (helm and kustomize are not installed); this lane does not touch those files"
+  }
+ ],
+ "notes": "My commit 277b92542 touches only services/identity-svc/tests/helpers/dob-grade.ts and was committed with an explicit pathspec. The other agent's modified files (apps/web onboarding, e2e) were left untouched. To test against old code I copied each changed file to the scratchpad (/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/p1rev), wrote the old version in place, ran the tests and copied the current file back; git status showed each file clean afterwards. I created and then dropped a scratch PostgreSQL role and database (p1rev). Nothing was pushed."
+}

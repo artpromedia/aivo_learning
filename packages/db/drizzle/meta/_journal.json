@@ -2892,6 +2892,13 @@
       "when": 1794672010000,
       "tag": "0412_tutor_addon_grace_provision",
       "breakpoints": true
+    },
+    {
+      "idx": 413,
+      "version": "7",
+      "when": 1794779106857,
+      "tag": "0413_mastery_tables_restore_defaults",
+      "breakpoints": true
     }
   ]
 }

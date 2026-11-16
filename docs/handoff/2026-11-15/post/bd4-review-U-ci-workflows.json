@@ -1,0 +1,180 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane U's eight commits on burn/deferred: 8311db10e, a0cd21be6, 24995c29c, 24940472a, e9c2e4132, 8a01a92e3, e0ced0bd0 and 9c2212d45. I found no defect that needed a follow-up commit, so I made none. Every commit has an allowed message prefix and the prescribed trailer lines, and touches only the files its report names.\n\nI re-ran the checks myself:\n- The new pin tests (workflow-postgres-tcp-health, e2e-helper-tests-ci, workflow-memory-peaks, reused-db-ci-step, next-app-route-audits) and check-branch-protection pass, 34/34.\n- scripts/ci/__tests__/*.test.mjs together with check-branch-protection and check-env.test.mjs: 1323 tests, 0 failures. check-log-pii now passes, because lane T's work has landed.\n- The e2e helper tests pass 36/36, and the e2e typecheck and its guards pass.\n- journal-on-main passes 12/12; check-env plus secret-preflight pass 31/31.\n- rbac:audit: 0 findings across 711 route files. audit-trail:audit: PASS with the 2 shop P2 findings left on purpose. persistence:stubs: 0 findings.\n- scripts/__tests__ without the fixture controller: 357/359 pass. The one failure, check-mastery-write-authority, is the parallel-run interference the teammate reported; run alone it passes 4/4.\n\nTwo pin tests also fail against the old code: socketOnlyProbes finds 14 socket-only probes in the ci.yml at c92785676, and next-app-route-audits cannot load against the old scripts because they lack its exports.\n\nI ran the T3 step's command in a clean environment (env -i, only CI and DATABASE_URL set, on a scratch superuser role and database, as CI has them): 9/9 suites passed twice, exit 0, in 2 min 51 s. The scratch databases and role are dropped.\n\nTwo items are not fully closed:\n- openLessonReady-timeout: the helper's cap is measured from the test's whole budget, not from the time left, so a wait that starts late in a test can still end in Playwright's generic timeout.\n- env-check-rules: the agreement test skips the preflight's pipeline-only rows, and on those rows check-env and the preflight still disagree.",
+ "items": [
+  {
+   "id": "pg_isready-tcp",
+   "state": "closed",
+   "what": "Every workflow pg_isready now passes -h 127.0.0.1. In ci.yml this commit changed 14 health commands; the report's 15 includes one that was already TCP. migrations.yml, next-stage-contracts.yml, launch-backend-completion.yml, perf-district-overview.yml and the docker exec loop in agent-certification.yml are changed too. A grep finds no socket-only pg_isready left in any workflow. The pin test scripts/__tests__/workflow-postgres-tcp-health.test.mjs checks every line of every workflow and every postgres or pgvector service container. Run against the ci.yml at c92785676 it reports 14 socket-only probes, so it fails on the old code.",
+   "commits": [
+    "8311db10e"
+   ]
+  },
+  {
+   "id": "e2e-helper-tests",
+   "state": "closed",
+   "what": "Checked: verify-static installs e2e/ the same way an existing ci.yml step does (npm install --no-package-lock, no browsers), then runs node --test over utils/*.test.ts, and an empty glob fails the step. The step is pinned by e2e-helper-tests-ci.test.mjs. public-enquiry-stack.test.ts covers the CI=true throw, absolute and .. paths, BUILD_ID, and Redis being required with a build. learner-shell.test.ts drives both lesson helpers with a fake Page. I re-ran: 36/36 pass, and tsc plus typecheck-guards pass. invitation-lease.ts and its test are untouched.",
+   "commits": [
+    "24995c29c",
+    "a0cd21be6"
+   ]
+  },
+  {
+   "id": "openLessonReady-timeout",
+   "state": "partly-closed",
+   "what": "openLessonReady and waitForLessonSettled now cap their wait, navigation included, with lessonWaitTimeout(): the test budget minus 15 s, and never less than half the budget. When they give up they fail with their own message, which names the last lesson state. The w2-a11y spec, the run 43708297835 case, now has a 120 s per-test budget, a 300 s beforeAll and a warm-up of the lesson route, and it calls the helper first in each test, so the cap holds there.",
+   "commits": [
+    "a0cd21be6"
+   ],
+   "remains": "The cap comes from test.info().timeout, which is the whole test budget, not the time left. Playwright's public TestInfo gives no start time, so a helper call late in a test can still end in the generic timeout. Two specs are exposed. (1) lesson-shell-state-contract.ui.spec.ts calls waitForLessonSettled (now 45 s) after a goto and a 60 s waitFor, under the global 60 s test limit. (2) aivo-redesign-w2-visual.ui.spec.ts, as the teammate noted. The fix is a per-spec test timeout (test.describe.configure) in those two specs. They are e2e/tests files outside lane U's listed paths, so I did not edit them. Also untested: whether the w2-a11y warm-up removes the cold-start timeout seen in E2E run 43708297835 needs one E2E run."
+  },
+  {
+   "id": "reused-db-proof-T3",
+   "state": "closed",
+   "what": "The step is in db-certification-learning: a required job with a postgres:16-alpine container probed over TCP and DATABASE_URL=aivo_learning_cert in its job env, that installs the workspace and builds @aivo/db. It runs after 'Certify learning-svc real-Postgres suites' and before the attestation upload. It runs exactly `node scripts/ci/reused-db-twice.mjs` and fails if the script or psql is missing. The step sets no variables; DATABASE_URL comes from the job env, and the unset AIVO_REUSED_DB_WEB_DATABASE_URL makes the script create <db>_reused_web itself. I ran the same command in a clean environment (env -i, CI=true, only DATABASE_URL, a superuser scratch role like the container's): 9/9 suites passed both runs, exit 0, 2 min 51 s. That fits the job's 60-minute budget. Scratch databases and role dropped.",
+   "commits": [
+    "9c2212d45"
+   ]
+  },
+  {
+   "id": "memory-telemetry",
+   "state": "closed",
+   "what": "e2e-realinfra.yml 'Run real-infra event-chain E2E' now prints free -m before and after, the /usr/bin/time peak and a [memory] sampler, and keeps Playwright's exit status. Every /usr/bin/time peak and [memory] sample in ci.yml (verify-static, verify-web-test, verify-build-target, infra-integration, real-service-journeys), e2e.yml authority-stacks and e2e-realinfra.yml is also appended to $RUNNER_TEMP/memory-peaks.log. Each of these jobs now ends with an always-run 'Memory peaks recorded by this job' step; I checked that it is the last step in each, after the uploads. A grep finds no other `/usr/bin/time -f` or [memory] line left out of the log. The two `/usr/bin/time -v -o` resource files are recorded as a newItem. Pinned by workflow-memory-peaks.test.mjs.",
+   "commits": [
+    "24940472a"
+   ],
+   "remains": "Not run on a hosted runner: the `-o >(tee -a \u2026)` process substitution (unproven)."
+  },
+  {
+   "id": "env-check-rules",
+   "state": "closed",
+   "what": "check-env.mjs now imports effectiveStatus, isRowRequired and rowNames from secret-preflight-live.mjs; planChecks uses rowNames too. That covers per-environment status, optional/deprecated/documented_but_unused rows, conditional rows and name overrides, and the strict gate reads the effective status. check-env.test.mjs compares planChecks with check-env --json in every environment, with and without AIVO_ALT_PAYMENTS=disabled. It fails on the old code, which has no rowStatus field and judges object statuses as plain strings. It runs in verify-static's release-path self-tests step. Re-run: 4/4 pass.",
+   "commits": [
+    "e9c2e4132"
+   ],
+   "remains": "The agreement test compares only the rows planChecks returns, and planChecks skips PIPELINE_ONLY_ROWS. On those rows check-env still treats them as required for production while the preflight never gates them. Today 11 of them count as required in check-env --env production: CORE-004/005/006, CF-001/002/006, K8S-002 and CI-001/003/004/005. Whether the operator check should judge those rows is a scope decision, filed under newItems."
+  },
+  {
+   "id": "journal-guard-listing",
+   "state": "closed",
+   "what": "reusable-db-migrate.yml takes the drizzle tree sha from the packages/db contents listing, which is small, and lists that tree with the git trees API. If any call fails or the sha is empty, the guard gives verdict 2 and fails closed. parseTree refuses a listing marked truncated:true or one that does not say truncated:false, and ignores subtrees. MIGRATIONS_DIR is a fixed value, so nothing can be injected into the --jq expression. No other workflow or script lists packages/db/drizzle through the contents API. journal-on-main.test.mjs passes 12/12, including the 1,500-entry tree and a stub gh that refuses the old contents call.",
+   "commits": [
+    "8a01a92e3"
+   ],
+   "remains": "Tested only against a stub gh, not the live GitHub API (unproven)."
+  },
+  {
+   "id": "auditor-scan-roots",
+   "state": "partly-closed",
+   "what": "The three auditors now scan all 31 route.ts files of platform-admin, help-center and shop, through one shared definition in next-route-handlers.mjs. I checked the new exemptions and recognizers against the code. validatePlatformClaims' result is checked for .ok, including in support-view. The four pre-session MFA doors answer 440 CHALLENGE_EXPIRED without the challenge cookie. identity-svc's /api/auth/admin/mfa/resend calls appendAudit. Shop checkout checks the store origin and verifies prices server-side. Help-center's DELETE /api/support/attachments/:id works as its own comment describes: the unguessable id is the capability, and only unclaimed uploads can be deleted. validatePlatformClaims and actorFromSession(session) are added to the rbac list with comments. Re-run: rbac 0 findings over 711 files; audit-trail PASS with 2 P2; persistence 0 over 1867 files. The test fails against the old auditors.",
+   "commits": [
+    "e0ced0bd0"
+   ],
+   "remains": "Owner decision, not implemented: shop POST /api/checkout and POST /api/webhooks/stripe write no audit event, and the shop has no audit sink. They stay as 2 P2 findings. Options: (a) accept the shop_orders and shop_payment_events rows as the record and list both routes with that reason, as billing-svc's webhook already is; (b) add a shop audit sink and emit order and payment-event audits. Recommended default: (a). decision-sheet.md does not list this yet."
+  }
+ ],
+ "corrections": [
+  "Report count: commit 8311db10e changed 14 PostgreSQL health commands in ci.yml, not 15. ci.yml has 15 postgres service containers in all (e2e.yml authority-stacks is a separate one in another workflow). Either way, every probe is now TCP.",
+  "openLessonReady-timeout should be partly-closed, not closed. The cap is measured from the whole test budget, not the time left, so a wait that starts late in a test can still end in Playwright's generic timeout. lesson-shell-state-contract.ui.spec.ts is a second exposed spec besides w2-visual: it calls waitForLessonSettled (45 s) after a 60 s waitFor, under a 60 s test limit.",
+  "env-check-rules is closed for the rules the item names, but the agreement test skips the preflight's pipeline-only rows, where the two tools still disagree: check-env treats 11 of those rows as required for production and the preflight never gates them (see newItems)."
+ ],
+ "newItems": [
+  "Scope decision: pipeline-only rows in env:check:production. The secret preflight never gates its PIPELINE_ONLY_ROWS (CI, Cloudflare, K8S, NEXT_PUBLIC build vars). scripts/env/check-env.mjs still treats 11 of them as required for production: CORE-004/005/006, CF-001/002/006, K8S-002, CI-001/003/004/005. Options: (a) check-env reports them but does not gate them, like the preflight; (b) keep gating them in check-env and document that env:check:production covers pipeline credentials too. Recommended default: (a), because env:check:production checks a runtime shell.",
+  "Two lesson specs run under the global 60 s limit but call the lesson helpers after other waits, so the helper's own message is not guaranteed: e2e/tests/ui/lesson-shell-state-contract.ui.spec.ts (goto plus a 60 s waitFor, then waitForLessonSettled) and aivo-redesign-w2-visual.ui.spec.ts. Each needs a per-spec test.describe.configure timeout, as the w2-a11y spec now has. Playwright's public TestInfo gives no start time, so the helper cannot measure the time left on its own.",
+  "e2e.yml api-lanes, ui-journeys and discovery-ui (the last runs a production web build at line 808) start Next dev servers or a web build with no memory telemetry, so they record no peaks and have no peaks summary step.",
+  "Recorded by the teammate and confirmed: apps/web route.ts files outside src/app/api (.well-known, learner/tutors, learner/home, (staff)/staff/school and /district) are scanned by no auditor; model-intake-gpu-qualification.yml and model-serving-image-supply-chain.yml write /usr/bin/time -v resource files that the peaks summary does not include; the shop audit decision (P2) needs a decision-sheet row."
+ ],
+ "unproven": [
+  "The `/usr/bin/time \u2026 -o >(tee -a \"$RUNNER_TEMP/memory-peaks.log\" >&2)` telemetry and the final peaks step have not run on a GitHub-hosted runner, and actionlint is not installed here.",
+  "The journal guard's two gh api calls (the packages/db contents listing for the tree sha, then git/trees/<sha>) have been tested only against a stub gh.",
+  "verify-static's e2e helper step (npm install in e2e/, then Node type stripping) has not run in CI on Node 22.22.1; locally it ran on Node 22.23.4.",
+  "Whether the w2-a11y route warm-up and its 120 s per-test budget remove the cold-start timeout seen in E2E run 43708297835 needs one Playwright E2E run.",
+  "The T3 step was run here in a clean environment on a fresh scratch database, not after the learning-svc certification suites as it runs in CI, and not on ubuntu-latest's psql."
+ ],
+ "checks": [
+  {
+   "command": "node --test the five new lane U pin tests + scripts/__tests__/check-branch-protection.test.mjs",
+   "result": "pass",
+   "detail": "34/34"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/*.test.mjs scripts/__tests__/check-branch-protection.test.mjs scripts/env/__tests__/check-env.test.mjs",
+   "result": "pass",
+   "detail": "1323 tests, 1319 pass, 0 fail (the rest skipped)"
+  },
+  {
+   "command": "node --test scripts/__tests__/*.test.mjs (without staging-fixture-controller), concurrency 2",
+   "result": "pass",
+   "detail": "357/359 pass. check-mastery-write-authority failed once in the parallel run (the fixture interference the teammate reported) and passes 4/4 alone. The other unaccounted test is presumably a skip."
+  },
+  {
+   "command": "socketOnlyProbes against the ci.yml at c92785676 (old-code check)",
+   "result": "pass",
+   "detail": "It reports 14 socket-only probes, so the pin test fails on the old code."
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings across 711 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 P0/P1; 2 P2 (shop, owner decision)"
+  },
+  {
+   "command": "pnpm persistence:stubs",
+   "result": "pass",
+   "detail": "0 findings across 1867 files"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "cd e2e && node --test utils/*.test.ts",
+   "result": "pass",
+   "detail": "36/36"
+  },
+  {
+   "command": "cd e2e && npx tsc --noEmit -p tsconfig.json && node typecheck-guards.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node --test scripts/env/__tests__/check-env.test.mjs scripts/ci/__tests__/secret-preflight.test.mjs",
+   "result": "pass",
+   "detail": "31/31"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/journal-on-main.test.mjs",
+   "result": "pass",
+   "detail": "12/12"
+  },
+  {
+   "command": "env -i PATH HOME CI=true DATABASE_URL=<scratch superuser db> node scripts/ci/reused-db-twice.mjs",
+   "result": "pass",
+   "detail": "9/9 suites passed 2 consecutive runs, exit 0, 2m51s; scratch databases and role dropped"
+  },
+  {
+   "command": "node scripts/env/check-env.mjs --env production --json --strict (scope probe)",
+   "result": "pass",
+   "detail": "Shows 11 pipeline-only rows treated as required (see newItems)."
+  },
+  {
+   "command": "actionlint",
+   "result": "not-run",
+   "detail": "not installed"
+  },
+  {
+   "command": "pnpm audit:network-policy-render / audit:guardrail-flags-render",
+   "result": "not-run",
+   "detail": "RENDER-TOOL-MISSING (helm and kustomize are not installed); no change affects them."
+  },
+  {
+   "command": "scripts/__tests__/staging-fixture-controller.test.mjs",
+   "result": "not-run",
+   "detail": "No lane U change touches the fixture controller."
+  }
+ ],
+ "notes": "I made no follow-up commits and edited no repository files. My only writes were scratch files under /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/ (u-old/, u-list.txt, u-review-t3.log), plus the T3 run's temporary report directory and the scratch role and databases in the local PostgreSQL, all removed afterwards. git status in /home/user/aivo-land was clean when I checked. The open fixes are per-spec timeouts in two e2e/tests specs outside lane U's listed paths, and the pipeline-only scope choice; both are written up above for the integrator."
+}

@@ -1,0 +1,147 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane P2's seven commits (424c4a6d3, 14418d652, 137811f57, 1f8fbb41c, d349ab5d8, 7c0d1b9b8, 5e9de112f). I read the code, re-ran their checks and auditors, and put the old code back for two items (the tutor-svc drilldown and the rbac/audit-trail auditors) to confirm their new tests fail on it. I agree with five of the six items. The auditor item was not fully closed. The shared route parser only followed a module re-export when the path was relative, so the usual Next form `export { POST } from \"@/lib/x\"` gave the handler an empty body. check-persistence-stubs called the parser without the file path, so a module re-export or `export *` was never read at all: a fake-success POST or an empty GET re-exported from another module passed. rbac and audit-trail at least failed closed. I fixed this in 795f40c8f, with tests that fail on 1f8fbb41c. After that every auditor still reports 0 findings and the journey inventory is unchanged. Nothing was pushed. My scratch database and role are dropped.",
+ "items": [
+  {
+   "id": "X13-remainder",
+   "state": "closed",
+   "commits": [
+    "424c4a6d3"
+   ],
+   "what": "comms.safety-queue-resend is in JOB_REGISTRY with periodMs 60000 and staleAfterMs 600000. computeFreshness honours the bound. The watchdog and both admin-svc jobs routes pass it through; they are the only callers of computeFreshness. comms-svc starts the job with startSafeCron, which writes the run record the watchdog reads. The registry pin test, the scheduling suite (30) and the watchdog test (4) pass.",
+   "remains": "The watchdog ticks every 15 minutes, so the real time to a page is up to about 25 minutes. The pin test checks only that every registry entry is started by its service, not that every started job is registered; the unregistered jobs are listed under newItems."
+  },
+  {
+   "id": "tutor-curriculum-drilldown (X29/X30 class)",
+   "state": "closed",
+   "commits": [
+    "14418d652"
+   ],
+   "what": "Matches homework.ts. A DISTRICT_ADMIN's resolver reads run under withTenantContext, and a non-UUID tenant claim is refused before any query. The admin row is written strict and a failed write answers 503 on all four routes. A released learner is refused through the resolver's learner_released reason (packages/db/src/learner-access.ts gives no district relationship over a released learner). The legacy learner-token path still works through decision.learner. curriculum_uploads has no row-level security, so the reads after the check need no tenant context. I confirmed 10 of the 25 tests fail on the old curriculum.ts. The tutor-svc OpenAPI dump regenerates with no diff."
+  },
+  {
+   "id": "billing-admin-subscriptions-refusal-codes",
+   "state": "closed",
+   "commits": [
+    "137811f57"
+   ],
+   "what": "Every refusal carries a code and keeps its error text. I checked that the new response schemas do not strip fields: errorResponse and codedRefusal both allow extra properties, so retryable, the step-up 401's scope/reason and FORBIDDEN_ROLE still come through. Every RecoveryError status has a schema entry that requires error and code, and the handler sends both. No body schema was added to revoke. The refusal-codes test passes 4/4. The billing-svc OpenAPI dump regenerates with no diff. No web, mobile or e2e caller of recovery or revoke exists.",
+   "remains": "requireAuth's 401s still have no code (not part of the item)."
+  },
+  {
+   "id": "auditor-export-forms",
+   "state": "closed",
+   "commits": [
+    "1f8fbb41c",
+    "795f40c8f"
+   ],
+   "what": "1f8fbb41c gave rbac, audit-trail, billing-audit, persistence-stubs, backend-parity and the journey inventory one shared parser. It handles async, non-async, const and alias exports, local re-exports and relative module re-exports, and their new tests fail on the old auditors (9 of 15). The BFF-proxy relay rule is narrow and has a negative test. Review fix 795f40c8f: the parser now resolves the Next @/ alias to the route file's nearest src/ directory. check-persistence-stubs now passes the file path when classifying, so `export *` counts as a route, and it scans re-exported bodies, filtering on them too and reporting at the route's export line. A package import is still not followed, so its body stays empty and the auditor fails closed. Two new tests fail on 1f8fbb41c. The parser suite passes 17/17 and the other auditor suites 36/36.",
+   "remains": "For the lead: the generic BFF proxy's four P2 findings were cleared by teaching check-audit-trail the proxy's relay shape, not by adding audit rows to the proxy. The platform-admin, help-center and shop route files are still outside the scan roots."
+  },
+  {
+   "id": "api-check-untracked",
+   "state": "closed",
+   "commits": [
+    "d349ab5d8"
+   ],
+   "what": "api:check now runs check-generated.mjs: the working-tree diff for tracked files plus `git ls-files --others --exclude-standard` over the same paths. CI calls api:check, and the step keeps its name. The test passes 5/5. I regenerated family-svc, tutor-svc and billing-svc and their types; the gate reports a clean tree.",
+   "remains": "A change that is staged but not committed passes, as it did with the old git diff."
+  },
+  {
+   "id": "D13-remainder",
+   "state": "partly-closed",
+   "commits": [
+    "7c0d1b9b8",
+    "5e9de112f"
+   ],
+   "what": "I checked the delete route against the schema and the SQL migrations. Every foreign key to curriculum_documents, curriculum_versions, curriculum_version_units or curriculum_unit_objectives either cascades (parse jobs, link intents, units, objectives, standards) or is checked by draftReferences (weekly_plans, curriculum_requests, curriculum_assignments, external_content_alignments, source sync runs and diffs). Storage keys are unique per upload, so removing one stored object cannot take another document's file. Parse jobs are per document. Ownership is the uploader plus the upload tenant, with 404 otherwise. The curriculum tables have no row-level security. The error log goes through the observability logger, which scrubs error messages since caba9f002. The DB suite passes 5/5 on my own scratch database. The harness DELETE allowlist entry is narrow and pinned by a test.",
+   "remains": "Published fixture versions still pile up in the 100-row versions list; this needs an owner choice. Recommended default (a): the versions list excludes ARCHIVED, and the fixture controller archives the versions it superseded. Option (b): accept the growth and paginate. The fixture controller wiring belongs to the other agent."
+  }
+ ],
+ "corrections": [
+  "auditor-export-forms was reported closed, but module re-exports were only half covered. The shared parser followed relative paths only, never the @/ alias the Next apps use. check-persistence-stubs called the parser without the file path, so it never read a handler re-exported from another module or through `export *`: a fake-success POST or an empty-literal GET there passed. The test that claimed every auditor sees the re-export forms ran no re-export case for persistence-stubs. Fixed in 795f40c8f (scripts/release/next-route-handlers.mjs, scripts/check-persistence-stubs.mjs, scripts/__tests__/next-route-handlers.test.mjs), with tests that fail on 1f8fbb41c."
+ ],
+ "newItems": [
+  "D13 delete route: any error inside the transaction is answered 503 audit_unavailable 'try again', not only an audit failure. A foreign key nobody foresaw, or another permanent error, would make the fixture controller retry forever. Recommended: set a flag around the strict emitFamilyAudit call and answer any other error with 500 document_delete_failed, listed in the schema and the OpenAPI document.",
+  "Nothing in the route files uses a module re-export today, so 795f40c8f changed no audit result. It closes a blind spot for future route files."
+ ],
+ "unproven": [
+  "The full api:check over all 7 services was not run end to end. I regenerated family-svc, tutor-svc and billing-svc and their types, and the gate reported a clean tree.",
+  "The tutor-svc change is covered only by a fake-DB suite; it has not run against real Postgres as app_runtime.",
+  "The S3 DeleteObject path in deleteCurriculumDocument is untested; only the local-directory store is exercised.",
+  "I did not check that no soft reference (a column with no foreign key, such as pacing receipts or planning-assistant rows) points at a draft version that the D13 route deletes.",
+  "audit:network-policy-render and audit:guardrail-flags-render were not run: RENDER-TOOL-MISSING (helm and kustomize are not installed)."
+ ],
+ "checks": [
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings, 679 route files (before and after 795f40c8f)"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 findings, 669 files"
+  },
+  {
+   "command": "node scripts/check-billing-audit.mjs / check-persistence-stubs.mjs / check-backend-parity.mjs",
+   "result": "pass",
+   "detail": "0 findings each, after 795f40c8f"
+  },
+  {
+   "command": "node scripts/generate-journey-inventory.mjs --write",
+   "result": "pass",
+   "detail": "no diff"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node --test scripts/__tests__/next-route-handlers.test.mjs",
+   "result": "pass",
+   "detail": "17/17. With 1f8fbb41c's parser and persistence-stubs put back, the 2 new cases fail. With the pre-lane rbac and audit-trail auditors put back, 9 of 15 fail."
+  },
+  {
+   "command": "node --test scripts/__tests__/auditor-mutation.test.mjs generate-journey-inventory-methods check-persistence-stubs* check-journey-manifest*",
+   "result": "pass",
+   "detail": "36/36"
+  },
+  {
+   "command": "tsx --test services/tutor-svc/tests/curriculum-drilldown-audit-fail-closed.test.ts",
+   "result": "pass",
+   "detail": "25/25; 10 fail with the old curriculum.ts put back (then restored)"
+  },
+  {
+   "command": "tsx --test services/billing-svc/tests/admin-subscriptions-refusal-codes.test.ts",
+   "result": "pass",
+   "detail": "4/4"
+  },
+  {
+   "command": "DATABASE_URL=<scratch db> tsx --test services/family-svc/test/curriculum-document-delete.test.ts",
+   "result": "pass",
+   "detail": "5/5; scratch database and role dropped afterwards"
+  },
+  {
+   "command": "pnpm --filter @aivo/scheduling test; node --test --import tsx services/admin-svc/tests/watchdog.test.ts",
+   "result": "pass",
+   "detail": "30 and 4"
+  },
+  {
+   "command": "vitest run packages/api-client/src/__tests__/api-check-generated.test.ts",
+   "result": "pass",
+   "detail": "5/5"
+  },
+  {
+   "command": "dump-openapi --only family-svc,tutor-svc,billing-svc + openapi-typescript + check-generated.mjs",
+   "result": "pass",
+   "detail": "generated outputs match the committed files"
+  },
+  {
+   "command": "pnpm audit:network-policy-render / audit:guardrail-flags-render",
+   "result": "not-run",
+   "detail": "RENDER-TOOL-MISSING"
+  }
+ ],
+ "notes": "My one commit is 795f40c8f. It touches only scripts/release/next-route-handlers.mjs, scripts/check-persistence-stubs.mjs and scripts/__tests__/next-route-handlers.test.mjs, committed with explicit paths. Other agents' files were not touched, and the working tree was clean before and after. The lane's commit messages match the required pattern and carry the trailers.\n\nFixture controller calls (from the teammate, which I checked against the code): as the fixture teacher, GET /api/bff/family/api/teacher/curriculum/documents, then DELETE /api/bff/family/api/teacher/curriculum/documents/{id} for each older document. Answers:\n- 200: deleted. storedObjectRemoved=false means the rows are gone but the stored file was left behind (logged).\n- 404 document_not_found: already gone.\n- 409 document_has_published_version or document_in_use: keep the document.\n- 409 document_parse_in_progress: retry on the next re-arm.\n- 503 audit_unavailable: nothing was deleted; retry (but see the first newItem)."
+}

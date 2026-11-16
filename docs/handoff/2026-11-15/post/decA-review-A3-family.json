@@ -1,0 +1,135 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane A3's eight commits (09ca5f414 to 9b5bd63d9) against decision-sheet.md rows O16, O23, D2, D10, D12 and D13. All six are implemented as the sheet words them, no wider. O23 stays behind a switch that is off by default until the operator does the staging log read. I found two defects and fixed each with a follow-up commit; neither is pushed. (1) D13: the onlyIfUnassigned archive checked for assignments outside the transaction that archives the version, so an assignment published in between was ended. That is the evidence loss the flag exists to prevent, and the teammate had listed it only as unproven. Commit eb803fe1c moves the check and a status re-read into one transaction that holds the version row lock (FOR UPDATE), which publishing also takes before it inserts an assignment. A new race test fails on the old code (200) and passes now (409). (2) D10: the staging fixture controller's canonical roster probe reads the activity-feed roster as the learners the parent owns. Since D10 that roster also lists co-parent seats, and the probe counted them as owned. Commit 64f051732 keeps only owner entries and old entries with no relationship field, with a transport test that fails on the old code. I re-ran the lane's tests on the old code: the new O16, D10 and D13 tests fail there (8 of 11). Every check I re-ran passes against a scratch PG16 database, which I created and then dropped.",
+ "items": [
+  {
+   "id": "O16",
+   "state": "closed",
+   "commits": [
+    "09ca5f414"
+   ],
+   "what": "The routes the parent Curriculum hub calls (list, PATCH, retry, withdraw, resolve-conflict) now admit a PARENT through requireWeeklyPlanControlCaller. The parent must own the learner or hold a live guardian seat (resolveGuardianSeat), and only for LEARNER scope. Create, GET /:id and learning-contexts stay teacher-only. rbac:audit's general require*() pattern already covers the new helper. The tests cover owner, active seat, revoked seat, an unrelated parent, a classroom context, the teacher-only routes and the teacher; they fail on the old code.",
+   "remains": "Nothing in code. See newItems for how this interacts with D10 seat profiles."
+  },
+  {
+   "id": "O23",
+   "state": "partly-closed",
+   "commits": [
+    "5d8b360d5",
+    "4fc3e59c9"
+   ],
+   "what": "POST /api/family/consent (the only consent write in family-svc) logs one structured warning, event=family_consent_write_non_uuid_tenant_claim. The line never contains the claim's value and goes through familyRouteLog. FAMILY_CONSENT_REFUSE_NON_UUID_TENANT defaults to today's behaviour; only \"1\" refuses with 403 code tenant_claim_not_uuid, before any read, write or audit. Both states are tested. The 30-day window matches identity-svc refreshTtlMs for non-internal roles.",
+   "remains": "Operator step: read family-svc's staging logs for event=family_consent_write_non_uuid_tenant_claim over at least 30 consecutive days. If none appear, set FAMILY_CONSENT_REFUSE_NON_UUID_TENANT=1 on family-svc, first in staging, then in production. No deploy value was added (infra is outside this lane). The web and native consent screens have no special copy for tenant_claim_not_uuid; they would show their generic error."
+  },
+  {
+   "id": "D2",
+   "state": "closed",
+   "commits": [
+    "3a87b81b8"
+   ],
+   "what": "The family calendar and learning-svc's summaries list accept month=YYYY-MM in UTC, bounded at 500, and return a truncated flag. A malformed month answers 400 invalid_month. Without month both routes return the bare array of the newest 20, as before. Installed mobile binaries are unaffected: their shared listCalendarEvents ignored the month argument, so they never send the parameter. The web BFF proxy forwards the query string. The web and native callers send the month they show. There are tests for the bound, UTC month edges, a malformed month and an old client.",
+   "remains": "Neither screen shows the truncated flag yet (newItems)."
+  },
+  {
+   "id": "D10",
+   "state": "closed",
+   "commits": [
+    "83a0b2569",
+    "64f051732"
+   ],
+   "what": "The activity-feed roster marks each learner owner or co_parent; a co_parent entry is a live seat and carries its own permissions profile. guardian-scope-sync mirrors only that profile and never writes a co-parent into guardianIds. adaptLearners, verifyFamilyGuardianship and /api/parent/learners all leave co-parent entries out. The 503 is declared in the OpenAPI schema and the client was regenerated; api:check for family-svc matches. Review fix 64f051732: the fixture controller's canonicalLearnerIds probe no longer counts co-parent seats as the parent's own learners.",
+   "remains": "scripts/ops/provision-staging-e2e-fixtures.mts has the same roster probe and still counts co_parent entries. That file is outside lane A3, so I did not edit it; it needs the same owner-only filter."
+  },
+  {
+   "id": "D12",
+   "state": "closed",
+   "commits": [
+    "0679e607a"
+   ],
+   "what": "Learner.status gains 'unknown'. The family-only placeholder in /api/parent/learners and adaptLearners now say unknown. The web LearnersView and SettingsView and the native ParentHome roster card show no badge for it. The first-run fallback treats unknown like the old setup_needed placeholder. The changed pinned test is disclosed. The tests pass.",
+   "remains": "Installed native builds released before this change (see newItems)."
+  },
+  {
+   "id": "D13",
+   "state": "closed",
+   "commits": [
+    "31a4fb0a5",
+    "eb803fe1c"
+   ],
+   "what": "Without a status filter the versions list leaves out ARCHIVED; status=ARCHIVED still lists them. The archive route takes an opt-in onlyIfUnassigned flag. It refuses with 409 version_has_assignments any version that was ever assigned, live or ended, and without the flag the route is unchanged. The controller archives superseded PUBLISHED fixture versions, at most 20 per re-arm and at least 24 h old, keeps assigned ones and names them, and reports failures as a warning. Review fix eb803fe1c: the check, a status re-read and the archive now run in one transaction under the version row lock that publishCurriculumVersion also takes. A new race test fails on the old code.",
+   "remains": "Assigned fixture publications are kept, and they keep piling up until someone ends their assignments."
+  }
+ ],
+ "corrections": [
+  "D13 (eb803fe1c): the onlyIfUnassigned assignment check ran outside the archive transaction, so an assignment published between the check and the archive was ended. The teammate listed this as unproven; it was a real defect. It is now decided under the version row lock, with a race test that fails on the old code.",
+  "D10 (64f051732): staging-fixture-controller canonicalLearnerIds, a caller of the changed roster contract that had not been checked, counted co_parent seats as the fixture parent's own learners. It now keeps owner and pre-D10 entries only, with a transport test that fails on the old code."
+ ],
+ "newItems": [
+  "O16 and D10 interplay: O16 admits any live guardian seat, including a co-parent seat whose D10 profile grants nothing, to the weekly-plan PATCH, withdraw, retry and resolve-conflict routes. resolveGuardianSeat is documented as READ authority. Decide whether those writes should require a profile key; there is no such key yet. I chose the literal sheet wording and changed nothing.",
+  "D10: scripts/ops/provision-staging-e2e-fixtures.mts canonicalLearnerIds still counts co_parent roster entries. It needs the same owner-only filter as the controller, and its owning lane must make the change.",
+  "D10: on an installed native build released before this change, the activity-feed fallback roster (used only when /api/parent/learners fails) lists co-parent learners as if the parent were a full guardian, because the old adaptLearners does not filter them. Server-side reads stay seat-authorized.",
+  "D12: on an installed native build released before this change, an unknown roster status falls back to 'no first run' when readiness and onboarding reads both fail. The old setup_needed placeholder showed the first run in that case. Current builds keep the old behaviour.",
+  "D2: the truncated flag is on the wire, but neither the web nor the native calendar shows it; showing it needs new copy in every locale.",
+  "O23: the web and native consent screens do not handle the code tenant_claim_not_uuid specially. Decide whether it needs its own copy before the switch is turned on."
+ ],
+ "unproven": [
+  "The O23 refusal has never been switched on anywhere, and no staging log read has been done.",
+  "The D13 lock fix assumes every path that creates an assignment takes the version row lock. publishCurriculumVersion is the only production insert I found; seed-objective-pin is a test seed.",
+  "The full family-svc, learning-svc, web and mobile suites were not run, only the focused suites. Web lint and web and mobile tsc were not re-run by me. family-svc tsc --noEmit passes.",
+  "The fixture controller .mts is not type-checked by any tsconfig; it runs under node type stripping and its 231 tests pass.",
+  "The full monorepo api:check was not run, because it needs every service's dist; family-svc was dumped, regenerated and checked."
+ ],
+ "checks": [
+  {
+   "command": "family-svc tsx --test weekly-plans-guardian, family-consent-ownership, d2-calendar-month, d10-co-parent-roster, d13-curriculum-versions-archived (scratch PG16)",
+   "result": "pass",
+   "detail": "25 pass, 1 skip that was already there (RLS runtime role)"
+  },
+  {
+   "command": "same O16, D10 and D13 suites with the old route files temporarily restored",
+   "result": "fail",
+   "detail": "8 of 11 fail as expected; the files were restored"
+  },
+  {
+   "command": "family-svc tsx --test curriculum-document-delete, curriculum-legacy-reconcile, curriculum-publication-atomic, teacher-parity-concurrency, d13 (after eb803fe1c)",
+   "result": "pass",
+   "detail": "29/29; the new race case fails on the previous code"
+  },
+  {
+   "command": "learning-svc tsx --test tests/d2-summaries-month.test.ts",
+   "result": "pass"
+  },
+  {
+   "command": "apps/web vitest d10-co-parent-mirror, LearnersView.status-unknown, calendarMonths, calendar-month-query, parent-learners-canonical-placement",
+   "result": "pass",
+   "detail": "62/62"
+  },
+  {
+   "command": "apps/mobile jest roster-status-unknown, ParentCalendar",
+   "result": "pass"
+  },
+  {
+   "command": "node --test scripts/__tests__/staging-fixture-controller.test.mjs",
+   "result": "pass",
+   "detail": "231/231; the new probe test fails on the previous code"
+  },
+  {
+   "command": "family-svc tsc; api-client dump --only family-svc, openapi-typescript, check-generated",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "2 P2 findings, both in apps/shop, which was not touched"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  }
+ ],
+ "notes": "My review commits on burn/decisions in /home/user/aivo-dec: eb803fe1c (services/family-svc/src/routes/curriculum-workspace.ts, services/family-svc/test/d13-curriculum-versions-archived.test.ts) and 64f051732 (scripts/ops/staging-fixture-controller.mts, scripts/__tests__/staging-fixture-controller.test.mjs). Both were committed with explicit pathspecs, and other agents' modified files were left alone. Nothing was pushed. The scratch role and database a3rev were dropped. The lane's commit messages match the required pattern and carry the trailers. No migration was added, so number 0414 stays unused."
+}

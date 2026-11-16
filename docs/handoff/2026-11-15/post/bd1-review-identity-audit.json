@@ -1,0 +1,152 @@
+{
+ "ok": true,
+ "summary": "I reviewed the 8 commits from the identity/admin/audit lane (d8c4209d1, 053f522e6, 1e35d584a, 87f2e0a40, 223b5d49c, 0b3c59204, 6b57bf5fe, 1c9b6b841) on burn/deferred in /home/user/aivo-land, read the code, and re-ran their checks against the local PostgreSQL 16 on port 5432. All 8 items hold up, with one defect that touched two of them.\n\nThe defect, in X24 and X25: the new code answers a failed write with a 500 from inside the route, for /internal/roster/* and for POST /api/admin/create-team-member. Before, the error was thrown and the service error handler logged it. identity-svc runs Fastify with logger: false, so after the lane's change these failures were not logged or counted anywhere. The bare catch in create-team-member dropped the error entirely. The SCIM user routes in this release fixed the same problem with a counter and a PII-free log line, so I copied that.\n- 7da120717 adds identity_roster_write_failed_total{operation,sqlstate} and a log line for the roster routes.\n- d2ca5a873 adds identity_admin_team_member_create_failed_total{sqlstate} and a log line for create-team-member.\n- Both log only the fields describeScimUserWriteFailure picks, never the database error text. Both have test assertions that fail on the lane's code. The tests pass on PG16, identity-svc tsc is clean, and check-audit-trail passes.\n\nWhat I checked myself:\n- X20: the 3 concurrency cases pass on PG16, and all 3 fail when I take the lock line out.\n- X22: I scanned the audit_events writer call sites independently. Every key set I found, after allowing for comments and spread helpers, is in AUDIT_CHAIN_PROFILES.\n- X31: lowercase spellings can't get past the privileged-role checks in household-billing. In apple-iap the billing-role check still applies afterwards. One place is wider: plans.ts ensureTenantAccess now gives a lowercase platform_admin access to any tenant. seats.ts already allowed that, and the item asked for it.\n- X25: no other code calls create-team-member, so the 409-to-400 change breaks no caller.\n- X33: no route calls POST /api/consent.\n- X34: no web, mobile or service code calls the discovery status route.\n\nTo the user's question about deferred.md: none of these 8 rows needed an owner decision. The remaining open points below are new, smaller items the lane turned up, not owner decisions.",
+ "items": [
+  {
+   "id": "X31",
+   "state": "closed",
+   "what": "adminScopeAllows (services/billing-svc/src/lib/tenant-scope.ts) now accepts exactly PLATFORM_ADMIN/platform_admin and DISTRICT_ADMIN/district_admin, the same spellings seats.ts accepts. Tests pin both spellings and refuse the others; 10/10 pass. I checked every caller: in household-billing a lowercase role is still stopped by the uppercase-only PRIVILEGED check before the helper runs, so the released-learner check cannot be skipped. In apple-iap the BILLING_MANAGER_ROLES check still runs afterwards.",
+   "commits": [
+    "d8c4209d1"
+   ],
+   "remains": "plans.ts ensureTenantAccess now lets a lowercase platform_admin token into any tenant. seats.ts already did the same, and no token issuer in this repository was seen to produce that spelling. The callers' own role sets are still uppercase only."
+  },
+  {
+   "id": "X20",
+   "state": "closed",
+   "what": "apps/web appendAudit takes a per-tenant transaction advisory lock before it reads the chain head; the call signature is unchanged. Forked chains are reported, not rewritten (verifyAuditChain and the new findAuditChainForks). I re-ran it: the PG16 suite passes 3/3 and fails 3/3 with the lock line removed; the PGlite fork test passes 2/2. The suite is registered in the manifest and the evidence policy, and both self-tests pass (97/97 and 159/159). The web call sites I sampled that use a transaction append after it commits, so I found no self-deadlock.",
+   "commits": [
+    "053f522e6"
+   ]
+  },
+  {
+   "id": "X22",
+   "state": "closed",
+   "what": "AUDIT_CHAIN_PROFILES.audit_events lists 7 writer key sets, and the admin-svc verifier now uses the shared profiles for every chain. My own scan of the appendAudit call sites, after allowing for comments and spread helpers, found no key set missing from the list. Re-run: packages/db 13/13, admin-svc x22 4/4, and d1-audit-verify-bounded 4/4 on PG16.",
+   "commits": [
+    "1e35d584a"
+   ],
+   "remains": "Not fixable in the verifier: a column a writer never hashed can be changed without the check noticing (onBehalfOfId on the 8-key writers, tenantId on writers that never set it, details on writers that omit it). A test pins this."
+  },
+  {
+   "id": "X24",
+   "state": "closed",
+   "what": "SCIM group POST/PATCH/PUT commit the change and its audit row in one transaction, and a DELETE refusal whose audit row cannot be written fails with 500. Every /internal/roster/* write commits its roster change and audit row together. Review fix 7da120717: the in-route 500 roster_write_failed was invisible to operators (logger: false, error handler bypassed), so it now increments identity_roster_write_failed_total{operation,sqlstate} and writes a PII-free log line. The test asserts the counter. All suites pass on PG16.",
+   "commits": [
+    "87f2e0a40",
+    "7da120717"
+   ]
+  },
+  {
+   "id": "X25",
+   "state": "closed",
+   "what": "Platform roles are gone from the create-team-member enum, so they are now a 400 at schema validation; the test still checks that no account or temporary password is created, and no caller in the repository uses this route. The insert and its audit row commit together. The OpenAPI dump and API client change only the enum. Review fix d2ca5a873: the bare catch dropped the error; it now increments identity_admin_team_member_create_failed_total{sqlstate} and logs only the shape-checked fields. The test asserts the counter. Passes on PG16, and identity-svc tsc is clean.",
+   "commits": [
+    "1c9b6b841",
+    "d2ca5a873"
+   ]
+  },
+  {
+   "id": "X33",
+   "state": "closed",
+   "what": "Confirmed defect: consent_records.child_id references users(id), and the route stored a learners.id, so the foreign key refused every real grant. The route now stores learners.user_id and commits the record and audit row together. Because the foreign key refused every bad insert, no wrong rows should exist; the commit message has a SQL query to confirm that on a live database. The x33 test passes on PG16, and no client calls this route.",
+   "commits": [
+    "223b5d49c"
+   ],
+   "remains": "DELETE /api/consent/:id still writes its audit row after the update commits. That is a separate item."
+  },
+  {
+   "id": "X34",
+   "state": "closed",
+   "what": "An unknown, malformed or unreachable learner id now gets the same frozen 404 {error:\"Learner not available\"}. I searched apps, services and the api-client and found no caller of the status route. learner-baseline-access and baseline-legacy-retirement pass 12/12 on PG16.",
+   "commits": [
+    "6b57bf5fe"
+   ],
+   "remains": "The chapter and complete routes still answer 404 'Learner not found' for an unknown learner and 403 for an unreachable one, which leaks the same thing. That is a new item, not part of X34."
+  },
+  {
+   "id": "X35",
+   "state": "closed",
+   "what": "resolveLearnerRowId now runs inside runPrincipalScoped and only looks in the token's tenant. Here the owner-role case passes and the app_runtime case skips, because there is no app_runtime role on this cluster. The teammate ran the app_runtime case on a private cluster.",
+   "commits": [
+    "0b3c59204"
+   ]
+  }
+ ],
+ "corrections": [
+  "X24: the roster routes' in-route 500 roster_write_failed was invisible to operators, because identity-svc runs Fastify with logger: false and the error handler never saw the failure. Fixed in 7da120717 with a failure counter and a PII-free log line, plus a test assertion that fails on 87f2e0a40.",
+  "X25: the bare catch in create-team-member dropped the error entirely. Fixed in d2ca5a873 with a failure counter and a log line that carries no email or password hash, plus a test assertion that fails on 1c9b6b841."
+ ],
+ "unproven": [
+  "X35 on app_runtime: not reproduced here (the case skipped with no app_runtime role on the shared cluster). Only the teammate's private-cluster run covers it.",
+  "X20: I did not go through all ~135 web callers for code that appends for a tenant inside a transaction and then appends again for the same tenant on a different connection before that transaction commits. That pattern would now wait for ever where before it forked the chain. The callers I sampled append after commit.",
+  "X22: the profile list comes from reading the source, not from rows in a live database.",
+  "pnpm api:check was not re-run, because it rebuilds and rewrites files the other agent may be editing. I checked the enum in the committed OpenAPI dump and client by eye.",
+  "The CI certification run (AIVO_REQUIRE_DB_CERTIFICATION=1 with an app_runtime database) and the full monorepo test and build were not run."
+ ],
+ "checks": [
+  {
+   "command": "apps/web vitest audit-chain-concurrency.pg + audit-chain-forks (PG16)",
+   "result": "pass",
+   "detail": "5/5; the concurrency suite fails 3/3 with the lock line removed (file restored)"
+  },
+  {
+   "command": "packages/db vitest audit-events-chain-profiles + audit-chain-verify",
+   "result": "pass",
+   "detail": "13/13"
+  },
+  {
+   "command": "admin-svc x22-audit-events-profiles + d1-audit-verify-bounded (PG16)",
+   "result": "pass"
+  },
+  {
+   "command": "identity-svc x33, scim-groups-audit-atomicity, internal-roster-audit-atomicity, legacy-user-mutation (PG16)",
+   "result": "pass",
+   "detail": "17/17 before the fixes; 12/12 for the two suites changed by the fixes"
+  },
+  {
+   "command": "identity-svc tsc --noEmit",
+   "result": "pass"
+  },
+  {
+   "command": "assessment-svc learner-baseline-access + baseline-legacy-retirement (PG16)",
+   "result": "pass",
+   "detail": "12/12"
+  },
+  {
+   "command": "family-svc x35-resolve-learner-row-id-rls",
+   "result": "pass",
+   "detail": "1 pass; the app_runtime case skipped (no app_runtime role on this cluster)"
+  },
+  {
+   "command": "billing-svc district-admin-tenant-scope",
+   "result": "pass",
+   "detail": "10/10"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/db-certification.test.mjs",
+   "result": "pass",
+   "detail": "97/97"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs",
+   "result": "pass",
+   "detail": "159/159"
+  },
+  {
+   "command": "node scripts/check-audit-trail.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "packages/api-client pnpm api:check",
+   "result": "not-run",
+   "detail": "it rebuilds and rewrites shared files while another agent is working; the enum diff was checked by eye"
+  }
+ ],
+ "files": [
+  "/home/user/aivo-land/services/identity-svc/src/routes/internal-roster.ts",
+  "/home/user/aivo-land/services/identity-svc/tests/internal-roster-audit-atomicity.test.ts",
+  "/home/user/aivo-land/services/identity-svc/src/routes/admin.ts",
+  "/home/user/aivo-land/services/identity-svc/tests/legacy-user-mutation.test.ts"
+ ]
+}

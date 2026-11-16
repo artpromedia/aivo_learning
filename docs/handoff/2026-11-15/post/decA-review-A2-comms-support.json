@@ -1,0 +1,130 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane A2's five commits (3a3f6f3b5, d7c7c5691, 729b64298, afe82acbd, 19837f07a) against decision-sheet rows X27, O27, X14, X13 and \"comms dead letters\". X27 (comms half and console), O27 and the dead-letter count do what the sheet says, no less and no wider. I found two defects and fixed each with a follow-up commit; nothing was pushed.\n\n1. X14 (b42b02f3b). The route waited for the ops page before answering. A page can take up to 5 seconds, but ai-svc gives this route only 2. A slow ops-alert proxy would therefore make ai-svc store and re-send a flag that was already delivered, paging the moderator twice. Avoiding that double page is the whole point of the default. The page is now sent without waiting.\n2. X13 (349bcac21). The cutoff was 365 days, which falls a day short of a year when a leap day is in between. Rows less than a year old could have been deleted. The cutoff is now one calendar year; 29 February maps to 28 February.\n\nEach new test fails on the code before the fix. I also put the old console code back and confirmed the two new reason-dialog tests fail on it. Re-run: the full comms-svc suite on real Postgres, including the app_runtime suites (515 of 515, none skipped); scheduling (33); the pilots page tests (28); comms-svc and platform-admin tsc; rbac:audit; audit-trail:audit; check-log-pii; the five i18n checks; the comms-svc api-client regeneration (matches the committed files); and the db-certification self-test (98). The scratch database and role were dropped. I had set a password on the shared app_runtime role for the tests; I removed it afterwards (it has none now), and the role keeps LOGIN.",
+ "items": [
+  {
+   "id": "X27",
+   "state": "closed",
+   "what": "comms-svc: a PLATFORM_ADMIN reading another user's preferences (GET /api/comms/preferences/:userId) or inbox (GET /api/comms/notifications/:userId) must send x-support-reason. Without one the answer is 403 with code admin_requires_reason. With one, a COMMS_SUPPORT_ACCESS_READ audit row is written first, under the affected user's tenant. If that write fails the answer is 503 support_access_audit_failed and nothing is served. The audit failure log carries only the event type and a sanitized error, never the reason. The other inbox routes serve only the caller's own rows. SUPPORT was already refused on these routes and stays refused, so no SUPPORT read happens without a reason. Console: platform-admin has no comms-svc route. Its only billing read for one tenant is GET /api/billing/admin/pilots/:tenantId, which lane A1's 9bfd19f9a now gates. The generic BFF proxy forwards x-support-reason. The page asks the operator on 403 admin_requires_reason, sends exactly the trimmed text they typed, and Cancel sends nothing. The other reads lane A1 gated have no platform-admin caller. SECURITY_MODEL.md now covers both halves (A1 updated the billing line).",
+   "commits": [
+    "3a3f6f3b5",
+    "d7c7c5691",
+    "9bfd19f9a (lane A1, billing-svc half)"
+   ],
+   "remains": "Translators need to review the five new platformB.pilots strings (supportReasonTitle, supportReasonIntro, supportReasonLabel, supportReasonPlaceholder, supportReasonSubmit) in ar, de, es, fr, hi, ja, ko, pt and zh. The console flow has not been run in a browser against a live billing-svc."
+  },
+  {
+   "id": "O27",
+   "state": "closed",
+   "what": "A same-tenant DISTRICT_ADMIN gets the routes' existing 403 on a parent's preferences (read and change) and a parent's inbox. A parent is a user with users.role = PARENT, looked up inside the admin's tenant context, so it works under app_runtime. Access to the tenant's other users is unchanged. Tests cover a district admin on a parent and on a teacher, the parent themself, and a platform admin with a reason, including under app_runtime. Three pinned tests that encoded the old policy were changed with it, and the commit says so.",
+   "commits": [
+    "3a3f6f3b5"
+   ]
+  },
+  {
+   "id": "comms-dead-letters",
+   "state": "closed",
+   "what": "No ops digest exists, so the count goes into the nearest existing daily ops report, the comms.email-outbox-retention run. That run now writes one info-level line, comms.email_outbox.daily_report, with the count of non-safety rows that dead-lettered in the 24 hours before the run, per tag. Counts and tags only, no address. Nothing is paged. Tested on Postgres with a fixed clock.",
+   "commits": [
+    "729b64298"
+   ],
+   "remains": "Whether ops reads this log line every day depends on log routing, which was not checked."
+  },
+  {
+   "id": "X14",
+   "state": "closed",
+   "what": "The response is unchanged: success with audit \"failed\". A failed audit write now raises a warning-level ops alert with ids and counts only. Corrected: the alert is now sent without the route waiting for it, so the answer stays inside ai-svc's 2-second timeout. A pager that throws, or a failed log call, does not change the answer.",
+   "commits": [
+    "19837f07a",
+    "b42b02f3b"
+   ]
+  },
+  {
+   "id": "X13",
+   "state": "closed",
+   "what": "comms.safety-queue-retention runs daily and is registered in the packages/scheduling JOB_REGISTRY; the pin test checks both directions and has a named case for this job. It deletes only rows whose sent_at is set and is more than 1 year before the job's clock. Unsent rows are never deleted. Corrected: the cutoff is now one calendar year instead of 365 days, which deleted rows a day early across a leap day; 29 February maps to 28 February. Tests use a controlled clock, with and without Postgres. Rows can only start ageing out in 2027-11, since the table only arrived with migration 0411, so the delete has no backlog to clear. The /tmp volume is unchanged, as accepted.",
+   "commits": [
+    "afe82acbd",
+    "349bcac21"
+   ]
+  }
+ ],
+ "corrections": [
+  "X14 (b42b02f3b): the Speech Buddy safety route waited for the ops page, which can take up to 5 seconds plus an outbox write, while ai-svc gives the route 2 seconds (services/ai-svc/src/ai_svc/speech_buddy/events.py). A slow ops-alert proxy would make ai-svc queue and re-send a delivered flag, paging the moderator twice. The page is now sent without waiting (services/comms-svc/src/routes/notifications.ts), and the log call inside pageOps is guarded (services/comms-svc/src/lib/ops-pager.ts). New test: a pager that never resolves, and the route still answers 200 with audit \"failed\". It fails on 19837f07a.",
+  "X13 (349bcac21): the cutoff was 365 days, not 1 year, so across a leap day it deleted rows less than a year old (at 2028-03-01 the cutoff fell on 2027-03-02). It is now a calendar year, with 29 February mapped to 28 February (services/comms-svc/src/lib/safety-queue-retention.ts). The cutoff test written in this round pinned the 365-day result; it was changed with the rule and fails on afe82acbd."
+ ],
+ "newItems": [
+  "Carried over from the implementer, for the owner: should a PLATFORM_ADMIN's change (PUT) to another user's notification preferences also need a support reason? Today it is audited with the admin named but needs none.",
+  "Carried over: should SUPPORT be admitted, with a reason, to the comms preferences and inbox routes? It stays refused today.",
+  "Carried over: O27 counts only users.role = PARENT as a parent. A CAREGIVER, or a user who holds a parent role besides another primary role, is still reachable by a same-tenant district admin.",
+  "Carried over: no real ops digest exists. Should there be one (an email or channel post) that collects the comms.email_outbox.daily_report count?",
+  "For lane A5 (scripts/ci): comms-svc has no leg in scripts/ci/db-certification-manifest.json. Its Postgres suites therefore run in no certification leg, including the new X13 retention case in safety-hard-flag-queue-pg.test.ts, email-outbox-dead-letter-report.test.ts and user-scope-rls-role.test.ts. This was already true before this round, and I did not edit scripts/ci because it is A5's lane."
+ ],
+ "unproven": [
+  "The X14 ops alert has been tested with recording and hanging pagers only. Delivery through the real OpsAlertClient in a deployed pod was not exercised.",
+  "No one has checked that ops collects and reads the dead-letter count log line every day.",
+  "The console reason dialog was tested against mocked 403 responses, not in a browser or against a running billing-svc.",
+  "packages/db migration tests were not run, because no migration was added (0413 is unused).",
+  "The full pnpm api:check was not run, because it needs every service's dist/ built. Only comms-svc was rebuilt and checked; the follow-up fixes change no schema."
+ ],
+ "checks": [
+  {
+   "command": "node --test --test-concurrency=1 --import tsx tests/*.test.ts test/*.test.ts __tests__/*.test.ts (services/comms-svc, with DATABASE_URL and AIVO_C02_PG_RUNTIME_URL)",
+   "result": "pass",
+   "detail": "515 of 515 passed, 0 skipped"
+  },
+  {
+   "command": "new X14 test and X13 cutoff test run against the old code",
+   "result": "pass",
+   "detail": "both failed on the old code, as expected"
+  },
+  {
+   "command": "PilotsClient tests run against the PilotsClient.tsx from before d7c7c5691",
+   "result": "pass",
+   "detail": "the 2 new reason-dialog tests failed on the old file, as expected; the file was restored"
+  },
+  {
+   "command": "pnpm --filter @aivo/scheduling test",
+   "result": "pass",
+   "detail": "33 of 33"
+  },
+  {
+   "command": "npx vitest run src/app/platform/pilots (apps/platform-admin)",
+   "result": "pass",
+   "detail": "28 of 28"
+  },
+  {
+   "command": "npx tsc --noEmit (services/comms-svc)",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 P0 or P1; 2 P2 findings in apps/shop, not from this lane"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm i18n:audit, i18n:single-registry, i18n:surface-copy, i18n:ui-terms, i18n:call-sites",
+   "result": "pass"
+  },
+  {
+   "command": "dump-openapi --only comms-svc + openapi-typescript + check-generated (comms-svc)",
+   "result": "pass",
+   "detail": "generated files match the committed ones"
+  },
+  {
+   "command": "pnpm ci:db-certification:selftest",
+   "result": "pass",
+   "detail": "98 of 98"
+  }
+ ],
+ "notes": "The follow-up commits touch only comms-svc files, are committed with explicit pathspecs and carry the required trailers. The other agents' modified files in the worktree (ai-svc, curriculum, lesson-shell) were not touched. The billing-svc half of X27 was reviewed only as far as the console depends on it: the 403 code, and the header passing through the BFF."
+}

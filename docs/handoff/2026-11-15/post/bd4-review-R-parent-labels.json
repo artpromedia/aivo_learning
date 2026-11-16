@@ -1,0 +1,114 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane R's four commits (6016128aa, 7b31e6f76, e63f08cf2, ca085ae23) and found two defects. I fixed both in two follow-up commits on burn/deferred, 10c1df156 and 427d02acb. Nothing was pushed. (1) The roster grade-band fix missed three parent lists that still printed learner.gradeBand raw: /parent/privacy/export, /parent/privacy/consent and the Settings account export panel. They now word the band through learnerGradeText. A new ten-locale test covers them, and all 12 of its cases fail with the raw band put back. (2) On mobile, e63f08cf2 kept the switcher pick in component state. The app renders only the top screen, so the pick was lost when the parent opened a session and pressed Back: the screen showed the deep link's learner again. The pick is now recorded against the route entry's intent object, which the Back step restores unchanged. A new jest case fails on e63f08cf2's code. The rest of the lane holds up. The O37 caregiver option is default-off, and its one caller filters rows already scoped to the actor's tenant, so it shows only what the old per-row check showed; listAuthorableLearners does not scope by tenant, so keeping it default-off there is right. The header grade, the sessions copy, C6 (d) as already fixed and C6 (b) as D10 are correct. I put the old code back temporarily and confirmed the teammate's new tests fail on it: the roster list and switcher (11 fail), the header (fail) and ParentSessions (3 fail). The focused suites, the i18n auditors and rbac:audit pass.",
+ "items": [
+  {
+   "id": "roster-grade-band",
+   "state": "closed",
+   "what": "6016128aa worded the band on ParentHomeV2 (learner switcher and LearnerContextCard), LearnersView and SettingsView's FamilyOverviewCard through learner-placement-text (grade-label.ts). Three other parent lists still printed {l.gradeBand} raw: apps/web/src/app/parent/privacy/export/page.tsx, apps/web/src/app/parent/privacy/consent/page.tsx and SettingsView's ExportPanel. 10c1df156 words those through learnerGradeText too, and exports ExportPanel so the test can render it. The new test, apps/web/src/app/parent/privacy/__tests__/learner-grade-label.test.tsx, has 12 cases over real catalogs (3-5, K-2, PRE_K, unspecified in en and the nine other locales, no intl errors), and all 12 fail with the raw band back. The teammate's LearnersView.placement cases fail on the c92785676 LearnersView (11 of 31). The node parity test passes. It differs from native only on the documented profile-only rules; see newItems.",
+   "commits": [
+    "6016128aa",
+    "10c1df156"
+   ]
+  },
+  {
+   "id": "C6-followup-c",
+   "state": "closed",
+   "what": "The header (apps/web/src/app/parent/learners/[learnerId]/layout.tsx) prints the saved gradeLevel through profileGradeLabel and falls back to the band. Both read paths carry gradeLevel: the local learner-dto, and the family-svc detail, which sends 'Grade 5', 'K' or 'PreK' and is handled. A single grade goes through the unchanged parent.learnerProfile.meta. A named grade goes through the new parent.learnerProfile.metaNamedGrade, which is in all ten locales. I checked that the header tests fail on the c92785676 layout (4-to-5 save, K, PreK, PRE_K, the ten-locale cases). Translator review: the 9 non-English metaNamedGrade strings.",
+   "commits": [
+    "6016128aa"
+   ]
+  },
+  {
+   "id": "C1-followup-sessions-copy",
+   "state": "closed",
+   "what": "parent.sessions.subtitle and empty, and mobile.pages.parentSessions.sub and subForLearner, now describe past sessions in all ten catalogs. SessionsView is the only caller of the web keys and ParentSessions of the native ones. The SessionsView test asserts the new copy. i18n:audit, call-sites, ui-terms, surface-copy and single-registry pass. Translator review: 36 strings (the nine non-English locales times four keys).",
+   "commits": [
+    "7b31e6f76"
+   ]
+  },
+  {
+   "id": "mobile-ParentSessions-switcher",
+   "state": "closed",
+   "what": "e63f08cf2 made the switcher pick win over the deep link, but kept the pick in useState. App.tsx renders only the top screen (an ErrorBoundary keyed by screen), so opening a session pushes session-review and ParentSessions unmounts. Back then restores the same entry (navState.goBack keeps the entry and its intent object), the state started empty, and the screen went back to the deep link's learner although the parent had picked another one. 427d02acb records the pick in a module WeakSet keyed by the intent object. The pick now survives the remount and is dropped with the entry, and a new deep link (a new object) still opens on its own learner. The new jest case 'the pick still wins when Back returns to the same route entry' fails on e63f08cf2's screen. The teammate's 3 cases fail on the c92785676 screen. All 32 cases pass, the C8 announce, focus and seek-cancel tests included.",
+   "commits": [
+    "e63f08cf2",
+    "427d02acb"
+   ]
+  },
+  {
+   "id": "O37-followup-recommendations-caregiver",
+   "state": "closed",
+   "what": "Verified. readableLearnerIds gains includeUnmirroredGrants: caregiver only, default off. listRecommendations is its only caller, and its rows are filtered by eq(tenantId, actor.tenantId), so the inbox admits exactly what assertCanReadLearner admitted per row. That check is caregiverHasAcceptedGrant, which needs no local row. Keeping the option off for the other callers is necessary: listAuthorableLearners loads rows by inArray(ids) with no tenant filter. recommendations-roster-scope (6) and caregiver-scope-sync (38) pass, and rbac:audit passes (0 findings, 711 route files). The change sits in apps/web/src/server/core/scope.ts and apps/web/src/server/services/iep/recommendations.ts, which are outside lane R's components; no other lane owns them.",
+   "commits": [
+    "ca085ae23"
+   ]
+  },
+  {
+   "id": "C6-followup-d",
+   "state": "already-fixed",
+   "what": "Confirmed with no code change needed. resolveParentLearnerAccess path 2 calls family-svc GET /api/family/learners/:id/detail on every render, and that read takes gradeLevel and dateOfBirth from the learners table (services/family-svc/src/routes/reports-recs.ts:411). Since 6016128aa the header prints that gradeLevel.",
+   "remains": "Only a family-only learner whose identity-svc parentId is another parent (a co-parent) is not refreshed on the roster; that case belongs to D10 (C6 follow-up b)."
+  },
+  {
+   "id": "C6-followup-b",
+   "state": "open-needs-decision",
+   "what": "Correctly left open. Accepting another parent's identity-svc record would show a co-parent grade and age it does not see today, and decision D10 (decision-sheet.md section 8) decides what a co-parent gets.",
+   "remains": "Options: (a) accept a canonical record only for a learner the caller already guards locally, with the tenant checked; (b) also accept it for learners on the family-svc roster, which widens what a co-parent sees; (c) wait for D10. Recommended default: (c), then (a) bounded by the permission profile that D10 introduces."
+  }
+ ],
+ "corrections": [
+  "roster-grade-band was reported closed with four places worded; three more parent lists printed gradeBand raw (privacy/export page, privacy/consent page, SettingsView ExportPanel). Fixed in 10c1df156 with a ten-locale test that fails on the old code.",
+  "mobile-ParentSessions-switcher: the switcher's pick was lost after opening a session and pressing Back, because the pick lived in component state and the screen remounts. Fixed in 427d02acb (WeakSet keyed by the route entry's intent) with a test that fails on e63f08cf2."
+ ],
+ "newItems": [
+  "The native formatGradeBand (apps/mobile/src/presentation.ts, used through learnerMeta.ts on the native roster) still returns asIs for PRE_K, PK, Pre K, Pre-Kindergarten, preschool and 'unspecified'. The native roster can therefore print those codes, while web now words them. The parity test records this as profile-only rules. presentation.ts is outside lane R's files, so I did not change it.",
+  "parent.learnerProfile.metaNamedGrade repeats meta's 'Reading & Math focus' clause; when owner decision C6 is made, change both keys (already noted by the teammate)."
+ ],
+ "unproven": [
+  "No translator has reviewed the 9 metaNamedGrade strings or the 36 sessions strings.",
+  "The WeakSet fix assumes the route entry's intent object keeps its identity across push and Back, which navState.goBack does by slicing the stack. A restore from persisted navigation creates new objects, so after an app restart the deep link's learner shows again. I judge that acceptable but did not confirm it on a device.",
+  "C6 (d) relies on family-svc and identity-svc sharing one learners table in deployed configuration; not checked against deployment.",
+  "I ran only focused suites, not the full apps/web or apps/mobile suites. I filtered tsc output to the changed files."
+ ],
+ "checks": [
+  {
+   "command": "apps/web: npx vitest run recommendations-roster-scope, caregiver-scope-sync, learner-placement-text, LearnersView.placement, layout-placement, layout-canonical-placement, SessionsView.paging",
+   "result": "pass",
+   "detail": "137 tests"
+  },
+  {
+   "command": "apps/web: npx vitest run src/app/parent/privacy/__tests__/learner-grade-label.test.tsx",
+   "result": "pass",
+   "detail": "12 tests; all 12 fail with the raw gradeBand restored"
+  },
+  {
+   "command": "apps/web: LearnersView.placement with the c92785676 LearnersView.tsx; layout-placement with the c92785676 layout",
+   "result": "pass",
+   "detail": "Run on purpose against the old code: 11 roster cases and the header saved-grade and named-grade cases fail there, so the teammate's tests detect the change"
+  },
+  {
+   "command": "apps/mobile: npx jest --config jest.config.cjs src/__tests__/components/parent-sessions-paging.test.tsx",
+   "result": "pass",
+   "detail": "32 tests. Against e63f08cf2's screen the new Back case fails; against the c92785676 screen all 4 switcher cases fail"
+  },
+  {
+   "command": "apps/mobile: node --experimental-strip-types --test src/__tests__/grade-label-parity.test.ts",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm i18n:audit / i18n:call-sites / i18n:ui-terms / i18n:surface-copy / i18n:single-registry",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings across 711 route files"
+  },
+  {
+   "command": "eslint on changed web and mobile files; tsc --noEmit (apps/web, apps/mobile) filtered to changed files",
+   "result": "pass"
+  }
+ ],
+ "notes": "I committed with explicit pathspecs only. The family-svc files that showed as modified in the worktree belong to another agent and I did not touch them. The two follow-up commits stay in lane R's paths: apps/web/src/app/parent/privacy, apps/web/src/components/parent/views/SettingsView.tsx and apps/mobile ParentSessions with its test."
+}
