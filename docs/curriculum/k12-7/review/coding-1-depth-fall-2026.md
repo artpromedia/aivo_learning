@@ -83,7 +83,7 @@ Every activity declares STANDARD, SUPPORTED and LOW_VERBAL. The skill, the keyed
 | `c1d-da05-form-01` | "The pumpkin with the smile" (`smile`) | A change is kept without saving | `c1d-da05-reteach-01` (whiteboard and folder) |
 | | "An empty page" (`empty`) | Not saving erases the saved drawing | `c1d-da05-reteach-01` ("Is everything gone? No.") |
 | `c1d-da05-form-02` | "The tablet's glass screen" (`screen`) | Data is the device itself | `c1d-da05-inst-01` |
-| | "The Save button in the app" (`button`) | Data is a tool in the app | `c1d-da05-inst-01`, then `c1d-da05-trans-01` |
+| | "The Save button in the app" (`button`) | Data is a tool in the app | `c1d-da05-inst-01`, then `c1d-da05-reteach-01` (the paper in the folder is my data) |
 
 The tags are `misconception:<choiceId>:<slug>` on each check. "It ran, so it worked" matches `pixel.ran_equals_correct` in the tutor's pedagogy pack; "step order does not matter" matches `pixel.sequence_order`.
 
@@ -118,7 +118,7 @@ Every rubric scores only what the prompt asks, in three observable levels, and e
 1. **Read-aloud of choices.** Choice and card labels are text. The step renderer's "hear again" control speaks the prompt only. The LOW_VERBAL supports assume an adult or the device reads each choice aloud. Confirm the serving surface does that for grades 1–2; several choices are two or three short sentences.
 2. **The save model (DA.05).** The lesson's app keeps a drawing only when Save is tapped, as the evidence statements require. Many real apps save by themselves. Confirm the practice app a class uses behaves this way, or tell teachers to say so.
 3. **Formative checks used as an opening probe.** For AP.11 and DA.05 the planner serves the skill's own checks before instruction. A learner who has not been taught may miss them, and the step route then sends them to the reteach before the instruction. Confirm that is acceptable.
-4. **Length.** Narrations run 80–130 words. The three reteach narrations are the longest (about 130). Listen to them at the pace of a six-year-old.
+4. **Length.** Narrations run about 85–130 words. The three reteach narrations are the longest (about 130). Listen to them at the pace of a six-year-old.
 5. **Pictures.** Nine SVGs: `img-seed-step-cards`, `img-watering-cards`, `img-fuzzy-clear`, `img-plan-board-watering`, `img-plan-tags`, `img-hand-plan`, `img-saved-shelf`, `img-sunflower-shelf`, `img-folder-board`. Look at each on a real device at the size the lesson shows. Label stickers differ by shape as well as color.
 6. **PRE_SYMBOLIC scripts.** Check materials and safety: soil or dry rice with a scoop (the script says to supervise so nothing goes in the mouth), large blocks, folders, a lidded keep box. The keep-box routine removes a plain block from the table; the script stops at once if the learner protests.
 7. **Invented names.** Step-Bot, Sprout, Sunny, Splash, Wiggle and Rain Song are made up. Check they do not clash with a product or program your schools use. Learner names: Amara, Diego, Kofi, Lena, Mei, Yusuf.

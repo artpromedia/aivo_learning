@@ -6,19 +6,19 @@ Source: `packages/content-pack/src/seeds/math-1-fall-2026.ts` (export `math1Fall
 
 ## 1. What changed from 2.0.0
 
-- 20 activities → 49: **27 new + 2 promoted from the nova draft supplement**. No 2.0.0 activity, variant, key, rubric or asset was edited, reordered or removed. `packages/content-pack/src/__tests__/superseded-seeds.test.ts` (retained 2.0.0 copy vs. current) passes against this source.
+- 20 activities → 50: **28 new + 2 promoted from the nova draft supplement**. No 2.0.0 activity, variant, key, rubric or asset was edited, reordered or removed. `packages/content-pack/src/__tests__/superseded-seeds.test.ts` (retained 2.0.0 copy vs. current) passes against this source.
 - 7 assets → 29 (22 new inline SVGs).
 - `version` 2.0.0 → 2.1.0, `reviewedAt` → 2026-11-16, release notes prepended; `publishedAt`, reviewer identity and `standards` unchanged (no new framework code is taught).
 - Additions sit at the end of each phase section of the file under an `added in 2.1.0` comment. New ids are `math-1-<skill>-<phase>-<nn>` with skill = `oa` (1.OA.A.1), `tens` (1.NBT.B.2), `add` (1.NBT.C.4), `time` (1.MD.B.3), `geo` (1.G.A.2) and the pack's own phase tokens (`inst`, `guided`, `form`, `reteach`, `ind`, `trans`, `summ`). The 2.0.0 ids (`math-1-<phase>-<nn>`) are untouched, so nothing collides.
 
-### Added activity ids (29)
+### Added activity ids (30)
 
 - instruction: `math-1-add-inst-01`, `math-1-time-inst-01`, `math-1-geo-inst-01`
 - guided_practice: `math-1-tens-guided-01`, `math-1-add-guided-01`, `math-1-geo-guided-01`
 - independent_practice: `math-1-oa-ind-01` (promoted), `math-1-tens-ind-01`, `math-1-tens-ind-02`, `math-1-add-ind-01`, `math-1-time-ind-01`, `math-1-geo-ind-01`
 - formative_check: `math-1-oa-form-01`, `math-1-tens-form-01`, `math-1-add-form-01`, `math-1-time-form-01`, `math-1-geo-form-01`
 - reteach: `math-1-tens-reteach-01`, `math-1-add-reteach-01`, `math-1-time-reteach-01`, `math-1-geo-reteach-01`
-- transfer: `math-1-oa-trans-01` (promoted), `math-1-add-trans-01`, `math-1-time-trans-01`, `math-1-geo-trans-01`
+- transfer: `math-1-oa-trans-01` (promoted), `math-1-tens-trans-01`, `math-1-add-trans-01`, `math-1-time-trans-01`, `math-1-geo-trans-01`
 - summative: `math-1-tens-summ-01`, `math-1-add-summ-01`, `math-1-time-summ-01`, `math-1-geo-summ-01`
 
 ### Promoted drafts (supplement `math-1-fall-2026@2.0.0` in `services/tutor-svc/src/content-packs/drafts/nova.draft.ts`, now deleted)
@@ -64,7 +64,7 @@ Levels served: S standard, U supported, L low-verbal, N non-verbal. Activities w
 | independent_practice | `math-1-tens-ind-01` **(new)** [SULN]<br>`math-1-tens-ind-02` **(new)** [SULN] |
 | formative_check | `math-1-form-02` [SU]<br>`math-1-tens-form-01` **(new)** [SULN] |
 | reteach | `math-1-reteach-02` [SUN]<br>`math-1-tens-reteach-01` **(new)** [SULN] |
-| transfer | `math-1-trans-02` [SULN] |
+| transfer | `math-1-trans-02` [SULN]<br>`math-1-tens-trans-01` **(new)** [SULN] |
 | summative | `math-1-tens-summ-01` **(new)** [SULN] |
 
 **ccss-math.1.NBT.C.4** — add a two-digit number and a multiple of ten
@@ -134,10 +134,19 @@ From `composeLearningPlan` (no scaffold, drafts off), ids shortened by dropping 
 
 Things a reviewer should know about how the planner uses the content:
 
-- The planner groups at most two items per segment and only items that share a response method. A voice item never joins a tap item, and a drag item never joins a tap item. That is why `math-1-ind-05` (voice) is left out at S/U, and why the time and shape summatives were chosen as they were (next point).
-- Mastery asks for two independent successes in at least two representations across the independent and application segments. That is reachable for every skill and level **except `1.OA.A.1` at STANDARD and SUPPORTED**, where the two bound items (`math-1-ind-01`, `math-1-summ-01`) are both number-only 2.0.0 items. Additions cannot change which items come first without reordering reviewed content, so this is left as found. For `1.MD.B.3` the new summative is a drag-to-match task and the new independent item a tap item for exactly this reason (clock items are otherwise all "picture" items).
+- The planner takes items in file order, groups at most two per segment, and only groups items that share a response method. A voice item never joins a tap item, and a drag item never joins a tap item. That is why `math-1-ind-05` (voice) is left out at S/U.
 - Where only one guided item exists for a skill, the same item backs both the worked-example and the guided segment (as it already did for `1.OA.A.1`).
 - For entry-point skills the "probe" is the skill's own formative check, shown before instruction. That is planner behavior, not an authoring choice.
+
+**Evidence the first plan can produce.** Binding a loop is not the same as being able to reach mastery from it. By my reading of `services/tutor-svc/src/agent/outcome-updater.ts` (not exercised end to end), mastery counts auto-scored items only and asks for two independent successes, in two representations, plus one transfer success in a context tagged `context:<family>` that no taught item carries. Checked against each first plan:
+
+| skill | levels | what the first plan cannot yet show | why | what 2.1.0 does about it |
+|---|---|---|---|---|
+| 1.OA.A.1 | S, U | a second representation | the two bound items (`math-1-ind-01`, `math-1-summ-01`) are both number-only 2.0.0 items | Nothing possible by addition: the planner takes the 2.0.0 items first. Reaches two representations at L and N. |
+| 1.NBT.B.2 | all four | an auto-scored transfer in a tagged context | the 2.0.0 transfer `math-1-trans-02` is free-form, has no context tag, comes first in file order, and shares no response method with a keyed item, so it is bound alone (the planner itself labels it "unverified context") | Adds the keyed, tagged transfer `math-1-tens-trans-01`. It is bound in place of `math-1-trans-02` once that item has been shown to the learner (checked by passing it as previously exposed), and is available to replans. |
+| 1.G.A.2 | S, U, N | a second representation | application binds the 2.0.0 drawing task `math-1-summ-03` (rubric-scored, not auto-scored), so the auto-scored evidence is the two drag tasks | Nothing possible by addition. `math-1-geo-summ-01` (a picture choice) is bound as the reflection item at these levels and as the application item at L. |
+
+Every other skill and level can produce all three kinds of evidence in its first plan. For `1.MD.B.3` that is by design: clock items are all picture items, so the new summative is a drag-to-match task and the new independent item a tap item.
 
 ## 5. What differs by level
 
@@ -170,11 +179,12 @@ The 2.0.0 checks (`math-1-form-01`, `-02`, `-03`) carry no misconception tags an
 | task | why it is the same construct | how it differs from practice |
 |---|---|---|
 | `math-1-oa-trans-01` (promoted) — board game, 15 vs 9 points, "how many more" | A within-20 story problem solved by subtraction or counting up; 1.OA.A.1 names compare stories. | Practice is add-to and take-from; this is a compare story in a game setting. **Reviewer decision needed:** no instruction, guided or reteach item in this pack teaches a compare story, so this transfer also meets a new problem type. If that is too large a step, add a guided compare item before it or replace it with an add-to / take-from story in a new setting. |
+| `math-1-tens-trans-01` — ride tickets in strips of 10: 6 strips and 4 singles | A two-digit number is a count of tens and some ones (6 tens 4 ones = 64). | The tens are strips of tickets at a ticket booth, not rods, and there is no picture of blocks. Distractors: 46 (reverses the places), 10 (adds 6 and 4 as if a strip were one ticket). Bound on a later plan, after the free-form `math-1-trans-02` (section 4). |
 | `math-1-add-trans-01` — 27 seeds, then 5 rows of 10 | Add a two-digit number and a multiple of ten; only the tens change (27 + 50 = 77). | The multiple of ten arrives as "5 rows of 10" in a garden, not as a numeral or as rods; the learner has to see 5 tens first. Distractors: 32 (adds 5 ones), 37 (adds one row). |
 | `math-1-time-trans-01` — pool sign says 3:30, pick the wall clock | Reads an hour/half-hour time and matches digital to analog (both evidence statements). | Practice goes clock → words; this goes digital time → the right analog clock, in a real place. Distractors: 3:00, and a clock with the hands swapped. |
 | `math-1-geo-trans-01` — three two-triangle "diamond" quilt patches make a block | Composes a named shape and uses a composite (the two-triangle diamond from guided practice) as a piece of a larger shape — the second evidence statement. | Six triangles in two steps, in a sewing context, with the result chosen from outlines. |
 
-2.0.0 transfers, left as found: `math-1-trans-01` (soccer one hour later) measures elapsed time, which is beyond the hour/half-hour *reading* the evidence statements describe, and serves S/U only; the new `math-1-time-trans-01` is the reading transfer at all four levels. `math-1-trans-02` (tens detective at home) is free-form and also serves as the reflection item.
+2.0.0 transfers, left as found: `math-1-trans-01` (soccer one hour later) measures elapsed time, which is beyond the hour/half-hour *reading* the evidence statements describe, and serves S/U only; the new `math-1-time-trans-01` is the reading transfer at all four levels. `math-1-trans-02` (tens detective at home) is free-form, carries no `context:` tag, and also serves as the reflection item; it remains the first transfer the planner binds for `1.NBT.B.2`.
 
 ## 8. Where a support could change what is measured
 
@@ -204,6 +214,7 @@ Arithmetic and keys (each re-derived by hand and by a script that recomputes the
 | `math-1-tens-ind-02` | 71 = 7 tens and 1 one | 7 tens and 1 one |
 | `math-1-add-ind-01` | 36 + 40 = 76 | 76 (40, 66) |
 | `math-1-oa-trans-01` | 15 − 9 = 6 | 6 more points (24, 5) |
+| `math-1-tens-trans-01` | 6 strips of 10 + 4 = 64 | 64 tickets (46, 10) |
 | `math-1-add-trans-01` | 27 + 5 × 10 = 77 | 77 seeds (32, 37) |
 | `math-1-add-summ-01` | 56 + 30 = 86 | 86 (59, 89) |
 | `math-1-tens-summ-01` | tray B = 4 rods + 2 cubes = 42 | Tray B (A = 24, C = 6 cubes) |

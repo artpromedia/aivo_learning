@@ -6,20 +6,20 @@ Source: `packages/content-pack/src/seeds/math-2-fall-2026.ts` (export `math2Fall
 
 ## 1. What changed from 2.0.0
 
-- 20 activities → 61: **39 new + 2 promoted from the nova draft supplement**. Four of the 39 are prerequisite probes (section 3). No 2.0.0 activity, variant, key, rubric or asset was edited, reordered or removed. `packages/content-pack/src/__tests__/superseded-seeds.test.ts` (retained 2.0.0 copy vs. current) passes against this source.
-- 6 assets → 29 (23 new inline SVGs).
+- 20 activities → 62: **40 new + 2 promoted from the nova draft supplement**. Four of the 40 are prerequisite probes (section 3). No 2.0.0 activity, variant, key, rubric or asset was edited, reordered or removed. `packages/content-pack/src/__tests__/superseded-seeds.test.ts` (retained 2.0.0 copy vs. current) passes against this source.
+- 6 assets → 30 (24 new inline SVGs).
 - `version` 2.0.0 → 2.1.0, `reviewedAt` → 2026-11-16, release notes prepended; `publishedAt` and reviewer identity unchanged.
 - `standards` gains `ccss-math.1.OA.A.1` and `ccss-math.1.NBT.B.2`. The publish floor requires every skill id an activity carries to be in the reviewed standards list, and the four probes carry those two grade-1 ids. The pack does not teach those skills.
 - Additions sit at the end of each phase section of the file under an `added in 2.1.0` comment. New ids are `math-2-<skill>-<phase>-<nn>` with skill = `facts` (2.OA.B.2), `pv` (2.NBT.A.1), `addsub` (2.NBT.B.5), `meas` (2.MD.A.1), `geo` (2.G.A.1), plus `math-2-prereq-<oa|tens>-form-<nn>` for the probes. The 2.0.0 ids (`math-2-<phase>-<nn>`) are untouched.
 
-### Added activity ids (41)
+### Added activity ids (42)
 
 - instruction: `math-2-addsub-inst-01`, `math-2-addsub-inst-02`, `math-2-meas-inst-01`, `math-2-meas-inst-02`, `math-2-geo-inst-01` (promoted)
 - guided_practice: `math-2-facts-guided-01`, `math-2-pv-guided-01`, `math-2-addsub-guided-01`, `math-2-addsub-guided-02`, `math-2-meas-guided-01`, `math-2-geo-guided-01` (promoted)
 - independent_practice: `math-2-facts-ind-01`, `math-2-facts-ind-02`, `math-2-pv-ind-01`, `math-2-addsub-ind-01`, `math-2-addsub-ind-02`, `math-2-meas-ind-01`, `math-2-meas-ind-02`
 - formative_check: `math-2-prereq-oa-form-01`, `math-2-prereq-oa-form-02`, `math-2-prereq-tens-form-01`, `math-2-prereq-tens-form-02` (probes); `math-2-facts-form-01`, `math-2-pv-form-01`, `math-2-addsub-form-01`, `math-2-addsub-form-02`, `math-2-meas-form-01`, `math-2-geo-form-01`
 - reteach: `math-2-facts-reteach-01`, `math-2-pv-reteach-01`, `math-2-addsub-reteach-01`, `math-2-meas-reteach-01`, `math-2-geo-reteach-01`
-- transfer: `math-2-facts-trans-01`, `math-2-pv-trans-01`, `math-2-addsub-trans-01`, `math-2-meas-trans-01`
+- transfer: `math-2-facts-trans-01`, `math-2-pv-trans-01`, `math-2-addsub-trans-01`, `math-2-meas-trans-01`, `math-2-geo-trans-01`
 - summative: `math-2-facts-summ-01`, `math-2-pv-summ-01`, `math-2-addsub-summ-01`, `math-2-meas-summ-01`
 
 ### Promoted drafts (supplement `math-2-fall-2026@2.0.0` in `services/tutor-svc/src/content-packs/drafts/nova.draft.ts`, now deleted)
@@ -118,7 +118,7 @@ Levels served: S standard, U supported, L low-verbal, N non-verbal. Activities w
 | independent_practice | `math-2-ind-03` [SULN] |
 | formative_check | `math-2-geo-form-01` **(new)** [SULN] |
 | reteach | `math-2-geo-reteach-01` **(new)** [SULN] |
-| transfer | `math-2-trans-02` [SULN] |
+| transfer | `math-2-trans-02` [SULN]<br>`math-2-geo-trans-01` **(new)** [SULN] |
 | summative | `math-2-summ-02` [SULN]<br>`math-2-summ-03` [SUN] |
 
 **Probe-only (grade-1 skill ids):** `ccss-math.1.OA.A.1` — `math-2-prereq-oa-form-01`, `math-2-prereq-oa-form-02`; `ccss-math.1.NBT.B.2` — `math-2-prereq-tens-form-01`, `math-2-prereq-tens-form-02` (all **new**, [SULN]).
@@ -144,9 +144,17 @@ From `composeLearningPlan` (no scaffold, drafts off), ids shortened by dropping 
 
 Things a reviewer should know about how the planner uses the content:
 
-- The planner groups at most two items per segment and only items that share a response method (a voice item never joins a tap item; a drag item never joins a tap item), and it takes items in file order. So at S/U/L the `2.OA.B.2` independent segment is the 2.0.0 voice item `math-2-ind-05` alone, and at S/U/N the `2.NBT.A.1` independent segment is the 2.0.0 drag item `math-2-ind-04` alone. The new independent items for those skills bind at the level the old ones do not serve (NON_VERBAL and LOW_VERBAL respectively) and are available for replans.
-- Mastery asks for two independent successes in at least two representations across the independent and application segments. That is reachable for every skill and level **except `2.NBT.B.5` at STANDARD and SUPPORTED**, where the three bound items (`math-2-ind-01`, `math-2-ind-02`, `math-2-summ-01`) are all number-only 2.0.0 items. Additions cannot change which items come first without reordering reviewed content, so this is left as found. For `2.MD.A.1`, where every ruler item is a picture item, the summative is a drag-to-match task for this reason.
+- The planner takes items in file order, groups at most two per segment, and only groups items that share a response method (a voice item never joins a tap item; a drag item never joins a tap item). So at S/U/L the `2.OA.B.2` independent segment is the 2.0.0 voice item `math-2-ind-05` alone, and at S/U/N the `2.NBT.A.1` independent segment is the 2.0.0 drag item `math-2-ind-04` alone. The new independent items for those skills bind at the level the old ones do not serve (NON_VERBAL and LOW_VERBAL respectively) and are available for replans.
 - For `2.NBT.B.5` the subtraction summative (`math-2-addsub-summ-01`) is the reflection item at S/U and both application and reflection at L/N; addition is evidenced there by `math-2-addsub-ind-01` and the transfer.
+
+**Evidence the first plan can produce.** Binding a loop is not the same as being able to reach mastery from it. By my reading of `services/tutor-svc/src/agent/outcome-updater.ts` (not exercised end to end), mastery counts auto-scored items only and asks for two independent successes, in two representations, plus one transfer success in a context tagged `context:<family>` that no taught item carries. Checked against each first plan:
+
+| skill | levels | what the first plan cannot yet show | why | what 2.1.0 does about it |
+|---|---|---|---|---|
+| 2.NBT.B.5 | S, U | a second representation | the three bound items (`math-2-ind-01`, `math-2-ind-02`, `math-2-summ-01`) are all number-only 2.0.0 items | Nothing possible by addition: the planner takes the 2.0.0 items first. Reaches two representations at L and N (`math-2-addsub-ind-02` has a block picture). |
+| 2.G.A.1 | all four | an auto-scored transfer in a tagged context | the 2.0.0 transfer `math-2-trans-02` is free-form, has no context tag, comes first in file order, and shares no response method with a keyed item, so it is bound alone (the planner itself labels it "unverified context") | Adds the keyed, tagged transfer `math-2-geo-trans-01`. It is bound in place of `math-2-trans-02` once that item has been shown to the learner (checked by passing it as previously exposed), and is available to replans. |
+
+Every other skill and level can produce all three kinds of evidence in its first plan. For `2.MD.A.1` that is by design: every ruler item is a picture item, so the summative is a drag-to-match task.
 
 ## 6. What differs by level
 
@@ -188,7 +196,9 @@ The 2.0.0 checks (`math-2-form-01`, `-02`, `-03`) carry no misconception tags an
 | `math-2-addsub-trans-01` — 27 cans Monday, 48 cans Tuesday | Two-digit addition with regrouping (75). | Practice is bare computation; this is a put-together story. Distractors: 65 (drops the new ten), 21 (subtracts). The transfer covers addition only; subtraction in context is not in this pack. |
 | `math-2-meas-trans-01` — bean plant beside an inch tape | Reads a length from the zero mark of the provided tool and names the unit (8 inches). | New tool (measuring tape), new unit (inches), upright instead of flat, in a garden. Distractors: 8 centimetres (unit), 9 inches (counts marks). |
 
-2.0.0 transfers, left as found: `math-2-trans-01` (choose a tape, a short ruler or a measuring cup for a bedroom) is tool **selection**, which the graph assigns to the draft skill `ccss-math.2.MD.A.1.tools`, not to `2.MD.A.1`; it does not serve NON_VERBAL. `math-2-meas-trans-01` is the measuring transfer at all four levels. `math-2-trans-02` (shape hunt in the kitchen) is free-form and also serves as the reflection item for `2.G.A.1`.
+| `math-2-geo-trans-01` — the shape of a honeycomb cell | Names a shown shape by counting its sides (hexagon). | The shape sits inside a real-object picture where neighboring cells share sides, on a nature walk; practice shows shapes standing alone. Distractors: pentagon (one side missed where cells touch), quadrilateral. Bound on a later plan, after the free-form `math-2-trans-02` (section 5). |
+
+2.0.0 transfers, left as found: `math-2-trans-01` (choose a tape, a short ruler or a measuring cup for a bedroom) is tool **selection**, which the graph assigns to the draft skill `ccss-math.2.MD.A.1.tools`, not to `2.MD.A.1`; it does not serve NON_VERBAL. `math-2-meas-trans-01` is the measuring transfer at all four levels. `math-2-trans-02` (shape hunt in the kitchen) is free-form, carries no `context:` tag, and also serves as the reflection item for `2.G.A.1`; it remains the first transfer the planner binds for that skill.
 
 ## 9. Where a support could change what is measured
 
@@ -232,11 +242,11 @@ Arithmetic and keys (each re-derived by hand and by a script that recomputes the
 
 Rulers (drawn from one function: the 0 mark at x = 15, one centimetre = 25 units, then looked at in a rendered sheet): eraser 0 → 5; leaf 0 → 6.8 ("about 7"); marker 0 → 7.8 ("about 8"); comb 0 → 9.8 ("about 10"); feather 0 → 7; ribbon 0 → 9; paper clip with four numbered cubes 0 → 4; three things on one ruler: beads 4, straw 7, ribbon 10; inch tape 0 → 10 with the plant top at 8.
 
-Shapes: `img-house-pentagon` has five sides; in `img-side-count-shapes` the L-shape has six sides numbered 1–6 and the green shape has four.
+Shapes: `img-house-pentagon` has five sides; in `img-side-count-shapes` the L-shape has six sides numbered 1–6 and the green shape has four; `img-honeycomb-cells` is four six-sided cells that share sides.
 
 Please check by eye, on a device, at the size learners see:
 
-1. All 23 new SVGs. They were rendered to PNG and compared with their alt text and prompt here, but not viewed in the product.
+1. All 24 new SVGs. They were rendered to PNG and compared with their alt text and prompt here, but not viewed in the product.
 2. The "between two marks" pictures (leaf, marker, comb): confirm the tip is clearly nearer the intended mark at learner size.
 3. `img-jotting-26-plus-17` is SVG text in a monospace font; confirm it renders legibly where fonts differ.
 4. Units: the pack says "centimetres" (2.0.0 spelling) and the transfer uses inches. Confirm both unit systems are wanted for your learners.

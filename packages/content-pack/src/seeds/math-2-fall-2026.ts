@@ -58,6 +58,7 @@ const RULER_CUBES_PAPERCLIP_4_SVG = `<svg xmlns='http://www.w3.org/2000/svg' vie
 const RULER_RIBBON_9_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='225' height='16' fill='#a6d' stroke='#539'/><path d='M15 23H240' stroke='#d9f' stroke-width='3'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='240' y1='37' x2='240' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
 const TAPE_BEAN_PLANT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 250'><rect x='20' y='26' width='36' height='212' fill='#fe9' stroke='#333'/><path stroke='#333' d='M20 232h14M20 212h14M20 192h14M20 172h14M20 152h14M20 132h14M20 112h14M20 92h14M20 72h14M20 52h14M20 32h14'/><g font-size='10' fill='#333' text-anchor='middle'><text x='45' y='235.5'>0</text><text x='45' y='215.5'>1</text><text x='45' y='195.5'>2</text><text x='45' y='175.5'>3</text><text x='45' y='155.5'>4</text><text x='45' y='135.5'>5</text><text x='45' y='115.5'>6</text><text x='45' y='95.5'>7</text><text x='45' y='75.5'>8</text><text x='45' y='55.5'>9</text><text x='45' y='35.5'>10</text></g><text x='38' y='16' font-size='10' fill='#555' text-anchor='middle'>inches</text><rect x='60' y='232' width='105' height='14' fill='#964' stroke='#532'/><path d='M110 232V72' stroke='#2a5' stroke-width='5'/><g fill='#4b6' stroke='#274'><ellipse cx='95' cy='182' rx='16' ry='7'/><ellipse cx='126' cy='142' rx='16' ry='7'/><ellipse cx='95' cy='106' rx='15' ry='6.5'/></g><path d='M60 72H112' stroke='#c22' stroke-width='2' stroke-dasharray='4 3'/></svg>`;
 const HOUSE_PENTAGON_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110'><polygon points='28,98 28,52 60,16 92,52 92,98' fill='#c9f' stroke='#639' stroke-width='3'/></svg>`;
+const HONEYCOMB_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 100'><polygon points='19,50 32,27.47 58,27.47 71,50 58,72.53 32,72.53' fill='#fc3' stroke='#a60' stroke-width='3'/><polygon points='58,72.5 71,49.97 97,49.97 110,72.5 97,95.03 71,95.03' fill='#fc3' stroke='#a60' stroke-width='3'/><polygon points='58,27.5 71,4.97 97,4.97 110,27.5 97,50.03 71,50.03' fill='#fc3' stroke='#a60' stroke-width='3'/><polygon points='97,50 110,27.47 136,27.47 149,50 136,72.53 110,72.53' fill='#fc3' stroke='#a60' stroke-width='3'/></svg>`;
 const SIDE_COUNT_SHAPES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 118'><polygon points='22,18 52,18 52,68 92,68 92,100 22,100' fill='#fc6' stroke='#a60' stroke-width='3'/><circle cx='22' cy='18' r='5' fill='#c22'/><g font-size='12' font-weight='bold' fill='#333' text-anchor='middle'><text x='37' y='13'>1</text><text x='61' y='47'>2</text><text x='72' y='63'>3</text><text x='101' y='88'>4</text><text x='57' y='114'>5</text><text x='12' y='63'>6</text></g><polygon points='140,30 205,18 228,86 152,102' fill='#8d8' stroke='#274' stroke-width='3'/><circle cx='140' cy='30' r='5' fill='#c22'/></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
@@ -282,6 +283,12 @@ const draft: Omit<ContentPack, "review"> = {
       kind: "inline_svg",
       src: HOUSE_PENTAGON_SVG,
       alt: "A purple five-sided shape that looks like a house: a flat bottom, two upright sides and two slanted sides that meet in a point at the top.",
+    },
+    {
+      id: "img-honeycomb-cells",
+      kind: "inline_svg",
+      src: HONEYCOMB_SVG,
+      alt: "A piece of honeycomb: four golden six-sided cells fitted together so that neighboring cells share a side.",
     },
     {
       id: "img-side-count-shapes",
@@ -1961,6 +1968,38 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-2-geo-trans-01",
+      title: "The shape of a honeycomb cell",
+      skillId: "ccss-math.2.G.A.1",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "On a nature walk, Priya looks closely at a piece of honeycomb. Every cell has the same shape. Count the sides of one cell. What shape is a honeycomb cell?",
+      difficulty: "stretch",
+      assetRefs: ["img-honeycomb-cells"],
+      tags: ["context:nature-walk"],
+      choices: [
+        { id: "pent", label: "A pentagon", correct: false },
+        { id: "hex", label: "A hexagon", correct: true },
+        { id: "quad", label: "A quadrilateral", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at one honeycomb cell. Count its sides. Tap the name of the shape.",
+            responseMode: "pointing",
+            supports: ["sides mark silently when touched", "shape names spoken on touch"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each side of one honeycomb cell to count. Then tap the name card that fits.",
+            responseMode: "selection",
+            supports: ["sides mark silently when touched", "shape names spoken on touch"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── summative ──────────────────────────
     {
       id: "math-2-summ-01",
@@ -2479,6 +2518,6 @@ export const math2Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-math.1.NBT.B.2",
   ],
   releaseNotes:
-    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.2.OA.B.2, ccss-math.2.NBT.A.1, ccss-math.2.NBT.B.5, ccss-math.2.MD.A.1 and ccss-math.2.G.A.1 by adding 39 activities (four of them prerequisite-probe formative checks for the grade-1 skills ccss-math.1.OA.A.1 and ccss-math.1.NBT.B.2, which this pack does not teach) and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
+    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.2.OA.B.2, ccss-math.2.NBT.A.1, ccss-math.2.NBT.B.5, ccss-math.2.MD.A.1 and ccss-math.2.G.A.1 by adding 40 activities (four of them prerequisite-probe formative checks for the grade-1 skills ccss-math.1.OA.A.1 and ccss-math.1.NBT.B.2, which this pack does not teach) and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
     "Version 2.0.0: replaces the 6-item placeholder with a complete grade-2 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering make-a-ten fluency within 20, place value to 1000, two-digit addition and subtraction with regrouping, ruler measurement including non-zero starts, and shape identification by attributes — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
 });

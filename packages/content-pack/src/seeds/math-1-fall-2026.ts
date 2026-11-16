@@ -1482,6 +1482,38 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     {
+      id: "math-1-tens-trans-01",
+      title: "Strips of ten tickets",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "At the ticket booth, ride tickets come in strips of 10. Dani has 6 full strips and 4 single tickets. How many tickets does Dani have?",
+      difficulty: "stretch",
+      tags: ["context:ticket-booth"],
+      choices: [
+        { id: "c46", label: "46 tickets", correct: false },
+        { id: "c10", label: "10 tickets", correct: false },
+        { id: "c64", label: "64 tickets", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "6 strips of ten tickets. 4 single tickets. Tap how many tickets.",
+            responseMode: "pointing",
+            supports: ["each strip pictured as ten joined tickets", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Dani has 6 strips of ten tickets and 4 single tickets. Tap the number that shows all the tickets.",
+            responseMode: "selection",
+            supports: ["each strip pictured as ten joined tickets", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
       id: "math-1-add-trans-01",
       title: "Seed rows in the school garden",
       skillId: "ccss-math.1.NBT.C.4",
@@ -2090,6 +2122,6 @@ export const math1Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-math.1.G.A.2",
   ],
   releaseNotes:
-    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.1.OA.A.1, ccss-math.1.NBT.B.2, ccss-math.1.NBT.C.4, ccss-math.1.MD.B.3 and ccss-math.1.G.A.2 by adding 27 activities and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
+    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.1.OA.A.1, ccss-math.1.NBT.B.2, ccss-math.1.NBT.C.4, ccss-math.1.MD.B.3 and ccss-math.1.G.A.2 by adding 28 activities and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
     "Version 2.0.0: replaces the 6-item placeholder with a complete grade-1 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering counting on, tens-and-ones place value, adding multiples of ten, clock reading to the hour and half-hour, and shape composition — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
 });

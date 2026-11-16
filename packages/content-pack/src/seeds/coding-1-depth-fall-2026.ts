@@ -696,7 +696,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "build-first", label: "Start building, and plan only if it breaks", correct: false },
         { id: "steps-only", label: "Write the steps and skip the goal", correct: false },
-        { id: "plan", label: "Draw the goal, then the steps in order", correct: true },
+        { id: "plan", label: "Plan first: the goal, the steps in order, the check", correct: true },
       ],
       tags: [
         "context:class-garden",

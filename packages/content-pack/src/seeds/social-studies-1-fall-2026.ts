@@ -1459,7 +1459,7 @@ const draft: Omit<ContentPack, "review"> = {
         "misconception:c:things-drawn-but-not-in-their-real-places",
       ],
       prompt:
-        "Here is the real art room. The paint shelf is right beside the door. The big table is in the middle of the room. The drying rack is under the window. Three children drew maps of the art room. On every map, the brown box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
+        "Here is the real art room. The paint shelf is right beside the door. The big table is in the middle of the room. The drying rack is under the window. Three children drew maps of the art room from above. On every map, the little brown door shows the door and the blue stripe shows the window. The brown box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
       choices: [
         { id: "a", label: "Map A", correct: false },
         { id: "b", label: "Map B", correct: true },
@@ -1467,19 +1467,19 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "Here is the real art room. One: the paint shelf is right beside the door. Two: the big table is in the middle of the room. Three: the drying rack is under the window. Now look at the three maps, one map at a time. On every map, the brown box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
+          "Here is the real art room. One: the paint shelf is right beside the door. Two: the big table is in the middle of the room. Three: the drying rack is under the window. Now look at the three maps, one map at a time. On every map, the little brown door shows the door and the blue stripe shows the window. The brown box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
           "selection",
           "the three facts about the real room are said again on request",
           REPEAT,
         ),
         variant(
-          "Real art room: paint shelf by the door. Big table in the middle. Drying rack under the window. On the maps: brown box is the shelf, green circle is the table, orange triangle is the rack. Which map is right: A, B or C? Tap or point.",
+          "Real art room: paint shelf by the door. Big table in the middle. Drying rack under the window. On the maps: the little brown door is the door. The blue stripe is the window. Brown box is the shelf, green circle is the table, orange triangle is the rack. Which map is right: A, B or C? Tap or point.",
           "selection",
           ON_PICTURE,
           POINT_OK,
         ),
         variant(
-          "In the real art room the paint shelf is beside the door, the big table is in the middle and the drying rack is under the window. On each map the brown box is the shelf, the green circle is the table and the orange triangle is the rack. Which map shows them in their real places? Point to, look at or tap map A, map B or map C.",
+          "In the real art room the paint shelf is beside the door, the big table is in the middle and the drying rack is under the window. On each map the little brown door is the door and the blue stripe is the window. The brown box is the shelf, the green circle is the table and the orange triangle is the rack. Which map shows them in their real places? Point to, look at or tap map A, map B or map C.",
           "selection",
           ON_PICTURE,
           GAZE,
