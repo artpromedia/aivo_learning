@@ -568,7 +568,7 @@ test("candidate Focus requirement values alone cannot produce a passing block", 
   }
 });
 
-test("analytics remains fail-closed and output binds release, workflow, and observation identity", async () => {
+test("analytics remains fail-closed when AIVO_ANALYTICS_OBSERVATION_JSON is absent", async () => {
   const world = makeWorld();
   try {
     const { record } = await produce(world, "analytics");
@@ -596,6 +596,229 @@ test("analytics remains fail-closed and output binds release, workflow, and obse
     assert.equal(record.analytics.ingestionHealthy, false);
     assert.equal(record.analytics.schemaVersion, null);
     assert.match(record.analytics.evidenceRef, /^missing-input:/);
+  } finally {
+    world.cleanup();
+  }
+});
+
+function makeAnalyticsObservation(world, overrides = {}) {
+  const base = {
+    schema: "aivo.protected-launch-observation/v1",
+    kind: "analytics-health",
+    candidateSha: world.sha,
+    manifestSha256: world.manifestSha256,
+    observedAt: new Date(Date.now() - 60_000).toISOString(),
+    payload: {
+      targetEnvironment: "staging",
+      healthSha: world.sha,
+      schemaVersion: 1,
+      intakeReachable: true,
+      validBatchAccepted: true,
+      persistedCount: 1,
+      distinctSchemaVersions: ["1"],
+      wholeBatchRejectionVerified: true,
+      rejectedStatus: 400,
+      rejectedPartialPersistedCount: 0,
+      dedupVerified: true,
+      deduplicated: 1,
+      persistedAfterReplay: 1,
+      evidenceRef: "https://staging.aivo.local/api/learner-analytics#probe-analytics-test",
+    },
+  };
+  return {
+    ...base,
+    ...overrides,
+    payload: {
+      ...base.payload,
+      ...(overrides.payload ?? {}),
+    },
+  };
+}
+
+test("analytics produces a healthy verified block when a valid observation is supplied", async () => {
+  const world = makeWorld();
+  try {
+    const obs = makeAnalyticsObservation(world);
+    const raw = JSON.stringify(obs);
+    const { record } = await produce(world, "analytics", {
+      env: { AIVO_ANALYTICS_OBSERVATION_JSON: raw },
+    });
+    assert.equal(record.analytics.gitSha, world.sha);
+    assert.equal(record.analytics.schemaVersion, 1);
+    assert.equal(record.analytics.ingestionHealthy, true);
+    const ref = JSON.parse(record.analytics.evidenceRef);
+    assert.equal(ref.observationSchema, "aivo.protected-launch-observation/v1");
+    assert.equal(ref.observationKind, "analytics-health");
+    assert.equal(ref.observationSha256, sha256(Buffer.from(raw)));
+    assert.equal(ref.rejectedPartialPersistedCount, 0);
+    assert.equal(ref.deduplicated, 1);
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("analytics rejects wrong SHA, wrong manifest, stale/future timestamp, bad schemaVersion, partial batch persist, failed dedup, or malformed JSON", async () => {
+  const world = makeWorld();
+  try {
+    const cases = [
+      ["malformed json", "{not-json", /not valid JSON/],
+      [
+        "wrong sha",
+        JSON.stringify(makeAnalyticsObservation(world, { candidateSha: "0".repeat(40) })),
+        /candidateSha/,
+      ],
+      [
+        "wrong manifest",
+        JSON.stringify(makeAnalyticsObservation(world, { manifestSha256: "f".repeat(64) })),
+        /manifestSha256/,
+      ],
+      [
+        "stale observation",
+        JSON.stringify(
+          makeAnalyticsObservation(world, {
+            observedAt: new Date(Date.now() - 48 * 3_600_000).toISOString(),
+          }),
+        ),
+        /stale/,
+      ],
+      [
+        "future observation",
+        JSON.stringify(
+          makeAnalyticsObservation(world, {
+            observedAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+          }),
+        ),
+        /future/,
+      ],
+      [
+        "wrong schemaVersion",
+        JSON.stringify(makeAnalyticsObservation(world, { payload: { schemaVersion: 2 } })),
+        /schemaVersion must be 1/,
+      ],
+      [
+        "partial batch persist",
+        JSON.stringify(
+          makeAnalyticsObservation(world, { payload: { rejectedPartialPersistedCount: 1 } }),
+        ),
+        /whole-batch atomic rejection/,
+      ],
+      [
+        "dedup drift",
+        JSON.stringify(makeAnalyticsObservation(world, { payload: { persistedAfterReplay: 2 } })),
+        /deduplication/,
+      ],
+    ];
+    for (const [label, raw, pattern] of cases) {
+      await assert.rejects(
+        produce(world, "analytics", {
+          env: { AIVO_ANALYTICS_OBSERVATION_JSON: raw },
+        }),
+        pattern,
+        `expected failure for ${label}`,
+      );
+    }
+  } finally {
+    world.cleanup();
+  }
+});
+
+test("observe-learner-analytics CLI drives health, valid intake, atomic rejection, and dedup replay", async () => {
+  const { observeLearnerAnalytics } = await import("../observe-learner-analytics.mjs");
+  const world = makeWorld();
+  try {
+    const persistedKeys = new Set();
+    const calls = [];
+    const fetchStub = async (url, init = {}) => {
+      const u = new URL(url);
+      calls.push(`${init.method ?? "GET"} ${u.pathname}`);
+      if (u.pathname === "/api/health") {
+        return new Response(JSON.stringify({ status: "ok", data: { sha: world.sha } }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (u.pathname === "/api/auth/login") {
+        return new Response(JSON.stringify({ status: "success" }), {
+          status: 200,
+          headers: { "content-type": "application/json", "set-cookie": "aivo_session=parent-tok; Path=/" },
+        });
+      }
+      if (u.pathname === "/api/__test__/analytics-probe" && init.method === "POST") {
+        const body = JSON.parse(init.body);
+        if (body.action === "learner_session") {
+          return new Response(JSON.stringify({ ok: true, learnerId: "learner-1" }), {
+            status: 200,
+            headers: { "content-type": "application/json", "set-cookie": "aivo_session=learner-tok; Path=/" },
+          });
+        }
+        if (body.action === "cleanup") {
+          for (const k of [...persistedKeys]) {
+            if (k.startsWith(body.keyPrefix)) persistedKeys.delete(k);
+          }
+          return new Response(JSON.stringify({ ok: true, deleted: 1 }), { status: 200 });
+        }
+      }
+      if (u.pathname === "/api/learner-analytics") {
+        const body = JSON.parse(init.body);
+        const hasProhibited = body.events.some((e) => e.props && "studentName" in e.props);
+        if (hasProhibited) {
+          return new Response(
+            JSON.stringify({ status: "error", error: { code: "BAD_BATCH", message: "prohibited" } }),
+            { status: 400, headers: { "content-type": "application/json" } },
+          );
+        }
+        let accepted = 0;
+        let deduplicated = 0;
+        for (const e of body.events) {
+          if (persistedKeys.has(e.idempotencyKey)) deduplicated += 1;
+          else {
+            persistedKeys.add(e.idempotencyKey);
+            accepted += 1;
+          }
+        }
+        return new Response(JSON.stringify({ status: "success", data: { accepted, deduplicated } }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      if (u.pathname === "/api/__test__/analytics-probe") {
+        const prefix = u.searchParams.get("keyPrefix");
+        const matches = [...persistedKeys].filter((k) => k.startsWith(prefix));
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            schemaVersion: 1,
+            matchedRows: matches.length,
+            distinctSchemaVersions: matches.length > 0 ? ["1"] : [],
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response("not found", { status: 404 });
+    };
+
+    const obs = await observeLearnerAnalytics({
+      baseUrl: "https://staging.aivo.local",
+      sha: world.sha,
+      manifestSha256: world.manifestSha256,
+      targetEnvironment: "staging",
+      fixtureAuthToken: "fix-tok",
+      email: "parent@aivo.local",
+      password: "secret",
+      learnerId: "learner-1",
+      out: path.join(world.root, "observations/analytics.json"),
+      fetchImpl: fetchStub,
+      now: () => new Date(Date.now() - 60_000),
+      runId: "test1234",
+    });
+
+    const { record } = await produce(world, "analytics", {
+      env: { AIVO_ANALYTICS_OBSERVATION_JSON: JSON.stringify(obs) },
+    });
+    assert.equal(record.analytics.ingestionHealthy, true);
+    assert.equal(record.analytics.schemaVersion, 1);
+    assert.equal(persistedKeys.size, 0, "cleanup removed synthetic probe rows");
+    assert.ok(calls.includes("POST /api/learner-analytics"));
   } finally {
     world.cleanup();
   }
