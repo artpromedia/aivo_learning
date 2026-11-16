@@ -114,14 +114,17 @@ jobs:
       # cannot be read from the log (it carries neither the column nor the
       # bound values). Schema metadata only, in a READ ONLY transaction, with
       # the pod's own connection; no row is read.
-      - name: 3 — mastery tables, their columns, triggers and indexes (assessment-svc only)
-        if: ${{ inputs.service == 'assessment-svc' }}
+      # For family-svc the tables are the four team relationship tables: a
+      # unique index the migrations do not create made an invitation insert
+      # fail on staging (learner_teachers_pending_email_uq, 2026-11-16).
+      - name: 3 — table columns, triggers and indexes (assessment-svc and family-svc)
+        if: ${{ inputs.service == 'assessment-svc' || inputs.service == 'family-svc' }}
         run: |
           set -uo pipefail
-          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/assessment-svc -- node --input-type=module - < scripts/ci/diagnose-identity/table-columns.mjs 2>&1)" || true
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i "deploy/${SERVICE}" -- env "DIAG_SERVICE=${SERVICE}" node --input-type=module - < scripts/ci/diagnose-identity/table-columns.mjs 2>&1)" || true
           echo "${OUT}"
           {
-            echo '### 3. mastery tables schema (metadata only)'
+            echo '### 3. table schema (metadata only)'
             echo '```'
             echo "${OUT}"
             echo '```'

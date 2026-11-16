@@ -3,7 +3,7 @@
  * stdin (`kubectl exec -i deploy/<svc> -- node --input-type=module -`), with
  * the pod's own database connection, in a READ ONLY transaction.
  *
- * Prints, for each mastery table, its columns (name, type, nullable, default),
+ * Prints, for each table of the service's set, its columns (name, type, nullable, default),
  * triggers and indexes: schema metadata only, never a row. It exists because a NOT NULL
  * failure on a column the code leaves to its database default cannot be told
  * from the service log, which carries neither the column nor the bound values.
@@ -11,7 +11,7 @@
 // The tables mastery-svc's startup `create_all` can create on a database the
 // migrations have not reached yet. A table it created carries the ORM's
 // column types and none of the migrations' database defaults.
-const TABLES = [
+const MASTERY_TABLES = [
   "learner_skill_mastery",
   "learner_skill_memory",
   "mastery_observations",
@@ -19,6 +19,10 @@ const TABLES = [
   "mastery_observation_adjudications",
   "learner_skill_mastery_recomputes",
 ];
+// The four team relationship tables family-svc writes an invitation to. An
+// invitation insert failed on staging on a unique index no migration creates.
+const TEAM_TABLES = ["learner_teachers", "learner_caregivers", "learner_therapists", "learner_parents"];
+const TABLES = process.env.DIAG_SERVICE === "family-svc" ? TEAM_TABLES : MASTERY_TABLES;
 const { createDb } = await import("@aivo/db");
 const { sql } = await import("drizzle-orm");
 const db = createDb(process.env.DATABASE_URL ?? "");
