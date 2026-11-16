@@ -13,6 +13,15 @@
  * checksum-verified by the publish floor. Every activity declares its
  * functioning levels explicitly, and every LOW_VERBAL / NON_VERBAL /
  * PRE_SYMBOLIC claim carries an authored variant.
+ *
+ * Version 2.1.0 (K12-7) completes the seven-phase loop for all five skills at
+ * the four levels the math tutor declares (STANDARD, SUPPORTED, LOW_VERBAL,
+ * NON_VERBAL). It only ADDS activities — each addition sits at the end of its
+ * phase section under an "added in 2.1.0" comment, with ids of the form
+ * `math-1-<skill>-<phase>-<nn>` (oa, tens, add, time, geo) — and no 2.0.0
+ * activity was changed. Two of the additions were promoted from the nova
+ * draft supplement. The additions are agent-authored; the review notes are in
+ * docs/curriculum/k12-7/review/math-1-fall-2026.md.
  */
 import type { ContentPack } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
@@ -24,11 +33,33 @@ const CLOCK_3_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10
 const CLOCK_830_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='11' fill='#333' text-anchor='middle'><text x='50' y='17'>12</text><text x='87' y='54'>3</text><text x='50' y='92'>6</text><text x='13' y='54'>9</text></g><line x1='50' y1='50' x2='27' y2='56' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='86' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
 const SQUARE_FROM_TRIANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 95'><polygon points='10,10 70,10 10,70' fill='#3aa' stroke='#166'/><polygon points='95,25 95,85 35,85' fill='#a6c' stroke='#527'/><path d='M110 48h32' stroke='#333' stroke-width='3'/><polygon points='142,42 154,48 142,54' fill='#333'/><rect x='165' y='15' width='60' height='60' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><line x1='165' y1='75' x2='225' y2='15' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/></svg>`;
 const CUBES_13_MINUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 85'><g fill='#7b5' stroke='#352'><rect x='5' y='5' width='24' height='24'/><rect x='36' y='5' width='24' height='24'/><rect x='67' y='5' width='24' height='24'/><rect x='98' y='5' width='24' height='24'/><rect x='129' y='5' width='24' height='24'/><rect x='160' y='5' width='24' height='24'/><rect x='191' y='5' width='24' height='24'/><rect x='222' y='5' width='24' height='24'/><rect x='253' y='5' width='24' height='24'/><rect x='284' y='5' width='24' height='24'/><rect x='5' y='45' width='24' height='24'/><rect x='36' y='45' width='24' height='24'/><rect x='67' y='45' width='24' height='24'/></g><g stroke='#c22' stroke-width='4'><path d='M253 5l24 24M277 5l-24 24'/><path d='M284 5l24 24M308 5l-24 24'/><path d='M5 45l24 24M29 45l-24 24'/><path d='M36 45l24 24M60 45l-24 24'/><path d='M67 45l24 24M91 45l-24 24'/></g></svg>`;
+const FROG_COUNTERS_7_PLUS_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 95'><rect x='6' y='56' width='178' height='16' rx='7' fill='#a74' stroke='#742'/><g fill='#3a3' stroke='#151'><circle cx='20' cy='45' r='10'/><circle cx='45' cy='45' r='10'/><circle cx='70' cy='45' r='10'/><circle cx='95' cy='45' r='10'/><circle cx='120' cy='45' r='10'/><circle cx='145' cy='45' r='10'/><circle cx='170' cy='45' r='10'/></g><g fill='#9d4' stroke='#472'><circle cx='215' cy='28' r='10'/><circle cx='245' cy='28' r='10'/><circle cx='275' cy='28' r='10'/><circle cx='215' cy='62' r='10'/><circle cx='245' cy='62' r='10'/><circle cx='275' cy='62' r='10'/></g></svg>`;
+const RODS_47_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 225 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/><rect x='100' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20M100 18h20M100 26h20M100 34h20M100 42h20M100 50h20M100 58h20M100 66h20M100 74h20M100 82h20'/><g fill='#3a7' stroke='#153'><rect x='130' y='74' width='16' height='16'/><rect x='152' y='74' width='16' height='16'/><rect x='174' y='74' width='16' height='16'/><rect x='196' y='74' width='16' height='16'/><rect x='130' y='52' width='16' height='16'/><rect x='152' y='52' width='16' height='16'/><rect x='174' y='52' width='16' height='16'/></g></svg>`;
+const RODS_58_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 255 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/><rect x='100' y='10' width='20' height='80'/><rect x='130' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20M100 18h20M100 26h20M100 34h20M100 42h20M100 50h20M100 58h20M100 66h20M100 74h20M100 82h20M130 18h20M130 26h20M130 34h20M130 42h20M130 50h20M130 58h20M130 66h20M130 74h20M130 82h20'/><g fill='#3a7' stroke='#153'><rect x='160' y='74' width='16' height='16'/><rect x='182' y='74' width='16' height='16'/><rect x='204' y='74' width='16' height='16'/><rect x='226' y='74' width='16' height='16'/><rect x='160' y='52' width='16' height='16'/><rect x='182' y='52' width='16' height='16'/><rect x='204' y='52' width='16' height='16'/><rect x='226' y='52' width='16' height='16'/></g></svg>`;
+const BUNDLE_13_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 345 100'><g fill='#3a7' stroke='#153'><rect x='8' y='20' width='14' height='14'/><rect x='26' y='20' width='14' height='14'/><rect x='44' y='20' width='14' height='14'/><rect x='62' y='20' width='14' height='14'/><rect x='80' y='20' width='14' height='14'/><rect x='98' y='20' width='14' height='14'/><rect x='116' y='20' width='14' height='14'/><rect x='134' y='20' width='14' height='14'/><rect x='152' y='20' width='14' height='14'/><rect x='170' y='20' width='14' height='14'/><rect x='8' y='62' width='14' height='14'/><rect x='26' y='62' width='14' height='14'/><rect x='44' y='62' width='14' height='14'/></g><rect x='3' y='14' width='188' height='26' rx='6' fill='none' stroke='#c22' stroke-width='2' stroke-dasharray='6 4'/><path d='M202 50h30' stroke='#333' stroke-width='3'/><polygon points='232,44 244,50 232,56' fill='#333'/><g fill='#f90' stroke='#963'><rect x='255' y='10' width='20' height='80'/></g><path stroke='#963' d='M255 18h20M255 26h20M255 34h20M255 42h20M255 50h20M255 58h20M255 66h20M255 74h20M255 82h20'/><g fill='#3a7' stroke='#153'><rect x='285' y='74' width='16' height='16'/><rect x='305' y='74' width='16' height='16'/><rect x='325' y='74' width='16' height='16'/></g></svg>`;
+const TRAYS_42_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 122'><g fill='#f7f3e8' stroke='#998'><rect x='5' y='22' width='100' height='95' rx='4'/><rect x='115' y='22' width='100' height='95' rx='4'/><rect x='225' y='22' width='100' height='95' rx='4'/></g><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='16'>A</text><text x='165' y='16'>B</text><text x='275' y='16'>C</text></g><g fill='#f90' stroke='#963'><rect x='20' y='32' width='10' height='60'/><rect x='36' y='32' width='10' height='60'/></g><path stroke='#963' d='M20 38h10M20 44h10M20 50h10M20 56h10M20 62h10M20 68h10M20 74h10M20 80h10M20 86h10M36 38h10M36 44h10M36 50h10M36 56h10M36 62h10M36 68h10M36 74h10M36 80h10M36 86h10'/><g fill='#3a7' stroke='#153'><rect x='62' y='82' width='10' height='10'/><rect x='76' y='82' width='10' height='10'/><rect x='62' y='68' width='10' height='10'/><rect x='76' y='68' width='10' height='10'/></g><g fill='#f90' stroke='#963'><rect x='125' y='32' width='10' height='60'/><rect x='139' y='32' width='10' height='60'/><rect x='153' y='32' width='10' height='60'/><rect x='167' y='32' width='10' height='60'/></g><path stroke='#963' d='M125 38h10M125 44h10M125 50h10M125 56h10M125 62h10M125 68h10M125 74h10M125 80h10M125 86h10M139 38h10M139 44h10M139 50h10M139 56h10M139 62h10M139 68h10M139 74h10M139 80h10M139 86h10M153 38h10M153 44h10M153 50h10M153 56h10M153 62h10M153 68h10M153 74h10M153 80h10M153 86h10M167 38h10M167 44h10M167 50h10M167 56h10M167 62h10M167 68h10M167 74h10M167 80h10M167 86h10'/><g fill='#3a7' stroke='#153'><rect x='186' y='82' width='10' height='10'/><rect x='200' y='82' width='10' height='10'/></g><g fill='#3a7' stroke='#153'><rect x='250' y='82' width='10' height='10'/><rect x='264' y='82' width='10' height='10'/><rect x='278' y='82' width='10' height='10'/><rect x='292' y='82' width='10' height='10'/><rect x='250' y='68' width='10' height='10'/><rect x='264' y='68' width='10' height='10'/></g></svg>`;
+const RODS_34_PLUS_20_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 295 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20'/><g fill='#3a7' stroke='#153'><rect x='105' y='74' width='16' height='16'/><rect x='127' y='74' width='16' height='16'/><rect x='149' y='74' width='16' height='16'/><rect x='171' y='74' width='16' height='16'/></g><text x='212' y='62' font-size='30' fill='#333' text-anchor='middle'>+</text><g fill='#fd5' stroke='#a80'><rect x='235' y='10' width='20' height='80'/><rect x='265' y='10' width='20' height='80'/></g><path stroke='#a80' d='M235 18h20M235 26h20M235 34h20M235 42h20M235 50h20M235 58h20M235 66h20M235 74h20M235 82h20M265 18h20M265 26h20M265 34h20M265 42h20M265 50h20M265 58h20M265 66h20M265 74h20M265 82h20'/></svg>`;
+const RODS_43_PLUS_30_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/><rect x='100' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20M100 18h20M100 26h20M100 34h20M100 42h20M100 50h20M100 58h20M100 66h20M100 74h20M100 82h20'/><g fill='#3a7' stroke='#153'><rect x='135' y='74' width='16' height='16'/><rect x='157' y='74' width='16' height='16'/><rect x='179' y='74' width='16' height='16'/></g><text x='218' y='62' font-size='30' fill='#333' text-anchor='middle'>+</text><g fill='#fd5' stroke='#a80'><rect x='240' y='10' width='20' height='80'/><rect x='270' y='10' width='20' height='80'/><rect x='300' y='10' width='20' height='80'/></g><path stroke='#a80' d='M240 18h20M240 26h20M240 34h20M240 42h20M240 50h20M240 58h20M240 66h20M240 74h20M240 82h20M270 18h20M270 26h20M270 34h20M270 42h20M270 50h20M270 58h20M270 66h20M270 74h20M270 82h20M300 18h20M300 26h20M300 34h20M300 42h20M300 50h20M300 58h20M300 66h20M300 74h20M300 82h20'/></svg>`;
+const RODS_36_PLUS_40_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20'/><g fill='#3a7' stroke='#153'><rect x='105' y='74' width='16' height='16'/><rect x='127' y='74' width='16' height='16'/><rect x='149' y='74' width='16' height='16'/><rect x='105' y='52' width='16' height='16'/><rect x='127' y='52' width='16' height='16'/><rect x='149' y='52' width='16' height='16'/></g><text x='188' y='62' font-size='30' fill='#333' text-anchor='middle'>+</text><g fill='#fd5' stroke='#a80'><rect x='210' y='10' width='20' height='80'/><rect x='240' y='10' width='20' height='80'/><rect x='270' y='10' width='20' height='80'/><rect x='300' y='10' width='20' height='80'/></g><path stroke='#a80' d='M210 18h20M210 26h20M210 34h20M210 42h20M210 50h20M210 58h20M210 66h20M210 74h20M210 82h20M240 18h20M240 26h20M240 34h20M240 42h20M240 50h20M240 58h20M240 66h20M240 74h20M240 82h20M270 18h20M270 26h20M270 34h20M270 42h20M270 50h20M270 58h20M270 66h20M270 74h20M270 82h20M300 18h20M300 26h20M300 34h20M300 42h20M300 50h20M300 58h20M300 66h20M300 74h20M300 82h20'/></svg>`;
+const HOPS_24_PLUS_30_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 92'><path d='M12 60h336' stroke='#333' stroke-width='2'/><path stroke='#333' stroke-width='2' d='M30 53v14M105 53v14M180 53v14M255 53v14M330 53v14'/><path d='M30 54Q67.5 14 105 54M105 54Q142.5 14 180 54M180 54Q217.5 14 255 54' fill='none' stroke='#36c' stroke-width='3'/><path d='M255 54Q292.5 14 330 54' fill='none' stroke='#c22' stroke-width='3' stroke-dasharray='6 4'/><g font-size='11' fill='#333' text-anchor='middle'><text x='67.5' y='24'>+10</text><text x='142.5' y='24'>+10</text><text x='217.5' y='24'>+10</text><text x='292.5' y='24'>+10</text></g><g font-size='14' fill='#333' text-anchor='middle'><text x='30' y='84'>24</text><text x='105' y='84'>34</text><text x='180' y='84'>44</text><text x='255' y='84'>54</text><text x='330' y='84' fill='#c22' font-weight='bold'>?</text></g></svg>`;
+const CLOCKS_10_AND_1030_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='34.41' y2='41' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='22' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/><g transform='translate(120 0)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='37.27' y2='37.27' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='78' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></g></svg>`;
+const CLOCK_1130_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='45.34' y2='32.61' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='78' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
+const CLOCK_130_ZONE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><path d='M50 50L72 11.89A44 44 0 0 1 88.11 28Z' fill='#fd6'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='62.73' y2='37.27' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='78' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
+const CLOCK_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='59' y2='65.59' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='22' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
+const CLOCKS_ABC_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 120'><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='14'>A</text><text x='165' y='14'>B</text><text x='275' y='14'>C</text></g><g transform='translate(5 19)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='32' y2='50' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='22' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></g><g transform='translate(115 19)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='54.66' y2='32.61' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='78' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></g><g transform='translate(225 19)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='67.39' y2='45.34' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='78' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></g></svg>`;
+const POOL_CLOCKS_330_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 152'><rect x='120' y='3' width='90' height='28' rx='5' fill='#222'/><text x='165' y='24' font-size='20' fill='#7f7' text-anchor='middle' font-family='monospace'>3:30</text><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='46'>A</text><text x='165' y='46'>B</text><text x='275' y='46'>C</text></g><g transform='translate(5 50)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='68' y2='50' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='22' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></g><g transform='translate(115 50)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='67.39' y2='54.66' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='78' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></g><g transform='translate(225 50)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='50' y2='68' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='78' y2='50' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></g></svg>`;
+const HEXAGON_FROM_TRAPEZOIDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 100'><polygon points='15,40 30,14 60,14 75,40' fill='#d55' stroke='#822' stroke-width='2'/><polygon points='15,58 75,58 60,84 30,84' fill='#d55' stroke='#822' stroke-width='2'/><path d='M95 49h38' stroke='#333' stroke-width='3'/><polygon points='133,43 145,49 133,55' fill='#333'/><polygon points='165,49 180,23 210,23 225,49' fill='#d55' stroke='#822' stroke-width='2'/><polygon points='165,49 225,49 210,75 180,75' fill='#d55' stroke='#822' stroke-width='2'/></svg>`;
+const TRIANGLES_JOIN_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 345 110'><polygon points='8,68 38,68 23,42' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='36,42 66,42 51,68' fill='#4b6' stroke='#274' stroke-width='2'/><path d='M80 55h20' stroke='#333' stroke-width='3'/><polygon points='100,49 112,55 100,61' fill='#333'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='150' y='16'>A</text><text x='225' y='16'>B</text><text x='298' y='16'>C</text></g><polygon points='124,86 176,86 150,41' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='199,62 212,39.47 238,39.47 251,62 238,84.53 212,84.53' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='275,75 305,75 320,49 290,49' fill='#fff' stroke='#333' stroke-width='2'/></svg>`;
+const HEXAGON_FILL_PIECES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 112'><polygon points='15,32 30,6 60,6 75,32' fill='#d55' stroke='#822' stroke-width='2'/><polygon points='22,42 52,42 67,68 37,68' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='30,80 60,80 45,106' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='160,56 175,30 205,30 220,56 205,82 175,82' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><path d='M160 56h60M190 56l15 26' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/></svg>`;
+const HOUSE_JOIN_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 115'><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='50' y='15'>A</text><text x='160' y='15'>B</text><text x='270' y='15'>C</text></g><rect x='30' y='66' width='40' height='40' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='30,54 70,54 50,24' fill='#4b6' stroke='#274' stroke-width='2'/><rect x='140' y='66' width='40' height='40' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='140,82 180,82 160,52' fill='#4b6' stroke='#274' stroke-width='2' fill-opacity='.75'/><rect x='250' y='66' width='40' height='40' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='250,66 290,66 270,36' fill='#4b6' stroke='#274' stroke-width='2'/></svg>`;
+const HEXAGON_FIVE_TRIANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 112'><polygon points='30,56 45,30 75,30 90,56 75,82 45,82' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><polygon points='60,56 30,56 45,30' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 45,30 75,30' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 75,30 90,56' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 90,56 75,82' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 75,82 45,82' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='125,69 155,69 140,43' fill='#4b6' stroke='#274' stroke-width='2'/><rect x='172' y='41' width='30' height='30' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='220,69 235,43 265,43 280,69' fill='#d55' stroke='#822' stroke-width='2'/></svg>`;
+const QUILT_DIAMONDS_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 370 125'><polygon points='54.5,55.93 24.5,55.93 39.5,29.93 69.5,29.93' fill='#e9a' stroke='#935' stroke-width='2'/><path d='M54.5 55.93L39.5 29.93' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='65,62 80,36 95,62 80,88' fill='#7cc' stroke='#277' stroke-width='2'/><path d='M65 62L95 62' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='54.5,68.07 69.5,94.07 39.5,94.07 24.5,68.07' fill='#fd6' stroke='#a80' stroke-width='2'/><path d='M54.5 68.07L39.5 94.07' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><path d='M108 62h20' stroke='#333' stroke-width='3'/><polygon points='128,56 140,62 128,68' fill='#333'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='178' y='20'>A</text><text x='255' y='20'>B</text><text x='333' y='20'>C</text></g><polygon points='152,88 204,88 178,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='222,88 262,88 288,43 248,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='307,66 320,43.47 346,43.47 359,66 346,88.53 320,88.53' fill='#fff' stroke='#333' stroke-width='2'/></svg>`;
+const TRAPEZOID_FILL_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 125'><polygon points='137,34 152,8 182,8 197,34' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='62'>A</text><text x='165' y='62'>B</text><text x='278' y='62'>C</text></g><polygon points='20,104 50,104 35,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,104 90,104 75,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='122,104 152,104 167,78 137,78' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='178,104 208,104 193,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='230,104 260,104 275,78 245,78' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='282,104 312,104 327,78 297,78' fill='#59d' stroke='#247' stroke-width='2'/></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "math-1-fall-2026",
   title: "Math — Grade 1 — Fall 2026",
-  version: "2.0.0",
+  version: "2.1.0",
   schemaVersion: 1,
   subject: "math",
   gradeBand: "1",
@@ -122,6 +153,138 @@ const draft: Omit<ContentPack, "review"> = {
       src: CUBES_13_MINUS_5_SVG,
       alt: "Thirteen green squares in two rows; five of them are crossed out with red X marks, leaving eight plain squares.",
     },
+    {
+      id: "img-frog-counters-7-plus-6",
+      kind: "inline_svg",
+      src: FROG_COUNTERS_7_PLUS_6_SVG,
+      alt: "Seven dark-green frog counters in a row on a brown log, and six light-green frog counters in two rows of three beside the log.",
+    },
+    {
+      id: "img-rods-47",
+      kind: "inline_svg",
+      src: RODS_47_SVG,
+      alt: "Four orange ten-rods, each split into ten segments, next to seven green ones cubes — base-ten blocks showing 47.",
+    },
+    {
+      id: "img-rods-58",
+      kind: "inline_svg",
+      src: RODS_58_SVG,
+      alt: "Five orange ten-rods, each split into ten segments, next to eight green ones cubes — base-ten blocks showing 58.",
+    },
+    {
+      id: "img-bundle-13",
+      kind: "inline_svg",
+      src: BUNDLE_13_SVG,
+      alt: "Thirteen loose green cubes: ten in a row inside a dashed red ring and three more below. An arrow points to one orange ten-rod next to three loose green cubes.",
+    },
+    {
+      id: "img-trays-42",
+      kind: "inline_svg",
+      src: TRAYS_42_SVG,
+      alt: "Three trays of base-ten blocks labelled A, B and C. Tray A holds two ten-rods and four ones cubes. Tray B holds four ten-rods and two ones cubes. Tray C holds six ones cubes and no rods.",
+    },
+    {
+      id: "img-rods-34-plus-20",
+      kind: "inline_svg",
+      src: RODS_34_PLUS_20_SVG,
+      alt: "Base-ten blocks for 34 plus 20: three orange ten-rods and four green ones cubes, a plus sign, then two yellow ten-rods.",
+    },
+    {
+      id: "img-rods-43-plus-30",
+      kind: "inline_svg",
+      src: RODS_43_PLUS_30_SVG,
+      alt: "Base-ten blocks for 43 plus 30: four orange ten-rods and three green ones cubes, a plus sign, then three yellow ten-rods.",
+    },
+    {
+      id: "img-rods-36-plus-40",
+      kind: "inline_svg",
+      src: RODS_36_PLUS_40_SVG,
+      alt: "Base-ten blocks for 36 plus 40: three orange ten-rods and six green ones cubes, a plus sign, then four yellow ten-rods.",
+    },
+    {
+      id: "img-hops-24-plus-30",
+      kind: "inline_svg",
+      src: HOPS_24_PLUS_30_SVG,
+      alt: "A number line with three blue hops of ten, from 24 to 34 to 44 to 54, each labelled plus 10, and then one more dashed red hop of ten from 54 to a question mark.",
+    },
+    {
+      id: "img-clocks-10-and-half-past-10",
+      kind: "inline_svg",
+      src: CLOCKS_10_AND_1030_SVG,
+      alt: "Two analog clocks with all twelve numbers. On the first, the long hand points straight up at 12 and the short red hand points at 10. On the second, the long hand points down at 6 and the short red hand is halfway between 10 and 11.",
+    },
+    {
+      id: "img-clock-half-past-11",
+      kind: "inline_svg",
+      src: CLOCK_1130_SVG,
+      alt: "An analog clock with all twelve numbers: the long hand points down at 6 and the short red hand is halfway between 11 and 12.",
+    },
+    {
+      id: "img-clock-half-past-1-zone",
+      kind: "inline_svg",
+      src: CLOCK_130_ZONE_SVG,
+      alt: "An analog clock with all twelve numbers and the space between 1 and 2 coloured yellow. The short red hand is inside the yellow space, halfway between 1 and 2, and the long hand points down at 6.",
+    },
+    {
+      id: "img-clock-5",
+      kind: "inline_svg",
+      src: CLOCK_5_SVG,
+      alt: "An analog clock with all twelve numbers: the long hand points straight up at 12 and the short red hand points at 5.",
+    },
+    {
+      id: "img-clocks-abc",
+      kind: "inline_svg",
+      src: CLOCKS_ABC_SVG,
+      alt: "Three analog clocks labelled A, B and C. Clock A: the long hand points at 12 and the short red hand points at 9. Clock B: the long hand points at 6 and the short red hand is just past 12, halfway to 1. Clock C: the long hand points at 6 and the short red hand is halfway between 2 and 3.",
+    },
+    {
+      id: "img-pool-clocks-330",
+      kind: "inline_svg",
+      src: POOL_CLOCKS_330_SVG,
+      alt: "A digital sign showing 3:30 above three analog clocks labelled A, B and C. Clock A: the long hand points at 12 and the short red hand points at 3. Clock B: the long hand points at 6 and the short red hand is halfway between 3 and 4. Clock C: the short red hand points at 6 and the long hand points at 3.",
+    },
+    {
+      id: "img-hexagon-from-trapezoids",
+      kind: "inline_svg",
+      src: HEXAGON_FROM_TRAPEZOIDS_SVG,
+      alt: "Two red trapezoids, one above the other with a gap between them, then an arrow pointing to the same two trapezoids pushed together along their long sides to make one hexagon.",
+    },
+    {
+      id: "img-triangles-join-choices",
+      kind: "inline_svg",
+      src: TRIANGLES_JOIN_CHOICES_SVG,
+      alt: "Two green triangles side by side, one pointing up and one pointing down, then an arrow and three outlines: A is a large triangle, B is a hexagon and C is a four-sided diamond (a rhombus).",
+    },
+    {
+      id: "img-hexagon-fill-pieces",
+      kind: "inline_svg",
+      src: HEXAGON_FILL_PIECES_SVG,
+      alt: "On the left, three pattern blocks: a red trapezoid, a blue rhombus and a green triangle. On the right, a dashed hexagon outline split by dashed lines into a trapezoid space across the top, a rhombus space at the bottom left and a triangle space at the bottom right.",
+    },
+    {
+      id: "img-house-join-choices",
+      kind: "inline_svg",
+      src: HOUSE_JOIN_CHOICES_SVG,
+      alt: "Three pictures of an orange square and a green triangle, labelled A, B and C. In A the triangle floats above the square with a gap between them. In B the triangle is pushed down so it overlaps the top of the square. In C the triangle sits exactly on the top side of the square, making one house shape.",
+    },
+    {
+      id: "img-hexagon-five-triangles",
+      kind: "inline_svg",
+      src: HEXAGON_FIVE_TRIANGLES_SVG,
+      alt: "A dashed hexagon outline with five green triangles fitted inside and one triangle-shaped space still empty. Beside it are three loose pieces: a green triangle, an orange square and a red trapezoid.",
+    },
+    {
+      id: "img-quilt-diamonds-choices",
+      kind: "inline_svg",
+      src: QUILT_DIAMONDS_CHOICES_SVG,
+      alt: "Three diamond-shaped quilt patches — pink, teal and yellow — each with a dashed seam showing it is made of two triangles, sitting close together around one point. An arrow points to three outlines: A is a triangle, B is a larger slanted diamond and C is a hexagon.",
+    },
+    {
+      id: "img-trapezoid-fill-choices",
+      kind: "inline_svg",
+      src: TRAPEZOID_FILL_CHOICES_SVG,
+      alt: "A dashed trapezoid outline at the top. Below it are three sets of pattern blocks: set A is two green triangles, set B is one blue rhombus and one green triangle, and set C is two blue rhombuses.",
+    },
   ],
   activities: [
     // ─────────────────────────── instruction ───────────────────────────
@@ -189,6 +352,90 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: give the learner three linking-cube trains of ten and four loose cubes; guide them to place each train on the tens mat and each loose cube on the ones mat as the screen counts.",
             responseMode: "manipulation",
             supports: ["linking-cube trains and sorting mats", "hand-over-hand fading prompts"],
+          },
+        },
+      },
+    },
+    // ── instruction added in 2.1.0 (K12-7, agent-authored) ──
+    {
+      id: "math-1-add-inst-01",
+      title: "Add tens with place value: 34 + 20",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "You already know that 34 is 3 tens and 4 ones. Now we use that to add! To find 34 + 20, think of 20 as 2 more rods of ten. Slide the 2 new rods next to the 3 rods: 3 tens and 2 tens make 5 tens. I check the ones cubes: no new cubes came, so the ones stay at 4. 5 tens and 4 ones is 54. So 34 + 20 = 54 — only the tens place changed, because we only added tens.",
+      difficulty: "intro",
+      assetRefs: ["img-rods-34-plus-20"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Look. 34 is three rods and four cubes. Two more rods come: thirty-four, forty-four, fifty-four. The cubes stay four.",
+            responseMode: "pointing",
+            supports: ["each new rod highlights as it is counted", "number word spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the two yellow rods slide over to join the three orange rods. Tap each rod as the tens count plays, then tap the four cubes that did not change.",
+            responseMode: "pointing",
+            supports: ["tap-along highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-time-inst-01",
+      title: "Two hands tell the time",
+      skillId: "ccss-math.1.MD.B.3",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "A clock has two hands. The SHORT hand tells the hour. The LONG hand tells us if it is o'clock or half past. Look at the first clock: the long hand points straight up at 12, so it is an o'clock time, and the short hand points at 10 — it is 10 o'clock. Now look at the second clock: the long hand has gone halfway around, down to the 6. That means half past. The short hand has moved too — it sits between 10 and 11. I check which number the short hand has already passed: it passed 10, so the time is half past 10. On a digital clock these two times look like 10:00 and 10:30.",
+      difficulty: "intro",
+      assetRefs: ["img-clocks-10-and-half-past-10"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Short hand: the hour. Long hand on 12: o'clock. Ten o'clock. Long hand on 6: half past. Short hand just past 10: half past ten.",
+            responseMode: "pointing",
+            supports: ["one hand pulses at a time", "time words spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the short hand pulse, then the long hand, on each clock while its time is shown. Tap the hand that is pulsing.",
+            responseMode: "pointing",
+            supports: ["tap-along highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-geo-inst-01",
+      title: "Shapes join to make new shapes",
+      skillId: "ccss-math.1.G.A.2",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Shapes can be put together to make a brand-new shape. Watch: here are two red trapezoids. I slide them together so their long sides touch all the way along. I check two things. Is there a gap between them? No. Does one piece sit on top of the other? No. So the two trapezoids now make ONE new shape. I count its sides: one, two, three, four, five, six. Six sides — the two trapezoids made a hexagon.",
+      difficulty: "intro",
+      assetRefs: ["img-hexagon-from-trapezoids"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Two trapezoids. Slide together. No gap. No overlap. One new shape: a hexagon.",
+            responseMode: "pointing",
+            supports: ["pieces slide together slowly on screen", "shape name spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the two trapezoids slide together. Tap each side of the new shape as it lights up.",
+            responseMode: "pointing",
+            supports: ["tap-along side highlighting", "no spoken response required"],
           },
         },
       },
@@ -275,6 +522,102 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── guided practice added in 2.1.0 (K12-7, agent-authored) ──
+    {
+      id: "math-1-tens-guided-01",
+      title: "Read the blocks together: tens, then ones",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's read these blocks together. I'll count the rods by tens: 10, 20, 30, 40. Now you count on with the loose cubes, one at a time, starting after 40. Which number do the blocks show?",
+      difficulty: "core",
+      assetRefs: ["img-rods-47"],
+      choices: [
+        { id: "c74", label: "74", correct: false },
+        { id: "c47", label: "47", correct: true },
+        { id: "c11", label: "11", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Rods are tens: ten, twenty, thirty, forty. Count on the cubes. Tap the number.",
+            responseMode: "pointing",
+            supports: ["rods highlight during the tens count", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap each rod as the tens count plays. Then tap each loose cube once, and tap the number the blocks show.",
+            responseMode: "selection",
+            supports: ["loose cubes mark silently when tapped", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-guided-01",
+      title: "Add tens together: 43 + 30",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's add 43 + 30 together. 43 is 4 tens and 3 ones, and 30 is 3 more rods of ten. Count all the rods with me: 4 tens and 3 tens make 7 tens. The ones cubes did not change. What is 43 + 30?",
+      difficulty: "core",
+      assetRefs: ["img-rods-43-plus-30"],
+      choices: [
+        { id: "c46", label: "46", correct: false },
+        { id: "c73", label: "73", correct: true },
+        { id: "c76", label: "76", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "43 plus 30. Tens: four and three make seven tens. Ones stay three. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["rods highlight as they are counted", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each of the seven rods, then the three cubes. Tap the number that shows 43 + 30.",
+            responseMode: "selection",
+            supports: ["tap-each-object counting overlay", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-geo-guided-01",
+      title: "Slide two triangles together",
+      skillId: "ccss-math.1.G.A.2",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's build a new shape together. Slide the two green triangles together so one whole side of each is touching — no gap and no overlap. Trace around the outside of the new shape with me and count its sides: one, two, three, four. Which outline shows the shape the two triangles make?",
+      difficulty: "core",
+      assetRefs: ["img-triangles-join-choices"],
+      choices: [
+        { id: "shape-a", label: "Shape A, the big triangle", correct: false },
+        { id: "shape-b", label: "Shape B, the hexagon", correct: false },
+        { id: "shape-c", label: "Shape C, the diamond", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Two triangles slide together. The new shape has four sides. Tap the shape they make.",
+            responseMode: "pointing",
+            supports: ["learner drags the triangles together before choosing", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag the two triangles together until a whole side touches. Then tap the outline that matches the new shape.",
+            responseMode: "selection",
+            supports: ["snap-together assistance", "large outline targets"],
+          },
+        },
+      },
+    },
     // ────────────────────────── formative checks ────────────────────────
     {
       id: "math-1-form-01",
@@ -338,6 +681,179 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── formative checks added in 2.1.0 (K12-7, agent-authored); each tag names the
+    //    misconception a distractor signals ──
+    {
+      id: "math-1-oa-form-01",
+      title: "Check: balloons float away",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Check time. 15 balloons are tied to the gate. 7 balloons float away. How many balloons are still tied to the gate?",
+      difficulty: "core",
+      tags: [
+        "misconception:c22:adds-instead-of-subtracting",
+        "misconception:c9:counts-back-from-the-start-number",
+      ],
+      choices: [
+        { id: "c9", label: "9", correct: false },
+        { id: "c22", label: "22", correct: false },
+        { id: "c8", label: "8", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "15 balloons. 7 float away. Tap how many are left.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "15 balloons are on the gate. 7 float away. Tap the number that shows how many are still on the gate.",
+            responseMode: "selection",
+            supports: ["balloon counters can be tapped to cross them off, with no spoken count", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-tens-form-01",
+      title: "Check: tens and ones make a number",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Quick check. A number has 7 tens and 5 ones. Which number is it?",
+      difficulty: "core",
+      tags: [
+        "misconception:c57:reverses-tens-and-ones",
+        "misconception:c12:adds-tens-and-ones-as-if-all-were-ones",
+      ],
+      choices: [
+        { id: "c57", label: "57", correct: false },
+        { id: "c75", label: "75", correct: true },
+        { id: "c12", label: "12", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "7 tens. 5 ones. Tap the number.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that has 7 tens and 5 ones.",
+            responseMode: "selection",
+            supports: ["a rod symbol and a cube symbol sit beside the words tens and ones", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-form-01",
+      title: "Check: which place changes?",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Check: think about which place changes. What is 32 + 40?",
+      difficulty: "core",
+      tags: [
+        "misconception:c36:adds-the-tens-to-the-ones-place",
+        "misconception:c76:changes-both-places",
+      ],
+      choices: [
+        { id: "c36", label: "36", correct: false },
+        { id: "c76", label: "76", correct: false },
+        { id: "c72", label: "72", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "32 plus 40. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 32 + 40.",
+            responseMode: "selection",
+            supports: ["the sum stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-time-form-01",
+      title: "Check: read the half-past clock",
+      skillId: "ccss-math.1.MD.B.3",
+      type: "tap",
+      phase: "formative_check",
+      prompt: "Check: look at where both hands point. What time does this clock show?",
+      difficulty: "core",
+      assetRefs: ["img-clock-half-past-11"],
+      tags: [
+        "misconception:t1230:names-the-hour-the-short-hand-has-not-reached",
+        "misconception:t6:reads-the-long-hand-as-the-hour",
+      ],
+      choices: [
+        { id: "t1230", label: "Half past 12", correct: false },
+        { id: "t1130", label: "Half past 11", correct: true },
+        { id: "t6", label: "6 o'clock", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at both hands. Tap the time.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "time cards read aloud on touch"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the card that tells the time on this clock.",
+            responseMode: "selection",
+            supports: ["time cards show the words and the digital time", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-geo-form-01",
+      title: "Check: which join makes one shape?",
+      skillId: "ccss-math.1.G.A.2",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Check: a square and a triangle are put together to make a house shape. Look at the three pictures. Which picture shows the two pieces joined the right way, with no gap and no overlap?",
+      difficulty: "core",
+      assetRefs: ["img-house-join-choices"],
+      tags: [
+        "misconception:picture-a:accepts-a-gap-between-the-pieces",
+        "misconception:picture-b:accepts-pieces-that-overlap",
+      ],
+      choices: [
+        { id: "picture-a", label: "Picture A", correct: false },
+        { id: "picture-b", label: "Picture B", correct: false },
+        { id: "picture-c", label: "Picture C", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Square and triangle make a house. No gap. No overlap. Tap the picture.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "pictures enlarge on touch"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap the picture where the square and the triangle make one shape with no gap and no overlap.",
+            responseMode: "selection",
+            supports: ["pictures enlarge on touch", "large picture targets"],
+          },
+        },
+      },
+    },
     // ────────────────────────────── reteach ─────────────────────────────
     {
       id: "math-1-reteach-01",
@@ -394,6 +910,137 @@ const draft: Omit<ContentPack, "review"> = {
             prompt: "Tap each long rod once. Then tap the number that tells how many rods you tapped.",
             responseMode: "selection",
             supports: ["tap-each-object counting overlay", "large answer targets"],
+          },
+        },
+      },
+    },
+    // ── reteach added in 2.1.0 (K12-7, agent-authored): a different representation, ending
+    //    with the learner trying one step ──
+    {
+      id: "math-1-tens-reteach-01",
+      title: "Reteach: snap ten cubes into a rod",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "Let's go slower, with loose cubes this time. Here are 13 cubes. Count ten of them and snap them together into one rod — that rod is 1 ten. It is still the same ten cubes, just stuck together. Now look at the cubes that did not fit in the rod. How many ones are left over?",
+      difficulty: "intro",
+      assetRefs: ["img-bundle-13"],
+      choices: [
+        { id: "c13", label: "13 ones", correct: false },
+        { id: "c3", label: "3 ones", correct: true },
+        { id: "c1", label: "1 one", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Ten cubes snap into one rod. Count the cubes left over. Tap how many.",
+            responseMode: "pointing",
+            supports: ["snap animation plays slowly", "left-over cubes pulse"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch ten cubes snap into a rod. Tap each cube that is left over, then tap how many are left.",
+            responseMode: "selection",
+            supports: ["tap-each-object counting overlay", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-reteach-01",
+      title: "Reteach: hop by tens on a number line",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "Let's try adding tens a different way — with hops on a number line. To add 24 + 30, start at 24 and make 3 hops of ten: 34... 44... 54. Look at the stops: the tens go up by one on every hop, and the ones stay 4 every time. So 24 + 30 = 54. Now you try one hop: start at 54 and hop one more ten. Where do you land?",
+      difficulty: "intro",
+      assetRefs: ["img-hops-24-plus-30"],
+      choices: [
+        { id: "c55", label: "55", correct: false },
+        { id: "c64", label: "64", correct: true },
+        { id: "c65", label: "65", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Hop by tens: twenty-four, thirty-four, forty-four, fifty-four. One more hop of ten. Tap where you land.",
+            responseMode: "pointing",
+            supports: ["each hop lights up in turn", "stops spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap each stop as its hop lights up. Then tap the number where one more hop of ten from 54 lands.",
+            responseMode: "selection",
+            supports: ["tap-along highlighting", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-time-reteach-01",
+      title: "Reteach: which hour space is the short hand in?",
+      skillId: "ccss-math.1.MD.B.3",
+      type: "tap",
+      phase: "reteach",
+      prompt:
+        "Half-past times can be tricky, so let's look at the short hand all by itself first. On this clock the space between 1 and 2 is coloured yellow — that whole space belongs to 1. The short hand is inside the yellow space: it has passed 1 but has not reached 2 yet, so the hour is still 1. Now you do the last step. The long hand points down at the 6. What time is it?",
+      difficulty: "intro",
+      assetRefs: ["img-clock-half-past-1-zone"],
+      choices: [
+        { id: "t1", label: "1 o'clock", correct: false },
+        { id: "t230", label: "Half past 2", correct: false },
+        { id: "t130", label: "Half past 1", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Short hand is in the 1 space. Long hand is on 6. Tap the time.",
+            responseMode: "pointing",
+            supports: ["yellow hour space pulses", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap the yellow space where the short hand sits. Then tap the time card that matches the clock.",
+            responseMode: "selection",
+            supports: ["yellow hour space pulses", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-geo-reteach-01",
+      title: "Reteach: fill the hexagon one piece at a time",
+      skillId: "ccss-math.1.G.A.2",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "Let's build slowly, one piece at a time. This hexagon outline is being filled with small green triangles. Each time, we turn the triangle until its sides line up with the space — one, two, three, four, five triangles are in. One space is still empty. Look at the empty space: it has three sides. Which loose piece fits it with no gap?",
+      difficulty: "intro",
+      assetRefs: ["img-hexagon-five-triangles"],
+      choices: [
+        { id: "piece-triangle", label: "The triangle", correct: true },
+        { id: "piece-square", label: "The square", correct: false },
+        { id: "piece-trapezoid", label: "The trapezoid", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Five triangles are in. One space is empty. Tap the piece that fits.",
+            responseMode: "pointing",
+            supports: ["empty space pulses", "piece names spoken on touch"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag a loose piece onto the empty space to try it. Tap the piece that fits with no gap.",
+            responseMode: "selection",
+            supports: ["pieces that do not fit slide back gently", "large piece targets"],
           },
         },
       },
@@ -519,6 +1166,193 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── independent practice added in 2.1.0 (K12-7, agent-authored) ──
+    // Promoted from the nova draft supplement (was draft-math-1-oa-ind-01); see the review notes
+    // for the three fixes made on promotion.
+    {
+      id: "math-1-oa-ind-01",
+      title: "Frogs on the log",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "There are 7 frogs on a log. Then 6 more frogs hop over to join them. How many frogs are there in all now?",
+      difficulty: "core",
+      assetRefs: ["img-frog-counters-7-plus-6"],
+      choices: [
+        { id: "thirteen", label: "13", correct: true },
+        { id: "twelve", label: "12", correct: false },
+        { id: "one", label: "1", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "7 frogs. 6 more hop over. Tap how many frogs now.",
+            responseMode: "pointing",
+            supports: ["frog counters highlight when touched", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Seven frogs sit on the log and six more hop over. Tap each frog counter once to count them, then tap the number that tells how many frogs in all.",
+            responseMode: "selection",
+            supports: ["silent tap-to-count marking on the frog counters", "large number answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-tens-ind-01",
+      title: "Which number do the blocks show?",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "Your turn, on your own. Look at the rods and the loose cubes. Which number do these blocks show?",
+      difficulty: "core",
+      assetRefs: ["img-rods-58"],
+      choices: [
+        { id: "c85", label: "85", correct: false },
+        { id: "c508", label: "508", correct: false },
+        { id: "c58", label: "58", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at the rods and the cubes. Tap the number they show.",
+            responseMode: "pointing",
+            supports: ["blocks mark silently when touched", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each rod and each cube once. Then tap the number the blocks show.",
+            responseMode: "selection",
+            supports: ["silent tap-to-count marking on the blocks", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-tens-ind-02",
+      title: "Tens and ones inside 71",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt: "Think about the number 71. How many tens and how many ones is it made of?",
+      difficulty: "core",
+      choices: [
+        { id: "t1o7", label: "1 ten and 7 ones", correct: false },
+        { id: "t7o1", label: "7 tens and 1 one", correct: true },
+        { id: "t70o1", label: "70 tens and 1 one", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "The number 71. Tap its tens and ones.",
+            responseMode: "pointing",
+            supports: ["each choice read aloud on touch", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the number 71. Tap the card that shows its tens and ones.",
+            responseMode: "selection",
+            supports: ["each choice read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-ind-01",
+      title: "Add tens on your own: 36 + 40",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt: "Solve this one on your own. The blocks show 36 and 40. What is 36 + 40?",
+      difficulty: "core",
+      assetRefs: ["img-rods-36-plus-40"],
+      choices: [
+        { id: "c40", label: "40", correct: false },
+        { id: "c76", label: "76", correct: true },
+        { id: "c66", label: "66", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "36 plus 40. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["blocks mark silently when touched", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each rod and each cube once. Then tap the number that shows 36 + 40.",
+            responseMode: "selection",
+            supports: ["silent tap-to-count marking on the blocks", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-time-ind-01",
+      title: "Read the o'clock time on your own",
+      skillId: "ccss-math.1.MD.B.3",
+      type: "tap",
+      phase: "independent_practice",
+      prompt:
+        "Your turn, with no hints. Look at both hands on this clock. Which digital time does the clock show?",
+      difficulty: "core",
+      assetRefs: ["img-clock-5"],
+      choices: [
+        { id: "t1200", label: "12:00", correct: false },
+        { id: "t530", label: "5:30", correct: false },
+        { id: "t500", label: "5:00", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Read the clock. Tap the time it shows.",
+            responseMode: "pointing",
+            supports: ["time cards read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the digital time that matches this clock.",
+            responseMode: "selection",
+            supports: ["time cards read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-geo-ind-01",
+      title: "Fill the hexagon with three different pieces",
+      skillId: "ccss-math.1.G.A.2",
+      type: "drag_drop",
+      phase: "independent_practice",
+      prompt:
+        "Build it on your own. Fill the dashed hexagon outline with no gaps and no overlaps: drag the red trapezoid, the blue rhombus — the diamond shape — and the green triangle to the spaces where they fit.",
+      difficulty: "core",
+      assetRefs: ["img-hexagon-fill-pieces"],
+      choices: [
+        { id: "piece-rhombus", label: "Blue rhombus", value: "zone-bottom-left" },
+        { id: "piece-trapezoid", label: "Red trapezoid", value: "zone-top" },
+        { id: "piece-triangle", label: "Green triangle", value: "zone-bottom-right" },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three pieces. One hexagon. Drag each piece to the space where it fits.",
+            responseMode: "manipulation",
+            supports: ["piece names spoken on touch", "outline flashes when a piece fits"],
+          },
+          NON_VERBAL: {
+            prompt: "Drag each piece onto the dashed hexagon until it is full, with no gaps.",
+            responseMode: "manipulation",
+            supports: ["snap-to-zone assistance", "outline flashes when a piece fits"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── transfer ───────────────────────────
     {
       id: "math-1-trans-01",
@@ -608,6 +1442,138 @@ const draft: Omit<ContentPack, "review"> = {
               "Make bundles of ten, then hold up fingers or point to show how many bundles you made; show the extras to the camera.",
             responseMode: "gesture",
             supports: ["show-to-camera response accepted", "facilitator confirms the bundles"],
+          },
+        },
+      },
+    },
+    // ── transfer added in 2.1.0 (K12-7, agent-authored); each is tagged with its context ──
+    // Promoted from the nova draft supplement (was draft-math-1-oa-trans-01); see the review notes
+    // for the two fixes made on promotion.
+    {
+      id: "math-1-oa-trans-01",
+      title: "Board-game points: how many more?",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "New kind of problem! In a board game, Zoe has 15 points and Sam has 9 points. How many MORE points does Zoe have than Sam?",
+      difficulty: "stretch",
+      tags: ["context:board-game"],
+      choices: [
+        { id: "six", label: "6 more points", correct: true },
+        { id: "twentyfour", label: "24 more points", correct: false },
+        { id: "five", label: "5 more points", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Zoe 15. Sam 9. How many more for Zoe? Tap the number.",
+            responseMode: "pointing",
+            supports: ["two counter rows can be lined up to compare", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Zoe has 15 counters and Sam has 9. Line the two rows up if you like, then tap how many more Zoe has.",
+            responseMode: "selection",
+            supports: ["movable counter rows for Zoe and Sam", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-trans-01",
+      title: "Seed rows in the school garden",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "In the school garden, Omar has planted 27 seeds. Then he plants 5 more rows, with 10 seeds in each row. How many seeds has Omar planted now?",
+      difficulty: "stretch",
+      tags: ["context:school-garden"],
+      choices: [
+        { id: "c32", label: "32 seeds", correct: false },
+        { id: "c77", label: "77 seeds", correct: true },
+        { id: "c37", label: "37 seeds", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "27 seeds. 5 more rows of ten. Tap how many seeds now.",
+            responseMode: "pointing",
+            supports: ["each new row pictured as a strip of ten seeds", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Omar has 27 seeds planted. Five more rows of ten seeds go in. Tap the number that shows all the seeds.",
+            responseMode: "selection",
+            supports: ["each new row pictured as a strip of ten seeds", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-time-trans-01",
+      title: "The swimming-pool sign",
+      skillId: "ccss-math.1.MD.B.3",
+      type: "tap",
+      phase: "transfer",
+      prompt:
+        "At the swimming pool, a digital sign says lessons start at 3:30. Three wall clocks hang in the hall. Which clock shows the same time as the sign?",
+      difficulty: "stretch",
+      assetRefs: ["img-pool-clocks-330"],
+      tags: ["context:swimming-pool"],
+      choices: [
+        { id: "clock-a", label: "Clock A", correct: false },
+        { id: "clock-b", label: "Clock B", correct: true },
+        { id: "clock-c", label: "Clock C", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "The sign says 3:30. Tap the clock that shows 3:30.",
+            responseMode: "pointing",
+            supports: ["sign time read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the sign: 3:30. Tap the wall clock that shows the same time.",
+            responseMode: "selection",
+            supports: ["sign and clocks stay on screen together", "large clock targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-geo-trans-01",
+      title: "Quilt patches make a new block",
+      skillId: "ccss-math.1.G.A.2",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "At the quilt table, Rosa sews 2 triangle patches together to make one diamond patch. She makes 3 diamond patches like that. Now she slides the 3 diamonds together around one point, with no gaps. Which outline shows her finished quilt block?",
+      difficulty: "stretch",
+      assetRefs: ["img-quilt-diamonds-choices"],
+      tags: ["context:quilt-making"],
+      choices: [
+        { id: "outline-a", label: "Outline A, a triangle", correct: false },
+        { id: "outline-b", label: "Outline B, a bigger diamond", correct: false },
+        { id: "outline-c", label: "Outline C, a hexagon", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three diamond patches slide together around one point. Tap the shape they make.",
+            responseMode: "pointing",
+            supports: ["patches can be dragged by the learner", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag the three diamond patches together around one point. Then tap the outline that matches the block you made.",
+            responseMode: "selection",
+            supports: ["patches can be dragged by the learner", "large outline targets"],
           },
         },
       },
@@ -817,13 +1783,305 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── summative evidence added in 2.1.0 (K12-7, agent-authored): each rubric scores the
+    //    answer the prompt asks for plus how much help was needed ──
+    {
+      id: "math-1-tens-summ-01",
+      title: "Show what you know: find the tray for 42",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt:
+        "Show what you know. Three trays hold rods of ten and loose ones cubes. Which tray shows the number 42?",
+      difficulty: "core",
+      assetRefs: ["img-trays-42"],
+      choices: [
+        { id: "tray-a", label: "Tray A", correct: false },
+        { id: "tray-b", label: "Tray B", correct: true },
+        { id: "tray-c", label: "Tray C", correct: false },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "numeral-to-model",
+            description: "Matches the numeral 42 to the tray that holds 4 tens and 2 ones",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor:
+                  "Picks Tray A (2 rods and 4 cubes) or Tray C (6 loose cubes); does not yet link the 4 in 42 to four rods of ten.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Picks Tray B after first choosing another tray and counting the rods and cubes again.",
+              },
+              { score: 3, label: "Secure", descriptor: "Picks Tray B on the first choice." },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to choose the tray",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Find 42. Tap the tray that shows 42.",
+            responseMode: "pointing",
+            supports: ["tray letters spoken on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the tray that shows the number 42.",
+            responseMode: "selection",
+            supports: ["the numeral 42 stays on screen beside the trays", "large tray targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-summ-01",
+      title: "Show what you know: 56 + 30",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt: "Show what you know. What is 56 + 30?",
+      difficulty: "core",
+      choices: [
+        { id: "c59", label: "59", correct: false },
+        { id: "c86", label: "86", correct: true },
+        { id: "c89", label: "89", correct: false },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "place-value-addition",
+            description: "Adds 3 tens to 56 and keeps the 6 ones unchanged",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor: "Chooses 59 or 89; does not yet add the tens to the tens place only.",
+              },
+              { score: 2, label: "Developing", descriptor: "Chooses 86 after changing a first choice." },
+              { score: 3, label: "Secure", descriptor: "Chooses 86 on the first attempt." },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to find the sum",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "56 plus 30. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 56 + 30.",
+            responseMode: "selection",
+            supports: ["the sum stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-time-summ-01",
+      title: "Show what you know: match the time cards",
+      skillId: "ccss-math.1.MD.B.3",
+      type: "drag_drop",
+      phase: "summative",
+      prompt:
+        "Show what you know. Three clocks show three different times. Drag each time card onto the clock that shows that time.",
+      difficulty: "core",
+      assetRefs: ["img-clocks-abc"],
+      choices: [
+        { id: "card-230", label: "Half past 2", value: "zone-clock-c" },
+        { id: "card-9", label: "9 o'clock", value: "zone-clock-a" },
+        { id: "card-1230", label: "Half past 12", value: "zone-clock-b" },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "clock-reading",
+            description: "Matches each time card to the clock that shows that hour or half-hour time",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor:
+                  "Places one card or none on its clock; does not yet read the hour from the short hand together with o'clock or half past from the long hand.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Places all three cards on their clocks after moving at least one card to a different clock.",
+              },
+              { score: 3, label: "Secure", descriptor: "Places all three cards on their clocks on the first try." },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to match the time cards",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three clocks. Three time cards. Put each card on its clock.",
+            responseMode: "manipulation",
+            supports: ["time cards read aloud on touch", "snap-to-clock assistance"],
+          },
+          NON_VERBAL: {
+            prompt: "Drag each time card onto the clock that shows that time.",
+            responseMode: "manipulation",
+            supports: ["time cards show the words and the digital time", "snap-to-clock assistance"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-geo-summ-01",
+      title: "Show what you know: fill the trapezoid",
+      skillId: "ccss-math.1.G.A.2",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt:
+        "Show what you know. Look at the dashed trapezoid outline at the top. Which set of pieces fills it exactly, with no gaps and nothing sticking out?",
+      difficulty: "core",
+      assetRefs: ["img-trapezoid-fill-choices"],
+      choices: [
+        { id: "set-a", label: "Set A", correct: false },
+        { id: "set-b", label: "Set B", correct: true },
+        { id: "set-c", label: "Set C", correct: false },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "composition",
+            description: "Chooses the pieces that compose the trapezoid exactly",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor:
+                  "Chooses Set A (two triangles leave a gap) or Set C (two rhombuses stick out); does not yet match the pieces to the whole outline.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Chooses Set B after first trying another set against the outline.",
+              },
+              { score: 3, label: "Secure", descriptor: "Chooses Set B on the first choice." },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to choose the pieces",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Fill the trapezoid. No gaps. Nothing sticking out. Tap the set that fits.",
+            responseMode: "pointing",
+            supports: ["sets can be dragged onto the outline to try them", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag the pieces onto the dashed trapezoid to try them. Tap the set that fills it with no gaps and nothing sticking out.",
+            responseMode: "selection",
+            supports: ["sets can be dragged onto the outline to try them", "large set targets"],
+          },
+        },
+      },
+    },
   ],
 };
 
 export const math1Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
-  reviewedAt: "2026-07-01T00:00:00Z",
+  reviewedAt: "2026-11-16T00:00:00Z",
   standards: [
     "ccss-math.1.OA.A.1",
     "ccss-math.1.NBT.B.2",
@@ -832,5 +2090,6 @@ export const math1Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-math.1.G.A.2",
   ],
   releaseNotes:
+    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.1.OA.A.1, ccss-math.1.NBT.B.2, ccss-math.1.NBT.C.4, ccss-math.1.MD.B.3 and ccss-math.1.G.A.2 by adding 27 activities and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
     "Version 2.0.0: replaces the 6-item placeholder with a complete grade-1 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering counting on, tens-and-ones place value, adding multiples of ten, clock reading to the hour and half-hour, and shape composition — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
 });

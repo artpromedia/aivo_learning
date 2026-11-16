@@ -13,6 +13,19 @@
  * checksum-verified by the publish floor. Every activity declares its
  * functioning levels explicitly, and every LOW_VERBAL / NON_VERBAL /
  * PRE_SYMBOLIC claim carries an authored variant.
+ *
+ * Version 2.1.0 (K12-7) completes the seven-phase loop for all five skills at
+ * the four levels the math tutor declares (STANDARD, SUPPORTED, LOW_VERBAL,
+ * NON_VERBAL). It only ADDS activities — each addition sits at the end of its
+ * phase section under an "added in 2.1.0" comment, with ids of the form
+ * `math-2-<skill>-<phase>-<nn>` (facts, pv, addsub, meas, geo) — and no 2.0.0
+ * activity was changed. Two of the additions were promoted from the nova
+ * draft supplement. Four more (`math-2-prereq-*`) are prerequisite probes:
+ * formative checks that carry the grade-1 skill ids ccss-math.1.OA.A.1 and
+ * ccss-math.1.NBT.B.2, so the planner can check the graph prerequisite of
+ * 2.OA.B.2 and 2.NBT.A.1 before teaching; this pack does not teach those two
+ * skills. The additions are agent-authored; the review notes are in
+ * docs/curriculum/k12-7/review/math-2-fall-2026.md.
  */
 import type { ContentPack } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
@@ -23,11 +36,34 @@ const RULER_PENCIL_11_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 
 const RULER_CRAYON_2_TO_9_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='65' y='17' width='163' height='14' fill='#e55' stroke='#922'/><polygon points='228,17 240,24 228,31' fill='#e55' stroke='#922'/><rect x='10' y='45' width='320' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><line x1='65' y1='38' x2='65' y2='45' stroke='#22c' stroke-width='2'/><line x1='240' y1='38' x2='240' y2='45' stroke='#22c' stroke-width='2'/></svg>`;
 const SHAPE_SET_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 85'><polygon points='40,8 68,29 58,63 22,63 12,29' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='120,8 146,23 146,53 120,68 94,53 94,23' fill='#39c' stroke='#036' stroke-width='2'/><rect x='170' y='13' width='50' height='50' fill='#9c3' stroke='#360' stroke-width='2'/></svg>`;
 const REGROUP_38_PLUS_25_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 90'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='60' y='10' width='12' height='12'/><rect x='60' y='26' width='12' height='12'/><rect x='60' y='42' width='12' height='12'/><rect x='60' y='58' width='12' height='12'/><rect x='76' y='10' width='12' height='12'/><rect x='76' y='26' width='12' height='12'/><rect x='76' y='42' width='12' height='12'/><rect x='76' y='58' width='12' height='12'/></g><text x='100' y='47' font-size='26' fill='#333'>+</text><g fill='#f90' stroke='#963'><rect x='125' y='10' width='12' height='60'/><rect x='142' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='163' y='10' width='12' height='12'/><rect x='163' y='26' width='12' height='12'/><rect x='163' y='42' width='12' height='12'/><rect x='163' y='58' width='12' height='12'/><rect x='179' y='10' width='12' height='12'/></g></svg>`;
+const TEN_FRAMES_7_PLUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 100'><g stroke='#333' fill='none'><rect x='5' y='5' width='150' height='60'/><path d='M35 5v60M65 5v60M95 5v60M125 5v60M5 35h150'/><rect x='180' y='5' width='150' height='60'/><path d='M210 5v60M240 5v60M270 5v60M300 5v60M180 35h150'/></g><g fill='#63c'><circle cx='20' cy='20' r='10'/><circle cx='50' cy='20' r='10'/><circle cx='80' cy='20' r='10'/><circle cx='110' cy='20' r='10'/><circle cx='140' cy='20' r='10'/><circle cx='20' cy='50' r='10'/><circle cx='50' cy='50' r='10'/></g><g fill='#e73'><circle cx='195' cy='20' r='10'/><circle cx='225' cy='20' r='10'/><circle cx='255' cy='20' r='10'/><circle cx='285' cy='20' r='10'/><circle cx='315' cy='20' r='10'/></g><path d='M225 34q-45 62-108 22' stroke='#c22' stroke-width='3' fill='none'/><polygon points='112,48 127,52 118,63' fill='#c22'/></svg>`;
+const TEN_FRAMES_8_PLUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 72'><g stroke='#333' fill='none'><rect x='5' y='5' width='150' height='60'/><path d='M35 5v60M65 5v60M95 5v60M125 5v60M5 35h150'/><rect x='180' y='5' width='150' height='60'/><path d='M210 5v60M240 5v60M270 5v60M300 5v60M180 35h150'/></g><g fill='#63c'><circle cx='20' cy='20' r='10'/><circle cx='50' cy='20' r='10'/><circle cx='80' cy='20' r='10'/><circle cx='110' cy='20' r='10'/><circle cx='140' cy='20' r='10'/><circle cx='20' cy='50' r='10'/><circle cx='50' cy='50' r='10'/><circle cx='80' cy='50' r='10'/></g><g fill='#e73'><circle cx='195' cy='20' r='10'/><circle cx='225' cy='20' r='10'/><circle cx='255' cy='20' r='10'/><circle cx='285' cy='20' r='10'/><circle cx='315' cy='20' r='10'/></g></svg>`;
+const NUMBER_LINE_8_PLUS_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 325 82'><path d='M6 52h313' stroke='#333' stroke-width='2'/><path stroke='#333' d='M12 46v12M27 46v12M42 46v12M57 46v12M72 46v12M87 46v12M102 46v12M117 46v12M132 46v12M147 46v12M162 46v12M177 46v12M192 46v12M207 46v12M222 46v12M237 46v12M252 46v12M267 46v12M282 46v12M297 46v12M312 46v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='12' y='72'>0</text><text x='27' y='72'>1</text><text x='42' y='72'>2</text><text x='57' y='72'>3</text><text x='72' y='72'>4</text><text x='87' y='72'>5</text><text x='102' y='72'>6</text><text x='117' y='72'>7</text><text x='132' y='72'>8</text><text x='147' y='72'>9</text><text x='162' y='72'>10</text><text x='177' y='72'>11</text><text x='192' y='72'>12</text><text x='207' y='72'>13</text><text x='222' y='72'>14</text><text x='237' y='72'>15</text><text x='252' y='72'>16</text><text x='267' y='72'>17</text><text x='282' y='72'>18</text><text x='297' y='72'>19</text><text x='312' y='72'>20</text></g><path d='M132 44Q147 18 162 44M162 44Q192 4 222 44' fill='none' stroke='#36c' stroke-width='3'/><g font-size='11' fill='#36c' text-anchor='middle' font-weight='bold'><text x='147' y='22'>+2</text><text x='192' y='14'>+4</text></g><g fill='#c22'><circle cx='132' cy='52' r='4'/><circle cx='162' cy='52' r='4'/><circle cx='222' cy='52' r='4'/></g></svg>`;
+const BLOCKS_305_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='62' y='30' width='50' height='50'/><rect x='119' y='30' width='50' height='50'/></g><path stroke='#963' d='M15 30v50M25 30v50M35 30v50M45 30v50M5 40h50M5 50h50M5 60h50M5 70h50M72 30v50M82 30v50M92 30v50M102 30v50M62 40h50M62 50h50M62 60h50M62 70h50M129 30v50M139 30v50M149 30v50M159 30v50M119 40h50M119 50h50M119 60h50M119 70h50'/><g fill='#3a7' stroke='#153'><rect x='195' y='36' width='13' height='13'/><rect x='215' y='36' width='13' height='13'/><rect x='235' y='36' width='13' height='13'/><rect x='195' y='58' width='13' height='13'/><rect x='215' y='58' width='13' height='13'/></g></svg>`;
+const BLOCKS_420_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 275 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='62' y='30' width='50' height='50'/><rect x='119' y='30' width='50' height='50'/><rect x='176' y='30' width='50' height='50'/></g><path stroke='#963' d='M15 30v50M25 30v50M35 30v50M45 30v50M5 40h50M5 50h50M5 60h50M5 70h50M72 30v50M82 30v50M92 30v50M102 30v50M62 40h50M62 50h50M62 60h50M62 70h50M129 30v50M139 30v50M149 30v50M159 30v50M119 40h50M119 50h50M119 60h50M119 70h50M186 30v50M196 30v50M206 30v50M216 30v50M176 40h50M176 50h50M176 60h50M176 70h50'/><g fill='#f90' stroke='#963'><rect x='240' y='30' width='12' height='50'/><rect x='258' y='30' width='12' height='50'/></g></svg>`;
+const PLACE_VALUE_CHART_134_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 128'><rect x='5' y='5' width='280' height='118' fill='#fff' stroke='#333'/><path stroke='#333' d='M105 5v118M195 5v118M5 27h280M5 97h280'/><g font-size='11' fill='#333' text-anchor='middle'><text x='55' y='20'>hundreds</text><text x='150' y='20'>tens</text><text x='240' y='20'>ones</text></g><g fill='#fc6' stroke='#963'><rect x='30' y='37' width='50' height='50'/></g><path stroke='#963' d='M40 37v50M50 37v50M60 37v50M70 37v50M30 47h50M30 57h50M30 67h50M30 77h50'/><g fill='#f90' stroke='#963'><rect x='127' y='37' width='12' height='50'/><rect x='144' y='37' width='12' height='50'/><rect x='161' y='37' width='12' height='50'/></g><g fill='#3a7' stroke='#153'><rect x='222' y='44' width='13' height='13'/><rect x='242' y='44' width='13' height='13'/><rect x='222' y='66' width='13' height='13'/><rect x='242' y='66' width='13' height='13'/></g><g font-size='18' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='117'>1</text><text x='150' y='117'>3</text><text x='240' y='117'>4</text></g></svg>`;
+const JOTTING_26_PLUS_17_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 118'><rect x='4' y='4' width='222' height='110' rx='6' fill='#fffbe8' stroke='#ba6'/><g font-family='monospace' font-size='15'><text x='16' y='28' fill='#333' font-weight='bold'>26 + 17</text><text x='16' y='54' fill='#b50'>tens: 20 + 10 = 30</text><text x='16' y='78' fill='#273'>ones:  6 +  7 = 13</text><text x='16' y='104' fill='#333' font-weight='bold'>30 + 13 = 43</text></g></svg>`;
+const TRADE_52_MINUS_17_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/><rect x='73' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='95' y='58' width='12' height='12'/><rect x='111' y='58' width='12' height='12'/></g><path d='M134 40h20' stroke='#333' stroke-width='3'/><polygon points='154,34 166,40 154,46' fill='#333'/><g fill='#f90' stroke='#963'><rect x='178' y='10' width='12' height='60'/><rect x='195' y='10' width='12' height='60'/><rect x='212' y='10' width='12' height='60'/><rect x='229' y='10' width='12' height='60'/></g><g fill='#9d6' stroke='#472'><rect x='250' y='10' width='12' height='12'/><rect x='250' y='26' width='12' height='12'/><rect x='250' y='42' width='12' height='12'/><rect x='250' y='58' width='12' height='12'/><rect x='266' y='10' width='12' height='12'/><rect x='266' y='26' width='12' height='12'/><rect x='266' y='42' width='12' height='12'/><rect x='266' y='58' width='12' height='12'/><rect x='282' y='10' width='12' height='12'/><rect x='282' y='26' width='12' height='12'/></g><g fill='#3a7' stroke='#153'><rect x='282' y='42' width='12' height='12'/><rect x='282' y='58' width='12' height='12'/></g></svg>`;
+const REGROUP_45_PLUS_28_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='77' y='10' width='12' height='12'/><rect x='77' y='26' width='12' height='12'/><rect x='77' y='42' width='12' height='12'/><rect x='77' y='58' width='12' height='12'/><rect x='93' y='10' width='12' height='12'/></g><text x='122' y='49' font-size='26' fill='#333' text-anchor='middle'>+</text><g fill='#f90' stroke='#963'><rect x='140' y='10' width='12' height='60'/><rect x='157' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='178' y='10' width='12' height='12'/><rect x='178' y='26' width='12' height='12'/><rect x='178' y='42' width='12' height='12'/><rect x='178' y='58' width='12' height='12'/><rect x='194' y='10' width='12' height='12'/><rect x='194' y='26' width='12' height='12'/><rect x='194' y='42' width='12' height='12'/><rect x='194' y='58' width='12' height='12'/></g></svg>`;
+const TRADE_54_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/></g><g fill='#9d6' stroke='#472'><rect x='80' y='10' width='12' height='12'/><rect x='80' y='26' width='12' height='12'/><rect x='80' y='42' width='12' height='12'/><rect x='80' y='58' width='12' height='12'/><rect x='96' y='10' width='12' height='12'/><rect x='96' y='26' width='12' height='12'/><rect x='96' y='42' width='12' height='12'/><rect x='96' y='58' width='12' height='12'/><rect x='112' y='10' width='12' height='12'/><rect x='112' y='26' width='12' height='12'/></g><g fill='#3a7' stroke='#153'><rect x='112' y='42' width='12' height='12'/><rect x='112' y='58' width='12' height='12'/><rect x='128' y='42' width='12' height='12'/><rect x='128' y='58' width='12' height='12'/></g></svg>`;
+const BLOCKS_83_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/><rect x='73' y='10' width='12' height='60'/><rect x='90' y='10' width='12' height='60'/><rect x='107' y='10' width='12' height='60'/><rect x='124' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='148' y='58' width='12' height='12'/><rect x='164' y='58' width='12' height='12'/><rect x='180' y='58' width='12' height='12'/></g></svg>`;
+const COUNT_UP_18_TO_43_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 92'><path d='M12 60h316' stroke='#333' stroke-width='2'/><path stroke='#333' stroke-width='2' d='M30 53v14M80 53v14M250 53v14M310 53v14'/><path d='M30 54Q55 22 80 54M80 54Q165 4 250 54M250 54Q280 22 310 54' fill='none' stroke='#36c' stroke-width='3'/><g font-size='12' fill='#36c' text-anchor='middle' font-weight='bold'><text x='55' y='28'>+2</text><text x='165' y='22'>+20</text><text x='280' y='28'>+3</text></g><g font-size='14' fill='#333' text-anchor='middle'><text x='30' y='84'>18</text><text x='80' y='84'>20</text><text x='250' y='84'>40</text><text x='310' y='84'>43</text></g></svg>`;
+const RULER_ERASER_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='13' width='125' height='20' rx='3' fill='#f9b' stroke='#b57'/><rect x='15' y='13' width='40' height='20' rx='3' fill='#7ad' stroke='#b57'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='140' y1='37' x2='140' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_LEAF_NEAR_7_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><path d='M15 24Q100 2 185 24Q100 46 15 24Z' fill='#6b4' stroke='#362'/><path d='M15 24H185' stroke='#362'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='38' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='185' y1='30' x2='185' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_MARKER_NEAR_8_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='173' height='16' rx='3' fill='#36c' stroke='#124'/><rect x='188' y='18' width='12' height='10' fill='#ccd' stroke='#124'/><polygon points='200,18 210,23 200,28' fill='#124'/><rect x='10' y='45' width='310' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='210' y1='30' x2='210' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_COMB_NEAR_10_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='12' width='245' height='9' fill='#a63' stroke='#531'/><path stroke='#531' stroke-width='2' d='M19 21v12M26.9 21v12M34.8 21v12M42.7 21v12M50.6 21v12M58.5 21v12M66.4 21v12M74.3 21v12M82.2 21v12M90.1 21v12M98 21v12M105.9 21v12M113.8 21v12M121.7 21v12M129.6 21v12M137.5 21v12M145.4 21v12M153.3 21v12M161.2 21v12M169.1 21v12M177 21v12M184.9 21v12M192.8 21v12M200.7 21v12M208.6 21v12M216.5 21v12M224.4 21v12M232.3 21v12M240.2 21v12M248.1 21v12M256 21v12'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='260' y1='36' x2='260' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_THREE_THINGS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 128'><g font-size='13' font-weight='bold' fill='#333' text-anchor='middle'><text x='12' y='21'>A</text><text x='12' y='43'>B</text><text x='12' y='65'>C</text></g><g fill='#c5e' stroke='#727'><circle cx='38.25' cy='16' r='6.25'/><circle cx='50.75' cy='16' r='6.25'/><circle cx='63.25' cy='16' r='6.25'/><circle cx='75.75' cy='16' r='6.25'/><circle cx='88.25' cy='16' r='6.25'/><circle cx='100.75' cy='16' r='6.25'/><circle cx='113.25' cy='16' r='6.25'/><circle cx='125.75' cy='16' r='6.25'/></g><rect x='32' y='33' width='175' height='11' fill='#fff' stroke='#c33' stroke-width='2'/><path stroke='#c33' stroke-width='3' d='M52 33l8 11M80 33l8 11M108 33l8 11M136 33l8 11M164 33l8 11M192 33l8 11'/><rect x='32' y='54' width='250' height='12' fill='#fb3' stroke='#a60'/><rect x='27' y='80' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M32 80v12M57 80v12M82 80v12M107 80v12M132 80v12M157 80v12M182 80v12M207 80v12M232 80v12M257 80v12M282 80v12M307 80v12M332 80v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='32' y='107'>0</text><text x='57' y='107'>1</text><text x='82' y='107'>2</text><text x='107' y='107'>3</text><text x='132' y='107'>4</text><text x='157' y='107'>5</text><text x='182' y='107'>6</text><text x='207' y='107'>7</text><text x='232' y='107'>8</text><text x='257' y='107'>9</text><text x='282' y='107'>10</text><text x='307' y='107'>11</text><text x='332' y='107'>12</text></g><text x='319.5' y='90' font-size='8' fill='#555' text-anchor='middle'>cm</text><g stroke='#555' stroke-dasharray='3 3'><path d='M132 16v64M207 38v42M282 60v20'/></g><line x1='32' y1='6' x2='32' y2='80' stroke='#555' stroke-width='2'/></svg>`;
+const RULER_FEATHER_7_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><path d='M15 24Q60 6 160 12Q184 16 190 24Q184 32 160 36Q60 42 15 24Z' fill='#9cf' stroke='#369'/><path d='M15 24H190' stroke='#369' stroke-width='2'/><rect x='10' y='45' width='310' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='38' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='190' y1='34' x2='190' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_CUBES_PAPERCLIP_4_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 112'><rect x='15' y='4' width='100' height='14' rx='7' fill='none' stroke='#778' stroke-width='3'/><rect x='27' y='8' width='76' height='6' rx='3' fill='none' stroke='#778' stroke-width='2'/><g stroke='#333'><rect x='15' y='26' width='25' height='25' fill='#6cf'/><rect x='40' y='26' width='25' height='25' fill='#fc6'/><rect x='65' y='26' width='25' height='25' fill='#6cf'/><rect x='90' y='26' width='25' height='25' fill='#fc6'/></g><g font-size='12' fill='#333' text-anchor='middle' font-weight='bold'><text x='27.5' y='43'>1</text><text x='52.5' y='43'>2</text><text x='77.5' y='43'>3</text><text x='102.5' y='43'>4</text></g><rect x='10' y='60' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 60v12M40 60v12M65 60v12M90 60v12M115 60v12M140 60v12M165 60v12M190 60v12M215 60v12M240 60v12M265 60v12M290 60v12M315 60v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='87'>0</text><text x='40' y='87'>1</text><text x='65' y='87'>2</text><text x='90' y='87'>3</text><text x='115' y='87'>4</text><text x='140' y='87'>5</text><text x='165' y='87'>6</text><text x='190' y='87'>7</text><text x='215' y='87'>8</text><text x='240' y='87'>9</text><text x='265' y='87'>10</text><text x='290' y='87'>11</text><text x='315' y='87'>12</text></g><text x='302.5' y='70' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='51' x2='15' y2='60' stroke='#c22' stroke-width='2'/><line x1='115' y1='51' x2='115' y2='60' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_RIBBON_9_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='225' height='16' fill='#a6d' stroke='#539'/><path d='M15 23H240' stroke='#d9f' stroke-width='3'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='240' y1='37' x2='240' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const TAPE_BEAN_PLANT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 250'><rect x='20' y='26' width='36' height='212' fill='#fe9' stroke='#333'/><path stroke='#333' d='M20 232h14M20 212h14M20 192h14M20 172h14M20 152h14M20 132h14M20 112h14M20 92h14M20 72h14M20 52h14M20 32h14'/><g font-size='10' fill='#333' text-anchor='middle'><text x='45' y='235.5'>0</text><text x='45' y='215.5'>1</text><text x='45' y='195.5'>2</text><text x='45' y='175.5'>3</text><text x='45' y='155.5'>4</text><text x='45' y='135.5'>5</text><text x='45' y='115.5'>6</text><text x='45' y='95.5'>7</text><text x='45' y='75.5'>8</text><text x='45' y='55.5'>9</text><text x='45' y='35.5'>10</text></g><text x='38' y='16' font-size='10' fill='#555' text-anchor='middle'>inches</text><rect x='60' y='232' width='105' height='14' fill='#964' stroke='#532'/><path d='M110 232V72' stroke='#2a5' stroke-width='5'/><g fill='#4b6' stroke='#274'><ellipse cx='95' cy='182' rx='16' ry='7'/><ellipse cx='126' cy='142' rx='16' ry='7'/><ellipse cx='95' cy='106' rx='15' ry='6.5'/></g><path d='M60 72H112' stroke='#c22' stroke-width='2' stroke-dasharray='4 3'/></svg>`;
+const HOUSE_PENTAGON_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110'><polygon points='28,98 28,52 60,16 92,52 92,98' fill='#c9f' stroke='#639' stroke-width='3'/></svg>`;
+const SIDE_COUNT_SHAPES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 118'><polygon points='22,18 52,18 52,68 92,68 92,100 22,100' fill='#fc6' stroke='#a60' stroke-width='3'/><circle cx='22' cy='18' r='5' fill='#c22'/><g font-size='12' font-weight='bold' fill='#333' text-anchor='middle'><text x='37' y='13'>1</text><text x='61' y='47'>2</text><text x='72' y='63'>3</text><text x='101' y='88'>4</text><text x='57' y='114'>5</text><text x='12' y='63'>6</text></g><polygon points='140,30 205,18 228,86 152,102' fill='#8d8' stroke='#274' stroke-width='3'/><circle cx='140' cy='30' r='5' fill='#c22'/></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "math-2-fall-2026",
   title: "Math — Grade 2 — Fall 2026",
-  version: "2.0.0",
+  version: "2.1.0",
   schemaVersion: 1,
   subject: "math",
   gradeBand: "2",
@@ -115,6 +151,144 @@ const draft: Omit<ContentPack, "review"> = {
       src: REGROUP_38_PLUS_25_SVG,
       alt: "Base-ten blocks for 38 plus 25: three ten-rods with eight ones cubes, a plus sign, then two ten-rods with five ones cubes.",
     },
+    {
+      id: "img-ten-frames-7-plus-5",
+      kind: "inline_svg",
+      src: TEN_FRAMES_7_PLUS_5_SVG,
+      alt: "Two ten frames: the first holds seven purple counters with three empty spaces, the second holds five orange counters; a red arrow shows counters moving from the second frame toward the empty spaces to make ten.",
+    },
+    {
+      id: "img-ten-frames-8-plus-5",
+      kind: "inline_svg",
+      src: TEN_FRAMES_8_PLUS_5_SVG,
+      alt: "Two ten frames: the first holds eight purple counters with two empty spaces, the second holds five orange counters.",
+    },
+    {
+      id: "img-number-line-8-plus-6",
+      kind: "inline_svg",
+      src: NUMBER_LINE_8_PLUS_6_SVG,
+      alt: "A number line from 0 to 20 with two blue hops: a hop labelled plus 2 from 8 to 10, then a hop labelled plus 4 from 10 to 14. Red dots mark 8, 10 and 14.",
+    },
+    {
+      id: "img-blocks-305",
+      kind: "inline_svg",
+      src: BLOCKS_305_SVG,
+      alt: "Base-ten blocks showing 305: three yellow hundred flats with grid lines, no ten-rods, and five green ones cubes.",
+    },
+    {
+      id: "img-blocks-420",
+      kind: "inline_svg",
+      src: BLOCKS_420_SVG,
+      alt: "Base-ten blocks showing 420: four yellow hundred flats with grid lines, two orange ten-rods, and no ones cubes.",
+    },
+    {
+      id: "img-place-value-chart-134",
+      kind: "inline_svg",
+      src: PLACE_VALUE_CHART_134_SVG,
+      alt: "A place-value chart with three columns headed hundreds, tens and ones. The hundreds column holds one hundred flat, the tens column holds three ten-rods and the ones column holds four ones cubes; the digits 1, 3 and 4 are written underneath.",
+    },
+    {
+      id: "img-jotting-26-plus-17",
+      kind: "inline_svg",
+      src: JOTTING_26_PLUS_17_SVG,
+      alt: "A jotting for 26 plus 17 on a note card. First line: tens, 20 plus 10 equals 30. Second line: ones, 6 plus 7 equals 13. Last line: 30 plus 13 equals 43.",
+    },
+    {
+      id: "img-trade-52-minus-17",
+      kind: "inline_svg",
+      src: TRADE_52_MINUS_17_SVG,
+      alt: "On the left, 52 shown as five ten-rods and two ones cubes. An arrow points to the same amount after a trade: four ten-rods and twelve ones cubes, ten of them light green to show they came from the traded rod.",
+    },
+    {
+      id: "img-regroup-45-plus-28",
+      kind: "inline_svg",
+      src: REGROUP_45_PLUS_28_SVG,
+      alt: "Base-ten blocks for 45 plus 28: four ten-rods with five ones cubes, a plus sign, then two ten-rods with eight ones cubes.",
+    },
+    {
+      id: "img-trade-54",
+      kind: "inline_svg",
+      src: TRADE_54_SVG,
+      alt: "The number 54 after trading one ten for ten ones: four ten-rods and fourteen ones cubes, ten of them light green to show they came from the traded rod.",
+    },
+    {
+      id: "img-blocks-83",
+      kind: "inline_svg",
+      src: BLOCKS_83_SVG,
+      alt: "Base-ten blocks showing 83: eight orange ten-rods and three green ones cubes.",
+    },
+    {
+      id: "img-count-up-18-to-43",
+      kind: "inline_svg",
+      src: COUNT_UP_18_TO_43_SVG,
+      alt: "An open number line with three blue hops: plus 2 from 18 to 20, plus 20 from 20 to 40, and plus 3 from 40 to 43.",
+    },
+    {
+      id: "img-ruler-eraser-5",
+      kind: "inline_svg",
+      src: RULER_ERASER_5_SVG,
+      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a pink and blue eraser lying above it; the eraser starts exactly at the 0 mark and ends at the 5 mark.",
+    },
+    {
+      id: "img-ruler-leaf-near-7",
+      kind: "inline_svg",
+      src: RULER_LEAF_NEAR_7_SVG,
+      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a green leaf lying above it; the leaf starts at the 0 mark and its tip ends between the 6 and 7 marks, much closer to 7.",
+    },
+    {
+      id: "img-ruler-marker-near-8",
+      kind: "inline_svg",
+      src: RULER_MARKER_NEAR_8_SVG,
+      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a blue marker pen lying above it; the marker starts at the 0 mark and its tip ends between the 7 and 8 marks, much closer to 8.",
+    },
+    {
+      id: "img-ruler-comb-near-10",
+      kind: "inline_svg",
+      src: RULER_COMB_NEAR_10_SVG,
+      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a brown comb lying above it; the comb starts at the 0 mark and ends between the 9 and 10 marks, much closer to 10.",
+    },
+    {
+      id: "img-ruler-three-things",
+      kind: "inline_svg",
+      src: RULER_THREE_THINGS_SVG,
+      alt: "Three things lined up with the 0 mark of one centimetre ruler: A, a string of purple beads ending at the 4 mark; B, a red-striped straw ending at the 7 mark; C, an orange ribbon ending at the 10 mark. Dashed lines drop from the end of each thing to the ruler.",
+    },
+    {
+      id: "img-ruler-feather-7",
+      kind: "inline_svg",
+      src: RULER_FEATHER_7_SVG,
+      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a blue feather lying above it; the feather starts exactly at the 0 mark and ends at the 7 mark.",
+    },
+    {
+      id: "img-ruler-cubes-paper-clip-4",
+      kind: "inline_svg",
+      src: RULER_CUBES_PAPERCLIP_4_SVG,
+      alt: "A paper clip with four centimetre cubes numbered 1 to 4 laid end to end beneath it, above a centimetre ruler; the cubes start at the 0 mark and the fourth cube ends at the 4 mark.",
+    },
+    {
+      id: "img-ruler-ribbon-9",
+      kind: "inline_svg",
+      src: RULER_RIBBON_9_SVG,
+      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a purple ribbon lying above it; the ribbon starts exactly at the 0 mark and ends at the 9 mark.",
+    },
+    {
+      id: "img-tape-bean-plant",
+      kind: "inline_svg",
+      src: TAPE_BEAN_PLANT_SVG,
+      alt: "A bean plant growing from the soil beside an upright measuring tape marked in inches from 0 to 10; the 0 mark is level with the soil and a dashed line shows the top of the plant level with the 8 mark.",
+    },
+    {
+      id: "img-house-pentagon",
+      kind: "inline_svg",
+      src: HOUSE_PENTAGON_SVG,
+      alt: "A purple five-sided shape that looks like a house: a flat bottom, two upright sides and two slanted sides that meet in a point at the top.",
+    },
+    {
+      id: "img-side-count-shapes",
+      kind: "inline_svg",
+      src: SIDE_COUNT_SHAPES_SVG,
+      alt: "Two shapes, each with a red start dot on one corner. The orange shape looks like the letter L and has its six sides numbered 1 to 6. The green shape is a tilted four-sided shape with no numbers.",
+    },
   ],
   activities: [
     // ─────────────────────────── instruction ───────────────────────────
@@ -181,6 +355,146 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: hand the learner a hundred flat, a ten rod, and a ones cube one at a time to hold and stack; guide them to place each block on its matching mat while the screen names it.",
             responseMode: "manipulation",
             supports: ["physical base-ten block kit", "sorting mats with raised outlines"],
+          },
+        },
+      },
+    },
+    // ── instruction added in 2.1.0 (K12-7, agent-authored) ──
+    {
+      id: "math-2-addsub-inst-01",
+      title: "Add two-digit numbers: tens, then ones",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "You already know that numbers are built from tens and ones, and you know your facts to 20. Put those two ideas together to add bigger numbers! To add 26 + 17, I add the tens first: 20 + 10 = 30. Then I add the ones: 6 + 7 = 13. I check the ones — 13 is more than 9, so it holds a ten of its own: 13 is 1 ten and 3 ones. Last, I join the parts: 30 + 13 = 43. So 26 + 17 = 43. Jotting each step down keeps every ten and every one in its place.",
+      difficulty: "intro",
+      assetRefs: ["img-jotting-26-plus-17"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "26 plus 17. Tens: twenty and ten make thirty. Ones: six and seven make thirteen. Thirty and thirteen: forty-three.",
+            responseMode: "pointing",
+            supports: ["one jotting line highlights at a time", "numbers spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch each line of the jotting light up: the tens, the ones, then the total. Tap each line as it lights up.",
+            responseMode: "pointing",
+            supports: ["tap-along highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-inst-02",
+      title: "Subtract by trading a ten for ten ones",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Sometimes there are not enough ones to take away. Watch how a trade fixes that. To find 52 − 17, I look at the ones first: 52 has only 2 ones, and I need to take away 7. So I trade 1 rod of ten for 10 ones cubes. Now 52 is 4 tens and 12 ones — the same amount, just in different blocks. Take away 7 ones: 12 − 7 = 5 ones. Take away 1 ten: 4 tens − 1 ten = 3 tens. 3 tens and 5 ones is 35. So 52 − 17 = 35.",
+      difficulty: "intro",
+      assetRefs: ["img-trade-52-minus-17"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "52 take away 17. Not enough ones. Trade one rod for ten cubes: four rods, twelve cubes. Take seven cubes: five left. Take one rod: three left. Thirty-five.",
+            responseMode: "pointing",
+            supports: ["slowed trade animation", "one step highlighted at a time"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch one rod break into ten cubes. Tap the seven cubes and the one rod as they are taken away, then tap the blocks that are left.",
+            responseMode: "pointing",
+            supports: ["tap-along highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-inst-01",
+      title: "Measure with a ruler: start at zero",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "A ruler tells us how long something is. Watch how I measure this eraser. First I line up one end of the eraser with the 0 mark — 0 is where measuring starts. Then I look at the other end and read the number at that mark: 5. Last, I say the unit, because this ruler is marked in centimetres. The eraser is 5 centimetres long.",
+      difficulty: "intro",
+      assetRefs: ["img-ruler-eraser-5"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Start at zero. Look at the other end. Read the number: five. Say the unit: five centimetres.",
+            responseMode: "pointing",
+            supports: ["the two ends of the eraser flash on the ruler", "number and unit spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the two ends of the eraser flash on the ruler. Tap the 0 mark, then tap the mark where the eraser ends.",
+            responseMode: "pointing",
+            supports: ["tap-along highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-inst-02",
+      title: "When the end falls between two marks",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Real things do not always stop exactly on a mark. This leaf starts at 0, but its tip lands between the 6 mark and the 7 mark. I check which mark the tip is closer to: it is almost touching the 7 and far from the 6. So I measure to the nearest centimetre and say the leaf is about 7 centimetres long.",
+      difficulty: "intro",
+      assetRefs: ["img-ruler-leaf-near-7"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "The tip is between 6 and 7. It is closer to 7. About seven centimetres.",
+            responseMode: "pointing",
+            supports: ["the two nearby marks flash in turn", "number and unit spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the 6 mark and the 7 mark flash. The closer mark, 7, stays lit. Tap the mark that stays lit.",
+            responseMode: "pointing",
+            supports: ["tap-along highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
+    // Promoted from the nova draft supplement (was draft-math-2-geo-inst-01); see the review notes
+    // for the one fix made on promotion.
+    {
+      id: "math-2-geo-inst-01",
+      title: "Shapes are named by sides and angles",
+      skillId: "ccss-math.2.G.A.1",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Mathematicians name a shape by its attributes — how many straight sides and how many angles (corners) it has — never by its color or size. A triangle has 3 sides and 3 angles. A quadrilateral has 4 sides and 4 angles; a square is a special quadrilateral. A pentagon has 5 sides and a hexagon has 6. Watch: I trace the orange shape and count its sides — one, two, three, four, five. Five sides means it is a pentagon, even if it is tiny, huge, or turned upside down.",
+      difficulty: "intro",
+      assetRefs: ["img-shape-set"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Count the sides. Five sides: pentagon. Six sides: hexagon. Four sides: quadrilateral — this one is a square.",
+            responseMode: "pointing",
+            supports: ["each side flashes as it is counted", "shape name spoken on touch"],
+          },
+          NON_VERBAL: {
+            prompt: "Watch each side of the orange shape light up as it is counted. Tap each side as it lights up.",
+            responseMode: "pointing",
+            supports: ["tap-along side highlighting", "no spoken response required"],
           },
         },
       },
@@ -263,6 +577,200 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── guided practice added in 2.1.0 (K12-7, agent-authored) ──
+    {
+      id: "math-2-facts-guided-01",
+      title: "Fill the ten frame: 7 + 5",
+      skillId: "ccss-math.2.OA.B.2",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's make a ten together for 7 + 5. The ten frame with 7 has 3 empty spaces. Move 3 counters over from the 5 to fill them. Now one frame is a full ten, and some counters are left over in the other frame. What is 7 + 5?",
+      difficulty: "intro",
+      assetRefs: ["img-ten-frames-7-plus-5"],
+      choices: [
+        { id: "c11", label: "11", correct: false },
+        { id: "c12", label: "12", correct: true },
+        { id: "c15", label: "15", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "7 plus 5. Fill the ten: move three over. Ten and the ones left. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["counters slide when touched", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag three counters into the empty spaces to fill the ten frame. Then tap the number that shows 7 + 5.",
+            responseMode: "selection",
+            supports: ["drag-to-fill ten frame", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-pv-guided-01",
+      title: "A zero holds the tens place",
+      skillId: "ccss-math.2.NBT.A.1",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's read these blocks together. Three flats: 100, 200, 300. Look closely — there are NO rods, so the tens place gets a 0 to hold its spot. Then count the five cubes. Which number do the blocks show?",
+      difficulty: "core",
+      assetRefs: ["img-blocks-305"],
+      choices: [
+        { id: "c35", label: "35", correct: false },
+        { id: "c350", label: "350", correct: false },
+        { id: "c305", label: "305", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three flats: three hundred. No rods: zero tens. Five cubes. Tap the number.",
+            responseMode: "pointing",
+            supports: ["empty tens space outlined on screen", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap each flat and each cube once. No rods means a 0 in the tens place. Tap the number the blocks show.",
+            responseMode: "selection",
+            supports: ["tap-each-block counting overlay", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-guided-01",
+      title: "Add together: 45 + 28",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's add 45 + 28 together. Tens first: 4 tens and 2 tens make 6 tens — that is 60. Now the ones: 5 + 8 = 13. Thirteen ones is 1 ten and 3 ones, so one more ten joins the 60. What is 45 + 28?",
+      difficulty: "intro",
+      assetRefs: ["img-regroup-45-plus-28"],
+      choices: [
+        { id: "c63", label: "63", correct: false },
+        { id: "c73", label: "73", correct: true },
+        { id: "c613", label: "613", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "45 plus 28. Tens make sixty. Ones make thirteen. Sixty and thirteen. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one step highlighted at a time", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag ten of the ones cubes together to trade them for a rod. Count the rods and the cubes that are left, then tap the number that shows 45 + 28.",
+            responseMode: "selection",
+            supports: ["drag-to-trade regrouping board", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-guided-02",
+      title: "Subtract together: 54 − 26",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's subtract 54 − 26 together. Look at the ones: 4 ones is not enough to take away 6, so we trade 1 ten for 10 ones. The picture shows 54 after the trade: 4 tens and 14 ones. Now take away 6 ones and 2 tens. What is 54 − 26?",
+      difficulty: "core",
+      assetRefs: ["img-trade-54"],
+      choices: [
+        { id: "c32", label: "32", correct: false },
+        { id: "c38", label: "38", correct: false },
+        { id: "c28", label: "28", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "54 take away 26. After the trade: four tens, fourteen ones. Take six ones and two tens. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one step highlighted at a time", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Drag six cubes and two rods to the take-away tray. Then tap the number that shows what is left.",
+            responseMode: "selection",
+            supports: ["drag-to-take-away tray", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-guided-01",
+      title: "Measure together: which mark is closer?",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "tap",
+      phase: "guided_practice",
+      prompt:
+        "Let's measure the marker together. Check the start: it is lined up with 0. Now look at the tip — it lands between two marks. Find the mark that is closest to the tip. About how long is the marker?",
+      difficulty: "core",
+      assetRefs: ["img-ruler-marker-near-8"],
+      choices: [
+        { id: "c7", label: "About 7 centimetres", correct: false },
+        { id: "c8", label: "About 8 centimetres", correct: true },
+        { id: "c12", label: "About 12 centimetres", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Starts at zero. The tip is between two marks. Tap the closer length.",
+            responseMode: "pointing",
+            supports: ["tip position flashes on the ruler", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the ruler mark closest to the marker's tip. Then tap the matching length card.",
+            responseMode: "selection",
+            supports: ["tip position flashes on the ruler", "large answer targets"],
+          },
+        },
+      },
+    },
+    // Promoted from the nova draft supplement (was draft-math-2-geo-guided-01), content unchanged.
+    {
+      id: "math-2-geo-guided-01",
+      title: "Count the hexagon together",
+      skillId: "ccss-math.2.G.A.1",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's count together. I'll trace each side of the blue hexagon while you count: one, two, three, four, five, six. Now count the corners where two sides meet. Which card describes a hexagon?",
+      difficulty: "intro",
+      assetRefs: ["img-shape-set"],
+      choices: [
+        { id: "six-six", label: "6 sides and 6 angles", correct: true },
+        { id: "five-five", label: "5 sides and 5 angles", correct: false },
+        { id: "six-four", label: "6 sides and 4 angles", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Count the hexagon's sides with me. Tap the card that matches.",
+            responseMode: "pointing",
+            supports: ["sides flash one at a time", "cards show side and corner pictures"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap each side of the blue shape as it lights up, then tap the card that shows the same number of sides and corners.",
+            responseMode: "selection",
+            supports: ["tap-each-side counting overlay", "picture cards replace word labels"],
+          },
+        },
+      },
+    },
     // ────────────────────────── formative checks ────────────────────────
     {
       id: "math-2-form-01",
@@ -325,6 +833,353 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── prerequisite probes added in 2.1.0 (K12-7, agent-authored) ──
+    // The graph makes ccss-math.1.OA.A.1 the direct prerequisite of 2.OA.B.2 and
+    // ccss-math.1.NBT.B.2 the direct prerequisite of 2.NBT.A.1. Both are grade-1 skills taught in
+    // math-1-fall-2026, and the planner only probes a prerequisite that has a formative check in
+    // the SAME pack. These four items carry the true grade-1 skill ids and exist only as
+    // formative checks here: this pack does not teach those skills.
+    {
+      id: "math-2-prereq-oa-form-01",
+      title: "Ready check: children on the bus",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Ready check. There are 6 children on the bus. At the next stop, 5 more children get on. How many children are on the bus now?",
+      difficulty: "core",
+      tags: [
+        "prerequisite-probe:ccss-math.2.OA.B.2",
+        "misconception:c10:count-on-slip-one-too-few",
+        "misconception:c1:subtracts-instead-of-adding",
+      ],
+      choices: [
+        { id: "c10", label: "10", correct: false },
+        { id: "c11", label: "11", correct: true },
+        { id: "c1", label: "1", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "6 children. 5 more get on. Tap how many now.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "6 children are on the bus and 5 more get on. Tap the number that shows how many children are on the bus now.",
+            responseMode: "selection",
+            supports: ["child counters can be tapped to count, with no spoken count", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-prereq-oa-form-02",
+      title: "Ready check: muffins at the bakery",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Ready check. A baker has 12 muffins on a tray. She sells 4 of them. How many muffins are left on the tray?",
+      difficulty: "core",
+      tags: [
+        "prerequisite-probe:ccss-math.2.OA.B.2",
+        "misconception:c16:adds-instead-of-subtracting",
+        "misconception:c9:counts-back-from-the-start-number",
+      ],
+      choices: [
+        { id: "c16", label: "16", correct: false },
+        { id: "c9", label: "9", correct: false },
+        { id: "c8", label: "8", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "12 muffins. 4 are sold. Tap how many are left.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "12 muffins are on the tray and 4 are sold. Tap the number that shows how many are left.",
+            responseMode: "selection",
+            supports: ["muffin counters can be tapped to cross them off, with no spoken count", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-prereq-tens-form-01",
+      title: "Ready check: tens and ones",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Ready check. Which number has 9 tens and 3 ones?",
+      difficulty: "core",
+      tags: [
+        "prerequisite-probe:ccss-math.2.NBT.A.1",
+        "misconception:c39:reverses-tens-and-ones",
+        "misconception:c12:adds-tens-and-ones-as-if-all-were-ones",
+      ],
+      choices: [
+        { id: "c39", label: "39", correct: false },
+        { id: "c93", label: "93", correct: true },
+        { id: "c12", label: "12", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "9 tens. 3 ones. Tap the number.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that has 9 tens and 3 ones.",
+            responseMode: "selection",
+            supports: ["a rod symbol and a cube symbol sit beside the words tens and ones", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-prereq-tens-form-02",
+      title: "Ready check: how many tens in 56?",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Ready check. How many tens are in the number 56?",
+      difficulty: "core",
+      tags: [
+        "prerequisite-probe:ccss-math.2.NBT.A.1",
+        "misconception:t6:reads-the-ones-digit-as-the-tens",
+        "misconception:t56:treats-the-whole-number-as-tens",
+      ],
+      choices: [
+        { id: "t5", label: "5 tens", correct: true },
+        { id: "t6", label: "6 tens", correct: false },
+        { id: "t56", label: "56 tens", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "The number 56. Tap how many tens.",
+            responseMode: "pointing",
+            supports: ["each choice read aloud on touch", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the number 56. Tap the card that tells how many tens it has.",
+            responseMode: "selection",
+            supports: ["each choice read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
+    // ── formative checks added in 2.1.0 (K12-7, agent-authored); each tag names the
+    //    misconception a distractor signals ──
+    {
+      id: "math-2-facts-form-01",
+      title: "Check: 12 − 5 at your own pace",
+      skillId: "ccss-math.2.OA.B.2",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Check — take the time you need. What is 12 − 5?",
+      difficulty: "core",
+      tags: [
+        "misconception:c13:subtracts-the-smaller-digit-from-the-larger",
+        "misconception:c17:adds-instead-of-subtracting",
+      ],
+      choices: [
+        { id: "c13", label: "13", correct: false },
+        { id: "c7", label: "7", correct: true },
+        { id: "c17", label: "17", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "12 take away 5. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 12 − 5.",
+            responseMode: "selection",
+            supports: ["the fact stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-pv-form-01",
+      title: "Check: a number with no tens",
+      skillId: "ccss-math.2.NBT.A.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Check. Which number has 6 hundreds, 0 tens and 3 ones?",
+      difficulty: "core",
+      tags: [
+        "misconception:c63:leaves-out-the-zero-that-holds-the-tens-place",
+        "misconception:c630:puts-the-zero-in-the-ones-place",
+      ],
+      choices: [
+        { id: "c63", label: "63", correct: false },
+        { id: "c630", label: "630", correct: false },
+        { id: "c603", label: "603", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "6 hundreds. 0 tens. 3 ones. Tap the number.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that has 6 hundreds, 0 tens and 3 ones.",
+            responseMode: "selection",
+            supports: ["flat, rod and cube symbols sit beside the words hundreds, tens and ones", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-form-01",
+      title: "Check: 28 + 34",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Check — work at your own pace. What is 28 + 34?",
+      difficulty: "core",
+      tags: [
+        "misconception:c52:drops-the-new-ten-made-from-the-ones",
+        "misconception:c512:writes-the-tens-total-and-the-ones-total-side-by-side",
+      ],
+      choices: [
+        { id: "c52", label: "52", correct: false },
+        { id: "c62", label: "62", correct: true },
+        { id: "c512", label: "512", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "28 plus 34. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 28 + 34.",
+            responseMode: "selection",
+            supports: ["the sum stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-form-02",
+      title: "Check: 64 − 27",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Check — work at your own pace. What is 64 − 27?",
+      difficulty: "core",
+      tags: [
+        "misconception:c43:subtracts-the-smaller-digit-from-the-larger",
+        "misconception:c47:trades-for-ones-but-keeps-all-the-tens",
+      ],
+      choices: [
+        { id: "c43", label: "43", correct: false },
+        { id: "c47", label: "47", correct: false },
+        { id: "c37", label: "37", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "64 take away 27. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 64 − 27.",
+            responseMode: "selection",
+            supports: ["the subtraction stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-form-01",
+      title: "Check: how long is the feather?",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "tap",
+      phase: "formative_check",
+      prompt: "Check. The feather is lined up with 0 on a centimetre ruler. How long is the feather?",
+      difficulty: "core",
+      assetRefs: ["img-ruler-feather-7"],
+      tags: [
+        "misconception:c8cm:counts-the-marks-instead-of-the-spaces",
+        "misconception:c7in:names-inches-on-a-centimetre-ruler",
+      ],
+      choices: [
+        { id: "c8cm", label: "8 centimetres", correct: false },
+        { id: "c7cm", label: "7 centimetres", correct: true },
+        { id: "c7in", label: "7 inches", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at the feather and the ruler. Tap how long the feather is.",
+            responseMode: "pointing",
+            supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at where the feather ends on the ruler. Tap the card that tells how long it is.",
+            responseMode: "selection",
+            supports: ["length cards read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-geo-form-01",
+      title: "Check: name the house-shaped figure",
+      skillId: "ccss-math.2.G.A.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Check. Count the sides of this purple shape. What is it called?",
+      difficulty: "core",
+      assetRefs: ["img-house-pentagon"],
+      tags: [
+        "misconception:tri:names-the-shape-by-its-pointed-top",
+        "misconception:hex:mixes-up-the-five-sided-and-six-sided-names",
+      ],
+      choices: [
+        { id: "tri", label: "A triangle", correct: false },
+        { id: "pent", label: "A pentagon", correct: true },
+        { id: "hex", label: "A hexagon", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Count the sides. Tap the name of the shape.",
+            responseMode: "pointing",
+            supports: ["sides mark silently when touched", "shape names spoken on touch"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each side of the shape once to count. Then tap the name card that fits.",
+            responseMode: "selection",
+            supports: ["sides mark silently when touched", "shape names spoken on touch"],
+          },
+        },
+      },
+    },
     // ────────────────────────────── reteach ─────────────────────────────
     {
       id: "math-2-reteach-01",
@@ -382,6 +1237,170 @@ const draft: Omit<ContentPack, "review"> = {
               "Tap each ruler space under the crayon one at a time, then tap the length card that matches your taps.",
             responseMode: "selection",
             supports: ["spaces highlight as they are tapped", "large answer targets"],
+          },
+        },
+      },
+    },
+    // ── reteach added in 2.1.0 (K12-7, agent-authored): a different representation, ending
+    //    with the learner trying one step ──
+    {
+      id: "math-2-facts-reteach-01",
+      title: "Reteach: hop through ten on a number line",
+      skillId: "ccss-math.2.OA.B.2",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "Let's try it another way, one hop at a time on a number line. For 8 + 6, start at 8. First hop to the friendly number 10 — that uses 2 of the 6. There are 4 left, so hop 4 more: 10 and 4 lands on 14. So 8 + 6 = 14. Now you try the first hop for 9 + 4. Start at 9. How many do you hop to land on 10?",
+      difficulty: "intro",
+      assetRefs: ["img-number-line-8-plus-6"],
+      choices: [
+        { id: "c4", label: "4", correct: false },
+        { id: "c1", label: "1", correct: true },
+        { id: "c10", label: "10", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Start at 8. Hop 2 to ten. Hop 4 more: fourteen. Now start at 9. Tap how many hops to reach ten.",
+            responseMode: "pointing",
+            supports: ["each hop lights up in turn", "numbers spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the hops light up: 8 to 10, then 10 to 14. Now find 9 on the line. Tap how many hops it takes to reach 10.",
+            responseMode: "selection",
+            supports: ["tap-along highlighting", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-pv-reteach-01",
+      title: "Reteach: every block has its own box",
+      skillId: "ccss-math.2.NBT.A.1",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "Let's slow down and build on what you already know about tens and ones. Ten ones snap into 1 ten. In the same way, ten tens snap into 1 hundred flat. This chart has a box for each kind of block. The number 134 puts 1 flat in the hundreds box, 3 rods in the tens box and 4 cubes in the ones box — each digit tells how many blocks go in its box. Now you try with a new number, 215. Which box gets exactly 1 block?",
+      difficulty: "intro",
+      assetRefs: ["img-place-value-chart-134"],
+      choices: [
+        { id: "box-hundreds", label: "The hundreds box", correct: false },
+        { id: "box-tens", label: "The tens box", correct: true },
+        { id: "box-ones", label: "The ones box", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "In 134: one flat, three rods, four cubes, each in its box. New number: 215. Tap the box that gets one block.",
+            responseMode: "pointing",
+            supports: ["one chart column highlights at a time", "box names spoken on touch"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch each kind of block light up in its box for 134. Now look at the number 215. Tap the box that gets exactly one block.",
+            responseMode: "selection",
+            supports: ["the number 215 stays on screen above the chart", "large box targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-reteach-01",
+      title: "Reteach: count up to subtract",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "If trading feels tricky, here is another way to subtract: count up on a number line. For 43 − 18, start at 18 and hop up to 43. Hop 2 to reach 20. Hop 20 more to reach 40. Hop 3 more to reach 43. Now add the hops: 2 + 20 + 3 = 25. So 43 − 18 = 25. Now you try the first hop for 61 − 27. Start at 27. How many do you hop to reach the next ten, 30?",
+      difficulty: "intro",
+      assetRefs: ["img-count-up-18-to-43"],
+      choices: [
+        { id: "c7", label: "7", correct: false },
+        { id: "c30", label: "30", correct: false },
+        { id: "c3", label: "3", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "43 take away 18. Hop up from 18: two, twenty, three. That makes twenty-five. Now start at 27. Tap how many hops to reach 30.",
+            responseMode: "pointing",
+            supports: ["each hop lights up in turn", "numbers spoken and printed"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the hops light up from 18 to 43. Now think of 27. Tap how many hops it takes to reach 30.",
+            responseMode: "selection",
+            supports: ["a second line from 27 to 30 appears with its tick marks", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-reteach-01",
+      title: "Reteach: cubes show what the ruler counts",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "tap",
+      phase: "reteach",
+      prompt:
+        "Let's see what the numbers on a ruler really count. Centimetre cubes are laid along this paper clip, end to end with no gaps. Each cube covers exactly one space on the ruler underneath. The ruler's numbers count the SPACES, just like the cubes — that is why we start at 0, before the first space. Now you try: count the cubes. How long is the paper clip?",
+      difficulty: "intro",
+      assetRefs: ["img-ruler-cubes-paper-clip-4"],
+      choices: [
+        { id: "c5", label: "5 centimetres", correct: false },
+        { id: "c4", label: "4 centimetres", correct: true },
+        { id: "c3", label: "3 centimetres", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Cubes sit along the paper clip. Each cube is one space. Count the cubes. Tap how long.",
+            responseMode: "pointing",
+            supports: ["cubes mark silently when touched", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each cube once. Then tap the length card that matches your taps.",
+            responseMode: "selection",
+            supports: ["cubes mark silently when touched", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-geo-reteach-01",
+      title: "Reteach: walk around the shape",
+      skillId: "ccss-math.2.G.A.1",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "Let's count sides a slower way. Put a finger on the red dot of the orange shape. Walk along one straight side to the next corner and say one. Keep going, corner to corner, until you are back at the dot: one, two, three, four, five, six. This shape looks like the letter L, but we do not name a shape by its look. Six sides means it is a hexagon. Now you try with the green shape: start at its red dot and walk all the way around. Which card fits the green shape?",
+      difficulty: "intro",
+      assetRefs: ["img-side-count-shapes"],
+      choices: [
+        { id: "three-sides", label: "3 sides, so it is a triangle", correct: false },
+        { id: "four-sides", label: "4 sides, so it is a quadrilateral", correct: true },
+        { id: "five-sides", label: "5 sides, so it is a pentagon", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Start at the dot. Walk around the green shape. Count each side. Tap the card that fits.",
+            responseMode: "pointing",
+            supports: ["each side lights up as a finger passes it", "cards read aloud on touch"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap each side of the green shape once, starting at the red dot. Then tap the card that fits.",
+            responseMode: "selection",
+            supports: ["sides mark silently when touched", "cards read aloud on touch"],
           },
         },
       },
@@ -496,6 +1515,218 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── independent practice added in 2.1.0 (K12-7, agent-authored) ──
+    {
+      id: "math-2-facts-ind-01",
+      title: "On your own: 7 + 6",
+      skillId: "ccss-math.2.OA.B.2",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt: "On your own, at your own pace: what is 7 + 6?",
+      difficulty: "core",
+      choices: [
+        { id: "c12", label: "12", correct: false },
+        { id: "c13", label: "13", correct: true },
+        { id: "c14", label: "14", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "7 plus 6. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 7 + 6.",
+            responseMode: "selection",
+            supports: ["the fact stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-facts-ind-02",
+      title: "On your own: two ten frames",
+      skillId: "ccss-math.2.OA.B.2",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "On your own: the ten frames show 8 and 5. Picture making a ten in your head. How many counters are there in all?",
+      difficulty: "core",
+      assetRefs: ["img-ten-frames-8-plus-5"],
+      choices: [
+        { id: "c15", label: "15", correct: false },
+        { id: "c12", label: "12", correct: false },
+        { id: "c13", label: "13", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Ten frames: 8 and 5. Tap how many in all.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the two ten frames. Tap the number that shows all the counters.",
+            responseMode: "selection",
+            supports: ["counters can be dragged between the two frames", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-pv-ind-01",
+      title: "On your own: read the blocks",
+      skillId: "ccss-math.2.NBT.A.1",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "On your own. Look at the flats, the rods and the cubes — check every place. Which number do these blocks show?",
+      difficulty: "core",
+      assetRefs: ["img-blocks-420"],
+      choices: [
+        { id: "c42", label: "42", correct: false },
+        { id: "c420", label: "420", correct: true },
+        { id: "c402", label: "402", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at the blocks. Check every place. Tap the number.",
+            responseMode: "pointing",
+            supports: ["blocks mark silently when touched", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each flat and each rod once. Then tap the number the blocks show.",
+            responseMode: "selection",
+            supports: ["blocks mark silently when touched", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-ind-01",
+      title: "On your own: 48 + 26",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt: "Your turn — at your own pace. What is 48 + 26?",
+      difficulty: "core",
+      choices: [
+        { id: "c64", label: "64", correct: false },
+        { id: "c74", label: "74", correct: true },
+        { id: "c84", label: "84", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "48 plus 26. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 48 + 26.",
+            responseMode: "selection",
+            supports: ["the sum stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-ind-02",
+      title: "On your own: 83 − 45",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt: "Your turn — at your own pace. The blocks show 83. What is 83 − 45?",
+      difficulty: "stretch",
+      assetRefs: ["img-blocks-83"],
+      choices: [
+        { id: "c42", label: "42", correct: false },
+        { id: "c38", label: "38", correct: true },
+        { id: "c48", label: "48", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "83 take away 45. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "The blocks show 83. Take away 45. Tap the number that is left.",
+            responseMode: "selection",
+            supports: ["blocks can be dragged to a take-away tray, and a rod can be traded for ten cubes", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-ind-01",
+      title: "On your own: measure the comb",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "tap",
+      phase: "independent_practice",
+      prompt:
+        "On your own. The comb starts at 0, and its end lands between two marks. Measure it to the nearest centimetre. About how long is the comb?",
+      difficulty: "core",
+      assetRefs: ["img-ruler-comb-near-10"],
+      choices: [
+        { id: "c9", label: "About 9 centimetres", correct: false },
+        { id: "c11", label: "About 11 centimetres", correct: false },
+        { id: "c10", label: "About 10 centimetres", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Starts at zero. Ends between two marks. Tap the nearest length.",
+            responseMode: "pointing",
+            supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at where the comb ends on the ruler. Tap the card with the nearest length.",
+            responseMode: "selection",
+            supports: ["length cards read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-ind-02",
+      title: "On your own: measure the ribbon",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "tap",
+      phase: "independent_practice",
+      prompt: "On your own. Use the centimetre ruler in the picture. How long is the purple ribbon?",
+      difficulty: "core",
+      assetRefs: ["img-ruler-ribbon-9"],
+      choices: [
+        { id: "c10cm", label: "10 centimetres", correct: false },
+        { id: "c9in", label: "9 inches", correct: false },
+        { id: "c9cm", label: "9 centimetres", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at the ribbon and the ruler. Tap how long the ribbon is.",
+            responseMode: "pointing",
+            supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at where the ribbon ends on the ruler. Tap the card that tells how long it is.",
+            responseMode: "selection",
+            supports: ["length cards read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── transfer ───────────────────────────
     {
       id: "math-2-trans-01",
@@ -598,6 +1829,134 @@ const draft: Omit<ContentPack, "review"> = {
               "Find something with four corners and something round. Bring each to the camera and tap its corners to show your count.",
             responseMode: "gesture",
             supports: ["show-to-camera response accepted", "facilitator confirms the corner taps"],
+          },
+        },
+      },
+    },
+    // ── transfer added in 2.1.0 (K12-7, agent-authored); each is tagged with its context ──
+    {
+      id: "math-2-facts-trans-01",
+      title: "Beanbag toss at the school fair",
+      skillId: "ccss-math.2.OA.B.2",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "At the school fair, Kai tosses two beanbags at a number mat. One lands on the 7 and the other lands on the 9. Kai's score is the two numbers added together. What is Kai's score?",
+      difficulty: "stretch",
+      tags: ["context:school-fair"],
+      choices: [
+        { id: "c15", label: "15", correct: false },
+        { id: "c2", label: "2", correct: false },
+        { id: "c16", label: "16", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Beanbags land on 7 and 9. Add them. Tap the score.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Kai's beanbags land on 7 and 9. Tap the number that shows the two added together.",
+            responseMode: "selection",
+            supports: ["number mat pictured with the 7 and the 9 lit up", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-pv-trans-01",
+      title: "Pencils in the supply room",
+      skillId: "ccss-math.2.NBT.A.1",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "In the school supply room, pencils come in crates of 100, boxes of 10 and loose single pencils. On the shelf there are 4 loose pencils, 6 boxes and 2 crates. How many pencils are on the shelf?",
+      difficulty: "stretch",
+      tags: ["context:supply-room"],
+      choices: [
+        { id: "c462", label: "462 pencils", correct: false },
+        { id: "c264", label: "264 pencils", correct: true },
+        { id: "c12", label: "12 pencils", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "4 loose pencils. 6 boxes of ten. 2 crates of one hundred. Tap how many pencils.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Look at the shelf: 4 loose pencils, 6 boxes of ten and 2 crates of one hundred. Tap the number that shows all the pencils.",
+            responseMode: "selection",
+            supports: ["crate, box and loose-pencil pictures labelled 100, 10 and 1", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-trans-01",
+      title: "Cans for the recycling drive",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "A class is collecting cans for a recycling drive. On Monday they bring 27 cans. On Tuesday they bring 48 cans. How many cans did the class bring on the two days?",
+      difficulty: "stretch",
+      tags: ["context:recycling-drive"],
+      choices: [
+        { id: "c65", label: "65 cans", correct: false },
+        { id: "c75", label: "75 cans", correct: true },
+        { id: "c21", label: "21 cans", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "27 cans on Monday. 48 cans on Tuesday. Tap how many cans in all.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Monday: 27 cans. Tuesday: 48 cans. Tap the number that shows all the cans.",
+            responseMode: "selection",
+            supports: ["the two amounts stay on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-trans-01",
+      title: "How tall is the bean plant?",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "tap",
+      phase: "transfer",
+      prompt:
+        "In the school garden, Leila wants to know how tall her bean plant is. She holds a measuring tape beside it with the 0 at the soil. This tape is marked in inches. Read the tape at the top of the plant. How tall is the bean plant?",
+      difficulty: "stretch",
+      assetRefs: ["img-tape-bean-plant"],
+      tags: ["context:school-garden"],
+      choices: [
+        { id: "c8cm", label: "8 centimetres", correct: false },
+        { id: "c9in", label: "9 inches", correct: false },
+        { id: "c8in", label: "8 inches", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "The tape is in inches. Zero is at the soil. Tap how tall the plant is.",
+            responseMode: "pointing",
+            supports: ["height cards read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "The tape is marked in inches, with 0 at the soil. Look at the top of the plant. Tap the card that tells how tall the plant is.",
+            responseMode: "selection",
+            supports: ["height cards read aloud on touch", "large answer targets"],
           },
         },
       },
@@ -819,20 +2178,307 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    // ── summative evidence added in 2.1.0 (K12-7, agent-authored): each rubric scores the
+    //    answer the prompt asks for plus how much help was needed ──
+    {
+      id: "math-2-facts-summ-01",
+      title: "Show what you know: 14 − 6",
+      skillId: "ccss-math.2.OA.B.2",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt: "Show what you know — take the time you need. What is 14 − 6?",
+      difficulty: "core",
+      choices: [
+        { id: "c9", label: "9", correct: false },
+        { id: "c8", label: "8", correct: true },
+        { id: "c20", label: "20", correct: false },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "fact-accuracy",
+            description: "Finds the difference 14 − 6",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor:
+                  "Chooses 9 or 20; does not yet find the difference (counts back from the starting number, or adds).",
+              },
+              { score: 2, label: "Developing", descriptor: "Chooses 8 after changing a first choice." },
+              { score: 3, label: "Secure", descriptor: "Chooses 8 on the first attempt." },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to find the difference",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "14 take away 6. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 14 − 6.",
+            responseMode: "selection",
+            supports: ["the fact stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-pv-summ-01",
+      title: "Show what you know: the value of a digit",
+      skillId: "ccss-math.2.NBT.A.1",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt: "Show what you know. In the number 590, what does the digit 9 stand for?",
+      difficulty: "core",
+      choices: [
+        { id: "nine-hundreds", label: "9 hundreds, which is 900", correct: false },
+        { id: "nine-tens", label: "9 tens, which is 90", correct: true },
+        { id: "nine-ones", label: "9 ones, which is 9", correct: false },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "digit-value",
+            description: "States what the digit 9 stands for in 590",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor: "Chooses 9 hundreds or 9 ones; does not yet read a digit's value from its place.",
+              },
+              { score: 2, label: "Developing", descriptor: "Chooses 9 tens after changing a first choice." },
+              { score: 3, label: "Secure", descriptor: "Chooses 9 tens, which is 90, on the first attempt." },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to name the digit's value",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at 590. What does the 9 stand for? Tap the answer.",
+            responseMode: "pointing",
+            supports: ["each choice read aloud on touch", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the number 590. Tap the card that shows what the 9 stands for.",
+            responseMode: "selection",
+            supports: ["answer cards show 9 flats, 9 rods or 9 cubes beside the words", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-summ-01",
+      title: "Show what you know: 84 − 57",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt: "Show what you know — work at your own pace. What is 84 − 57?",
+      difficulty: "stretch",
+      choices: [
+        { id: "c33", label: "33", correct: false },
+        { id: "c27", label: "27", correct: true },
+        { id: "c37", label: "37", correct: false },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "subtraction-with-regrouping",
+            description: "Subtracts 57 from 84, trading a ten for ten ones",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor:
+                  "Chooses 33 or 37; does not yet trade a ten for ten ones and then take that ten away from the tens.",
+              },
+              { score: 2, label: "Developing", descriptor: "Chooses 27 after changing a first choice." },
+              { score: 3, label: "Secure", descriptor: "Chooses 27 on the first attempt." },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to find the difference",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "84 take away 57. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the number that shows 84 − 57.",
+            responseMode: "selection",
+            supports: ["the subtraction stays on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-summ-01",
+      title: "Show what you know: measure three things",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "drag_drop",
+      phase: "summative",
+      prompt:
+        "Show what you know. Three things are lined up with 0 on one centimetre ruler: A is a string of beads, B is a straw and C is a ribbon. Drag each length card to the thing it measures.",
+      difficulty: "core",
+      assetRefs: ["img-ruler-three-things"],
+      choices: [
+        { id: "len-7", label: "7 centimetres", value: "zone-b-straw" },
+        { id: "len-10", label: "10 centimetres", value: "zone-c-ribbon" },
+        { id: "len-4", label: "4 centimetres", value: "zone-a-beads" },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "measurement",
+            description: "Reads the length of each of the three things from the 0 mark of the ruler",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor:
+                  "Places one card or none on the thing it measures; does not yet read where each thing ends against the ruler.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Places all three cards after moving at least one card to a different thing.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Places all three cards on the things they measure on the first try.",
+              },
+            ],
+          },
+          {
+            id: "independence",
+            description: "How much help the learner needed to measure the three things",
+            levels: [
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+              },
+              {
+                score: 2,
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
+              },
+              {
+                score: 3,
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three things on one ruler. Put each length card on the thing it measures.",
+            responseMode: "manipulation",
+            supports: ["length cards read aloud on touch", "snap-to-zone assistance"],
+          },
+          NON_VERBAL: {
+            prompt: "Drag each length card onto the thing that is that long.",
+            responseMode: "manipulation",
+            supports: ["length cards read aloud on touch", "snap-to-zone assistance"],
+          },
+        },
+      },
+    },
   ],
 };
 
 export const math2Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
-  reviewedAt: "2026-07-01T00:00:00Z",
+  reviewedAt: "2026-11-16T00:00:00Z",
   standards: [
     "ccss-math.2.OA.B.2",
     "ccss-math.2.NBT.A.1",
     "ccss-math.2.NBT.B.5",
     "ccss-math.2.MD.A.1",
     "ccss-math.2.G.A.1",
+    // Grade-1 prerequisites carried only as prerequisite-probe formative checks (2.1.0).
+    "ccss-math.1.OA.A.1",
+    "ccss-math.1.NBT.B.2",
   ],
   releaseNotes:
+    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.2.OA.B.2, ccss-math.2.NBT.A.1, ccss-math.2.NBT.B.5, ccss-math.2.MD.A.1 and ccss-math.2.G.A.1 by adding 39 activities (four of them prerequisite-probe formative checks for the grade-1 skills ccss-math.1.OA.A.1 and ccss-math.1.NBT.B.2, which this pack does not teach) and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
     "Version 2.0.0: replaces the 6-item placeholder with a complete grade-2 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering make-a-ten fluency within 20, place value to 1000, two-digit addition and subtraction with regrouping, ruler measurement including non-zero starts, and shape identification by attributes — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
 });

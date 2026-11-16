@@ -3,160 +3,21 @@
  *
  * Closes objective loops the reviewed math packs leave open, without
  * touching the sealed packs (see ../draft-supplements.ts):
- *   - math-1  1.OA.A.1 (word problems within 20): transfer + a non-verbal
- *     independent item;
- *   - math-2  2.G.A.1 (shapes by attributes): instruction + guided practice;
  *   - math-k  K.CC.B.5 (count to tell how many): instruction, a low-verbal
  *     independent item, transfer;
  *   - math-k  K.G.A.1 (identify and name shapes): instruction, guided and
  *     independent practice.
  * Counting/operations and geometry are separate CCSS domains with no
  * prerequisite link in the skill graphs.
+ *
+ * Promoted (K12-7): the math-1 supplement (1.OA.A.1 independent + transfer)
+ * and the math-2 supplement (2.G.A.1 instruction + guided practice) moved
+ * into the sealed pack sources at math-1-fall-2026@2.1.0 and
+ * math-2-fall-2026@2.1.0, each with a new review block, and were deleted
+ * here — the promotion path documented in ../draft-supplements.ts.
  */
 import type { DraftPackSupplement } from "../draft-supplements.js";
 import { LEVELS_STD_TO_NV, levels } from "./helpers.js";
-
-const math1: DraftPackSupplement = {
-  packId: "math-1-fall-2026",
-  packVersion: "2.0.0",
-  status: "draft_pending_review",
-  authoredBy: "agent",
-  rationale:
-    "1.OA.A.1 has reviewed instruction, guided, independent and summative items but no transfer item at any level, and no independent item a non-verbal learner can answer. These two items close that loop with a put-together problem and a compare problem in a new context.",
-  activities: [
-    {
-      id: "draft-math-1-oa-ind-01",
-      title: "Ducks on the pond",
-      skillId: "ccss-math.1.OA.A.1",
-      type: "multiple_choice",
-      phase: "independent_practice",
-      prompt:
-        "There are 7 ducks on the pond. Then 6 more ducks fly down and join them. How many ducks are on the pond now?",
-      difficulty: "core",
-      choices: [
-        { id: "thirteen", label: "13", correct: true },
-        { id: "twelve", label: "12", correct: false },
-        { id: "one", label: "1", correct: false },
-      ],
-      adaptations: {
-        functioningLevels: levels(LEVELS_STD_TO_NV),
-        variants: {
-          LOW_VERBAL: {
-            prompt: "7 ducks. 6 more fly in. Say how many ducks now.",
-            responseMode: "single_word",
-            supports: ["ducks shown as counters on request", "single-number answer accepted"],
-          },
-          NON_VERBAL: {
-            prompt:
-              "Seven ducks float on the pond. Tap each duck that flies in while the count goes on from seven, then tap the number that tells how many ducks in all.",
-            responseMode: "selection",
-            supports: ["count-on highlighting from seven", "large number answer targets"],
-          },
-        },
-      },
-    },
-    {
-      id: "draft-math-1-oa-trans-01",
-      title: "Board-game points: how many more?",
-      skillId: "ccss-math.1.OA.A.1",
-      type: "multiple_choice",
-      phase: "transfer",
-      prompt:
-        "New kind of problem! In a board game, Zoe has 15 points and Sam has 9 points. How many MORE points does Zoe have than Sam?",
-      difficulty: "stretch",
-      tags: ["context:board-game"],
-      choices: [
-        { id: "six", label: "6 more points", correct: true },
-        { id: "twentyfour", label: "24 more points", correct: false },
-        { id: "five", label: "5 more points", correct: false },
-      ],
-      adaptations: {
-        functioningLevels: levels(LEVELS_STD_TO_NV),
-        variants: {
-          LOW_VERBAL: {
-            prompt: "Zoe 15. Sam 9. How many more for Zoe? Say the number.",
-            responseMode: "single_word",
-            supports: ["two counter rows lined up to compare", "single-number answer accepted"],
-          },
-          NON_VERBAL: {
-            prompt:
-              "Zoe's 15 counters sit above Sam's 9 counters, lined up one-to-one. Tap each of Zoe's counters that has no partner, then tap how many more.",
-            responseMode: "selection",
-            supports: ["one-to-one matched counter rows", "unmatched counters glow when tapped"],
-          },
-        },
-      },
-    },
-  ],
-};
-
-const math2: DraftPackSupplement = {
-  packId: "math-2-fall-2026",
-  packVersion: "2.0.0",
-  status: "draft_pending_review",
-  authoredBy: "agent",
-  rationale:
-    "2.G.A.1 has reviewed independent, transfer and summative items but no instruction or guided practice on naming shapes by their attributes. This instruction + guided pair teaches counting sides and angles before the reviewed practice.",
-  activities: [
-    {
-      id: "draft-math-2-geo-inst-01",
-      title: "Shapes are named by sides and angles",
-      skillId: "ccss-math.2.G.A.1",
-      type: "narration",
-      phase: "instruction",
-      prompt:
-        "Mathematicians name a shape by its attributes — how many straight sides and how many angles (corners) it has — never by its color or size. A triangle has 3 sides and 3 angles. A quadrilateral has 4 sides and 4 angles; a square is a special quadrilateral. A pentagon has 5 sides and a hexagon has 6. Watch: I trace the orange shape and count its sides — one, two, three, four, five. Five sides means it is a pentagon, even if it is tiny, huge, or turned upside down.",
-      difficulty: "intro",
-      assetRefs: ["img-shape-set"],
-      adaptations: {
-        functioningLevels: levels(LEVELS_STD_TO_NV),
-        variants: {
-          LOW_VERBAL: {
-            prompt: "Count the sides. Five sides: pentagon. Six sides: hexagon. Four sides: square.",
-            responseMode: "pointing",
-            supports: ["each side flashes as it is counted", "shape name spoken on touch"],
-          },
-          NON_VERBAL: {
-            prompt: "Watch each side of the orange shape light up as it is counted. Tap each side as it lights up.",
-            responseMode: "pointing",
-            supports: ["tap-along side highlighting", "no spoken response required"],
-          },
-        },
-      },
-    },
-    {
-      id: "draft-math-2-geo-guided-01",
-      title: "Count the hexagon together",
-      skillId: "ccss-math.2.G.A.1",
-      type: "multiple_choice",
-      phase: "guided_practice",
-      prompt:
-        "Let's count together. I'll trace each side of the blue hexagon while you count: one, two, three, four, five, six. Now count the corners where two sides meet. Which card describes a hexagon?",
-      difficulty: "intro",
-      assetRefs: ["img-shape-set"],
-      choices: [
-        { id: "six-six", label: "6 sides and 6 angles", correct: true },
-        { id: "five-five", label: "5 sides and 5 angles", correct: false },
-        { id: "six-four", label: "6 sides and 4 angles", correct: false },
-      ],
-      adaptations: {
-        functioningLevels: levels(LEVELS_STD_TO_NV),
-        variants: {
-          LOW_VERBAL: {
-            prompt: "Count the hexagon's sides with me. Tap the card that matches.",
-            responseMode: "pointing",
-            supports: ["sides flash one at a time", "cards show side and corner pictures"],
-          },
-          NON_VERBAL: {
-            prompt: "Tap each side of the blue shape as it lights up, then tap the card that shows the same number of sides and corners.",
-            responseMode: "selection",
-            supports: ["tap-each-side counting overlay", "picture cards replace word labels"],
-          },
-        },
-      },
-    },
-  ],
-};
 
 const mathK: DraftPackSupplement = {
   packId: "math-k-fall-2026",
@@ -350,5 +211,5 @@ const mathK: DraftPackSupplement = {
 };
 
 /** Nova supplements (one per pack version). */
-export const NOVA_DRAFT_SUPPLEMENTS: readonly DraftPackSupplement[] = [math1, math2, mathK];
+export const NOVA_DRAFT_SUPPLEMENTS: readonly DraftPackSupplement[] = [mathK];
 
