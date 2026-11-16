@@ -1,0 +1,165 @@
+{
+  "receipt": "case5-k-lessons-reach-per-tutor",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "NODE_ENV": null
+  },
+  "observed": {
+    "note": "closable = the objective-bound planner composes a full loop for that skill from that pack at STANDARD with level-default response methods. Before K12-7 the route could only ever plan ONE of these per tutor (the lead pack's first closable skill); with rotation it reaches closableAcrossExactKTier.",
+    "reach": [
+      {
+        "tutor": "nova",
+        "leadPack": "math-k-lessons-fall-2026",
+        "closableInLeadPack": 23,
+        "closableAcrossExactKTier": 23,
+        "byPack": {
+          "math-k-lessons-fall-2026": 23
+        }
+      },
+      {
+        "tutor": "sage",
+        "leadPack": "ela-k-lessons-fall-2026",
+        "closableInLeadPack": 43,
+        "closableAcrossExactKTier": 67,
+        "byPack": {
+          "ela-k-lessons-fall-2026": 43,
+          "writing-k-fall-2026": 2,
+          "writing-k-lessons-fall-2026": 21,
+          "sage-ela-k-starter": 1
+        }
+      },
+      {
+        "tutor": "spark",
+        "leadPack": "science-k-fall-2026",
+        "closableInLeadPack": 1,
+        "closableAcrossExactKTier": 17,
+        "byPack": {
+          "science-k-fall-2026": 1,
+          "science-k-lessons-fall-2026": 15,
+          "spark-science-k2-starter": 1
+        }
+      },
+      {
+        "tutor": "chrono",
+        "leadPack": "social-studies-k-lessons-fall-2026",
+        "closableInLeadPack": 76,
+        "closableAcrossExactKTier": 76,
+        "byPack": {
+          "social-studies-k-lessons-fall-2026": 76
+        }
+      },
+      {
+        "tutor": "pixel",
+        "leadPack": "coding-k2-fall-2026",
+        "closableInLeadPack": 1,
+        "closableAcrossExactKTier": 11,
+        "byPack": {
+          "coding-k2-fall-2026": 1,
+          "coding-k-lessons-fall-2026": 10
+        }
+      },
+      {
+        "tutor": "echo",
+        "leadPack": "speech-k-lessons-fall-2026",
+        "closableInLeadPack": 20,
+        "closableAcrossExactKTier": 20,
+        "byPack": {
+          "speech-k-lessons-fall-2026": 20
+        }
+      },
+      {
+        "tutor": "harmony",
+        "leadPack": "sel-k-fall-2026",
+        "closableInLeadPack": 1,
+        "closableAcrossExactKTier": 13,
+        "byPack": {
+          "sel-k-fall-2026": 1,
+          "sel-k2-fall-2026": 2,
+          "sel-k-lessons-fall-2026": 10
+        }
+      },
+      {
+        "tutor": "atlas",
+        "leadPack": "geography-k-fall-2026",
+        "closableInLeadPack": 1,
+        "closableAcrossExactKTier": 19,
+        "byPack": {
+          "geography-k-fall-2026": 1,
+          "geography-k-lessons-fall-2026": 18
+        }
+      },
+      {
+        "tutor": "cadence",
+        "leadPack": "music-k-fall-2026",
+        "closableInLeadPack": 1,
+        "closableAcrossExactKTier": 18,
+        "byPack": {
+          "music-k-fall-2026": 1,
+          "music-k2-fall-2026": 1,
+          "music-k-lessons-fall-2026": 16
+        }
+      },
+      {
+        "tutor": "vigor",
+        "leadPack": "pe-health-k-fall-2026",
+        "closableInLeadPack": 1,
+        "closableAcrossExactKTier": 18,
+        "byPack": {
+          "pe-health-k-fall-2026": 1,
+          "pe-health-k2-fall-2026": 1,
+          "pe-health-k-lessons-fall-2026": 16
+        }
+      },
+      {
+        "tutor": "lingua",
+        "leadPack": "world-languages-k-lessons-fall-2026",
+        "closableInLeadPack": 10,
+        "closableAcrossExactKTier": 10,
+        "byPack": {
+          "world-languages-k-lessons-fall-2026": 10
+        }
+      },
+      {
+        "tutor": "forge",
+        "leadPack": "stem-engineering-k-fall-2026",
+        "closableInLeadPack": 2,
+        "closableAcrossExactKTier": 5,
+        "byPack": {
+          "stem-engineering-k-fall-2026": 2,
+          "stem-engineering-k-lessons-fall-2026": 3
+        }
+      },
+      {
+        "tutor": "compass",
+        "leadPack": "life-skills-k-fall-2026",
+        "closableInLeadPack": 2,
+        "closableAcrossExactKTier": 36,
+        "byPack": {
+          "life-skills-k-fall-2026": 2,
+          "life-skills-k-lessons-fall-2026": 19,
+          "executive-function-k-fall-2026": 1,
+          "executive-function-k-lessons-fall-2026": 14
+        }
+      },
+      {
+        "tutor": "muse",
+        "leadPack": "creative-arts-k-fall-2026",
+        "closableInLeadPack": 1,
+        "closableAcrossExactKTier": 17,
+        "byPack": {
+          "creative-arts-k-fall-2026": 1,
+          "creative-arts-k2-fall-2026": 1,
+          "creative-arts-k-lessons-fall-2026": 14,
+          "muse-creative-arts-k2-starter": 1
+        }
+      }
+    ]
+  }
+}

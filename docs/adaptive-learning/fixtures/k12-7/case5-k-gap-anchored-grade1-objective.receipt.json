@@ -1,0 +1,46 @@
+{
+  "receipt": "case5-k-gap-anchored-grade1-objective",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "NODE_ENV": null
+  },
+  "observed": {
+    "learner": {
+      "enrolledGrade": "K",
+      "planningBand": "K"
+    },
+    "assignedObjective": {
+      "skillId": "csta.depth.1.AP.11",
+      "graph": "coding-k12-depth",
+      "gradeBand": "1",
+      "frameworkRefs": [
+        {
+          "framework": "CSTA",
+          "code": "1A-AP-11"
+        }
+      ]
+    },
+    "registeredKGroupCandidates": [
+      "coding-k2-fall-2026@2.0.0 (K)",
+      "coding-k-lessons-fall-2026@1.0.0 (K)",
+      "coding-prek-fall-2026@1.0.0 (PRE_K)",
+      "coding-prek-protocols-fall-2026@1.0.0 (PRE_K)",
+      "coding-1-fall-2026@2.0.0 (1)",
+      "coding-2-fall-2026@2.0.0 (2)",
+      "pixel-coding-k2-starter@2.0.0 (K)"
+    ],
+    "packThatClosesIt": null,
+    "route": {
+      "http": 422,
+      "code": "no_usable_content",
+      "plannedSkill": null
+    }
+  }
+}

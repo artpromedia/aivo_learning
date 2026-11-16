@@ -56,7 +56,7 @@
  *      release id and import it: a new bank version without the item.
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { and, eq } from "drizzle-orm";
@@ -577,6 +577,7 @@ async function importV3Handoff(args: readonly string[]) {
   for (const line of formatReport(report)) console.log(line);
   console.log("");
   if (options.reportFile) {
+    mkdirSync(dirname(resolve(options.reportFile)), { recursive: true });
     writeFileSync(options.reportFile, `${JSON.stringify(report, null, 2)}\n`);
     console.log(`validation report written to ${options.reportFile}`);
   }

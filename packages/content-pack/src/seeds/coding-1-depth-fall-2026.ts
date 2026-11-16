@@ -19,9 +19,9 @@
  * which builds on the step cards of AP.11), and keeps a garden journal in a
  * practice drawing app (DA.05).
  *
- * Every skill carries the full seven-phase loop in this order: instruction,
- * guided practice, independent practice (two forms), formative check (two
- * forms), reteach, transfer, summative. Every activity declares STANDARD,
+ * Every skill carries the full seven-phase loop in this order: instruction
+ * (the idea, then a worked example), guided practice, independent practice
+ * (two forms), formative check (two forms), reteach, transfer, summative. Every activity declares STANDARD,
  * SUPPORTED and LOW_VERBAL — the levels the `pixel` tutor serves — with an
  * authored LOW_VERBAL variant. The publish floor also requires pack-level
  * coverage of NON_VERBAL and PRE_SYMBOLIC; those variants are authored on a
@@ -29,9 +29,10 @@
  *
  * Keyed tasks are selections, sorts and tag placements: the evidence
  * statements of these skills are themselves card and selection performances.
- * Choice order is authored with the key in varied positions, and cards in
- * sort / tag tasks are authored out of solution order, because the
- * kindergarten step renderer shows choices in authored order.
+ * The kindergarten step renderer shows choices, cards and bins in authored
+ * order, so the key sits in varied positions, cards are authored out of
+ * solution order, and every sort / tag task has a tag shared by two or more
+ * cards (a card-1-to-bin-1, card-2-to-bin-2 habit never solves a task).
  *
  * Agent-authored. See docs/curriculum/k12-7/review/coding-1-depth-fall-2026.md.
  */
@@ -95,8 +96,8 @@ const draft: Omit<ContentPack, "review"> = {
     },
     SUPPORTED: {
       description:
-        "The same tasks and the same prompts, with one idea given at a time: the adult or device acts out the cards once before the learner answers, reads the choices one by one and allows extra thinking time. A hint or an acted-out model is recorded as support, never as independent work.",
-      supports: ["acted-out run of the cards before answering", "choices read aloud one at a time", "extra thinking time"],
+        "The same tasks and the same prompts, with one idea given at a time: the worked example is shown again before practice, the choices are read one by one and extra thinking time is always on. Acting out or modeling an answer choice for the learner is help: it is recorded as support, never as independent work.",
+      supports: ["worked example shown again before practice", "choices read aloud one at a time", "extra thinking time"],
       responseModes: ["selection", "pointing", "manipulation"],
     },
     LOW_VERBAL: {
@@ -184,7 +185,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Meet Step-Bot! In our class robot game, Step-Bot does ONLY what a step card says. Today's big job is: plant a bean seed. That job is too big for one card, so I break it into small steps. I ask myself, 'What is the very first thing to do?' Card 1: scoop soil into the pot. Card 2: poke one hole in the soil. Card 3: drop one seed in the hole. Card 4: cover the seed with soil. Now I check each card, because Step-Bot cannot guess. Can Step-Bot do it in one move? Does the card say exactly what to use and where it goes? My first try for card 3 said, 'Do the seed.' Step-Bot stopped. Do WHAT with the seed? That card was too fuzzy, so I swapped it for 'Drop one seed in the hole.' Small, clear steps, in order — now Step-Bot can plant the seed.",
+        "Meet Step-Bot! In our class robot game, Step-Bot does ONLY what a step card says. Step-Bot cannot guess. So a big job has to be broken into small steps, and every step gets its own clear card. A clear card is one move, and it says exactly what to use and where it goes. Look at the cards for planting a bean seed. Card 1: scoop soil into the pot. Card 2: poke one hole in the soil. Card 3: drop one seed in the hole. Card 4: cover the seed with soil. Small, clear steps, in order: that is how Step-Bot plants a seed.",
       difficulty: "intro",
       assetRefs: ["img-seed-step-cards"],
       tags: ["context:class-garden"],
@@ -193,7 +194,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Step-Bot does only what a card says. Big job: plant a seed. Small steps: 1, scoop soil. 2, poke a hole. 3, drop a seed. 4, cover it. 'Do the seed' is too fuzzy. 'Drop one seed in the hole' is clear. Point to each card as I say it.",
+              "Step-Bot does only what a card says. Step-Bot cannot guess. A big job needs small steps. Each step gets one clear card. Plant a seed: 1, scoop soil. 2, poke a hole. 3, drop a seed. 4, cover it. Point to each card as I say it.",
             responseMode: "pointing",
             supports: ["cards named one at a time with a pause", "pointing along is the only response and nothing is scored"],
           },
@@ -208,6 +209,29 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: use a real pot, a large scoop and soil, or dry rice in a tub. Supervise closely so nothing goes in the mouth. Do one action at a time and name it in one word: 'Scoop.' Pause. 'Pour.' Pause. After two rounds, hold out the scoop and wait. Watch for a reach, a look at the pot, or a start on the next action. This shared one-action-at-a-time routine is not scored as the grade-1 skill.",
             responseMode: "manipulation",
             supports: ["pot, large scoop and soil or rice tub", "pause-and-wait after each single action"],
+          },
+        },
+      },
+    },
+    {
+      id: "c1d-ap11-inst-02",
+      title: "Watch me check my cards and fix a fuzzy one",
+      skillId: "csta.depth.1.AP.11",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Watch how I made those cards. First I asked, 'What is the very first thing to do?' Scoop soil: that went on card 1. Then I checked every card, because Step-Bot cannot guess. Can Step-Bot do it in one move? Does the card say exactly what to use and where it goes? My first try for card 3 said, 'Do the seed.' Step-Bot stopped. Do WHAT with the seed? That card was too fuzzy. So I swapped it for 'Drop one seed in the hole.' Last, I acted out all four cards, one at a time, in order. It worked: the seed is planted.",
+      difficulty: "intro",
+      assetRefs: ["img-seed-step-cards"],
+      tags: ["context:class-garden"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Watch me check the cards. Is it one move? Does it say what to use and where? 'Do the seed' is too fuzzy, so Step-Bot stops. I swap it for 'Drop one seed in the hole.' That is clear. Now all four cards work, in order. Point to card 3, the card I fixed.",
+            responseMode: "pointing",
+            supports: ["the fuzzy card and the clear card are said one after the other", "pointing along is the only response and nothing is scored"],
           },
         },
       },
@@ -336,7 +360,7 @@ const draft: Omit<ContentPack, "review"> = {
             prompt:
               "Step-Bot does only what a card says. Job: hang the sign on its hook. Touch the set of cards Step-Bot can follow.",
             responseMode: "selection",
-            supports: ["each choice is read aloud one at a time; the adult may act it out with a toy figure", "no spoken response required"],
+            supports: ["each choice is read aloud one at a time; the learner touches, points to or looks at one", "no spoken response required"],
           },
         },
       },
@@ -380,7 +404,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's try it a new way, with a body instead of cards. You can use your own body, or move a toy figure. I read the cards and you are Step-Bot. First card: 'Get ready.' Hmm. Ready for what? Step-Bot cannot tell, so Step-Bot waits. That card is too fuzzy. Next card: 'Put one hand on your head.' Now Step-Bot knows what to move and where it goes. That is a clear step. Here is the trick for any big job: do it very slowly, and stop after each little move. Every stop is one card. Putting on a coat becomes: pick up the coat, one arm in, the other arm in, zip. Now you try one step: show me or tell me the very first little move for putting on a shoe.",
+        "Let's try it a new way, with a body instead of cards. Use your own body, or move a toy figure. I read the cards and you are Step-Bot. First card: 'Get ready.' Ready for what? Step-Bot cannot tell, so Step-Bot waits. That card is too fuzzy. Next card: 'Put one hand on your head.' Now Step-Bot knows what to move and where it goes. That is a clear step. Here is the trick for any big job: do it very slowly, and stop after each little move. Every stop is one card. Putting on a coat becomes: pick up the coat, one arm in, the other arm in, zip. Now you try one step: show me or tell me the very first little move for putting on a shoe.",
       difficulty: "intro",
       assetRefs: ["img-fuzzy-clear"],
       tags: ["context:class-garden"],
@@ -516,30 +540,53 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Remember step cards? A big job is broken into small, clear steps. Coders do one more thing BEFORE they build: they make a plan. Look at my plan board. It has three parts. GOAL: what should my program do? I draw it: Step-Bot waters the bean pot. STEPS: my clear cards, in order — fill the can, carry the can, tip the can. CHECK: what will I see at the end if it worked? I draw wet, dark soil, with a check box beside it. Why do I plan first? Because if I just start building, I cannot tell later whether my program did its job. With my check picture, I know what to look for. After Step-Bot runs my program, I look at the soil. Wet? I mark the box: it worked. Still dry? Then I go back and fix my steps.",
+        "Remember step cards? A big job is broken into small, clear steps. Coders do one more thing BEFORE they build: they make a plan. A plan has three parts. GOAL: what should my program do? STEPS: my clear cards, in order. CHECK: what will I see at the end if it worked? Why plan first? Because if I just start building, I cannot tell later whether my program did its job. A plan tells me where I am going, and how I will know I got there.",
       difficulty: "intro",
-      assetRefs: ["img-plan-board-watering"],
+      assetRefs: ["img-plan-tags"],
       tags: ["context:class-garden"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Plan before you build. A plan board has three parts. GOAL: Step-Bot waters the pot. STEPS: fill the can, carry it, tip it. CHECK: wet soil at the end. Wet soil means it worked. Dry soil means fix the steps. Point to GOAL, STEPS and CHECK as I say them.",
+              "Plan before you build. A plan has three parts. GOAL: the job. STEPS: the cards in order. CHECK: what I will see at the end. A plan tells me how I will know it worked. Point to GOAL, STEPS and CHECK as I say them.",
             responseMode: "pointing",
-            supports: ["the three board parts named one at a time", "pointing along is the only response and nothing is scored"],
+            supports: ["the three plan parts named one at a time", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Look at the plan board. Touch or look at each part when I name it. GOAL: the job. STEPS: the cards in order. CHECK: what we will see at the end.",
+              "Look at the three parts of a plan. Touch or look at each one when I name it. GOAL: the job. STEPS: the cards in order. CHECK: what we will see at the end.",
             responseMode: "pointing",
-            supports: ["one board part named at a time with a pause", "no spoken response required"],
+            supports: ["one plan part named at a time with a pause", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: before building, show two photos of finished block models, such as a tall tower and a long wall. Ask 'Which one?' and wait for a look, a reach or a touch. Stand the chosen photo where the learner can see it and build the model together, one large block at a time. At the end, hold the model next to the photo and pause so the learner can look from one to the other. Choosing the finished picture before building is a first experience of having a goal; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
             supports: ["two photos of finished block models and large blocks", "hold-and-compare pause at the end"],
+          },
+        },
+      },
+    },
+    {
+      id: "c1d-ap12-inst-02",
+      title: "Watch me fill in a plan board",
+      skillId: "csta.depth.1.AP.12",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Watch me plan a program that waters our bean pot. GOAL: I draw Step-Bot watering the pot. STEPS: I put my clear cards in order: fill the can, carry the can, tip the can. CHECK: I ask, 'What will I see at the end if it worked?' Wet, dark soil. I draw it, with a check box beside it. Only now do I build. After Step-Bot runs my program, I look at the soil, because my check picture tells me what to look for. Wet? I mark the box: it worked. Still dry? Then I go back and fix my steps.",
+      difficulty: "intro",
+      assetRefs: ["img-plan-board-watering"],
+      tags: ["context:class-garden"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Watch me plan. GOAL: Step-Bot waters the pot. STEPS: fill the can, carry it, tip it. CHECK: wet soil at the end. Then I build. Wet soil means it worked. Dry soil means fix the steps. Point to the CHECK picture on the board.",
+            responseMode: "pointing",
+            supports: ["the three board parts named one at a time", "pointing along is the only response and nothing is scored"],
           },
         },
       },
@@ -621,7 +668,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "put-in", label: "Put the packets in", value: "STEPS" },
         { id: "job", label: "Step-Bot puts the seed packets away", value: "GOAL" },
         { id: "shut", label: "Push the drawer shut", value: "STEPS" },
-        { id: "see", label: "Look: the packets are in the closed drawer", value: "CHECK" },
+        { id: "see", label: "The packets are inside the closed drawer", value: "CHECK" },
       ],
       tags: ["context:class-garden"],
       adaptations: {
@@ -713,7 +760,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's plan with a hand instead of a board. Use your own hand, or the hand in the picture. The thumb is the GOAL: what do I want to happen? The three middle fingers are the STEPS: first, next, last. The little finger is the CHECK: what will I see at the end? Try it with a block tower. Thumb: my goal is a tower as tall as my water bottle. Middle fingers: put down a big block, stack more blocks, stop at the top of the bottle. Little finger: I will stand the bottle next to the tower and see if they are the same height. I touch every finger BEFORE I pick up a single block. Now you try one part. Your goal is: my pencil is back in the pencil pot. Touch the little finger, then show me or tell me what you will see when it worked.",
+        "Let's plan with a hand instead of a board. Use your own hand, or the hand in the picture. Thumb: the GOAL. Three middle fingers: the STEPS, first, next, last. Little finger: the CHECK, what I will see at the end. Try it with a block tower. Thumb: a tower as tall as my water bottle. Middle fingers: put down a big block, stack more, stop at the top of the bottle. Little finger: I stand the bottle next to the tower and see if they match. I touch every finger BEFORE I pick up a block. Now you try one part. Your goal is: my pencil is back in the pencil pot. Touch the little finger, then show me or tell me what you will see when it worked.",
       difficulty: "intro",
       assetRefs: ["img-hand-plan"],
       tags: ["context:class-garden"],
@@ -748,7 +795,7 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["img-plan-tags"],
       choices: [
         { id: "pad-one", label: "Hop onto the first pad", value: "STEPS" },
-        { id: "see", label: "Look: the frog sits on the far bank", value: "CHECK" },
+        { id: "see", label: "The frog sits on the far bank", value: "CHECK" },
         { id: "pad-two", label: "Hop onto the second pad", value: "STEPS" },
         { id: "job", label: "The frog crosses the pond", value: "GOAL" },
         { id: "bank", label: "Hop onto the bank", value: "STEPS" },
@@ -774,52 +821,53 @@ const draft: Omit<ContentPack, "review"> = {
       type: "drag_drop",
       phase: "summative",
       prompt:
-        "Show what you know. Make a plan before building. The program should make Step-Bot put the lid on the seed jar. Here are four cards, all mixed up. Give each card its tag: GOAL for the job, 1 and 2 for the steps in order, and CHECK for what you will see at the end if it worked.",
+        "Show what you know. Make a plan before building. The program should make Step-Bot put the lid on the seed jar. Here are five cards, all mixed up. Give each card its tag: GOAL for the job, STEPS for the things Step-Bot does, and CHECK for what you will see at the end if it worked. One card does not belong on the plan: give it the tag LEAVE OUT.",
       difficulty: "core",
       assetRefs: ["img-plan-tags"],
       choices: [
-        { id: "turn", label: "Turn the lid until it is tight", value: "2" },
+        { id: "set", label: "Set the lid on top of the jar", value: "STEPS" },
+        { id: "start", label: "The jar is open, with no lid on it", value: "LEAVE OUT" },
         { id: "job", label: "Step-Bot closes the seed jar", value: "GOAL" },
-        { id: "see", label: "Look: the lid is on tight", value: "CHECK" },
-        { id: "set", label: "Set the lid on top of the jar", value: "1" },
+        { id: "turn", label: "Turn the lid until it is tight", value: "STEPS" },
+        { id: "end", label: "The jar is shut, with its lid on tight", value: "CHECK" },
       ],
       rubric: {
         criteria: [
           {
-            id: "goal-and-check",
-            description: "Tags the job card GOAL and the look-at-the-end card CHECK",
+            id: "goal-and-steps",
+            description: "Tags the job card GOAL and both action cards STEPS",
             levels: [
               {
                 score: 1,
                 label: "Not yet",
-                descriptor: "Neither the GOAL tag nor the CHECK tag is on its card.",
+                descriptor: "None of the job card and the two action cards has its own tag.",
               },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "One of the GOAL and CHECK tags is on its card.",
+                descriptor: "One or two of the job card and the two action cards have their own tag.",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "The job card is tagged GOAL and the look-at-the-end card is tagged CHECK.",
+                descriptor: "The job card is tagged GOAL and both action cards are tagged STEPS.",
               },
             ],
           },
           {
-            id: "steps-in-order",
-            description: "Tags the two step cards 1 and 2 in the order Step-Bot must do them",
+            id: "expected-result",
+            description: "Tags the end-result card CHECK and leaves the start picture out of the plan",
             levels: [
-              { score: 1, label: "Not yet", descriptor: "The number tags are not both on step cards." },
+              { score: 1, label: "Not yet", descriptor: "The shut jar, the end result, is not tagged CHECK." },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Both step cards have number tags, but in the opposite order.",
+                descriptor: "The shut jar is tagged CHECK, but the open jar from the start is also given a plan tag.",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "Set the lid on the jar is tagged 1 and turn the lid tight is tagged 2.",
+                descriptor: "The shut jar is tagged CHECK and the open jar from the start is tagged LEAVE OUT.",
               },
             ],
           },
@@ -832,13 +880,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Make a plan first. Job: Step-Bot puts the lid on the seed jar. Four mixed-up cards. Give each card its tag: GOAL for the job, 1 and 2 for the steps in order, CHECK for what you will see at the end. Touch a card, then touch its tag.",
+              "Make a plan first. Job: Step-Bot puts the lid on the seed jar. Five mixed-up cards. Give each card its tag: GOAL for the job, STEPS for the things Step-Bot does, CHECK for what you will see at the end. One card does not belong on the plan: give it the tag LEAVE OUT. Touch a card, then touch its tag.",
             responseMode: "manipulation",
             supports: ["each card is read aloud before it is placed", "the tags are named aloud before the learner starts"],
           },
           NON_VERBAL: {
             prompt:
-              "Plan first: Step-Bot puts the lid on the seed jar. Touch a card, then touch its tag. GOAL is the job. 1 and 2 are the steps in order. CHECK is what you will see at the end.",
+              "Plan first: Step-Bot puts the lid on the seed jar. Touch a card, then touch its tag. GOAL is the job. STEPS are the things Step-Bot does. CHECK is what you will see at the end. One card does not belong on the plan: it gets LEAVE OUT.",
             responseMode: "manipulation",
             supports: ["select-then-place: touch a card, then touch its tag", "no spoken response required"],
           },
@@ -850,12 +898,12 @@ const draft: Omit<ContentPack, "review"> = {
     // ── instruction ──
     {
       id: "c1d-da05-inst-01",
-      title: "Save it, label it, find it again",
+      title: "Save it and label it: now it is data",
       skillId: "csta.depth.1.DA.05",
       type: "narration",
       phase: "instruction",
       prompt:
-        "Our class keeps a garden journal on the class tablet. Watch me. I draw our bean sprout in the drawing app. If I just close the app now, my drawing is gone. This app keeps only what I SAVE. So I tap Save, and I give my drawing a label: the name Sprout and a green triangle sticker. The label is how I will find it again. Everything the tablet keeps for me is called DATA. My saved drawing is data. Next day, I open the shelf of saved drawings. Three sprout drawings look almost the same! I do not guess from the pictures. I look for MY label, the green triangle, and I tap it. My drawing opens again. Now I change one part: I add a red flower. Is the flower saved? Not yet. Until I tap Save again, the tablet still holds the old drawing with no flower. So I tap Save. Now the drawing with the flower is the saved data.",
+        "Our class keeps a garden journal on the class tablet. Here is the big idea. This drawing app keeps only what I SAVE. If I draw a sprout and just close the app, my drawing is gone. When I tap Save, I give my drawing a label: a name and a picture sticker. The label is how I find it again. Everything the tablet keeps for me is called DATA. A saved drawing is data. Look at the shelf of saved drawings: three sprouts that look almost the same, each with its own label sticker.",
       difficulty: "intro",
       assetRefs: ["img-saved-shelf"],
       tags: ["context:garden-journal-drawings"],
@@ -864,13 +912,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "I draw a sprout. I tap Save and give it a label: a green triangle. Saved things are called data. Next day, three drawings look the same. I find mine by its label and open it. I add a flower. It is not saved until I tap Save again. Point to the drawing with the green triangle label.",
+              "The app keeps only what I save. I tap Save and give my drawing a label: a name and a sticker. The label helps me find it again. Saved things are called data. Point to each label sticker as I name it: square, triangle, circle.",
             responseMode: "pointing",
             supports: ["shelf picture with the three label stickers", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Three saved drawings look the same. Each one has a label sticker. Mine has the green triangle. Touch or look at the drawing with the green triangle label.",
+              "Three saved drawings look the same. Each one has its own label sticker. Touch or look at each label when I name it: square, triangle, circle.",
             responseMode: "pointing",
             supports: ["shelf picture with the three label stickers", "no spoken response required"],
           },
@@ -879,6 +927,29 @@ const draft: Omit<ContentPack, "review"> = {
               "Facilitator: let the learner make marks on a sheet of paper. Together, put the sheet into a folder that has the learner's own symbol or favorite sticker on the front, and stand it in a tray with two plain folders. After a short pause, hold out the tray and wait. Watch whether the learner looks at, reaches for or touches the folder with their label. Open it together and greet the picture. Putting work away under a label and getting it back is a first experience of saving and finding; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
             supports: ["three folders, one marked with the learner's own symbol or sticker", "pause-and-wait before the tray is offered"],
+          },
+        },
+      },
+    },
+    {
+      id: "c1d-da05-inst-02",
+      title: "Watch me find my drawing and change it",
+      skillId: "csta.depth.1.DA.05",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Watch me. Yesterday I saved my sprout with the name Sprout and a green triangle sticker. Today the shelf shows three sprout drawings that look almost the same. I do not guess from the pictures, because they look alike. I look for MY label, the green triangle, and I tap it. My drawing opens again. Now I change one part: I add a red flower. Is the flower saved? Not yet. Until I tap Save again, the tablet still holds the old drawing with no flower. So I tap Save. Now the drawing with the flower is the saved data.",
+      difficulty: "intro",
+      assetRefs: ["img-saved-shelf"],
+      tags: ["context:garden-journal-drawings"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "My label is the green triangle. Three drawings look the same. I find mine by its label and open it. I add a flower. It is not saved until I tap Save again. Then the flower is saved data too. Point to the drawing with the green triangle label.",
+            responseMode: "pointing",
+            supports: ["shelf picture with the three label stickers", "pointing along is the only response and nothing is scored"],
           },
         },
       },
@@ -948,18 +1019,19 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "c1d-da05-ind-02",
-      title: "Put Yusuf's four jobs in order",
+      title: "Three jobs in order, two jobs not needed",
       skillId: "csta.depth.1.DA.05",
       type: "match",
       phase: "independent_practice",
       prompt:
-        "Yusuf drew a butterfly today. Tomorrow he wants to open it again and add spots. Put his jobs in order. Match each job card to its number tag: 1 for the first job, up to 4 for the last job.",
+        "Yusuf drew a butterfly today. Tomorrow he wants to open it again and add spots. Here are five job cards, all mixed up. Three are jobs he needs: match them to the number tags 1, 2 and 3 in order. Two are jobs he does not need: match those to the tag NOT NEEDED.",
       difficulty: "core",
       choices: [
-        { id: "open", label: "Open the drawing that has his label", value: "3" },
+        { id: "spots", label: "Add the spots", value: "3" },
+        { id: "redraw", label: "Draw the butterfly again from the start", value: "NOT NEEDED" },
         { id: "save", label: "Save the butterfly with a label", value: "1" },
-        { id: "spots", label: "Add the spots", value: "4" },
-        { id: "look", label: "Look for his label on the shelf", value: "2" },
+        { id: "guess", label: "Guess which drawing is his", value: "NOT NEEDED" },
+        { id: "open", label: "Find his label and open that drawing", value: "2" },
       ],
       tags: ["context:garden-journal-drawings"],
       adaptations: {
@@ -967,9 +1039,9 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Yusuf wants to open his butterfly tomorrow and add spots. Put his four jobs in order. Touch a job card, then touch its number tag: 1 first, 4 last.",
+              "Yusuf wants to open his butterfly tomorrow and add spots. Five mixed-up job cards. Three jobs he needs: give them the tags 1, 2, 3 in order. Two jobs he does not need: give them the tag NOT NEEDED. Touch a card, then touch its tag.",
             responseMode: "selection",
-            supports: ["each card is read aloud before it is placed", "the number tags are named aloud before the learner starts"],
+            supports: ["each card is read aloud before it is placed", "the tags are named aloud before the learner starts"],
           },
         },
       },
@@ -1051,7 +1123,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's try it with a whiteboard and folders, with no tablet. The little whiteboard is the screen. A folder is where things are kept. I draw a leaf on the whiteboard. To SAVE, I copy my leaf onto paper, slide the paper into a folder and put my sticker on the front: a blue square. That is saving with a label. The paper in the folder is my data. Now someone wipes the whiteboard. Is my leaf gone? No, it is safe in the folder. Three folders look the same, so I find mine by its blue square. I open it and copy the leaf back onto the whiteboard. I add a stem. Oh no, the whiteboard is wiped before I copy the stem onto my paper. What is in the folder? The leaf with no stem. The stem was a change I did not save. Now you try one step: point to the folder with the blue square.",
+        "Let's try it with a whiteboard and folders, with no tablet. The whiteboard is the screen. A folder is where things are kept. I draw a leaf on the whiteboard. To SAVE, I copy my leaf onto paper, put the paper in a folder and stick my label on the front: a blue square. The paper in the folder is my data. Now I add a stem on the whiteboard. Oh no, the whiteboard is wiped before I copy the stem onto my paper! Is everything gone? No. The folder still holds my leaf, with no stem. The leaf was saved. The stem was a change I did not save. Now you try one step. Three folders look the same: point to mine, the one with the blue square.",
       difficulty: "intro",
       assetRefs: ["img-folder-board"],
       tags: ["context:garden-journal-drawings"],
@@ -1086,8 +1158,8 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "extra", label: "The one extra note", value: "Not stored" },
         { id: "five", label: "The five-note tune", value: "Stored as data" },
-        { id: "hum", label: "A tune Amara hummed but never recorded", value: "Not stored" },
         { id: "name", label: "The name Rain Song", value: "Stored as data" },
+        { id: "hum", label: "A tune Amara hummed but never recorded", value: "Not stored" },
       ],
       tags: ["context:music-recorder"],
       adaptations: {
@@ -1167,6 +1239,6 @@ export const coding1DepthFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["1A-AP-11", "1A-AP-12", "1A-DA-05"],
   releaseNotes:
-    "Version 1.0.0: first lesson pack for three grade-1 skills of the coding-k12-depth graph — break a task into precise steps (1A-AP-11), plan a program before building it (1A-AP-12) and save and find information as data (1A-DA-05). 27 activities in the unit 'Step-Bot and the class garden': a full seven-phase loop per skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), authored LOW_VERBAL variants on every activity and nine inline-SVG assets. " +
+    "Version 1.0.0: first lesson pack for three grade-1 skills of the coding-k12-depth graph — break a task into precise steps (1A-AP-11), plan a program before building it (1A-AP-12) and save and find information as data (1A-DA-05). 30 activities in the unit 'Step-Bot and the class garden': a full seven-phase loop per skill (two short instruction activities, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), authored LOW_VERBAL variants on every activity and nine inline-SVG assets. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

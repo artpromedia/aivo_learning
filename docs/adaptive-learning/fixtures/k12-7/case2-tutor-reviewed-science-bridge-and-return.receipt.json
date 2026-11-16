@@ -1,0 +1,241 @@
+{
+  "receipt": "case2-tutor-reviewed-science-bridge-and-return",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-agent-plan-paths.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "AIVO_FEATURE_TUTOR_AGENTIC_MODE": null,
+    "TUTOR_AGENTIC_ENABLED": null,
+    "NODE_ENV": null
+  },
+  "observed": {
+    "objective": "ngss.HS-PS3-1",
+    "reviewedPrerequisiteEdge": "ngss.HS-PS3-1 -> ngss.HS-PS2-1",
+    "pinnedContent": {
+      "packId": "science-9-12-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "aeeb27c311cd3abc676eed621c51d488eb5e3db3553911dc68c0c8ae772c8408"
+    },
+    "planV1": {
+      "prerequisiteProbes": [
+        {
+          "probeId": "probe-1",
+          "skillId": "ngss.HS-PS2-1",
+          "activityRef": "spark-hs-force-check",
+          "onGapSegmentId": "seg-2-concept"
+        }
+      ],
+      "segments": [
+        {
+          "segmentId": "seg-1-prerequisite_check",
+          "phase": "prerequisite_check",
+          "skillId": "ngss.HS-PS2-1",
+          "objectiveRole": "prerequisite_probe",
+          "evidenceChannel": "supported",
+          "activityRefs": [
+            "spark-hs-force-check"
+          ],
+          "responseMethodOptions": [
+            "selection"
+          ]
+        },
+        {
+          "segmentId": "seg-2-concept",
+          "phase": "concept",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "supported",
+          "activityRefs": [
+            "spark-hs-energy-model"
+          ],
+          "responseMethodOptions": [
+            "selection",
+            "text",
+            "verbal",
+            "manipulation",
+            "drawing"
+          ]
+        },
+        {
+          "segmentId": "seg-3-context",
+          "phase": "context",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "supported",
+          "activityRefs": [
+            "spark-hs-energy-model"
+          ],
+          "responseMethodOptions": [
+            "selection",
+            "text",
+            "verbal",
+            "manipulation",
+            "drawing"
+          ]
+        },
+        {
+          "segmentId": "seg-4-worked_example",
+          "phase": "worked_example",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "supported",
+          "activityRefs": [
+            "spark-hs-energy-worked"
+          ],
+          "responseMethodOptions": [
+            "selection",
+            "text",
+            "verbal",
+            "manipulation",
+            "drawing"
+          ]
+        },
+        {
+          "segmentId": "seg-5-guided_practice",
+          "phase": "guided_practice",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "supported",
+          "activityRefs": [
+            "spark-hs-energy-guide"
+          ],
+          "responseMethodOptions": [
+            "selection"
+          ]
+        },
+        {
+          "segmentId": "seg-6-independent_practice",
+          "phase": "independent_practice",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "independent",
+          "activityRefs": [
+            "spark-hs-energy-draw"
+          ],
+          "responseMethodOptions": [
+            "drawing"
+          ]
+        },
+        {
+          "segmentId": "seg-7-application",
+          "phase": "application",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "independent",
+          "activityRefs": [
+            "spark-hs-energy-summative"
+          ],
+          "responseMethodOptions": [
+            "selection"
+          ]
+        },
+        {
+          "segmentId": "seg-8-transfer",
+          "phase": "transfer",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "independent",
+          "activityRefs": [
+            "spark-hs-energy-transfer"
+          ],
+          "responseMethodOptions": [
+            "selection"
+          ]
+        },
+        {
+          "segmentId": "seg-9-reflection",
+          "phase": "reflection",
+          "skillId": "ngss.HS-PS3-1",
+          "objectiveRole": "target",
+          "evidenceChannel": "supported",
+          "activityRefs": [
+            "spark-hs-energy-summative"
+          ],
+          "responseMethodOptions": [
+            "selection"
+          ]
+        }
+      ],
+      "masteryCriteria": {
+        "independentSuccessesRequired": 2,
+        "representationsRequired": 2,
+        "transferRequired": true,
+        "explanationRequired": true,
+        "retrievalRequired": true
+      },
+      "retentionSchedule": {
+        "scheduleVersion": "spaced-2-7@1",
+        "intervals": [
+          {
+            "afterDays": 2,
+            "skillIds": [
+              "ngss.HS-PS3-1"
+            ]
+          },
+          {
+            "afterDays": 7,
+            "skillIds": [
+              "ngss.HS-PS3-1"
+            ]
+          }
+        ]
+      }
+    },
+    "replan": {
+      "reason": "prerequisite_gap",
+      "disposition": "inserted",
+      "newPlanVersion": 2,
+      "changes": [
+        "activity",
+        "skill",
+        "prerequisite"
+      ],
+      "bridgeSegment": {
+        "segmentId": "seg-2-concept-r2",
+        "phase": "concept",
+        "stage": "learn",
+        "skillId": "ngss.HS-PS2-1",
+        "representation": "symbolic",
+        "representationSource": "activity_metadata",
+        "activityRefs": [
+          "spark-hs-force-model",
+          "spark-hs-force-reteach"
+        ],
+        "responseMethodOptions": [
+          "selection",
+          "text",
+          "verbal",
+          "manipulation",
+          "drawing"
+        ],
+        "supports": [],
+        "evidenceChannel": "supported",
+        "objectiveRole": "prerequisite_bridge",
+        "returnToSegmentId": "seg-2-concept"
+      }
+    },
+    "planV2": {
+      "objective": [
+        "ngss.HS-PS3-1"
+      ],
+      "segmentOrder": [
+        "seg-1-prerequisite_check",
+        "seg-2-concept-r2",
+        "seg-2-concept",
+        "seg-3-context",
+        "seg-4-worked_example",
+        "seg-5-guided_practice",
+        "seg-6-independent_practice",
+        "seg-7-application",
+        "seg-8-transfer",
+        "seg-9-reflection"
+      ]
+    },
+    "note": "grade 10 objective with a grade 9 prerequisite: the closest science slice whose prerequisite is taught by the same reviewed pack. No grade-6..8 science objective closes a loop from reviewed content."
+  }
+}

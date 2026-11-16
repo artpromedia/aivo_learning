@@ -1,0 +1,429 @@
+{
+  "receipt": "case5-exact-objective-k-middle-hs",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-readiness-prepare-parity.integration.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "routes": [
+      "GET /api/learning/lesson-shell/tutors",
+      "POST /api/learning/lesson-shell/prepare",
+      "POST /api/learning/lesson-shell/:sessionId/answer",
+      "POST /api/learning/lesson-shell/:sessionId/complete"
+    ],
+    "bands": [
+      {
+        "band": "K",
+        "enrolledGrade": "K",
+        "objective": "ccss-math.K.OA.A.5",
+        "hub": {
+          "state": "ready",
+          "inventory": "authored",
+          "reasons": [],
+          "objective": {
+            "id": "prek.math.notice-quantity",
+            "version": null,
+            "title": "Notice small quantities"
+          }
+        },
+        "serve": {
+          "status": "ready",
+          "templateId": "nova.stage-handoff.v1",
+          "lessonVersion": 1,
+          "servedRole": "target",
+          "contentSource": "authored",
+          "generationMode": "authored_only",
+          "servingQualification": {
+            "status": "unqualified_practice",
+            "cellState": "unsupported",
+            "blockingChecks": []
+          },
+          "lessonGoal": {
+            "goal": "Fluently add and subtract within 5",
+            "kind": "objective",
+            "warmUp": "Solve word problems within 10",
+            "role": "target",
+            "supports": [
+              "visuals"
+            ],
+            "bridgeKind": "foundation",
+            "plannedSessions": {
+              "low": 2,
+              "high": 3
+            }
+          },
+          "stages": [
+            {
+              "stage": "ready",
+              "steps": [
+                "hs0-nova:welcome",
+                "hs1-nova:checkin"
+              ]
+            },
+            {
+              "stage": "learn",
+              "steps": [
+                "hs2-nova:teach"
+              ]
+            },
+            {
+              "stage": "guided",
+              "steps": [
+                "hs3-nova:guided"
+              ]
+            },
+            {
+              "stage": "practice",
+              "steps": [
+                "hs4-nova:mcq",
+                "hs5-nova:manipulate"
+              ]
+            },
+            {
+              "stage": "show",
+              "steps": [
+                "hs6-nova:mcq:check"
+              ]
+            },
+            {
+              "stage": "reflect",
+              "steps": [
+                "hs7-nova:reflect",
+                "hs8-nova:exit"
+              ]
+            }
+          ]
+        },
+        "decision": {
+          "selectedSkillId": "ccss-math.K.OA.A.5",
+          "reasonCodes": [
+            "intake-objective-target"
+          ],
+          "deliveryLevel": "K",
+          "gradeTarget": "K"
+        },
+        "contract": {
+          "digest": "sha256:07858d6c92088c3ae87a40fede4604c89c0aa7cf3f3711f8960043ae798ab977",
+          "targetStatus": "validated",
+          "checks": [
+            [
+              "objective_binding",
+              "pass"
+            ],
+            [
+              "target_grade_credit",
+              "pass"
+            ],
+            [
+              "instruction_language",
+              "pass"
+            ],
+            [
+              "objective_equivalence",
+              "not_applicable"
+            ],
+            [
+              "required_sources",
+              "not_applicable"
+            ],
+            [
+              "reading_demand",
+              "fail"
+            ],
+            [
+              "required_support",
+              "not_applicable"
+            ]
+          ]
+        },
+        "independentChecks": [
+          {
+            "stepId": "hs6-nova",
+            "result": "correct",
+            "practice": null
+          }
+        ],
+        "masteryAfter": {
+          "ccss-math.K.OA.A.5": 63
+        }
+      },
+      {
+        "band": "middle band (grade 6)",
+        "enrolledGrade": "6",
+        "objective": "ccss-math.6.EE.B.5",
+        "hub": {
+          "state": "ready",
+          "inventory": "authored",
+          "reasons": [],
+          "objective": {
+            "id": "ccss-math.6.EE.B.5",
+            "version": null,
+            "title": "Solve one-variable equations"
+          }
+        },
+        "serve": {
+          "status": "ready",
+          "templateId": "nova.balance-equations.v1",
+          "lessonVersion": 1,
+          "servedRole": "target",
+          "contentSource": "authored",
+          "generationMode": "authored_only",
+          "servingQualification": {
+            "status": "unqualified_practice",
+            "cellState": "unsupported",
+            "blockingChecks": []
+          },
+          "lessonGoal": {
+            "goal": "Solve one-variable equations",
+            "kind": "objective",
+            "warmUp": null,
+            "role": "target",
+            "supports": [
+              "visuals"
+            ],
+            "bridgeKind": null,
+            "plannedSessions": null
+          },
+          "stages": [
+            {
+              "stage": "ready",
+              "steps": [
+                "nova.balance-equations.v1-0:welcome",
+                "ba1:checkin",
+                "ba2:mcq"
+              ]
+            },
+            {
+              "stage": "learn",
+              "steps": [
+                "ba3:teach"
+              ]
+            },
+            {
+              "stage": "guided",
+              "steps": [
+                "ba4:guided"
+              ]
+            },
+            {
+              "stage": "practice",
+              "steps": [
+                "ba5:manipulate"
+              ]
+            },
+            {
+              "stage": "show",
+              "steps": [
+                "ba6:mcq:check"
+              ]
+            },
+            {
+              "stage": "reflect",
+              "steps": [
+                "ba7:reflect",
+                "ba8:exit"
+              ]
+            }
+          ]
+        },
+        "decision": {
+          "selectedSkillId": "ccss-math.6.EE.B.5",
+          "reasonCodes": [
+            "intake-objective-target"
+          ],
+          "deliveryLevel": "6",
+          "gradeTarget": "6"
+        },
+        "contract": {
+          "digest": "sha256:955624659a171f677a5c1b5003330bddbdf25b4eccea90b22ae0004f7ff6ab3b",
+          "targetStatus": "validated",
+          "checks": [
+            [
+              "objective_binding",
+              "pass"
+            ],
+            [
+              "target_grade_credit",
+              "pass"
+            ],
+            [
+              "instruction_language",
+              "pass"
+            ],
+            [
+              "objective_equivalence",
+              "not_applicable"
+            ],
+            [
+              "required_sources",
+              "not_applicable"
+            ],
+            [
+              "reading_demand",
+              "pass"
+            ],
+            [
+              "required_support",
+              "not_applicable"
+            ]
+          ]
+        },
+        "independentChecks": [
+          {
+            "stepId": "ba6",
+            "result": "correct",
+            "practice": null
+          }
+        ],
+        "masteryAfter": {
+          "ccss-math.6.EE.B.5": 66
+        }
+      },
+      {
+        "band": "high-school course (grade 10)",
+        "enrolledGrade": "10",
+        "objective": "ccss-math.HSF.BF.A.1",
+        "hub": {
+          "state": "ready",
+          "inventory": "authored",
+          "reasons": [],
+          "objective": {
+            "id": "ccss-math.HSF.BF.A.1",
+            "version": null,
+            "title": "Build a function modeling a relationship"
+          }
+        },
+        "serve": {
+          "status": "ready",
+          "templateId": "nova.linear-functions.v1",
+          "lessonVersion": 1,
+          "servedRole": "target",
+          "contentSource": "authored",
+          "generationMode": "authored_only",
+          "servingQualification": {
+            "status": "unqualified_practice",
+            "cellState": "unsupported",
+            "blockingChecks": []
+          },
+          "lessonGoal": {
+            "goal": "Build a function modeling a relationship",
+            "kind": "objective",
+            "warmUp": "Interpret key features of a function from its graph",
+            "role": "target",
+            "supports": [
+              "visuals"
+            ],
+            "bridgeKind": "foundation",
+            "plannedSessions": {
+              "low": 2,
+              "high": 3
+            }
+          },
+          "stages": [
+            {
+              "stage": "ready",
+              "steps": [
+                "nova.linear-functions.v1-0:welcome",
+                "lf1:checkin",
+                "lf2:mcq"
+              ]
+            },
+            {
+              "stage": "learn",
+              "steps": [
+                "lf3:teach"
+              ]
+            },
+            {
+              "stage": "guided",
+              "steps": [
+                "lf4:guided"
+              ]
+            },
+            {
+              "stage": "practice",
+              "steps": [
+                "lf5:manipulate"
+              ]
+            },
+            {
+              "stage": "show",
+              "steps": [
+                "lf6:mcq:check"
+              ]
+            },
+            {
+              "stage": "reflect",
+              "steps": [
+                "lf7:reflect",
+                "lf8:exit"
+              ]
+            }
+          ]
+        },
+        "decision": {
+          "selectedSkillId": "ccss-math.HSF.BF.A.1",
+          "reasonCodes": [
+            "intake-objective-target"
+          ],
+          "deliveryLevel": "10",
+          "gradeTarget": "10"
+        },
+        "contract": {
+          "digest": "sha256:3743107c0783d9172b2089269e955ab363fd5e5b91662c657321f1309d7ecfca",
+          "targetStatus": "validated",
+          "checks": [
+            [
+              "objective_binding",
+              "pass"
+            ],
+            [
+              "target_grade_credit",
+              "pass"
+            ],
+            [
+              "instruction_language",
+              "pass"
+            ],
+            [
+              "objective_equivalence",
+              "not_applicable"
+            ],
+            [
+              "required_sources",
+              "not_applicable"
+            ],
+            [
+              "reading_demand",
+              "pass"
+            ],
+            [
+              "required_support",
+              "not_applicable"
+            ]
+          ]
+        },
+        "independentChecks": [
+          {
+            "stepId": "lf6",
+            "result": "correct",
+            "practice": null
+          }
+        ],
+        "masteryAfter": {
+          "ccss-math.HSF.BF.A.1": 66
+        }
+      }
+    ]
+  }
+}

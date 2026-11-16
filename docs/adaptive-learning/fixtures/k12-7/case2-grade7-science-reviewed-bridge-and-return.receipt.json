@@ -1,0 +1,299 @@
+{
+  "receipt": "case2-grade7-science-reviewed-bridge-and-return",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-science-bridge.integration.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "learner": {
+      "enrolledGrade": "7",
+      "deliveryLevel": "5",
+      "tutor": "spark"
+    },
+    "reviewedEdge": "ngss.MS-LS1-1.g6 -> ngss.3-LS1-1 (graph ngss-science-3-8)",
+    "bridgeSessions": [
+      {
+        "session": 1,
+        "servedRole": "bridge",
+        "lessonGoal": {
+          "goal": "Cells are the building blocks of life",
+          "kind": "objective",
+          "warmUp": "Life cycles of organisms",
+          "role": "bridge",
+          "supports": [
+            "visuals",
+            "small_steps"
+          ],
+          "bridgeKind": "foundation",
+          "plannedSessions": {
+            "low": 4,
+            "high": 6
+          }
+        },
+        "frontier": {
+          "status": "diagnose",
+          "version": 1,
+          "items": [
+            {
+              "skillId": "ngss.3-LS1-1",
+              "action": "probe",
+              "returnPath": [
+                "ngss.3-LS1-1",
+                "ngss.MS-LS1-1.g6"
+              ]
+            }
+          ]
+        },
+        "bridge": [
+          {
+            "skillId": "ngss.MS-LS1-1.g6",
+            "gradeBand": "6"
+          },
+          {
+            "skillId": "ngss.3-LS1-1",
+            "gradeBand": "3"
+          }
+        ],
+        "templateId": "spark.what-plants-need.v1",
+        "lessonVersion": 1,
+        "independentChecks": [
+          {
+            "stepId": "sp8",
+            "result": "correct",
+            "practice": null
+          },
+          {
+            "stepId": "sp9",
+            "result": "recorded",
+            "practice": null
+          }
+        ],
+        "masteryAfter": {
+          "ngss.3-LS1-1": 63
+        },
+        "evidence": [
+          {
+            "skillId": "ngss.3-LS1-1",
+            "standardCode": null,
+            "outcome": "mastered_with_support",
+            "attempted": 6,
+            "correct": 6
+          }
+        ]
+      },
+      {
+        "session": 2,
+        "servedRole": "bridge",
+        "lessonGoal": {
+          "goal": "Cells are the building blocks of life",
+          "kind": "objective",
+          "warmUp": "Life cycles of organisms",
+          "role": "bridge",
+          "supports": [
+            "visuals",
+            "small_steps"
+          ],
+          "bridgeKind": "foundation",
+          "plannedSessions": {
+            "low": 3,
+            "high": 5
+          }
+        },
+        "frontier": {
+          "status": "diagnose",
+          "version": 2,
+          "items": [
+            {
+              "skillId": "ngss.3-LS1-1",
+              "action": "probe",
+              "returnPath": [
+                "ngss.3-LS1-1",
+                "ngss.MS-LS1-1.g6"
+              ]
+            }
+          ]
+        },
+        "bridge": [
+          {
+            "skillId": "ngss.MS-LS1-1.g6",
+            "gradeBand": "6"
+          },
+          {
+            "skillId": "ngss.3-LS1-1",
+            "gradeBand": "3"
+          }
+        ],
+        "templateId": "spark.what-plants-need.v1",
+        "lessonVersion": 1,
+        "independentChecks": [
+          {
+            "stepId": "sp8",
+            "result": "correct",
+            "practice": null
+          },
+          {
+            "stepId": "sp9",
+            "result": "recorded",
+            "practice": null
+          }
+        ],
+        "masteryAfter": {
+          "ngss.3-LS1-1": 76
+        },
+        "evidence": [
+          {
+            "skillId": "ngss.3-LS1-1",
+            "standardCode": null,
+            "outcome": "mastered_with_support",
+            "attempted": 6,
+            "correct": 6
+          }
+        ]
+      },
+      {
+        "session": 3,
+        "servedRole": "bridge",
+        "lessonGoal": {
+          "goal": "Cells are the building blocks of life",
+          "kind": "objective",
+          "warmUp": "Life cycles of organisms",
+          "role": "bridge",
+          "supports": [
+            "visuals",
+            "small_steps"
+          ],
+          "bridgeKind": "foundation",
+          "plannedSessions": {
+            "low": 3,
+            "high": 4
+          }
+        },
+        "frontier": {
+          "status": "diagnose",
+          "version": 3,
+          "items": [
+            {
+              "skillId": "ngss.3-LS1-1",
+              "action": "probe",
+              "returnPath": [
+                "ngss.3-LS1-1",
+                "ngss.MS-LS1-1.g6"
+              ]
+            }
+          ]
+        },
+        "bridge": [
+          {
+            "skillId": "ngss.MS-LS1-1.g6",
+            "gradeBand": "6"
+          },
+          {
+            "skillId": "ngss.3-LS1-1",
+            "gradeBand": "3"
+          }
+        ],
+        "templateId": "spark.what-plants-need.v1",
+        "lessonVersion": 1,
+        "independentChecks": [
+          {
+            "stepId": "sp8",
+            "result": "correct",
+            "practice": null
+          },
+          {
+            "stepId": "sp9",
+            "result": "recorded",
+            "practice": null
+          }
+        ],
+        "masteryAfter": {
+          "ngss.3-LS1-1": 89
+        },
+        "evidence": [
+          {
+            "skillId": "ngss.3-LS1-1",
+            "standardCode": null,
+            "outcome": "mastered_with_support",
+            "attempted": 6,
+            "correct": 6
+          }
+        ]
+      }
+    ],
+    "returnToGoal": {
+      "session": 4,
+      "servedRole": "unbound",
+      "lessonGoal": {
+        "goal": "Name the four things plants need to live and grow.",
+        "kind": "practice",
+        "warmUp": null,
+        "role": "unbound",
+        "supports": [
+          "visuals",
+          "small_steps"
+        ],
+        "bridgeKind": null,
+        "plannedSessions": null
+      },
+      "frontier": {
+        "status": "clear",
+        "version": 4,
+        "items": []
+      },
+      "bridge": [
+        {
+          "skillId": "ngss.MS-LS1-1.g6",
+          "gradeBand": "6"
+        }
+      ],
+      "templateId": "spark.what-plants-need.v1",
+      "lessonVersion": 1,
+      "independentChecks": [
+        {
+          "stepId": "sp8",
+          "result": "correct",
+          "practice": null
+        },
+        {
+          "stepId": "sp9",
+          "result": "recorded",
+          "practice": null
+        }
+      ],
+      "masteryAfter": {
+        "ngss.3-LS1-1": 100
+      },
+      "evidence": [
+        {
+          "skillId": "ngss.3-LS1-1",
+          "standardCode": null,
+          "outcome": "mastered_with_support",
+          "attempted": 6,
+          "correct": 6
+        }
+      ],
+      "hub": {
+        "state": "practice_only",
+        "reasons": [
+          "objective_unaligned"
+        ],
+        "objective": {
+          "id": "ngss.MS-LS1-1.g6",
+          "version": null,
+          "title": "Cells are the building blocks of life"
+        }
+      }
+    },
+    "gap": "no reviewed authored lesson teaches ngss.MS-LS1-1.g6 (or any grade-6..8 science skill), so the return is labelled practice on the prerequisite lesson — not instruction on the goal"
+  }
+}

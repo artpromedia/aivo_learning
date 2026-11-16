@@ -1,0 +1,304 @@
+{
+  "receipt": "case1-case2-cells-concept-draft-pathways",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-science-bridge.integration.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "contentClass": "draft_pending_review (served because AIVO_DRAFT_CONCEPT_CONTENT is unset outside NODE_ENV=production; denied in production)",
+    "sameGradeSameObjective": {
+      "enrolledGrade": "7",
+      "deliveryLevel": "5",
+      "conceptId": "science.cells.plant-animal",
+      "goalSkill": "aivo.sci.cells.parts-functions"
+    },
+    "learnerAllMet": {
+      "entryEvidence": [
+        {
+          "constructId": "living_things_made_of_cells",
+          "evidenceClass": "provisional",
+          "validCount": 2,
+          "correctCount": 2
+        },
+        {
+          "constructId": "part_has_function",
+          "evidenceClass": "provisional",
+          "validCount": 2,
+          "correctCount": 2
+        },
+        {
+          "constructId": "boundary_idea",
+          "evidenceClass": "provisional",
+          "validCount": 2,
+          "correctCount": 2
+        }
+      ],
+      "lessonGoal": {
+        "goal": "Plant and animal cell parts and their jobs",
+        "kind": "objective",
+        "warmUp": null,
+        "role": "target",
+        "supports": [
+          "visuals",
+          "small_steps"
+        ],
+        "bridgeKind": null,
+        "plannedSessions": null
+      },
+      "frontier": {
+        "status": "clear",
+        "version": 1,
+        "items": []
+      },
+      "bridge": [],
+      "concept": {
+        "bundleId": "bundle.science.cells.plant-animal",
+        "bundleVersion": "1"
+      },
+      "pinnedSources": [
+        {
+          "sourceId": "aivo-content:science.cells.plant-animal@1",
+          "digest": "sha256:db165eb831cbd3cc747bdd81ef20c8c6d64e603903f4d4a2f73ea3002e5a891d"
+        },
+        {
+          "sourceId": "ngss:MS-LS1-2",
+          "digest": "sha256:b4d55594bc4249cf6d4740dd1e4e1237ea1633db47e8202873be7442edb41aeb"
+        }
+      ],
+      "stepIds": [
+        "cl1",
+        "cl2",
+        "cl3",
+        "cl4",
+        "cl5",
+        "cl6",
+        "cl7",
+        "cl8",
+        "cl9",
+        "cl10",
+        "cl11",
+        "cl12",
+        "cl13"
+      ],
+      "independentChecks": [
+        {
+          "stepId": "cl10",
+          "result": "correct",
+          "practice": null
+        },
+        {
+          "stepId": "cl11",
+          "result": "correct",
+          "practice": null
+        }
+      ],
+      "masteryAfter": {
+        "aivo.sci.cells.parts-functions": 64
+      },
+      "evidence": [
+        {
+          "skillId": "ngss.MS-LS1-1.g6",
+          "standardCode": null,
+          "outcome": "mastered_with_support",
+          "attempted": 1,
+          "correct": 1
+        },
+        {
+          "skillId": "aivo.sci.cells.parts-functions",
+          "standardCode": "aivo.sci.cells.parts-functions",
+          "outcome": "mastered_with_support",
+          "attempted": 7,
+          "correct": 7
+        }
+      ]
+    },
+    "learnerTwoGaps": {
+      "entryEvidence": [
+        {
+          "constructId": "living_things_made_of_cells",
+          "evidenceClass": "provisional",
+          "validCount": 2,
+          "correctCount": 2
+        },
+        {
+          "constructId": "part_has_function",
+          "evidenceClass": "provisional",
+          "validCount": 2,
+          "correctCount": 0
+        },
+        {
+          "constructId": "boundary_idea",
+          "evidenceClass": "provisional",
+          "validCount": 2,
+          "correctCount": 0
+        }
+      ],
+      "lessonGoal": {
+        "goal": "Plant and animal cell parts and their jobs",
+        "kind": "objective",
+        "warmUp": "A part of a living thing can have a job · A boundary separates inside from outside",
+        "role": "target",
+        "supports": [
+          "visuals",
+          "small_steps"
+        ],
+        "bridgeKind": "foundation",
+        "plannedSessions": {
+          "low": 4,
+          "high": 6
+        }
+      },
+      "frontier": {
+        "status": "teach_prerequisite",
+        "version": 1,
+        "items": [
+          {
+            "skillId": "aivo.sci.structure-function",
+            "action": "teach",
+            "returnPath": [
+              "aivo.sci.structure-function",
+              "aivo.sci.cells.parts-functions"
+            ]
+          },
+          {
+            "skillId": "aivo.sci.boundary-idea",
+            "action": "teach",
+            "returnPath": [
+              "aivo.sci.boundary-idea",
+              "aivo.sci.cells.parts-functions"
+            ]
+          }
+        ]
+      },
+      "bridge": [
+        {
+          "skillId": "aivo.sci.structure-function",
+          "gradeBand": "4"
+        },
+        {
+          "skillId": "aivo.sci.boundary-idea",
+          "gradeBand": "3"
+        }
+      ],
+      "concept": {
+        "bundleId": "bundle.science.cells.plant-animal",
+        "bundleVersion": "1"
+      },
+      "pinnedSources": [
+        {
+          "sourceId": "aivo-content:science.cells.plant-animal@1",
+          "digest": "sha256:db165eb831cbd3cc747bdd81ef20c8c6d64e603903f4d4a2f73ea3002e5a891d"
+        },
+        {
+          "sourceId": "ngss:MS-LS1-2",
+          "digest": "sha256:b4d55594bc4249cf6d4740dd1e4e1237ea1633db47e8202873be7442edb41aeb"
+        }
+      ],
+      "stepIds": [
+        "cl1",
+        "cl2",
+        "cl3",
+        "cl4",
+        "cl5",
+        "cl6",
+        "cl7",
+        "cl8",
+        "cl9",
+        "cl10",
+        "cl11",
+        "cl12",
+        "cl13"
+      ],
+      "independentChecks": [
+        {
+          "stepId": "cl10",
+          "result": "correct",
+          "practice": null
+        },
+        {
+          "stepId": "cl11",
+          "result": "correct",
+          "practice": null
+        }
+      ],
+      "masteryAfter": {
+        "aivo.sci.cells.parts-functions": 64
+      },
+      "evidence": [
+        {
+          "skillId": "ngss.MS-LS1-1.g6",
+          "standardCode": null,
+          "outcome": "mastered_with_support",
+          "attempted": 1,
+          "correct": 1
+        },
+        {
+          "skillId": "aivo.sci.cells.parts-functions",
+          "standardCode": "aivo.sci.cells.parts-functions",
+          "outcome": "mastered_with_support",
+          "attempted": 7,
+          "correct": 7
+        }
+      ],
+      "helpTrailOnCl7": [
+        {
+          "action": "alternate_explanation",
+          "reasonCodes": [
+            "reviewed-alternate"
+          ],
+          "disposition": "in_place"
+        },
+        {
+          "action": "concrete_example",
+          "reasonCodes": [
+            "previous-explanation-not-helpful",
+            "representation:concrete_example"
+          ],
+          "disposition": "inserted"
+        },
+        {
+          "action": "diagram_model",
+          "reasonCodes": [
+            "previous-explanation-not-helpful",
+            "representation:diagram_model"
+          ],
+          "disposition": "inserted"
+        },
+        {
+          "action": "smaller_chunks",
+          "reasonCodes": [
+            "previous-explanation-not-helpful",
+            "representation:smaller_chunks"
+          ],
+          "disposition": "inserted"
+        },
+        {
+          "action": "adult_help",
+          "reasonCodes": [
+            "previous-explanation-not-helpful",
+            "item-reteach-bound"
+          ],
+          "disposition": "in_place"
+        }
+      ],
+      "nextSessionFrontier": {
+        "version": 2,
+        "status": "teach_prerequisite"
+      }
+    },
+    "findings": {
+      "D-5 (open)": "the frontier's teach decision is persisted and labelled (goal-card warm-up) but the served steps are identical and the prerequisite branch is unreachable through /adapt",
+      "D-2 (fixed in this change)": "durable evidence is keyed by aivo.sci.cells.parts-functions"
+    }
+  }
+}

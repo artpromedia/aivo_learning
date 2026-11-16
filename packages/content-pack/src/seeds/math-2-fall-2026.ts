@@ -167,7 +167,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-number-line-8-plus-6",
       kind: "inline_svg",
       src: NUMBER_LINE_8_PLUS_6_SVG,
-      alt: "A number line from 0 to 20 with two blue hops: a hop labelled plus 2 from 8 to 10, then a hop labelled plus 4 from 10 to 14. Red dots mark 8, 10 and 14.",
+      alt: "A number line from 0 to 20 with two blue hops: a hop labeled plus 2 from 8 to 10, then a hop labeled plus 4 from 10 to 14. Red dots mark 8, 10 and 14.",
     },
     {
       id: "img-blocks-305",
@@ -227,25 +227,25 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-ruler-eraser-5",
       kind: "inline_svg",
       src: RULER_ERASER_5_SVG,
-      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a pink and blue eraser lying above it; the eraser starts exactly at the 0 mark and ends at the 5 mark.",
+      alt: "A centimetre ruler labeled cm and numbered 0 to 12, with a pink and blue eraser lying above it; the eraser starts exactly at the 0 mark and ends at the 5 mark.",
     },
     {
       id: "img-ruler-leaf-near-7",
       kind: "inline_svg",
       src: RULER_LEAF_NEAR_7_SVG,
-      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a green leaf lying above it; the leaf starts at the 0 mark and its tip ends between the 6 and 7 marks, much closer to 7.",
+      alt: "A centimetre ruler labeled cm and numbered 0 to 12, with a green leaf lying above it; the leaf starts at the 0 mark and its tip ends between the 6 and 7 marks, much closer to 7.",
     },
     {
       id: "img-ruler-marker-near-8",
       kind: "inline_svg",
       src: RULER_MARKER_NEAR_8_SVG,
-      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a blue marker pen lying above it; the marker starts at the 0 mark and its tip ends between the 7 and 8 marks, much closer to 8.",
+      alt: "A centimetre ruler labeled cm and numbered 0 to 12, with a blue marker pen lying above it; the marker starts at the 0 mark and its tip ends between the 7 and 8 marks, much closer to 8.",
     },
     {
       id: "img-ruler-comb-near-10",
       kind: "inline_svg",
       src: RULER_COMB_NEAR_10_SVG,
-      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a brown comb lying above it; the comb starts at the 0 mark and ends between the 9 and 10 marks, much closer to 10.",
+      alt: "A centimetre ruler labeled cm and numbered 0 to 12, with a brown comb lying above it; the comb starts at the 0 mark and ends between the 9 and 10 marks, much closer to 10.",
     },
     {
       id: "img-ruler-three-things",
@@ -257,7 +257,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-ruler-feather-7",
       kind: "inline_svg",
       src: RULER_FEATHER_7_SVG,
-      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a blue feather lying above it; the feather starts exactly at the 0 mark and ends at the 7 mark.",
+      alt: "A centimetre ruler labeled cm and numbered 0 to 12, with a blue feather lying above it; the feather starts exactly at the 0 mark and ends at the 7 mark.",
     },
     {
       id: "img-ruler-cubes-paper-clip-4",
@@ -269,7 +269,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-ruler-ribbon-9",
       kind: "inline_svg",
       src: RULER_RIBBON_9_SVG,
-      alt: "A centimetre ruler labelled cm and numbered 0 to 12, with a purple ribbon lying above it; the ribbon starts exactly at the 0 mark and ends at the 9 mark.",
+      alt: "A centimetre ruler labeled cm and numbered 0 to 12, with a purple ribbon lying above it; the ribbon starts exactly at the 0 mark and ends at the 9 mark.",
     },
     {
       id: "img-tape-bean-plant",
@@ -1892,7 +1892,7 @@ const draft: Omit<ContentPack, "review"> = {
             prompt:
               "Look at the shelf: 4 loose pencils, 6 boxes of ten and 2 crates of one hundred. Tap the number that shows all the pencils.",
             responseMode: "selection",
-            supports: ["crate, box and loose-pencil pictures labelled 100, 10 and 1", "large answer targets"],
+            supports: ["crate, box and loose-pencil pictures labeled 100, 10 and 1", "large answer targets"],
           },
         },
       },
@@ -2216,7 +2216,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,
@@ -2283,7 +2283,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,
@@ -2351,7 +2351,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,
@@ -2429,7 +2429,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,

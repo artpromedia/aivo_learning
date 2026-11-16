@@ -181,7 +181,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-trays-42",
       kind: "inline_svg",
       src: TRAYS_42_SVG,
-      alt: "Three trays of base-ten blocks labelled A, B and C. Tray A holds two ten-rods and four ones cubes. Tray B holds four ten-rods and two ones cubes. Tray C holds six ones cubes and no rods.",
+      alt: "Three trays of base-ten blocks labeled A, B and C. Tray A holds two ten-rods and four ones cubes. Tray B holds four ten-rods and two ones cubes. Tray C holds six ones cubes and no rods.",
     },
     {
       id: "img-rods-34-plus-20",
@@ -205,7 +205,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-hops-24-plus-30",
       kind: "inline_svg",
       src: HOPS_24_PLUS_30_SVG,
-      alt: "A number line with three blue hops of ten, from 24 to 34 to 44 to 54, each labelled plus 10, and then one more dashed red hop of ten from 54 to a question mark.",
+      alt: "A number line with three blue hops of ten, from 24 to 34 to 44 to 54, each labeled plus 10, and then one more dashed red hop of ten from 54 to a question mark.",
     },
     {
       id: "img-clocks-10-and-half-past-10",
@@ -223,7 +223,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-clock-half-past-1-zone",
       kind: "inline_svg",
       src: CLOCK_130_ZONE_SVG,
-      alt: "An analog clock with all twelve numbers and the space between 1 and 2 coloured yellow. The short red hand is inside the yellow space, halfway between 1 and 2, and the long hand points down at 6.",
+      alt: "An analog clock with all twelve numbers and the space between 1 and 2 colored yellow. The short red hand is inside the yellow space, halfway between 1 and 2, and the long hand points down at 6.",
     },
     {
       id: "img-clock-5",
@@ -235,13 +235,13 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-clocks-abc",
       kind: "inline_svg",
       src: CLOCKS_ABC_SVG,
-      alt: "Three analog clocks labelled A, B and C. Clock A: the long hand points at 12 and the short red hand points at 9. Clock B: the long hand points at 6 and the short red hand is just past 12, halfway to 1. Clock C: the long hand points at 6 and the short red hand is halfway between 2 and 3.",
+      alt: "Three analog clocks labeled A, B and C. Clock A: the long hand points at 12 and the short red hand points at 9. Clock B: the long hand points at 6 and the short red hand is just past 12, halfway to 1. Clock C: the long hand points at 6 and the short red hand is halfway between 2 and 3.",
     },
     {
       id: "img-pool-clocks-330",
       kind: "inline_svg",
       src: POOL_CLOCKS_330_SVG,
-      alt: "A digital sign showing 3:30 above three analog clocks labelled A, B and C. Clock A: the long hand points at 12 and the short red hand points at 3. Clock B: the long hand points at 6 and the short red hand is halfway between 3 and 4. Clock C: the short red hand points at 6 and the long hand points at 3.",
+      alt: "A digital sign showing 3:30 above three analog clocks labeled A, B and C. Clock A: the long hand points at 12 and the short red hand points at 3. Clock B: the long hand points at 6 and the short red hand is halfway between 3 and 4. Clock C: the short red hand points at 6 and the long hand points at 3.",
     },
     {
       id: "img-hexagon-from-trapezoids",
@@ -265,7 +265,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-house-join-choices",
       kind: "inline_svg",
       src: HOUSE_JOIN_CHOICES_SVG,
-      alt: "Three pictures of an orange square and a green triangle, labelled A, B and C. In A the triangle floats above the square with a gap between them. In B the triangle is pushed down so it overlaps the top of the square. In C the triangle sits exactly on the top side of the square, making one house shape.",
+      alt: "Three pictures of an orange square and a green triangle, labeled A, B and C. In A the triangle floats above the square with a gap between them. In B the triangle is pushed down so it overlaps the top of the square. In C the triangle sits exactly on the top side of the square, making one house shape.",
     },
     {
       id: "img-hexagon-five-triangles",
@@ -988,7 +988,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "reteach",
       prompt:
-        "Half-past times can be tricky, so let's look at the short hand all by itself first. On this clock the space between 1 and 2 is coloured yellow — that whole space belongs to 1. The short hand is inside the yellow space: it has passed 1 but has not reached 2 yet, so the hour is still 1. Now you do the last step. The long hand points down at the 6. What time is it?",
+        "Half-past times can be tricky, so let's look at the short hand all by itself first. On this clock the space between 1 and 2 is colored yellow — that whole space belongs to 1. The short hand is inside the yellow space: it has passed 1 but has not reached 2 yet, so the hour is still 1. Now you do the last step. The long hand points down at the 6. What time is it?",
       difficulty: "intro",
       assetRefs: ["img-clock-half-past-1-zone"],
       choices: [
@@ -1827,7 +1827,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,
@@ -1894,7 +1894,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,
@@ -1968,7 +1968,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,
@@ -2042,7 +2042,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "With help",
-                descriptor: "An adult or the tutor modelled or did part of the task; the learner finished with that help.",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,

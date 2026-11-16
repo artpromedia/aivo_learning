@@ -11,9 +11,9 @@
  *     was needed. The graph LABELS this skill "Tell needs from wants"; its
  *     evidence statements are about scarcity forcing a choice, so the loop
  *     teaches scarcity-and-choice and brings in needs and wants only as the
- *     skill description does (one instruction step).
+ *     skill description does (one instruction step and one guided step).
  *   - `c3.depth.1.Geo.1` (C3 D2.Geo.1.K-2) — make a simple map of a familiar
- *     place with at least three labelled or pictured things, each where the
+ *     place with at least three labeled or pictured things, each where the
  *     real thing is.
  *   - `c3.depth.1.His.1` (C3 D2.His.1.K-2) — put three or more familiar events
  *     in time order and say which came first and which came last.
@@ -21,7 +21,7 @@
  * Through-line: one fictional first-grade class, the Sunflower Room, across a
  * busy week — sharing class things, mapping the room and the school, and
  * putting the week's events in order. Transfer steps leave the classroom (a
- * neighbourhood library, a community garden, a town footbridge).
+ * neighborhood library, a community garden, a town footbridge).
  *
  * The C3 indicators are K-2 band standards and AIVO's sequence introduces
  * these three at grade 1, so this is a grade-1 pack; nothing here relabels a
@@ -87,7 +87,7 @@ const READ_EACH = "the adult reads each choice aloud while touching it";
 const POINT_OK = "pointing or tapping is a complete answer; no sentence is needed";
 const GAZE = "eye gaze or reaching counts as pointing and is entered by the adult exactly as shown";
 const FIXED = "choices stay in the same places while the adult names each one";
-const ON_PICTURE = "the learner may point to the spot or strip in the picture; the adult taps the matching choice";
+const ON_PICTURE = "the learner may point to their answer in the picture itself; the adult taps the matching choice";
 
 /** Accuracy + independence rubric for a summative step (and for drawings). */
 function independence(done: string): Rubric["criteria"][number] {
@@ -98,12 +98,12 @@ function independence(done: string): Rubric["criteria"][number] {
       {
         score: 0,
         label: "With help",
-        descriptor: `An adult modelled, pointed to an answer, narrowed the choices or did part of it before the learner ${done}.`,
+        descriptor: `An adult modeled, pointed to an answer, narrowed the choices or did part of it before the learner ${done}.`,
       },
       {
         score: 1,
         label: "After one hint",
-        descriptor: `The learner ${done} after one repeat of the directions or one neutral reminder such as 'look at the picture again', with no model.`,
+        descriptor: `The learner ${done} after one repeat of the directions or one neutral reminder such as 'look again' or 'listen again', with no model.`,
       },
       {
         score: 2,
@@ -139,7 +139,7 @@ const at = (x: number, y: number, body: string): string => `<g transform='transl
 
 const SKIN = ["#f7cdae", "#c68642", "#e8b98a", "#8d5524", "#f1c27d", "#a56b46", "#f7cdae"];
 const SHIRT = ["#4a7fb5", "#d9534f", "#5aa469", "#f4a742", "#8e6bbf", "#2aa198", "#d65a7a"];
-/** One child, centred on (0,0); spans about 24 wide and 46 tall. */
+/** One child, centered on (0,0); spans about 24 wide and 46 tall. */
 const kid = (i: number): string =>
   `<circle cx='0' cy='-14' r='10' fill='${SKIN[i % SKIN.length]}'/><rect x='-11' y='-3' width='22' height='25' rx='7' fill='${SHIRT[i % SHIRT.length]}'/>`;
 
@@ -226,7 +226,7 @@ const shell = (r: Box, fill = FLOOR, stroke = WALL): string =>
   `<rect x='${r.x}' y='${r.y}' width='${r.w}' height='${r.h}' fill='${fill}' stroke='${stroke}' stroke-width='4'/>`;
 
 /**
- * A door: a gap in the wall centred on `pos`, a brown door leaf swung into
+ * A door: a gap in the wall centered on `pos`, a brown door leaf swung into
  * the room and a dashed swing arc. `size` is half the gap width.
  */
 function doorMark(r: Box, side: Side, pos: number, size = 15, fill = FLOOR): string {
@@ -271,7 +271,7 @@ const PURPLE = "#8e6bbf";
 const ORANGE = "#ef8a2b";
 const EDGE = "stroke='#333' stroke-width='2'";
 
-/** An empty map spot: a coloured shape named by colour AND shape in the prompt. */
+/** An empty map spot: a colored shape named by color AND shape in the prompt. */
 type Shape = "circle" | "square" | "triangle" | "star" | "heart" | "diamond";
 function spot(shape: Shape, fill: string, x: number, y: number): string {
   const body: Record<Shape, string> = {
@@ -581,7 +581,7 @@ const draft: Omit<ContentPack, "review"> = {
         "The same tasks and the same choices, told in short steps with the key facts repeated just before the question. The adult models one example before a new kind of task (never on an independent, transfer or summative step), choice sets never exceed four, and repeats are unlimited.",
       supports: [
         "short numbered steps with a pause after each",
-        "one modelled example before each new kind of task, then the adult waits",
+        "one modeled example before each new kind of task, then the adult waits",
         "unlimited repeats and extra thinking time",
       ],
       responseModes: ["selection", "pointing", "manipulation", "drawing"],
@@ -610,7 +610,7 @@ const draft: Omit<ContentPack, "review"> = {
         "Chrono does not serve PRE_SYMBOLIC, so the planner does not bind this pack at that level. Four facilitator routines with real objects are authored for the two skills that have an honest pre-symbolic starting point: shared turn-taking with one object (not enough for everyone) and object schedules for first-then and three-step routines (time order). They record participation only. No map-making routine is offered, and no independent, transfer or summative evidence is claimed at this level.",
       supports: [
         "real, washable objects too large to mouth; the screen is not needed",
-        "the learner's response is recorded before any help, and turning away is honoured as a pass",
+        "the learner's response is recorded before any help, and turning away is honored as a pass",
       ],
       responseModes: ["manipulation", "gesture"],
     },
@@ -847,7 +847,7 @@ const draft: Omit<ContentPack, "review"> = {
           "Facilitator: sit facing the learner with ONE real hand drum or shaker between you (large, with no small parts). Play three beats, say 'my turn', then stop, hold the drum out with both hands and wait. If the learner reaches, touches or plays, say 'your turn' and let them play. After a short while hold out an open hand and say 'my turn'; accept a push, a hand-over or a pause as the hand-back, and never pull the drum away. Record what the learner does at each offer: reach, play, wait, hand back, or turn away (a pass). This is shared turn-taking with one object. Record it as participation, not as the grade-level skill.",
           "manipulation",
           "one real drum or shaker shared between two people",
-          "wait-and-offer routine; turning away is honoured as a pass",
+          "wait-and-offer routine; turning away is honored as a pass",
         ),
       ),
     },
@@ -923,6 +923,43 @@ const draft: Omit<ContentPack, "review"> = {
           "manipulation",
           "one shared item for three people, too large to mouth",
           "open-hand cue and wait; a pass is always available",
+        ),
+      ),
+    },
+    {
+      id: "ss1-eco-guided-02",
+      title: "Room for one more thing: choose together",
+      skillId: ECO,
+      type: "multiple_choice",
+      phase: "guided_practice",
+      difficulty: "core",
+      assetRefs: ["ss1-img-needs-wants"],
+      tags: ["context:classroom", "needs-and-wants"],
+      prompt:
+        "It is a cold, rainy morning. Priya's school bag has room for only one more thing. She can take her raincoat or her toy robot, but not both. Which one should Priya choose first, and why? Clue: ask which one helps her stay healthy and safe.",
+      choices: [
+        { id: "a", label: "The toy robot, because it is more fun.", correct: false },
+        { id: "b", label: "Both, because a bag always has room for everything.", correct: false },
+        { id: "c", label: "The raincoat, because staying warm and dry is a need.", correct: true },
+      ],
+      adaptations: levels(
+        variant(
+          "It is a cold, rainy morning. Priya's school bag has room for only one more thing. There are two things: her raincoat and her toy robot. She cannot take both. Ask yourself: which one helps her stay healthy and safe? Which one should Priya choose first, and why?",
+          "selection",
+          "the adult points to the needs side and the wants side of the picture before the choices are read",
+          REPEAT,
+        ),
+        variant(
+          "Cold, rainy morning. Room in the bag for one more thing. Raincoat or toy robot? Not both. Which one should Priya choose first, and why? Tap or point.",
+          "selection",
+          READ_EACH,
+          POINT_OK,
+        ),
+        variant(
+          "It is cold and rainy. Priya's bag has room for one more thing: her raincoat or her toy robot, not both. Which one should she choose first, and why? Point to, look at or tap the answer.",
+          "selection",
+          FIXED,
+          GAZE,
         ),
       ),
     },
@@ -1087,9 +1124,9 @@ const draft: Omit<ContentPack, "review"> = {
       phase: "transfer",
       difficulty: "stretch",
       assetRefs: ["ss1-img-headphones"],
-      tags: ["context:neighbourhood-library", "evidence-statement:1"],
+      tags: ["context:neighborhood-library", "evidence-statement:1"],
       prompt:
-        "It is Saturday at the neighbourhood library. Five children want to hear the story at the listening corner, but there are only two sets of headphones. The librarian asks the children for a plan. Which plan works for all five children?",
+        "It is Saturday at the neighborhood library. Five children want to hear the story at the listening corner, but there are only two sets of headphones. The librarian asks the children for a plan. Which plan works for all five children?",
       choices: [
         { id: "a", label: "The two children who came first listen all morning.", correct: false },
         { id: "b", label: "Nobody listens, because five children cannot use two sets.", correct: false },
@@ -1097,7 +1134,7 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "This time we are at the neighbourhood library. There are two sets of headphones at the listening corner. Five children want to hear the story. The librarian asks for a plan. Which plan works for all five children?",
+          "This time we are at the neighborhood library. There are two sets of headphones at the listening corner. Five children want to hear the story. The librarian asks for a plan. Which plan works for all five children?",
           "selection",
           "the two numbers are said again before the question",
           REPEAT,
@@ -1699,7 +1736,7 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "ss1-his-guided-01",
-      title: "The wiggly tooth: which card goes first?",
+      title: "Kofi's tooth: which card goes first?",
       skillId: HIS,
       type: "multiple_choice",
       phase: "guided_practice",
@@ -1770,7 +1807,7 @@ const draft: Omit<ContentPack, "review"> = {
           POINT_OK,
         ),
         variant(
-          "The class wrote a letter, posted it in the mailbox, and a friend opened it. The pictures are mixed up on some strips. Which strip shows the order it happened? Point to, look at or tap the star strip, the heart strip or the circle strip.",
+          "The class sent a letter to a friend. The pictures show the mailbox, the friend's opened letter and the class writing the letter. Which strip shows the order it happened? Point to, look at or tap the star strip, the heart strip or the circle strip.",
           "selection",
           ON_PICTURE,
           GAZE,
@@ -1779,7 +1816,7 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "ss1-his-independent-02",
-      title: "The puppet show: which event came last?",
+      title: "The puppet play: which event came last?",
       skillId: HIS,
       type: "multiple_choice",
       phase: "independent_practice",
@@ -1787,27 +1824,27 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss1-img-timeline-empty"],
       tags: ["context:school-events", "evidence-statement:2"],
       prompt:
-        "Listen to what happened in the Sunflower Room. The class showed their puppet play to families. Before the show, the class practised with the puppets. Before they could practise, the class made the puppets. Which event came last?",
+        "Listen to what happened in the Sunflower Room. The class showed their puppet play to families. Before the show, the class practiced with the puppets. Before they could practice, the class made the puppets. Which event came last?",
       choices: [
         { id: "a", label: "The class made the puppets.", correct: false },
-        { id: "b", label: "The class practised with the puppets.", correct: false },
+        { id: "b", label: "The class practiced with the puppets.", correct: false },
         { id: "c", label: "The class showed the play to families.", correct: true },
       ],
       adaptations: levels(
         variant(
-          "Listen to what happened in the Sunflower Room, one sentence at a time. The class showed their puppet play to families. Before the show, the class practised with the puppets. Before they could practise, the class made the puppets. Which event came last?",
+          "Listen to what happened in the Sunflower Room, one sentence at a time. The class showed their puppet play to families. Before the show, the class practiced with the puppets. Before they could practice, the class made the puppets. Which event came last?",
           "selection",
           "the three sentences are said again on request, in the same order",
           REPEAT,
         ),
         variant(
-          "The puppet play. The class showed it to families. Before that, they practised. Before that, they made the puppets. Which one happened last? Tap or point.",
+          "The puppet play. The class showed it to families. Before that, they practiced. Before that, they made the puppets. Which one happened last? Tap or point.",
           "selection",
           READ_EACH,
           POINT_OK,
         ),
         variant(
-          "The class showed a puppet play to families. Before the show they practised. Before they practised they made the puppets. Which event came last? Point to, look at or tap it.",
+          "The class showed a puppet play to families. Before the show they practiced. Before they practiced they made the puppets. Which event came last? Point to, look at or tap it.",
           "selection",
           FIXED,
           GAZE,
@@ -1923,7 +1960,7 @@ const draft: Omit<ContentPack, "review"> = {
           POINT_OK,
         ),
         variant(
-          "A town built a footbridge over a stream. The four pictures show the stream with no bridge, a pile of wood, a half-built bridge and the finished bridge, mixed up on some strips. Which strip shows the order it happened? Point to, look at or tap the top strip, the middle strip or the bottom strip.",
+          "A town built a footbridge over a stream. The four pictures show the finished bridge, the stream with no bridge, the half-built bridge and a pile of wood. Which strip shows the order it happened? Point to, look at or tap the top strip, the middle strip or the bottom strip.",
           "selection",
           ON_PICTURE,
           GAZE,
@@ -1972,7 +2009,7 @@ const draft: Omit<ContentPack, "review"> = {
           POINT_OK,
         ),
         variant(
-          "Tomás went to visit his grandpa. The four pictures show dinner with Grandpa, packing a bag, meeting at the station and the train, mixed up on some strips. Which strip shows the order it happened? Point to, look at or tap strip 1, strip 2 or strip 3.",
+          "Tomás went to visit his grandpa. The four pictures show dinner with Grandpa, packing a bag, meeting at the station and the train. Which strip shows the order it happened? Point to, look at or tap strip 1, strip 2 or strip 3.",
           "selection",
           ON_PICTURE,
           GAZE,
@@ -2036,6 +2073,6 @@ export const socialStudies1Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["D2.Eco.1.K-2", "D2.Geo.1.K-2", "D2.His.1.K-2"],
   releaseNotes:
-    "Version 1.0.0: the first grade-1 social-studies pack. Thirty activities teach three grade-1 skills of social-studies-k12-depth through the whole seven-phase loop in one classroom through-line (the Sunflower Room): scarcity forcing a choice (c3.depth.1.Eco.1), making a simple map of a familiar place (c3.depth.1.Geo.1) and ordering familiar events on a timeline (c3.depth.1.His.1). Every activity declares the four levels Chrono serves with authored SUPPORTED, LOW_VERBAL and NON_VERBAL variants; four activities add a PRE_SYMBOLIC facilitator routine. Twenty-six generated inline-SVG pictures. " +
+    "Version 1.0.0: the first grade-1 social-studies pack. Thirty-one activities teach three grade-1 skills of social-studies-k12-depth through the whole seven-phase loop in one classroom through-line (the Sunflower Room): scarcity forcing a choice (c3.depth.1.Eco.1), making a simple map of a familiar place (c3.depth.1.Geo.1) and ordering familiar events on a timeline (c3.depth.1.His.1). Every activity declares the four levels Chrono serves with authored SUPPORTED, LOW_VERBAL and NON_VERBAL variants; four activities add a PRE_SYMBOLIC facilitator routine. Twenty-six generated inline-SVG pictures. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

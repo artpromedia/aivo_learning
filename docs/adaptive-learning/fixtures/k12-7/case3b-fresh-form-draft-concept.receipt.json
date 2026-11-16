@@ -1,0 +1,43 @@
+{
+  "receipt": "case3b-fresh-form-draft-concept",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "contentClass": "draft_pending_review",
+    "workedTogether": {
+      "action": "guided_practice",
+      "exposesAnswer": true
+    },
+    "readyToTry": {
+      "action": "independent_check",
+      "reasonCodes": [
+        "item-answer-exposed"
+      ],
+      "insertedStepId": "cl10~a2-fresh-check"
+    },
+    "freshItem": {
+      "differentPromptFromExposedItem": true,
+      "purpose": "independent_check",
+      "result": "correct",
+      "practice": "guided"
+    },
+    "exposedItem": {
+      "stepId": "cl10",
+      "result": "correct",
+      "practice": "guided"
+    },
+    "openDefect": "D-8: the fresh item's pass should be independent (practice null); it is labelled guided because its step id is rooted at the exposed item"
+  }
+}

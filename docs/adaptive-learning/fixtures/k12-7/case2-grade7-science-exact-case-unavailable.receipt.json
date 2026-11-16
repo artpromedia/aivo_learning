@@ -1,0 +1,133 @@
+{
+  "receipt": "case2-grade7-science-exact-case-unavailable",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-science-bridge.integration.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "inventory": {
+      "grade7ScienceNodes": [
+        {
+          "id": "ngss.MS-PS2-2.g7",
+          "prerequisites": [
+            "ngss.4-PS3-1@4"
+          ]
+        },
+        {
+          "id": "ngss.MS-LS2-4.g7",
+          "prerequisites": []
+        },
+        {
+          "id": "aivo.science.7.argue-with-counterargument",
+          "prerequisites": [
+            "aivo.science.6.sort-evidence-from-opinion@6"
+          ]
+        },
+        {
+          "id": "aivo.science.7.find-patterns-and-error",
+          "prerequisites": [
+            "aivo.science.6.compute-from-data@6"
+          ]
+        },
+        {
+          "id": "aivo.science.7.justify-trials-and-controls",
+          "prerequisites": [
+            "aivo.science.6.refine-to-measurable@6"
+          ]
+        },
+        {
+          "id": "aivo.science.7.test-model-limits",
+          "prerequisites": [
+            "aivo.science.6.model-system-parts@6"
+          ]
+        }
+      ],
+      "grade7NodesWithDirectGrade5Prerequisite": [],
+      "authoredSparkLessons": [
+        {
+          "id": "spark.what-plants-need.v1",
+          "gradeBand": "3",
+          "graphSkillIds": [
+            "ngss.3-LS1-1"
+          ]
+        },
+        {
+          "id": "spark.sink-or-float-lab.v1",
+          "gradeBand": "2",
+          "graphSkillIds": [
+            "ngss.2-PS1-1"
+          ]
+        },
+        {
+          "id": "spark.stage-handoff.v1",
+          "gradeBand": "K-2",
+          "graphSkillIds": [
+            "ngss.K-PS2-1",
+            "prek.science.observe"
+          ]
+        },
+        {
+          "id": "spark.all-tutors.v1",
+          "gradeBand": "K-2",
+          "graphSkillIds": [
+            "ngss.K-PS2-2",
+            "prek.science.observe"
+          ]
+        }
+      ],
+      "cellsBundle": {
+        "bundleId": "bundle.science.cells.plant-animal",
+        "reviewStatus": "draft_pending_review",
+        "reviewedBy": null,
+        "targetGradeBand": "7",
+        "prerequisiteGradeBands": [
+          "aivo.sci.structure-function@4",
+          "aivo.sci.boundary-idea@3",
+          "aivo.sci.living-things@1"
+        ]
+      }
+    },
+    "reviewedObjective": {
+      "objective": "ngss.MS-PS2-2.g7",
+      "status": "empty_curriculum",
+      "stateContext": {
+        "reason": "no_lesson_for_grade",
+        "subject": "Science"
+      }
+    },
+    "draftConceptUnderProductionPolicy": {
+      "prepare": {
+        "status": "empty_curriculum",
+        "stateContext": {
+          "reason": "concept_content_pending_review",
+          "subject": "Science",
+          "conceptId": "science.cells.plant-animal"
+        }
+      },
+      "entryCheck": {
+        "status": "unavailable",
+        "reason": "content_pending_review"
+      }
+    },
+    "conceptWithoutContent": {
+      "conceptId": "science.photosynthesis",
+      "status": "empty_curriculum",
+      "stateContext": {
+        "reason": "concept_content_unavailable",
+        "subject": "Science",
+        "conceptId": "science.photosynthesis"
+      }
+    },
+    "sessionsCreated": 0
+  }
+}

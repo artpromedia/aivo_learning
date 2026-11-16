@@ -1,0 +1,75 @@
+{
+  "receipt": "case5-k-lessons-rotation-two-sessions",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "NODE_ENV": null
+  },
+  "observed": {
+    "tutor": "pixel",
+    "contentPolicy": "AIVO_DRAFT_TUTOR_CONTENT=deny (production's effective value)",
+    "exactKClosableSkills": [
+      {
+        "skillId": "csta.1A.AP.8",
+        "packId": "coding-k2-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-AP-09",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-CS-01.software",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-CS-02",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-CS-03",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-DA-05.file-actions",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-DA-06",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-DA-07",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-IC-16",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-IC-17",
+        "packId": "coding-k-lessons-fall-2026"
+      },
+      {
+        "skillId": "csta.1A-IC-18.privacy",
+        "packId": "coding-k-lessons-fall-2026"
+      }
+    ],
+    "firstLesson": {
+      "skill": "csta.1A.AP.8",
+      "pack": "coding-k2-fall-2026"
+    },
+    "unfinishedLessonNextSkill": "csta.1A.AP.8",
+    "unscoredCompletionNextSkill": "csta.1A.AP.8",
+    "afterScoredCompletion": {
+      "skill": "csta.1A-AP-09",
+      "pack": "coding-k-lessons-fall-2026",
+      "objectiveSource": "k_rotation"
+    }
+  }
+}

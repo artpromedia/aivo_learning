@@ -48,7 +48,10 @@ runtime delivery require separate decisions; neither attestation grants them.
 To the bank importer v3 is still `pending_review`
 (`docs/onboarding/baseline-coverage.md`): that state is computed from
 `reviewedAt` and per-item `review` blocks, which this bank's layout refuses,
-and production and staging serve only `approved` bank versions.
+and production and staging serve only `approved` bank versions. The import
+decision is recorded per item in the K12-7 review handoff
+(`docs/assessment/k12-7-v3-review-handoff.md`), where on 2026-11-16 every v3
+item is a `candidate` and none is accepted for import.
 
 The bank lives in `packages/item-bank/data/assessment-bank-v3/`: `bank.json`
 holds the bank fields and the subject list, and each subject has its own

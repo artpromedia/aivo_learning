@@ -1,0 +1,38 @@
+{
+  "receipt": "case5-k-lessons-service-assigned-objective",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "NODE_ENV": null
+  },
+  "observed": {
+    "tutor": "pixel",
+    "assigned": "csta.1A-IC-18.privacy",
+    "planned": {
+      "skill": "csta.1A-IC-18.privacy",
+      "pack": {
+        "packId": "coding-k-lessons-fall-2026",
+        "version": "1.0.0",
+        "contentDigest": "c5960006f751fdf049826b8e0bce774b9214da086f20befcadd7c847b93c361b"
+      },
+      "phases": [
+        "prerequisite_check",
+        "concept",
+        "context",
+        "worked_example",
+        "guided_practice",
+        "independent_practice",
+        "application",
+        "transfer",
+        "reflection"
+      ]
+    },
+    "objectiveSource": "service_assigned"
+  }
+}

@@ -1,0 +1,319 @@
+{
+  "receipt": "cross-path-shared-objective-side-by-side",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-agent-plan-paths.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "AIVO_FEATURE_TUTOR_AGENTIC_MODE": null,
+    "TUTOR_AGENTIC_ENABLED": null,
+    "NODE_ENV": null
+  },
+  "observed": {
+    "learner": {
+      "enrolledGrade": "3",
+      "deliveryLevel": "3",
+      "functioningLevel": "STANDARD",
+      "tutor": "spark"
+    },
+    "sharedObjective": "ngss.3-LS1-1",
+    "lessonShell": {
+      "route": "POST /api/learning/lesson-shell/prepare",
+      "objectiveSelection": {
+        "source": "sequencer walk",
+        "reasonCodes": [
+          "topological-order-first-eligible",
+          "authored-lesson-preferred"
+        ]
+      },
+      "contentSource": {
+        "kind": "authored lesson-shell template",
+        "templateId": "spark.what-plants-need.v1",
+        "lessonVersion": 1,
+        "pin": {
+          "version": "served-content-pin/v1",
+          "teaching": {
+            "kind": "life_process",
+            "path": "segment",
+            "domain": "science",
+            "program": null,
+            "modelSource": "bound",
+            "modelSkillId": "ngss.3-LS1-1",
+            "segmentVersion": "teaching-segment/v1"
+          },
+          "assessment": [],
+          "templateId": "spark.what-plants-need.v1",
+          "lessonDigest": "ef64fab8fae7200f",
+          "lessonVersion": 1,
+          "teachingDigest": "094ded89ad269d3a"
+        },
+        "contentSource": "authored",
+        "generationMode": "authored_only"
+      },
+      "loop": {
+        "stages": [
+          "ready",
+          "learn",
+          "guided",
+          "practice",
+          "show",
+          "reflect"
+        ],
+        "steps": [
+          "sp1:ready:welcome",
+          "sp2:ready:checkin",
+          "sp3:ready:mcq",
+          "sp4:learn:teach",
+          "sp5:guided:guided",
+          "sp6:practice:mcq",
+          "sp7:practice:order",
+          "sp8:show:mcq:check",
+          "sp9:show:speak:check",
+          "sp10:reflect:reflect",
+          "sp11:reflect:exit"
+        ]
+      },
+      "servingQualification": {
+        "status": "unqualified_practice",
+        "cellState": "unsupported",
+        "blockingChecks": []
+      },
+      "targetStatus": "validated",
+      "bridge": [],
+      "masteryEvidencePlan": [
+        {
+          "kind": "isCheck_steps",
+          "skillId": "ngss.3-LS1-1",
+          "standardCode": "3-LS1-1",
+          "creditsTarget": true
+        }
+      ],
+      "pinned": {
+        "contractDigest": "sha256:d8ebdd512f5c348123f1c16c2380770cf72c45ef5ee98ebf87e042328777f580",
+        "plannerVersion": "adaptive-planner/2",
+        "profileRevisionId": null,
+        "accessPlanVersion": "access-plan/56f9e91e39cc3d25",
+        "brainVersion": 1,
+        "contentHash": "sha256:ddd68700e6906191b71586ba73ca12fa07408d1ecb87993b718b6e2757be0788"
+      }
+    },
+    "tutorAgent": {
+      "route": "POST /api/tutor/agent/session/:sessionId/plan",
+      "objectiveSelection": {
+        "source": "lesson_run (server-held plan row); client objective ignored"
+      },
+      "contentSource": {
+        "kind": "reviewed content pack",
+        "packId": "science-3-5-fall-2026",
+        "version": "1.0.0",
+        "contentDigest": "c98cbd49395efcde99c1d9f183bb98e38d4f6a7d7c7ef90ee2521dae20e0015b"
+      },
+      "loop": {
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ],
+        "segments": [
+          {
+            "segmentId": "seg-1-prerequisite_check",
+            "phase": "prerequisite_check",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "prerequisite_probe",
+            "evidenceChannel": "supported",
+            "activityRefs": [
+              "science-35-life-check"
+            ],
+            "responseMethodOptions": [
+              "selection"
+            ]
+          },
+          {
+            "segmentId": "seg-2-concept",
+            "phase": "concept",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "supported",
+            "activityRefs": [
+              "science-35-life-instruction"
+            ],
+            "responseMethodOptions": [
+              "selection",
+              "text",
+              "verbal",
+              "manipulation",
+              "drawing"
+            ]
+          },
+          {
+            "segmentId": "seg-3-context",
+            "phase": "context",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "supported",
+            "activityRefs": [
+              "science-35-life-instruction"
+            ],
+            "responseMethodOptions": [
+              "selection",
+              "text",
+              "verbal",
+              "manipulation",
+              "drawing"
+            ]
+          },
+          {
+            "segmentId": "seg-4-worked_example",
+            "phase": "worked_example",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "supported",
+            "activityRefs": [
+              "science-35-life-guided"
+            ],
+            "responseMethodOptions": [
+              "selection"
+            ]
+          },
+          {
+            "segmentId": "seg-5-guided_practice",
+            "phase": "guided_practice",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "supported",
+            "activityRefs": [
+              "science-35-life-guided"
+            ],
+            "responseMethodOptions": [
+              "selection"
+            ]
+          },
+          {
+            "segmentId": "seg-6-independent_practice",
+            "phase": "independent_practice",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "independent",
+            "activityRefs": [
+              "science-35-life-independent"
+            ],
+            "responseMethodOptions": [
+              "selection"
+            ]
+          },
+          {
+            "segmentId": "seg-7-application",
+            "phase": "application",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "independent",
+            "activityRefs": [
+              "science-35-life-summative"
+            ],
+            "responseMethodOptions": [
+              "selection"
+            ]
+          },
+          {
+            "segmentId": "seg-8-transfer",
+            "phase": "transfer",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "independent",
+            "activityRefs": [
+              "science-35-life-transfer"
+            ],
+            "responseMethodOptions": [
+              "selection"
+            ]
+          },
+          {
+            "segmentId": "seg-9-reflection",
+            "phase": "reflection",
+            "skillId": "ngss.3-LS1-1",
+            "objectiveRole": "target",
+            "evidenceChannel": "supported",
+            "activityRefs": [
+              "science-35-life-summative"
+            ],
+            "responseMethodOptions": [
+              "selection"
+            ]
+          }
+        ]
+      },
+      "prerequisiteProbes": [],
+      "masteryCriteria": {
+        "independentSuccessesRequired": 2,
+        "representationsRequired": 2,
+        "transferRequired": true,
+        "explanationRequired": true,
+        "retrievalRequired": true
+      },
+      "transferCriteria": {
+        "requiresNovelContext": true,
+        "minTransferItems": 1,
+        "contextFamilies": [
+          "kitchen_and_cooking",
+          "playground_and_sports_motion",
+          "weather_and_sky_watching",
+          "gardens_plants_and_animals",
+          "toys_machines_and_building",
+          "water_rocks_and_landforms",
+          "light_sound_and_music"
+        ]
+      },
+      "retentionSchedule": {
+        "scheduleVersion": "spaced-2-7@1",
+        "intervals": [
+          {
+            "afterDays": 2,
+            "skillIds": [
+              "ngss.3-LS1-1"
+            ]
+          },
+          {
+            "afterDays": 7,
+            "skillIds": [
+              "ngss.3-LS1-1"
+            ]
+          }
+        ]
+      },
+      "learnerAccess": {
+        "responseMethods": [
+          "selection",
+          "text",
+          "verbal",
+          "manipulation",
+          "drawing"
+        ],
+        "requiredAccommodations": []
+      },
+      "pinned": {
+        "plannerVersion": "tutor-learning-planner@3.0.0",
+        "pedagogyPackVersion": "1.0.0",
+        "tutorProfileVersion": "1.0.0",
+        "adaptiveStateDigest": "853d3dedf895d5dcf50a2303fa1b070f9fc716fda0514ce3ab3b801681f25951",
+        "skillGraphRefs": [
+          "prek-science-foundations@0.1.0-draft",
+          "ngss-k2-physical-science@1.0.0",
+          "ngss-science-3-8@1.0.0",
+          "ngss-science-9-12@1.1.0",
+          "k12w1-science-k-8@0.1.0",
+          "k12w5-prek-science@1.0.0"
+        ]
+      }
+    }
+  }
+}

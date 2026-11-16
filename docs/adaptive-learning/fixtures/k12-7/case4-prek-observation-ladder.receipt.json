@@ -1,0 +1,83 @@
+{
+  "receipt": "case4-prek-observation-ladder",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-agent-plan-paths.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "AIVO_FEATURE_TUTOR_AGENTIC_MODE": null,
+    "TUTOR_AGENTIC_ENABLED": null,
+    "NODE_ENV": null
+  },
+  "observed": {
+    "openDefect": {
+      "id": "D-10",
+      "segmentPhaseWithoutCriterion": "prerequisite_check",
+      "http": 422,
+      "code": "outcome_invalid",
+      "error": "outcome record failed contract validation: insufficient_mastery_signal"
+    },
+    "plan": {
+      "pack": {
+        "packId": "math-prek-fall-2026",
+        "version": "1.0.1",
+        "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d"
+      },
+      "objective": [
+        "aivo.math.prek.subitize-to-three"
+      ],
+      "probePoints": 3
+    },
+    "observations": {
+      "unaidedCorrect": {
+        "level": "independent"
+      },
+      "partnerAssistedCorrect": {
+        "level": "partner_assisted"
+      },
+      "unansweredProbeWithParentObservation": {
+        "level": "not_observed"
+      }
+    },
+    "outbox": [
+      {
+        "eventType": "tutor.prek_probe_observations",
+        "audience": "assessment-svc",
+        "idempotencyKey": "prek-probe:id-1:aivo.math.prek.subitize-to-three",
+        "observations": [
+          {
+            "skillId": "aivo.math.prek.subitize-to-three",
+            "level": "independent"
+          },
+          {
+            "skillId": "aivo.math.prek.subitize-to-three",
+            "level": "partner_assisted"
+          },
+          {
+            "skillId": "aivo.math.prek.subitize-to-three",
+            "level": "not_observed"
+          }
+        ]
+      }
+    ],
+    "parentObservation": {
+      "recordedAs": [
+        {
+          "signalSources": [
+            "adult_observation",
+            "criterion:solves without scaffold or hint"
+          ],
+          "evidenceChannel": "supported",
+          "result": "demonstrated"
+        }
+      ],
+      "auditedAdultObservations": 1
+    },
+    "masterySummaryCriteriaMet": false,
+    "notProvenHere": "prompted (hints/scaffolds) is derived only from lesson-shell sibling rows — see prek-probe-observations.test.ts; the effect on the next play recommendation lives in assessment-svc (prek-observation-evidence.test.ts)"
+  }
+}

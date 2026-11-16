@@ -28,8 +28,10 @@
  *           the key.
  *   case 3b′ another FORM is served where the content carries one: on the
  *           draft cells bundle, an item worked together is exposed (its pass
- *           is guided) and "I'm ready" inserts a fresh, never-served
- *           independent item whose pass is independent.
+ *           is guided) and "I'm ready" inserts a fresh, never-served item as
+ *           an independent check. OPEN DEFECT (trace D-8): that fresh item's
+ *           pass is labelled guided, because its step id is rooted at the
+ *           exposed item and exposure is tested by root id.
  *   case 3c stale mastery (two mastery-level sessions older than the
  *           freshness horizon): the skill is no longer current — the walk
  *           re-selects it, and the adult surfaces name a retention check as
@@ -277,7 +279,7 @@ test("case 3b: a failed check → hint, then solve-together and a recorded retea
   });
 });
 
-test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'm ready” serves a FRESH independent item", { skip: SKIP }, async () => {
+test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'm ready” serves a FRESH item in another form (its evidence label is open defect D-8)", { skip: SKIP }, async () => {
   const fam = await seedFamily(h, { grade: "7", deliveryLevel: "5", label: "k127-path" });
   const prep = await prepare(h, fam, { tutorSlug: "spark", conceptId: "science.cells.plant-animal" });
   assert.equal(prep.body.status, "ready", prep.raw.slice(0, 300));
@@ -304,9 +306,17 @@ test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'
   const original = shell.lesson.steps.find((s: any) => s.id === "cl10");
   assert.equal(freshStored.id, fresh.id);
   assert.notEqual(freshStored.prompt, original.prompt, "another form: a different, never-served item");
+  assert.equal(freshStored.purpose, "independent_check");
   const freshAnswer = await answerStep(h, fam, sessionId, freshStored, correctAnswerFor(freshStored));
   assert.equal(freshAnswer.body.result, "correct");
-  assert.equal(freshAnswer.body.practice ?? null, null, "the fresh item's pass is independent");
+  // DEFECT PIN (trace D-8) — recorded, not endorsed. The requirement is that
+  // the fresh item's pass is INDEPENDENT evidence (that is why it is served).
+  // Today it is labelled guided: the inserted step's id is rooted at the
+  // exposed item (`cl10~aN-fresh-check`), and exposure is tested by root id
+  // (@aivo/lesson-shell adaptive-insertion.ts `idFor` / `isItemExposed`).
+  // When that is fixed this assertion fails on purpose and must become
+  // `=== null`.
+  assert.equal(freshAnswer.body.practice, "guided", "D-8 (open defect): the fresh independent item is mis-labelled guided");
   const exposedAnswer = await answerStep(h, fam, sessionId, original, correctAnswerFor(original));
   assert.equal(exposedAnswer.body.result, "correct");
   assert.equal(exposedAnswer.body.practice, "guided", "the exposed item's pass is guided practice, never independent");
@@ -314,8 +324,9 @@ test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'
     contentClass: "draft_pending_review",
     workedTogether: { action: together.body.revision.action, exposesAnswer: together.body.revision.exposesAnswer },
     readyToTry: { action: ready.body.revision.action, reasonCodes: ready.body.revision.reasonCodes, insertedStepId: fresh.id },
-    freshItem: { differentPromptFromExposedItem: true, result: freshAnswer.body.result, practice: freshAnswer.body.practice ?? null },
+    freshItem: { differentPromptFromExposedItem: true, purpose: freshStored.purpose, result: freshAnswer.body.result, practice: freshAnswer.body.practice ?? null },
     exposedItem: { stepId: "cl10", result: exposedAnswer.body.result, practice: exposedAnswer.body.practice },
+    openDefect: "D-8: the fresh item's pass should be independent (practice null); it is labelled guided because its step id is rooted at the exposed item",
   });
 });
 

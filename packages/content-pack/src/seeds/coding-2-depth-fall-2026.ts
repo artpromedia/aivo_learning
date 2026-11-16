@@ -12,13 +12,14 @@
  * at grade 2. Nothing here is a kindergarten lesson and no skill is
  * relabeled.
  *
- * Unit through-line: "The Robot Dance Show". The class builds a short
+ * Unit through-line: "The Robot Dance Show". Each child builds a short
  * program that makes Zip, a cartoon robot, dance. Some parts are borrowed
  * from classmates and shared shelves and are credited honestly (AP.13); the
- * class tells how the show was planned, built, tested and fixed, using the
+ * children tell how a show was planned, built, tested and fixed, using the
  * words sequence, repeat and error (AP.15, which builds on the grade-1 plan
- * board); and the show is kept in a pretend account, Show Locker, protected by
- * a practice secret (NI.04, which builds on grade-1 saved data).
+ * board); and each show is kept in its maker's own pretend account, Show
+ * Locker, protected by a practice secret (NI.04, which builds on grade-1
+ * saved data).
  *
  * Password safety (NI.04): every secret in this pack is a made-up practice
  * secret for a pretend account. No activity asks for, hints at or accepts a
@@ -27,8 +28,9 @@
  * posted; a trusted adult may help.
  *
  * Every taught skill carries the full seven-phase loop in this order:
- * instruction, guided practice, independent practice (two forms), formative
- * check (two forms), reteach, transfer, summative.
+ * instruction (the idea, then a worked example), guided practice, independent
+ * practice (two forms), formative check (two forms), reteach, transfer,
+ * summative.
  *
  * Prerequisite probes: AP.15 and NI.04 have grade-1 prerequisites
  * (csta.depth.1.AP.12 and csta.depth.1.DA.05) that are TAUGHT in
@@ -37,6 +39,12 @@
  * formative checks for each of those grade-1 skills, under their true skill
  * ids, as new equivalent forms. They are readiness checks only; this pack
  * does not teach those two skills.
+ *
+ * Keyed tasks are selections, sorts and tag placements. The kindergarten
+ * step renderer shows choices, cards and bins in authored order, so the key
+ * sits in varied positions, cards are authored out of solution order, and
+ * every sort / tag task has a tag shared by two or more cards (a
+ * card-1-to-bin-1, card-2-to-bin-2 habit never solves a task).
  *
  * Every activity declares STANDARD, SUPPORTED and LOW_VERBAL — the levels
  * the `pixel` tutor serves — with an authored LOW_VERBAL variant. The
@@ -106,8 +114,8 @@ const draft: Omit<ContentPack, "review"> = {
     },
     SUPPORTED: {
       description:
-        "The same tasks and the same prompts, with one idea given at a time: the adult or device walks through the picture once before the learner answers, reads the choices one by one and allows extra thinking time. A hint or a modeled answer is recorded as support, never as independent work.",
-      supports: ["walk-through of the picture before answering", "choices read aloud one at a time", "extra thinking time"],
+        "The same tasks and the same prompts, with one idea given at a time: the worked example is shown again before practice, the choices are read one by one and extra thinking time is always on. Modeling or pointing to an answer choice for the learner is help: it is recorded as support, never as independent work.",
+      supports: ["worked example shown again before practice", "choices read aloud one at a time", "extra thinking time"],
       responseModes: ["selection", "pointing", "manipulation"],
     },
     LOW_VERBAL: {
@@ -195,30 +203,53 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Our class is making a Robot Dance Show program. I built the dance steps for Zip the robot myself. But the picture of Zip? Zainab drew it, and she said I could use it. Borrowing is a great way to build. Coders share ideas and pictures all the time. The fair thing is to say whose they are. That is called giving CREDIT. So I open my credits board, like the list of names at the end of a show. I go through my program one part at a time and ask, 'Did I make this, or did someone share it with me?' Robot picture: Zainab made it, so I put Zainab's card beside it. Dance steps: I made them, so I put my own card there. I check every part, because if the board showed only my name, people would think I drew Zip too, and that would not be true. A credit is a thank-you that tells the truth.",
+        "Our class is making Robot Dance Show programs. Here is something every coder does: borrow. A friend draws a picture and says you can use it. A classmate shares a great idea. Borrowing is a good way to build. The fair thing is to say whose it is. That is called giving CREDIT. A credits board is like the list of names at the end of a show: beside each part, it shows who made it. If I made a part, my card goes there. If someone shared it with me, their card goes there. A credit is a thank-you that tells the truth.",
       difficulty: "intro",
-      assetRefs: ["img-credits-board"],
+      assetRefs: ["img-made-or-shared"],
       tags: ["context:robot-dance-show"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Our Robot Dance Show. I made the dance steps. Zainab drew the robot picture and let me use it. Borrowing is fine. I say whose it is. That is giving credit. On the credits board: robot picture, Zainab's card. Dance steps, my card. Point to the card beside the robot picture.",
+              "Coders borrow. A friend shares a picture or an idea. Borrowing is fine. The fair thing is to say whose it is. That is giving credit. My part gets my card. A shared part gets its maker's card. Point to 'I made it'. Point to 'Shared with me'.",
             responseMode: "pointing",
-            supports: ["credits board rows named one at a time", "pointing along is the only response and nothing is scored"],
+            supports: ["the two cards named one at a time", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Look at the credits board. Zainab drew the robot picture. I made the dance steps. Touch or look at each name card when I say who made that part.",
+              "Look at the two cards. One means: I made it. One means: someone shared it with me. Touch or look at each card when I name it.",
             responseMode: "pointing",
-            supports: ["one board row named at a time with a pause", "no spoken response required"],
+            supports: ["one card named at a time with a pause", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: with a familiar helper beside you, put two just-made things in front of the learner: a block stack the helper built and a picture the learner marked. Touch each one and gesture to its maker: 'Yours. Theirs.' Then hold up the helper's block stack and wait. Watch whether the learner looks toward, turns to or reaches toward the person who made it. Hand the stack back to its maker with a thank-you. Linking a thing to the person who made it is a first experience of credit; it is not scored as the grade-2 skill.",
             responseMode: "gesture",
             supports: ["one thing made by a helper and one made by the learner", "pause-and-wait after the object is held up"],
+          },
+        },
+      },
+    },
+    {
+      id: "c2d-ap13-inst-02",
+      title: "Watch me fill in my credits board",
+      skillId: "csta.depth.2.AP.13",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Watch me. I built the dance steps for Zip the robot myself. But the picture of Zip? Zainab drew it, and she said I could use it. I go through my program one part at a time and ask, 'Did I make this, or did someone share it with me?' Robot picture: Zainab made it, so I put Zainab's card beside it. Dance steps: I made them, so I put my own card there. I check every part, because if the board showed only my name, people would think I drew Zip too, and that would not be true.",
+      difficulty: "intro",
+      assetRefs: ["img-credits-board"],
+      tags: ["context:robot-dance-show"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "I made the dance steps. Zainab drew the robot picture and let me use it. On the credits board: robot picture, Zainab's card. Dance steps, my card. Now the board tells the truth. Point to the card beside the robot picture.",
+            responseMode: "pointing",
+            supports: ["credits board rows named one at a time", "pointing along is the only response and nothing is scored"],
           },
         },
       },
@@ -392,7 +423,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's try it with paper and glue instead of a program. We are making a small poster. I folded this paper boat myself, so under the boat I put a tag with my name. This paper star was cut out by Jun, who said we could use it. Is it a problem to use Jun's star? No, it makes the poster better. I just put a tag under it that says Jun. Now anyone who looks can see who made each piece. If I put my own name under the star, the tag would say something that is not true. It is the same in a program: every borrowed piece gets a tag with its maker's name. Now you try one step. Here is a paper flower that Priya made. Point to, or pick up, the name tag that goes under it.",
+        "Let's try it with paper and glue instead of a program. We are making a small poster. I folded this paper boat myself, so I put a tag with my name under it. Jun cut out this paper star and said we could use it. Is it a problem to use Jun's star? No, it makes the poster better. I just put a tag under it that says Jun. If I put my own name there, the tag would say something that is not true. It is the same in a program: every borrowed piece gets a tag with its maker's name. Now you try one step. Here is a paper flower that Priya made. Point to, or pick up, the name tag that goes under it.",
       difficulty: "intro",
       assetRefs: ["img-poster-name-tags"],
       tags: ["context:robot-dance-show"],
@@ -590,35 +621,58 @@ const draft: Omit<ContentPack, "review"> = {
     // ── instruction ──
     {
       id: "c2d-ap15-inst-01",
-      title: "Tell the story of your build",
+      title: "Coding words for a build story",
       skillId: "csta.depth.2.AP.15",
       type: "narration",
       phase: "instruction",
       prompt:
-        "Remember the plan board? Coders make a plan before they build: a goal, steps and a check. Today you learn to tell what happened AFTER the plan, using coding words. Here are four snapshots from my Robot Dance Show. Snapshot 1 is my plan. The goal: Zip spins three times, then bows. Snapshot 2 is my first build. I put the cards in order: spin, bow. Steps in order are called a SEQUENCE. Snapshot 3 is my test. I ran the program and watched. Zip spun once and bowed. My goal said three spins, so the result did not match. That is an ERROR. Snapshot 4 is my fix. I put a REPEAT 3 card around the spin card. Repeat means do it again. I tested again: three spins, then a bow. Now I can tell the story: 'I chose a sequence, spin then bow. My test showed an error, only one spin. So I changed it to repeat 3, to match my goal.' I say what I chose, what I changed and why, because then anyone can understand how my program got better.",
+        "Remember the plan board: a goal, steps and a check? Today you learn to tell what happened AFTER the plan. Coders tell the story of a build in order: first the plan, next the build, then the test, last the fix. Three coding words help. SEQUENCE means steps in order. REPEAT means do it again. ERROR means the result did not match the goal. When you tell your story, say what you chose, what you changed and why. Then anyone can see how your program got better.",
       difficulty: "intro",
-      assetRefs: ["img-project-snapshots"],
+      assetRefs: ["img-coding-words"],
       tags: ["context:robot-dance-show"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Four snapshots tell how I built my show. 1, plan: Zip spins three times, then bows. 2, build: cards in order, a sequence. 3, test: only one spin. That is an error. 4, fix: a repeat 3 card. Now three spins. I tell what I chose, what I changed and why. Point to each snapshot as I say it.",
+              "A build story goes in order: plan, build, test, fix. Three coding words help. Sequence: steps in order. Repeat: do it again. Error: the result does not match the goal. Point to each word card as I say it.",
             responseMode: "pointing",
-            supports: ["snapshots named one at a time with a pause", "pointing along is the only response and nothing is scored"],
+            supports: ["word cards named one at a time with a pause", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Look at the four snapshots of my show. Touch or look at each one when I name it: 1, plan. 2, build. 3, test. 4, fix.",
+              "Look at the three coding word cards. Touch or look at each one when I name it. Sequence: steps in order. Repeat: do it again. Error: the result does not match the goal.",
             responseMode: "pointing",
-            supports: ["one snapshot named at a time with a pause", "no spoken response required"],
+            supports: ["one word card named at a time with a pause", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: build a three-block tower with the learner, then add a large block placed far off-center so the tower tips over. Pause and say, 'Oh! It fell.' Rebuild slowly, place that block straight and say, 'Changed it. Now it stays.' Offer the last block and wait. Watch whether the learner places it, pushes a crooked block straight, or looks to you to try again. Trying, seeing what happens and changing one thing is a first experience of improving a build; it is not scored as the grade-2 skill.",
             responseMode: "manipulation",
             supports: ["four large blocks", "pause-and-wait after the tower falls and after it stays"],
+          },
+        },
+      },
+    },
+    {
+      id: "c2d-ap15-inst-02",
+      title: "Watch me tell the story of my build",
+      skillId: "csta.depth.2.AP.15",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Here are four snapshots of my Robot Dance Show. Snapshot 1, my plan: Zip spins three times, then bows. Snapshot 2, my first build: I put the cards in order, spin then bow. That is a sequence. Snapshot 3, my test: I ran it and watched. Zip spun once and bowed. That did not match my goal, so it is an error. Snapshot 4, my fix: I put a repeat 3 card around the spin card, and I tested again. Three spins, then a bow! Now I tell the story: 'I chose a sequence, spin then bow. My test showed an error, only one spin. So I changed it to repeat 3, to match my goal.'",
+      difficulty: "intro",
+      assetRefs: ["img-project-snapshots"],
+      tags: ["context:robot-dance-show"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Four snapshots of my show. 1, plan: Zip spins three times, then bows. 2, build: spin, then bow, a sequence. 3, test: only one spin, an error. 4, fix: a repeat 3 card. Now three spins. I tell what I chose, what I changed and why. Point to each snapshot as I say it.",
+            responseMode: "pointing",
+            supports: ["snapshots named one at a time with a pause", "pointing along is the only response and nothing is scored"],
           },
         },
       },
@@ -668,7 +722,6 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Your turn. Priya is telling how she built her show. Match each thing she did to the coding word that names it.",
       difficulty: "core",
-      assetRefs: ["img-coding-words"],
       choices: [
         { id: "order", label: "Put the cards in order: step, turn, step", value: "sequence" },
         { id: "again", label: "Made Zip wave again and again, 4 times, with one card", value: "repeat" },
@@ -683,7 +736,7 @@ const draft: Omit<ContentPack, "review"> = {
             prompt:
               "Priya tells how she built her show. Match each thing she did to its coding word: sequence, repeat or error. Touch a card, then touch its word.",
             responseMode: "selection",
-            supports: ["each card is read aloud before it is placed", "the three word cards are shown in the picture and named aloud"],
+            supports: ["each card is read aloud before it is placed", "the three coding words are named aloud, without their meanings, before the learner starts"],
           },
         },
       },
@@ -845,39 +898,40 @@ const draft: Omit<ContentPack, "review"> = {
     // ── summative ──
     {
       id: "c2d-ap15-summ-01",
-      title: "Show what you know: order Theo's snapshots",
+      title: "Show what you know: first, next, last for Theo's snapshots",
       skillId: "csta.depth.2.AP.15",
       type: "drag_drop",
       phase: "summative",
       prompt:
-        "Show what you know. Theo's four project snapshots are mixed up. Tell how his project was built: give each snapshot a number tag, 1 for what happened first, up to 4 for what happened last.",
+        "Show what you know. Theo's five project snapshots are mixed up. Tell how his project was built: give each snapshot the tag FIRST, NEXT or LAST. One snapshot is FIRST. Two are NEXT. Two are LAST.",
       difficulty: "core",
       choices: [
-        { id: "ran", label: "Ran it: Zip bowed before the claps. An error!", value: "3" },
-        { id: "goal", label: "Goal card: two claps, then a bow", value: "1" },
-        { id: "moved", label: "Moved the bow card to the end of the sequence", value: "4" },
-        { id: "cards", label: "Put the cards in a sequence: bow, clap, clap", value: "2" },
+        { id: "goal", label: "Goal card: two claps, then a bow", value: "FIRST" },
+        { id: "ran", label: "Ran it: Zip bowed before the claps. An error!", value: "NEXT" },
+        { id: "cards", label: "Put the cards in a sequence: bow, clap, clap", value: "NEXT" },
+        { id: "again", label: "Ran it again: clap, clap, bow. It matches the goal!", value: "LAST" },
+        { id: "moved", label: "Moved the bow card to the end of the sequence", value: "LAST" },
       ],
       rubric: {
         criteria: [
           {
             id: "development-order",
-            description: "Tags the four snapshots in the order the project was really built: plan, build, test, fix",
+            description: "Tags the five snapshots in the order the project was really built: plan, then build and test, then fix and test again",
             levels: [
               {
                 score: 1,
                 label: "Not yet",
-                descriptor: "Fewer than two of the four snapshots have their own number tag.",
+                descriptor: "Fewer than three of the five snapshots have their own tag.",
               },
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Two or three of the four snapshots have their own number tag.",
+                descriptor: "Three or four of the five snapshots have their own tag.",
               },
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "The goal card is tagged 1, the first sequence 2, the test with the error 3 and the moved bow card 4.",
+                descriptor: "The goal card is tagged FIRST; the first sequence and the test with the error are tagged NEXT; the moved bow card and the second test are tagged LAST.",
               },
             ],
           },
@@ -890,13 +944,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Theo's four snapshots are mixed up. Tell how his project was built. Give each snapshot a number tag: 1 for what happened first, up to 4 for what happened last. Touch a snapshot, then touch its tag.",
+              "Theo's five snapshots are mixed up. Tell how his project was built. Give each snapshot the tag FIRST, NEXT or LAST. One is FIRST. Two are NEXT. Two are LAST. Touch a snapshot, then touch its tag.",
             responseMode: "manipulation",
-            supports: ["each snapshot is read aloud before it is placed", "the number tags are named aloud before the learner starts"],
+            supports: ["each snapshot is read aloud before it is placed", "the three tags are named aloud before the learner starts"],
           },
           NON_VERBAL: {
             prompt:
-              "Theo's four snapshots are mixed up. Put them in the order they really happened. Touch a snapshot, then touch its number tag: 1 first, 4 last.",
+              "Theo's five snapshots are mixed up. Put them in the order they really happened. Touch a snapshot, then touch its tag: FIRST, NEXT or LAST. One is FIRST, two are NEXT, two are LAST.",
             responseMode: "manipulation",
             supports: ["select-then-place: touch a snapshot, then touch its tag", "no spoken response required"],
           },
@@ -982,30 +1036,53 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Remember: what a tablet saves for you is called data. My Robot Dance Show is saved in my pretend account, called Show Locker. Who should be able to open my account? Only me, and a trusted adult who helps me. That is the job of a PASSWORD: a secret that works like a key. The account opens only for someone who types the secret. Today we use practice secrets only — made-up ones, just for learning. Never type or tell a real password in a lesson. Watch me choose. Practice secret one: zip. It is short, and it is our robot's name, so anyone could guess it. No. Practice secret two: jelly-rocket-snail-drum. I check two things. Is it long? Yes, four words. Is it hard to guess? Yes, the words do not go together. I pick it, because a long, surprising secret keeps guessers out. Then I keep it private: I do not tell friends, and I do not stick it on the wall. A trusted adult, like a teacher or a grown-up who looks after me, may help me keep it safe.",
+        "Remember: what a tablet saves for you is called data. My Robot Dance Show is saved in my pretend account, called Show Locker. Who should be able to open it? Only me, and a trusted adult who helps me. That is the job of a PASSWORD: a secret that works like a key. The account opens only for someone who types the secret. Look at the two locks. With a strong secret that I keep private, my account stays safe. If the secret is easy to guess, or I give it away, others could get in. Today we use practice secrets only: made-up ones, just for learning. Never type or tell a real password in a lesson.",
       difficulty: "intro",
-      assetRefs: ["img-practice-secrets"],
+      assetRefs: ["img-locked-open"],
       tags: ["context:robot-dance-show"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "A password is a secret key. My pretend account, Show Locker, opens only with the secret. We use practice secrets only, never a real one. 'zip' is short and easy to guess: no. 'jelly-rocket-snail-drum' is long and hard to guess: yes. Keep it private. A trusted adult may help. Point to the long practice secret.",
+              "A password is a secret key. My pretend account, Show Locker, opens only with the secret. A strong secret, kept private: the account stays safe. A secret that is easy to guess, or given away: others could get in. We use practice secrets only, never a real one. Point to the closed lock. Point to the open lock.",
             responseMode: "pointing",
-            supports: ["the two practice secret cards named one at a time", "pointing along is the only response and nothing is scored"],
+            supports: ["the two locks named one at a time", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Look at the pretend account and the two practice secrets. One is short and easy to guess. One is long and hard to guess. Touch or look at each card when I name it. No real password is ever used here.",
+              "Look at the two locks. A secret key keeps the pretend account closed. Touch or look at the closed lock, then the open lock, when I name them. No real password is ever used here.",
             responseMode: "pointing",
-            supports: ["one card named at a time with a pause", "no spoken response required"],
+            supports: ["one lock named at a time with a pause", "no spoken response required"],
           },
           PRE_SYMBOLIC: {
             prompt:
               "Facilitator: use a lidded box that holds a picture or object the learner enjoys, and one large key card showing the learner's own symbol. Show that the box opens only after the key card is laid on the lid: lay the card, then open the box together. Close it, hand the key card to the learner and wait. Watch for laying or holding out the card, or looking from the card to the box. Keep the key card with the learner or their trusted adult, not out on the table. 'My key opens my box' is a first experience of protected access; it is not scored as the grade-2 skill, and no real password is involved.",
             responseMode: "manipulation",
             supports: ["lidded box and one large key card with the learner's own symbol", "pause-and-wait after the key card is handed over"],
+          },
+        },
+      },
+    },
+    {
+      id: "c2d-ni04-inst-02",
+      title: "Watch me choose a practice secret and keep it private",
+      skillId: "csta.depth.2.NI.04",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Watch me choose a practice secret for my pretend Show Locker account. First one: zip. It is short, and it is my robot's name, so anyone could guess it. No. Second one: jelly-rocket-snail-drum. I check two things. Is it long? Yes, four words. Is it hard to guess? Yes, the words do not go together. I pick it, because a long, surprising secret keeps guessers out. Then I keep it private: I do not tell friends, and I do not stick it on the wall. A trusted adult, like a teacher or a grown-up who looks after me, may help me keep it safe.",
+      difficulty: "intro",
+      assetRefs: ["img-practice-secrets"],
+      tags: ["context:robot-dance-show"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Watch me choose a practice secret. 'zip' is short and easy to guess: no. 'jelly-rocket-snail-drum' is long and hard to guess: yes. I keep it private. A trusted adult may help me keep it safe. Point to the long practice secret.",
+            responseMode: "pointing",
+            supports: ["the two practice secret cards named one at a time", "pointing along is the only response and nothing is scored"],
           },
         },
       },
@@ -1085,8 +1162,8 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "look-away", label: "You type the secret while friends look away", value: "Account stays safe" },
         { id: "tape", label: "You tape the secret to the tablet", value: "Others could get in" },
-        { id: "other-guess", label: "Someone types a guess that is not the secret", value: "Account stays safe" },
         { id: "tell", label: "You tell the secret to a classmate", value: "Others could get in" },
+        { id: "other-guess", label: "Someone types a guess that is not the secret", value: "Account stays safe" },
       ],
       tags: ["context:robot-dance-show"],
       adaptations: {
@@ -1296,6 +1373,6 @@ export const coding2DepthFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["1A-AP-13", "1A-AP-15", "1A-NI-04", "1A-AP-12", "1A-DA-05"],
   releaseNotes:
-    "Version 1.0.0: first lesson pack for three grade-2 skills of the coding-k12-depth graph — give credit for ideas I borrow (1A-AP-13), describe how I built and improved my program (1A-AP-15) and use passwords to protect information (1A-NI-04). 31 activities in the unit 'The Robot Dance Show': a full seven-phase loop per taught skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), plus four short formative checks that serve only as prerequisite probes for the grade-1 skills 1A-AP-12 and 1A-DA-05 (taught in coding-1-depth-fall-2026). Authored LOW_VERBAL variants on every activity and nine inline-SVG assets. All secrets are practice secrets for a pretend account; no real password is requested. " +
+    "Version 1.0.0: first lesson pack for three grade-2 skills of the coding-k12-depth graph — give credit for ideas I borrow (1A-AP-13), describe how I built and improved my program (1A-AP-15) and use passwords to protect information (1A-NI-04). 34 activities in the unit 'The Robot Dance Show': a full seven-phase loop per taught skill (two short instruction activities, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), plus four short formative checks that serve only as prerequisite probes for the grade-1 skills 1A-AP-12 and 1A-DA-05 (taught in coding-1-depth-fall-2026). Authored LOW_VERBAL variants on every activity and nine inline-SVG assets. All secrets are practice secrets for a pretend account; no real password is requested. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

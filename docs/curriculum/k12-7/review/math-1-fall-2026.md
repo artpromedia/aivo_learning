@@ -1,0 +1,249 @@
+# `math-1-fall-2026@2.1.0` · review notes (K12-7)
+
+Source: `packages/content-pack/src/seeds/math-1-fall-2026.ts` (export `math1Fall2026`), graph `ccss-math-1-8`, tutor `nova`.
+
+**Who wrote this and what "reviewed" means here.** Every activity added in 2.1.0 is agent-authored (two of them were agent-drafted earlier and are promoted here). No subject specialist has read them. The review of record is the project owner's direction of 2026-11-16 that agent-authored content be marked reviewed; the pack's release notes record it as the owner attestation `owner-attested:2026-11-16` and say that it names no individual reviewer and is not an independent subject-specialist read. These notes are written so that a human reviewer can do that read.
+
+## 1. What changed from 2.0.0
+
+- 20 activities → 49: **27 new + 2 promoted from the nova draft supplement**. No 2.0.0 activity, variant, key, rubric or asset was edited, reordered or removed. `packages/content-pack/src/__tests__/superseded-seeds.test.ts` (retained 2.0.0 copy vs. current) passes against this source.
+- 7 assets → 29 (22 new inline SVGs).
+- `version` 2.0.0 → 2.1.0, `reviewedAt` → 2026-11-16, release notes prepended; `publishedAt`, reviewer identity and `standards` unchanged (no new framework code is taught).
+- Additions sit at the end of each phase section of the file under an `added in 2.1.0` comment. New ids are `math-1-<skill>-<phase>-<nn>` with skill = `oa` (1.OA.A.1), `tens` (1.NBT.B.2), `add` (1.NBT.C.4), `time` (1.MD.B.3), `geo` (1.G.A.2) and the pack's own phase tokens (`inst`, `guided`, `form`, `reteach`, `ind`, `trans`, `summ`). The 2.0.0 ids (`math-1-<phase>-<nn>`) are untouched, so nothing collides.
+
+### Added activity ids (29)
+
+- instruction: `math-1-add-inst-01`, `math-1-time-inst-01`, `math-1-geo-inst-01`
+- guided_practice: `math-1-tens-guided-01`, `math-1-add-guided-01`, `math-1-geo-guided-01`
+- independent_practice: `math-1-oa-ind-01` (promoted), `math-1-tens-ind-01`, `math-1-tens-ind-02`, `math-1-add-ind-01`, `math-1-time-ind-01`, `math-1-geo-ind-01`
+- formative_check: `math-1-oa-form-01`, `math-1-tens-form-01`, `math-1-add-form-01`, `math-1-time-form-01`, `math-1-geo-form-01`
+- reteach: `math-1-tens-reteach-01`, `math-1-add-reteach-01`, `math-1-time-reteach-01`, `math-1-geo-reteach-01`
+- transfer: `math-1-oa-trans-01` (promoted), `math-1-add-trans-01`, `math-1-time-trans-01`, `math-1-geo-trans-01`
+- summative: `math-1-tens-summ-01`, `math-1-add-summ-01`, `math-1-time-summ-01`, `math-1-geo-summ-01`
+
+### Promoted drafts (supplement `math-1-fall-2026@2.0.0` in `services/tutor-svc/src/content-packs/drafts/nova.draft.ts`, now deleted)
+
+| draft id | new id | changed on promotion |
+|---|---|---|
+| `draft-math-1-oa-ind-01` ("Ducks on the pond") | `math-1-oa-ind-01` ("Frogs on the log") | Numbers, choices and key are unchanged (7 + 6 = 13; distractors 12 and 1). Four fixes: (1) the story moved from ducks on a pond to frogs on a log, because v3 bank item `k12.v3.ccss.math.1.oa.a.1.e1.easier` is a ducks-on-a-pond story and the authoring brief forbids reusing a bank scenario; (2) the LOW_VERBAL variant asked for a spoken number on a keyed choice item ("Say how many"), which cannot be scored against the key, so it now asks for a tap; (3) the NON_VERBAL variant played a spoken count-on from seven to the answer, which reveals the sum in independent practice, so it now offers silent tap-to-count; (4) that variant told the learner to tap ducks that had no picture, so the item now carries the counters asset `img-frog-counters-7-plus-6`. |
+| `draft-math-1-oa-trans-01` ("Board-game points: how many more?") | `math-1-oa-trans-01` | Prompt, choices, key and `context:board-game` tag are unchanged (15 − 9 = 6). Two fixes: (1) LOW_VERBAL "Say the number" on a keyed choice item → tap; (2) the NON_VERBAL variant showed the two rows already matched one-to-one with the unmatched counters glowing, which does the comparing for the learner; it now gives two movable rows the learner may line up. |
+
+Both drafts used the helper `levels(LEVELS_STD_TO_NV)`; the pack writes the same four levels out literally.
+
+## 2. Unit through-line
+
+The pack's five skills are two strands plus two stand-alone loops.
+
+- **Numeracy ladder (grade-1 rungs):** word problems within 20 (`1.OA.A.1`) → a two-digit number is tens and ones (`1.NBT.B.2`) → add a multiple of ten to a two-digit number by changing only the tens (`1.NBT.C.4`). The new `1.NBT.C.4` instruction opens "You already know that 34 is 3 tens and 4 ones" and reuses the number 34 from the `1.NBT.B.2` instruction, so the later rung is taught as a use of the earlier one. The graph makes `1.NBT.B.2` the prerequisite of `1.NBT.C.4`, and the planner opens a `1.NBT.C.4` plan with the `1.NBT.B.2` formative checks (`math-1-form-02`, `math-1-tens-form-01`). The ladder continues in `math-2-fall-2026` (fluency within 20 → hundreds, tens and ones → add and subtract within 100); math-2 carries prerequisite probes for the two grade-1 rungs its skills depend on.
+- **Time (`1.MD.B.3`)** and **composing shapes (`1.G.A.2`)** each complete their own loop.
+
+Each loop is: instruction (one worked example with the check said aloud) → guided practice (one cue) → independent practice (no cue) → formative check (tagged misconceptions) → reteach (a different representation, ending in one step for the learner) → transfer (new context) → summative (rubric: accuracy + how much help).
+
+## 3. Activities by skill and phase
+
+Levels served: S standard, U supported, L low-verbal, N non-verbal. Activities without **(new)** / **(promoted)** are 2.0.0 content.
+
+**ccss-math.1.OA.A.1** — add and subtract within 20 (word problems)
+
+| phase | activities |
+|---|---|
+| instruction | `math-1-inst-01` [SULN] |
+| guided_practice | `math-1-guided-01` [SULN] |
+| independent_practice | `math-1-ind-01` [SUL]<br>`math-1-ind-05` [SUL]<br>`math-1-oa-ind-01` **(promoted)** [SULN] |
+| formative_check | `math-1-form-01` [SUL]<br>`math-1-oa-form-01` **(new)** [SULN] |
+| reteach | `math-1-reteach-01` [SULN] |
+| transfer | `math-1-oa-trans-01` **(promoted)** [SULN] |
+| summative | `math-1-summ-01` [SULN] |
+
+**ccss-math.1.NBT.B.2** — tens and ones
+
+| phase | activities |
+|---|---|
+| instruction | `math-1-inst-02` [SULN] |
+| guided_practice | `math-1-guided-02` [SU]<br>`math-1-tens-guided-01` **(new)** [SULN] |
+| independent_practice | `math-1-tens-ind-01` **(new)** [SULN]<br>`math-1-tens-ind-02` **(new)** [SULN] |
+| formative_check | `math-1-form-02` [SU]<br>`math-1-tens-form-01` **(new)** [SULN] |
+| reteach | `math-1-reteach-02` [SUN]<br>`math-1-tens-reteach-01` **(new)** [SULN] |
+| transfer | `math-1-trans-02` [SULN] |
+| summative | `math-1-tens-summ-01` **(new)** [SULN] |
+
+**ccss-math.1.NBT.C.4** — add a two-digit number and a multiple of ten
+
+| phase | activities |
+|---|---|
+| instruction | `math-1-add-inst-01` **(new)** [SULN] |
+| guided_practice | `math-1-add-guided-01` **(new)** [SULN] |
+| independent_practice | `math-1-ind-02` [SU]<br>`math-1-add-ind-01` **(new)** [SULN] |
+| formative_check | `math-1-form-03` [SUL]<br>`math-1-add-form-01` **(new)** [SULN] |
+| reteach | `math-1-add-reteach-01` **(new)** [SULN] |
+| transfer | `math-1-add-trans-01` **(new)** [SULN] |
+| summative | `math-1-summ-02` [SU]<br>`math-1-add-summ-01` **(new)** [SULN] |
+
+**ccss-math.1.MD.B.3** — time to the hour and half-hour
+
+| phase | activities |
+|---|---|
+| instruction | `math-1-time-inst-01` **(new)** [SULN] |
+| guided_practice | `math-1-guided-03` [SULN] |
+| independent_practice | `math-1-ind-03` [SUN]<br>`math-1-time-ind-01` **(new)** [SULN] |
+| formative_check | `math-1-time-form-01` **(new)** [SULN] |
+| reteach | `math-1-time-reteach-01` **(new)** [SULN] |
+| transfer | `math-1-trans-01` [SU]<br>`math-1-time-trans-01` **(new)** [SULN] |
+| summative | `math-1-time-summ-01` **(new)** [SULN] |
+
+**ccss-math.1.G.A.2** — compose 2D shapes
+
+| phase | activities |
+|---|---|
+| instruction | `math-1-geo-inst-01` **(new)** [SULN] |
+| guided_practice | `math-1-geo-guided-01` **(new)** [SULN] |
+| independent_practice | `math-1-ind-04` [SUN]<br>`math-1-geo-ind-01` **(new)** [SULN] |
+| formative_check | `math-1-geo-form-01` **(new)** [SULN] |
+| reteach | `math-1-geo-reteach-01` **(new)** [SULN] |
+| transfer | `math-1-geo-trans-01` **(new)** [SULN] |
+| summative | `math-1-summ-03` [SUN]<br>`math-1-geo-summ-01` **(new)** [SULN] |
+
+Every skill now has at least one usable activity in each of the seven phases at each of the four levels (checked with the planner's own level and response-method rule, not only by reading the `functioningLevels` arrays).
+
+## 4. What the production-mode planner binds
+
+From `composeLearningPlan` (no scaffold, drafts off), ids shortened by dropping `math-1-`. "Probe" is the opening `prerequisite_check` segment: the graph prerequisite's formative checks where the graph declares one in this pack, otherwise the skill's own formative check.
+
+| skill | level | probe | concept / context | worked example → guided | independent | application | transfer | reflection |
+|---|---|---|---|---|---|---|---|---|
+| 1.OA.A.1 | S | form-01, oa-form-01 | inst-01 | guided-01 | ind-01 | summ-01 | oa-trans-01 | summ-01 |
+| 1.OA.A.1 | U | form-01, oa-form-01 | inst-01 | guided-01 | ind-01 | summ-01 | oa-trans-01 | summ-01 |
+| 1.OA.A.1 | L | form-01 | inst-01 | guided-01 | ind-01, ind-05 | summ-01 | oa-trans-01 | summ-01 |
+| 1.OA.A.1 | N | oa-form-01 | inst-01 | guided-01 | oa-ind-01 | summ-01 | oa-trans-01 | summ-01 |
+| 1.NBT.B.2 | S | form-02, tens-form-01 | inst-02 | guided-02 → tens-guided-01 | tens-ind-01, tens-ind-02 | tens-summ-01 | trans-02 | trans-02 |
+| 1.NBT.B.2 | U | form-02, tens-form-01 | inst-02 | guided-02 → tens-guided-01 | tens-ind-01, tens-ind-02 | tens-summ-01 | trans-02 | trans-02 |
+| 1.NBT.B.2 | L | tens-form-01 | inst-02 | tens-guided-01 | tens-ind-01, tens-ind-02 | tens-summ-01 | trans-02 | trans-02 |
+| 1.NBT.B.2 | N | tens-form-01 | inst-02 | tens-guided-01 | tens-ind-01, tens-ind-02 | tens-summ-01 | trans-02 | trans-02 |
+| 1.NBT.C.4 | S | (1.NBT.B.2) form-02, tens-form-01 | add-inst-01 | add-guided-01 | ind-02, add-ind-01 | summ-02 | add-trans-01 | add-summ-01 |
+| 1.NBT.C.4 | U | (1.NBT.B.2) form-02, tens-form-01 | add-inst-01 | add-guided-01 | ind-02, add-ind-01 | summ-02 | add-trans-01 | add-summ-01 |
+| 1.NBT.C.4 | L | (1.NBT.B.2) tens-form-01 | add-inst-01 | add-guided-01 | add-ind-01 | add-summ-01 | add-trans-01 | add-summ-01 |
+| 1.NBT.C.4 | N | (1.NBT.B.2) tens-form-01 | add-inst-01 | add-guided-01 | add-ind-01 | add-summ-01 | add-trans-01 | add-summ-01 |
+| 1.MD.B.3 | S | time-form-01 | time-inst-01 | guided-03 | ind-03, time-ind-01 | time-summ-01 | trans-01, time-trans-01 | time-summ-01 |
+| 1.MD.B.3 | U | time-form-01 | time-inst-01 | guided-03 | ind-03, time-ind-01 | time-summ-01 | trans-01, time-trans-01 | time-summ-01 |
+| 1.MD.B.3 | L | time-form-01 | time-inst-01 | guided-03 | time-ind-01 | time-summ-01 | time-trans-01 | time-summ-01 |
+| 1.MD.B.3 | N | time-form-01 | time-inst-01 | guided-03 | ind-03, time-ind-01 | time-summ-01 | time-trans-01 | time-summ-01 |
+| 1.G.A.2 | S | geo-form-01 | geo-inst-01 | geo-guided-01 | ind-04, geo-ind-01 | summ-03 | geo-trans-01 | geo-summ-01 |
+| 1.G.A.2 | U | geo-form-01 | geo-inst-01 | geo-guided-01 | ind-04, geo-ind-01 | summ-03 | geo-trans-01 | geo-summ-01 |
+| 1.G.A.2 | L | geo-form-01 | geo-inst-01 | geo-guided-01 | geo-ind-01 | geo-summ-01 | geo-trans-01 | geo-summ-01 |
+| 1.G.A.2 | N | geo-form-01 | geo-inst-01 | geo-guided-01 | ind-04, geo-ind-01 | summ-03 | geo-trans-01 | geo-summ-01 |
+
+Things a reviewer should know about how the planner uses the content:
+
+- The planner groups at most two items per segment and only items that share a response method. A voice item never joins a tap item, and a drag item never joins a tap item. That is why `math-1-ind-05` (voice) is left out at S/U, and why the time and shape summatives were chosen as they were (next point).
+- Mastery asks for two independent successes in at least two representations across the independent and application segments. That is reachable for every skill and level **except `1.OA.A.1` at STANDARD and SUPPORTED**, where the two bound items (`math-1-ind-01`, `math-1-summ-01`) are both number-only 2.0.0 items. Additions cannot change which items come first without reordering reviewed content, so this is left as found. For `1.MD.B.3` the new summative is a drag-to-match task and the new independent item a tap item for exactly this reason (clock items are otherwise all "picture" items).
+- Where only one guided item exists for a skill, the same item backs both the worked-example and the guided segment (as it already did for `1.OA.A.1`).
+- For entry-point skills the "probe" is the skill's own formative check, shown before instruction. That is planner behavior, not an authoring choice.
+
+## 5. What differs by level
+
+All 29 additions declare exactly STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL (the levels `nova` declares; none adds PRE_SYMBOLIC, which the tutor does not serve). STANDARD and SUPPORTED use the base prompt; the pack-level SUPPORTED statement (one sentence at a time, three choices at most, extra thinking time) applies. Every addition has three choices or three drag cards.
+
+| | STANDARD / SUPPORTED | LOW_VERBAL | NON_VERBAL |
+|---|---|---|---|
+| demand | Same decision at every level: same numbers, same choices, same key. | Same. | Same. |
+| wording | Full sentences, read aloud. | Short phrases that still ask the whole question ("15 balloons. 7 float away. Tap how many are left."). | One or two plain sentences built around the action ("Tap…", "Drag…"). |
+| response | Tap / select; drag for the two drag tasks. | **Pointing** on every keyed item (never a spoken number); manipulation on drag tasks. | Selection or manipulation; never speech or text. |
+| representation and support | Picture beside the task where the task has one. | Read-aloud of choices, repeat button, silent touch-marking of blocks. | Silent tap-to-count overlays, movable counters or pieces, large targets. |
+| narration (instruction) | Listen and watch. | Count-along phrases; pointing. | Tap-along as each part lights up; no scored response. |
+
+The supports name runtime behaviors (tap-to-count marking, snap assistance, read-aloud on touch). They are authored intent in the same vocabulary as the 2.0.0 variants; **no device run checked that the runtime provides each one**.
+
+## 6. Formative checks: what each distractor signals
+
+| check | correct | distractor → misconception (tag) | recommended next step |
+|---|---|---|---|
+| `math-1-oa-form-01` — 15 balloons, 7 float away | 8 | **22** → adds instead of subtracting (`adds-instead-of-subtracting`). **9** → counts back but says the starting number as the first count: 15, 14, …, 9 (`counts-back-from-the-start-number`). | Either miss → `math-1-reteach-01` (cross out to subtract). After 22, first re-read what happened to the balloons. |
+| `math-1-tens-form-01` — 7 tens and 5 ones | 75 | **57** → reverses the places (`reverses-tens-and-ones`). **12** → adds 7 and 5 as if both were ones (`adds-tens-and-ones-as-if-all-were-ones`). | 12 → `math-1-tens-reteach-01` (ten cubes become one rod; all four levels). 57 → `math-1-reteach-02` (how many tens in 34; S/U/N), or `math-1-tens-reteach-01` at LOW_VERBAL. This check is also the prerequisite probe for `1.NBT.C.4`. |
+| `math-1-add-form-01` — 32 + 40 | 72 | **36** → adds the 4 to the ones place (`adds-the-tens-to-the-ones-place`). **76** → adds 4 to both places (`changes-both-places`). | Either → `math-1-add-reteach-01` (hops of ten: the ones never change). |
+| `math-1-time-form-01` — clock at 11:30 | Half past 11 | **Half past 12** → names the hour the short hand is heading to (`names-the-hour-the-short-hand-has-not-reached`). **6 o'clock** → reads the long hand as the hour (`reads-the-long-hand-as-the-hour`). | Half past 12 → `math-1-time-reteach-01` (the hour "space"). 6 o'clock → repeat `math-1-time-inst-01` (which hand tells the hour), then the reteach. |
+| `math-1-geo-form-01` — square + triangle, three pictures | Picture C | **Picture A** → accepts a gap (`accepts-a-gap-between-the-pieces`). **Picture B** → accepts an overlap (`accepts-pieces-that-overlap`). | Either → `math-1-geo-reteach-01` (one piece at a time, sides lined up). |
+
+The 2.0.0 checks (`math-1-form-01`, `-02`, `-03`) carry no misconception tags and were not changed.
+
+## 7. Transfer tasks: same construct, new context
+
+| task | why it is the same construct | how it differs from practice |
+|---|---|---|
+| `math-1-oa-trans-01` (promoted) — board game, 15 vs 9 points, "how many more" | A within-20 story problem solved by subtraction or counting up; 1.OA.A.1 names compare stories. | Practice is add-to and take-from; this is a compare story in a game setting. **Reviewer decision needed:** no instruction, guided or reteach item in this pack teaches a compare story, so this transfer also meets a new problem type. If that is too large a step, add a guided compare item before it or replace it with an add-to / take-from story in a new setting. |
+| `math-1-add-trans-01` — 27 seeds, then 5 rows of 10 | Add a two-digit number and a multiple of ten; only the tens change (27 + 50 = 77). | The multiple of ten arrives as "5 rows of 10" in a garden, not as a numeral or as rods; the learner has to see 5 tens first. Distractors: 32 (adds 5 ones), 37 (adds one row). |
+| `math-1-time-trans-01` — pool sign says 3:30, pick the wall clock | Reads an hour/half-hour time and matches digital to analog (both evidence statements). | Practice goes clock → words; this goes digital time → the right analog clock, in a real place. Distractors: 3:00, and a clock with the hands swapped. |
+| `math-1-geo-trans-01` — three two-triangle "diamond" quilt patches make a block | Composes a named shape and uses a composite (the two-triangle diamond from guided practice) as a piece of a larger shape — the second evidence statement. | Six triangles in two steps, in a sewing context, with the result chosen from outlines. |
+
+2.0.0 transfers, left as found: `math-1-trans-01` (soccer one hour later) measures elapsed time, which is beyond the hour/half-hour *reading* the evidence statements describe, and serves S/U only; the new `math-1-time-trans-01` is the reading transfer at all four levels. `math-1-trans-02` (tens detective at home) is free-form and also serves as the reflection item.
+
+## 8. Where a support could change what is measured
+
+- **Counters on word problems** (`math-1-oa-ind-01` picture; NON_VERBAL tap-to-count on `math-1-oa-form-01`): the learner can count all instead of counting on or recalling. 1.OA.A.1 allows objects and drawings, so the claim "solves the story" holds; the claim "uses counting on" does not follow from a correct answer.
+- **`math-1-add-ind-01` shows the rods and cubes for 36 + 40**: it evidences adding tens *with a model* (evidence statement 1). Model-free addition is evidenced by `math-1-add-summ-01` and `math-1-add-form-01`, which have no picture.
+- **Try-the-pieces supports** on `math-1-geo-summ-01`, `math-1-geo-reteach-01` and `math-1-geo-trans-01` (LOW_VERBAL / NON_VERBAL may drag pieces onto the outline first): this is composing by doing rather than by predicting. It is the skill as the standard states it, but a reviewer who wants the summative to show *prediction* should remove that support from the summative.
+- **`math-1-oa-trans-01` movable counter rows** (NON_VERBAL, optional for LOW_VERBAL): the learner still has to decide to line the rows up; the earlier pre-matched version was removed for doing that step.
+- **Feedback while dragging.** `math-1-geo-ind-01` keeps the 2.0.0 drag convention ("outline flashes when a piece fits", as `math-1-ind-04` does), and `math-1-geo-reteach-01` lets a piece that does not fit slide back. Both allow trial and error, so a correct final picture there is practice evidence, not first-try evidence. The drag summative `math-1-time-summ-01` has neither: its only supports are read-aloud cards and snap-to-clock, and its rubric separates "first try" from "after moving a card".
+- Reading is never required: every prompt and choice is read aloud. Letter labels (A, B, C) on picture choices are spoken on touch.
+
+## 9. Facts, figures and pictures to verify
+
+Arithmetic and keys (each re-derived by hand and by a script that recomputes the stated sums; all agree):
+
+| item | fact | key |
+|---|---|---|
+| `math-1-add-inst-01` | 34 + 20 = 54 (3 tens + 2 tens = 5 tens, 4 ones) | narration |
+| `math-1-tens-guided-01` | 4 rods + 7 cubes = 47 | 47 (74, 11) |
+| `math-1-add-guided-01` | 43 + 30 = 73 | 73 (46, 76) |
+| `math-1-oa-form-01` | 15 − 7 = 8 | 8 (9, 22) |
+| `math-1-tens-form-01` | 7 tens 5 ones = 75 | 75 (57, 12) |
+| `math-1-add-form-01` | 32 + 40 = 72 | 72 (36, 76) |
+| `math-1-tens-reteach-01` | 13 cubes = 1 rod + 3 ones | 3 ones (13 ones, 1 one) |
+| `math-1-add-reteach-01` | 24 + 30 = 54; 54 + 10 = 64 | 64 (55, 65) |
+| `math-1-oa-ind-01` | 7 + 6 = 13 | 13 (12, 1) |
+| `math-1-tens-ind-01` | 5 rods + 8 cubes = 58 | 58 (85, 508) |
+| `math-1-tens-ind-02` | 71 = 7 tens and 1 one | 7 tens and 1 one |
+| `math-1-add-ind-01` | 36 + 40 = 76 | 76 (40, 66) |
+| `math-1-oa-trans-01` | 15 − 9 = 6 | 6 more points (24, 5) |
+| `math-1-add-trans-01` | 27 + 5 × 10 = 77 | 77 seeds (32, 37) |
+| `math-1-add-summ-01` | 56 + 30 = 86 | 86 (59, 89) |
+| `math-1-tens-summ-01` | tray B = 4 rods + 2 cubes = 42 | Tray B (A = 24, C = 6 cubes) |
+
+Clocks (hands computed from the time, then looked at in a rendered sheet): `time-inst-01` 10:00 and 10:30; `time-form-01` 11:30; `time-reteach-01` 1:30 with the 1–2 space shaded; `time-ind-01` 5:00 (choices 5:00 / 12:00 / 5:30); `time-trans-01` A 3:00, **B 3:30**, C hands swapped; `time-summ-01` A 9:00, B 12:30, C 2:30 (cards "9 o'clock", "Half past 12", "Half past 2").
+
+Shapes (pattern-block geometry, side 30, height 26): two trapezoids = hexagon; two triangles = rhombus (choice C in `geo-guided-01`); trapezoid + rhombus + triangle fill the hexagon in `geo-ind-01` (each piece is drawn in the orientation of its space); rhombus + triangle = trapezoid, two triangles leave a gap, two rhombuses stick out (`geo-summ-01`, set B); three rhombuses around a point = hexagon (`geo-trans-01`, outline C).
+
+Please check by eye, on a device, at the size learners see:
+
+1. All 22 new SVGs. They were rendered to PNG and compared with their alt text and prompt here, but not viewed in the product.
+2. The new clocks print all twelve numbers and use a shorter hour hand (18 units) than the 2.0.0 clocks (24 units, four numbers). The two styles now sit in one pack.
+3. `img-clocks-abc` clock B (12:30): the short hand is just past 12. Confirm it reads clearly as "half past 12" and not "half past 1".
+4. `math-1-time-ind-01` reads an analog clock into digital notation ("5:00"). Digital form is named once in the instruction; confirm that is enough.
+5. Vocabulary: "trapezoid", "rhombus" (always glossed "the diamond shape") and "hexagon" at grade 1.
+
+## 10. Things in the graph or the 2.0.0 content that looked off (not changed here)
+
+Graph (`ccss-math-1-8`):
+
+- `1.NBT.C.4` is titled "Add within 100 using place value", but its description and evidence statements cover only *two-digit + multiple of ten* (the one-digit and regrouping part is the draft skill `ccss-math.1.NBT.C.4.regrouping`). All content here stays inside the evidence statements. The title promises more than the skill.
+- `1.OA.A.1` evidence statement 2 (select or write an equation with a symbol for the unknown) is **not covered by any activity in this pack**, old or new. Every item asks for the answer to the story. This is a real gap in the skill's evidence, not closed in 2.1.0.
+- `1.OA.A.1` and `1.NBT.B.2` have no in-graph prerequisites (their kindergarten prerequisites live in another graph), so their plans open with a check on themselves.
+- `1.MD.B.3` evidence statement 2 (write a shown time, or set a clock) is met only by matching (cards to clocks, digital to analog). Nothing asks the learner to set hands.
+
+2.0.0 activities a reviewer may want to revisit (all left byte-for-byte as they were):
+
+- LOW_VERBAL variants that ask for a spoken number on keyed choice items (`math-1-guided-01`, `math-1-form-01`, `math-1-ind-01`, `math-1-summ-01`) — the pattern the K12-4 red-team flagged as unscorable.
+- `math-1-ind-02` and `math-1-ind-03` are labeled independent practice but print the working ("62, 72, 82"; "the long hand points down at the 6, so it is a half-past time").
+- `math-1-summ-02` scores a "follow-up voice turn" the prompt never asks for.
+- `math-1-reteach-01` is narration only (no step for the learner to try), and it reteaches subtraction only.
+- `img-rods-52` draws each ten-rod with six segments, not ten.
+- The 2.0.0 release-note sentence contains the word "placeholder"; it is kept unchanged as instructed.
+
+## 11. What was and was not verified
+
+Run on 2026-11-16 against the pack source:
+
+- `pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs packages/content-pack/src/seeds/math-1-fall-2026.ts math1Fall2026 nova --skills ccss-math.1.OA.A.1,ccss-math.1.NBT.B.2,ccss-math.1.NBT.C.4,ccss-math.1.MD.B.3,ccss-math.1.G.A.2` → exit 0: structural validator and publish floor clean, 7/7 phases for all five skills, bound at all four levels, no bank-prompt reuse.
+- `packages/content-pack` test suite (vitest, 30 files, 1193 tests) → all pass, including the superseded-version test that proves 2.1.0 only adds to 2.0.0.
+- A scratch check compared every 2.0.0 activity and asset with the base commit (deep-equal, same order), recomputed every keyed sum, and checked each addition for four levels, non-speech LOW_VERBAL / NON_VERBAL modes, one correct choice, misconception tags on formative checks, a context tag on transfers and an independence criterion on summatives.
+
+Not done: no subject-specialist read; no trial with learners; no check in the running product that variants, supports and drag targets behave as described; no calibration of difficulty. Bank items were read for alignment only, and no bank prompt or scenario is reused.

@@ -1,0 +1,71 @@
+{
+  "receipt": "case3a-strong-evidence-advances",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "masteredSkill": "ccss-math.6.EE.B.5",
+    "policy": {
+      "masteryScoreThreshold": 70,
+      "masteryMinObservations": 2,
+      "version": "progression-policy/2"
+    },
+    "hubBefore": {
+      "id": "ccss-math.6.EE.B.5",
+      "version": null,
+      "title": "Solve one-variable equations"
+    },
+    "hubAfter": {
+      "state": "practice_only",
+      "reasons": [
+        "objective_unaligned"
+      ],
+      "objective": {
+        "id": "ccss-math.6.NS.C.5",
+        "version": null,
+        "title": "Numbers below zero"
+      },
+      "nextBasis": "learner_evidence"
+    },
+    "decision": {
+      "selectedSkillId": "ccss-math.6.NS.C.5",
+      "reasonCodes": [
+        "topological-order-first-eligible"
+      ],
+      "excludedCounts": {
+        "out-of-window": 214,
+        "already-mastered": 1,
+        "prerequisite-not-met": 289
+      }
+    },
+    "serve": {
+      "servedRole": "unbound",
+      "templateId": "nova.balance-equations.v1",
+      "lessonGoal": {
+        "goal": "Solve x + a = b by taking the same amount from both sides.",
+        "kind": "practice",
+        "warmUp": "Numbers as hops on a number line",
+        "role": "unbound",
+        "supports": [
+          "visuals"
+        ],
+        "bridgeKind": "foundation",
+        "plannedSessions": {
+          "low": 2,
+          "high": 3
+        }
+      }
+    }
+  }
+}

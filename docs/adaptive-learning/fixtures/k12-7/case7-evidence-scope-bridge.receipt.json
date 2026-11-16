@@ -1,0 +1,105 @@
+{
+  "receipt": "case7-evidence-scope-bridge",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-evidence-scope.integration.test.ts",
+  "gitSha": "c5c0313112d67b34fc8b9437f69856006c0f78e5",
+  "workingTree": "uncommitted changes present (shared multi-agent tree)",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "scope": "bridge",
+    "sessionId": "id-1",
+    "prepared": {
+      "lessonTitle": "What plants need",
+      "lessonGoal": {
+        "goal": "Cells are the building blocks of life",
+        "kind": "objective",
+        "warmUp": "Life cycles of organisms",
+        "role": "bridge",
+        "supports": [
+          "visuals",
+          "small_steps"
+        ],
+        "bridgeKind": "foundation",
+        "plannedSessions": {
+          "low": 4,
+          "high": 6
+        }
+      },
+      "servingQualification": {
+        "status": "unqualified_practice",
+        "cellState": "unsupported",
+        "blockingChecks": []
+      },
+      "contentSource": "authored"
+    },
+    "served": {
+      "templateId": "spark.what-plants-need.v1",
+      "lessonVersion": 1,
+      "graphSkillIds": [
+        "ngss.3-LS1-1"
+      ],
+      "servedRole": "bridge",
+      "evidenceRole": "graph"
+    },
+    "plan": {
+      "targetSkillId": "ngss.MS-LS1-1.g6",
+      "targetGrade": "7",
+      "targetStatus": "bridge_only",
+      "targetStandardCode": "MS-LS1-1",
+      "creditsTargetGrade": false,
+      "masteryEvidencePlan": [
+        {
+          "kind": "bridge_steps",
+          "skillId": "ngss.MS-LS1-1.g6",
+          "standardCode": null,
+          "creditsTarget": false
+        }
+      ],
+      "bridge": [
+        {
+          "skillId": "ngss.MS-LS1-1.g6",
+          "gradeBand": "6"
+        },
+        {
+          "skillId": "ngss.3-LS1-1",
+          "gradeBand": "3"
+        }
+      ]
+    },
+    "independentChecks": [
+      {
+        "stepId": "sp8",
+        "result": "correct",
+        "practice": null
+      },
+      {
+        "stepId": "sp9",
+        "result": "recorded",
+        "practice": null
+      }
+    ],
+    "masteryAfter": {
+      "ngss.3-LS1-1": 63
+    },
+    "evidence": [
+      {
+        "skillId": "ngss.3-LS1-1",
+        "standardCode": null,
+        "targetGrade": "7",
+        "outcome": "mastered_with_support",
+        "attempted": 6,
+        "correct": 6,
+        "supportLevel": 2
+      }
+    ]
+  }
+}
