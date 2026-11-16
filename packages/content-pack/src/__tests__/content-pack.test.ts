@@ -1006,3 +1006,72 @@ describe("production-authoring floor — standards alignment", () => {
     expect(codes(issues)).not.toContain("unreviewed_skill");
   });
 });
+
+/**
+ * K12-7 open item A11: a pack may declare a low-communication level it does
+ * not claim, with a construct reason, instead of authoring filler to reach
+ * the per-level activity count. Built from the compliant exemplar so every
+ * other floor rule still holds.
+ */
+describe("validateAuthoredPackFloor — unclaimed levels", () => {
+  const REASON =
+    "Counting aloud and numeral recognition use number words and numerals as symbols, so no pre-symbolic performance evidences these skills.";
+
+  /** The exemplar with PRE_SYMBOLIC removed from every activity, resealed. */
+  function withoutLevel(level: "PRE_SYMBOLIC", extra: Partial<ContentPack> = {}): ContentPack {
+    const { review, ...draft } = structuredClone(mathKFall2026);
+    for (const activity of draft.activities) {
+      const levels = activity.adaptations?.functioningLevels;
+      if (!levels) continue;
+      activity.adaptations!.functioningLevels = levels.filter((l) => l !== level);
+      if (activity.adaptations!.variants) delete activity.adaptations!.variants[level];
+    }
+    return sealAuthoredPack({ ...draft, ...extra }, {
+      reviewerId: review!.reviewerId,
+      reviewerName: review!.reviewerName,
+      reviewedAt: review!.reviewedAt,
+      standards: review!.standards,
+      releaseNotes: review!.releaseNotes,
+    });
+  }
+
+  it("without a declaration, a level no activity serves fails the floor", () => {
+    expect(codes(validateAuthoredPackFloor(withoutLevel("PRE_SYMBOLIC")))).toContain("missing_functioning_level");
+  });
+
+  it("a declared unclaimed level with a construct reason is exempt from activity coverage", () => {
+    const issues = validateAuthoredPackFloor(withoutLevel("PRE_SYMBOLIC", { unclaimedLevels: { PRE_SYMBOLIC: REASON } }));
+    expect(codes(issues)).not.toContain("missing_functioning_level");
+    expect(codes(issues)).not.toContain("insufficient_level_coverage");
+    expect(issues).toEqual([]);
+  });
+
+  it("the pack must still state what a learner at that level is offered", () => {
+    const pack = withoutLevel("PRE_SYMBOLIC", { unclaimedLevels: { PRE_SYMBOLIC: REASON } });
+    const { review, ...draft } = pack;
+    const levelAdaptations = { ...draft.levelAdaptations };
+    delete levelAdaptations.PRE_SYMBOLIC;
+    const resealed = sealAuthoredPack({ ...draft, levelAdaptations }, {
+      reviewerId: review!.reviewerId, reviewerName: review!.reviewerName, reviewedAt: review!.reviewedAt,
+      standards: review!.standards, releaseNotes: review!.releaseNotes,
+    });
+    expect(codes(validateAuthoredPackFloor(resealed))).toContain("missing_level_adaptation");
+  });
+
+  it("STANDARD and SUPPORTED can never be unclaimed, and a reason must be a reason", () => {
+    const standard = withoutLevel("PRE_SYMBOLIC", { unclaimedLevels: { PRE_SYMBOLIC: REASON, STANDARD: REASON } as never });
+    expect(codes(validateAuthoredPackFloor(standard))).toContain("unclaimed_level_invalid");
+    const terse = withoutLevel("PRE_SYMBOLIC", { unclaimedLevels: { PRE_SYMBOLIC: "Not applicable." } });
+    const issues = validateAuthoredPackFloor(terse);
+    expect(codes(issues)).toContain("unclaimed_level_invalid");
+    expect(codes(issues)).toContain("missing_functioning_level");
+  });
+
+  it("a scored activity may not declare a level the pack leaves unclaimed", () => {
+    const issues = validateAuthoredPackFloor({ ...mathKFall2026, unclaimedLevels: { PRE_SYMBOLIC: REASON } });
+    const scored = issues.filter((i) => i.code === "unclaimed_level_scored");
+    expect(scored.length).toBeGreaterThan(0);
+    const phases = new Map(mathKFall2026.activities.map((a) => [a.id, a.phase]));
+    for (const issue of scored) expect(["instruction", "reteach"]).not.toContain(phases.get(issue.refId!));
+  });
+});

@@ -557,7 +557,23 @@ function checkAdaptations(pack: ContentPack, issues: ContentPackIssue[]): void {
     }
   }
 
+  // A level the pack declares unclaimed (with its construct reason) is
+  // exempt from activity coverage; a scored activity may not then claim it.
+  const unclaimed = unclaimedLevelsOf(pack, issues);
+  for (const activity of pack.activities ?? []) {
+    if (UNSCORED_PHASES.has(activity.phase ?? "")) continue;
+    for (const level of declaredLevels(activity)) {
+      if (!unclaimed.has(level)) continue;
+      issues.push({
+        code: "unclaimed_level_scored",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" (${activity.phase}) declares functioning level ${level}, which pack "${pack.id}" declares unclaimed; only unscored instruction or reteach routines may declare an unclaimed level.`,
+      });
+    }
+  }
+
   for (const level of FUNCTIONING_LEVELS) {
+    if (unclaimed.has(level)) continue;
     const count = counts.get(level) ?? 0;
     if (count < 1) {
       issues.push({
@@ -589,6 +605,35 @@ function checkAdaptations(pack: ContentPack, issues: ContentPackIssue[]): void {
       });
     }
   }
+}
+
+/** Phases that teach rather than collect evidence. */
+const UNSCORED_PHASES: ReadonlySet<string> = new Set(["instruction", "reteach"]);
+/** Levels a pack may leave unclaimed; STANDARD and SUPPORTED never. */
+const UNCLAIMABLE_LEVELS: ReadonlySet<string> = new Set(["LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"]);
+/** A construct reason short enough to be a label is not a reason. */
+export const MIN_UNCLAIMED_REASON_LENGTH = 60;
+
+function unclaimedLevelsOf(pack: ContentPack, issues: ContentPackIssue[]): Set<FunctioningLevelName> {
+  const out = new Set<FunctioningLevelName>();
+  for (const [level, reason] of Object.entries(pack.unclaimedLevels ?? {})) {
+    if (!UNCLAIMABLE_LEVELS.has(level)) {
+      issues.push({
+        code: "unclaimed_level_invalid",
+        detail: `Pack "${pack.id}" declares ${level} unclaimed; only LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC may be left unclaimed.`,
+      });
+      continue;
+    }
+    if (typeof reason !== "string" || reason.trim().length < MIN_UNCLAIMED_REASON_LENGTH) {
+      issues.push({
+        code: "unclaimed_level_invalid",
+        detail: `Pack "${pack.id}" declares ${level} unclaimed without a construct reason of at least ${MIN_UNCLAIMED_REASON_LENGTH} characters saying why no performance at that level evidences its skills.`,
+      });
+      continue;
+    }
+    out.add(level as FunctioningLevelName);
+  }
+  return out;
 }
 
 // ─────────────────────── instructional sequence ────────────────────────

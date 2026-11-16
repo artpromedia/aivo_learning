@@ -356,6 +356,18 @@ export interface ContentPack {
     >
   >;
   /**
+   * Low-communication levels this pack deliberately does NOT claim for any of
+   * its skills, each with the construct reason (for example: decoding print
+   * needs letters to stand for sounds, so no pre-symbolic performance
+   * evidences it). The publish floor then does not require activity coverage
+   * at that level — instead of authored filler — but still requires the
+   * pack-level `levelAdaptations` entry, which states what a learner at that
+   * level is offered. Only LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC may be
+   * unclaimed, and no scored activity of the pack may declare an unclaimed
+   * level; unscored instruction or reteach routines may (participation).
+   */
+  unclaimedLevels?: Partial<Record<"LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC", string>>;
+  /**
    * Review attestation. Optional while the pack is a draft; REQUIRED (and
    * digest-verified) by the publish floor — see `PackReview`.
    */
@@ -366,6 +378,8 @@ export interface ContentPack {
  * publish floor `validateAuthoredPackFloor`). */
 export type ContentPackIssueCode =
   | "missing_required_field"
+  | "unclaimed_level_invalid"
+  | "unclaimed_level_scored"
   | "duplicate_activity_id"
   | "duplicate_asset_id"
   | "unknown_asset_ref"
