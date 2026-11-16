@@ -161,6 +161,7 @@ export default defineConfig({
         /clerk-adult-journeys\.spec\.ts/,
         /canonical-host\.spec\.ts/,
         /exchange-contract-live\.spec\.ts/,
+        /exchange-fault-isolated\.spec\.ts/,
         STAGING_FIXTURE_SPECS,
       ],
       use: {
@@ -214,8 +215,8 @@ export default defineConfig({
     //   deploy-staging.yml runs it in EVERY mode, Clerk waived or not.
     //
     //   staging-clerk-exchange-chromium — the adopted acceptance stubs
-    //   (exchange-contract-live.spec.ts) sign in through a password-backed
-    //   Clerk fixture, so they belong to the Clerk lane and share its
+    //   (exchange-contract-live.spec.ts) sign in through password/OTP-backed
+    //   Clerk fixtures, so they belong to the Clerk lane and share its
     //   applicability decision.
     //
     // Both stay OUTSIDE the zero-skip ran-count gates: the adopted file keeps
@@ -235,6 +236,20 @@ export default defineConfig({
     {
       name: "staging-clerk-exchange-chromium",
       testMatch: /tests[\\/]staging[\\/]exchange-contract-live\.spec\.ts/,
+      timeout: OTP_JOURNEY_TEST_TIMEOUT_MS,
+      use: {
+        ...devices["Desktop Chrome"],
+        extraHTTPHeaders: {},
+        screenshot: "only-on-failure",
+        ...browserLaunch,
+      },
+    },
+    // Isolated controlled browser fault/timing/a11y+44px harness. Gated on
+    // E2E_EXCHANGE_FAULT_ISOLATED=1 + disposable Clerk fixture identity.
+    {
+      name: "staging-exchange-fault-chromium",
+      testMatch: /tests[\\/]staging[\\/]exchange-fault-isolated\.spec\.ts/,
+      timeout: OTP_JOURNEY_TEST_TIMEOUT_MS,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},
