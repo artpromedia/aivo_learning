@@ -37,8 +37,14 @@
  * statement describes a pre-symbolic performance. The publish floor requires
  * pack-level coverage of all five levels, so facilitator-led real-object
  * routines are authored on four activities only (instruction and reteach of
- * the opinion and topic skills); they are shared participation routines, are
- * not scored as the grade-1 skill, and no loop exists at that level.
+ * the opinion and topic skills); they are shared participation routines,
+ * nothing in them is scored or counts as evidence of a grade-1 skill, and no
+ * loop exists at that level.
+ *
+ * LOW_VERBAL and NON_VERBAL composing is built from starter strips and
+ * SINGLE picture-word cards (or the learner's own words or AAC system),
+ * never from ready-made reason or closing sentences: the opinion and the
+ * reason must stay the learner's own (independent red-team pass, 2026-11-16).
  *
  * Kindergarten prerequisites (ccss-writing.K.L.2a, K.L.2b, K.W.5) live in
  * the kindergarten packs and are not probed here; ccss-writing.1.W.1 is a

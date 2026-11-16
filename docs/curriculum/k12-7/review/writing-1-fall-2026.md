@@ -6,6 +6,8 @@ Pack: `packages/content-pack/src/seeds/writing-1-fall-2026.ts`, export `writing1
 
 No writing specialist, teacher or child has seen this content. What was run is listed under [Verification](#verification); nothing else was.
 
+A second AI agent then red-teamed the pack and changed it. Its findings and changes are in [Independent red-team pass](#independent-red-team-pass) at the end, and the sections below were corrected where that pass made them out of date.
+
 ## Unit through-line
 
 **Our Class News.** The class makes a newspaper, and each skill is a job on it:
@@ -56,7 +58,7 @@ Every activity declares STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL, with an 
 - `ccss-writing.1.W.1` @ PRE_SYMBOLIC — the evidence statements require a piece that names a topic, states an opinion, gives a reason and closes. A reach toward a preferred object is a preference, not an opinion piece.
 - `ccss-writing.1.W.5.topic-focus` @ PRE_SYMBOLIC — the evidence statements are about the parts of a piece (sentences or drawings). Taking an object out of a set is sorting, not revising a piece.
 
-The publish floor requires at least three activities at every one of the five levels. To meet it without claiming the skills, four activities carry a facilitator-led real-object routine at PRE_SYMBOLIC: `opin-inst-01`, `opin-reteach-01` (choosing between two real objects), `topic-inst-01`, `topic-reteach-01` (taking out an object that does not belong). Each script says it is not scored as the grade-1 skill. They do not form a loop and the pack-level `levelAdaptations.PRE_SYMBOLIC` entry says so. **Reviewer decision needed:** whether these four routines are acceptable as floor coverage, or whether the floor should stop requiring a level a pack does not claim.
+The publish floor requires at least three activities at every one of the five levels. To meet it without claiming the skills, four activities carry a facilitator-led real-object routine at PRE_SYMBOLIC: `opin-inst-01`, `opin-reteach-01` (choosing between two real objects), `topic-inst-01`, `topic-reteach-01` (taking out an object that does not belong). Each script says that nothing is scored, that it is not evidence of the grade-1 skill, and that only taking part is noted. They do not form a loop and the pack-level `levelAdaptations.PRE_SYMBOLIC` entry says so. **Reviewer decision needed:** whether these four routines are acceptable as floor coverage, or whether the floor should stop requiring a level a pack does not claim.
 
 The kindergarten prerequisites (`ccss-writing.K.L.2a`, `K.L.2b`, `K.W.5`) live in the kindergarten packs and are not probed here. `ccss-writing.1.W.1` is a graph entry point. With no prerequisite check in the pack, the planner opens each plan with this skill's own two formative checks.
 
@@ -66,12 +68,12 @@ The kindergarten prerequisites (`ccss-writing.K.L.2a`, `K.L.2b`, `K.W.5`) live i
 | --- | --- | --- | --- | --- |
 | Prompt | Base prompt, read aloud | Same base prompt, one step at a time | Re-authored in short phrases; still asks the whole question | Re-authored, speech-free |
 | Keyed tasks | Choose, tap, sort, place | Same | Touch or point; same choices and key | Touch, point, look or place; same choices and key |
-| Composing tasks (`opin-ind-01`, `opin-trans-01`, `opin-summ-01`, `marks-ind-01`, `marks-summ-02`) | Write, type, or dictate to an adult scribe | Same, with the four strips kept in view | Build with starter strips, picture-word idea cards and blank cards | Build with strips and cards or the learner's own AAC system |
+| Composing tasks (`opin-ind-01`, `opin-trans-01`, `opin-summ-01`, `marks-ind-01`, `marks-summ-02`) | Write, type, or dictate to an adult scribe | Same, with the four strips kept in view | Build with starter strips, single picture-word cards and blank cards for the learner's own spoken words | Build with strips and single picture-word cards, or the learner's own AAC system |
 | Demand of the composing tasks | Independent generation | Independent generation | Cued formulation: the starter strips are a partial cue (declared on each variant) | Cued formulation (declared on each variant) |
 | Stop marks on own sentences | Learner writes the mark | Same | Learner places a stop-mark card | Learner places a stop-mark card |
 | Instruction and reteach | Listen and watch | Same | Point along; unscored | Touch or look along; unscored |
 
-The construct does not change across levels for the keyed tasks. For the composing tasks the LOW_VERBAL and NON_VERBAL variants narrow the demand from unprompted generation to building from strips and a card bank. That narrowing is recorded as `evidenceClaim: cued_formulation` on each variant, and the same rubric is used. `sage` does not declare an AAC input capability, so those variants use the `manipulation` response mode; a learner's own AAC system is named as a support.
+The construct does not change across levels for the keyed tasks. For the composing tasks the LOW_VERBAL and NON_VERBAL variants narrow the demand from unprompted generation to building from starter strips and single-word cards. That narrowing is recorded as `evidenceClaim: cued_formulation` on each variant, and the same rubric is used. The cards are single words (things, actions, describing words, feeling words). The red-team pass removed the ready-made "reason cards for each" option: picking a reason an adult wrote is recognition, and the independence criterion now scores it as helped. `sage` does not declare an AAC input capability, so those variants use the `manipulation` response mode; a learner's own AAC system is named as a support.
 
 ## What the planner serves
 
@@ -135,7 +137,7 @@ Each transfer task carries a `context:` tag that no instruction, guided or indep
 
 Independence means different things in different skills, and the rubrics say which:
 
-- **Opinion skill — the ideas are the construct.** An adult writing down the learner's exact words, the learner typing, or building with cards all count as on their own. An adult suggesting the opinion, the reason or the closing is help.
+- **Opinion skill — the ideas are the construct.** An adult writing down the learner's exact words, the learner typing, or building from single-word cards or the learner's own AAC words all count as on their own. An adult suggesting the opinion, the reason or the closing, rewording what the learner said, or offering a ready-made reason or closing card is help.
 - **Convention skills — the learner's own choice is the construct.** Reading the words aloud is not help. Pointing to, naming or fixing a word, tile or mark is help. In `marks-ind-01` and `marks-summ-02` an adult may write the words, but the stop marks must be the learner's own.
 - **Topic focus — the skill is defined "with support".** Reading the piece aloud one part at a time and asking "Is this about the topic?" is the allowed support and still scores as on their own. Pointing to or naming the part that wandered is help.
 
@@ -145,7 +147,7 @@ Independence means different things in different skills, and the rubrics say whi
 - **Stop-mark items read aloud.** In `marks-form-02` the three cards differ only in the mark; reading each card with a different voice gives the answer. In `marks-ind-02` and `marks-summ-01` the opposite holds: the voice is the stimulus (evidence statement 2), so each line should be read in its telling, asking or excited voice.
 - **Reading back a learner's own sentence** in an asking voice before the learner chooses the mark cues the mark. The LOW_VERBAL support says to read back in a flat voice.
 - **Starter strips** ("I am writing about", "I think", "because", "That is why") supply the frame of the opinion piece. They are declared as cued formulation at LOW_VERBAL and NON_VERBAL. If they are also given to a STANDARD or SUPPORTED learner, the result should be scored as helped.
-- **Idea cards.** At LOW_VERBAL and NON_VERBAL the learner chooses from picture-word cards. If the bank offers one reason per option, choosing is recognition, not composing. The bank must hold several reasons per option plus blank cards. The card sets are described in each variant's supports but are **not authored as assets**.
+- **Word cards.** At LOW_VERBAL and NON_VERBAL the learner builds the opinion and the reason from single picture-word cards, blank cards or their own AAC words. A card that holds a whole ready-made reason or closing turns composing into recognition; the variants now say no such card is offered, and the rubric scores one as helped. The card sets are described in each variant's supports but are **not authored as assets**.
 
 ## Facts and figures a human must verify
 
@@ -173,7 +175,9 @@ Run on 2026-11-16 from the repository root:
 pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs packages/content-pack/src/seeds/writing-1-fall-2026.ts writing1Fall2026 sage
 ```
 
-Result: exit code 1, **4 problems, all intentional** — the four skills at PRE_SYMBOLIC (`no_usable_content`). No structural-validator problem, no publish-floor problem, no graph or band problem, no missing phase, no bank-prompt reuse. Each skill reports 7/7 phases and binds at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL (16 of 16).
+Result as the author ran it, before the red-team pass: exit code 1, **4 problems, all intentional** — the four skills at PRE_SYMBOLIC (`no_usable_content`). No structural-validator problem, no publish-floor problem, no graph or band problem, no missing phase, no bank-prompt reuse. Each skill reports 7/7 phases and binds at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL (16 of 16).
+
+The command run after the red-team changes, with the four pairs passed as `--expect-unbound`, and its result are under [Independent red-team pass](#independent-red-team-pass).
 
 Also done by the author, as scripts kept outside the repository:
 
@@ -183,18 +187,72 @@ Also done by the author, as scripts kept outside the repository:
 - all 12 SVGs parsed as XML, rendered to images and looked at;
 - `tsc --noEmit -p packages/content-pack` reports no error.
 
-Not done: the pack is not added to `packages/content-pack/src/seeds/index.ts` (the integrating session owns that file), no package test was run against it, no lesson was rendered in the app, and no learner or teacher has used it.
+Not done: the pack is not added to `packages/content-pack/src/seeds/index.ts` (the integrating session owns that file), no package test was run against it, no lesson was rendered in the app, and no learner or teacher has used it. (When the red-team pass ran, the integrating session had since registered the pack in that file.)
 
 ## Runtime paths: what was and was not checked
 
 - **Checked:** the objective-bound planner (`composeLearningPlan`), which the verifier runs and which serves the authored LOW_VERBAL and NON_VERBAL variants.
-- **Not checked, and known to be lossy:** the older `planSession` path (`packages/tutor-runtime`) applies the generic `@aivo/level-transforms` pipeline and ignores authored variants. Measured on this pack by script: at LOW_VERBAL it shortens every choice label longer than 18 characters (18 activities here), and at NON_VERBAL it recasts every sort and tag task as a yes/no tap (9 here). No two labels of one item become identical after shortening (checked), but a shortened sentence card cannot be read and a yes/no recast does not measure the skill. Whether that path can serve this pack to learners below SUPPORTED is a decision outside this pack.
+- **Not checked, and known to be lossy:** the older `planSession` path (`packages/tutor-runtime`) applies the generic `@aivo/level-transforms` pipeline and ignores authored variants. Measured on this pack by script: at LOW_VERBAL it shortens every choice label longer than 18 characters (18 activities here), and at NON_VERBAL it recasts every sort and tag task as a yes/no tap (9 here). No two labels of one item become identical after shortening (checked), but a shortened sentence card cannot be read and a yes/no recast does not measure the skill. Whether that path can serve this pack to learners below SUPPORTED is a decision outside this pack. These counts are the author's and were not measured again after the red-team changes.
 
 ## What a writing specialist should check first
 
 1. **The four-part frame for a grade-1 opinion piece** ("I am writing about… I think… because… That is why…"). W.1.1 asks for a topic, an opinion, a reason and "some sense of closure". Is a separate topic sentence the right model, or too formulaic? The evidence statement accepts "a closing word or sentence", so the rubric scores a bare "The end" as Secure for the closing criterion at grade 1 (the grade-2 pack scores it Developing, because grade 2 asks for a concluding sentence). Confirm that line.
-2. **Composing by card bank at LOW_VERBAL and NON_VERBAL.** Does building from starter strips and idea cards still show the learner's own opinion and reason? The physical card sets do not exist yet.
+2. **Composing from cards at LOW_VERBAL and NON_VERBAL.** Does building from starter strips and single-word cards still show the learner's own opinion and reason? Does placing a "That is why" strip count as the learner's closing? The physical card sets do not exist yet.
 3. **The independence rules**, above all scribing: an adult's paraphrase of a child's dictation is the adult's sentence, not the child's.
 4. **`marks-ind-01` and `marks-summ-02`**: asking a first grader for an asking sentence and a big-feeling sentence on demand, and the rule that the learner places the mark even when an adult writes the words.
 5. **The PRE_SYMBOLIC decision** described above.
 6. **Reading load.** Every prompt is meant to be read aloud. `opin-inst-01`, `caps-inst-01` and the two reteach narrations are long; a specialist should judge whether they need to be split.
+
+## Independent red-team pass
+
+Done on 2026-11-16 by a second AI agent that did not write this pack. **This is not a human subject-specialist review.** No teacher, writing specialist or child has seen the content.
+
+### What was checked
+
+All 39 activities and every LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC variant were read in full; none was skipped.
+
+- **Keys.** Every answer was worked out independently and compared with the marked key: 15 single-answer choices, 2 tap-every tasks, and 9 sort, tag and tile tasks. After the fixes below, all agree with the keys.
+- **Dates.** Every date shown with a weekday was recomputed against the 2026 calendar: Tuesday, November 10; Thursday, March 12; Saturday, February 7; Friday, December 18; and Sunday to Tuesday, April 5 to 7, in the calendar picture. All match.
+- **Pictures.** All 12 SVGs were rendered in headless Chrome and compared with their prompt and `alt` text. None contradicts its prompt, and no `alt` gives away an answer.
+- **Assessment bank.** The 24 v3 bank items for the four skills were read. No prompt or scenario is reused.
+- **Everything else in the red-team brief:** skill fidelity against the graph's evidence statements, phase honesty, misconception tags against choice ids, variants, rubrics, leakage across the pack and against `writing-2-fall-2026`, names, facts, speed words, and requests for personal detail.
+
+### Findings and fixes
+
+No high-severity finding.
+
+| # | Severity | Activity | Finding | Fix made |
+| --- | --- | --- | --- | --- |
+| 1 | Medium | `opin-ind-01`, `opin-trans-01`, `opin-summ-01` (LOW_VERBAL and NON_VERBAL) | The kit offered "reason cards for each" choice. The learner would pick a reason an adult wrote, and the rubric scored "building with cards" as on their own. | The kit is now single picture-word cards (things, actions, describing words, feeling words), blank cards for the learner's own words or drawing, or the learner's own AAC system. Prompts ask for a reason "in your own words". The independence criterion scores a ready-made reason or closing card as With help. The pack-level LOW_VERBAL and NON_VERBAL descriptions say the same. |
+| 2 | Medium | `caps-ind-01` | "priya fed the class hamster with tunde": "with tunde" can be read as what the hamster was fed. A child who does not know the name cannot tell that it is a person. | "Yesterday priya and tunde fed the class hamster." Keys unchanged. |
+| 3 | Medium | `marks-form-02` | The prompt said twice that the sentence was asking, and the title said "Tunde asks". The check measured only which mark is the asking mark. | The prompt gives the spoken line and asks which card is written the right way. The title is "Check: Tunde's pizza line". Both variants match. |
+| 4 | Medium | `topic-summ-01` | "We gave a copy to every class." was keyed KEEP under "How We Made Our Newspaper". Giving copies out is not making the paper, so TAKE OUT was defensible. | "We printed a copy for every class." |
+| 5 | Low | `caps-trans-01` | "Story time" starts the line and "time" was keyed small. On a poster, "Story Time" as the name of an event is commonly capitalized. | New line: "Come and hear kenji and sofia read stories on saturday, february 7, in the library." The plain-word card is now "stories". |
+| 6 | Low | `marks-guided-01` (NON_VERBAL) | The variant settled the hint for the learner ("The writer is trying to find something out"). | It now gives the same hint as the base prompt, as a question. |
+| 7 | Low | `marks-ind-01` rubric | Secure required a period on the telling sentence. A telling sentence said with a big feeling can correctly end with an exclamation point. | The descriptor accepts that. |
+| 8 | Low | Opinion rubric (independence) | It said an adult may write the learner's "exact words" but not that rewording them is help. | Rewording what the learner said is now named as help. |
+| 9 | Low | `topic-trans-01` | "Check each part of the poster with a reading buddy or a grown-up" set no limit on the help in a keyed task. | The prompt now names the allowed support: the buddy reads each part and asks the topic question, and the learner decides. |
+| 10 | Low | Four PRE_SYMBOLIC routines and the pack-level PRE_SYMBOLIC entry | "Not scored as the grade-1 skill" could be read as scored in some other way. | "Nothing is scored and it is not evidence of the grade-1 skill; note only that the learner took part." |
+
+The four PRE_SYMBOLIC routines were otherwise found safe and respectful: large clean objects, no food, pause-and-wait, hand-under-hand only "if that is welcome", and a changed choice is never corrected.
+
+### Left for a human
+
+1. **The "That is why" starter strip at LOW_VERBAL and NON_VERBAL.** It supplies the first words of the closing. It was left in because the grade-1 evidence statement allows assembling and accepts a closing word. A learner who only places that strip scores Secure on the closing criterion. Decide whether that is acceptable.
+2. **The rocket drawing in `topic-trans-01`** is keyed "wandered off". A child could argue that rockets are in books, and `opin-trans-01` asks about space books. The open-book drawing is about the reading corner but is not a rule. Not changed.
+3. **Stop marks that depend on voice.** `marks-ind-02` and `marks-summ-01` say "listen to how each line is said". With flat device speech, "Our class made a newspaper" could fairly take an exclamation point. In `marks-trans-01` bubble 3 ("Thank you, I found it") is keyed as an exclamation; a period is also a correct end mark, and only the picture and the words "jumps for joy" settle it.
+4. **The LOW_VERBAL and NON_VERBAL composing kit does not exist.** The word cards, strips and stop-mark cards are described in the variants and are not authored as assets.
+5. **NON_VERBAL for the opinion skill stays claimed here.** The grade-1 evidence statement names assembling, and finding 1 makes the reason the learner's own. The grade-2 pack reached the opposite decision for its opinion skill, whose evidence statements do not name assembling; see that pack's notes.
+6. Everything the author listed under "What a writing specialist should check first" still stands.
+
+### Verification after the changes
+
+Run on 2026-11-16 from the repository root:
+
+```
+pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs packages/content-pack/src/seeds/writing-1-fall-2026.ts writing1Fall2026 sage --expect-unbound "ccss-writing.1.L.2a@PRE_SYMBOLIC,ccss-writing.1.L.2b@PRE_SYMBOLIC,ccss-writing.1.W.1@PRE_SYMBOLIC,ccss-writing.1.W.5.topic-focus@PRE_SYMBOLIC"
+```
+
+Result: exit code 0, with the line "✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 4 intentionally unbound pair(s); no bank-prompt reuse." `pnpm --dir packages/content-pack exec tsc --noEmit -p .` exited 0.
+
+Not done: no package or service test was run against the changed pack, no ledger or fixture was regenerated, and the author's measurements of the older `planSession` path were not repeated. The content digest changed with these edits (it was `638d164c…`; the pack as it stands is `ed81fb6d…`). Generated ledgers and fixtures that record the earlier digest are out of date until the integrating session rebuilds the package and regenerates them. That regeneration had started when this pass ended; the red-team agent did not check its result.

@@ -67,6 +67,12 @@ export const SEQUENCES = [
     skills: ["ccss-math.1.MD.B.3", "ccss-math.1.G.A.2", "ccss-math.2.MD.A.1", "ccss-math.2.G.A.1"],
   },
   {
+    id: "g1-2-reading-foundations",
+    title: "Grades 1-2 reading foundations: blending, decoding, vowel patterns, first connected text",
+    tutor: "sage",
+    skills: ["ccss-ela.1.RF.2b", "ccss-ela.1.RF.3b", "ccss-ela.1.RF.3c", "ccss-ela.1.RF.4a", "ccss-ela.2.RF.3a", "ccss-ela.2.RF.3b"],
+  },
+  {
     id: "g1-2-writing-first-units",
     title: "Grades 1-2 writing: sentence conventions and opinion pieces",
     tutor: "sage",

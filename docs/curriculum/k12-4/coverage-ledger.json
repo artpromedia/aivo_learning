@@ -222,7 +222,9 @@
             "ela-k-fall-2026",
             "ela-k-lessons-fall-2026",
             "ela-1-fall-2026",
+            "ela-1-foundations-fall-2026",
             "ela-2-fall-2026",
+            "ela-2-foundations-fall-2026",
             "writing-k-fall-2026",
             "writing-k-lessons-fall-2026",
             "writing-1-fall-2026",
@@ -250,7 +252,9 @@
             "writing-prek-fall-2026",
             "writing-prek-protocols-fall-2026",
             "ela-1-fall-2026",
+            "ela-1-foundations-fall-2026",
             "ela-2-fall-2026",
+            "ela-2-foundations-fall-2026",
             "writing-1-fall-2026",
             "writing-2-fall-2026"
           ],
@@ -268,6 +272,7 @@
           "gradeBand": "1",
           "packIds": [
             "ela-1-fall-2026",
+            "ela-1-foundations-fall-2026",
             "writing-1-fall-2026",
             "ela-prek-fall-2026",
             "ela-prek-protocols-fall-2026",
@@ -276,12 +281,14 @@
             "ela-k-fall-2026",
             "ela-k-lessons-fall-2026",
             "ela-2-fall-2026",
+            "ela-2-foundations-fall-2026",
             "writing-k-fall-2026",
             "writing-k-lessons-fall-2026",
             "writing-2-fall-2026"
           ],
           "exactPackIds": [
             "ela-1-fall-2026",
+            "ela-1-foundations-fall-2026",
             "writing-1-fall-2026"
           ],
           "starterPackIds": [
@@ -292,6 +299,7 @@
           "gradeBand": "2",
           "packIds": [
             "ela-2-fall-2026",
+            "ela-2-foundations-fall-2026",
             "writing-2-fall-2026",
             "ela-prek-fall-2026",
             "ela-prek-protocols-fall-2026",
@@ -300,12 +308,14 @@
             "ela-k-fall-2026",
             "ela-k-lessons-fall-2026",
             "ela-1-fall-2026",
+            "ela-1-foundations-fall-2026",
             "writing-k-fall-2026",
             "writing-k-lessons-fall-2026",
             "writing-1-fall-2026"
           ],
           "exactPackIds": [
             "ela-2-fall-2026",
+            "ela-2-foundations-fall-2026",
             "writing-2-fall-2026"
           ],
           "starterPackIds": [

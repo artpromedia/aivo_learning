@@ -7,27 +7,27 @@
   "catalogueSkills": 4691,
   "catalogueSkillsWithUniverseRefs": 4441,
   "evidenceStatements": 6479,
-  "reviewedPacks": 147,
-  "seededPacks": 133,
+  "reviewedPacks": 149,
+  "seededPacks": 135,
   "starterPacks": 14,
-  "reviewedActivities": 6857,
-  "distinctSkillsTaughtInSeededPacks": 888,
-  "seededSkillsWithInstruction": 799,
-  "seededSkillsWithSevenPhases": 704,
+  "reviewedActivities": 6928,
+  "distinctSkillsTaughtInSeededPacks": 894,
+  "seededSkillsWithInstruction": 805,
+  "seededSkillsWithSevenPhases": 710,
   "draftSupplements": 20,
   "draftActivities": 102,
   "lessonTemplates": 62
  },
  "totals": {
   "full_gap": 0,
-  "mapping_only": 3620,
+  "mapping_only": 3613,
   "partial_loop": 132,
   "loop_bound": 0,
-  "complete": 676,
+  "complete": 683,
   "entries": 4428,
   "skillMapped": 4428,
   "itemsComplete": 4428,
-  "taughtAnywhere": 808,
+  "taughtAnywhere": 815,
   "templateBound": 24,
   "prekExactBound": 206
  },
@@ -47,14 +47,14 @@
   },
   "reading": {
    "full_gap": 0,
-   "mapping_only": 313,
+   "mapping_only": 306,
    "partial_loop": 8,
    "loop_bound": 0,
-   "complete": 76,
+   "complete": 83,
    "entries": 397,
    "skillMapped": 397,
    "itemsComplete": 397,
-   "taughtAnywhere": 84,
+   "taughtAnywhere": 91,
    "templateBound": 2,
    "prekExactBound": 15
   },
@@ -439,27 +439,27 @@
   },
   "reading|1": {
    "full_gap": 0,
-   "mapping_only": 46,
+   "mapping_only": 41,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 2,
+   "complete": 7,
    "entries": 48,
    "skillMapped": 48,
    "itemsComplete": 48,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 7,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "reading|2": {
    "full_gap": 0,
-   "mapping_only": 35,
+   "mapping_only": 33,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 5,
+   "complete": 7,
    "entries": 40,
    "skillMapped": 40,
    "itemsComplete": 40,
-   "taughtAnywhere": 5,
+   "taughtAnywhere": 7,
    "templateBound": 1,
    "prekExactBound": 0
   },
@@ -3287,6 +3287,12 @@
      "exact": true
     },
     {
+     "id": "ela-1-foundations-fall-2026",
+     "source": "default:ela-1-foundations-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
      "id": "writing-1-fall-2026",
      "source": "default:writing-1-fall-2026",
      "gradeBand": "1",
@@ -3335,6 +3341,12 @@
      "exact": false
     },
     {
+     "id": "ela-2-foundations-fall-2026",
+     "source": "default:ela-2-foundations-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
      "id": "writing-k-fall-2026",
      "source": "default:writing-k-fall-2026",
      "gradeBand": "K",
@@ -3363,6 +3375,12 @@
     {
      "id": "ela-2-fall-2026",
      "source": "default:ela-2-fall-2026",
+     "gradeBand": "2",
+     "exact": true
+    },
+    {
+     "id": "ela-2-foundations-fall-2026",
+     "source": "default:ela-2-foundations-fall-2026",
      "gradeBand": "2",
      "exact": true
     },
@@ -3411,6 +3429,12 @@
     {
      "id": "ela-1-fall-2026",
      "source": "default:ela-1-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "ela-1-foundations-fall-2026",
+     "source": "default:ela-1-foundations-fall-2026",
      "gradeBand": "1",
      "exact": false
     },
@@ -3623,8 +3647,20 @@
      "exact": false
     },
     {
+     "id": "ela-1-foundations-fall-2026",
+     "source": "default:ela-1-foundations-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "ela-2-fall-2026",
      "source": "default:ela-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
+     "id": "ela-2-foundations-fall-2026",
+     "source": "default:ela-2-foundations-fall-2026",
      "gradeBand": "2",
      "exact": false
     },
@@ -3715,8 +3751,20 @@
      "exact": false
     },
     {
+     "id": "ela-1-foundations-fall-2026",
+     "source": "default:ela-1-foundations-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "ela-2-fall-2026",
      "source": "default:ela-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
+     "id": "ela-2-foundations-fall-2026",
+     "source": "default:ela-2-foundations-fall-2026",
      "gradeBand": "2",
      "exact": false
     },
@@ -7045,7 +7093,9 @@
     "default:ela-k-fall-2026 (pack grade K, group fallback)",
     "default:ela-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
+    "default:ela-1-foundations-fall-2026 (pack grade 1, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:ela-2-foundations-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:writing-1-fall-2026 (pack grade 1, group fallback)",
@@ -7070,7 +7120,9 @@
     "default:ela-k-fall-2026 (pack grade K, group fallback)",
     "default:ela-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
+    "default:ela-1-foundations-fall-2026 (pack grade 1, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:ela-2-foundations-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:writing-1-fall-2026 (pack grade 1, group fallback)",
@@ -7097,7 +7149,9 @@
     "default:writing-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:writing-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
+    "default:ela-1-foundations-fall-2026 (pack grade 1, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:ela-2-foundations-fall-2026 (pack grade 2, group fallback)",
     "default:writing-1-fall-2026 (pack grade 1, group fallback)",
     "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter"
@@ -7122,7 +7176,9 @@
     "default:writing-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:writing-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
+    "default:ela-1-foundations-fall-2026 (pack grade 1, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:ela-2-foundations-fall-2026 (pack grade 2, group fallback)",
     "default:writing-1-fall-2026 (pack grade 1, group fallback)",
     "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter"
@@ -7139,6 +7195,7 @@
    "gradeBand": "1",
    "boundPacks": [
     "default:ela-1-fall-2026",
+    "default:ela-1-foundations-fall-2026",
     "default:writing-1-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
@@ -7147,6 +7204,7 @@
     "default:ela-k-fall-2026 (pack grade K, group fallback)",
     "default:ela-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:ela-2-foundations-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:writing-2-fall-2026 (pack grade 2, group fallback)",
@@ -7154,9 +7212,9 @@
    ],
    "exactGradePack": true,
    "universeEntries": 48,
-   "complete": 2,
-   "loopBound": 2,
-   "mappingOnlyOrGap": 46
+   "complete": 7,
+   "loopBound": 7,
+   "mappingOnlyOrGap": 41
   },
   {
    "tutor": "sage",
@@ -7164,6 +7222,7 @@
    "gradeBand": "1",
    "boundPacks": [
     "default:ela-1-fall-2026",
+    "default:ela-1-foundations-fall-2026",
     "default:writing-1-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
@@ -7172,6 +7231,7 @@
     "default:ela-k-fall-2026 (pack grade K, group fallback)",
     "default:ela-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:ela-2-foundations-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:writing-2-fall-2026 (pack grade 2, group fallback)",
@@ -7189,6 +7249,7 @@
    "gradeBand": "2",
    "boundPacks": [
     "default:ela-2-fall-2026",
+    "default:ela-2-foundations-fall-2026",
     "default:writing-2-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
@@ -7197,6 +7258,7 @@
     "default:ela-k-fall-2026 (pack grade K, group fallback)",
     "default:ela-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
+    "default:ela-1-foundations-fall-2026 (pack grade 1, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:writing-1-fall-2026 (pack grade 1, group fallback)",
@@ -7204,9 +7266,9 @@
    ],
    "exactGradePack": true,
    "universeEntries": 40,
-   "complete": 5,
-   "loopBound": 5,
-   "mappingOnlyOrGap": 35
+   "complete": 7,
+   "loopBound": 7,
+   "mappingOnlyOrGap": 33
   },
   {
    "tutor": "sage",
@@ -7214,6 +7276,7 @@
    "gradeBand": "2",
    "boundPacks": [
     "default:ela-2-fall-2026",
+    "default:ela-2-foundations-fall-2026",
     "default:writing-2-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
@@ -7222,6 +7285,7 @@
     "default:ela-k-fall-2026 (pack grade K, group fallback)",
     "default:ela-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
+    "default:ela-1-foundations-fall-2026 (pack grade 1, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:writing-1-fall-2026 (pack grade 1, group fallback)",
@@ -11478,6 +11542,241 @@
     }
    ],
    "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "ela-1-foundations-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "ela",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "k12w1-reading-k-8"
+   ],
+   "activities": 46,
+   "assets": 55,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "dabb338a477367fcdad17e8aa4506b87006ffd1ba53e5230b9af7b870a2f8ec9",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "voice"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 46,
+    "SUPPORTED": 46,
+    "LOW_VERBAL": 45,
+    "NON_VERBAL": 43,
+    "PRE_SYMBOLIC": 8
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 32,
+    "voiceKeyed": 0,
+    "rubrics": 8,
+    "freeForm": 3
+   },
+   "skills": [
+    {
+     "skillId": "ccss.ela.1.rf.2b",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.1.rf.3b",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.1.rf.3c",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.1.rf.4a",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 4
+  },
+  {
+   "id": "ela-2-foundations-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "ela",
+   "gradeBand": "2",
+   "skillGraphRefs": [
+    "k12w1-reading-k-8"
+   ],
+   "activities": 25,
+   "assets": 25,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "9456dc94dbf5e3edc80dc7d4f5ff999865fe6be443763ea6a89b2301644c5d3b",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "voice"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 25,
+    "SUPPORTED": 25,
+    "LOW_VERBAL": 25,
+    "NON_VERBAL": 23,
+    "PRE_SYMBOLIC": 4
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 12,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 2
+   },
+   "skills": [
+    {
+     "skillId": "ccss.ela.1.rf.3c",
+     "phases": [
+      "formative_check"
+     ],
+     "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.2.rf.3a",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.2.rf.3b",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
   },
   {
    "id": "science-k-fall-2026",
@@ -31910,7 +32209,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+   "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -32045,7 +32344,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+   "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -32062,7 +32361,7 @@
     "STANDARD": 26,
     "SUPPORTED": 26,
     "LOW_VERBAL": 26,
-    "NON_VERBAL": 26,
+    "NON_VERBAL": 23,
     "PRE_SYMBOLIC": 3
    },
    "responseModesByLevel": {
@@ -34993,8 +35292,9 @@
    "packages/content-pack/src/seeds/creative-arts-prek-fall-2026.ts": "74a5b618cfa181f9a1ab5a38bf06f46e9620bebf0a2c211da994956af7be912f",
    "packages/content-pack/src/seeds/creative-arts-prek-protocols-fall-2026.ts": "e0c6aaf9f4e8e5b6e1ed67b9a0b3d1f4885b3cdd0816af851091ce013a619adc",
    "packages/content-pack/src/seeds/ela-1-fall-2026.ts": "2c442ab00e7fb231eb2db1946c19c9c721e509fb8e1118224b92ff3da498ccf6",
-   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "df8a827dbb0aa60ea6ef9551331c8254babe561f7843a017527318c98e705b1d",
+   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "43bbd6271507280b3ca02fe0aaa6c199b49a4f6ac8d5af8885a9e989459ccf54",
    "packages/content-pack/src/seeds/ela-2-fall-2026.ts": "3a95d3483090490dee67dec8c5a0a0b2de4480ac0b6559afa6c49adfd572843c",
+   "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "b1ad27b85a3152a1659b4ad7246e97332ac821bd9558df72acb855cb3069e1fb",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "44ba9fda01c3c1c013917a6b256fb0c7ecdfcaf649e6bd1a33b351daf14779ef",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "f819b521edde2d0a96722605cc631ed4eb9494122efa660da17ef1f0100e63d7",
    "packages/content-pack/src/seeds/ela-9-12-fall-2026.ts": "5de4c1848f43231974c36c30141c6206bfad5861ed0bb339852581a5b1cf5902",
@@ -35018,7 +35318,7 @@
    "packages/content-pack/src/seeds/geography-prek-fall-2026.ts": "519b117dcda47945209cf3c54ebdaa11348e4aa4c58b1a9177b98b67826d62df",
    "packages/content-pack/src/seeds/geography-prek-protocols-fall-2026.ts": "bcd91e7f6a4c5535ca71d3eaf3b202e392221850307cfa8a386edc6479c28cf4",
    "packages/content-pack/src/seeds/history-3-5-fall-2026.ts": "b54e9a71dd40e48d7975ccf5de9b989fd6a5bd108ac580b778dd418aec8078bc",
-   "packages/content-pack/src/seeds/index.ts": "125796b92ede2fd28842aac355af6da7a19f4faf22edb7c38a108ba6d1166dd6",
+   "packages/content-pack/src/seeds/index.ts": "63b92e3de78b6a1d3dd1d320a3b65b56d32bbaabdd613068484381892e9667d4",
    "packages/content-pack/src/seeds/k-shared.ts": "e52d1efa4fbb416075660f96fbd073faa31342f823bd31a66c349ef3a8981d82",
    "packages/content-pack/src/seeds/life-skills-3-5-fall-2026.ts": "6b079091747288c3e012f5e2e6561798dec15e35f4b3026093b70af2ec17161e",
    "packages/content-pack/src/seeds/life-skills-6-plus-fall-2026.ts": "cb48384923cf4ba771af57f31c4247563acec2f50607674094beb2954db12960",
@@ -35104,8 +35404,8 @@
    "packages/content-pack/src/seeds/world-languages-novice-low-fall-2026.ts": "5488c7a587528420fc273cee57fe56df2a124c41ab604772cc2c84e92a3eafd3",
    "packages/content-pack/src/seeds/world-languages-prek-fall-2026.ts": "4ff1ef81869e6eadc5b5f7ab2b40e75f51442d7ca03bf635481681fc999e3751",
    "packages/content-pack/src/seeds/world-languages-prek-protocols-fall-2026.ts": "6096a8b385f3935db2292d9a2e1e163f7d1320802733e8064daf319e0fff5493",
-   "packages/content-pack/src/seeds/writing-1-fall-2026.ts": "1d65736a1347eeed4fbf4271fa76ac19cfa0029891e5ccd3b0667957eb6d0cd9",
-   "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "a0e82cf2f70eb3614d960e0d60416d7f1c4b8bc20e6b2d9129d7392e45d07505",
+   "packages/content-pack/src/seeds/writing-1-fall-2026.ts": "a563ec9ff24e331d55f1adf5a0a9b86c924a8e13cbc44ddbd3346deb572abad9",
+   "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "29639c8eaf1d218519f8673f619c74bff5d940fee84521179f445076ae3da031",
    "packages/content-pack/src/seeds/writing-3-5-fall-2026.ts": "86b356455fb1005ffec3dcd97f59eaf09dbcef32b889f336f1d368434bd3ef8e",
    "packages/content-pack/src/seeds/writing-6-8-fall-2026.ts": "242a50dc5b76a77019f08a4626352df00bb0436bcf610f78f21a534197ed1df8",
    "packages/content-pack/src/seeds/writing-9-12-fall-2026.ts": "f40fe856903dd21e429cda715b6bd903e4d7ffee45fd5365a6b6a5f467347d94",

@@ -18,12 +18,12 @@ report a qualified row, because an executed candidate journey exists only inside
 | Count | Value | Source |
 |---|---|---|
 | Pre-K–12 objectives (denominator) | 4428 | K12 universe; ADULT entries counted separately: 24 |
-| Structural curriculum coverage | 691 / 4428 | `docs/curriculum/k12-coverage-report.json` |
-| Reviewed planner coverage | 676 / 4428 | `docs/curriculum/k12-5/objective-depth-ledger.json` |
+| Structural curriculum coverage | 698 / 4428 | `docs/curriculum/k12-coverage-report.json` |
+| Reviewed planner coverage | 683 / 4428 | `docs/curriculum/k12-5/objective-depth-ledger.json` |
 | Eligible assessment inventory (v3 items accepted for import) | 0 / 18810 | `packages/item-bank/data/assessment-bank-v3-review/handoff.json` |
 | Executed qualifying journeys | 0 | static evaluation (no candidate) |
 
-Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 676, structural coverage 664 → 691, denominator 4428 → 4428; 27 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
+Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 683, structural coverage 664 → 698, denominator 4428 → 4428; 34 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
 
 ## Declared sequence rows
 
@@ -37,7 +37,8 @@ Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 6
 | `seq.g1-2.math.numeracy-ladder`<br>Grades 1-2 numeracy ladder: add and subtract within 20 (1.OA.A.1) → tens and ones (1.NBT.B.2) → add within 100 (1.NBT.C.4) → fluency within 20 (2.OA.B.2) → hundreds, tens and ones (2.NBT.A.1) → add and subtract within 100 (2.NBT.B.5) | **authored** | 7 | 7/7 | tutor_agent_plan | standard, supported, low-verbal, non-verbal | curriculum-math (subject specialist) with nova renderer owner | enable the route in the committed production configuration through its own certification, or name a route that is on |
 | `seq.g1-2.math.measurement-geometry`<br>Grades 1-2 measurement and geometry loops completed alongside the ladder: tell time (1.MD.B.3), compose shapes (1.G.A.2), measure length with tools (2.MD.A.1), recognise and draw shapes (2.G.A.1) | **authored** | 4 | 4/4 | tutor_agent_plan | standard, supported, low-verbal, non-verbal | curriculum-math (subject specialist) with nova renderer owner | enable the route in the committed production configuration through its own certification, or name a route that is on |
 | `seq.g1-2.reading.first-unit`<br>Grades 1-2 reading objectives that already carry a reviewed loop: retell and central message (RL.1.2), phonics and decoding (RF.1.3), fluency (RF.2.4), main topic of paragraphs (RI.2.2), word-meaning strategies (L.2.4) | **authored** | 7 | 7/7 | tutor_agent_plan | standard, supported | curriculum-reading (subject specialist) with sage renderer owner | enable the route in the committed production configuration through its own certification, or name a route that is on |
-| `seq.g1-2.writing.first-units`<br>Grades 1-2 writing first units: capitals for dates and names (L.1.2a), end punctuation (L.1.2b), opinion pieces (W.1.1), staying on topic when revising (W.1.5), opinion pieces with reasons and a conclusion (W.2.1), capitals for holidays, products and places (L.2.2a) | **authored** | 6 | 6/6 | tutor_agent_plan | standard, supported, low-verbal, non-verbal | curriculum-writing (subject specialist) with sage renderer owner | enable the route in the committed production configuration through its own certification, or name a route that is on |
+| `seq.g1-2.reading.foundations`<br>Grades 1-2 reading foundations: blend sounds into words (RF.1.2b) → decode regular one-syllable words (RF.1.3b) → final-e and vowel teams (RF.1.3c) → read connected text with understanding (RF.1.4, RF.1.4a) → long and short vowels (RF.2.3a) → more vowel teams (RF.2.3b) | **authored** | 7 | 7/7 | tutor_agent_plan | standard, supported, low-verbal, non-verbal | curriculum-reading (subject specialist) with sage renderer owner | enable the route in the committed production configuration through its own certification, or name a route that is on |
+| `seq.g1-2.writing.first-units`<br>Grades 1-2 writing first units: capitals for dates and names (L.1.2a), end punctuation (L.1.2b), opinion pieces (W.1.1), staying on topic when revising (W.1.5), opinion pieces with reasons and a conclusion (W.2.1), capitals for holidays, products and places (L.2.2a) | **authored** | 6 | 6/6 | tutor_agent_plan | standard, supported, low-verbal | curriculum-writing (subject specialist) with sage renderer owner | enable the route in the committed production configuration through its own certification, or name a route that is on |
 | `seq.g3-5.math.ccss`<br>Grades 3-5 mathematics, every catalogued objective | **mapped** | 114 | 15/114 | tutor_agent_plan, lesson_shell_prepare | standard | curriculum-math (subject specialist) with nova renderer owner | author and review the missing objective loops |
 | `seq.g6-8.science.grade7-with-grade5-prerequisite`<br>Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach the prerequisite, check it independently, return and transfer | **blocked** | 71 | 0/71 | lesson_shell_prepare, tutor_agent_plan | standard | curriculum-science (subject specialist) with spark renderer owner | no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate |
 | `seq.hs.math.course-spine`<br>High-school mathematics by course: Algebra I, Geometry, Algebra II and declared electives (precalculus, calculus, probability and statistics) | **blocked** | 216 | 6/216 | tutor_agent_plan | standard | curriculum-math (high-school course owner) | an approved Grade 9-12 course inventory (units, objectives, entry and exit evidence, prerequisite routes) and crosswalks to local course order; then unit authoring |
@@ -149,6 +150,19 @@ Grades 1-2 reading objectives that already carry a reviewed loop: retell and cen
 - To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-reading (subject specialist) with sage renderer owner]_; tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md) _[runtime owner]_
 - To qualified: 7 of 7 objective(s) have no assessment item accepted for import in the v3 review handoff _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
 
+### `seq.g1-2.reading.foundations` — authored
+
+Grades 1-2 reading foundations: blend sounds into words (RF.1.2b) → decode regular one-syllable words (RF.1.3b) → final-e and vowel teams (RF.1.3c) → read connected text with understanding (RF.1.4, RF.1.4a) → long and short vowels (RF.2.3a) → more vowel teams (RF.2.3b)
+
+- Enrolled: grade(s) 1, 2 · platforms: web · connectivity: online · language: en (content), en (assessment)
+- Entrypoints: family or school / learner → tutor_agent_plan
+- Authorities: CCSS-ELA — Common Core State Standards for English Language Arts & Literacy (2010), K-8 standard text (US)
+- Working-level reach (objectives bound per level): LOW_VERBAL 7/7, NON_VERBAL 7/7, STANDARD 7/7, SUPPORTED 7/7
+- Measurement: frozen_bank; assessment items accepted for import: 0
+- Packs: `ela-1-foundations-fall-2026@1.0.0` (owner_attested 2026-11-16), `ela-2-foundations-fall-2026@1.0.0` (owner_attested 2026-11-16)
+- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-reading (subject specialist) with sage renderer owner]_; tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md) _[runtime owner]_
+- To qualified: 7 of 7 objective(s) have no assessment item accepted for import in the v3 review handoff _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
+
 ### `seq.g1-2.writing.first-units` — authored
 
 Grades 1-2 writing first units: capitals for dates and names (L.1.2a), end punctuation (L.1.2b), opinion pieces (W.1.1), staying on topic when revising (W.1.5), opinion pieces with reasons and a conclusion (W.2.1), capitals for holidays, products and places (L.2.2a)
@@ -156,7 +170,7 @@ Grades 1-2 writing first units: capitals for dates and names (L.1.2a), end punct
 - Enrolled: grade(s) 1, 2 · platforms: web · connectivity: online · language: en (content), en (assessment)
 - Entrypoints: family or school / learner → tutor_agent_plan
 - Authorities: CCSS-ELA — Common Core State Standards for English Language Arts & Literacy (2010), K-8 standard text (US)
-- Working-level reach (objectives bound per level): LOW_VERBAL 6/6, NON_VERBAL 6/6, STANDARD 6/6, SUPPORTED 6/6
+- Working-level reach (objectives bound per level): LOW_VERBAL 6/6, NON_VERBAL 5/6, STANDARD 6/6, SUPPORTED 6/6
 - Measurement: frozen_bank; assessment items accepted for import: 0
 - Packs: `writing-1-fall-2026@1.0.0` (owner_attested 2026-11-16), `writing-2-fall-2026@1.0.0` (owner_attested 2026-11-16)
 - To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-writing (subject specialist) with sage renderer owner]_; tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md) _[runtime owner]_
@@ -233,7 +247,7 @@ rows are the denominator; a subject × grade cell is not a route and is never mo
 | math | A 16/16 | M 24/25 | M 6/24 | M 5/28 | M 6/37 | M 5/37 | M 4/40 | M 0/47 | M 0/43 | M 0/36 | M 6/192 | — | M 0/12 | M 0/12 |
 | music | A 12/12 | A 16/16 | M 0/17 | M 0/18 | M 1/21 | M 1/21 | M 1/21 | M 0/19 | M 0/18 | M 0/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
 | physical-education | A 9/9 | A 16/16 | M 0/16 | M 0/15 | M 1/17 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
-| reading | A 15/15 | A 45/45 | M 2/48 | M 5/40 | M 1/38 | M 1/34 | M 2/34 | M 1/29 | M 0/29 | M 0/29 | M 2/28 | — | M 2/28 | — |
+| reading | A 15/15 | A 45/45 | M 7/48 | M 7/40 | M 1/38 | M 1/34 | M 2/34 | M 1/29 | M 0/29 | M 0/29 | M 2/28 | — | M 2/28 | — |
 | science | A 13/13 | A 17/17 | M 0/13 | M 0/15 | M 2/22 | M 1/18 | M 2/17 | M 0/63 | M 0/4 | M 0/4 | M 4/71 | — | — | — |
 | social | A 15/15 | M 14/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 |
 | social-studies | A 13/13 | A 80/80 | M 0/14 | M 0/14 | M 0/87 | M 0/15 | M 0/14 | M 0/87 | M 0/14 | M 0/14 | M 2/89 | M 0/14 | M 0/14 | M 0/14 |
@@ -241,7 +255,7 @@ rows are the denominator; a subject × grade cell is not a route and is never mo
 | world-languages | A 7/7 | A 10/10 | M 0/16 | M 0/16 | M 1/16 | M 1/16 | M 1/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 |
 | writing | A 7/7 | A 23/23 | M 4/28 | M 2/25 | M 1/46 | M 2/46 | M 2/44 | M 0/40 | M 0/37 | M 0/39 | M 2/37 | — | M 2/36 | — |
 
-Inventory rows by status: out_of_scope 0 · blocked 0 · mapped 179 · authored 29 · provisionally_usable 0 · qualified 0. Sequence rows by status: out_of_scope 0 · blocked 2 · mapped 1 · authored 9 · provisionally_usable 0 · qualified 0.
+Inventory rows by status: out_of_scope 0 · blocked 0 · mapped 179 · authored 29 · provisionally_usable 0 · qualified 0. Sequence rows by status: out_of_scope 0 · blocked 2 · mapped 1 · authored 10 · provisionally_usable 0 · qualified 0.
 
 ## Public, sales and store claims
 

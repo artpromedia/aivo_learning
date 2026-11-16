@@ -1,6 +1,6 @@
 {
   "schema": "aivo.adaptive-learning-scope.source/v1",
-  "version": "2026-11-16.2",
+  "version": "2026-11-16.3",
   "$comment": "K12-7 adaptive learning release scope: the DECLARED rows. This file names what a release row covers (objectives, enrolled grade or course, entrypoint and role, profiles, platforms, measurement, links) and who owns it. It never states a status: scripts/release/adaptive-learning-scope-core.mjs computes mapped / authored / provisionally_usable / qualified / blocked from repository evidence, and there is no waiver field. Inventory rows (one per subject x grade anchor) are generated and need no declaration, so the Pre-K-12 denominator cannot shrink by omission. A row is added here when a coherent sequence is proposed for qualification; it is never removed to improve a number.",
   "launchScope": {
     "jurisdiction": "US",
@@ -456,7 +456,54 @@
         "rights": "rights:aivo-packs-k2-core",
         "journey": "journey.family-learning"
       },
-      "notes": "Unchanged by this candidate; declared so the early-literacy state is on the same matrix. These seven are isolated objectives of 88: the decoding-to-fluency path between RF.1.3 and RF.2.4 and the writing strand (0 of 53) are not authored, so this is not yet a connected reading or writing sequence. Read-aloud is a permitted support for comprehension objectives and changes the construct for the decoding and fluency objectives (RF.1.3, RF.2.4): practice only there."
+      "notes": "Unchanged by this candidate; declared so the early-literacy state is on one matrix. These seven objectives carried a reviewed loop at the base. The decoding path between them is seq.g1-2.reading.foundations, and the first writing units are seq.g1-2.writing.first-units; together they are 20 of the 141 grades 1-2 reading and writing objectives, not the strands. Read-aloud is a permitted support for comprehension objectives and changes the construct for the decoding and fluency objectives (RF.1.3, RF.2.4): practice only there."
+    },
+    {
+      "id": "seq.g1-2.reading.foundations",
+      "title": "Grades 1-2 reading foundations: blend sounds into words (RF.1.2b) → decode regular one-syllable words (RF.1.3b) → final-e and vowel teams (RF.1.3c) → read connected text with understanding (RF.1.4, RF.1.4a) → long and short vowels (RF.2.3a) → more vowel teams (RF.2.3b)",
+      "owner": "curriculum-reading (subject specialist) with sage renderer owner",
+      "enrolled": {
+        "grades": [
+          "1",
+          "2"
+        ]
+      },
+      "objectives": [
+        "u.reading.ccss.rf-1-2b",
+        "u.reading.ccss.rf-1-3b",
+        "u.reading.ccss.rf-1-3c",
+        "u.reading.ccss.rf-1-4",
+        "u.reading.ccss.rf-1-4a",
+        "u.reading.ccss.rf-2-3a",
+        "u.reading.ccss.rf-2-3b"
+      ],
+      "entrypoints": [
+        {
+          "product": "family or school",
+          "role": "learner",
+          "route": "tutor_agent_plan"
+        }
+      ],
+      "profiles": [
+        "functioning:standard",
+        "functioning:supported",
+        "functioning:low-verbal",
+        "functioning:non-verbal"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "connectivity": [
+        "online"
+      ],
+      "measurement": {
+        "kind": "frozen_bank"
+      },
+      "links": {
+        "rights": "rights:aivo-packs-k2-core",
+        "journey": "journey.family-learning"
+      },
+      "notes": "New in this candidate (ela-1-foundations-fall-2026 and ela-2-foundations-fall-2026, version 1.0.0). Seven objectives from six skills: the catalogue maps RF.1.4 and RF.1.4a to the one RF.4a skill. Each skill opens with a probe of the one before it, and the grade-2 unit probes RF.1.3c from inside the grade-2 pack. PRE_SYMBOLIC is intentionally not bound for any skill: blending and print decoding depend on treating sounds and letters as symbols. The print target of a decoding item exists only inside its picture card; having the word read aloud, or an adult sounding it out, changes what the item measures and is scored as help. The read-aloud summatives are STANDARD and SUPPORTED only; a NON_VERBAL learner reads silently and selects. There is no recorded audio for the oral-blending items and no braille or large-print path."
     },
     {
       "id": "seq.g1-2.writing.first-units",
@@ -486,8 +533,7 @@
       "profiles": [
         "functioning:standard",
         "functioning:supported",
-        "functioning:low-verbal",
-        "functioning:non-verbal"
+        "functioning:low-verbal"
       ],
       "platforms": [
         "web"
@@ -502,7 +548,7 @@
         "rights": "rights:aivo-packs-k2-core",
         "journey": "journey.family-learning"
       },
-      "notes": "New in this candidate (writing-1-fall-2026 and writing-2-fall-2026, version 1.0.0). Six objectives of 53 in grades 1-2 writing: a first unit per grade, not the strand. PRE_SYMBOLIC is intentionally not bound for any of the six: capitals and end marks are print conventions and an opinion piece needs composed parts, so no pre-symbolic performance evidences them; the packs carry unscored facilitator routines at that level and the work order records the pairs as unbound. The grade-2 units open with a probe of the grade-1 prerequisite (W.1.1, L.1.2a). Composed pieces are rubric-scored; scribing is not counted as help, an adult supplying the idea is."
+      "notes": "New in this candidate (writing-1-fall-2026 and writing-2-fall-2026, version 1.0.0). Six objectives of 53 in grades 1-2 writing: a first unit per grade, not the strand. NON_VERBAL is not claimed for the row: five of the six objectives bind there, and the grade-2 opinion objective (W.2.1) does not, because its evidence statements name writing, typing or dictating and the independent review judged that assembling cards an adult wrote is none of those; whether composing on an AAC system counts as dictating is an open curriculum decision (docs/curriculum/k12-7/open-items.md, A13). PRE_SYMBOLIC is intentionally not bound for any of the six: capitals and end marks are print conventions and an opinion piece needs composed parts; the packs carry unscored facilitator routines at that level and the work order records the pairs as unbound. The grade-2 units open with a probe of the grade-1 prerequisite (W.1.1, L.1.2a). Composed pieces are rubric-scored: scribing a dictated sentence exactly is not help; an adult supplying the idea, rewording it, or offering a ready-made reason or ending is."
     },
     {
       "id": "seq.g3-5.math.ccss",

@@ -272,6 +272,66 @@
       "proves": "the five grade-2 math loops bind at every level Nova declares"
     },
     {
+      "id": "k12-7-verify-writing-1",
+      "lane": "curriculum",
+      "command": [
+        "pnpm",
+        "-s",
+        "k12:verify-pack",
+        "packages/content-pack/src/seeds/writing-1-fall-2026.ts",
+        "writing1Fall2026",
+        "sage",
+        "--expect-unbound",
+        "ccss-writing.1.L.2a@PRE_SYMBOLIC,ccss-writing.1.L.2b@PRE_SYMBOLIC,ccss-writing.1.W.1@PRE_SYMBOLIC,ccss-writing.1.W.5.topic-focus@PRE_SYMBOLIC"
+      ],
+      "proves": "the pack validates from source, passes the publish floor, and binds a full loop in the production-mode planner at every level it claims; the pairs it does not claim refuse"
+    },
+    {
+      "id": "k12-7-verify-writing-2",
+      "lane": "curriculum",
+      "command": [
+        "pnpm",
+        "-s",
+        "k12:verify-pack",
+        "packages/content-pack/src/seeds/writing-2-fall-2026.ts",
+        "writing2Fall2026",
+        "sage",
+        "--expect-unbound",
+        "ccss-writing.2.W.1.reasons-closure@NON_VERBAL,ccss-writing.2.W.1.reasons-closure@PRE_SYMBOLIC,ccss-writing.2.L.2a@PRE_SYMBOLIC"
+      ],
+      "proves": "the pack validates from source, passes the publish floor, and binds a full loop in the production-mode planner at every level it claims; the pairs it does not claim refuse"
+    },
+    {
+      "id": "k12-7-verify-ela-1-foundations",
+      "lane": "curriculum",
+      "command": [
+        "pnpm",
+        "-s",
+        "k12:verify-pack",
+        "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts",
+        "ela1FoundationsFall2026",
+        "sage",
+        "--expect-unbound",
+        "ccss-ela.1.RF.2b@PRE_SYMBOLIC,ccss-ela.1.RF.3b@PRE_SYMBOLIC,ccss-ela.1.RF.3c@PRE_SYMBOLIC,ccss-ela.1.RF.4a@PRE_SYMBOLIC"
+      ],
+      "proves": "the pack validates from source, passes the publish floor, and binds a full loop in the production-mode planner at every level it claims; the pairs it does not claim refuse"
+    },
+    {
+      "id": "k12-7-verify-ela-2-foundations",
+      "lane": "curriculum",
+      "command": [
+        "pnpm",
+        "-s",
+        "k12:verify-pack",
+        "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts",
+        "ela2FoundationsFall2026",
+        "sage",
+        "--expect-unbound",
+        "ccss-ela.2.RF.3a@PRE_SYMBOLIC,ccss-ela.2.RF.3b@PRE_SYMBOLIC"
+      ],
+      "proves": "the pack validates from source, passes the publish floor, and binds a full loop in the production-mode planner at every level it claims; the pairs it does not claim refuse"
+    },
+    {
       "id": "content-pack-tests",
       "lane": "curriculum",
       "command": [

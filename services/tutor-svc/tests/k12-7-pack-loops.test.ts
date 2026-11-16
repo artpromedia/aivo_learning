@@ -275,6 +275,42 @@ function describeUnits(title: string, tutor: string, units: readonly UnitSkill[]
 
 describeUnits("K12-7 — Grade 1–2 writing first units", "sage", WRITING_UNITS);
 
+// Blending speech sounds and decoding print both depend on treating sounds and
+// letters as symbols, so no reading-foundations skill is claimed at PRE_SYMBOLIC.
+const READING_UNITS: readonly UnitSkill[] = [
+  { skillId: "ccss-ela.1.RF.2b", packId: "ela-1-foundations-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-ela.1.RF.3b", packId: "ela-1-foundations-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-ela.1.RF.3c", packId: "ela-1-foundations-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-ela.1.RF.4a", packId: "ela-1-foundations-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-ela.2.RF.3a", packId: "ela-2-foundations-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+  { skillId: "ccss-ela.2.RF.3b", packId: "ela-2-foundations-fall-2026", intentionallyUnbound: ["PRE_SYMBOLIC"] },
+];
+describeUnits("K12-7 — Grade 1–2 reading foundations units", "sage", READING_UNITS);
+
+describe("K12-7 — reading and writing units open on the real graph prerequisite", () => {
+  it("a grade-2 unit probes its grade-1 prerequisite from inside the grade-2 pack; a grade-1 decoding skill probes the one before it", () => {
+    const cases: Array<[skillId: string, prerequisite: string]> = [
+      ["ccss-ela.1.RF.3b", "ccss-ela.1.RF.2b"],
+      ["ccss-ela.1.RF.3c", "ccss-ela.1.RF.3b"],
+      ["ccss-ela.1.RF.4a", "ccss-ela.1.RF.3b"],
+      ["ccss-ela.2.RF.3a", "ccss-ela.1.RF.3c"],
+      ["ccss-ela.2.RF.3b", "ccss-ela.1.RF.3c"],
+      ["ccss-writing.2.W.1.reasons-closure", "ccss-writing.1.W.1"],
+      ["ccss-writing.2.L.2a", "ccss-writing.1.L.2a"],
+    ];
+    for (const [skillId, prerequisite] of cases) {
+      assert.ok((skillPrerequisites.get(skillId) ?? []).includes(prerequisite), `${skillId} declares ${prerequisite} in its graph`);
+      const { plan, pack } = planFor("sage", skillGrade.get(skillId)!, skillId, "STANDARD");
+      const probe = plan.segments[0]!;
+      assert.equal(probe.phase, "prerequisite_check");
+      assert.equal(probe.skillId, prerequisite, `${skillId}: the opening probe checks ${prerequisite}`);
+      const probed = pack.activities.filter((a) => probe.activityRefs.includes(a.id));
+      assert.ok(probed.length > 0 && probed.every((a) => a.skillId === prerequisite && a.phase === "formative_check"), `${skillId}: the probe is a formative check carrying the prerequisite's own skill id`);
+      assert.equal(probe.evidenceChannel, "supported");
+    }
+  });
+});
+
 describe("K12-7 — review of record on the packs this candidate adds or re-versions", () => {
   const PACKS: ReadonlyArray<[id: string, version: string]> = [
     ["coding-1-depth-fall-2026", "1.0.0"],
@@ -285,6 +321,8 @@ describe("K12-7 — review of record on the packs this candidate adds or re-vers
     ["math-2-fall-2026", "2.1.0"],
     ["writing-1-fall-2026", "1.0.0"],
     ["writing-2-fall-2026", "1.0.0"],
+    ["ela-1-foundations-fall-2026", "1.0.0"],
+    ["ela-2-foundations-fall-2026", "1.0.0"],
   ];
   for (const [id, version] of PACKS) {
     it(`${id}@${version} is sealed and records the owner attestation of 2026-11-16 in the one accepted form`, () => {

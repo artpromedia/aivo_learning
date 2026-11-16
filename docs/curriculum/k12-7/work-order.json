@@ -4,11 +4,11 @@
  "handoffJoined": true,
  "totals": {
   "objectives": 4428,
-  "reviewedPlannerComplete": 676,
-  "structuralComplete": 691,
+  "reviewedPlannerComplete": 683,
+  "structuralComplete": 698,
   "partialLoop": 132,
-  "mappingOnly": 3620,
-  "remaining": 3752,
+  "mappingOnly": 3613,
+  "remaining": 3745,
   "adultCountedSeparately": 24
  },
  "bySubjectGrade": [
@@ -1087,19 +1087,19 @@
    "subject": "reading",
    "grade": "1",
    "objectives": 48,
-   "reviewedPlannerComplete": 2,
-   "structuralComplete": 2,
+   "reviewedPlannerComplete": 7,
+   "structuralComplete": 7,
    "partialLoop": 0,
-   "mappingOnly": 46
+   "mappingOnly": 41
   },
   {
    "subject": "reading",
    "grade": "2",
    "objectives": 40,
-   "reviewedPlannerComplete": 5,
-   "structuralComplete": 5,
+   "reviewedPlannerComplete": 7,
+   "structuralComplete": 7,
    "partialLoop": 0,
-   "mappingOnly": 35
+   "mappingOnly": 33
   },
   {
    "subject": "reading",
@@ -1897,8 +1897,8 @@
    }
   },
   "after": {
-   "reviewedPlannerComplete": 676,
-   "structuralComplete": 691
+   "reviewedPlannerComplete": 683,
+   "structuralComplete": 698
   },
   "newlyComplete": [
    {
@@ -2046,6 +2046,69 @@
     ]
    },
    {
+    "id": "u.reading.ccss.rf-1-2b",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-1-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-3b",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-1-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-3c",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-1-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-4",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-1-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-1-4a",
+    "subject": "reading",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "ela-1-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-3a",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-2-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.rf-2-3b",
+    "subject": "reading",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "ela-2-foundations-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.social-studies.c3.d2-civ-1-k-2",
     "subject": "social-studies",
     "grade": "K",
@@ -2175,6 +2238,20 @@
     "after": 5
    },
    {
+    "subject": "reading",
+    "grade": "1",
+    "objectives": 48,
+    "before": 2,
+    "after": 7
+   },
+   {
+    "subject": "reading",
+    "grade": "2",
+    "objectives": 40,
+    "before": 5,
+    "after": 7
+   },
+   {
     "subject": "social-studies",
     "grade": "K",
     "objectives": 80,
@@ -2265,8 +2342,8 @@
    "subject": "reading",
    "file": "work-order/reading.json",
    "rows": 397,
-   "remaining": 321,
-   "sha256": "e440f0b06dc65251831dfe459ab74ac3059a34adba81251f3e66d8a25a7540ff"
+   "remaining": 314,
+   "sha256": "b8e0153387af5f361ad48951af3f7c6dc773ca4194f8777cf32eb0fa27592834"
   },
   {
    "subject": "science",
@@ -2308,7 +2385,7 @@
    "file": "work-order/writing.json",
    "rows": 408,
    "remaining": 363,
-   "sha256": "913ce8cfcd09b084243300e1390361364278c7b9baf254d77410d841abf79cf6"
+   "sha256": "09f1e0faeffe708acab0ad4c2ab2d65ffcf2c925d6ac68e22e0e5740864a36b8"
   }
  ]
 }

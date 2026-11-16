@@ -20,6 +20,10 @@ import { math4Fall2026 } from "./math-4-fall-2026.js";
 import { math5Fall2026 } from "./math-5-fall-2026.js";
 import { ela1Fall2026 } from "./ela-1-fall-2026.js";
 import { ela2Fall2026 } from "./ela-2-fall-2026.js";
+// K12-7: the grade-1 and grade-2 reading foundations units (the decoding
+// path between the existing grade-1 phonics and grade-2 fluency loops).
+import { ela1FoundationsFall2026 } from "./ela-1-foundations-fall-2026.js";
+import { ela2FoundationsFall2026 } from "./ela-2-foundations-fall-2026.js";
 import { coding1Fall2026 } from "./coding-1-fall-2026.js";
 import { coding2Fall2026 } from "./coding-2-fall-2026.js";
 // K12-7: the CSTA 1A and C3 K-2 band standards AIVO's sequence teaches at
@@ -170,6 +174,8 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [elaKFall2026.id]: elaKFall2026,
   [ela1Fall2026.id]: ela1Fall2026,
   [ela2Fall2026.id]: ela2Fall2026,
+  [ela1FoundationsFall2026.id]: ela1FoundationsFall2026,
+  [ela2FoundationsFall2026.id]: ela2FoundationsFall2026,
   [scienceKFall2026.id]: scienceKFall2026,
   [codingK2Fall2026.id]: codingK2Fall2026,
   [coding1Fall2026.id]: coding1Fall2026,

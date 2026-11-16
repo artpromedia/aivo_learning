@@ -4305,8 +4305,7 @@
        "levels": [
         "STANDARD",
         "SUPPORTED",
-        "LOW_VERBAL",
-        "NON_VERBAL"
+        "LOW_VERBAL"
        ]
       }
      ]

@@ -5013,7 +5013,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.l.2a",
@@ -5133,7 +5133,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.l.2b",
@@ -5503,7 +5503,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.w.1",
@@ -5796,7 +5796,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.w.5.topic-focus",
@@ -7099,7 +7099,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.writing.2.l.2a",
@@ -7734,15 +7734,14 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.writing.2.w.1.reasons-closure",
       "levels": [
        "STANDARD",
        "SUPPORTED",
-       "LOW_VERBAL",
-       "NON_VERBAL"
+       "LOW_VERBAL"
       ]
      }
     ],
@@ -7770,10 +7769,10 @@
     "levelsBound": [
      "STANDARD",
      "SUPPORTED",
-     "LOW_VERBAL",
-     "NON_VERBAL"
+     "LOW_VERBAL"
     ],
     "declaredLevelsNotBound": [
+     "NON_VERBAL",
      "PRE_SYMBOLIC"
     ],
     "responseModes": [

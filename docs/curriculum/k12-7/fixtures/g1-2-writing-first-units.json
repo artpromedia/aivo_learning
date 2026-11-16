@@ -37,13 +37,17 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
      "skippedPacks": [
       {
        "packId": "ela-1-fall-2026",
+       "reason": "no_usable_content"
+      },
+      {
+       "packId": "ela-1-foundations-fall-2026",
        "reason": "no_usable_content"
       }
      ],
@@ -198,13 +202,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -363,13 +371,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -520,13 +532,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -679,6 +695,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
         "reason": "no_usable_content"
        },
@@ -708,6 +728,10 @@
        },
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -750,6 +774,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
         "reason": "no_usable_content"
        },
@@ -779,6 +807,10 @@
        },
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -934,13 +966,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -1102,13 +1138,17 @@
          "id": "writing-2-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+         "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
          "source": "default:writing-2-fall-2026",
          "draftContent": false
         },
         "skippedPacks": [
          {
           "packId": "ela-2-fall-2026",
+          "reason": "no_usable_content"
+         },
+         {
+          "packId": "ela-2-foundations-fall-2026",
           "reason": "no_usable_content"
          }
         ],
@@ -1296,13 +1336,17 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
      "skippedPacks": [
       {
        "packId": "ela-1-fall-2026",
+       "reason": "no_usable_content"
+      },
+      {
+       "packId": "ela-1-foundations-fall-2026",
        "reason": "no_usable_content"
       }
      ],
@@ -1456,13 +1500,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -1619,13 +1667,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -1774,13 +1826,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -1931,6 +1987,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
         "reason": "no_usable_content"
        },
@@ -1960,6 +2020,10 @@
        },
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -2002,6 +2066,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
         "reason": "no_usable_content"
        },
@@ -2031,6 +2099,10 @@
        },
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -2186,13 +2258,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -2378,13 +2454,17 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
      "skippedPacks": [
       {
        "packId": "ela-1-fall-2026",
+       "reason": "no_usable_content"
+      },
+      {
+       "packId": "ela-1-foundations-fall-2026",
        "reason": "no_usable_content"
       }
      ],
@@ -2538,13 +2618,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -2700,13 +2784,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -2854,13 +2942,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -3010,6 +3102,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
         "reason": "no_usable_content"
        },
@@ -3039,6 +3135,10 @@
        },
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -3074,13 +3174,17 @@
          "id": "writing-2-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+         "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
          "source": "default:writing-2-fall-2026",
          "draftContent": false
         },
         "skippedPacks": [
          {
           "packId": "ela-2-fall-2026",
+          "reason": "no_usable_content"
+         },
+         {
+          "packId": "ela-2-foundations-fall-2026",
           "reason": "no_usable_content"
          }
         ],
@@ -3267,13 +3371,17 @@
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
       "source": "default:writing-1-fall-2026",
       "draftContent": false
      },
      "skippedPacks": [
       {
        "packId": "ela-1-fall-2026",
+       "reason": "no_usable_content"
+      },
+      {
+       "packId": "ela-1-foundations-fall-2026",
        "reason": "no_usable_content"
       }
      ],
@@ -3428,13 +3536,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -3593,13 +3705,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -3750,13 +3866,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -3909,6 +4029,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
         "reason": "no_usable_content"
        },
@@ -3938,6 +4062,10 @@
        },
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -3980,6 +4108,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-1-fall-2026",
         "reason": "no_usable_content"
        },
@@ -4009,6 +4141,10 @@
        },
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -4164,13 +4300,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -4359,13 +4499,17 @@
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
       "source": "default:writing-2-fall-2026",
       "draftContent": false
      },
      "skippedPacks": [
       {
        "packId": "ela-2-fall-2026",
+       "reason": "no_usable_content"
+      },
+      {
+       "packId": "ela-2-foundations-fall-2026",
        "reason": "no_usable_content"
       }
      ],
@@ -4519,13 +4663,17 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+       "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -4681,13 +4829,17 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+       "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -4828,166 +4980,16 @@
       ]
      },
      "NON_VERBAL": {
-      "outcome": "planned",
-      "enrolledBand": "2",
-      "functioningLevel": "NON_VERBAL",
-      "pack": {
-       "id": "writing-2-fall-2026",
-       "version": "1.0.0",
-       "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
-       "source": "default:writing-2-fall-2026",
-       "draftContent": false
-      },
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ccss-writing.2.W.1.reasons-closure for sage at 2/NON_VERBAL",
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
         "reason": "no_usable_content"
-       }
-      ],
-      "objective": [
-       "ccss-writing.2.W.1.reasons-closure"
-      ],
-      "opensWith": {
-       "phase": "prerequisite_check",
-       "role": "prerequisite_probe",
-       "skillId": "ccss-writing.1.W.1",
-       "activityRefs": [
-        "w2-probe-opin-form-01",
-        "w2-probe-opin-form-02"
-       ]
-      },
-      "segments": [
-       {
-        "phase": "prerequisite_check",
-        "role": "prerequisite_probe",
-        "skillId": "ccss-writing.1.W.1",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "w2-probe-opin-form-01",
-         "w2-probe-opin-form-02"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
        },
        {
-        "phase": "concept",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "w2-rc-inst-01"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "context",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "w2-rc-inst-02"
-        ],
-        "responseMethodOptions": [
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "worked_example",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "w2-rc-guided-01"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "guided_practice",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "w2-rc-guided-02"
-        ],
-        "responseMethodOptions": [
-         "selection",
-         "pointing"
-        ],
-        "rubricScored": false
-       },
-       {
-        "phase": "independent_practice",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "w2-rc-ind-01"
-        ],
-        "responseMethodOptions": [
-         "manipulation"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "application",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "w2-rc-summ-01"
-        ],
-        "responseMethodOptions": [
-         "manipulation"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "transfer",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "independent",
-        "activityRefs": [
-         "w2-rc-trans-01"
-        ],
-        "responseMethodOptions": [
-         "manipulation"
-        ],
-        "rubricScored": true
-       },
-       {
-        "phase": "reflection",
-        "role": "target",
-        "skillId": "ccss-writing.2.W.1.reasons-closure",
-        "evidenceChannel": "supported",
-        "activityRefs": [
-         "w2-rc-summ-01"
-        ],
-        "responseMethodOptions": [
-         "manipulation"
-        ],
-        "rubricScored": true
-       }
-      ]
-     },
-     "PRE_SYMBOLIC": {
-      "outcome": "refused",
-      "reason": "no_usable_content",
-      "detail": "no reviewed pack teaches ccss-writing.2.W.1.reasons-closure for sage at 2/PRE_SYMBOLIC",
-      "skippedPacks": [
-       {
-        "packId": "ela-2-fall-2026",
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5020,6 +5022,77 @@
        },
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-k-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-k-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "sage-ela-k-starter",
+        "reason": "no_usable_content"
+       }
+      ]
+     },
+     "PRE_SYMBOLIC": {
+      "outcome": "refused",
+      "reason": "no_usable_content",
+      "detail": "no reviewed pack teaches ccss-writing.2.W.1.reasons-closure for sage at 2/PRE_SYMBOLIC",
+      "skippedPacks": [
+       {
+        "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-prek-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-prek-protocols-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-prek-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "writing-prek-protocols-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-k-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-k-lessons-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5052,13 +5125,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5091,6 +5168,10 @@
        },
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -5251,13 +5332,17 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+       "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -5445,13 +5530,17 @@
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
       "source": "default:writing-2-fall-2026",
       "draftContent": false
      },
      "skippedPacks": [
       {
        "packId": "ela-2-fall-2026",
+       "reason": "no_usable_content"
+      },
+      {
+       "packId": "ela-2-foundations-fall-2026",
        "reason": "no_usable_content"
       }
      ],
@@ -5606,13 +5695,17 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+       "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -5772,13 +5865,17 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+       "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -5930,13 +6027,17 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+       "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],
@@ -6090,6 +6191,10 @@
         "reason": "no_usable_content"
        },
        {
+        "packId": "ela-2-foundations-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
         "packId": "writing-2-fall-2026",
         "reason": "no_usable_content"
        },
@@ -6119,6 +6224,10 @@
        },
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -6151,13 +6260,17 @@
        "id": "writing-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+       "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
        "source": "default:writing-1-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -6190,6 +6303,10 @@
        },
        {
         "packId": "ela-1-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-1-foundations-fall-2026",
         "reason": "no_usable_content"
        },
        {
@@ -6351,13 +6468,17 @@
        "id": "writing-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+       "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
        "source": "default:writing-2-fall-2026",
        "draftContent": false
       },
       "skippedPacks": [
        {
         "packId": "ela-2-fall-2026",
+        "reason": "no_usable_content"
+       },
+       {
+        "packId": "ela-2-foundations-fall-2026",
         "reason": "no_usable_content"
        }
       ],

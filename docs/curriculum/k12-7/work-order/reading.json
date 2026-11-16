@@ -8387,7 +8387,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "dabb338a477367fcdad17e8aa4506b87006ffd1ba53e5230b9af7b870a2f8ec9",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "ccss.ela.1.rf.2b",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8399,8 +8414,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8409,16 +8423,28 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
-     "NON_VERBAL",
+     "NON_VERBAL"
+    ],
+    "declaredLevelsNotBound": [
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "responseModes": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "verbal"
+    ],
+    "activityTypes": [
+     "multiple_choice",
+     "narration"
+    ]
    },
    "language": {
     "content": "en",
@@ -8426,15 +8452,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "reviewOfRecord": {
+       "kind": "owner_attested",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
-   "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "classification": "complete",
+   "structuralComplete": true,
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
   {
@@ -8840,7 +8872,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "dabb338a477367fcdad17e8aa4506b87006ffd1ba53e5230b9af7b870a2f8ec9",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "ccss.ela.1.rf.3b",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8852,8 +8899,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8862,16 +8908,29 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
-     "NON_VERBAL",
+     "NON_VERBAL"
+    ],
+    "declaredLevelsNotBound": [
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "responseModes": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "verbal"
+    ],
+    "activityTypes": [
+     "multiple_choice",
+     "narration",
+     "voice"
+    ]
    },
    "language": {
     "content": "en",
@@ -8879,15 +8938,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "reviewOfRecord": {
+       "kind": "owner_attested",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
-   "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "classification": "complete",
+   "structuralComplete": true,
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
   {
@@ -8924,7 +8989,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "dabb338a477367fcdad17e8aa4506b87006ffd1ba53e5230b9af7b870a2f8ec9",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "ccss.ela.1.rf.3c",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -8936,8 +9016,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -8946,16 +9025,29 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
-     "NON_VERBAL",
+     "NON_VERBAL"
+    ],
+    "declaredLevelsNotBound": [
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "responseModes": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "verbal"
+    ],
+    "activityTypes": [
+     "multiple_choice",
+     "narration",
+     "voice"
+    ]
    },
    "language": {
     "content": "en",
@@ -8963,15 +9055,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "reviewOfRecord": {
+       "kind": "owner_attested",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
-   "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "classification": "complete",
+   "structuralComplete": true,
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
   {
@@ -9358,7 +9456,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "dabb338a477367fcdad17e8aa4506b87006ffd1ba53e5230b9af7b870a2f8ec9",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "ccss.ela.1.rf.4a",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9370,8 +9483,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9380,16 +9492,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
-     "NON_VERBAL",
+     "NON_VERBAL"
+    ],
+    "declaredLevelsNotBound": [
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "responseModes": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "voice"
+    ]
    },
    "language": {
     "content": "en",
@@ -9397,15 +9523,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "reviewOfRecord": {
+       "kind": "owner_attested",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
-   "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "classification": "complete",
+   "structuralComplete": true,
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
   {
@@ -9443,7 +9575,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "dabb338a477367fcdad17e8aa4506b87006ffd1ba53e5230b9af7b870a2f8ec9",
+      "gradeLabel": "1",
+      "exactGrade": true,
+      "skillId": "ccss.ela.1.rf.4a",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -9455,8 +9602,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -9465,16 +9611,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
-     "NON_VERBAL",
+     "NON_VERBAL"
+    ],
+    "declaredLevelsNotBound": [
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "responseModes": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "voice"
+    ]
    },
    "language": {
     "content": "en",
@@ -9482,15 +9642,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-1-foundations-fall-2026",
+      "reviewOfRecord": {
+       "kind": "owner_attested",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
-   "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "classification": "complete",
+   "structuralComplete": true,
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
   {
@@ -12327,7 +12493,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-2-foundations-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "9456dc94dbf5e3edc80dc7d4f5ff999865fe6be443763ea6a89b2301644c5d3b",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "ccss.ela.2.rf.3a",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -12339,8 +12520,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -12349,16 +12529,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
-     "NON_VERBAL",
+     "NON_VERBAL"
+    ],
+    "declaredLevelsNotBound": [
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "responseModes": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "voice"
+    ]
    },
    "language": {
     "content": "en",
@@ -12366,15 +12560,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-2-foundations-fall-2026",
+      "reviewOfRecord": {
+       "kind": "owner_attested",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
-   "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "classification": "complete",
+   "structuralComplete": true,
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
   {
@@ -12411,7 +12611,22 @@
     }
    ],
    "serving": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-2-foundations-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "9456dc94dbf5e3edc80dc7d4f5ff999865fe6be443763ea6a89b2301644c5d3b",
+      "gradeLabel": "2",
+      "exactGrade": true,
+      "skillId": "ccss.ela.2.rf.3b",
+      "levels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ]
+     }
+    ],
     "templates": []
    },
    "evidence": {
@@ -12423,8 +12638,7 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
-    "missingPhases": [
+    "phasesPresent": [
      "instruction",
      "guided_practice",
      "independent_practice",
@@ -12433,16 +12647,30 @@
      "transfer",
      "summative"
     ],
-    "levelsBound": [],
-    "declaredLevelsNotBound": [
+    "missingPhases": [],
+    "levelsBound": [
      "STANDARD",
      "SUPPORTED",
      "LOW_VERBAL",
-     "NON_VERBAL",
+     "NON_VERBAL"
+    ],
+    "declaredLevelsNotBound": [
      "PRE_SYMBOLIC"
     ],
-    "responseModes": [],
-    "activityTypes": []
+    "responseModes": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word",
+     "verbal"
+    ],
+    "activityTypes": [
+     "match",
+     "multiple_choice",
+     "narration",
+     "voice"
+    ]
    },
    "language": {
     "content": "en",
@@ -12450,15 +12678,21 @@
    },
    "review": {
     "graphServable": true,
-    "packs": [],
+    "packs": [
+     {
+      "id": "ela-2-foundations-fall-2026",
+      "reviewOfRecord": {
+       "kind": "owner_attested",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "draftPhases": []
    },
-   "classification": "mapping_only",
-   "structuralComplete": false,
-   "remaining": true,
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ],
+   "classification": "complete",
+   "structuralComplete": true,
+   "remaining": false,
+   "missing": [],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
   {
