@@ -29,8 +29,9 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 // The per-learner entitlement gate reads as "allowed" via the dev ungated
 // switch (as b04-tutor-availability.test.ts does); entitlement denials have

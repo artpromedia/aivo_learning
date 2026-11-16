@@ -35,8 +35,9 @@ import { projectKSteps, scoreKAnswer, nextStepAfter, titleSettingPart } from "..
 import { K_SUMMATIVE_REVIEW_INTAKE_PATH, kSummativeIdempotencyKey } from "../src/lib/k-summative-intake.js";
 import { deliverTutorOutboxRow, learningSvcBaseUrl } from "../src/lib/outbox-drain.js";
 import { readKLessonShellGate } from "../src/lib/k-lesson-shell-gates.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const K_LESSONS_PACK = "math-k-lessons-fall-2026";
 const KEY_RE = /"correct"|"value"|expectedAnswer/;
 const NOW = () => new Date("2026-11-08T00:00:00Z");

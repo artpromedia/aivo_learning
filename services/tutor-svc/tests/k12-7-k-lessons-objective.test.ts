@@ -50,8 +50,9 @@ import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.js";
 import { getTutorDefinition, listTutorDefinitions } from "../src/modes/registry.js";
 import { resolvePinnedContentPackWithCms, resolvePlanContentPacks, type PlanContentPackCandidate } from "../src/routes/learningPlan.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const DENY = { AIVO_DRAFT_TUTOR_CONTENT: "deny" } as const;
 const K_ANCHORED_GRADE1_SKILL = "csta.depth.1.AP.11";
 const TEST_FILE = "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts";

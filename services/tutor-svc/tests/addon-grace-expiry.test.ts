@@ -15,6 +15,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type { SubscriptionRecord, TutorSubscriptionRecord } from "@aivo/billing-entitlements";
 import { projectLearnerEntitlements } from "../src/lib/learner-entitlements.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const TENANT = "22222222-2222-4222-8222-222222222222";
@@ -71,7 +72,7 @@ describe("projectLearnerEntitlements honours grace_ends_at", () => {
   });
 });
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 describe("checkTutorAccess honours grace_ends_at per tenant (Postgres)", { skip: SKIP }, () => {
   let db: any;

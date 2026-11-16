@@ -33,8 +33,9 @@ import {
   HELP_LADDER_RUNGS,
   HOMEWORK_POLICY_OUTCOMES,
 } from "../../../packages/ui-state-contracts/src/payloads.ts";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 let app: FastifyInstance;
 let db: any;

@@ -25,8 +25,9 @@ import {
   themedSlugsOf,
 } from "../src/lib/interestLoader.js";
 import { registerTutorSessionRoutes } from "../src/routes/tutorSession.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const run = SKIP ? describe.skip : describe;
 
 describe("engineAgeBandFromGrade", () => {

@@ -43,8 +43,9 @@ import {
   FIXTURE_ANSWER_REQUEST_COUNTS,
   FIXTURE_ANSWER_REQUEST_COUNTS_SESSION,
 } from "../../../packages/ui-state-contracts/src/payloads.ts";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/answer-requests.json", import.meta.url)), "utf8")) as {
   classifierVersion: string;
   homeworkProblem: { text: string; expectedAnswer: string; choices: string[] | null };

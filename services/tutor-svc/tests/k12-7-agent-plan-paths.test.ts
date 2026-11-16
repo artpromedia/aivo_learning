@@ -51,8 +51,9 @@ import { and, eq } from "drizzle-orm";
 import { getSeededPack } from "@aivo/content-pack";
 import type { TutorLearningPlanV2 } from "@aivo/aivo-intelligence-contracts";
 import { planPrekObservationKey, planPrekProbes } from "../src/lib/prek-probe-observations.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const TEST_FILE = "services/tutor-svc/tests/k12-7-agent-plan-paths.test.ts";
 
 interface Harness {

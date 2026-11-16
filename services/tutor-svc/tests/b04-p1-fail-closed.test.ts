@@ -19,8 +19,9 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const run = SKIP ? describe.skip : describe;
 
 function failingAuthorityDb(real: any, failingTables: ReadonlySet<unknown>) {

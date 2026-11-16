@@ -32,8 +32,9 @@ import { createServer, type Server } from "node:http";
 import Fastify, { type FastifyInstance } from "fastify";
 import { asc, eq } from "drizzle-orm";
 import type { AiTurnResult } from "../src/agent/orchestrator.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 type Script = Array<AiTurnResult | Error>;
 

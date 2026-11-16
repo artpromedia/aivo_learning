@@ -57,8 +57,9 @@ import { createServer, type Server } from "node:http";
 import Fastify, { type FastifyInstance } from "fastify";
 import { and, asc, eq } from "drizzle-orm";
 import type { AiTurnResult } from "../src/agent/orchestrator.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
-const SKIP = !process.env.DATABASE_URL;
+const SKIP = dbSuiteSkip(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 
 /** Deterministic, self-contained scoring for the fake ai-svc: one script
  *  per receipt, consumed in order, with an optional gate that holds every
