@@ -34,7 +34,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildMatrix, renderMarkdown } from "./adaptive-learning-scope.mjs";
 
@@ -115,7 +115,7 @@ function buildPacket({ gatesPath }) {
       ? { source: "docs/release/adaptive-runtime-policy.json", note: "committed configuration, not a live environment", flags: flags.flags.map((f) => ({ flag: f.flag, service: f.service, production: f.production, staging: f.staging })), routes: flags.routes }
       : { state: "missing", reason: "the committed runtime policy record is absent" },
     gates: gates
-      ? { source: gatesPath, environment: gates.environment, candidate: gates.candidate, matchesPacketCandidate: gates.candidate?.sha === sha && gates.candidate?.dirtyWorkingTree === false, summary: gates.summary, results: gates.results.map((r) => ({ id: r.id, lane: r.lane, status: r.status, exitCode: r.exitCode ?? null, seconds: r.seconds ?? null, counts: r.counts ?? null, reason: r.reason ?? null, logSha256: r.log?.sha256 ?? null })), notSelected: gates.notSelected ?? [] }
+      ? { source: { file: basename(gatesPath), sha256: sha256(readFileSync(resolve(gatesPath))) }, environment: gates.environment, candidate: gates.candidate, matchesPacketCandidate: gates.candidate?.sha === sha && gates.candidate?.dirtyWorkingTree === false, summary: gates.summary, results: gates.results.map((r) => ({ id: r.id, lane: r.lane, status: r.status, exitCode: r.exitCode ?? null, seconds: r.seconds ?? null, counts: r.counts ?? null, reason: r.reason ?? null, logSha256: r.log?.sha256 ?? null })), notSelected: gates.notSelected ?? [] }
       : { state: "missing", reason: "no gate results were supplied (--gates)" },
     inventories: {
       seedPacks: { count: ledger.packInventory.length, packs: ledger.packInventory.map((p) => ({ id: p.id, kind: p.kind, version: p.version, gradeBand: p.gradeBand, contentDigest: p.contentDigest ?? null, reviewOfRecord: p.reviewOfRecord ?? null })) },
