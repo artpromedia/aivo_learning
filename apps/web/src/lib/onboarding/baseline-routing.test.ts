@@ -5,6 +5,7 @@ import { describe, it, expect } from "vitest";
 import {
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
+  BASELINE_BANK_UNAVAILABLE,
   BASELINE_PREREQUISITES_INCOMPLETE,
 } from "@/lib/api/baseline-new";
 import {
@@ -35,10 +36,14 @@ describe("classifyBaselineStartError", () => {
     // 409: deterministic refusals that a retry can never clear.
     expect(classifyBaselineStartError(BASELINE_BANK_INSUFFICIENT)).toBe("grade_unsupported");
     expect(classifyBaselineStartError(ADULT_BASELINE_UNSUPPORTED)).toBe("grade_unsupported");
+    // K12-7: 503 bank_unavailable (no frozen, review-approved bank imported
+    // at all) is the same non-retryable family, typed since assessment-svc
+    // stopped answering it with an untyped 500.
+    expect(classifyBaselineStartError(BASELINE_BANK_UNAVAILABLE)).toBe("grade_unsupported");
   });
 
   it("never routes a capability refusal to the retry card or the legacy quiz", () => {
-    for (const code of [BASELINE_BANK_INSUFFICIENT, ADULT_BASELINE_UNSUPPORTED]) {
+    for (const code of [BASELINE_BANK_INSUFFICIENT, BASELINE_BANK_UNAVAILABLE, ADULT_BASELINE_UNSUPPORTED]) {
       expect(classifyBaselineStartError(code)).not.toBe("error");
       expect(classifyBaselineStartError(code)).not.toBe("service_unavailable");
     }

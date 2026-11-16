@@ -117,8 +117,8 @@ only one that occurs is `out_of_blueprint` (science and social studies are outsi
 blueprint: never administered by it, never counted).
 
 **Uncalibrated policy.** frozen-bank rows always carry IRT parameters and are served whatever their calibration method (authored_provisional items back only a provisional claim); only an item with no IRT parameters (a bank JSON only) is excluded, as uncalibrated_no_irt. In this database 309 of 321 served items are
-`authored_provisional` with calibration sample size 0 — they are served, and nothing here is a field
-calibration of them.
+`authored_provisional` with no calibration responses behind them (n = 0) — they are served, and
+nothing here is a field calibration of them.
 
 ## Gaps the report lists for the served version
 

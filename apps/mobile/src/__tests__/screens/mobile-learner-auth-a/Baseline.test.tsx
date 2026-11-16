@@ -17,6 +17,7 @@ const baselineApi = {
   classifyRunWriteFailure: jest.requireActual("@/lib/api/baseline-new").classifyRunWriteFailure,
   ADULT_BASELINE_UNSUPPORTED: "ADULT_BASELINE_UNSUPPORTED",
   BASELINE_BANK_INSUFFICIENT: "BASELINE_BANK_INSUFFICIENT",
+  BASELINE_BANK_UNAVAILABLE: "BASELINE_BANK_UNAVAILABLE",
 };
 jest.doMock("@/lib/api/baseline-new", () => baselineApi);
 
@@ -119,6 +120,21 @@ test("Baseline keeps transient errors separate from unsupported content", async 
   expect(screen.getByText("This discovery isn't ready for Mira's level")).toBeTruthy();
   expect(screen.queryByText("Try again")).toBeNull();
   expectEmojiFree(screen.toJSON());
+  screen.unmount();
+
+  // K12-7: no frozen, review-approved bank is imported at all (503
+  // bank_unavailable). The same non-retryable family: the honest card, never
+  // a retry that cannot succeed.
+  baselineApi.startAdaptiveBaseline.mockResolvedValueOnce({
+    status: "error",
+    error: { code: "BASELINE_BANK_UNAVAILABLE", message: "no servable bank" },
+  });
+  screen = renderBaseline();
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("baseline-start"));
+  });
+  await waitFor(() => expect(screen.getByTestId("baseline-unsupported")).toBeTruthy());
+  expect(screen.queryByText("Try again")).toBeNull();
 });
 
 test("Baseline renders server-served choices and submits the selected choice", async () => {

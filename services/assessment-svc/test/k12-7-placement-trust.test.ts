@@ -17,7 +17,9 @@
  *      pinned before it — in the pre-K12-7 persisted shape — replays on the
  *      version it started on through its last answer and its finalize;
  *   6. a pinned version that is WITHDRAWN (no longer review-approved) is a
- *      typed, resumable refusal on every write — never another version.
+ *      typed, resumable refusal on every write — never another version;
+ *   7. a finalized Discovery v1 run holds no science / social-studies
+ *      estimate, says so beside the enrolled grade, and never rewrites it.
  *
  * DB-backed (skips without AIVO_TEST_DATABASE_URL / DATABASE_URL on ordinary
  * runs; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1). Like
@@ -415,4 +417,46 @@ test("a pinned version that is withdrawn is a typed, resumable refusal on every 
     assert.equal(answer.statusCode, 200, answer.body);
     assert.equal((await state(started.sessionId)).bankRef.itemPoolSnapshotHash, pinned.bankRef.itemPoolSnapshotHash);
   });
+});
+
+test("Discovery v1 never estimates science or social studies: the missing estimate sits beside the enrolled grade, which is never rewritten", { skip: SKIP }, async () => {
+  const learner = await fx.seedLearner({ gradeLevel: "Grade 6" });
+  await withEnv({ NODE_ENV: "staging", AIVO_BASELINE_DISCOVERY_SECTIONS: "1" }, async () => {
+    const res = await start(learner);
+    assert.equal(res.statusCode, 200, res.body);
+    const started = res.json() as StartBody & Record<string, any>;
+    const answers = await fx.answer(learner.learnerId, fx.parentToken, started);
+    assert.equal(answers.at(-1)?.body.done, true, "the bundle ran to its last answer");
+    const finalized = await fx.finalize(learner.learnerId, fx.parentToken, started.sessionId);
+    assert.equal(finalized.statusCode, 200, finalized.body);
+  });
+
+  const [row] = await fx.rows<Record<string, any>>(sqlTag`
+    SELECT l.grade_level, l.curriculum_alignment, p.subject_estimates, p.subject_thetas
+      FROM learners l JOIN learner_profiles p ON p.learner_id = l.id
+     WHERE l.id = ${learner.learnerId}`);
+  // The enrolled grade is the record it was: finalize never rewrites it.
+  assert.equal(row.grade_level, "Grade 6");
+  // No estimate, θ or measurement record exists for a subject Discovery v1 does not administer.
+  const outOfBlueprint = (key: string) => /science|social[-_]studies/.test(key);
+  const estimated = Object.keys(row.subject_estimates ?? {});
+  assert.ok(estimated.includes("math") && estimated.includes("reading"), `measured: ${estimated.join(", ")}`);
+  assert.deepEqual(estimated.filter(outOfBlueprint), []);
+  assert.deepEqual(Object.keys(row.subject_thetas ?? {}).filter(outOfBlueprint), []);
+  // What the placement record says instead: not measured — with the band the
+  // lessons are served at set to the ENROLLED band and labelled as such.
+  const alignment = row.curriculum_alignment as Record<string, any>;
+  assert.equal(alignment.delivery_levels_status.science, "not_measured");
+  assert.equal(alignment.delivery_levels_status["social-studies"], "not_measured");
+  assert.equal(alignment.delivery_levels_status.math, "placed");
+  assert.equal(alignment.delivery_levels.science, alignment.grade_band, "an unmeasured subject is served at the enrolled band");
+  assert.equal(alignment.delivery_levels["social-studies"], alignment.grade_band);
+  // The four-area coverage on the revision has exactly the four areas — never a science one.
+  const [revision] = await fx.rows<Record<string, any>>(sqlTag`
+    SELECT discovery_coverage FROM learner_adaptive_profiles
+     WHERE learner_id = ${learner.learnerId} ORDER BY profile_version DESC LIMIT 1`);
+  assert.deepEqual(
+    (revision.discovery_coverage.areas as Array<{ key: string }>).map((a) => a.key),
+    ["math", "ela", "speech", "sel"],
+  );
 });

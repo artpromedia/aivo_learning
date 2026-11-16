@@ -12,6 +12,7 @@ import {
   classifyRunWriteFailure,
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
+  BASELINE_BANK_UNAVAILABLE,
   BASELINE_MODE_NOT_AVAILABLE,
   type FinalizeFailure,
   type RenderItem,
@@ -302,7 +303,9 @@ function BaselineRunner({
       setPhase("waiting");
     } else if (
       r.status === "error" &&
-      (r.error?.code === BASELINE_BANK_INSUFFICIENT || r.error?.code === ADULT_BASELINE_UNSUPPORTED)
+      (r.error?.code === BASELINE_BANK_INSUFFICIENT ||
+        r.error?.code === BASELINE_BANK_UNAVAILABLE ||
+        r.error?.code === ADULT_BASELINE_UNSUPPORTED)
     ) {
       // Content-capability refusal: no reviewed bank can measure this grade
       // band yet. Retrying can never clear it, so the honest card says so

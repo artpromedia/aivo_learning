@@ -9,6 +9,7 @@
 import {
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
+  BASELINE_BANK_UNAVAILABLE,
   BASELINE_PREREQUISITES_INCOMPLETE,
 } from "@/lib/api/baseline-new";
 import { learnerNameParam } from "@/lib/onboarding/learner-name";
@@ -88,7 +89,7 @@ const SERVICE_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "A
 export function classifyBaselineStartError(code: string | undefined): BaselineStartFailure {
   if (code === BASELINE_PREREQUISITES_INCOMPLETE) return "waiting_for_grown_ups";
   if (code === "COPPA_CONSENT_REQUIRED") return "consent_required";
-  if (code === BASELINE_BANK_INSUFFICIENT || code === ADULT_BASELINE_UNSUPPORTED) {
+  if (code === BASELINE_BANK_INSUFFICIENT || code === BASELINE_BANK_UNAVAILABLE || code === ADULT_BASELINE_UNSUPPORTED) {
     return "grade_unsupported";
   }
   if (code && SERVICE_CODES.has(code)) return "service_unavailable";

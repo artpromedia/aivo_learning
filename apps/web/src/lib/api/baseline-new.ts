@@ -317,6 +317,16 @@ export const BASELINE_GRADE_UNRESOLVABLE = "baseline_grade_unresolvable";
 export const BASELINE_BANK_INSUFFICIENT = "bank_insufficient";
 
 /**
+ * The 503 refusal from POST /api/baseline/:id/start when the environment has
+ * NO servable bank at all (no frozen, review-approved version imported —
+ * K12-7; before it this was an untyped 500). The same family as
+ * bank_insufficient: NOT retryable and NOT an outage — it clears only when an
+ * operator imports an approved bank — so the client owes it the honest "not
+ * available yet" state, never the retry card and never the legacy quiz.
+ */
+export const BASELINE_BANK_UNAVAILABLE = "bank_unavailable";
+
+/**
  * The 409 refusal for adult/post-secondary learners while no qualified adult
  * instrument exists in the bank (GL-A5-4): same "content not available yet"
  * family as bank_insufficient — a capability gap, not an error or an outage.
@@ -485,7 +495,7 @@ export const startAdaptiveBaseline = async (
   if (res.status === "error" && res.error) {
     const d = res.error.details;
     const served = d?.code ?? d?.error;
-    if (served === BASELINE_BANK_INSUFFICIENT || served === ADULT_BASELINE_UNSUPPORTED || served === BASELINE_MODE_NOT_AVAILABLE) {
+    if (served === BASELINE_BANK_INSUFFICIENT || served === BASELINE_BANK_UNAVAILABLE || served === ADULT_BASELINE_UNSUPPORTED || served === BASELINE_MODE_NOT_AVAILABLE) {
       return { status: "error", error: { ...res.error, code: served } };
     }
   }

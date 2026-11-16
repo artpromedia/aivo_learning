@@ -5,8 +5,8 @@
  * docs/onboarding/baseline-coverage.md.
  *
  * Which bank: the one the PRODUCTION serving rule picks from the checked-in
- * bank files — `selectServingBankVersion` with prodLike (the semver-highest
- * frozen, review-approved version), every file treated as imported and
+ * bank files — `selectServingBankVersion` with prodLike (coverage-monotonic over the
+ * frozen, review-approved versions), every file treated as imported and
  * frozen, each file's review state computed the way the importer computes it.
  * A deployed database serves whatever was imported there; the live answer is
  * the internal bank-coverage route, which reads the database's own winner.
@@ -172,7 +172,7 @@ export function renderBaselineCoverageMarkdown(report: BaselineCoverageReport): 
   out.push(
     `\`${s.bankId}@${s.version}\` (\`${s.path}\`, ${s.itemCount} items, review state \`${s.reviewState}\`, ` +
       `sha256 \`${s.sha256.slice(0, 16)}\`). Of the checked-in banks, it is the one the production serving rule ` +
-      "picks: the semver-highest frozen, review-approved version (`selectServingBankVersion` in " +
+      "picks: over the frozen, review-approved versions oldest first, a newer version takes over only when it keeps every reach scope the serving default has (`coverage-monotonic/1`; `selectServingBankVersion` in " +
       "`assessment-bank-db.ts`). A deployed database serves whatever was imported into it. The live answer for a " +
       "deployment is `GET /api/assessments/baseline/internal/bank-coverage?grade=<grade>` on assessment-svc, which " +
       "reads that database's own winner.",
