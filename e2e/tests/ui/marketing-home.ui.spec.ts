@@ -38,7 +38,7 @@ test.describe("homepage — GTM guardrails", () => {
     await expect(h1).toHaveText(/every learner understood/i);
 
     // Category eyebrow present.
-    await expect(hero).toContainText(/neurodiverse-first adaptive learning/i);
+    await expect(hero).toContainText(/sensory-aware adaptive learning and learner support/i);
 
     // Hard failures: hero must not lead with hardware or a tutor count.
     await expect(hero).not.toContainText(/aivo pad/i);

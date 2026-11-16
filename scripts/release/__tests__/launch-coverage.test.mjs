@@ -147,11 +147,20 @@ describe("the committed launch coverage matrix", () => {
     assert.doesNotMatch(JSON.stringify(MATRIX.evaluations), /0\.2\.2|educore-sft/);
   });
 
-  test("the advertised K-12, 16-subject and neurodivergent claims rest on unqualified slices (they block a FULL_GO until qualified or constrained)", () => {
-    for (const id of ["audience-k12", "subject-count-16", "audience-neurodivergent"]) {
-      const c = v.claims.find((x) => x.id === id);
+  test("withdrawn claims rest on unqualified slices and block FULL_GO whenever advertised", () => {
+    const m = clone(MATRIX);
+    for (const id of ["audience-k12", "subject-count-16", "assistive-technology-tested-combos", "audience-neurodivergent"]) {
+      const committed = v.claims.find((x) => x.id === id);
+      assert.equal(committed.state, "withdrawn");
+      m.advertisedClaims.find((x) => x.id === id).state = "advertised";
+    }
+    const adv = validateLaunchMatrix(m, { servingMatrix: SERVING, fileExists: exists, journeyIds: JOURNEYS });
+    assert.deepEqual(adv.problems, []);
+    for (const id of ["audience-k12", "subject-count-16", "assistive-technology-tested-combos", "audience-neurodivergent"]) {
+      const c = adv.claims.find((x) => x.id === id);
       assert.equal(c.state, "advertised");
       assert.ok(c.unqualifiedSlices.length > 0, id);
+      assert.ok(c.staticallyUnqualifiedSlices.length > 0, id);
     }
   });
 
@@ -412,6 +421,7 @@ describe("the matrix can never claim more than the evidence", () => {
 
   test("an advertised claim over a slice recorded as NOT advertised is refused", () => {
     const m = clone(MATRIX);
+    m.advertisedClaims[0].state = "advertised";
     m.advertisedClaims[0].slices.push("gb-nc-ks1");
     assert.ok(probs(m).some((p) => /asserts slice gb-nc-ks1, which the matrix records as not advertised/.test(p)));
   });

@@ -130,7 +130,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/families` | public | — |
 | `/families/get-started` | public | — |
 | `/families/homeschool` | public | — |
-| `/families/iep-neurodiverse` | public | — |
+| `/families/iep-support` | public | — |
 | `/families/pricing` | public | — |
 | `/families/recover` | public | — |
 | `/families/welcome-back` | public | — |

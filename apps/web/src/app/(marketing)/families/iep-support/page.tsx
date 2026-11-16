@@ -5,14 +5,14 @@ import { FamilyStartAside } from "@/components/marketing/gtm/FamilyStartAside";
 import { FamilyStartAnswers } from "@/components/marketing/gtm/FamilyStartAnswers";
 
 export const generateMetadata = (): Promise<Metadata> =>
-  gtmMetadata("iepNeurodiverse", "/families/iep-neurodiverse");
+  gtmMetadata("iepNeurodiverse", "/families/iep-support");
 
-export default function IepNeurodiverseFamiliesPage() {
+export default function IepSupportFamiliesPage() {
   return (
     <MarketingSurface variant="journey">
     <GtmSubPage
       ns="iepNeurodiverse"
-      path="/families/iep-neurodiverse"
+      path="/families/iep-support"
       audience="family"
       tone="editorial"
       heroAside={<FamilyStartAside />}

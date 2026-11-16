@@ -1638,26 +1638,26 @@
         "q1": {
           "ask": "Quel mot veut dire la même chose que joyeux ?",
           "keyword": "joyeux",
-          "post": " aujourd’hui !",
-          "pre": "La petite grenouille se sent "
+          "post": "aujourd’hui !",
+          "pre": "La petite grenouille se sent"
         },
         "q2": {
           "ask": "Quel mot veut dire la même chose que rapide ?",
           "keyword": "rapide",
-          "post": " !",
-          "pre": "Le chiot a couru si "
+          "post": "!",
+          "pre": "Le chiot a couru si"
         },
         "q3": {
           "ask": "Quel mot est le contraire de grand ?",
           "keyword": "grand",
           "post": ".",
-          "pre": "L’arbre géant est très "
+          "pre": "L’arbre géant est très"
         },
         "q4": {
           "ask": "Quel mot veut dire la même chose que effrayé ?",
           "keyword": "effrayé",
-          "post": " dans le noir.",
-          "pre": "Elle s’est sentie "
+          "post": "dans le noir.",
+          "pre": "Elle s’est sentie"
         }
       },
       "stars": "{count} étoiles",
@@ -1772,8 +1772,8 @@
       "weeklyMinutes": "{minutes} minutes d’apprentissage par semaine (mutualisées)",
       "unlimitedTime": "Temps d’apprentissage illimité",
       "freeTutors": "2 tuteurs : Sage (lecture et écriture) et Nova (maths)",
-      "proSubjects": "Lecture, écriture et maths en illimité, plus 2 matières de votre choix",
-      "premiumSubjects": "Les 16 matières avec les 14 tuteurs IA",
+      "proSubjects": "Lecture, écriture et maths en illimité, plus d'autres matières de votre choix",
+      "premiumSubjects": "Les matières du catalogue avec les 14 tuteurs IA",
       "enterpriseBody": "Pour les écoles et les districts — places sponsorisées facturées par contrat.",
       "enterpriseCta": "Contacter les ventes",
       "choosePrompt": "Sélectionnez un forfait pour continuer.",
@@ -10674,7 +10674,7 @@
         "focus": "Aivo Focus",
         "aivoPad": "Aivo Pad",
         "whyAivo": "Pourquoi Aivo",
-        "iepNeurodiverse": "Pour les familles avec IEP et neurodivergentes",
+        "iepNeurodiverse": "Pour les familles avec IEP et aux profils variés",
         "homeschool": "Pour les familles pratiquant l'école à la maison",
         "familyPricing": "Tarifs pour les familles",
         "getStarted": "Comment commencer",
@@ -10716,7 +10716,7 @@
       }
     },
     "hero": {
-      "badge": "Conçu pour les esprits neurodivergents",
+      "badge": "Conçu pour les esprits aux profils variés",
       "headline": "Une façon plus sereine et personnelle d’",
       "headlineAccent": "apprendre.",
       "sub": "Un accompagnement par l’IA, des Cerveaux Virtuels personnalisés, un suivi des objectifs aligné sur l’IEP et des tableaux de bord clairs pour les familles, les enseignants et les écoles.",
@@ -10800,7 +10800,7 @@
     },
     "safeSpace": {
       "title": "Un espace sûr pour grandir",
-      "sub": "Les outils d’apprentissage classiques peuvent être accablants. Aivo est conçu dès le départ pour les besoins neurodivergents.",
+      "sub": "Les outils d’apprentissage classiques peuvent être accablants. Aivo est conçu dès le départ pour les besoins aux profils variés.",
       "cards": [
         {
           "emoji": "💗",
@@ -10859,7 +10859,7 @@
     "newsletter": {
       "badge": "Le coin du calme",
       "title": "Des idées douces pour les grands petits esprits",
-      "body": "Chaque mois, des conseils pratiques sur l’apprentissage neurodivergent, des routines adaptées aux sens et les nouveautés Aivo. Pas de spam — désinscription à tout moment.",
+      "body": "Chaque mois, des conseils pratiques sur l’apprentissage personnalisé, des routines adaptées aux sens et les nouveautés Aivo. Pas de spam — désinscription à tout moment.",
       "placeholder": "vous@email.com",
       "subscribe": "S’abonner",
       "success": "C’est fait ! Bienvenue dans le coin du calme.",
@@ -10873,15 +10873,15 @@
       "platformEyebrow": "La plateforme"
     },
     "homeMeta": {
-      "title": "Aivo Learning — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
+      "title": "Aivo Learning — Apprentissage par IA adaptatif pour les apprenants aux profils variés",
       "description": "Aivo crée un Virtual Brain privé pour chaque apprenant et 14 tuteurs IA qui s’adaptent en temps réel, avec des progrès alignés sur l’IEP pour les familles, les enseignants et les écoles. Commencez gratuitement.",
-      "keywords": "apprentissage adaptatif, éducation neurodivergente, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs IEP, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage K-12"
+      "keywords": "apprentissage adaptatif, éducation aux profils variés, tuteur IA, logiciel d’éducation spécialisée, suivi des objectifs IEP, COPPA, FERPA, WCAG 2.2 AA, plateforme d’apprentissage adaptatif"
     },
     "how": {
       "meta": {
-        "title": "Comment fonctionne Aivo — Apprentissage par IA adaptatif pour le K-12 neurodivergent",
+        "title": "Comment fonctionne Aivo — Apprentissage par IA adaptatif pour les apprenants aux profils variés",
         "description": "Découvrez comment Aivo transforme une courte évaluation en un Cerveau Virtuel privé, adapte 14 tuteurs IA en temps réel et garde les familles, les enseignants et les districts alignés grâce à un suivi des progrès prêt pour l’IEP — en toute confidentialité et sécurité.",
-        "keywords": "plateforme d’apprentissage adaptatif, éducation neurodivergente, tuteur IA, Cerveau Virtuel, suivi des objectifs IEP, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA"
+        "keywords": "plateforme d’apprentissage adaptatif, éducation aux profils variés, tuteur IA, Cerveau Virtuel, suivi des objectifs IEP, logiciel d’éducation spécialisée, COPPA, FERPA, WCAG 2.2 AA"
       },
       "breadcrumb": "Comment ça marche",
       "hero": {
@@ -10922,9 +10922,9 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce qu’Aivo et comment ça fonctionne ?",
-        "a": "Aivo est une plateforme d’apprentissage par IA adaptatif conçue pour les apprenants neurodivergents du K-12. Un parent ou un enseignant remplit une courte évaluation sereine. Aivo s’en sert pour construire un Cerveau Virtuel — un modèle vivant de la meilleure façon d’apprendre d’un enfant — et 14 tuteurs par matière adaptent leur rythme, leurs exemples et leur présentation sensorielle à ce profil en temps réel. Les progrès sont reliés à des objectifs de type IEP et partagés avec les familles, les enseignants et les écoles. Les données des apprenants ne sont jamais utilisées pour entraîner des modèles d’IA tiers.",
+        "a": "Aivo est une plateforme d’apprentissage par IA adaptatif conçue pour les apprenants aux profils variés d'âge scolaire. Un parent ou un enseignant remplit une courte évaluation sereine. Aivo s’en sert pour construire un Cerveau Virtuel — un modèle vivant de la meilleure façon d’apprendre d’un enfant — et 14 tuteurs par matière adaptent leur rythme, leurs exemples et leur présentation sensorielle à ce profil en temps réel. Les progrès sont reliés à des objectifs de type IEP et partagés avec les familles, les enseignants et les écoles. Les données des apprenants ne sont jamais utilisées pour entraîner des modèles d’IA tiers.",
         "facts": [
-          "Conçu pour les apprenants neurodivergents du K-12",
+          "Conçu pour les apprenants aux profils variés d'âge scolaire",
           "14 tuteurs par matière, plus un Cloud Coach",
           "Adapte le rythme, la modalité et la charge sensorielle en direct",
           "Objectifs alignés sur l’IEP et suivi des progrès",
@@ -11113,8 +11113,8 @@
             "a": "Les 14 tuteurs par matière d’Aivo enseignent au Cerveau Virtuel, en ajustant la difficulté, le rythme, les exemples, la modalité et la présentation sensorielle en temps réel. Il n’y a ni chrono ni pression temporelle, et les modes adaptés aux sens réduisent le bruit visuel et les mouvements."
           },
           {
-            "q": "Aivo convient-il aux apprenants neurodivergents ?",
-            "a": "Oui. Aivo est conçu pour les apprenants neurodivergents du K-12, avec une conception apaisée et peu distrayante, des contrôles sensoriels et des objectifs alignés sur l’IEP pour que l’apprentissage corresponde au plan dont l’enfant dispose déjà."
+            "q": "Aivo convient-il aux apprenants aux profils variés ?",
+            "a": "Oui. Aivo est conçu pour les apprenants aux profils variés d'âge scolaire, avec une conception apaisée et peu distrayante, des contrôles sensoriels et des objectifs alignés sur l’IEP pour que l’apprentissage corresponde au plan dont l’enfant dispose déjà."
           },
           {
             "q": "Aivo utilise-t-il les données de mon enfant pour entraîner des modèles d’IA ?",
@@ -11170,7 +11170,7 @@
     "pricing": {
       "meta": {
         "title": "Tarifs Aivo — Forfaits Free, Pro, Premium et Enterprise",
-        "description": "Aivo propose un accompagnement pédagogique adaptatif aux enfants neurodivergents. Commencez avec Free et consultez les options famille.",
+        "description": "Aivo propose un accompagnement pédagogique adaptatif aux enfants aux profils variés. Commencez avec Free et consultez les options famille.",
         "keywords": "tarifs Aivo, tarifs logiciel d’éducation spécialisée, coût application d’apprentissage, forfait gratuit, Aivo Pro, Aivo Premium, tarifs écoles et districts"
       },
       "breadcrumb": "Tarifs",
@@ -11296,9 +11296,9 @@
     },
     "tutorsPage": {
       "meta": {
-        "title": "Rencontrez les tuteurs IA d’Aivo — 14 guides de matière adaptatifs pour le K-12",
+        "title": "Rencontrez les tuteurs IA d’Aivo — 14 guides de matière adaptatifs pour les apprenants",
         "description": "Explorez les 14 tuteurs IA d’Aivo — de Nova pour les maths à Sage pour la lecture. Chacun enseigne au Cerveau Virtuel de votre enfant, en adaptant le rythme, les exemples et la charge sensorielle, avec des progrès alignés sur l’IEP.",
-        "keywords": "tuteurs IA, tutorat adaptatif, tuteur de maths, tuteur de lecture, tuteur de sciences, éducation spécialisée, apprentissage neurodivergent, tutorat K-12"
+        "keywords": "tuteurs IA, tutorat adaptatif, tuteur de maths, tuteur de lecture, tuteur de sciences, éducation spécialisée, apprentissage aux profils variés, tutorat adaptatif"
       },
       "breadcrumb": "Tuteurs IA",
       "hero": {
@@ -11309,7 +11309,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Conçu pour les apprenants neurodivergents du K-12 · Aligné COPPA et FERPA"
+        "trust": "Conçu pour les apprenants aux profils variés d'âge scolaire · Aligné COPPA et FERPA"
       },
       "answer": {
         "eyebrow": "En bref",
@@ -11396,7 +11396,7 @@
       "teamTitle": "Rencontrez le reste de l’équipe",
       "teamSub": "Les {count} tuteurs partagent tous le Cerveau Virtuel privé de votre apprenant.",
       "metaTitle": "{name} — Le tuteur IA de {subject} d’Aivo",
-      "metaDescription": "{summary} Conçu pour les apprenants neurodivergents du K-12, avec des progrès alignés sur l’IEP.",
+      "metaDescription": "{summary} Conçu pour les apprenants aux profils variés d'âge scolaire, avec des progrès alignés sur l’IEP.",
       "ctaTitle": "Commencez à apprendre avec {name}",
       "ctaBody": "Créez un compte famille gratuit, ou parlez à notre équipe pour amener Aivo dans votre école.",
       "ctaPrimary": "Commencer avec Free",
@@ -11406,9 +11406,9 @@
     },
     "families": {
       "meta": {
-        "title": "Aivo pour les familles — Un accompagnement de l’apprentissage adaptatif pour les enfants neurodivergents",
-        "description": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants neurodivergents. Commencez par l’offre gratuite et découvrez les options pour les familles.",
-        "keywords": "application d’apprentissage pour enfants neurodivergents, aide aux devoirs, éducation spécialisée à la maison, suivi de l’IEP pour les parents, apprentissage autisme TDAH, K-12"
+        "title": "Aivo pour les familles — Un accompagnement de l’apprentissage adaptatif pour les enfants aux profils variés",
+        "description": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants aux profils variés. Commencez par l’offre gratuite et découvrez les options pour les familles.",
+        "keywords": "application d’apprentissage pour enfants aux profils variés, aide aux devoirs, éducation spécialisée à la maison, suivi de l’IEP pour les parents, apprentissage autisme TDAH"
       },
       "breadcrumb": "Pour les familles",
       "hero": {
@@ -11419,7 +11419,7 @@
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Voir comment ça marche",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants neurodivergents. Commencez par l’offre gratuite et découvrez les options pour les familles.",
+        "trust": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants aux profils variés. Commencez par l’offre gratuite et découvrez les options pour les familles.",
         "highlights": [
           {
             "value": "14",
@@ -11517,7 +11517,7 @@
         "items": [
           {
             "q": "À quels âges Aivo s’adresse-t-il ?",
-            "a": "Aivo est conçu pour les apprenants du K-12, avec une attention particulière pour les enfants neurodivergents qui bénéficient d’un apprentissage calme, adaptatif et attentif aux sens."
+            "a": "Aivo est conçu pour les apprenants d'âge scolaire, avec une attention particulière pour les enfants aux profils variés qui bénéficient d’un apprentissage calme, adaptatif et attentif aux sens."
           },
           {
             "q": "Ai-je besoin d’un diagnostic ou d’un IEP pour utiliser Aivo ?",
@@ -11554,7 +11554,7 @@
       "meta": {
         "title": "Aivo pour les écoles et les districts — Logiciel d’éducation spécialisée à grande échelle",
         "description": "Aivo aide les districts à proposer un apprentissage neuro-affirmatif et aligné sur l’IEP à grande échelle — avec SSO et gestion des effectifs, administration basée sur les rôles, alignement COPPA/FERPA et un programme SOC 2 en cours.",
-        "keywords": "logiciel d’éducation spécialisée, edtech district, logiciel IEP, plateforme d’apprentissage conforme FERPA, SSO gestion des effectifs, MTSS, districts K-12"
+        "keywords": "logiciel d’éducation spécialisée, edtech district, logiciel IEP, plateforme d’apprentissage conforme FERPA, SSO gestion des effectifs, MTSS, districts scolaires"
       },
       "breadcrumb": "Pour les écoles",
       "hero": {
@@ -11871,13 +11871,13 @@
       "meta": {
         "title": "Aivo pour l’éducation spécialisée — Un apprentissage neuro-affirmatif et aligné sur l’IEP",
         "description": "Aivo est conçu pour l’éducation spécialisée : un Cerveau Virtuel privé par apprenant, des tuteurs adaptatifs attentifs aux sens, des objectifs et un suivi des progrès alignés sur l’IEP, et des preuves prêtes pour les réunions d’IEP.",
-        "keywords": "logiciel d’éducation spécialisée, suivi des objectifs IEP, apprentissage neurodivergent, aménagements, suivi des progrès, apprentissage autisme TDAH dyslexie"
+        "keywords": "logiciel d’éducation spécialisée, suivi des objectifs IEP, apprentissage personnalisé, aménagements, suivi des progrès, enseignement adapté"
       },
       "breadcrumb": "Éducation spécialisée",
       "hero": {
         "eyebrow": "Éducation spécialisée",
         "title": "Conçu pour l’éducation spécialisée, pas adapté à elle",
-        "sub": "Aivo est pensé dès le départ pour les apprenants neurodivergents — attentif aux sens, aligné sur l’IEP et calme par défaut — afin que chaque élève reçoive un soutien adapté à sa façon d’apprendre.",
+        "sub": "Aivo est pensé dès le départ pour les apprenants aux profils variés — attentif aux sens, aligné sur l’IEP et calme par défaut — afin que chaque élève reçoive un soutien adapté à sa façon d’apprendre.",
         "ctaPrimary": "Commencer avec Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
@@ -12171,20 +12171,20 @@
     },
     "features": {
       "meta": {
-        "title": "Fonctionnalités d’Aivo — La plateforme d’apprentissage adaptatif pour le K-12 neurodivergent",
+        "title": "Fonctionnalités d’Aivo — La plateforme d’apprentissage adaptatif pour les apprenants aux profils variés",
         "description": "Explorez la plateforme Aivo : un Cerveau Virtuel privé par apprenant, 14 tuteurs IA adaptatifs, une conception attentive aux sens, des objectifs alignés sur l’IEP, des tableaux de bord éclairants et une IA avec supervision humaine.",
-        "keywords": "fonctionnalités d’apprentissage adaptatif, plateforme de tuteurs IA, suivi des objectifs IEP, apprentissage adapté aux sens, plateforme d’éducation spécialisée, K-12 neurodivergent"
+        "keywords": "fonctionnalités d’apprentissage adaptatif, plateforme de tuteurs IA, suivi des objectifs IEP, apprentissage adapté aux sens, plateforme d’éducation spécialisée, apprentissage personnalisé"
       },
       "breadcrumb": "Fonctionnalités",
       "hero": {
         "eyebrow": "La plateforme",
         "title": "Tout ce dont votre apprenant a besoin, dans un seul espace serein",
-        "sub": "Aivo associe un Cerveau Virtuel privé à des tuteurs adaptatifs, une conception attentive aux sens et des progrès alignés sur l’IEP — une plateforme complète conçue pour la façon dont les enfants neurodivergents apprennent réellement.",
+        "sub": "Aivo associe un Cerveau Virtuel privé à des tuteurs adaptatifs, une conception attentive aux sens et des progrès alignés sur l’IEP — une plateforme complète conçue pour la façon dont les enfants aux profils variés apprennent réellement.",
         "ctaPrimary": "Commencer avec Free",
         "ctaPrimaryHref": "/signup",
         "ctaSecondary": "Comment Aivo fonctionne",
         "ctaSecondaryHref": "/how-it-works",
-        "trust": "Conçu pour le K-12 neurodivergent · Aligné COPPA et FERPA · WCAG 2.2 AA",
+        "trust": "Conçu pour les apprenants aux profils variés · Aligné COPPA et FERPA · WCAG 2.2 AA",
         "panelTitle": "Ce que contient Aivo",
         "highlights": [
           {
@@ -12204,7 +12204,7 @@
       "answer": {
         "eyebrow": "En bref",
         "q": "Qu’est-ce que la plateforme Aivo ?",
-        "a": "Aivo est une plateforme d’apprentissage par IA adaptatif pour les apprenants neurodivergents du K-12. Elle construit un Cerveau Virtuel privé pour chaque enfant, puis laisse 14 tuteurs par matière enseigner à ce modèle — en adaptant le rythme, les exemples, la modalité et la charge sensorielle en temps réel. L’apprentissage se relie à des objectifs de type IEP avec des tableaux de bord en langage clair pour les familles et les éducateurs, et l’IA fonctionne avec une supervision humaine et aucun entraînement de modèles tiers.",
+        "a": "Aivo est une plateforme d’apprentissage par IA adaptatif pour les apprenants aux profils variés d'âge scolaire. Elle construit un Cerveau Virtuel privé pour chaque enfant, puis laisse 14 tuteurs par matière enseigner à ce modèle — en adaptant le rythme, les exemples, la modalité et la charge sensorielle en temps réel. L’apprentissage se relie à des objectifs de type IEP avec des tableaux de bord en langage clair pour les familles et les éducateurs, et l’IA fonctionne avec une supervision humaine et aucun entraînement de modèles tiers.",
         "facts": [
           "Un Cerveau Virtuel privé par apprenant",
           "14 tuteurs par matière adaptatifs",
@@ -12291,7 +12291,7 @@
           },
           {
             "q": "À qui s’adresse Aivo ?",
-            "a": "Aivo est conçu pour les apprenants neurodivergents du K-12 et pour les familles, les enseignants, les écoles et les districts qui les accompagnent — même si tout apprenant qui profite d’une approche plus sereine et plus personnalisée peut l’utiliser."
+            "a": "Aivo est conçu pour les apprenants aux profils variés d'âge scolaire et pour les familles, les enseignants, les écoles et les districts qui les accompagnent — même si tout apprenant qui profite d’une approche plus sereine et plus personnalisée peut l’utiliser."
           },
           {
             "q": "Aivo remplace-t-il les enseignants ?",
@@ -12475,7 +12475,7 @@
       "meta": {
         "title": "Le Cerveau Virtuel — Comment Aivo personnalise chaque séance",
         "description": "Le Cerveau Virtuel est le modèle privé et propre à chaque apprenant d’Aivo sur la meilleure façon d’apprendre d’un enfant. Découvrez comment il est construit, comment il adapte le rythme et la charge sensorielle en temps réel, et comment il reste privé.",
-        "keywords": "Cerveau Virtuel, modèle d’apprentissage adaptatif, IA d’apprentissage personnalisé, profil d’apprenant, personnalisation neurodivergente, confidentialité"
+        "keywords": "Cerveau Virtuel, modèle d’apprentissage adaptatif, IA d’apprentissage personnalisé, profil d’apprenant, personnalisation aux profils variés, confidentialité"
       },
       "breadcrumb": "Le Cerveau Virtuel",
       "hero": {
@@ -12778,7 +12778,7 @@
         "meta": {
           "title": "À propos d’Aivo Learning — Notre mission, nos valeurs et notre équipe de direction",
           "description": "Aivo Learning a été fondé pour qu’aucun apprenant ne soit laissé pour compte. Découvrez notre mission, nos principes et une équipe de direction composée de vétérans de la santé, de l’éducation, des affaires et du service public qui bâtissent un apprentissage adaptatif par IA pour toutes les aptitudes.",
-          "keywords": "à propos d’Aivo Learning, mission d’éducation spécialisée, équipe de direction edtech, entreprise d’apprentissage neurodivergent, apprentissage adaptatif par IA"
+          "keywords": "à propos d’Aivo Learning, mission d’éducation spécialisée, équipe de direction edtech, entreprise d’apprentissage personnalisé, apprentissage adaptatif par IA"
         },
         "breadcrumb": "À propos",
         "hero": {
@@ -12789,7 +12789,7 @@
         "answer": {
           "eyebrow": "En bref",
           "q": "Qu’est-ce qu’Aivo Learning ?",
-          "a": "Aivo Learning est une plateforme d’apprentissage adaptatif par IA conçue pour les apprenants neurodivergents du K-12. Elle crée un Cerveau Virtuel privé — un modèle de la meilleure façon d’apprendre de chaque élève — et l’associe à des tuteurs IA patients et à des tableaux de bord clairs pour les familles et les éducateurs. Aivo est dirigé par une équipe de responsables issus de la santé, de l’éducation, des affaires et du service public, et est conçu pour être inclusif, mesurablement efficace et joyeux, afin qu’aucun apprenant ne soit laissé pour compte.",
+          "a": "Aivo Learning est une plateforme d’apprentissage adaptatif par IA conçue pour les apprenants aux profils variés d'âge scolaire. Elle crée un Cerveau Virtuel privé — un modèle de la meilleure façon d’apprendre de chaque élève — et l’associe à des tuteurs IA patients et à des tableaux de bord clairs pour les familles et les éducateurs. Aivo est dirigé par une équipe de responsables issus de la santé, de l’éducation, des affaires et du service public, et est conçu pour être inclusif, mesurablement efficace et joyeux, afin qu’aucun apprenant ne soit laissé pour compte.",
           "facts": [
             "Fondé pour ne laisser aucun apprenant pour compte",
             "Un Cerveau Virtuel privé pour chaque élève",
@@ -12979,7 +12979,7 @@
                 "location": "Télétravail"
               },
               {
-                "title": "Rédacteur·rice de contenu — Apprentissage K-12",
+                "title": "Rédacteur·rice de contenu — Apprentissage adaptatif",
                 "type": "Contrat",
                 "location": "Télétravail"
               }
@@ -13076,7 +13076,7 @@
         "meta": {
           "title": "Blog Aivo Learning — Apprentissage personnalisé, IEP et accessibilité",
           "description": "Des articles courts et sincères sur le fonctionnement réel de l’apprentissage personnalisé — pour les parents, les enseignants et les responsables d’école. Routines, IEP, soutiens sensoriels et progrès.",
-          "keywords": "blog Aivo, apprentissage personnalisé, conseils IEP pour les parents, apprentissage adapté aux sens, éducation neurodivergente"
+          "keywords": "blog Aivo, apprentissage personnalisé, conseils IEP pour les parents, apprentissage adapté aux sens, éducation aux profils variés"
         },
         "breadcrumb": "Blog",
         "hero": {
@@ -13683,8 +13683,8 @@
     "aivoPad": {
       "meta": {
         "title": "Aivo Pad — une façon d’apprendre plus sereine et plus personnelle",
-        "description": "L’Aivo Pad est la tablette Aivo Learning conçue spécialement pour les apprenants neurodivergents : écran adapté aux sensibilités sensorielles, obturateur de confidentialité pour la caméra, coque renforcée, stylet magnétique et l’Aivo Learning Suite intégrée. Rejoignez la liste d’attente gratuite — ou réservez avec un acompte remboursable.",
-        "keywords": "Aivo Pad, tablette d’apprentissage, tablette pour enfants neurodivergents, tablette éducation spécialisée, tablette adaptée aux sensibilités sensorielles, appareil d’apprentissage pour enfants, Aivo Learning"
+        "description": "L’Aivo Pad est la tablette Aivo Learning conçue spécialement pour les apprenants aux profils variés : écran adapté aux sensibilités sensorielles, obturateur de confidentialité pour la caméra, coque renforcée, stylet magnétique et l’Aivo Learning Suite intégrée. Rejoignez la liste d’attente gratuite — ou réservez avec un acompte remboursable.",
+        "keywords": "Aivo Pad, tablette d’apprentissage, tablette pour enfants aux profils variés, tablette éducation spécialisée, tablette adaptée aux sensibilités sensorielles, appareil d’apprentissage pour enfants, Aivo Learning"
       },
       "breadcrumb": "Aivo Pad",
       "common": {
@@ -13697,7 +13697,7 @@
       "hero": {
         "eyebrow": "Aivo Hardware",
         "tagline": "Une façon d’apprendre plus sereine et plus personnelle.",
-        "support": "Conçu spécialement pour les apprenants neurodivergents, l’Aivo Pad réunit un matériel bienveillant, des outils d’apprentissage adaptatifs et l’Aivo Learning Suite en une seule expérience pensée pour la concentration.",
+        "support": "Conçu spécialement pour les apprenants aux profils variés, l’Aivo Pad réunit un matériel bienveillant, des outils d’apprentissage adaptatifs et l’Aivo Learning Suite en une seule expérience pensée pour la concentration.",
         "availability": "Liste d’attente ouverte",
         "colorLabel": "Couleur",
         "chooseColor": "Choisir une couleur",
@@ -13759,7 +13759,7 @@
       "why": {
         "eyebrow": "Pourquoi l’Aivo Pad",
         "title": "Conçu autour de l’apprenant — pas de l’appareil.",
-        "sub": "La plupart des tablettes sont conçues pour tout le monde, c’est-à-dire pour personne en particulier. L’Aivo Pad part de la façon dont les esprits neurodivergents apprennent réellement.",
+        "sub": "La plupart des tablettes sont conçues pour tout le monde, c’est-à-dire pour personne en particulier. L’Aivo Pad part de la façon dont les esprits aux profils variés apprennent réellement.",
         "items": [
           {
             "title": "Une expérience sensorielle apaisante",
@@ -14362,7 +14362,7 @@
       "meta": {
         "title": "Aivo Learning — apprentissage adaptatif et accompagnement des apprenants pensés pour la neurodiversité",
         "description": "Aivo offre un accompagnement quotidien personnalisé aux apprenants en difficulté avec l'enseignement classique, maintient l'alignement entre familles et éducateurs, et transforme l'activité d'apprentissage en preuves de progrès exploitables par les adultes.",
-        "keywords": "apprentissage adaptatif, apprenants neurodivergents, soutien IEP, éducation spécialisée, MTSS, profil de l'apprenant"
+        "keywords": "apprentissage adaptatif, apprenants aux profils variés, soutien IEP, éducation spécialisée, MTSS, profil de l'apprenant"
       },
       "hero": {
         "eyebrow": "Apprentissage adaptatif et accompagnement des apprenants pensés pour la neurodiversité",
@@ -15359,7 +15359,7 @@
             "title": "Quelle famille êtes-vous ?",
             "items": [
               {
-                "title": "Familles avec IEP et enfants neurodivergents",
+                "title": "Familles avec IEP et enfants aux profils variés",
                 "body": "Votre enfant a un IEP, un 504, ou apprend différemment, et le soutien scolaire seul ne suffit pas. Aivo aligne la pratique quotidienne sur ses objectifs et maintient toute l'équipe sur la bonne voie."
               },
               {
@@ -15389,12 +15389,12 @@
       },
       "iepNeurodiverse": {
         "meta": {
-          "title": "Aivo pour les familles IEP et neurodivergentes | Aivo Learning",
+          "title": "Aivo pour les familles IEP et aux profils variés | Aivo Learning",
           "description": "Un entraînement quotidien aligné sur les objectifs IEP de votre enfant, une documentation honnête des progrès, et tous les adultes sur la même longueur d'onde. Gratuit pour commencer."
         },
-        "breadcrumb": "Familles IEP et neurodivergentes",
+        "breadcrumb": "Familles IEP et aux profils variés",
         "hero": {
-          "eyebrow": "Pour les familles IEP et neurodivergentes",
+          "eyebrow": "Pour les familles IEP et aux profils variés",
           "title": "Un soutien quotidien qui prend le plan de votre enfant au sérieux",
           "lede": "Aidez votre enfant à apprendre d'une manière qui lui convient, et constatez des progrès concrets. Aivo aligne les séances quotidiennes sur ses objectifs et maintient la documentation à jour pour chaque réunion.",
           "note": "Gratuit pour commencer. Aucune carte requise pour débuter."
@@ -15542,7 +15542,7 @@
       "familyPricing": {
         "meta": {
           "title": "Tarifs familiaux | Aivo Learning",
-          "description": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants neurodivergents. Commencez par l’offre gratuite et découvrez les options pour les familles."
+          "description": "Aivo propose un accompagnement d’apprentissage adaptatif pour les enfants aux profils variés. Commencez par l’offre gratuite et découvrez les options pour les familles."
         },
         "breadcrumb": "Tarifs familiaux",
         "hero": {
@@ -16391,7 +16391,7 @@
           },
           {
             "title": "Ce que nous recherchons",
-            "body": "Des partenaires qui étudient l'enseignement adaptatif pour les apprenants neurodivergents, les effets des pratiques alignées sur l'IEP et l'harmonisation entre les familles et les équipes. Si votre question peut rehausser honnêtement notre niveau de preuve, dans un sens ou dans l'autre, nous voulons en discuter."
+            "body": "Des partenaires qui étudient l'enseignement adaptatif pour les apprenants aux profils variés, les effets des pratiques alignées sur l'IEP et l'harmonisation entre les familles et les équipes. Si votre question peut rehausser honnêtement notre niveau de preuve, dans un sens ou dans l'autre, nous voulons en discuter."
           }
         ]
       },

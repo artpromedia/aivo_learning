@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { CloudCoach, CoachBubble, ProductFrame } from "@/components/marketing/primitives/Editorial";
 
 /**
- * Hero visual for /families/iep-neurodiverse: what the learner profile shows
+ * Hero visual for /families/iep-support: what the learner profile shows
  * after the free assessment, as a CONCEPTUAL summary (no learner data, so no
  * SyntheticBadge — the caption states it is not a product capture), with the
  * Cloud Coach companion beside it.

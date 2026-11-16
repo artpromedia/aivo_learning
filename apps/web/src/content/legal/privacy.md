@@ -2,7 +2,7 @@
 
 **Version:** 2.3 · **Last updated:** November 2, 2026 · **Effective date:** November 2, 2026
 
-Aivo AI Learning Technologies Inc. ("**Aivo**," "**we**," "**us**," or "**our**") provides an AI‑powered adaptive learning platform engineered for neurodiverse K‑12 learners. This Privacy Policy is the primary, comprehensive description of how we collect, use, disclose, retain, secure, and otherwise process personal information, and of the rights and choices available to learners, parents, teachers, schools, and districts.
+Aivo AI Learning Technologies Inc. ("**Aivo**," "**we**," "**us**," or "**our**") provides an AI‑powered adaptive learning platform for students, families, and schools. This Privacy Policy is the primary, comprehensive description of how we collect, use, disclose, retain, secure, and otherwise process personal information, and of the rights and choices available to learners, parents, teachers, schools, and districts.
 
 **Documents that form part of this Policy.** Read this Policy together with the **[Children's Privacy / COPPA Compliance Notice](/coppa-compliance)**, the **[FERPA Compliance Notice](/ferpa-compliance)**, and the **[Cookie Policy](/cookie-policy)**. Each is incorporated by reference. Where a more specific rule in those notices is more protective of children or students, that rule controls.
 
@@ -312,7 +312,7 @@ Within your account you can update contact information, change your password, ma
 
 **Sensitive personal information.** We use it only for permitted business purposes (to provide and secure the Services) and do not use it to infer characteristics; we therefore are not required to offer, but will honor, a "Limit the Use of My Sensitive Personal Information" request.
 
-**SOPIPA.** As a K‑12 service, we do not use covered student information for targeted advertising, do not build non‑educational profiles, and do not sell student information.
+**SOPIPA.** As a school and student‑facing educational service, we do not use covered student information for targeted advertising, do not build non‑educational profiles, and do not sell student information.
 
 **Your rights** (know, access, delete, correct, opt‑out, limit, non‑discrimination) and how to exercise them are in Sections 15–16. Authorized agents may submit requests with proof of authorization. We honor Global Privacy Control on adult‑facing surfaces where required.
 

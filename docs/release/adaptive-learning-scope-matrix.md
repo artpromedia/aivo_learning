@@ -261,11 +261,11 @@ Inventory rows by status: out_of_scope 0 · blocked 0 · mapped 179 · authored 
 
 | Claim | State | Surfaces | Decision | Pending change |
 |---|---|---|---|---|
-| `audience-k12` | advertised | web | hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names | withdrawn — PR #449 commit 5c3c093e4 (narrows public copy in ten locales and withdraws the claim); lands with #449, not cherry-picked here because it depends on #449's earlier commits |
-| `subject-count-16` | advertised | web | hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names | withdrawn — PR #449 commit 5c3c093e4 |
+| `audience-k12` | withdrawn | web | withdrawn | — |
+| `subject-count-16` | withdrawn | web | withdrawn | — |
 | `functioning-levels` | withdrawn | web | withdrawn | — |
 | `curriculum-you-lead` | withdrawn | web | withdrawn | — |
-| `assistive-technology-tested-combos` | advertised | web | hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names | withdrawn — PR #449 commit 5c3c093e4 |
-| `audience-neurodivergent` | advertised | web | hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names | withdrawn — PR #449 commit 5c3c093e4 |
+| `assistive-technology-tested-combos` | withdrawn | web | withdrawn | — |
+| `audience-neurodivergent` | withdrawn | web | withdrawn | — |
 
 A broad adaptive coverage claim stays on hold until qualified rows cover its full stated scope.

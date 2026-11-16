@@ -15,7 +15,7 @@ export const accessibilityArticles = [
     tags: ["accessibility settings", "how do i manage accessibility settings", "accommodations", "settings", "supports"],
     related: ["accessibility-during-lessons", "read-aloud", "aac-support", "switch-and-eye-gaze-access"],
     blocks: [
-      p("Aivo's accessibility supports are designed for neurodiverse and disabled learners. Turn on what helps; settings persist across tutors, lessons, and devices when signed in."),
+      p("Aivo's accessibility supports are designed for learners with diverse accessibility and sensory needs, including disabled learners. Turn on what helps; settings persist across tutors, lessons, and devices when signed in."),
       steps(
         { title: "Open settings", text: "From the dashboard (parent) or the learner's space, open **Accessibility**." },
         { title: "Choose supports", text: "Enable display, motion, input, audio, and communication options as needed." },
@@ -147,7 +147,7 @@ export const accessibilityArticles = [
     tags: ["read aloud", "text to speech", "tts", "audio", "dyslexia"],
     related: ["captions", "manage-accessibility-settings", "accessibility-during-lessons"],
     blocks: [
-      p("Read-aloud speaks on-screen text, supporting emerging readers, dyslexic learners, and anyone who learns well by listening."),
+      p("Read-aloud speaks on-screen text, supporting emerging readers, learners who benefit from text-to-speech, and anyone who learns well by listening."),
       tip("Combine read-aloud with large text for a multi-sensory reading experience."),
     ],
   }),
@@ -188,7 +188,7 @@ export const accessibilityArticles = [
       ul(
         "Switch scanning to select and activate.",
         "Eye-gaze-compatible targets and interactions.",
-        "Generous, neurodiverse-friendly hit targets.",
+        "Generous, accessible hit targets.",
       ),
     ],
   }),

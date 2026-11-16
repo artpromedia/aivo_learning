@@ -49,7 +49,7 @@ export const MARKETING_ROUTE_IDS = [
   "/families",
   "/families/get-started",
   "/families/homeschool",
-  "/families/iep-neurodiverse",
+  "/families/iep-support",
   "/families/pricing",
   "/families/recover",
   "/families/welcome-back",

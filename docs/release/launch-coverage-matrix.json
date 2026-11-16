@@ -229,23 +229,23 @@
   "advertisedClaims": [
     {
       "id": "audience-k12",
-      "state": "advertised",
+      "state": "withdrawn",
       "dimensions": ["gradeBand"],
       "surfaces": ["web"],
       "patterns": ["K\\s?[-–—]\\s?12"],
       "slices": ["math-3-5-en-us-ccss-web", "math-k-2-en-authored-web", "math-6-8-en-us-ccss-web", "reading-writing-k-8-en-us-ccss-web", "other-subjects-prek-8-en-web", "all-subjects-9-12-en-web", "non-english-languages-web"],
-      "where": "marketing meta keywords and answers in all ten locales, apps/web/src/lib/seo.ts, marketing about page, the privacy notice. Constrained on 2026-09-23: the per-tutor course structured data no longer declares educationalLevel K–12, the tutor page titles no longer say 'for K–12' (10 locales), and the App Store subtitle and keywords no longer say K-12.",
-      "notes": "Audience positioning read as a coverage claim: every K-12 slice it implies is unqualified today. It must be qualified, or constrained in copy, before a FULL_GO."
+      "where": "marketing meta keywords and answers in all ten locales, apps/web/src/lib/seo.ts, marketing about page, the privacy notice (narrowed and withdrawn per P11 policy decision).",
+      "notes": "Withdrawn per P11 launch-scope decision: public copy narrowed to remove unqualified K-12 coverage claims until slices qualify."
     },
     {
       "id": "subject-count-16",
-      "state": "advertised",
+      "state": "withdrawn",
       "dimensions": ["subject"],
       "surfaces": ["web"],
       "patterns": ["\\b16\\s+subjects\\b", "\\b2 subjects you choose\\b"],
       "slices": ["math-3-5-en-us-ccss-web", "math-k-2-en-authored-web", "math-6-8-en-us-ccss-web", "reading-writing-k-8-en-us-ccss-web", "other-subjects-prek-8-en-web"],
-      "where": "marketing tutors and FAQ answers (registry claims tutor-count, subject-count), onboarding Pro subject choice and Premium catalogue access",
-      "notes": "The registry verifies the catalogue count (16 subjects across 14 tutors), not qualified coverage of any subject. Selling a choice from the catalogue also requires coverage; the Pro allowance is not qualification evidence."
+      "where": "marketing tutors and FAQ answers, onboarding Pro subject choice and Premium catalogue access (narrowed and withdrawn per P11 policy decision).",
+      "notes": "Withdrawn per P11 launch-scope decision: public copy narrowed to remove unqualified 16-subject / subject-count coverage claims until slices qualify."
     },
     {
       "id": "functioning-levels",
@@ -269,17 +269,17 @@
     },
     {
       "id": "assistive-technology-tested-combos",
-      "state": "advertised",
+      "state": "withdrawn",
       "dimensions": ["learningProfile", "device"],
       "surfaces": ["web"],
       "patterns": ["NVDA", "VoiceOver", "TalkBack"],
       "slices": ["assistive-technology-web-mobile"],
-      "where": "Help Center and trust pages (registry claim accessibility-at-support)",
-      "notes": "The registry claim is scoped to dated tested combinations; the release accessibility matrix is not bound at any SHA."
+      "where": "accessibility notice (narrowed and withdrawn per P11 policy decision; release accessibility matrix is not yet bound at candidate SHA).",
+      "notes": "Withdrawn per P11 launch-scope decision: tested AT combination list removed from public copy until bound candidate accessibility matrix results exist."
     },
     {
       "id": "audience-neurodivergent",
-      "state": "advertised",
+      "state": "withdrawn",
       "dimensions": ["learningProfile"],
       "surfaces": ["web"],
       "patterns": [
@@ -289,8 +289,8 @@
         "\\b(supports?|supporting|built\\s+for|designed\\s+for|made\\s+for)\\s+(autism|ADHD|dyslexia|dyscalculia)\\b"
       ],
       "slices": ["neurodivergent-profiles-web"],
-      "where": "the headline positioning in marketing titles, meta, FAQ answers and Help Center articles ('Built for neurodiverse K–12 learners')",
-      "notes": "Recorded 2026-09-23 (P11 review): the learning-profile half of the headline claim was never cross-checked, because the K-12 pattern on the same line 'explained' it. The claims gate now requires each phrase to be explained by a claim of its own dimension."
+      "where": "marketing titles, meta, FAQ answers, legal pages, and Help Center articles (narrowed and withdrawn per P11 policy decision).",
+      "notes": "Withdrawn per P11 launch-scope decision: public copy narrowed to remove unqualified neurodivergent learning-profile coverage claims until serving evaluations and executed journeys cover those profiles."
     }
   ]
 }

@@ -97,7 +97,7 @@ Parents/eligible students should contact their **school**; Aivo will support the
 <a id="8"></a>
 ## 8. Special‑Education and IEP Data (IDEA)
 
-Aivo is designed for neurodiverse learners and can support IEP‑aligned goals. Where a school provides IEP‑related indicators or a learner uses accommodations:
+Aivo is designed for learners with diverse learning needs and can support IEP‑aligned goals. Where a school provides IEP‑related indicators or a learner uses accommodations:
 
 - Aivo treats this information as **sensitive** and applies heightened safeguards;
 - Aivo uses it **only** to personalize the learning experience and to support the school's IEP‑related tracking, as configured by School Personnel;

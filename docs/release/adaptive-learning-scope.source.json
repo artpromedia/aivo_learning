@@ -1,6 +1,6 @@
 {
   "schema": "aivo.adaptive-learning-scope.source/v1",
-  "version": "2026-11-16.3",
+  "version": "2026-11-16.4",
   "$comment": "K12-7 adaptive learning release scope: the DECLARED rows. This file names what a release row covers (objectives, enrolled grade or course, entrypoint and role, profiles, platforms, measurement, links) and who owns it. It never states a status: scripts/release/adaptive-learning-scope-core.mjs computes mapped / authored / provisionally_usable / qualified / blocked from repository evidence, and there is no waiver field. Inventory rows (one per subject x grade anchor) are generated and need no declaration, so the Pre-K-12 denominator cannot shrink by omission. A row is added here when a coherent sequence is proposed for qualification; it is never removed to improve a number.",
   "launchScope": {
     "jurisdiction": "US",
@@ -759,27 +759,6 @@
       "learnerFacingResponse": "the rows above name web and online only; no store listing or app copy may describe them as available on a device until a device journey for the candidate exists"
     }
   ],
-  "pendingClaimChanges": [
-    {
-      "claim": "audience-k12",
-      "change": "withdrawn",
-      "reference": "PR #449 commit 5c3c093e4 (narrows public copy in ten locales and withdraws the claim); lands with #449, not cherry-picked here because it depends on #449's earlier commits"
-    },
-    {
-      "claim": "subject-count-16",
-      "change": "withdrawn",
-      "reference": "PR #449 commit 5c3c093e4"
-    },
-    {
-      "claim": "assistive-technology-tested-combos",
-      "change": "withdrawn",
-      "reference": "PR #449 commit 5c3c093e4"
-    },
-    {
-      "claim": "audience-neurodivergent",
-      "change": "withdrawn",
-      "reference": "PR #449 commit 5c3c093e4"
-    }
-  ],
+  "pendingClaimChanges": [],
   "journeyEvidence": []
 }
