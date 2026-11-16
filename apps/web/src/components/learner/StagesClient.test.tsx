@@ -326,7 +326,8 @@ describe("readiness cards stay reachable and learner-scoped", () => {
     readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "nova", readiness: "practice_only", readinessV2: { state: "practice_only", reasons: [], objective: null } }] });
     const el = await mount();
     const outcome = el.querySelector('[data-testid="learner-next-step"]')!;
-    expect(outcome.textContent).toContain("Your learning estimate is still pending");
+    expect(outcome.textContent).toContain("Practice is ready. A lesson for your goal isn't ready yet.");
+    expect(outcome.textContent).not.toContain("estimate is still pending");
     expect(outcome.querySelector("button")?.textContent).toBe("Practice");
     expect(outcome.closest("a")).toBeNull();
     expect(q("tutors-card-nova")?.getAttribute("href")).toBe("/learner/stages/nova");
