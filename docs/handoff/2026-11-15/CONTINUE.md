@@ -8,6 +8,12 @@ Repository `artpromedia/AIVO-LEARNING-ENTERPRISE-READY`. Audit pin (old main): `
 
 Read this first; where it and the sections below disagree, this is newer.
 
+- **PRODUCTION WAS DEPLOYED BY THE OWNER, AND THE RUN FAILED PART-WAY** (Deploy — Production #120, run 43773286332, `21dc22a5e`, second attempt, 23:11 to 00:19 UTC on 2026-11-15/16).
+  - Done: the pre-deploy gates passed (the mobile-evidence and restore-drill gates by recorded waiver), the migration gate found nothing pending (so 0395 to 0412 are applied in production, and 0412's seven-day grace clock is running), the web apps and platform-admin rolled out at 23:27 UTC, and 31 backend services were upgraded.
+  - Failed: the first install of `model-serving-svc`. Its default-deny network policy admitted the database only as CloudNativePG pods, and production's Postgres is db1 at 10.0.0.1 outside the cluster, so every connect was refused, `/readyz` answered 503 and Helm uninstalled the release. It had never been installed in production before, and all three AIVO models are on its kill switch there.
+  - Skipped because of the failure: the backend smoke test, the platform login gate, the post-rollout evidence check and the release metadata. Production runs `21dc22a5e` without them.
+  - Fix: commit `7c436a362` in pull request 445 sets `networkPolicy.egress.externalDatabaseHost: "10.0.0.1"` for production, as staging has had since Deploy — Staging #904. The owner chose to ship it in pull request 445. Until a commit carrying it is promoted, every production deploy fails at the same step.
+  - Live in production now: the quiz defect (a family learner cannot open a quiz from a parent-invited teacher) and the twelve onboarding and invitation defects; the fixes are in pull request 445. 0413 is not applied in production.
 - **Working branch:** `claude/dazzling-ride-p3bilg` (main `21dc22a5e` plus this directory, the diagnostics commits and the two fix commits). `claude/new-session-bghnlv` is not used any more.
 - **Main moved without this session:** the owner pushed `21dc22a5e` at 20:34 UTC (the staging baseline test now finalizes a finished run). Other people or tools push to main; fetch before assuming its head.
 - **Staging is certified on `21dc22a5e`:** deploy run 43763796026 passed (core lane 22:19 UTC, fixture lane with the invitation acceptance specs 22:26 UTC, contract and Clerk lanes), and the staging-certified marker was stamped at 22:29 UTC. Before that, deploy run 43752834961 (`f4b777749`) failed its baseline write journey at 20:32 UTC and again on a re-run at 21:20 UTC.
