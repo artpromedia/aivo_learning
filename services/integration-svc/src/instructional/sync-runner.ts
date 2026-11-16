@@ -35,6 +35,7 @@ import { decryptConnectionCredentials, encryptConnectionCredentials } from "../l
 import { refreshOAuthCredsIfNeeded } from "../routes/connectors.js";
 import { integrationConnections } from "@aivo/db";
 import { resolveTenantSyncFlags } from "../lib/tenant-feature-gate.js";
+import { listEffectiveConnectors, resolvePublishedProviderPolicy } from "../lib/provider-policy.js";
 import type { SyncQueue } from "../queue/retry.js";
 import { getInstructionalConnector, instructionalProviders } from "./registry.js";
 import { grantedScopes, resolveCapabilities, resolveSyncMode } from "./capabilities.js";
@@ -190,6 +191,8 @@ export async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetc
   //  - the loser (or a lock error) re-reads the stored row too — which
   //    already carries the winner's rotation once it committed — and never
   //    refreshes concurrently (non-destructive skip).
+  const policy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+  const adapterFamily = policy?.adapterFamily ?? connection.connectorId;
   let credentials: Record<string, unknown> | null = null;
   try {
     const release = await trySessionLock(db, `classroom-sync:credentials:${connection.id}`);
@@ -203,7 +206,7 @@ export async function buildCtx(db: any, connection: any, fetchImpl?: typeof fetc
         credentials = decryptConnectionCredentials(
           current?.credentials ?? connection.credentials,
         ) as Record<string, unknown>;
-        const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, credentials, {
+        const refresh = await refreshOAuthCredsIfNeeded(adapterFamily, credentials, {
           fetchImpl,
           connectionConfig: connection.config,
         });
@@ -326,7 +329,17 @@ export async function runInstructionalJob(
     return { status: "skipped", counts, errors: [{ message: "classroomSync feature disabled" }] };
   }
 
-  const connector = getInstructionalConnector(connection.connectorId);
+  const policy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+  if (policy && !policy.allowed && job.type !== "instructional.delete") {
+    return {
+      status: "skipped",
+      counts,
+      errors: [{ message: policy.reason, code: policy.reason }],
+    };
+  }
+  const adapterFamily = policy?.adapterFamily ?? connection.connectorId;
+
+  const connector = getInstructionalConnector(adapterFamily);
   if (!connector) {
     return {
       status: "skipped",
@@ -356,7 +369,11 @@ export async function runInstructionalJob(
     probe: null,
     flags,
   });
-  const usable = (cap: string) => capabilities.some((c) => c.capability === cap && c.status === "ACTIVE");
+  const policyCapabilities =
+    policy?.capabilities && policy.capabilities.length > 0 ? new Set(policy.capabilities) : null;
+  const usable = (cap: string) =>
+    (!policyCapabilities || policyCapabilities.has(cap)) &&
+    capabilities.some((c) => c.capability === cap && c.status === "ACTIVE");
   // IX03 calendar step: full/reconcile only. An adapter WITHOUT a calendar
   // read (Google Classroom) still records unsupported/provider_exposes_no_term_dates
   // while both flags are on, so readiness can say why nothing was imported.
@@ -731,23 +748,39 @@ export async function connectionsNeedingRenewal(db: any): Promise<string[]> {
 export async function enqueueClassroomSyncReconciliation(
   db: any,
   queue: SyncQueue,
-): Promise<{ sent: number; skippedFlagOff: number }> {
+): Promise<{ sent: number; skippedFlagOff: number; skippedPolicy?: number }> {
+  const effective = await listEffectiveConnectors(db, undefined, {
+    includePaused: false,
+    includeAllTenants: true,
+  });
+  const providerIds = new Set<string>(instructionalProviders());
+  for (const item of effective) {
+    if (getInstructionalConnector(item.adapterFamily ?? item.id) !== null) {
+      providerIds.add(item.id);
+    }
+  }
   const rows = await db
     .select()
     .from(integrationConnections)
     .where(
       and(
-        inArray(integrationConnections.connectorId, instructionalProviders()),
+        inArray(integrationConnections.connectorId, [...providerIds]),
         inArray(integrationConnections.status, ["active", "authorized"]),
       ),
     );
   let sent = 0;
   let skippedFlagOff = 0;
+  let skippedPolicy = 0;
   for (const connection of rows) {
     const mode = (connection.config as { syncMode?: string } | null)?.syncMode;
     if (mode !== "classwork" && mode !== "classwork_submissions") continue;
     if (!(await resolveTenantSyncFlags(db, connection.tenantId)).classroomSync) {
       skippedFlagOff++;
+      continue;
+    }
+    const policy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+    if (policy && !policy.allowed) {
+      skippedPolicy++;
       continue;
     }
     // B04: bind reconciliation to the exact connection + grant generation it
@@ -762,5 +795,5 @@ export async function enqueueClassroomSyncReconciliation(
     });
     sent++;
   }
-  return { sent, skippedFlagOff };
+  return { sent, skippedFlagOff, skippedPolicy };
 }

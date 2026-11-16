@@ -226,7 +226,7 @@ export function registerLtiDynamicRegistrationAdminRoutes(
   app: FastifyInstance,
   opts: DynamicRegistrationOptions,
 ): void {
-  app.post<{ Body: { label?: unknown } }>(
+  app.post<{ Body: { label?: unknown; tenantId?: unknown } }>(
     "/api/lti/dynamic-registration/tokens",
     {
       ...audited("lti.dynreg.token_minted", {
@@ -237,7 +237,18 @@ export function registerLtiDynamicRegistrationAdminRoutes(
     async (request, reply) => {
       const claims = await requireRole(request.headers, reply, TOKEN_ROLES);
       if (!claims) return;
-      if (!isUuid(claims.tenantId)) return reply.code(400).send({ error: "Token is missing a tenant" });
+      const requestedTenant = request.body?.tenantId;
+      let targetTenantId = claims.tenantId;
+      if (requestedTenant !== undefined && requestedTenant !== null && requestedTenant !== "") {
+        if (typeof requestedTenant !== "string" || !isUuid(requestedTenant)) {
+          return reply.code(400).send({ error: "invalid_request", field: "tenantId" });
+        }
+        if (claims.role !== "PLATFORM_ADMIN" && requestedTenant !== claims.tenantId) {
+          return reply.code(403).send({ error: "Cannot manage LTI registration for another tenant" });
+        }
+        targetTenantId = requestedTenant;
+      }
+      if (!isUuid(targetTenantId)) return reply.code(400).send({ error: "Token is missing a tenant" });
       const rawLabel = request.body?.label;
       if (rawLabel !== undefined && (typeof rawLabel !== "string" || rawLabel.length > MAX_LABEL)) {
         return reply.code(400).send({ error: "invalid_request", field: "label" });
@@ -246,7 +257,7 @@ export function registerLtiDynamicRegistrationAdminRoutes(
       const exp = Math.floor(Date.now() / 1000) + DYNREG_TTL_SECONDS;
       const token = await new jose.SignJWT({
         use: DYNREG_TOKEN_USE,
-        tenant_id: claims.tenantId,
+        tenant_id: targetTenantId,
         ...(label ? { label } : {}),
       })
         .setProtectedHeader({ alg: "HS256" })
@@ -255,12 +266,13 @@ export function registerLtiDynamicRegistrationAdminRoutes(
         .setExpirationTime(exp)
         .sign(opts.secret());
       integrationRouteLog.logger.info(
-        { event: "lti.dynreg.token_minted", actor: claims.sub, tenantId: claims.tenantId },
+        { event: "lti.dynreg.token_minted", actor: claims.sub, tenantId: targetTenantId },
         "LTI dynamic-registration token minted",
       );
       return reply.code(201).send({
         registrationUrl: `${toolPublicBase()}/api/lti/register?aivo_registration=${encodeURIComponent(token)}`,
         expiresAt: new Date(exp * 1000).toISOString(),
+        tenantId: targetTenantId,
       });
     },
   );

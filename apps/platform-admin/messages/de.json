@@ -573,7 +573,8 @@
         "settings": "Einstellungen & Integrationen",
         "corrections": "Korrekturen",
         "item-bank": "Item-Bank",
-        "learning-evidence": "Lernnachweise"
+        "learning-evidence": "Lernnachweise",
+        "campaigns": "Preisaktionen"
       },
       "pills": {
         "commandCenter": "Steuerung",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhooks",
       "url": "Webhook-Adresse",
-      "empty": "Keine Webhooks konfiguriert."
+      "empty": "Keine Webhooks konfiguriert.",
+      "resumedNotice": "Webhook fortgesetzt.",
+      "pausedNotice": "Webhook pausiert.",
+      "readOnlyIntro": "Webhook-Endpunkte und Zustellungs-Telemetrie sind für Ihre Rolle schreibgeschützt.",
+      "updating": "Aktualisieren…",
+      "pauseAction": "Pausieren",
+      "resumeAction": "Fortsetzen",
+      "deliveriesTitle": "Letzte Zustellungen",
+      "deliveriesTableLabel": "Letzte Webhook-Zustellungen",
+      "deliveryEvent": "Ereignis",
+      "deliveryStatus": "HTTP-Status",
+      "deliveryWebhook": "Webhook-Endpunkt",
+      "deliveryTime": "Zugestellt"
     },
     "integrations": {
       "empty": "Es sind keine Integrationen konfiguriert.",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "Verbunden",
         "disconnected": "Getrennt",
-        "error": "Fehler"
+        "error": "Fehler",
+        "unknown": "Unbekannt"
       },
       "tableLabel": "Integrationen",
-      "type": "Typ"
+      "type": "Typ",
+      "openConsole": "Integrationsbetrieb öffnen"
     },
     "notifications": {
       "categories": {
@@ -2091,7 +2106,19 @@
     "unavailable": "Quelle nicht verfügbar. Erneut versuchen, um aktuelle Nachweise zu lesen.",
     "forbidden": "Sie haben keine Berechtigung für diese Quelle.",
     "not_found": "Der angeforderte Datensatz wurde nicht gefunden.",
-    "retry": "Erneut abrufen"
+    "retry": "Erneut abrufen",
+    "connectionLogs": "Verbindungs-Ausführungsprotokolle",
+    "tenantDrilldownRestricted": "Die Verbindungsprüfung auf Mandantenebene erfordert Mandanten-Leseberechtigung.",
+    "nextPage": "Nächste Seite laden",
+    "firstPage": "Erste Seite",
+    "reauthorizationRequiredRetry": "Erneute Autorisierung erforderlich – Aktion des Bezirksadministrators vor erneutem Versuch nötig.",
+    "retryUnsupportedSis": "Automatische Wiederholung wird für SIS-Dateiimporte nicht unterstützt; kontaktieren Sie den Bezirksadmin.",
+    "selectConnection": "Verbindung auswählen…",
+    "syncTypeLabel": "Sync-Modus",
+    "retryReasonLabel": "Wiederholungsgrund",
+    "retryReasonPlaceholder": "Grund für manuelle Wiederholung",
+    "retryingConnection": "Wird eingereiht…",
+    "retryConnection": "Sync wiederholen"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "Betrag",
       "status": "Kampagnenstatus",
       "window": "Fenster",
-      "selectCampaign": "Wählen Sie eine Kampagne aus, um Ergebnisse und verfügbare Aktionen zu überprüfen."
+      "selectCampaign": "Wählen Sie eine Kampagne aus, um Ergebnisse und verfügbare Aktionen zu überprüfen.",
+      "financeHandoffNote": "Nur Entwurfsberechtigung: Gespeicherte Kampagnen bleiben im Entwurf, bis ein Operator von Finance Operations oder Platform Super Admin sie nach Step-up-Prüfung prüft und veröffentlicht.",
+      "awaitingFinancePublish": "Wartet auf Veröffentlichungsfreigabe durch Finance Operations"
     },
     "recovery": {
       "title": "Zahlungswiederherstellung",
@@ -3483,7 +3512,28 @@
       "title": "Titel",
       "freshCountUnavailable": "Nicht verfügbar – die Anzahl aktueller Verbindungen wurde nicht gemeldet.",
       "staleCountUnavailable": "Nicht verfügbar – die Anzahl veralteter Verbindungen wurde nicht gemeldet.",
-      "neverSyncedUnavailable": "Nicht verfügbar – die Anzahl nie synchronisierter Verbindungen wurde nicht gemeldet."
+      "neverSyncedUnavailable": "Nicht verfügbar – die Anzahl nie synchronisierter Verbindungen wurde nicht gemeldet.",
+      "postureTitle": "Integrationsstatus über alle Dienste",
+      "postureSubtitle": "Live-Zusammenfassungen von integration-svc, identity-svc und admin-svc.",
+      "postureLti": "LTI-1.3-Lernplattform",
+      "postureSsoScim": "SSO & SCIM-Bereitstellung",
+      "postureSisImport": "SIS- & CSV-Importe",
+      "postureEdfi": "Ed-Fi / SEDM-Export",
+      "ltiSetupTitle": "Mandanten-LTI-1.3-Einrichtung & dynamische Registrierung",
+      "ltiSetupSubtitle": "Registrierte LTI-Plattformen prüfen, manuelle Registrierungen konfigurieren oder einen kurzlebigen Link zur dynamischen Registrierung für einen Mandantenadmin erstellen.",
+      "ltiTenantIdLabel": "Mandanten-UUID",
+      "ltiLoadButton": "Mandanten-LTI-Setup laden",
+      "ltiMintDynReg": "Link für dynamische Registrierung erstellen",
+      "ltiDynRegCreated": "Kurzlebige Registrierungs-URL erstellt:",
+      "ltiToolConfigLabel": "Endpunkte der Tool-Konfiguration",
+      "ltiRegisteredPlatforms": "Registrierte Plattformen",
+      "ltiNoPlatforms": "Für diesen Mandanten sind keine LTI-1.3-Plattformen registriert.",
+      "ltiRemove": "Entfernen",
+      "ltiRegisterButton": "LTI-Plattform registrieren",
+      "ltiLoadFailed": "LTI-Plattformen für diese Mandanten-ID konnten nicht geladen werden.",
+      "ltiCreateFailed": "LTI-Plattform konnte nicht registriert werden.",
+      "ltiDynRegFailed": "Link für dynamische Registrierung konnte nicht erstellt werden.",
+      "ltiDeleteFailed": "LTI-Plattform konnte nicht entfernt werden."
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "Kanonische ID",
         "lifecycle": "Lebenszyklus",
         "provider": "Anbieter",
-        "version": "Konnektorversion"
+        "version": "Konnektorversion",
+        "authMode": "Authentifizierung",
+        "availability": "Verfügbarkeit"
       },
       "configureAnother": "Konfigurieren Sie einen anderen",
       "configureDescription": "Beschreibung konfigurieren",
@@ -3607,7 +3659,11 @@
       "open": "Offen",
       "readFailure": "Lesefehler",
       "subtitle": "Untertitel",
-      "title": "Titel"
+      "title": "Titel",
+      "staticValidated": "Definition validiert",
+      "publishedVersion": "Veröffentlicht v{version}",
+      "selectedDistrictsCount": "{count} Bezirk(e)",
+      "allDistricts": "Alle Bezirke"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "Übergang abgelehnt",
       "secretReferencesHelp": "Nur zum Schreiben: Gespeicherte Verweise werden nie angezeigt. Neue Verweise nur zum Ersetzen eingeben.",
       "adapterFamily": "Adapterfamilie {family}",
-      "correlationReference": "Korrelation {id}"
+      "correlationReference": "Korrelation {id}",
+      "versionConflict": "Während der Bearbeitung wurde eine neuere Revision gespeichert. Serverdaten wurden aktualisiert und Ihr lokaler Entwurf behalten.",
+      "rollback": "Snapshot zurücksetzen",
+      "rolledBack": "Aktiver Snapshot auf v{version} zurückgesetzt.",
+      "draftValidatedYes": "Definition validiert",
+      "draftValidatedNo": "Entwurf nicht validiert",
+      "activeVersionBadge": "Veröffentlicht v{version}",
+      "unpublishedChanges": "Entwurf ist dem veröffentlichten Snapshot voraus",
+      "policyEffectNote": "Durch die Veröffentlichung wird der validierte Snapshot auf Mandantenverbindungen angewendet. Pausieren stoppt neue Verknüpfungen und geplante Syncs; Zurückziehen sperrt die Definition dauerhaft.",
+      "publishReasonLabel": "Änderungsgrund (optional)",
+      "publishReasonPlaceholder": "Grund für Veröffentlichung oder Änderung",
+      "publishReferenceLabel": "Änderungsreferenz (optional)",
+      "publishReferencePlaceholder": "Ticket- oder RFC-Referenz",
+      "checkingPreflight": "Auswirkung wird geprüft…",
+      "checkPreflight": "Veröffentlichungsauswirkung prüfen",
+      "staticTestNotice": "Statische Validierung: Prüft nur Definitionsformat und Adapterfunktionen ohne Abfrage externer Anbieter-Endpunkte.",
+      "preflightTitle": "Vorabprüfung der Veröffentlichung",
+      "preflightSummary": "Entwurf v{version} → {connections} Verbindung(en) betroffen, {pendingJobs} ausstehende(r) Sync-Auftrag/-Aufträge.",
+      "reauthorizationWarning": "Hinzugefügte OAuth-Berechtigungen erfordern eine erneute Autorisierung aktiver Verbindungen durch Bezirksadministratoren.",
+      "activeSnapshotTitle": "Veröffentlichter Snapshot v{version}",
+      "secretRefsConfiguredCount": "{count} konfiguriert",
+      "rollbackTitle": "Versionsverlauf & Rollback",
+      "rollbackHelp": "Einen zuvor veröffentlichten Snapshot sauber wiederherstellen. Secret-Referenzen bleiben unberührt.",
+      "rollbackTargetLabel": "Ziel-Snapshot-Version",
+      "rollbackReasonLabel": "Grund für Rollback",
+      "rollbackReasonPlaceholder": "Grund für das Zurücksetzen"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "Vom Server nicht validiert.",
       "actions": {
         "openDeal": "Offener Deal",
-        "retry": "Wiederholen Sie den Vorgang {step}"
+        "retry": "Wiederholen Sie den Vorgang {step}",
+        "authorizeOrder": "Bestellung autorisieren",
+        "requestFulfillment": "Bereitstellung anfordern"
       },
       "common": {
-        "retry": "Wiederholen"
+        "retry": "Wiederholen",
+        "cancel": "Abbrechen"
       },
       "empty": {
         "noDeal": "Für diesen Lead wurde kein Deal erstellt."
@@ -4020,7 +4104,9 @@
       "loading": "Angebot wird geladen…",
       "notices": {
         "requestAccepted": "{action}-Anfrage akzeptiert.",
-        "wonNotAuthorized": "Ein gewonnener Lead stellt keine gewerbliche Berechtigung zur Aktivierung einer Bestellung dar."
+        "wonNotAuthorized": "Ein gewonnener Lead stellt keine gewerbliche Berechtigung zur Aktivierung einer Bestellung dar.",
+        "replayed": "Idempotente Antwort erneut wiedergegeben",
+        "financeHandoff": "Die kommerzielle Bestellautorisierung erfordert einen Operator von Finance Operations oder Platform Super Admin."
       },
       "orders": {
         "active": "Aktiv",
@@ -4036,7 +4122,26 @@
         "pending": "Ausstehend",
         "provisioning": "Bereitstellung",
         "suspended": "Ausgesetzt",
-        "title": "Auftrag {reference}"
+        "title": "Auftrag {reference}",
+        "fields": {
+          "authorizationKind": "Autorisierungsmethode",
+          "authorizationReference": "Stripe-Rechnungs-ID oder Bestell-/Überweisungsreferenz",
+          "authorizationNote": "Autorisierungsnotiz (optional)",
+          "fulfillmentTarget": "Ziel-Mandant",
+          "existingTenant": "Vorhandener Mandant",
+          "newTenant": "Neuen Mandanten erstellen",
+          "tenantId": "ID des vorhandenen Mandanten",
+          "tenantName": "Name der Mandantenorganisation",
+          "tenantType": "Mandantentyp",
+          "firstAdminName": "Name des ersten Administrators",
+          "firstAdminEmail": "E-Mail-Adresse des ersten Administrators"
+        },
+        "errors": {
+          "referenceRequired": "Geben Sie eine Zahlungs- oder Freigabereferenz ein.",
+          "tenantIdRequired": "Geben Sie die vorhandene Mandanten-ID ein.",
+          "tenantWriteRequired": "Das Erstellen eines neuen Mandanten erfordert die Berechtigung zur Mandantenbereitstellung.",
+          "firstAdminRequired": "Geben Sie den Mandantennamen und die Daten des ersten Administrators ein."
+        }
       },
       "pipeline": {
         "closedLost": "Geschlossen verloren",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "Wählen Sie ein Angebot.",
           "invalidTerm": "Geben Sie einen gültigen Begriffsbereich ein.",
-          "minimumSeats": "Für dieses Angebot sind mindestens {minimum}-Plätze erforderlich."
+          "minimumSeats": "Für dieses Angebot sind mindestens {minimum}-Plätze erforderlich.",
+          "signatoryRequired": "Geben Sie den Kundenunterzeichner ein, der das Angebot angenommen hat."
         },
         "fields": {
           "billing": "Abrechnungsmethode",
@@ -4070,7 +4176,9 @@
           "poReference": "Bestellreferenz",
           "seats": "Sitze",
           "termEnd": "Die Amtszeit endet",
-          "termStart": "Das Semester beginnt"
+          "termStart": "Das Semester beginnt",
+          "customerSignatory": "Unterzeichner des Kunden",
+          "acceptanceReference": "Signierte Bestell- oder E-Mail-Referenz (optional)"
         },
         "heading": "Zitate",
         "issueRevision": "Ausgaberevision {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "Entwurf",
         "statusIssued": "Ausgegeben",
         "statusSuperseded": "Abgelöst",
-        "priceOption": "{label} — {price}/Sitz ({version})"
+        "priceOption": "{label} — {price}/Sitz ({version})",
+        "acceptQuote": "Angebot annehmen",
+        "confirmAcceptance": "Annahme bestätigen"
       },
       "recipientKinds": {
         "district": "Bezirk",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "Die Deal-Quelle konnte nicht gelesen werden. Versuchen Sie es erneut.",
         "title": "Angebot nicht verfügbar"
+      },
+      "refusals": {
+        "version_conflict": "Das Geschäft wurde seit dem Laden geändert. Die neueste Version wird geladen.",
+        "quote_not_valid": "Diese Angebotsrevision hat die Servervalidierung nicht bestanden.",
+        "quote_requires_approval": "Vor dem Ausstellen dieses Angebots ist eine kommerzielle Freigabe erforderlich.",
+        "quote_validation_stale": "Preise oder Katalogbedingungen haben sich seit dem Speichern dieses Entwurfs geändert. Speichern Sie eine neue Revision.",
+        "quote_expired": "Dieses Angebot ist abgelaufen und kann nicht mehr angenommen werden.",
+        "quote_superseded": "Dieses Angebot wurde durch eine neuere Revision ersetzt.",
+        "quote_not_issued": "Nur ein ausgestelltes Angebot kann angenommen werden.",
+        "quote_not_draft": "Nur ein Angebotsentwurf kann ausgestellt werden.",
+        "payment_not_verified": "Die Zahlungsprüfung gegen gespiegelte Stripe-Rechnungen für diese Bestellung ist fehlgeschlagen.",
+        "order_not_authorized": "Diese Bestellung erfordert eine kommerzielle Autorisierung, bevor die Bereitstellung angefordert werden kann.",
+        "order_not_pending": "Diese Bestellung wartet nicht mehr auf eine kommerzielle Autorisierung.",
+        "authorization_kind_mismatch": "Die Autorisierung auf Zahlungsziel ist nur für Angebote mit Rechnungszahlungsziel gültig.",
+        "tenant_already_contracted": "Dieser Mandant hat bereits einen Enterprise-Vertrag oder Platzkapazität; erstellen Sie stattdessen ein Erweiterungs- oder Verlängerungsangebot.",
+        "tenant_required": "Geben Sie eine vorhandene Mandanten-ID an oder erfassen Sie Details für einen neuen Kundenmandanten.",
+        "unknown_tenant": "Es existiert kein Kundenmandant mit dieser ID.",
+        "idempotency_key_reused": "Dieser Anforderungsschlüssel wurde bereits für eine andere Aktion verwendet. Senden Sie erneut.",
+        "step_up_required": "Vor Abschluss dieser Aktion ist eine Step-up-Bestätigung erforderlich."
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "Gesamter monatlicher Umsatz",
       "accounts": "Konten",
       "pastDue": "Überfällig",
-      "canceled": "Gekündigt"
+      "canceled": "Gekündigt",
+      "ordersQueue": {
+        "title": "Enterprise-Vertriebsbestellungen",
+        "subtitle": "Warteschlange für kommerzielle Bestellautorisierung — bestätigte Stripe-Zahlung oder freigegebene Zahlungsziele schalten die Bereitstellung frei.",
+        "filterLabel": "Bestellstatus",
+        "loadFailed": "Die Vertriebsbestellwarteschlange konnte nicht geladen werden.",
+        "referenceRequired": "Geben Sie eine Zahlungs- oder Freigabereferenz ein.",
+        "authorizeAction": "Bestellung {reference} autorisieren",
+        "authorizedNotice": "Bestellung {reference} kommerziell autorisiert.",
+        "authorizeFailed": "Bestellung konnte nicht autorisiert werden.",
+        "replayed": "Idempotente Antwort erneut wiedergegeben",
+        "loading": "Bestellwarteschlange wird geladen…",
+        "unavailable": "Die Vertriebsbestellwarteschlange ist vorübergehend nicht verfügbar.",
+        "retry": "Erneut versuchen",
+        "empty": "Keine Vertriebsbestellungen entsprechen diesem Status.",
+        "openDeal": "Geschäft öffnen",
+        "cancel": "Abbrechen",
+        "authorize": "Autorisieren",
+        "methodLabel": "Autorisierungsmethode",
+        "paymentMethod": "Zahlung bestätigt",
+        "netTermsMethod": "Freigegebene Zahlungsziele",
+        "referenceLabel": "Stripe-Rechnungs-ID oder Bestell-/Überweisungsreferenz",
+        "noteLabel": "Notiz (optional)",
+        "confirmAuthorize": "Autorisierung bestätigen",
+        "loadingMore": "Weitere werden geladen…",
+        "loadMore": "Mehr laden",
+        "statuses": {
+          "pending": "Autorisierung ausstehend",
+          "commercially_authorized": "Kommerziell autorisiert",
+          "provisioning": "Bereitstellung",
+          "partially_failed": "Teilweise fehlgeschlagen",
+          "active": "Aktiv",
+          "suspended": "Ausgesetzt",
+          "expired": "Abgelaufen",
+          "cancelled": "Storniert",
+          "all": "Alle Bestellungen"
+        }
+      }
     },
     "systemHealth": {
       "title": "Systemstatus",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "Rezertifizierungssperre aufheben (zweite Genehmigung)…",
         "requireRecertification": "Rezertifizierung erforderlich…",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "Abgeblendete Aktionen benennen beim Bewegen des Mauszeigers ihre Blockierungsregel – dieselbe Aktivierungskarte, die auch tutor-svc erzwingt (eine abgeblendete Schaltfläche ist eine Regel, keine fehlende Funktion). Tötungs-/Wiederherstellungs-, Bühnen- und Werkzeugaktionen sind verstärkt geschützt; rollback_model/retire_adapter bleiben abwesend, da noch kein Modellartefakt pro Tutor bereitgestellt wird.",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "Schreibgeschützter Platz – für die Steuerung ist ein verwalteter Platz erforderlich (Platform Super Admin, Sicherheit und Vertrauen), und tutor-svc autorisiert jeden Anruf erneut.",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "Schreibgeschützter Platz – Steuerungen erfordern Platform Super Admin (PLATFORM_ADMIN), und tutor-svc autorisiert jeden Aufruf erneut.",
         "auditTrail": "Audit-Trail",
         "everyMutationHereLandsAHashChainedAuditEvent": "Jede Mutation hier führt zu einem Hash-verketteten Audit-Ereignis in tutor-svc (Switch-Flips, Stufenänderungen, Tool-Kills, Vorfälle, Rezert-Holds) mit dem Operator, dem Grund und dem resultierenden Status. Bisher macht kein Ops-Lese-Endpunkt diese Zeilen verfügbar – dieses Panel verknüpft nichts, sondern rendert nur eine erfundene Zeitleiste.",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "Die Zeilen selbst (Kontrolle, Lebenszyklus, Tools, Vorfälle) sind die aktuellen, echten Datensätze – live von tutor-svc auf dieser Seite lesen.",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "Vorfall gespeichert — von tutor-svc bestätigt",
         "failed": "FEHLGESCHLAGEN – {action}: {error}. Kein Status geändert.",
         "updatedAtLabel": "Aktualisiert unter",
-        "markIncidentEllipsis": "Vorfall erfassen…"
+        "markIncidentEllipsis": "Vorfall erfassen…",
+        "readOnlyEscalation": "Sicherheit & Vertrauen besitzt auf dieser Konsole nur schreibgeschützte KI-Aufsicht. Tutor-Steuerung, Tool-Deaktivierung und Rollout-Aktionen sind in tutor-svc auf Platform Super Admin (PLATFORM_ADMIN) beschränkt."
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "zulässig ab {stages} – aktuelle Stufe ist {stage}",
         "blockedRecert": "Rezertifizierungssperre aktiv — höhere Stufen bleiben gesperrt, bis eine zweite genehmigende Person sie aufhebt"
-      }
+      },
+      "escalationBanner": "Schreibgeschützte Überwachungsansicht (KI-Lesezugriff): tutor-svc beschränkt Steuerungs-, Tool- und Lebenszyklus-Schreibvorgänge auf den Platform Super Admin (PLATFORM_ADMIN). Eskalieren Sie Kill-, Pause- oder Rollback-Anfragen an einen Platform Super Admin.",
+      "escalationLink": "Audit-Protokoll prüfen →"
     },
     "tutorDetail": {
       "title": "Tutor-Agent-Betrieb",

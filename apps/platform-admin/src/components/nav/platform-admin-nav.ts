@@ -84,6 +84,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "billing", href: "/platform/billing", icon: CreditCard },
       { navKey: "subscriptions", href: "/platform/subscriptions", icon: ReceiptText },
       { navKey: "coupons", href: "/platform/coupons", icon: TicketPercent },
+      { navKey: "campaigns", href: "/platform/coupons/campaigns", icon: Megaphone },
       { navKey: "padwaitlist", href: "/platform/pad-waitlist", icon: Tablet },
       { navKey: "collaboration-limits", href: "/platform/collaboration-limits", icon: SlidersHorizontal },
     ],

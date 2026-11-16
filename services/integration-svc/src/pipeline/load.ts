@@ -30,6 +30,61 @@ function serviceFor(kind: EntityKind): "identity" | "tenant" {
   return kind === "users" ? "identity" : "tenant";
 }
 
+export class RosterRoleConflictError extends Error {
+  readonly status = 409 as const;
+  readonly code: string;
+  readonly kind: EntityKind;
+  readonly sourcedId: string;
+
+  constructor(kind: EntityKind, sourcedId: string, code = "role_conflict", detail?: string) {
+    super(
+      detail
+        ? `roster conflict ${kind}/${sourcedId}: ${code} (${detail})`
+        : `roster conflict ${kind}/${sourcedId}: ${code}`,
+    );
+    this.name = "RosterRoleConflictError";
+    this.code = code;
+    this.kind = kind;
+    this.sourcedId = sourcedId;
+  }
+}
+
+export class RosterTransientError extends Error {
+  readonly status: number;
+  readonly kind: EntityKind;
+  readonly sourcedId: string;
+
+  constructor(status: number, kind: EntityKind, sourcedId: string, detail?: string) {
+    super(
+      detail
+        ? `roster transient ${kind}/${sourcedId} failed: ${status} (${detail})`
+        : `roster transient ${kind}/${sourcedId} failed: ${status}`,
+    );
+    this.name = "RosterTransientError";
+    this.status = status;
+    this.kind = kind;
+    this.sourcedId = sourcedId;
+  }
+}
+
+async function parseErrorPayload(res: Response): Promise<{ code?: string; message?: string }> {
+  try {
+    const json = (await res.json()) as Record<string, unknown> | null;
+    if (!json || typeof json !== "object") return {};
+    return {
+      code:
+        typeof json.code === "string"
+          ? json.code
+          : typeof json.error === "string"
+            ? json.error
+            : undefined,
+      message: typeof json.message === "string" ? json.message : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 export class HttpRosterWriter implements RosterWriter {
   constructor(
     private readonly cfg: HttpRosterWriterConfig,
@@ -60,7 +115,23 @@ export class HttpRosterWriter implements RosterWriter {
       headers: this.headers(),
       body: JSON.stringify({ tenantId: this.cfg.tenantId, provider: this.cfg.provider, record }),
     });
-    if (!res.ok) throw new Error(`roster upsert ${kind}/${record.sourcedId} failed: ${res.status}`);
+    if (!res.ok) {
+      const payload = await parseErrorPayload(res);
+      if (res.status === 409) {
+        throw new RosterRoleConflictError(
+          kind,
+          record.sourcedId,
+          payload.code ?? "role_conflict",
+          payload.message,
+        );
+      }
+      if (res.status === 408 || res.status === 429 || res.status >= 500) {
+        throw new RosterTransientError(res.status, kind, record.sourcedId, payload.message);
+      }
+      throw new Error(
+        `roster upsert ${kind}/${record.sourcedId} failed: ${res.status}${payload.code ? ` (${payload.code})` : ""}`,
+      );
+    }
   }
 
   async softDelete(
@@ -80,7 +151,21 @@ export class HttpRosterWriter implements RosterWriter {
       }),
     });
     if (!res.ok) {
-      throw new Error(`roster deactivate ${kind}/${record.sourcedId} failed: ${res.status}`);
+      const payload = await parseErrorPayload(res);
+      if (res.status === 409) {
+        throw new RosterRoleConflictError(
+          kind,
+          record.sourcedId,
+          payload.code ?? "role_conflict",
+          payload.message,
+        );
+      }
+      if (res.status === 408 || res.status === 429 || res.status >= 500) {
+        throw new RosterTransientError(res.status, kind, record.sourcedId, payload.message);
+      }
+      throw new Error(
+        `roster deactivate ${kind}/${record.sourcedId} failed: ${res.status}${payload.code ? ` (${payload.code})` : ""}`,
+      );
     }
   }
 }

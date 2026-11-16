@@ -44,6 +44,11 @@ import {
   listRosterMappingsSchema,
 } from "./connectors-schemas.js";
 import { integrationRouteLog } from "../lib/route-log.js";
+import {
+  listEffectiveConnectors,
+  providerPolicyRejection,
+  resolvePublishedProviderPolicy,
+} from "../lib/provider-policy.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -339,6 +344,16 @@ function buildAuthorizationUrl(
   return `${config.authUrl}?${params.toString()}`;
 }
 
+async function optionalAuth(req: any): Promise<any | null> {
+  const auth = req.headers?.authorization;
+  if (!auth?.startsWith("Bearer ")) return null;
+  try {
+    return await verifyJWT(auth.slice(7));
+  } catch {
+    return null;
+  }
+}
+
 export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: SyncQueue | null = null) {
   /**
    * Canvas OAuth2 (district Developer Key). Stores the instance + encrypted
@@ -350,10 +365,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     reply: any,
     input: {
       tenantId: string;
+      connectorId: string;
       credentials: any;
       connConfig: any;
       clientConnectionId?: unknown;
       connector: { name: string; category: string };
+      approvedOrigins?: string[];
     },
   ) {
     const user = request.user;
@@ -373,6 +390,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         .code(400)
         .send({ error: "The Canvas instance URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
     }
+    if (input.approvedOrigins && input.approvedOrigins.length > 0 && !input.approvedOrigins.includes(origin)) {
+      return reply.code(400).send({
+        error: "Canvas instance origin is not in the provider's approvedOrigins allowlist",
+        code: "origin_not_approved",
+      });
+    }
 
     const [existing] = await db
       .select()
@@ -380,7 +403,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       .where(
         and(
           eq(integrationConnections.tenantId, input.tenantId),
-          eq(integrationConnections.connectorId, "canvas_lms"),
+          eq(integrationConnections.connectorId, input.connectorId),
         ),
       )
       .orderBy(desc(integrationConnections.createdAt))
@@ -407,7 +430,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         .insert(integrationConnections)
         .values({
           tenantId: input.tenantId,
-          connectorId: "canvas_lms",
+          connectorId: input.connectorId,
           connectorName: input.connector.name,
           connectorType: input.connector.category,
           status: "pending",
@@ -424,7 +447,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     try {
       transaction = await createOAuthTransaction(db, {
         tenantId: input.tenantId,
-        connectorId: "canvas_lms",
+        connectorId: input.connectorId,
         initiatedBy: String(user.sub || user.userId || ""),
         authorization: String(request.headers.authorization || ""),
         redirectUri,
@@ -445,8 +468,19 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     };
   }
 
-  app.get("/api/integrations/connectors", { schema: listConnectorsSchema }, async () => {
-    return { connectors: connectorCatalog() };
+  app.get("/api/integrations/connectors", { schema: listConnectorsSchema }, async (request) => {
+    const authUser = await optionalAuth(request);
+    const queryTenant = (request.query as { tenantId?: string } | undefined)?.tenantId;
+    const isPlatformAdmin = authUser?.role === "PLATFORM_ADMIN";
+    const tenantId = isPlatformAdmin
+      ? queryTenant || (authUser?.tenantId as string | undefined)
+      : (authUser?.tenantId as string | undefined);
+    const connectors = await listEffectiveConnectors(db, tenantId, {
+      lmsWritesEnabled: lmsWritesEnabled(),
+      includePaused: true,
+      includeAllTenants: Boolean(isPlatformAdmin && !queryTenant),
+    });
+    return { connectors };
   });
 
   app.post(
@@ -554,7 +588,18 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     { schema: getConnectorSchema },
     async (request, reply) => {
       const { connectorId } = request.params as any;
-      const connector = connectorCatalog().find((c) => c.id === connectorId);
+      const authUser = await optionalAuth(request);
+      const queryTenant = (request.query as { tenantId?: string } | undefined)?.tenantId;
+      const isPlatformAdmin = authUser?.role === "PLATFORM_ADMIN";
+      const tenantId = isPlatformAdmin
+        ? queryTenant || (authUser?.tenantId as string | undefined)
+        : (authUser?.tenantId as string | undefined);
+      const catalog = await listEffectiveConnectors(db, tenantId, {
+        lmsWritesEnabled: lmsWritesEnabled(),
+        includePaused: true,
+        includeAllTenants: Boolean(isPlatformAdmin && !queryTenant),
+      });
+      const connector = catalog.find((c) => c.id === connectorId);
       if (!connector) return reply.code(404).send({ error: "Connector not found" });
       return connector;
     },
@@ -585,8 +630,15 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       }
       if (!tenantId) return reply.code(400).send({ error: "tenantId is required" });
 
+      const policy = await resolvePublishedProviderPolicy(db, connectorId, tenantId);
+      if (!policy) return reply.code(404).send({ error: "Connector not found" });
+      if (!policy.allowed) {
+        return reply.code(409).send(providerPolicyRejection(policy).body);
+      }
+      const adapterFamily = policy.adapterFamily;
+
       let connectionContext: { config?: unknown; creds?: unknown } | undefined;
-      if (connectorId === "canvas_lms") {
+      if (adapterFamily === "canvas_lms") {
         // Canvas re-authorization reuses the district's stored Developer Key.
         const [existing] = await db
           .select()
@@ -594,7 +646,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           .where(
             and(
               eq(integrationConnections.tenantId, tenantId),
-              eq(integrationConnections.connectorId, "canvas_lms"),
+              eq(integrationConnections.connectorId, connectorId),
             ),
           )
           .orderBy(desc(integrationConnections.createdAt))
@@ -606,7 +658,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           };
         }
       }
-      const config = getOAuthConfig(connectorId, connectionContext);
+      const config = getOAuthConfig(adapterFamily, connectionContext);
       if (!config) return reply.code(400).send({ error: "OAuth not supported for this connector" });
       if (!config.clientId || !config.clientSecret) {
         return reply.code(503).send({
@@ -657,6 +709,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         if (oauthError) return safeFailure(String(oauthError));
         if (typeof code !== "string" || !code) return safeFailure("missing_authorization_code");
 
+        const policy = await resolvePublishedProviderPolicy(db, transaction.connectorId, transaction.tenantId);
+        if (policy && !policy.allowed) {
+          return safeFailure(policy.reason);
+        }
+        const adapterFamily = policy?.adapterFamily ?? transaction.connectorId;
+
         const [existing] = await db
           .select()
           .from(integrationConnections)
@@ -670,11 +728,11 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           .limit(1);
         const live = existing && existing.status !== "disconnected" ? existing : null;
         const existingCreds =
-          transaction.connectorId === "canvas_lms" && live
+          adapterFamily === "canvas_lms" && live
             ? (decryptConnectionCredentials(live.credentials) as Record<string, unknown>)
             : {};
 
-        const config = getOAuthConfig(transaction.connectorId, {
+        const config = getOAuthConfig(adapterFamily, {
           config: live?.config,
           creds: existingCreds,
         });
@@ -702,10 +760,10 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         if (typeof tokens.access_token !== "string" || !tokens.access_token) {
           return safeFailure("provider_returned_no_access_token");
         }
-        const connector = CONNECTORS.find((item) => item.id === transaction.connectorId);
+        const connector = CONNECTORS.find((item) => item.id === adapterFamily);
         let storedCredentials: Record<string, unknown>;
         let configPatch: Record<string, unknown> = {};
-        if (transaction.connectorId === "clever") {
+        if (adapterFamily === "clever") {
           // The code-exchange token is a user (SSO) token; district sync
           // needs the district-app token. Store the district grant only.
           try {
@@ -757,7 +815,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
             .values({
               tenantId: transaction.tenantId,
               connectorId: transaction.connectorId,
-              connectorName: connector?.name || transaction.connectorId,
+              connectorName: policy?.displayName || connector?.name || transaction.connectorId,
               connectorType: connector?.category || "lms",
               status: "authorized",
               credentials: encryptedCredentials,
@@ -816,12 +874,23 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           .send({ error: "You can only manage integrations for your own tenant" });
       }
 
-      const connector = CONNECTORS.find((item) => item.id === connectorId);
-      if (!connector) return reply.code(404).send({ error: "Connector not found" });
-      if (connector.status === "coming_soon") {
-        return reply.code(400).send({ error: "This connector is not yet available" });
+      const policy = await resolvePublishedProviderPolicy(db, connectorId, tenantId);
+      if (!policy) return reply.code(404).send({ error: "Connector not found" });
+      if (!policy.allowed) {
+        return reply.code(409).send(providerPolicyRejection(policy).body);
       }
-      if (connector.authType === "oauth2") {
+      const adapterFamily = policy.adapterFamily;
+      const connectorMeta = CONNECTORS.find((item) => item.id === adapterFamily);
+      if (!connectorMeta) return reply.code(404).send({ error: "Connector not found" });
+      const connector = {
+        id: policy.canonicalId,
+        name: policy.displayName || connectorMeta.name,
+        category: connectorMeta.category,
+      };
+      if (
+        adapterFamily !== "canvas_lms" &&
+        (policy.authType === "oauth2" || connectorMeta.authType === "oauth2")
+      ) {
         return reply.code(409).send({
           error: "OAuth authorization is required for this connector",
           code: "OAUTH_AUTHORIZATION_REQUIRED",
@@ -839,24 +908,27 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           error: "Non-empty provider credentials are required before activation",
         });
       }
-      if (connectorId === "canvas_lms" && connConfig?.authMode === "oauth2") {
+      if (adapterFamily === "canvas_lms" && connConfig?.authMode === "oauth2") {
         return startCanvasOAuth(request, reply, {
           tenantId,
+          connectorId,
           credentials,
           connConfig,
           clientConnectionId,
           connector,
+          approvedOrigins: policy.approvedOrigins,
         });
       }
-      if (connectorId === "canvas_lms") {
+      if (adapterFamily === "canvas_lms") {
         const token = credentials?.apiToken || credentials?.accessToken;
         const canvasUrl = connConfig?.canvasUrl;
         if (typeof token !== "string" || token.trim().length < 8) {
           return reply.code(400).send({ error: "Canvas API token is required" });
         }
+        let parsedUrl: URL;
         try {
-          const url = new URL(String(canvasUrl));
-          if (url.protocol !== "https:") throw new Error("not https");
+          parsedUrl = new URL(String(canvasUrl));
+          if (parsedUrl.protocol !== "https:") throw new Error("not https");
         } catch {
           return reply.code(400).send({ error: "A valid HTTPS Canvas instance URL is required" });
         }
@@ -866,16 +938,23 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
             .code(400)
             .send({ error: "The Canvas instance URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
         }
+        if (policy.approvedOrigins.length > 0 && !policy.approvedOrigins.includes(parsedUrl.origin)) {
+          return reply.code(400).send({
+            error: "Canvas instance origin is not in the provider's approvedOrigins allowlist",
+            code: "origin_not_approved",
+          });
+        }
       }
-      if (connectorId === "powerschool") {
+      if (adapterFamily === "powerschool") {
         const token = credentials?.accessToken;
         const powerschoolUrl = connConfig?.powerschoolUrl;
         if (typeof token !== "string" || token.trim().length < 8) {
           return reply.code(400).send({ error: "PowerSchool access token is required" });
         }
+        let parsedUrl: URL;
         try {
-          const url = new URL(String(powerschoolUrl));
-          if (url.protocol !== "https:") throw new Error("not https");
+          parsedUrl = new URL(String(powerschoolUrl));
+          if (parsedUrl.protocol !== "https:") throw new Error("not https");
         } catch {
           return reply
             .code(400)
@@ -886,6 +965,12 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           return reply
             .code(400)
             .send({ error: "The PowerSchool server URL must be a public HTTPS host", code: `outbound_url.${rejection}` });
+        }
+        if (policy.approvedOrigins.length > 0 && !policy.approvedOrigins.includes(parsedUrl.origin)) {
+          return reply.code(400).send({
+            error: "PowerSchool server origin is not in the provider's approvedOrigins allowlist",
+            code: "origin_not_approved",
+          });
         }
       }
 
@@ -1036,6 +1121,10 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         return reply
           .code(400)
           .send({ error: `Cannot sync connection with status: ${connection.status}` });
+      }
+      const policy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+      if (policy && !policy.allowed) {
+        return reply.code(409).send(providerPolicyRejection(policy).body);
       }
       // Durable-queue path (PR3-P1-01): with a Redis-backed queue the API
       // tier ENQUEUES the job so accepted work survives a pod restart; the
@@ -1208,13 +1297,35 @@ export async function runSyncInBackground(
   const errors: any[] = [];
 
   try {
+    const policy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+    if (policy && !policy.allowed) {
+      await db
+        .update(integrationSyncLogs)
+        .set({
+          status: "failed",
+          errors: [{ message: `Sync blocked by provider policy: ${policy.reason}`, code: policy.reason }],
+          completedAt: new Date(),
+          durationMs: Date.now() - startTime,
+        })
+        .where(eq(integrationSyncLogs.id, syncLogId));
+      await db
+        .update(integrationConnections)
+        .set({
+          status: connection.status === "syncing" ? "active" : connection.status || "active",
+          updatedAt: new Date(),
+        })
+        .where(eq(integrationConnections.id, connection.id));
+      return;
+    }
+    const adapterFamily = policy?.adapterFamily ?? connection.connectorId;
+
     // Transparent envelope decryption (legacy plaintext rows pass through).
     let creds = decryptConnectionCredentials(connection.credentials) as any;
 
     // Refresh an expiring OAuth2 access token before the pull so a long-lived
     // connection doesn't fail once its initial token lapses. Rotated tokens are
     // persisted (re-encrypted) so the next sync starts fresh.
-    const refresh = await refreshOAuthCredsIfNeeded(connection.connectorId, creds, {
+    const refresh = await refreshOAuthCredsIfNeeded(adapterFamily, creds, {
       connectionConfig: connection.config,
     });
     if (refresh.refreshed) {
@@ -1231,7 +1342,7 @@ export async function runSyncInBackground(
       }
     }
 
-    switch (connection.connectorId) {
+    switch (adapterFamily) {
       case "google_classroom":
         const gcResult = await syncGoogleClassroom(db, connection, creds, fetch, opts.actor);
         recordsSynced = gcResult.synced;

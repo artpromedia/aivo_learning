@@ -77,10 +77,10 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // Public status page ops (WS5): manage is super-only because
     // status-page-svc itself only accepts PLATFORM_ADMIN writes.
     "status-page": "manage",
-    billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", seats: "manage",
+    billing: "manage", padwaitlist: "manage", subscriptions: "manage", coupons: "manage", campaigns: "manage", seats: "manage",
     "collaboration-limits": "manage", security: "manage", "ai-governance": "manage",
-    // Tutor Agent Operations (design program Phase 5): same seats as
-    // ai-governance — governing the tutor agents is the same trust family.
+    // Tutor Agent Operations (design program Phase 5): control mutations
+    // require PLATFORM_ADMIN + AiAdmin/Security; Security seat is read-only.
     "tutor-ops": "manage",
     "model-readiness": "manage",
     "generation-health": "manage",
@@ -124,12 +124,12 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   },
   finance: {
     overview: "read", notifications: "read", billing: "manage", padwaitlist: "manage", subscriptions: "manage",
-    coupons: "manage", seats: "manage", "collaboration-limits": "manage", tenants: "read",
+    coupons: "manage", campaigns: "manage", seats: "manage", "collaboration-limits": "manage", tenants: "read",
     compliance: "read", exports: "read", integrations: "read",
   },
   sales: {
     overview: "read", notifications: "read", tenants: "manage", billing: "read", padwaitlist: "read", subscriptions: "read",
-    coupons: "read", seats: "read", "collaboration-limits": "read", provision: "manage",
+    coupons: "read", campaigns: "read", seats: "read", "collaboration-limits": "read", provision: "manage",
     integrations: "read",
     // The sales inbox is the Sales/Revenue seat's own queue: assign, move the
     // lifecycle forward, retry a failed CRM handoff. Server-gated to the same
@@ -138,13 +138,14 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
   },
   marketing: {
     overview: "read", notifications: "read", content: "manage", corrections: "manage", "content-sufficiency": "manage", "curriculum-mappings": "manage", "item-bank": "manage", tenants: "read",
+    campaigns: "manage",
     "ai-governance": "read", "tutor-ops": "read", "model-readiness": "read", emails: "read",
     integrations: "read",
   },
   security: {
     overview: "read", notifications: "read", "status-page": "read", security: "manage", audit: "manage", compliance: "manage",
     impersonation: "manage", "ai-governance": "manage", "generation-health": "read", learners: "read",
-    "tutor-ops": "manage",
+    "tutor-ops": "read",
     "model-readiness": "read",
     "platform-config": "read", exports: "manage", "focus-ops": "read", integrations: "read",
     // Intel consoles: the design's Legal/Compliance seat (licence decisions,
@@ -272,11 +273,12 @@ export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
   padwaitlist: Permission.BillingManage,
   subscriptions: Permission.BillingManage,
   coupons: Permission.BillingManage,
+  campaigns: Permission.PriceCampaignsDraft,
   seats: Permission.BillingManage,
   "collaboration-limits": Permission.BillingManage,
   security: Permission.SecurityWrite,
   "ai-governance": Permission.SecurityWrite,
-  "tutor-ops": Permission.SecurityWrite,
+  "tutor-ops": Permission.All,
   compliance: Permission.ComplianceManage,
   audit: Permission.AuditWrite,
   "feature-flags": Permission.FeatureFlagsWrite,
@@ -292,6 +294,7 @@ export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
   "status-page": Permission.All,
   continuity: Permission.All,
   emails: Permission.SecurityWrite,
+  integrations: Permission.IntegrationsManage,
   "focus-ops": Permission.DeviceManage,
   access: Permission.RoleGrant,
   "intel-licenses": Permission.ComplianceManage,
@@ -311,7 +314,7 @@ export function navManagePermission(navKey: string): Permission | undefined {
 export const CAP_AREAS: { label: string; labelKey: string; keys: string[] }[] = [
   { label: "Overview", labelKey: "capabilities.overview", keys: ["overview"] },
   { label: "Tenancy", labelKey: "capabilities.tenancy", keys: ["tenants", "provision", "pilots", "leads", "learners", "learning-evidence", "collaboration-limits"] },
-  { label: "Billing", labelKey: "capabilities.billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
+  { label: "Billing", labelKey: "capabilities.billing", keys: ["billing", "subscriptions", "coupons", "campaigns", "seats", "padwaitlist"] },
   { label: "Trust & safety", labelKey: "capabilities.trust", keys: ["security", "ai-governance", "tutor-ops", "model-readiness", "generation-health", "compliance", "audit", "focus-ops"] },
   {
     label: "Platform ops", labelKey: "capabilities.operations",
@@ -365,6 +368,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   padwaitlist: Permission.BillingRead,
   subscriptions: Permission.BillingRead,
   coupons: Permission.BillingRead,
+  campaigns: Permission.PriceCampaignsRead,
   seats: Permission.TenantRead,
   // Visibility is a READ question — gating the console on the MANAGE
   // permission denied Sales/Finance read seats the matrix grants.

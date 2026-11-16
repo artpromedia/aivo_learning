@@ -148,7 +148,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerProviderRegistryRoutes(app, db ?? null);
   // C6 (WS3): operator per-tenant integration drill-down (tenants.read,
   // audited, freshness always present). Self-authenticating.
-  registerPlatformIntegrationRoutes(app, db ?? null);
+  registerPlatformIntegrationRoutes(app, db ?? null, options.queue ?? null);
   registerInternalInstructionalFocusRoutes(app, db ?? null);
   // IX04 grade passback: the outbox intake (service-token, self-authenticating)
   // and teacher LMS assignments (identity JWT, self-authenticating).

@@ -68,6 +68,29 @@ spec:
       ports:
         - protocol: TCP
           port: 3000
+    # Helm-deployed platform services (port 3000, app.kubernetes.io/name selector),
+    # including integration-svc for provider registry and integration diagnostics.
+    - to:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - admin-svc
+                  - assessment-svc
+                  - audit-svc
+                  - billing-svc
+                  - data-governance-svc
+                  - family-svc
+                  - identity-svc
+                  - integration-svc
+                  - learning-svc
+                  - model-serving-svc
+                  - status-page-svc
+                  - tutor-svc
+      ports:
+        - protocol: TCP
+          port: 3000
     # Outbound HTTPS for Cloudflare Access JWKS verification (cdn-cgi/access/certs).
     - to:
         - ipBlock: { cidr: 0.0.0.0/0 }

@@ -5,10 +5,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import { Badge } from "@/components/primitives";
 import { ChartDataTable } from "@/components/ui/charts";
 import {
-  revocationsSchema, tenantSchema, providerTenantsSchema, previewSchema, outcomesSchema, auditSchema,
+  revocationsSchema, tenantSchema, providerTenantsSchema, previewSchema, outcomesSchema, auditSchema, connectionLogsSchema,
 } from "@/lib/platform-api/cross-service-reads";
 
-type Kind = "revocations" | "tenant" | "provider" | "preview" | "outcomes" | "audit";
+type Kind = "revocations" | "tenant" | "provider" | "preview" | "outcomes" | "audit" | "connectionLogs";
 /** Every field `auditSchema` keeps on an audit item's `details`, in display order. */
 const AUDIT_DETAIL_KEYS = [
   "action", "reason", "paused", "killSwitch", "fromStage", "toStage", "fromRollout", "toRollout",
@@ -18,21 +18,23 @@ export function CrossServiceEvidence({ kind, data }: { kind: Kind; data: unknown
   const t = useTranslations("crossServiceReads");
   const format = useFormatter();
   const missing = t("fields.notRecorded");
+  const trField = (key: string, fallback: string) =>
+    t.has(`fields.${key}`) ? t(`fields.${key}`) : fallback;
   const date = (value: string | null) => value
     ? format.dateTime(new Date(value), { dateStyle: "medium", timeStyle: "short" }) : missing;
   const number = (value: number | null | undefined) => value == null ? missing : format.number(value);
   const field = (key: string) => t(`fields.${key}`);
   const table = (title: string, columns: string[], rows: ReactNode[][]) => (
     <div className="min-w-0 overflow-x-auto">
-      <ChartDataTable caption={t(title)} disclosureLabel={t(title)} headerTextClassName="text-xs" open
-        columns={columns.map(field)} rows={rows} emptyLabel={t("fields.empty")} />
+      <ChartDataTable caption={t.has(title) ? t(title) : title} disclosureLabel={t.has(title) ? t(title) : title} headerTextClassName="text-xs" open
+        columns={columns.map((c) => trField(c, c))} rows={rows} emptyLabel={t("fields.empty")} />
       {!rows.length ? <p className="mt-2 text-sm">{t("fields.empty")}</p> : null}
     </div>
   );
   const pill = (value: string) => {
-    const tone = ["connected", "operational", "fresh"].includes(value) ? "ok"
-      : ["error", "major_outage", "critical", "major"].includes(value) ? "danger"
-      : ["degraded", "stale", "degraded_performance", "partial_outage", "never_synced", "minor"].includes(value) ? "warn" : "neutral";
+    const tone = ["connected", "operational", "fresh", "completed", "succeeded"].includes(value) ? "ok"
+      : ["error", "major_outage", "critical", "major", "failed"].includes(value) ? "danger"
+      : ["degraded", "stale", "degraded_performance", "partial_outage", "never_synced", "minor", "partial"].includes(value) ? "warn" : "neutral";
     return <Badge tone={tone}>{t.has(`states.${value}`) ? t(`states.${value}`) : t("states.unknown")}</Badge>;
   };
   const actor = (role: string | null) => <span>{t("fields.actorUnknown")}{role ? <> · {role}</> : null}</span>;
@@ -40,8 +42,8 @@ export function CrossServiceEvidence({ kind, data }: { kind: Kind; data: unknown
     <div><dt className="font-bold">{field("readAt")}</dt><dd>{date(readAt)}</dd></div>
     {sourceAsOf !== undefined ? <div><dt className="font-bold">{field("sourceAsOf")}</dt><dd>{date(sourceAsOf)}</dd></div> : null}
   </dl>;
-  const paging = (total: number, nextCursor: string | null, truncated = false) => <p className="text-xs">
-    {t("fields.total", { count: total })} {nextCursor ? t("fields.more") : null} {truncated ? t("fields.truncated") : null}
+  const paging = (total: number | null, nextCursor: string | null, truncated = false) => <p className="text-xs">
+    {total != null ? `${t("fields.total", { count: total })} ` : ""}{nextCursor ? t("fields.more") : null} {truncated ? t("fields.truncated") : null}
   </p>;
 
   if (kind === "revocations") {
@@ -81,6 +83,29 @@ export function CrossServiceEvidence({ kind, data }: { kind: Kind; data: unknown
         date(item.lastSyncAt), date(item.lastSuccessfulSyncAt),
       ]))}
       {times(value.readAt, value.sourceAsOf)}{paging(value.total, value.nextCursor, value.truncated)}
+    </div>;
+  }
+  if (kind === "connectionLogs") {
+    const parsed = connectionLogsSchema.safeParse(data);
+    if (!parsed.success) return <p role="status">{t("unavailable")}</p>;
+    const value = parsed.data;
+    return <div className="space-y-3">
+      <p className="text-xs font-mono text-slate-600">{value.connectionId} · {value.providerId} · {value.source}</p>
+      {value.reauthRequired ? (
+        <p role="status" className="text-xs font-bold text-amber-800">
+          {trField("reauthRequired", "District reauthorization required")}
+          {value.remediationOwner ? ` (${value.remediationOwner})` : ""}
+        </p>
+      ) : null}
+      {table("connectionLogs", ["at", "action", "status", "synced", "failed", "detail"], value.items.map((item) => [
+        date(item.startedAt),
+        item.syncType,
+        pill(item.status),
+        number(item.recordsSynced),
+        number(item.recordsFailed),
+        item.errorSummaries.join("; ") || missing,
+      ]))}
+      {times(value.readAt)}{paging(null, value.nextCursor)}
     </div>;
   }
   if (kind === "preview") {
