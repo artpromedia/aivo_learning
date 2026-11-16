@@ -33,7 +33,7 @@ const CLOCK_3_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10
 const CLOCK_830_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='11' fill='#333' text-anchor='middle'><text x='50' y='17'>12</text><text x='87' y='54'>3</text><text x='50' y='92'>6</text><text x='13' y='54'>9</text></g><line x1='50' y1='50' x2='27' y2='56' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='86' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
 const SQUARE_FROM_TRIANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 95'><polygon points='10,10 70,10 10,70' fill='#3aa' stroke='#166'/><polygon points='95,25 95,85 35,85' fill='#a6c' stroke='#527'/><path d='M110 48h32' stroke='#333' stroke-width='3'/><polygon points='142,42 154,48 142,54' fill='#333'/><rect x='165' y='15' width='60' height='60' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><line x1='165' y1='75' x2='225' y2='15' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/></svg>`;
 const CUBES_13_MINUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 85'><g fill='#7b5' stroke='#352'><rect x='5' y='5' width='24' height='24'/><rect x='36' y='5' width='24' height='24'/><rect x='67' y='5' width='24' height='24'/><rect x='98' y='5' width='24' height='24'/><rect x='129' y='5' width='24' height='24'/><rect x='160' y='5' width='24' height='24'/><rect x='191' y='5' width='24' height='24'/><rect x='222' y='5' width='24' height='24'/><rect x='253' y='5' width='24' height='24'/><rect x='284' y='5' width='24' height='24'/><rect x='5' y='45' width='24' height='24'/><rect x='36' y='45' width='24' height='24'/><rect x='67' y='45' width='24' height='24'/></g><g stroke='#c22' stroke-width='4'><path d='M253 5l24 24M277 5l-24 24'/><path d='M284 5l24 24M308 5l-24 24'/><path d='M5 45l24 24M29 45l-24 24'/><path d='M36 45l24 24M60 45l-24 24'/><path d='M67 45l24 24M91 45l-24 24'/></g></svg>`;
-const FROG_COUNTERS_7_PLUS_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 95'><rect x='6' y='56' width='178' height='16' rx='7' fill='#a74' stroke='#742'/><g fill='#3a3' stroke='#151'><circle cx='20' cy='45' r='10'/><circle cx='45' cy='45' r='10'/><circle cx='70' cy='45' r='10'/><circle cx='95' cy='45' r='10'/><circle cx='120' cy='45' r='10'/><circle cx='145' cy='45' r='10'/><circle cx='170' cy='45' r='10'/></g><g fill='#9d4' stroke='#472'><circle cx='215' cy='28' r='10'/><circle cx='245' cy='28' r='10'/><circle cx='275' cy='28' r='10'/><circle cx='215' cy='62' r='10'/><circle cx='245' cy='62' r='10'/><circle cx='275' cy='62' r='10'/></g></svg>`;
+const FROG_COUNTERS_7_PLUS_4_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 95'><rect x='6' y='56' width='178' height='16' rx='7' fill='#a74' stroke='#742'/><g fill='#3a3' stroke='#151'><circle cx='20' cy='45' r='10'/><circle cx='45' cy='45' r='10'/><circle cx='70' cy='45' r='10'/><circle cx='95' cy='45' r='10'/><circle cx='120' cy='45' r='10'/><circle cx='145' cy='45' r='10'/><circle cx='170' cy='45' r='10'/></g><g fill='#9d4' stroke='#472'><circle cx='215' cy='28' r='10'/><circle cx='245' cy='28' r='10'/><circle cx='215' cy='62' r='10'/><circle cx='245' cy='62' r='10'/></g></svg>`;
 const RODS_47_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 225 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/><rect x='100' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20M100 18h20M100 26h20M100 34h20M100 42h20M100 50h20M100 58h20M100 66h20M100 74h20M100 82h20'/><g fill='#3a7' stroke='#153'><rect x='130' y='74' width='16' height='16'/><rect x='152' y='74' width='16' height='16'/><rect x='174' y='74' width='16' height='16'/><rect x='196' y='74' width='16' height='16'/><rect x='130' y='52' width='16' height='16'/><rect x='152' y='52' width='16' height='16'/><rect x='174' y='52' width='16' height='16'/></g></svg>`;
 const RODS_58_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 255 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/><rect x='100' y='10' width='20' height='80'/><rect x='130' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20M100 18h20M100 26h20M100 34h20M100 42h20M100 50h20M100 58h20M100 66h20M100 74h20M100 82h20M130 18h20M130 26h20M130 34h20M130 42h20M130 50h20M130 58h20M130 66h20M130 74h20M130 82h20'/><g fill='#3a7' stroke='#153'><rect x='160' y='74' width='16' height='16'/><rect x='182' y='74' width='16' height='16'/><rect x='204' y='74' width='16' height='16'/><rect x='226' y='74' width='16' height='16'/><rect x='160' y='52' width='16' height='16'/><rect x='182' y='52' width='16' height='16'/><rect x='204' y='52' width='16' height='16'/><rect x='226' y='52' width='16' height='16'/></g></svg>`;
 const BUNDLE_13_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 345 100'><g fill='#3a7' stroke='#153'><rect x='8' y='20' width='14' height='14'/><rect x='26' y='20' width='14' height='14'/><rect x='44' y='20' width='14' height='14'/><rect x='62' y='20' width='14' height='14'/><rect x='80' y='20' width='14' height='14'/><rect x='98' y='20' width='14' height='14'/><rect x='116' y='20' width='14' height='14'/><rect x='134' y='20' width='14' height='14'/><rect x='152' y='20' width='14' height='14'/><rect x='170' y='20' width='14' height='14'/><rect x='8' y='62' width='14' height='14'/><rect x='26' y='62' width='14' height='14'/><rect x='44' y='62' width='14' height='14'/></g><rect x='3' y='14' width='188' height='26' rx='6' fill='none' stroke='#c22' stroke-width='2' stroke-dasharray='6 4'/><path d='M202 50h30' stroke='#333' stroke-width='3'/><polygon points='232,44 244,50 232,56' fill='#333'/><g fill='#f90' stroke='#963'><rect x='255' y='10' width='20' height='80'/></g><path stroke='#963' d='M255 18h20M255 26h20M255 34h20M255 42h20M255 50h20M255 58h20M255 66h20M255 74h20M255 82h20'/><g fill='#3a7' stroke='#153'><rect x='285' y='74' width='16' height='16'/><rect x='305' y='74' width='16' height='16'/><rect x='325' y='74' width='16' height='16'/></g></svg>`;
@@ -53,7 +53,7 @@ const TRIANGLES_JOIN_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' view
 const HEXAGON_FILL_PIECES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 112'><polygon points='15,32 30,6 60,6 75,32' fill='#d55' stroke='#822' stroke-width='2'/><polygon points='22,42 52,42 67,68 37,68' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='30,80 60,80 45,106' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='160,56 175,30 205,30 220,56 205,82 175,82' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><path d='M160 56h60M190 56l15 26' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/></svg>`;
 const HOUSE_JOIN_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 115'><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='50' y='15'>A</text><text x='160' y='15'>B</text><text x='270' y='15'>C</text></g><rect x='30' y='66' width='40' height='40' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='30,54 70,54 50,24' fill='#4b6' stroke='#274' stroke-width='2'/><rect x='140' y='66' width='40' height='40' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='140,82 180,82 160,52' fill='#4b6' stroke='#274' stroke-width='2' fill-opacity='.75'/><rect x='250' y='66' width='40' height='40' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='250,66 290,66 270,36' fill='#4b6' stroke='#274' stroke-width='2'/></svg>`;
 const HEXAGON_FIVE_TRIANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 112'><polygon points='30,56 45,30 75,30 90,56 75,82 45,82' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><polygon points='60,56 30,56 45,30' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 45,30 75,30' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 75,30 90,56' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 90,56 75,82' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 75,82 45,82' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='125,69 155,69 140,43' fill='#4b6' stroke='#274' stroke-width='2'/><rect x='172' y='41' width='30' height='30' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='220,69 235,43 265,43 280,69' fill='#d55' stroke='#822' stroke-width='2'/></svg>`;
-const QUILT_DIAMONDS_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 370 125'><polygon points='54.5,55.93 24.5,55.93 39.5,29.93 69.5,29.93' fill='#e9a' stroke='#935' stroke-width='2'/><path d='M54.5 55.93L39.5 29.93' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='65,62 80,36 95,62 80,88' fill='#7cc' stroke='#277' stroke-width='2'/><path d='M65 62L95 62' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='54.5,68.07 69.5,94.07 39.5,94.07 24.5,68.07' fill='#fd6' stroke='#a80' stroke-width='2'/><path d='M54.5 68.07L39.5 94.07' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><path d='M108 62h20' stroke='#333' stroke-width='3'/><polygon points='128,56 140,62 128,68' fill='#333'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='178' y='20'>A</text><text x='255' y='20'>B</text><text x='333' y='20'>C</text></g><polygon points='152,88 204,88 178,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='222,88 262,88 288,43 248,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='307,66 320,43.47 346,43.47 359,66 346,88.53 320,88.53' fill='#fff' stroke='#333' stroke-width='2'/></svg>`;
+const QUILT_DIAMONDS_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 370 125'><polygon points='54.5,55.93 24.5,55.93 39.5,29.93 69.5,29.93' fill='#e9a' stroke='#935' stroke-width='2'/><path d='M54.5 55.93L39.5 29.93' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='65,62 80,36 95,62 80,88' fill='#7cc' stroke='#277' stroke-width='2'/><path d='M65 62L95 62' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='54.5,68.07 69.5,94.07 39.5,94.07 24.5,68.07' fill='#fd6' stroke='#a80' stroke-width='2'/><path d='M54.5 68.07L39.5 94.07' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><path d='M108 62h20' stroke='#333' stroke-width='3'/><polygon points='128,56 140,62 128,68' fill='#333'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='178' y='20'>A</text><text x='259' y='20'>B</text><text x='333' y='20'>C</text></g><polygon points='152,88 204,88 178,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='220,88 272,88 298,43 246,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='307,66 320,43.47 346,43.47 359,66 346,88.53 320,88.53' fill='#fff' stroke='#333' stroke-width='2'/></svg>`;
 const TRAPEZOID_FILL_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 125'><polygon points='137,34 152,8 182,8 197,34' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='62'>A</text><text x='165' y='62'>B</text><text x='278' y='62'>C</text></g><polygon points='20,104 50,104 35,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,104 90,104 75,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='122,104 152,104 167,78 137,78' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='178,104 208,104 193,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='230,104 260,104 275,78 245,78' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='282,104 312,104 327,78 297,78' fill='#59d' stroke='#247' stroke-width='2'/></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
@@ -154,10 +154,10 @@ const draft: Omit<ContentPack, "review"> = {
       alt: "Thirteen green squares in two rows; five of them are crossed out with red X marks, leaving eight plain squares.",
     },
     {
-      id: "img-frog-counters-7-plus-6",
+      id: "img-frog-counters-7-plus-4",
       kind: "inline_svg",
-      src: FROG_COUNTERS_7_PLUS_6_SVG,
-      alt: "Seven dark-green frog counters in a row on a brown log, and six light-green frog counters in two rows of three beside the log.",
+      src: FROG_COUNTERS_7_PLUS_4_SVG,
+      alt: "Seven dark-green frog counters in a row on a brown log, and four light-green frog counters in two rows of two beside the log.",
     },
     {
       id: "img-rods-47",
@@ -562,7 +562,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Let's add 43 + 30 together. 43 is 4 tens and 3 ones, and 30 is 3 more rods of ten. Count all the rods with me: 4 tens and 3 tens make 7 tens. The ones cubes did not change. What is 43 + 30?",
+        "Let's add 43 + 30 together. 43 is 4 tens and 3 ones, and 30 is 3 more rods of ten. Count all the rods with me: 4 tens and 3 tens make 7 tens. Now you look at the ones cubes. What is 43 + 30?",
       difficulty: "core",
       assetRefs: ["img-rods-43-plus-30"],
       choices: [
@@ -574,14 +574,15 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "43 plus 30. Tens: four and three make seven tens. Ones stay three. Tap the answer.",
+            prompt: "43 plus 30. Tens: four and three make seven tens. Now look at the ones cubes. Tap the answer.",
             responseMode: "pointing",
             supports: ["rods highlight as they are counted", "one-phrase prompt audio"],
           },
           NON_VERBAL: {
-            prompt: "Tap each of the seven rods, then the three cubes. Tap the number that shows 43 + 30.",
+            prompt:
+              "Tap each rod as the tens count plays. Then tap each ones cube once. Tap the number that shows 43 + 30.",
             responseMode: "selection",
-            supports: ["tap-each-object counting overlay", "large answer targets"],
+            supports: ["ones cubes mark silently when tapped", "large answer targets"],
           },
         },
       },
@@ -599,7 +600,7 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "shape-a", label: "Shape A, the big triangle", correct: false },
         { id: "shape-b", label: "Shape B, the hexagon", correct: false },
-        { id: "shape-c", label: "Shape C, the diamond", correct: true },
+        { id: "shape-c", label: "Shape C, the diamond — also called a rhombus", correct: true },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
@@ -690,28 +691,28 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Check time. 15 balloons are tied to the gate. 7 balloons float away. How many balloons are still tied to the gate?",
+        "Check time. 15 balloons are tied to the gate. 8 balloons float away. How many balloons are still tied to the gate?",
       difficulty: "core",
       tags: [
-        "misconception:c22:adds-instead-of-subtracting",
-        "misconception:c9:counts-back-from-the-start-number",
+        "misconception:c23:adds-instead-of-subtracting",
+        "misconception:c8:counts-back-from-the-start-number",
       ],
       choices: [
-        { id: "c9", label: "9", correct: false },
-        { id: "c22", label: "22", correct: false },
-        { id: "c8", label: "8", correct: true },
+        { id: "c8", label: "8", correct: false },
+        { id: "c23", label: "23", correct: false },
+        { id: "c7", label: "7", correct: true },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "15 balloons. 7 float away. Tap how many are left.",
+            prompt: "15 balloons. 8 float away. Tap how many are left.",
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
           NON_VERBAL: {
             prompt:
-              "15 balloons are on the gate. 7 float away. Tap the number that shows how many are still on the gate.",
+              "15 balloons are on the gate. 8 float away. Tap the number that shows how many are still on the gate.",
             responseMode: "selection",
             supports: ["balloon counters can be tapped to cross them off, with no spoken count", "large answer targets"],
           },
@@ -724,7 +725,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-math.1.NBT.B.2",
       type: "multiple_choice",
       phase: "formative_check",
-      prompt: "Quick check. A number has 7 tens and 5 ones. Which number is it?",
+      prompt: "Check: a number has 7 tens and 5 ones. Which number is it?",
       difficulty: "core",
       tags: [
         "misconception:c57:reverses-tens-and-ones",
@@ -1168,7 +1169,8 @@ const draft: Omit<ContentPack, "review"> = {
     },
     // ── independent practice added in 2.1.0 (K12-7, agent-authored) ──
     // Promoted from the nova draft supplement (was draft-math-1-oa-ind-01); see the review notes
-    // for the three fixes made on promotion.
+    // for the fixes made on promotion and in the independent red-team pass (the sum is now
+    // 7 + 4 = 11, so its key is no longer the worked example's 13).
     {
       id: "math-1-oa-ind-01",
       title: "Frogs on the log",
@@ -1176,25 +1178,25 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "There are 7 frogs on a log. Then 6 more frogs hop over to join them. How many frogs are there in all now?",
+        "There are 7 frogs on a log. Then 4 more frogs hop over to join them. How many frogs are there in all now?",
       difficulty: "core",
-      assetRefs: ["img-frog-counters-7-plus-6"],
+      assetRefs: ["img-frog-counters-7-plus-4"],
       choices: [
-        { id: "thirteen", label: "13", correct: true },
-        { id: "twelve", label: "12", correct: false },
-        { id: "one", label: "1", correct: false },
+        { id: "eleven", label: "11", correct: true },
+        { id: "ten", label: "10", correct: false },
+        { id: "three", label: "3", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "7 frogs. 6 more hop over. Tap how many frogs now.",
+            prompt: "7 frogs. 4 more hop over. Tap how many frogs now.",
             responseMode: "pointing",
             supports: ["frog counters highlight when touched", "one-phrase prompt audio"],
           },
           NON_VERBAL: {
             prompt:
-              "Seven frogs sit on the log and six more hop over. Tap each frog counter once to count them, then tap the number that tells how many frogs in all.",
+              "Seven frogs sit on the log and four more hop over. Tap each frog counter once to count them, then tap the number that tells how many frogs in all.",
             responseMode: "selection",
             supports: ["silent tap-to-count marking on the frog counters", "large number answer targets"],
           },
@@ -1447,36 +1449,38 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     // ── transfer added in 2.1.0 (K12-7, agent-authored); each is tagged with its context ──
-    // Promoted from the nova draft supplement (was draft-math-1-oa-trans-01); see the review notes
-    // for the two fixes made on promotion.
+    // Promoted from the nova draft supplement (was draft-math-1-oa-trans-01). The draft was a
+    // "how many more" compare story, a story type nothing in this pack teaches; the independent
+    // red-team pass replaced it with an add-to story (the taught type) in the same board-game
+    // context. See the review notes.
     {
       id: "math-1-oa-trans-01",
-      title: "Board-game points: how many more?",
+      title: "Board-game points: nine more",
       skillId: "ccss-math.1.OA.A.1",
       type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "New kind of problem! In a board game, Zoe has 15 points and Sam has 9 points. How many MORE points does Zoe have than Sam?",
+        "In a board game, Zoe has 5 points. On her next turn she scores 9 more points. How many points does Zoe have now?",
       difficulty: "stretch",
       tags: ["context:board-game"],
       choices: [
-        { id: "six", label: "6 more points", correct: true },
-        { id: "twentyfour", label: "24 more points", correct: false },
-        { id: "five", label: "5 more points", correct: false },
+        { id: "fourteen", label: "14 points", correct: true },
+        { id: "four", label: "4 points", correct: false },
+        { id: "thirteen", label: "13 points", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Zoe 15. Sam 9. How many more for Zoe? Tap the number.",
+            prompt: "Zoe has 5 points. She scores 9 more. Tap how many points now.",
             responseMode: "pointing",
-            supports: ["two counter rows can be lined up to compare", "one-phrase prompt audio"],
+            supports: ["point counters can be set out on request", "one-phrase prompt audio"],
           },
           NON_VERBAL: {
             prompt:
-              "Zoe has 15 counters and Sam has 9. Line the two rows up if you like, then tap how many more Zoe has.",
+              "Zoe has 5 points and scores 9 more. Tap the number that shows how many points Zoe has now.",
             responseMode: "selection",
-            supports: ["movable counter rows for Zoe and Sam", "large answer targets"],
+            supports: ["point counters can be tapped to count, with no spoken count", "large answer targets"],
           },
         },
       },
@@ -2062,7 +2066,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Chooses Set B after first trying another set against the outline.",
+                descriptor: "Chooses Set B after first choosing another set.",
               },
               { score: 3, label: "Secure", descriptor: "Chooses Set B on the first choice." },
             ],
@@ -2096,13 +2100,13 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt: "Fill the trapezoid. No gaps. Nothing sticking out. Tap the set that fits.",
             responseMode: "pointing",
-            supports: ["sets can be dragged onto the outline to try them", "one-phrase prompt audio"],
+            supports: ["each set enlarges on touch", "one-phrase prompt audio"],
           },
           NON_VERBAL: {
             prompt:
-              "Drag the pieces onto the dashed trapezoid to try them. Tap the set that fills it with no gaps and nothing sticking out.",
+              "Look at the dashed trapezoid. Tap the set of pieces that fills it with no gaps and nothing sticking out.",
             responseMode: "selection",
-            supports: ["sets can be dragged onto the outline to try them", "large set targets"],
+            supports: ["each set enlarges on touch", "large set targets"],
           },
         },
       },

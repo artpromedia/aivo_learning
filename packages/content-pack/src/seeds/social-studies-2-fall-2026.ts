@@ -102,12 +102,12 @@ function independence(done: string): Rubric["criteria"][number] {
       {
         score: 0,
         label: "With help",
-        descriptor: `An adult modeled, pointed to an answer, narrowed the choices or did part of it before the learner ${done}.`,
+        descriptor: `An adult modeled, pointed to an answer, narrowed the choices, gave a clue about the answer, gave more than one reminder or did part of it before the learner ${done}.`,
       },
       {
         score: 1,
-        label: "After one hint",
-        descriptor: `The learner ${done} after one repeat of the directions or one neutral reminder such as 'look again' or 'listen again', with no model.`,
+        label: "After one hint or a repeat",
+        descriptor: `The learner ${done} after one neutral reminder such as 'look again' or 'listen again', or after the directions were said again, with no model and no clue about the answer.`,
       },
       {
         score: 2,
@@ -414,7 +414,7 @@ const draft: Omit<ContentPack, "review"> = {
     },
     SUPPORTED: {
       description:
-        "The same tasks and the same choices, told in short steps with the key facts repeated just before the question. The adult models one example before a new kind of task (never on an independent, transfer or summative step), choice sets never exceed three, cards are offered one at a time, and repeats are unlimited.",
+        "The same tasks and the same choices, told in short steps with the key facts repeated just before the question. The adult models one example before a new kind of task (never on an independent, transfer or summative step), multiple-choice sets never exceed three, a match never offers more than four people, cards are offered one at a time, and repeats are unlimited.",
       supports: [
         "short numbered steps with a pause after each",
         "one modeled example before each new kind of task, then the adult waits",
@@ -502,8 +502,8 @@ const draft: Omit<ContentPack, "review"> = {
     {
       id: "ss2-img-cards-album-six",
       kind: "inline_svg",
-      src: cardGrid([FLAME_LAMP, BUS, NEWS_SCREEN, HORSE_CART, ELECTRIC_LIGHT, TOWN_CRIER], 3),
-      alt: "Six picture cards in two rows. Top row: a lamp with a flame, a bus, and a screen showing the news. Bottom row: a horse pulling a cart, an electric light, and a person ringing a hand bell and calling out.",
+      src: cardGrid([FLAME_LAMP, TOWN_CRIER, BUS, NEWS_SCREEN, HORSE_CART, ELECTRIC_LIGHT], 3),
+      alt: "Six picture cards in two rows. Top row: a lamp with a flame, a person ringing a hand bell and calling out, and a bus. Bottom row: a screen showing the news, a horse pulling a cart, and an electric light.",
     },
     {
       id: "ss2-img-trains",
@@ -550,7 +550,7 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss2-img-people-in-charge"],
       tags: ["context:school", "evidence-statement:1"],
       prompt:
-        "Welcome to Willow Street School. Every group needs people who are in charge, so that everyone stays safe, is treated fairly and can get things done. A person in charge is a helper with a job, and each one is responsible for something different. Look at the pictures. The teacher is in charge of one class and helps that class learn. The principal is in charge of the whole school and helps all the classes and teachers. The crossing guard is in charge of the street crossing and tells walkers when it is safe to cross. The mayor is the leader of a town or city and works with other people to look after things everyone shares, like parks and streets.",
+        "Welcome to Willow Street School. A school and a town have people who are in charge, so that everyone stays safe, is treated fairly and can get things done. A person in charge is a helper with a job, and each one is responsible for something different. Look at the pictures. The teacher is in charge of one class and helps that class learn. The principal is in charge of the whole school and helps all the classes and teachers. The crossing guard is in charge of the street crossing and tells walkers when it is safe to cross. The mayor is the leader of a town or city and works with other people to look after things everyone shares, like parks and streets.",
       adaptations: levels(
         variant(
           "Look at the four pictures, one at a time. Picture one: the teacher. The teacher is in charge of one class and helps that class learn. Picture two: the principal. The principal is in charge of the whole school. Picture three: the crossing guard. The crossing guard is in charge of the street crossing and tells walkers when it is safe to cross. Picture four: the mayor. The mayor is the leader of a town or city and helps look after things everyone shares, like parks and streets. Each one is a helper with a job. Each one is in charge of something different.",
@@ -711,7 +711,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "safe-to-step", label: "Tells walkers when it is safe to step into the road", value: GUARD, correct: true },
         { id: "story-seats", label: "Decides where Room 12 sits for story time", value: TEACHER, correct: true },
         { id: "parks-streets", label: "Leads the town and works with others on its parks and streets", value: MAYOR, correct: true },
-        { id: "writing-help", label: "Helps each child in Room 12 with their writing", value: TEACHER, correct: true },
+        { id: "bean-seeds", label: "Shows the children in Room 12 how to plant bean seeds", value: TEACHER, correct: true },
         { id: "every-class-teacher", label: "Makes sure every class in the school has a teacher", value: PRINCIPAL, correct: true },
         { id: "fire-drill-day", label: "Chooses the day for the whole-school fire drill", value: PRINCIPAL, correct: true },
       ],
@@ -863,27 +863,27 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss2-img-in-charge-where"],
       tags: ["context:school", "representation:pictorial"],
       prompt:
-        "Let's look at who is in charge in a new way, like a map. Put your finger on the small box in the middle. That is one classroom, Room 12, and the teacher is in charge there. Slide out to the big building around it. That is the whole school, and the principal is in charge of all of it. Slide down to the road by the gate. That is the crossing, where the crossing guard is in charge. Slide out to the whole picture. That is the town, where the mayor leads. So find where a problem is, and the place tells you the person. Now you try one step. A tap is dripping inside Room 12. Put your finger on that place. Who is in charge there?",
+        "Let's look at who is in charge in a new way, like a map. Put your finger on the small white box marked Room 12. That is one classroom, and the teacher is in charge there. Slide out to the big building around it. That is the whole school, and the principal is in charge of all of it. Slide down to the road by the gate. That is the crossing, where the crossing guard is in charge. Children never run into the road; they tell the crossing guard. Slide out to the whole picture. That is the town, where the mayor leads. So find where a problem is, and the place tells you the person. Now you try one step. A tap is dripping inside Room 12. Put your finger on that place. Who is in charge there?",
       choices: [
-        { id: "a", label: "The mayor", correct: false },
-        { id: "b", label: "The teacher", correct: true },
+        { id: "a", label: "The teacher", correct: true },
+        { id: "b", label: "The mayor", correct: false },
         { id: "c", label: "The crossing guard", correct: false },
       ],
       adaptations: levels(
         variant(
-          "Let's look at who is in charge like a map, one place at a time. Place one: the small box in the middle. That is Room 12. The teacher is in charge there. Place two: the big building around it. That is the whole school. The principal is in charge of all of it. Place three: the road by the gate. That is the crossing. The crossing guard is in charge there. Place four: the whole picture. That is the town, where the mayor leads. First find where a problem is. The place tells you the person. Now you try. A tap is dripping inside Room 12. Put your finger on that place. Who is in charge there?",
+          "Let's look at who is in charge like a map, one place at a time. Place one: the small white box marked Room 12. That is one classroom. The teacher is in charge there. Place two: the big building around it. That is the whole school. The principal is in charge of all of it. Place three: the road by the gate. That is the crossing. The crossing guard is in charge there. Children never run into the road; they tell the crossing guard. Place four: the whole picture. That is the town, where the mayor leads. First find where a problem is. The place tells you the person. Now you try. A tap is dripping inside Room 12. Put your finger on that place. Who is in charge there?",
           "selection",
           "the adult moves a finger from place to place on the picture with the learner",
           STEPS,
         ),
         variant(
-          "Find the place, find the person. Room 12: the teacher. The whole school: the principal. The crossing: the crossing guard. The town: the mayor. Now: a tap drips inside Room 12. Who is in charge there? Tap or point.",
+          "Find the place, find the person. Room 12: the teacher. The whole school: the principal. The crossing: the crossing guard. Never run into the road; tell the crossing guard. The town: the mayor. Now: a tap drips inside Room 12. Who is in charge there? Tap or point.",
           "selection",
           "the learner may point to the person in the picture; the adult taps the matching choice",
           POINT_OK,
         ),
         variant(
-          "Look at the picture. The small box is Room 12, where the teacher is in charge. The big building is the whole school, where the principal is in charge. The road is the crossing, where the crossing guard is in charge. The whole picture is the town, where the mayor leads. A tap is dripping inside Room 12. Who is in charge there? Point to, look at or tap your answer.",
+          "Look at the picture. The small box is Room 12, where the teacher is in charge. The big building is the whole school, where the principal is in charge. The road is the crossing, where the crossing guard is in charge. Children never run into the road; they tell the crossing guard. The whole picture is the town, where the mayor leads. A tap is dripping inside Room 12. Who is in charge there? Point to, look at or tap your answer.",
           "selection",
           "the learner may point to the person in the picture; the adult taps the matching choice",
           GAZE,
@@ -938,7 +938,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Show what you know. Six new job cards are mixed up. Match each card to the person in charge whose job it is: the teacher, the principal, the crossing guard or the mayor.",
       choices: [
-        { id: "settle-turns", label: "Helps two classmates settle who goes first", value: TEACHER, correct: true },
+        { id: "counting-game", label: "Teaches the children in Room 12 a new counting game", value: TEACHER, correct: true },
         { id: "speak-for-school", label: "Speaks for the whole school when visitors come", value: PRINCIPAL, correct: true },
         { id: "hold-walkers", label: "Holds the walkers back until the road is clear", value: GUARD, correct: true },
         { id: "help-teachers", label: "Listens to all the teachers and helps them do their jobs", value: PRINCIPAL, correct: true },
@@ -1130,10 +1130,10 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss2-img-long-timeline"],
       tags: ["context:school-album", "evidence-statement:1"],
       prompt:
-        "You already know how to put events in order on a timeline: first, next, last. Now let's stretch the timeline out as far as it will go. At the start is long ago. Long ago means many, many years before you were born, before the oldest people you know were children. At the end is today. Look at the two bells from the Willow Street School album. Long ago, the teacher rang a bell by hand to start the school day, so the hand bell goes at the long-ago end. Today, an electric bell rings by itself, so it goes at the today end. Putting pictures at long ago or at today is time order too, just on a very long timeline.",
+        "You already know how to put events in order on a timeline: first, next, last. Now let's stretch the timeline out as far as it will go. At the start is long ago. Long ago means many, many years before you were born, before the oldest people you know were children. At the end is today. Look at the two bells from the Willow Street School album. Long ago, at many schools, a teacher rang a bell by hand to start the school day, so the hand bell goes at the long-ago end. Today, at many schools, an electric bell rings by itself, so it goes at the today end. Putting pictures at long ago or at today is time order too, just on a very long timeline.",
       adaptations: levels(
         variant(
-          "You already know how to put events in order: first, next, last. Now we stretch the timeline out. Look at the start of the line. That end is long ago. Long ago means many, many years before you were born. Look at the end of the line. That end is today. Now look at the two bells. Long ago, the teacher rang a bell by hand to start school. So the hand bell is at the long-ago end. Today, an electric bell rings by itself. So it is at the today end. This is time order too, on a very long timeline.",
+          "You already know how to put events in order: first, next, last. Now we stretch the timeline out. Look at the start of the line. That end is long ago. Long ago means many, many years before you were born. Look at the end of the line. That end is today. Now look at the two bells. Long ago, at many schools, a teacher rang a bell by hand to start school. So the hand bell is at the long-ago end. Today, at many schools, an electric bell rings by itself. So it is at the today end. This is time order too, on a very long timeline.",
           "pointing",
           "the adult moves a finger along the line from long ago to today",
           STEPS,
@@ -1177,13 +1177,13 @@ const draft: Omit<ContentPack, "review"> = {
           STEPS,
         ),
         variant(
-          "Compare long ago and today. Look for one thing different and one thing the same. Different: long ago a hand rang the bell; today electricity rings it. Same: the bell tells children school is starting. Point to different. Point to same.",
+          "Compare long ago and today. Look for one thing different and one thing the same. Different: long ago a hand rang the bell; today electricity rings it. Same: the bell tells children school is starting. Some people still do things the older way today. Point to different. Point to same.",
           "pointing",
           "the two rows of the chart are named one at a time",
           "pointing is a complete answer",
         ),
         variant(
-          "Look at the chart. The top row shows different: the hand bell and the electric bell do not ring the same way. The bottom row shows same: long ago and today, a bell tells children that school is starting. Touch or look at the row for different. Then touch or look at the row for same.",
+          "Look at the chart. The top row shows different: the hand bell and the electric bell do not ring the same way. The bottom row shows same: long ago and today, a bell tells children that school is starting. Some people still do things the older way today, too. Touch or look at the row for different. Then touch or look at the row for same.",
           "pointing",
           "the adult names one row at a time and waits",
           GAZE,
@@ -1200,7 +1200,7 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss2-img-cards-first-sort"],
       tags: ["context:school-album", "evidence-statement:1"],
       prompt:
-        "Let's sort four cards from the album onto the long timeline. Put each card in the 'Long ago' box or the 'Today' box. The cards are: a ship with sails crossing the sea, a child typing on a computer, an airplane crossing the sea, and a child writing with a pen dipped in ink. Clue: long ago, people crossed the sea on ships pushed by the wind.",
+        "Let's sort four cards from the album onto the long timeline. Put each card where it fits best: in the 'Long ago' box or the 'Today' box. The cards are: a ship with sails crossing the sea, a child typing on a computer, an airplane crossing the sea, and a child writing with a pen dipped in ink. Clue: long ago, people crossed the sea on ships pushed by the wind.",
       choices: [
         { id: "sail-ship", label: "A ship with sails crosses the sea", value: LONG_AGO },
         { id: "computer", label: "A child types on a computer", value: TODAY },
@@ -1209,19 +1209,19 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "Let's sort four cards from the album. There are two boxes: 'Long ago' and 'Today'. Here is a clue for the first card: long ago, people crossed the sea on ships pushed by the wind. Now listen to one card at a time and put it in its box. The cards are: a ship with sails crossing the sea, a child typing on a computer, an airplane crossing the sea, and a child writing with a pen dipped in ink.",
+          "Let's sort four cards from the album. There are two boxes: 'Long ago' and 'Today'. Here is a clue for the first card: long ago, people crossed the sea on ships pushed by the wind. Now listen to one card at a time and put it in the box where it fits best. The cards are: a ship with sails crossing the sea, a child typing on a computer, an airplane crossing the sea, and a child writing with a pen dipped in ink.",
           "manipulation",
           ONE_CARD,
           BOXES_NAMED,
         ),
         variant(
-          "Four cards: a ship with sails, a child typing on a computer, an airplane, a pen dipped in ink. Two boxes: 'Long ago' and 'Today'. Put each card in its box.",
+          "Four cards: a ship with sails, a child typing on a computer, an airplane, a pen dipped in ink. Two boxes: 'Long ago' and 'Today'. Put each card in the box where it fits best.",
           "manipulation",
           ONE_CARD,
           DRAG_OR_POINT,
         ),
         variant(
-          "The adult shows one card at a time: a ship with sails, a child typing on a computer, an airplane, and a pen dipped in ink. Drag each card to 'Long ago' or 'Today', or point to or look at the box.",
+          "The adult shows one card at a time: a ship with sails, a child typing on a computer, an airplane, and a pen dipped in ink. Drag each card to the box where it fits best, 'Long ago' or 'Today', or point to or look at that box.",
           "manipulation",
           PLACED_AS_SHOWN,
           "the two boxes stay in the same places for every card",
@@ -1275,30 +1275,30 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss2-img-cards-album-six"],
       tags: ["context:school-album", "evidence-statement:1"],
       prompt:
-        "Here are six cards from the Willow Street album, all mixed up. Two are about school, two are about travel, and two are about sharing news. Put each card in the 'Long ago' box or the 'Today' box.",
+        "Here are six cards from the Willow Street album, all mixed up. Two are about school, two are about travel, and two are about sharing news. Put each card where it fits best: in the 'Long ago' box or the 'Today' box.",
       choices: [
         { id: "flame-lamp", label: "A lamp with a flame lights the classroom", value: LONG_AGO, correct: true },
+        { id: "town-crier", label: "A town crier rings a bell and calls out the news in the street", value: LONG_AGO, correct: true },
         { id: "bus", label: "A bus takes people into town", value: TODAY, correct: true },
         { id: "news-screen", label: "People read the news on a screen", value: TODAY, correct: true },
         { id: "horse-cart", label: "A horse pulls a cart into town", value: LONG_AGO, correct: true },
         { id: "electric-light", label: "Electric lights shine in the classroom", value: TODAY, correct: true },
-        { id: "town-crier", label: "A town crier rings a bell and calls out the news in the street", value: LONG_AGO, correct: true },
       ],
       adaptations: levels(
         variant(
-          "Here are six cards from the Willow Street album, all mixed up. Two are about school. Two are about travel. Two are about sharing news. There are two boxes: 'Long ago' and 'Today'. Listen to one card at a time and put it in its box.",
+          "Here are six cards from the Willow Street album, all mixed up. Two are about school. Two are about travel. Two are about sharing news. There are two boxes: 'Long ago' and 'Today'. Listen to one card at a time and put it in the box where it fits best.",
           "selection",
           ONE_CARD,
           BOXES_NAMED,
         ),
         variant(
-          "Six album cards, mixed up. Two boxes: 'Long ago' and 'Today'. Hear a card. Put it in its box.",
+          "Six album cards, mixed up. Two boxes: 'Long ago' and 'Today'. Hear a card. Put it in the box where it fits best.",
           "selection",
           ONE_CARD,
           DRAG_OR_POINT,
         ),
         variant(
-          "The adult shows and reads one album card at a time. Drag each card to 'Long ago' or 'Today', or point to or look at the box.",
+          "The adult shows and reads one album card at a time. Drag each card to the box where it fits best, 'Long ago' or 'Today', or point to or look at that box.",
           "selection",
           PLACED_AS_SHOWN,
           "the two boxes stay in the same places for all six cards",
@@ -1317,8 +1317,8 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Look at two trains from the album. Long ago, a steam train puffed smoke as it pulled people from one town to the next. Today, an electric train carries people from one town to the next. Which sentence tells one thing that has stayed the same?",
       choices: [
-        { id: "a", label: "Long ago trains made smoke, and today's electric trains do not.", correct: false },
-        { id: "b", label: "People ride trains to get from town to town.", correct: true },
+        { id: "a", label: "People ride trains to get from town to town.", correct: true },
+        { id: "b", label: "Long ago trains made smoke, and today's electric trains do not.", correct: false },
         { id: "c", label: "Trains have always run on electricity.", correct: false },
       ],
       adaptations: levels(
@@ -1357,7 +1357,7 @@ const draft: Omit<ContentPack, "review"> = {
         "misconception:b:names-a-same-when-asked-for-a-difference",
       ],
       prompt:
-        "Look at two pictures of getting a drink at school. Long ago, at many schools, children pumped water from a well in the yard. Today, children drink from a water fountain inside the school. Which sentence names a real difference between long ago and today?",
+        "Look at two pictures of getting a drink at school. Long ago, at many schools, children pumped water from a well in the yard. Today, at many schools, children drink from a water fountain inside the school. Which sentence names a real difference between long ago and today?",
       choices: [
         { id: "a", label: "Long ago, children at school did not drink water.", correct: false },
         { id: "b", label: "Children get thirsty at school, long ago and today.", correct: false },
@@ -1365,19 +1365,19 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "Look at two pictures of getting a drink at school. First picture: long ago. At many schools, children pumped water from a well in the yard. Second picture: today. Children drink from a water fountain inside the school. Which sentence names a real difference between long ago and today?",
+          "Look at two pictures of getting a drink at school. First picture: long ago. At many schools, children pumped water from a well in the yard. Second picture: today. At many schools, children drink from a water fountain inside the school. Which sentence names a real difference between long ago and today?",
           "selection",
           "the adult points to the long-ago picture, then the today picture, while telling it",
           REPEAT,
         ),
         variant(
-          "Long ago: children pump water from a well outside. Today: a water fountain inside. Which sentence names a real difference? Tap or point.",
+          "Long ago, many schools: children pump water from a well outside. Today, many schools: a water fountain inside. Which sentence names a real difference? Tap or point.",
           "selection",
           READ_EACH,
           POINT_OK,
         ),
         variant(
-          "Long ago children pumped water from a well in the yard. Today children drink from a fountain inside the school. Which sentence names a real difference between long ago and today? Point to, look at or tap it.",
+          "Long ago, at many schools, children pumped water from a well in the yard. Today, at many schools, children drink from a fountain inside the school. Which sentence names a real difference between long ago and today? Point to, look at or tap it.",
           "selection",
           FIXED,
           GAZE,
@@ -1509,9 +1509,9 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss2-img-cards-new-six"],
       tags: ["context:school-album", "evidence-statement:1"],
       prompt:
-        "Show what you know. Six new cards from the album are mixed up: two about school, two about travel and two about sharing news. Put each card in the 'Long ago' box or the 'Today' box.",
+        "Show what you know. Six new cards from the album are mixed up: two about school, two about travel and two about sharing news. Put each card where it fits best: in the 'Long ago' box or the 'Today' box.",
       choices: [
-        { id: "ship-letter", label: "A letter crosses the sea on a ship and takes many weeks", value: LONG_AGO },
+        { id: "ship-letter", label: "A letter crosses the sea on a sailing ship and takes many weeks", value: LONG_AGO },
         { id: "backpack", label: "Children carry their books in a backpack", value: TODAY },
         { id: "horse-rider", label: "A person rides a horse to the next town", value: LONG_AGO },
         { id: "book-strap", label: "Children carry their books tied with a strap", value: LONG_AGO },
@@ -1532,19 +1532,19 @@ const draft: Omit<ContentPack, "review"> = {
       },
       adaptations: levels(
         variant(
-          "Show what you know. Six new cards from the album are mixed up. Two are about school. Two are about travel. Two are about sharing news. There are two boxes: 'Long ago' and 'Today'. Listen to one card at a time and put it in its box.",
+          "Show what you know. Six new cards from the album are mixed up. Two are about school. Two are about travel. Two are about sharing news. There are two boxes: 'Long ago' and 'Today'. Listen to one card at a time and put it in the box where it fits best.",
           "manipulation",
           ONE_CARD,
           BOXES_NAMED,
         ),
         variant(
-          "Six new album cards, mixed up. Two boxes: 'Long ago' and 'Today'. Hear a card. Put it in its box.",
+          "Six new album cards, mixed up. Two boxes: 'Long ago' and 'Today'. Hear a card. Put it in the box where it fits best.",
           "manipulation",
           ONE_CARD,
           DRAG_OR_POINT,
         ),
         variant(
-          "The adult shows and reads one new album card at a time. Drag each card to 'Long ago' or 'Today', or point to or look at the box.",
+          "The adult shows and reads one new album card at a time. Drag each card to the box where it fits best, 'Long ago' or 'Today', or point to or look at that box.",
           "manipulation",
           PLACED_AS_SHOWN,
           "the two boxes stay in the same places for all six cards",
@@ -1560,11 +1560,11 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       tags: ["context:school-album", "evidence-statement:1", "evidence-statement:2"],
       prompt:
-        "Show what you know. Think about how food travels to a town. Long ago, farmers brought food to the town market in carts pulled by animals. Today, trucks bring food from farms to shops and markets. Which answer gives one thing that is different and one thing that has stayed the same?",
+        "Show what you know. Think about how food travels to a town. Long ago, most farmers brought food to the town market in carts pulled by animals. Today, in most places, trucks bring food from farms to shops and markets. Which answer gives one thing that is different and one thing that has stayed the same?",
       choices: [
-        { id: "a", label: "Different: trucks carry the food now, not animal carts. Same: food comes from farms to the town.", correct: true },
+        { id: "a", label: "Different: most food comes by truck now, not by animal cart. Same: food comes from farms to the town.", correct: true },
         { id: "b", label: "Different: long ago people did not need food. Same: trucks carried food long ago too.", correct: false },
-        { id: "c", label: "Different: food comes from farms to the town. Same: trucks carry the food, not animal carts.", correct: false },
+        { id: "c", label: "Different: food comes from farms to the town. Same: most food comes by truck, not by animal cart.", correct: false },
       ],
       rubric: {
         criteria: [
@@ -1580,19 +1580,19 @@ const draft: Omit<ContentPack, "review"> = {
       },
       adaptations: levels(
         variant(
-          "Show what you know. Think about how food travels to a town. First, long ago: farmers brought food to the town market in carts pulled by animals. Next, today: trucks bring food from farms to shops and markets. Which answer gives one thing that is different and one thing that has stayed the same?",
+          "Show what you know. Think about how food travels to a town. First, long ago: most farmers brought food to the town market in carts pulled by animals. Next, today: in most places, trucks bring food from farms to shops and markets. Which answer gives one thing that is different and one thing that has stayed the same?",
           "selection",
           "the long-ago sentence and the today sentence are each said again on request",
           REPEAT,
         ),
         variant(
-          "Food for the town. Long ago: farmers bring it in carts pulled by animals. Today: trucks bring it from farms. Which answer has one thing different and one thing the same? Tap or point.",
+          "Food for the town. Long ago: most farmers bring it in carts pulled by animals. Today: in most places, trucks bring it from farms. Which answer has one thing different and one thing the same? Tap or point.",
           "selection",
           READ_EACH,
           POINT_OK,
         ),
         variant(
-          "Long ago farmers brought food to the town in carts pulled by animals. Today trucks bring food from farms to shops and markets. Which answer gives one thing that is different and one thing that has stayed the same? Point to, look at or tap it.",
+          "Long ago most farmers brought food to the town in carts pulled by animals. Today, in most places, trucks bring food from farms to shops and markets. Which answer gives one thing that is different and one thing that has stayed the same? Point to, look at or tap it.",
           "selection",
           FIXED,
           GAZE,

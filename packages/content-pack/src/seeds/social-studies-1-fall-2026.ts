@@ -98,12 +98,12 @@ function independence(done: string): Rubric["criteria"][number] {
       {
         score: 0,
         label: "With help",
-        descriptor: `An adult modeled, pointed to an answer, narrowed the choices or did part of it before the learner ${done}.`,
+        descriptor: `An adult modeled, pointed to an answer, narrowed the choices, gave a clue about the answer, gave more than one reminder or did part of it before the learner ${done}.`,
       },
       {
         score: 1,
-        label: "After one hint",
-        descriptor: `The learner ${done} after one repeat of the directions or one neutral reminder such as 'look again' or 'listen again', with no model.`,
+        label: "After one hint or a repeat",
+        descriptor: `The learner ${done} after one neutral reminder such as 'look again' or 'listen again', or after the directions were said again, with no model and no clue about the answer.`,
       },
       {
         score: 2,
@@ -345,7 +345,7 @@ const MAP_LIBRARY_SVG = svg(
     spot("diamond", ORANGE, 46, 124),
 );
 
-/** Community-garden map: gate at the bottom, pond, greenhouse, four spots. */
+/** Community-garden map: gate at the bottom, pond, greenhouse, four spots (the heart is beside the greenhouse). */
 const MAP_GARDEN_SVG = svg(
   240,
   170,
@@ -355,8 +355,8 @@ const MAP_GARDEN_SVG = svg(
     "<rect x='164' y='30' width='44' height='32' fill='#d8eef7' stroke='#4a7fb5' stroke-width='2'/><line x1='164' y1='46' x2='208' y2='46' stroke='#4a7fb5' stroke-width='1.5'/><line x1='186' y1='30' x2='186' y2='62' stroke='#4a7fb5' stroke-width='1.5'/>" +
     spot("circle", RED, 164, 132) +
     spot("square", BLUE, 60, 90) +
-    spot("star", YELLOW, 142, 46) +
-    spot("heart", PURPLE, 116, 92),
+    spot("heart", PURPLE, 142, 46) +
+    spot("star", YELLOW, 116, 92),
 );
 
 type MiniItem = (x0: number, y0: number) => string;
@@ -374,12 +374,13 @@ function threeMaps(tags: string[], shellOf: (x0: number, y0: number) => string, 
 }
 
 // Art room (formative check): door bottom wall on the right, window top wall on the left.
+// The paint shelf is a PURPLE box so that the brown door leaf is the only brown mark on the map.
 const artShell = (x0: number, y0: number): string => {
   const r: Box = { x: x0, y: y0, w: 90, h: 70 };
   return shell(r) + windowMark(r, "top", x0 + 10, x0 + 45, 6) + doorMark(r, "bottom", x0 + 68, 9);
 };
 const box = (dx: number, dy: number): MiniItem => (x0, y0) =>
-  `<rect x='${x0 + dx - 9}' y='${y0 + dy - 7}' width='18' height='14' fill='#8a5a33' stroke='#333' stroke-width='1.5'/>`;
+  `<rect x='${x0 + dx - 9}' y='${y0 + dy - 7}' width='18' height='14' fill='${PURPLE}' stroke='#333' stroke-width='1.5'/>`;
 const disc = (dx: number, dy: number): MiniItem => (x0, y0) =>
   `<circle cx='${x0 + dx}' cy='${y0 + dy}' r='9' fill='${GREEN}' stroke='#333' stroke-width='1.5'/>`;
 const tri = (dx: number, dy: number): MiniItem => (x0, y0) =>
@@ -394,6 +395,7 @@ const THREE_MAPS_ART_SVG = threeMaps(["A", "B", "C"], artShell, [
 ]);
 
 // Gym (summative): door top wall on the right, window bottom wall on the right half.
+// The bench is a GREEN bar so that it cannot be mistaken for the brown door leaf.
 const gymShell = (x0: number, y0: number): string => {
   const r: Box = { x: x0, y: y0, w: 90, h: 70 };
   return shell(r) + windowMark(r, "bottom", x0 + 48, x0 + 84, 6) + doorMark(r, "top", x0 + 68, 9);
@@ -403,7 +405,7 @@ const ball = (dx: number, dy: number): MiniItem => (x0, y0) =>
 const mats = (dx: number, dy: number): MiniItem => (x0, y0) =>
   `<rect x='${x0 + dx - 12}' y='${y0 + dy - 6}' width='24' height='12' fill='${RED}' stroke='#333' stroke-width='1.5'/>`;
 const bar = (dx: number, dy: number): MiniItem => (x0, y0) =>
-  `<rect x='${x0 + dx - 14}' y='${y0 + dy - 3.5}' width='28' height='7' fill='#8a5a33' stroke='#333' stroke-width='1.5'/>`;
+  `<rect x='${x0 + dx - 14}' y='${y0 + dy - 3.5}' width='28' height='7' fill='${GREEN}' stroke='#333' stroke-width='1.5'/>`;
 const THREE_MAPS_GYM_SVG = threeMaps(["1", "2", "3"], gymShell, [
   // 1: ball bin and bench have traded places
   [bar(36, 12), mats(66, 58), ball(16, 56)],
@@ -534,7 +536,11 @@ const ICON_BRIDGE =
 const ICON_SUITCASE =
   "<path d='M-6 -8 v-6 h12 v6' fill='none' stroke='#5b3f8a' stroke-width='3'/><rect x='-15' y='-8' width='30' height='22' rx='3' fill='#8e6bbf' stroke='#5b3f8a' stroke-width='2'/><line x1='-15' y1='1' x2='15' y2='1' stroke='#5b3f8a' stroke-width='2'/>";
 const ICON_TRAIN =
-  "<rect x='-22' y='-9' width='44' height='18' rx='4' fill='#3b78c2' stroke='#234a7a' stroke-width='2'/><rect x='-17' y='-5' width='8' height='7' fill='#cfe9f7'/><rect x='-5' y='-5' width='8' height='7' fill='#cfe9f7'/><rect x='7' y='-5' width='8' height='7' fill='#cfe9f7'/><circle cx='-12' cy='12' r='4' fill='#333'/><circle cx='12' cy='12' r='4' fill='#333'/><line x1='-25' y1='17' x2='25' y2='17' stroke='#777' stroke-width='2'/>";
+  "<line x1='-27' y1='16' x2='27' y2='16' stroke='#777' stroke-width='2'/><g stroke='#777' stroke-width='2'><line x1='-22' y1='16' x2='-22' y2='21'/><line x1='-11' y1='16' x2='-11' y2='21'/><line x1='0' y1='16' x2='0' y2='21'/><line x1='11' y1='16' x2='11' y2='21'/><line x1='22' y1='16' x2='22' y2='21'/></g>" +
+  "<rect x='-26' y='-6' width='22' height='15' rx='2' fill='#3b78c2' stroke='#234a7a' stroke-width='2'/><rect x='-22' y='-3' width='6' height='6' fill='#cfe9f7'/><rect x='-13' y='-3' width='6' height='6' fill='#cfe9f7'/>" +
+  "<line x1='-4' y1='5' x2='0' y2='5' stroke='#234a7a' stroke-width='2.5'/>" +
+  "<path d='M0 9 v-15 h14 q11 2 12 15 z' fill='#3b78c2' stroke='#234a7a' stroke-width='2'/><rect x='3' y='-3' width='6' height='6' fill='#cfe9f7'/><path d='M12 -3 h3 q5 1 6 6 h-9 z' fill='#cfe9f7'/>" +
+  "<circle cx='-21' cy='12' r='3.5' fill='#333'/><circle cx='-9' cy='12' r='3.5' fill='#333'/><circle cx='6' cy='12' r='3.5' fill='#333'/><circle cx='19' cy='12' r='3.5' fill='#333'/>";
 const ICON_MEET =
   "<circle cx='-6' cy='-11' r='7' fill='#c68642'/><path d='M-13 -12 a7 7 0 0 1 14 0 z' fill='#d0d0d0'/><rect x='-14' y='-4' width='16' height='23' rx='6' fill='#5aa469'/><circle cx='10' cy='-2' r='5.5' fill='#c68642'/><rect x='4' y='3' width='12' height='16' rx='5' fill='#f4a742'/><path d='M15 -11 C10 -15 12 -20 15 -17 C18 -20 20 -15 15 -11 Z' fill='#d9534f'/>";
 const ICON_DINNER =
@@ -692,19 +698,19 @@ const draft: Omit<ContentPack, "review"> = {
       id: "ss1-img-map-lunchroom",
       kind: "inline_svg",
       src: MAP_LUNCHROOM_SVG,
-      alt: "A map of a room from above. A brown door is on the left wall and a blue window stripe is on the top wall. There are three empty spots: a red circle right beside the door, a blue square in the middle and a green triangle under the window.",
+      alt: "A map of a room from above. A brown door is in the left wall, below its middle. A blue window stripe is in the top wall, toward the right. There are three empty spots: a red circle near the left wall, a blue square near the center of the room and a green triangle near the top wall, toward the right.",
     },
     {
       id: "ss1-img-map-library",
       kind: "inline_svg",
       src: MAP_LIBRARY_SVG,
-      alt: "A map of a room from above. A brown door is on the right wall and a blue window stripe is on the top wall. There are three empty spots: a yellow star under the window, a purple heart beside the door and an orange diamond in the bottom corner far from the door.",
+      alt: "A map of a room from above. A brown door is in the right wall, below its middle. A blue window stripe is in the top wall, toward the left. There are three empty spots: a yellow star near the top wall, toward the left; a purple heart near the right wall; and an orange diamond in the bottom left corner.",
     },
     {
       id: "ss1-img-three-maps-art",
       kind: "inline_svg",
       src: THREE_MAPS_ART_SVG,
-      alt: "Three small maps of one room, marked A, B and C. Each has a door at the bottom right and a window at the top left, with a brown box, a green circle and an orange triangle. On map A the brown box is under the window and the triangle is beside the door. On map B the brown box is beside the door, the green circle is in the middle and the triangle is under the window. On map C all three shapes sit in a row across the middle.",
+      alt: "Three small maps of one room, marked A, B and C. On each map a brown door is in the bottom wall, toward the right, and a blue window stripe is in the top wall, toward the left. Each map has a purple box, a green circle and an orange triangle. On map A the purple box is near the top left, the green circle is in the center and the orange triangle is near the bottom, toward the right. On map B the orange triangle is near the top left, the green circle is in the center and the purple box is near the bottom, toward the right. On map C the three shapes sit in a row across the center: the purple box on the left, the green circle in the center and the orange triangle on the right.",
     },
     {
       id: "ss1-img-trace-map",
@@ -716,13 +722,13 @@ const draft: Omit<ContentPack, "review"> = {
       id: "ss1-img-map-garden",
       kind: "inline_svg",
       src: MAP_GARDEN_SVG,
-      alt: "A map of a garden from above. A brown gate is at the bottom, a blue pond is at the top left and a glass greenhouse is at the top right. There are four empty spots: a red circle beside the gate, a blue square beside the pond, a yellow star right beside the greenhouse and a purple heart in the middle.",
+      alt: "A map of a garden from above. A brown gate is in the bottom edge, a blue pond is at the top left and a glass greenhouse is at the top right. There are four empty spots: a red circle near the bottom edge, to the right of the gate; a blue square on the left side, below the pond; a purple heart near the top, just to the left of the greenhouse; and a yellow star near the center.",
     },
     {
       id: "ss1-img-three-maps-gym",
       kind: "inline_svg",
       src: THREE_MAPS_GYM_SVG,
-      alt: "Three small maps of one room, marked 1, 2 and 3. Each has a door at the top right and a window at the bottom right, with a blue circle, a red box and a brown bar. On map 1 the brown bar is beside the door and the blue circle is in the bottom left corner. On map 2 the red box is beside the door and the blue circle is under the window. On map 3 the blue circle is beside the door, the red box is under the window and the brown bar is in the bottom left corner.",
+      alt: "Three small maps of one room, marked 1, 2 and 3. On each map a brown door is in the top wall, toward the right, and a blue window stripe is in the bottom wall, toward the right. Each map has a blue circle, a red box and a green bar. On map 1 the green bar is near the top, just to the left of the door; the red box is near the bottom right; and the blue circle is in the bottom left corner. On map 2 the red box is near the top, just to the left of the door; the blue circle is near the bottom right; and the green bar is in the bottom left corner. On map 3 the blue circle is near the top, just to the left of the door; the red box is near the bottom right; and the green bar is in the bottom left corner.",
     },
     {
       id: "ss1-img-timeline-mural",
@@ -806,7 +812,7 @@ const draft: Omit<ContentPack, "review"> = {
           { kind: "letter", text: "3" },
         ],
       ),
-      alt: "Three picture strips marked 1, 2 and 3, each with four pictures. Strip 1 shows a train, then a suitcase, then a grown-up and a child together, then a table with two bowls. Strip 2 shows a suitcase, then a train, then a grown-up and a child together, then a table with two bowls. Strip 3 shows the table with two bowls, then the grown-up and child, then the train, then the suitcase.",
+      alt: "Three picture strips marked 1, 2 and 3, each with four pictures. Strip 1 shows a train on a track, then a suitcase, then a grown-up and a child together, then a table with two bowls. Strip 2 shows a suitcase, then a train on a track, then a grown-up and a child together, then a table with two bowls. Strip 3 shows the table with two bowls, then the grown-up and child, then the train, then the suitcase.",
     },
   ],
   activities: [
@@ -823,22 +829,22 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss1-img-drums"],
       tags: ["context:classroom", "evidence-statement:1"],
       prompt:
-        "This is the Sunflower Room. It is music time, and four children want to play a drum. Count the children with me: one, two, three, four. Now count the drums: one, two. Two is fewer than four. There are not enough drums for every child to have one at the same time. When there is not enough of something for everyone, we say it is scarce, and people have to make a choice. Watch how I think. I check: does every child have a drum? No. So I pick a plan. Two children play first. Then they pass the drums to the other two. That is taking turns. Now all four children get to play.",
+        "This is the Sunflower Room. It is music time, and four children want to play a drum. Count the children with me: one, two, three, four. Now count the drums: one, two. Two is fewer than four. There are not enough drums for every child to have one at the same time. When there is not enough of something for everyone, we say it is scarce, and people have to make a choice. Watch how I think. I check: does every child have a drum? No. So I pick a plan. Two children play first. Then they pass the drums to the other two. That is taking turns. Now all four children get to play. Here is another good plan: two children play each drum together. That is sharing. Taking turns and sharing both let every child play.",
       adaptations: levels(
         variant(
-          "Look at the picture of the Sunflower Room. Step one: count the children. One, two, three, four. Step two: count the drums. One, two. Step three: think. Two drums are not enough for four children. Each child cannot have a drum at the same time, so the children need a plan. Here is a plan: two children play first, and then they pass the drums to the other two. That is called taking turns. With turns, all four children get to play.",
+          "Look at the picture of the Sunflower Room. Step one: count the children. One, two, three, four. Step two: count the drums. One, two. Step three: think. Two drums are not enough for four children. Each child cannot have a drum at the same time, so the children need a plan. Here is a plan: two children play first, and then they pass the drums to the other two. That is called taking turns. With turns, all four children get to play. Here is another plan: two children play each drum together. That is called sharing. With sharing, all four children get to play too.",
           "pointing",
           "the adult points to each child and each drum while counting",
           STEPS,
         ),
         variant(
-          "Look. Four children. Two drums. Not enough drums. So they take turns: two play first, then the other two. Point to the children. Now point to the drums.",
+          "Look. Four children. Two drums. Not enough drums. So they take turns: two play first, then the other two. Or they share: two children play each drum together. Point to the children. Now point to the drums.",
           "pointing",
           "short phrases with the picture on screen",
           "pointing is a complete answer",
         ),
         variant(
-          "Look at the picture: four children and two drums. There are not enough drums, so the children take turns. Touch or look at each child as the adult counts. Then touch or look at each drum.",
+          "Look at the picture: four children and two drums. There are not enough drums, so the children take turns, or two children share each drum. Touch or look at each child as the adult counts. Then touch or look at each drum.",
           "pointing",
           "the adult counts aloud while the learner touches or looks",
           GAZE,
@@ -893,7 +899,7 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss1-img-cushions"],
       tags: ["context:classroom", "evidence-statement:1"],
       prompt:
-        "It is story time in the Sunflower Room. Five children want to sit on a big cushion, but there are only three cushions. Which plan lets every child have a turn on a cushion? Clue: count the cushions, then count the children.",
+        "It is story time in the Sunflower Room. Five children want to sit on a big cushion, but there are only three cushions. Which plan lets every child get to sit on a cushion? Clue: count the cushions, then count the children.",
       choices: [
         { id: "a", label: "Take turns, so the other two children sit on a cushion next.", correct: true },
         { id: "b", label: "The first three children keep the cushions the whole time.", correct: false },
@@ -901,19 +907,19 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "It is story time. First, count the cushions: there are three. Next, count the children: there are five. Three cushions are not enough for five children. Now choose. Which plan lets every child have a turn on a cushion?",
+          "It is story time. First, count the cushions: there are three. Next, count the children: there are five. Three cushions are not enough for five children. Now choose. Which plan lets every child get to sit on a cushion?",
           "selection",
           "the adult counts the cushions and the children on the picture before the choices are read",
           REPEAT,
         ),
         variant(
-          "Five children. Three cushions. Not enough. Which plan gives every child a turn on a cushion? Tap it or point to it.",
+          "Five children. Three cushions. Not enough. Which plan lets every child sit on a cushion? Tap it or point to it.",
           "selection",
           READ_EACH,
           POINT_OK,
         ),
         variant(
-          "Five children want a cushion. There are three cushions. Which plan gives every child a turn? Point to, look at or tap the plan.",
+          "Five children want a cushion. There are three cushions. Which plan lets every child sit on a cushion? Point to, look at or tap the plan.",
           "selection",
           FIXED,
           GAZE,
@@ -973,7 +979,7 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss1-img-fish"],
       tags: ["context:classroom", "evidence-statement:1"],
       prompt:
-        "The Sunflower Room has a class fish. The fish needs just one feeding each day. Three children, Amara, Kofi and Mei, all want the feeding job. What can the class do so that all three children get to feed the fish?",
+        "The Sunflower Room has a class fish. The fish gets just one feeding each day, and no more. Three children, Amara, Kofi and Mei, all want the feeding job. What can the class do so that all three children get to feed the fish?",
       choices: [
         { id: "a", label: "Let all three feed the fish today, one after another.", correct: false },
         { id: "b", label: "Make a turn chart: a different child feeds the fish each day.", correct: true },
@@ -987,13 +993,13 @@ const draft: Omit<ContentPack, "review"> = {
           REPEAT,
         ),
         variant(
-          "One fish. One feeding each day. Three children want to feed it. What can the class do so all three get to feed the fish? Tap or point.",
+          "One fish. One feeding each day, no more. Three children want to feed it. What can the class do so all three get to feed the fish? Tap or point.",
           "selection",
           READ_EACH,
           POINT_OK,
         ),
         variant(
-          "The fish gets one feeding each day. Three children want the job. Which plan lets all three feed the fish? Point to, look at or tap the plan.",
+          "The fish gets one feeding each day, and no more. Three children want the job. Which plan lets all three feed the fish? Point to, look at or tap the plan.",
           "selection",
           FIXED,
           GAZE,
@@ -1366,7 +1372,7 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       tags: ["context:school-rooms", "evidence-statement:1"],
       prompt:
-        "Make a map of the table you are working at. Stand up and look straight down at it, like a bird. Draw the shape of the table top. Then draw three things that are on the table. If the table is empty, put three things on it first. Give each thing a little picture or a word, and put each one where it really is on the table.",
+        "Make a map of the table you are working at. Look straight down at it from above, like a bird. Draw the shape of the table top. Then draw three things that are on the table. If the table is empty, put three things on it first. Give each thing a little picture or a word, and put each one where it really is on the table.",
       rubric: {
         criteria: [
           accuracy(
@@ -1388,7 +1394,7 @@ const draft: Omit<ContentPack, "review"> = {
       },
       adaptations: levels(
         variant(
-          "Make a map of the table you are working at. Step one: stand up and look straight down at the table, like a bird. Step two: draw the shape of the table top. Step three: pick three things that are on the table. If the table is empty, put three things on it first. Step four: draw each thing, one at a time, with a little picture or a word, where it really is on the table.",
+          "Make a map of the table you are working at. Step one: look straight down at the table from above, like a bird. Step two: draw the shape of the table top. Step three: pick three things that are on the table. If the table is empty, put three things on it first. Step four: draw each thing, one at a time, with a little picture or a word, where it really is on the table.",
           "drawing",
           "steps given one at a time, each repeated as often as asked",
           "extra thinking and drawing time; nothing is timed",
@@ -1459,7 +1465,7 @@ const draft: Omit<ContentPack, "review"> = {
         "misconception:c:things-drawn-but-not-in-their-real-places",
       ],
       prompt:
-        "Here is the real art room. The paint shelf is right beside the door. The big table is in the middle of the room. The drying rack is under the window. Three children drew maps of the art room from above. On every map, the little brown door shows the door and the blue stripe shows the window. The brown box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
+        "Here is the real art room. The paint shelf is right beside the door. The big table is in the middle of the room. The drying rack is under the window. Three children drew maps of the art room from above. On every map, the little brown door shows the door and the blue stripe shows the window. The purple box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
       choices: [
         { id: "a", label: "Map A", correct: false },
         { id: "b", label: "Map B", correct: true },
@@ -1467,19 +1473,19 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "Here is the real art room. One: the paint shelf is right beside the door. Two: the big table is in the middle of the room. Three: the drying rack is under the window. Now look at the three maps, one map at a time. On every map, the little brown door shows the door and the blue stripe shows the window. The brown box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
+          "Here is the real art room. One: the paint shelf is right beside the door. Two: the big table is in the middle of the room. Three: the drying rack is under the window. Now look at the three maps, one map at a time. On every map, the little brown door shows the door and the blue stripe shows the window. The purple box is the paint shelf, the green circle is the big table, and the orange triangle is the drying rack. Which map shows the things where they really are: map A, map B or map C?",
           "selection",
           "the three facts about the real room are said again on request",
           REPEAT,
         ),
         variant(
-          "Real art room: paint shelf by the door. Big table in the middle. Drying rack under the window. On the maps: the little brown door is the door. The blue stripe is the window. Brown box is the shelf, green circle is the table, orange triangle is the rack. Which map is right: A, B or C? Tap or point.",
+          "Real art room: paint shelf by the door. Big table in the middle. Drying rack under the window. On the maps: the little brown door is the door. The blue stripe is the window. Purple box is the shelf, green circle is the table, orange triangle is the rack. Which map is right: A, B or C? Tap or point.",
           "selection",
           ON_PICTURE,
           POINT_OK,
         ),
         variant(
-          "In the real art room the paint shelf is beside the door, the big table is in the middle and the drying rack is under the window. On each map the little brown door is the door and the blue stripe is the window. The brown box is the shelf, the green circle is the table and the orange triangle is the rack. Which map shows them in their real places? Point to, look at or tap map A, map B or map C.",
+          "In the real art room the paint shelf is beside the door, the big table is in the middle and the drying rack is under the window. On each map the little brown door is the door and the blue stripe is the window. The purple box is the shelf, the green circle is the table and the orange triangle is the rack. Which map shows them in their real places? Point to, look at or tap map A, map B or map C.",
           "selection",
           ON_PICTURE,
           GAZE,
@@ -1537,8 +1543,8 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "a", label: "The red circle", correct: false },
         { id: "b", label: "The blue square", correct: false },
-        { id: "c", label: "The yellow star", correct: true },
-        { id: "d", label: "The purple heart", correct: false },
+        { id: "c", label: "The yellow star", correct: false },
+        { id: "d", label: "The purple heart", correct: true },
       ],
       adaptations: levels(
         variant(
@@ -1571,7 +1577,7 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["ss1-img-three-maps-gym"],
       tags: ["context:school-rooms", "evidence-statement:2"],
       prompt:
-        "Show what you know. Here is the real gym. The ball bin is right beside the door. The mats are under the window. The bench is in the corner far away from the door. Three children drew maps of the gym. On every map, the blue circle is the ball bin, the red box is the mats, and the brown bar is the bench. Which map shows the things where they really are: map 1, map 2 or map 3?",
+        "Show what you know. Here is the real gym. The ball bin is right beside the door. The mats are right by the window. The bench is in the corner far away from the door. Three children drew maps of the gym from above. On every map, the little brown door shows the door and the blue stripe shows the window. The blue circle is the ball bin, the red box is the mats, and the green bar is the bench. Which map shows the things where they really are: map 1, map 2 or map 3?",
       choices: [
         { id: "a", label: "Map 1", correct: false },
         { id: "b", label: "Map 2", correct: false },
@@ -1591,19 +1597,19 @@ const draft: Omit<ContentPack, "review"> = {
       },
       adaptations: levels(
         variant(
-          "Show what you know. Here is the real gym. One: the ball bin is right beside the door. Two: the mats are under the window. Three: the bench is in the corner far away from the door. Now look at the three maps, one map at a time. On every map, the blue circle is the ball bin, the red box is the mats, and the brown bar is the bench. Which map shows the things where they really are: map 1, map 2 or map 3?",
+          "Show what you know. Here is the real gym. One: the ball bin is right beside the door. Two: the mats are right by the window. Three: the bench is in the corner far away from the door. Now look at the three maps, one map at a time. On every map, the little brown door shows the door and the blue stripe shows the window. The blue circle is the ball bin, the red box is the mats, and the green bar is the bench. Which map shows the things where they really are: map 1, map 2 or map 3?",
           "selection",
           "the three facts about the real gym are said again on request",
           REPEAT,
         ),
         variant(
-          "Real gym: ball bin by the door. Mats under the window. Bench in the corner far from the door. On the maps: blue circle is the ball bin, red box is the mats, brown bar is the bench. Which map is right: 1, 2 or 3? Tap or point.",
+          "Real gym: ball bin by the door. Mats by the window. Bench in the corner far from the door. On the maps: the little brown door is the door. The blue stripe is the window. Blue circle is the ball bin, red box is the mats, green bar is the bench. Which map is right: 1, 2 or 3? Tap or point.",
           "selection",
           ON_PICTURE,
           POINT_OK,
         ),
         variant(
-          "In the real gym the ball bin is beside the door, the mats are under the window and the bench is in the corner far from the door. On each map the blue circle is the ball bin, the red box is the mats and the brown bar is the bench. Which map shows them in their real places? Point to, look at or tap map 1, map 2 or map 3.",
+          "In the real gym the ball bin is beside the door, the mats are by the window and the bench is in the corner far from the door. On each map the little brown door is the door and the blue stripe is the window. The blue circle is the ball bin, the red box is the mats and the green bar is the bench. Which map shows them in their real places? Point to, look at or tap map 1, map 2 or map 3.",
           "selection",
           ON_PICTURE,
           GAZE,
@@ -1619,7 +1625,7 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "stretch",
       tags: ["context:school-rooms", "evidence-statement:1"],
       prompt:
-        "Show what you know. Make a map of a place you know well. You choose the place: it could be where you eat, where you play or where you read. Draw the shape of the place from above. Then add at least three things that are really there. Give each thing a little picture or a word, and put each one where it really is.",
+        "Show what you know. Make a map of a place you know well. You choose the place: it could be where you eat, where you play or where you read. Pick a place you can look at today. Draw the shape of the place from above. Then add at least three things that are really there. Give each thing a little picture or a word, and put each one where it really is.",
       rubric: {
         criteria: [
           accuracy(
@@ -1641,19 +1647,19 @@ const draft: Omit<ContentPack, "review"> = {
       },
       adaptations: levels(
         variant(
-          "Show what you know. Make a map of a place you know well. Step one: choose your place. It could be where you eat, where you play or where you read. Step two: draw the shape of the place from above. Step three: add at least three things that are really there. Give each thing a little picture or a word. Step four: put each thing where it really is.",
+          "Show what you know. Make a map of a place you know well. Step one: choose your place. It could be where you eat, where you play or where you read. Pick a place you can look at today. Step two: draw the shape of the place from above. Step three: add at least three things that are really there. Give each thing a little picture or a word. Step four: put each thing where it really is.",
           "drawing",
           "steps given one at a time, each repeated as often as asked",
           "extra thinking and drawing time; nothing is timed",
         ),
         variant(
-          "Make a map of a place you know: where you eat, play or read. Draw its shape from above. Add three things that are really there. A little picture for each. Put each one where it really is.",
+          "Make a map of a place you know: where you eat, play or read. Pick a place you can look at today. Draw its shape from above. Add three things that are really there. A little picture for each. Put each one where it really is.",
           "drawing",
           "pictures can stand in for every word label",
           "the learner shows what each drawing is by pointing to the real thing",
         ),
         variant(
-          "Make a map of a place you know: where you eat, play or read. Draw its shape from above. Draw three things that are really there, each in its real spot. No words are needed. You can also build the map by placing picture cards or small blocks on a paper outline of the place.",
+          "Make a map of a place you know: where you eat, play or read. Pick a place you can look at today. Draw its shape from above. Draw three things that are really there, each in its real spot. No words are needed. You can also build the map by placing picture cards or small blocks on a paper outline of the place.",
           "drawing",
           "building the map with picture cards or blocks on a paper outline counts as making the map",
           "the learner shows what each mark is by pointing to or looking at the real thing",
@@ -1752,7 +1758,7 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "Kofi made three cards about his tooth. Listen to each card. Card one: the tooth fell out. Card two: the tooth felt wiggly. Card three: a new tooth grew in. Now ask yourself: what had to happen before the others? Which card goes first on the timeline?",
+          "Kofi made three cards about his tooth. Listen to each card. One card says: the tooth fell out. One card says: the tooth felt wiggly. One card says: a new tooth grew in. Now ask yourself: what had to happen before the others? Which card goes first on the timeline?",
           "selection",
           "the three cards are read again, one at a time, before the question",
           REPEAT,
@@ -1826,9 +1832,9 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Listen to what happened in the Sunflower Room. The class showed their puppet play to families. Before the show, the class practiced with the puppets. Before they could practice, the class made the puppets. Which event came last?",
       choices: [
-        { id: "a", label: "The class made the puppets.", correct: false },
-        { id: "b", label: "The class practiced with the puppets.", correct: false },
-        { id: "c", label: "The class showed the play to families.", correct: true },
+        { id: "a", label: "The class showed the play to families.", correct: true },
+        { id: "b", label: "The class made the puppets.", correct: false },
+        { id: "c", label: "The class practiced with the puppets.", correct: false },
       ],
       adaptations: levels(
         variant(
@@ -1917,13 +1923,13 @@ const draft: Omit<ContentPack, "review"> = {
           STEPS,
         ),
         variant(
-          "Two things at a time. Sock, then shoe. Sock is before. Shoe is after. Now hands: wet them with water, dry them with a towel. Which comes before? Tap or point.",
+          "Two things at a time. Sock, then shoe. Sock is before. Shoe is after. Now hands: dry them with a towel, wet them with water. Which comes before? Tap or point.",
           "selection",
           "the adult acts out each choice while naming it",
           POINT_OK,
         ),
         variant(
-          "Act it out: sock on, then shoe on. The sock comes before the shoe. Now act out washing hands. Which comes before: wetting your hands with water, or drying them with a towel? Point to, look at or tap your answer.",
+          "Act it out: sock on, then shoe on. The sock comes before the shoe. Now think about washing hands. Which comes before: drying your hands with a towel, or wetting them with water? Point to, look at or tap your answer.",
           "selection",
           "a real towel and a tap or bowl of water may be used to act it out",
           GAZE,

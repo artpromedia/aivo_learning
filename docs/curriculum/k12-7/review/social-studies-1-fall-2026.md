@@ -72,7 +72,7 @@ Notes on honesty of the variants:
 
 - **Independent, transfer and summative steps carry no added cue at any level.** The SUPPORTED variants there only re-chunk the base prompt and repeat facts the base prompt already states.
 - **Guided steps** keep their single cue at STANDARD and SUPPORTED. The LOW_VERBAL and NON_VERBAL guided variants keep it in short form ("Find the door."), fold it into the facts ("Five children. Three cushions. Not enough.") or drop it; none adds a second cue.
-- **Ordering items.** Where the base prompt names the pictures in a mixed order so that the learner must do the ordering, every variant names them in the same mixed order. (The red-team pass found two NON_VERBAL variants that had named the events in the correct order; both were rewritten.)
+- **Ordering items.** Where the base prompt names the pictures in a mixed order so that the learner must do the ordering, every variant names them in the same mixed order. (The authoring agent's own check found two NON_VERBAL variants that had named the events in the correct order; both were rewritten. The independent pass at the end of this note found two more variants of the same kind, in `ss1-his-reteach-01`, and rewrote them.)
 - **Drawing at NON_VERBAL.** The two map-making activities accept a map built with blocks or picture cards on a paper outline. The evidence statement itself says "draws or builds", so the construct does not change.
 
 ### PRE_SYMBOLIC
@@ -131,8 +131,8 @@ Found while checking the content against the serving code; none of it was change
 ## 8. Facts and figures a person should verify
 
 - **Needs and wants** (`ss1-eco-instruction-02`, `ss1-eco-guided-02`): "A need is something people must have to live and stay healthy, like food, water, clothes and a safe place to live." "Needs come first" is stated as the usual way people choose; confirm the wording suits your programs.
-- **A class fish needs "just one feeding each day"** (`ss1-eco-independent-01`) is a story premise, not animal-care advice.
-- **Map conventions**: a door drawn as a brown leaf with a dashed swing arc and a window as a blue stripe are this pack's own picture conventions, explained in the prompts. Maps are drawn from above with no compass directions and no left/right language.
+- **A class fish "gets just one feeding each day, and no more"** (`ss1-eco-independent-01`) is a story premise, not animal-care advice.
+- **Map conventions**: a door drawn as a brown leaf with a dashed swing arc and a window as a blue stripe are this pack's own picture conventions, explained in the prompts. On the two scored three-map pictures no other mark is brown (the art-room paint shelf is a purple box and the gym bench is a green bar); the worked-example map of the Sunflower Room does draw its coat hooks in brown, with a word label. Maps are drawn from above with no compass directions and no left/right language.
 - **Losing a tooth** (`ss1-his-guided-01`): wiggly, falls out, new tooth grows in.
 - All people and places are fictional. There are no dates, no real people and no brand names.
 
@@ -172,3 +172,62 @@ Exit 0. All three skills: 7/7 phases; STANDARD, SUPPORTED, LOW_VERBAL and NON_VE
 Also run by the agent, with scripts kept outside the repository: `tsc --noEmit -p packages/content-pack` (exit 0); a walk of every planned session (3 skills × 4 levels, 120 served steps) through `projectKSteps` and `scoreKAnswer`, confirming that each authored key scores correct, each distractor does not, no trivial position strategy scores the sort correct, no picture is dropped for a checksum, and each skill has a routed reteach step.
 
 Not run: any test that needs the pack registered in `packages/content-pack/src/seeds/index.ts` or listed in Chrono's `defaultContentPackRefs` (the coordinator owns both files), and no learner or adult has used the lessons.
+
+## Independent red-team pass
+
+Performed on 2026-11-16 by a second AI agent (`redteam-social-studies`) that did not write this pack. **This pass was also performed by an AI agent. It is not a human subject-specialist review**, and it does not change the review of record stated at the top of this note.
+
+### What was checked
+
+All 31 activities were read in full, with every SUPPORTED, LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC variant (31 of 31; none was skipped). For each one:
+
+- every key was re-derived before looking at the marked answer, and every number was compared across the prompt, the choices, each variant, the rubric and the picture;
+- each of the 26 pictures was traced from its coordinates and then rendered in headless Chromium at three times size and at the 160 px height the kindergarten stage uses, and compared with its prompt and its `alt`;
+- every scored step was walked through the real projection and scorer (`projectKStep`, `scoreKAnswer`) at the four Chrono levels: the authored key scores correct, every other choice does not, and no positional strategy scores the sort correct;
+- the six v3 bank items of each skill were read against every prompt and scenario;
+- the evidence statements in `social-studies-k12-depth` were compared with what each scored step measures.
+
+### Findings and what was changed
+
+No high-severity defect was found: no wrong key, no picture that contradicts its prompt, no unsafe advice, no variant that cannot be scored.
+
+| # | Severity | Finding | Change made |
+| --- | --- | --- | --- |
+| 1 | medium | `ss1-eco-summative-01` keys the plan "Two children ride in each wagon together" (sharing) as right, but the lesson taught only taking turns. Evidence statement 1 names both, and nothing may suggest one of them is the only right response. | `ss1-eco-instruction-01` now models sharing as a second good plan after taking turns, at all four levels ("two children play each drum together. That is sharing. Taking turns and sharing both let every child play"). |
+| 2 | medium | `ss1-his-reteach-01`: the LOW_VERBAL and NON_VERBAL variants named the two hand-washing events in the order they happen (wet, then dry), so "which comes before" could be answered by taking the first one named. Same class of leak the author had already fixed elsewhere. | Both variants now name them in the base prompt's order (dry, then wet). |
+| 3 | medium | `ss1-his-independent-02` ("Which event came last?") listed its choices in the order the events happened, so the last choice was the answer. | Choices reordered (showed, made, practiced); the key is now `a`. The order matches neither the telling nor the happening. |
+| 4 | medium | `ss1-geo-transfer-01` was keyed "The yellow star", the same label as the key of `ss1-geo-independent-02`. A transfer item must not be answerable by recalling an earlier key. | The star and the heart traded places on the garden map; the compost bin now belongs on the purple heart (`d`). Picture re-rendered and checked. |
+| 5 | medium | The `alt` text of five map pictures (`ss1-img-map-lunchroom`, `-map-library`, `-three-maps-art`, `-map-garden`, `-three-maps-gym`) stated the answer in the prompt's own words ("a red circle right beside the door"). | All five rewritten to say where each mark is on the page (near the left wall, near the top wall toward the right), so the listener still has to relate the spot to the door or window. |
+| 6 | medium | `ss1-geo-summative-01` did not say which marks are the door and the window (the check does), and its bench was a "brown bar" in exactly the brown of the door leaf, which `ss1-geo-transfer-01` itself calls "the brown bar". | The door-and-window sentence was added at every level; the bench is now a green bar; "under the window" became "right by the window" because this window is on the bottom wall of the map. |
+| 7 | low | `ss1-eco-independent-01`: "needs just one feeding each day" left the distractor "all three feed the fish today" arguable. Only the SUPPORTED variant said "and no more". | "and no more" added to the base, LOW_VERBAL and NON_VERBAL prompts. |
+| 8 | low | `ss1-eco-guided-01`: the question ("have a turn on a cushion") echoed the key ("Take turns…"), a second cue. | Question reworded at all levels ("get to sit on a cushion"). |
+| 9 | low | `ss1-his-guided-01` SUPPORTED numbered the cards "Card one, two, three" in an order that did not match the choices. | Numbering removed. |
+| 10 | low | `ss1-geo-independent-01` told the learner to "stand up". | Reworded to "look straight down at it from above". |
+| 11 | low | `ss1-geo-summative-02`: the rubric checks the map against the real place, but the prompt let the child choose a place the adult cannot see. | "Pick a place you can look at today" added at all levels. This also steers a learner at school to a school place. |
+| 12 | low | The independence criterion had no level for a learner who needed more than one repeat or reminder. | Level 0 now includes "more than one reminder" and a clue about the answer; level 1 covers one neutral reminder or the directions said again. Applies to all seven rubrics. |
+| 13 | low | `ss1-geo-check-01`: the paint shelf was a brown box beside a brown door. | The shelf is now a purple box (picture, prompt, variants, `alt`). |
+| 14 | low | The train in `ss1-img-strips-visit` read as a bus. | Redrawn as two coupled cars on a track. |
+
+Stale statements in sections 4 and 8 above were corrected to match (the note on ordering variants, the fish premise, the map colors).
+
+### Left for a human
+
+1. **Near-neighbors of the assessment bank.** No prompt or scenario is reused, but the bank's easier map item places three labels "by the door", "in the middle" and "by the window", and `ss1-geo-guided-01` and `ss1-geo-check-01` use the same three positions with other rooms and things. Decide whether that leaves the bank form fresh enough.
+2. **Selection stands in for performance.** Evidence statement 1 of Eco.1 says "in an acted-out scenario" and evidence statement 1 of His.1 says "places … event cards"; both are evidenced here by choosing a plan or a correctly ordered strip. The author explains why (section 7).
+3. **PRE_SYMBOLIC routines on keyed steps.** Two of the four routines sit on keyed guided-practice items. Chrono does not serve that level, so nothing is scored; if another tutor ever served this pack at PRE_SYMBOLIC, the facilitator text would appear above keyed choices.
+4. **The opening check reuses the worked example's numbers.** `ss1-eco-check-01` (four children, two scooters) is served before `ss1-eco-instruction-01` (four children, two drums). Not a leak in that order; a reviewer may prefer different numbers.
+5. **Box order.** The kindergarten stage shows the wagon-plan boxes as "Not every child gets a ride" then "Every child gets a ride", the reverse of the order the prompt names them.
+6. **Screen-reader access to the maps.** The rewritten `alt` texts no longer give the answer, which makes the map tasks harder by ear than by eye. Judge whether a tactile or described alternative is needed.
+7. **Needs and wants.** `ss1-eco-guided-02` marks "the toy robot, because it is more fun" as the answer not to choose. It is framed as needs first, not as wants being bad; confirm the wording.
+8. Everything in section 11 above still stands. The pictures were viewed in headless Chromium only, not on a device, and no learner or adult has used the lessons.
+
+### Verification after the changes
+
+```
+pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs \
+  packages/content-pack/src/seeds/social-studies-1-fall-2026.ts socialStudies1Fall2026 chrono
+```
+
+Exit 0. All three skills 7/7 phases and bound at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL; "✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse."
+
+Also run, with scripts kept outside the repository: `tsc --noEmit -p packages/content-pack` (exit 0); the scoring walk described above (both social-studies packs together: 648 checks, 0 problems, no picture dropped for a checksum). Not run: any test that reads the pack through the built registry (`packages/content-pack/dist`), which the coordinator rebuilds.

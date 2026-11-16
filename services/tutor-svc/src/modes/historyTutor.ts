@@ -45,6 +45,11 @@ export const historyTutor: TutorDefinition = defineTutor({
     "social-studies-k-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "social-studies-k-lessons-fall-2026",
+    // K12-7: the first grade-1 and grade-2 social-studies packs — the C3 K-2
+    // band indicators the sequence teaches at grade 1 (D2.Eco.1, D2.Geo.1,
+    // D2.His.1) and grade 2 (D2.Civ.1, D2.His.2).
+    "social-studies-1-fall-2026",
+    "social-studies-2-fall-2026",
     "history-3-5-fall-2026",
     "social-studies-6-8-fall-2026",
     "social-studies-9-12-fall-2026",

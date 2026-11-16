@@ -47,7 +47,7 @@ const PLAN_TAGS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 
 const HAND_PLAN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'><rect x='56' y='78' width='18' height='48' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2' transform='rotate(-40 65 102)'/><rect x='92' y='32' width='18' height='62' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='114' y='22' width='18' height='72' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='136' y='30' width='18' height='64' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='158' y='48' width='16' height='48' rx='8' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='82' y='84' width='98' height='58' rx='18' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><text x='101' y='52' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>1</text><text x='123' y='42' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>2</text><text x='145' y='50' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>3</text><text x='123' y='14' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>STEPS</text><text x='40' y='66' font-family='sans-serif' font-size='13' text-anchor='end' fill='#b03a2e' font-weight='bold'>GOAL</text><text x='182' y='64' font-family='sans-serif' font-size='13' text-anchor='start' fill='#2e7d32' font-weight='bold'>CHECK</text></svg>`;
 const SAVED_SHELF_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 140'><rect x='6' y='6' width='288' height='128' rx='12' fill='#3d4451'/><rect x='16' y='16' width='268' height='108' rx='4' fill='#eaf6ff'/><text x='150' y='32' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#123' font-weight='bold'>Saved drawings</text><rect x='28' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='48' y1='92' x2='80' y2='92' stroke='#5b3a1e' stroke-width='3'/><line x1='64' y1='92' x2='64' y2='62' stroke='#2e9e4f' stroke-width='3'/><ellipse cx='56' cy='68' rx='8' ry='4' fill='#4caf50'/><ellipse cx='72' cy='62' rx='8' ry='4' fill='#4caf50'/><rect x='114' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='134' y1='92' x2='166' y2='92' stroke='#5b3a1e' stroke-width='3'/><line x1='150' y1='92' x2='150' y2='62' stroke='#2e9e4f' stroke-width='3'/><ellipse cx='142' cy='68' rx='8' ry='4' fill='#4caf50'/><ellipse cx='158' cy='62' rx='8' ry='4' fill='#4caf50'/><rect x='200' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='220' y1='92' x2='252' y2='92' stroke='#5b3a1e' stroke-width='3'/><line x1='236' y1='92' x2='236' y2='62' stroke='#2e9e4f' stroke-width='3'/><ellipse cx='228' cy='68' rx='8' ry='4' fill='#4caf50'/><ellipse cx='244' cy='62' rx='8' ry='4' fill='#4caf50'/><rect x='57' y='105' width='14' height='14' fill='#2a6fdb'/><polygon points='150,104 142,119 158,119' fill='#2e9e4f'/><circle cx='236' cy='112' r='7' fill='#f08c1e'/></svg>`;
 const SUNFLOWER_SHELF_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 140'><rect x='6' y='6' width='288' height='128' rx='12' fill='#3d4451'/><rect x='16' y='16' width='268' height='108' rx='4' fill='#eaf6ff'/><text x='150' y='32' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#123' font-weight='bold'>Saved drawings</text><rect x='28' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='64' y1='96' x2='64' y2='72' stroke='#2e9e4f' stroke-width='3'/><circle cx='64' cy='62' r='12' fill='#f9c22e' stroke='#d4a017' stroke-width='2'/><circle cx='64' cy='62' r='5' fill='#6b3e12'/><rect x='114' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='150' y1='96' x2='150' y2='72' stroke='#2e9e4f' stroke-width='3'/><circle cx='150' cy='62' r='12' fill='#f9c22e' stroke='#d4a017' stroke-width='2'/><circle cx='150' cy='62' r='5' fill='#6b3e12'/><rect x='200' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='236' y1='96' x2='236' y2='72' stroke='#2e9e4f' stroke-width='3'/><circle cx='236' cy='62' r='12' fill='#f9c22e' stroke='#d4a017' stroke-width='2'/><circle cx='236' cy='62' r='5' fill='#6b3e12'/><path d='M64 121 C51 111 58 102 64 109 C70 102 77 111 64 121 Z' fill='#e23b2e'/><polygon points='150,104 158,112 150,120 142,112' fill='#8e44ad'/><rect x='233.5' y='104' width='5' height='16' fill='#2a6fdb'/><rect x='228' y='109.5' width='16' height='5' fill='#2a6fdb'/></svg>`;
-const FOLDER_BOARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120'><rect x='8' y='22' width='92' height='68' rx='3' fill='#fff' stroke='#555' stroke-width='3'/><path d='M34 60 Q52 34 76 48 Q62 76 34 60 Z' fill='#bfe8c7' stroke='#2e9e4f' stroke-width='3'/><line x1='34' y1='60' x2='76' y2='48' stroke='#2e9e4f' stroke-width='2'/><line x1='34' y1='60' x2='24' y2='66' stroke='#2e9e4f' stroke-width='3' stroke-linecap='round'/><text x='54' y='108' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>whiteboard</text><rect x='120' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='120' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='186' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='186' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='252' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='252' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><circle cx='149' cy='64' r='10' fill='#d63a2f'/><rect x='205' y='54' width='20' height='20' fill='#2a6fdb'/><polygon points='281,53 270,74 292,74' fill='#2e9e4f'/><text x='215' y='108' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>folders</text></svg>`;
+const FOLDER_BOARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120'><rect x='8' y='22' width='92' height='68' rx='3' fill='#fff' stroke='#555' stroke-width='3'/><g fill='#dbe9f6' stroke='#5a7ba6' stroke-width='6'><circle cx='40' cy='60' r='10'/><circle cx='54' cy='52' r='13'/><circle cx='68' cy='60' r='10'/><rect x='40' y='58' width='28' height='12'/></g><g fill='#dbe9f6'><circle cx='40' cy='60' r='10'/><circle cx='54' cy='52' r='13'/><circle cx='68' cy='60' r='10'/><rect x='40' y='58' width='28' height='12'/></g><text x='54' y='108' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>whiteboard</text><rect x='120' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='120' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='186' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='186' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='252' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='252' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><circle cx='149' cy='64' r='10' fill='#d63a2f'/><rect x='205' y='54' width='20' height='20' fill='#2a6fdb'/><polygon points='281,53 270,74 292,74' fill='#2e9e4f'/><text x='215' y='108' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>folders</text></svg>`;
 
 /** Shared exit-task criterion: supported performance is never recorded as independent. */
 const INDEPENDENCE: RubricCriterion = {
@@ -172,7 +172,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-folder-board",
       kind: "inline_svg",
       src: FOLDER_BOARD_SVG,
-      alt: "A small whiteboard with a leaf drawn on it, next to three paper folders that look the same. The folders have different stickers on the front: a red circle, a blue square and a green triangle.",
+      alt: "A small whiteboard with a cloud drawn on it, next to three paper folders that look the same. The folders have different stickers on the front: a red circle, a blue square and a green triangle.",
     },
   ],
   activities: [
@@ -310,9 +310,9 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       choices: [
         { id: "spade", label: "Pick up the small spade", value: "One clear step" },
-        { id: "everything", label: "Get everything ready", value: "Too big or fuzzy" },
-        { id: "corner", label: "Clean the whole garden corner", value: "Too big or fuzzy" },
+        { id: "things", label: "Put things where they go", value: "Too big or fuzzy" },
         { id: "packet", label: "Close the seed packet", value: "One clear step" },
+        { id: "corner", label: "Clean the whole garden corner", value: "Too big or fuzzy" },
       ],
       tags: ["context:class-garden"],
       adaptations: {
@@ -575,7 +575,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Watch me plan a program that waters our bean pot. GOAL: I draw Step-Bot watering the pot. STEPS: I put my clear cards in order: fill the can, carry the can, tip the can. CHECK: I ask, 'What will I see at the end if it worked?' Wet, dark soil. I draw it, with a check box beside it. Only now do I build. After Step-Bot runs my program, I look at the soil, because my check picture tells me what to look for. Wet? I mark the box: it worked. Still dry? Then I go back and fix my steps.",
+        "Watch me plan a program that waters our bean pot. GOAL: I draw the job, water pouring onto the pot. STEPS: I put my clear cards in order: fill the can, carry the can, tip the can. CHECK: I ask, 'What will I see at the end if it worked?' Wet, dark soil. I draw it, with a check box beside it. Only now do I build. After Step-Bot runs my program, I look at the soil, because my check picture tells me what to look for. Wet? I mark the box: it worked. Still dry? Then I go back and fix my steps.",
       difficulty: "intro",
       assetRefs: ["img-plan-board-watering"],
       tags: ["context:class-garden"],
@@ -636,9 +636,9 @@ const draft: Omit<ContentPack, "review"> = {
         "Your turn. Kofi is planning a program. GOAL: Step-Bot sweeps up the soil that spilled on the floor. STEPS: get the brush, sweep the soil into the pan, tip the pan into the bin. Kofi has not built anything yet. Which picture should go in his CHECK box?",
       difficulty: "core",
       choices: [
-        { id: "clean", label: "A clean floor with no soil", correct: true },
         { id: "brush", label: "Step-Bot holding the brush", correct: false },
         { id: "spill", label: "Soil spilled on the floor", correct: false },
+        { id: "clean", label: "A clean floor with no soil", correct: true },
       ],
       tags: ["context:class-garden"],
       adaptations: {
@@ -1028,10 +1028,10 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       choices: [
         { id: "spots", label: "Add the spots", value: "3" },
-        { id: "redraw", label: "Draw the butterfly again from the start", value: "NOT NEEDED" },
-        { id: "save", label: "Save the butterfly with a label", value: "1" },
         { id: "guess", label: "Guess which drawing is his", value: "NOT NEEDED" },
+        { id: "save", label: "Save the butterfly with a label", value: "1" },
         { id: "open", label: "Find his label and open that drawing", value: "2" },
+        { id: "redraw", label: "Draw the butterfly again from the start", value: "NOT NEEDED" },
       ],
       tags: ["context:garden-journal-drawings"],
       adaptations: {
@@ -1054,7 +1054,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Lena's saved drawing shows a pumpkin with no face. She opens it and draws a smile. Then she closes the app without saving. She opens the drawing again. What does Lena see?",
+        "Lena's drawing app keeps only what she saves. Her saved drawing shows a pumpkin with no face. She opens it and draws a smile. Then she closes the app without saving. She opens the drawing again. What does Lena see?",
       difficulty: "core",
       choices: [
         { id: "smile", label: "The pumpkin with the smile", correct: false },
@@ -1071,13 +1071,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Lena's saved pumpkin has no face. She draws a smile. She closes the app and does not save. She opens it again. What does she see? Listen to each choice, then touch one.",
+              "Lena's app keeps only what she saves. Her saved pumpkin has no face. She draws a smile. She closes the app and does not save. She opens it again. What does she see? Listen to each choice, then touch one.",
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"],
           },
           NON_VERBAL: {
             prompt:
-              "Saved: a pumpkin with no face. Lena adds a smile but does not save. Touch what she sees when she opens the drawing again.",
+              "Lena's app keeps only what she saves. Saved: a pumpkin with no face. Lena adds a smile but does not save. Touch what she sees when she opens the drawing again.",
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time; the learner touches, points to or looks at one", "no spoken response required"],
           },
@@ -1094,8 +1094,8 @@ const draft: Omit<ContentPack, "review"> = {
         "Kofi drew a watering can on the class tablet, saved it and named it Splash. Which of these is DATA that the tablet is keeping for Kofi?",
       difficulty: "core",
       choices: [
-        { id: "drawing", label: "His watering can drawing", correct: true },
         { id: "screen", label: "The tablet's glass screen", correct: false },
+        { id: "drawing", label: "His watering can drawing", correct: true },
         { id: "button", label: "The Save button in the app", correct: false },
       ],
       tags: [
@@ -1123,7 +1123,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's try it with a whiteboard and folders, with no tablet. The whiteboard is the screen. A folder is where things are kept. I draw a leaf on the whiteboard. To SAVE, I copy my leaf onto paper, put the paper in a folder and stick my label on the front: a blue square. The paper in the folder is my data. Now I add a stem on the whiteboard. Oh no, the whiteboard is wiped before I copy the stem onto my paper! Is everything gone? No. The folder still holds my leaf, with no stem. The leaf was saved. The stem was a change I did not save. Now you try one step. Three folders look the same: point to mine, the one with the blue square.",
+        "Let's try it with a whiteboard and folders, with no tablet. The whiteboard is the screen. A folder is where things are kept. I draw a cloud on the whiteboard. To SAVE, I copy my cloud onto paper, put the paper in a folder and stick my label on the front: a blue square. The paper in the folder is my data. Now I add raindrops on the whiteboard. Oh no, the whiteboard is wiped before I copy the raindrops onto my paper! Is everything gone? No. The folder still holds my cloud, with no raindrops. The cloud was saved. The raindrops were a change I did not save. Now you try one step. Three folders look the same: point to mine, the one with the blue square.",
       difficulty: "intro",
       assetRefs: ["img-folder-board"],
       tags: ["context:garden-journal-drawings"],
@@ -1132,7 +1132,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "No tablet. The whiteboard is the screen. A folder keeps things. I draw a leaf, copy it onto paper and put it in my folder with a blue square label. That is saving. The paper in the folder is data. I add a stem on the whiteboard. The board is wiped before I save. The folder still has the leaf with no stem. Your turn: point to the folder with the blue square.",
+              "No tablet. The whiteboard is the screen. A folder keeps things. I draw a cloud, copy it onto paper and put it in my folder with a blue square label. That is saving. The paper in the folder is data. I add raindrops on the whiteboard. The board is wiped before I save. The folder still has the cloud with no raindrops. Your turn: point to the folder with the blue square.",
             responseMode: "pointing",
             supports: ["picture of the whiteboard and the three folders", "real folders with stickers may be used in place of the picture"],
           },
@@ -1153,7 +1153,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "match",
       phase: "transfer",
       prompt:
-        "New place: the music corner. Amara taps a tune of five notes into the class tablet's music app. She saves it with the name Rain Song. Later she opens Rain Song and adds one more note, but the app is closed before she saves again. Sort each card: is it STORED AS DATA, or NOT STORED?",
+        "New place: the music corner. Amara taps a tune of five notes into the class tablet's music app. This app keeps only what is saved. She saves her tune with the name Rain Song. Later she opens Rain Song and adds one more note, but the app is closed before she saves again. Sort each card: is it STORED AS DATA, or NOT STORED?",
       difficulty: "stretch",
       choices: [
         { id: "extra", label: "The one extra note", value: "Not stored" },
@@ -1167,7 +1167,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "New place: the music app. Amara saves a five-note tune named Rain Song. Later she adds one more note, but the app closes before she saves again. Sort each card: stored as data, or not stored? Touch a card, then touch its bin.",
+              "New place: the music app. It keeps only what is saved. Amara saves a five-note tune named Rain Song. Later she adds one more note, but the app closes before she saves again. Sort each card: stored as data, or not stored? Touch a card, then touch its bin.",
             responseMode: "selection",
             supports: ["each card is read aloud before it is placed", "the two bins are named aloud before the learner starts"],
           },
@@ -1182,7 +1182,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "Show what you know. Kofi saved his worm drawing with the name Wiggle and an orange circle label. Today the shelf has three worm drawings that look the same. Kofi wants to give his worm a hat, and he wants the hat to still be there tomorrow. What should Kofi do?",
+        "Show what you know. Kofi saved his worm drawing with the name Wiggle and an orange circle sticker. Today the shelf has three worm drawings that look the same. Kofi wants to give his worm a hat, and he wants the hat to still be there tomorrow. What should Kofi do?",
       difficulty: "core",
       choices: [
         { id: "first-worm", label: "Open the first worm he sees, draw the hat, then save", correct: false },

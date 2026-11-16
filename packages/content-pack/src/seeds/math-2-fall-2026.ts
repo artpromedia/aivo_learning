@@ -39,27 +39,29 @@ const REGROUP_38_PLUS_25_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox=
 const TEN_FRAMES_7_PLUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 100'><g stroke='#333' fill='none'><rect x='5' y='5' width='150' height='60'/><path d='M35 5v60M65 5v60M95 5v60M125 5v60M5 35h150'/><rect x='180' y='5' width='150' height='60'/><path d='M210 5v60M240 5v60M270 5v60M300 5v60M180 35h150'/></g><g fill='#63c'><circle cx='20' cy='20' r='10'/><circle cx='50' cy='20' r='10'/><circle cx='80' cy='20' r='10'/><circle cx='110' cy='20' r='10'/><circle cx='140' cy='20' r='10'/><circle cx='20' cy='50' r='10'/><circle cx='50' cy='50' r='10'/></g><g fill='#e73'><circle cx='195' cy='20' r='10'/><circle cx='225' cy='20' r='10'/><circle cx='255' cy='20' r='10'/><circle cx='285' cy='20' r='10'/><circle cx='315' cy='20' r='10'/></g><path d='M225 34q-45 62-108 22' stroke='#c22' stroke-width='3' fill='none'/><polygon points='112,48 127,52 118,63' fill='#c22'/></svg>`;
 const TEN_FRAMES_8_PLUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 72'><g stroke='#333' fill='none'><rect x='5' y='5' width='150' height='60'/><path d='M35 5v60M65 5v60M95 5v60M125 5v60M5 35h150'/><rect x='180' y='5' width='150' height='60'/><path d='M210 5v60M240 5v60M270 5v60M300 5v60M180 35h150'/></g><g fill='#63c'><circle cx='20' cy='20' r='10'/><circle cx='50' cy='20' r='10'/><circle cx='80' cy='20' r='10'/><circle cx='110' cy='20' r='10'/><circle cx='140' cy='20' r='10'/><circle cx='20' cy='50' r='10'/><circle cx='50' cy='50' r='10'/><circle cx='80' cy='50' r='10'/></g><g fill='#e73'><circle cx='195' cy='20' r='10'/><circle cx='225' cy='20' r='10'/><circle cx='255' cy='20' r='10'/><circle cx='285' cy='20' r='10'/><circle cx='315' cy='20' r='10'/></g></svg>`;
 const NUMBER_LINE_8_PLUS_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 325 82'><path d='M6 52h313' stroke='#333' stroke-width='2'/><path stroke='#333' d='M12 46v12M27 46v12M42 46v12M57 46v12M72 46v12M87 46v12M102 46v12M117 46v12M132 46v12M147 46v12M162 46v12M177 46v12M192 46v12M207 46v12M222 46v12M237 46v12M252 46v12M267 46v12M282 46v12M297 46v12M312 46v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='12' y='72'>0</text><text x='27' y='72'>1</text><text x='42' y='72'>2</text><text x='57' y='72'>3</text><text x='72' y='72'>4</text><text x='87' y='72'>5</text><text x='102' y='72'>6</text><text x='117' y='72'>7</text><text x='132' y='72'>8</text><text x='147' y='72'>9</text><text x='162' y='72'>10</text><text x='177' y='72'>11</text><text x='192' y='72'>12</text><text x='207' y='72'>13</text><text x='222' y='72'>14</text><text x='237' y='72'>15</text><text x='252' y='72'>16</text><text x='267' y='72'>17</text><text x='282' y='72'>18</text><text x='297' y='72'>19</text><text x='312' y='72'>20</text></g><path d='M132 44Q147 18 162 44M162 44Q192 4 222 44' fill='none' stroke='#36c' stroke-width='3'/><g font-size='11' fill='#36c' text-anchor='middle' font-weight='bold'><text x='147' y='22'>+2</text><text x='192' y='14'>+4</text></g><g fill='#c22'><circle cx='132' cy='52' r='4'/><circle cx='162' cy='52' r='4'/><circle cx='222' cy='52' r='4'/></g></svg>`;
-const BLOCKS_305_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='62' y='30' width='50' height='50'/><rect x='119' y='30' width='50' height='50'/></g><path stroke='#963' d='M15 30v50M25 30v50M35 30v50M45 30v50M5 40h50M5 50h50M5 60h50M5 70h50M72 30v50M82 30v50M92 30v50M102 30v50M62 40h50M62 50h50M62 60h50M62 70h50M129 30v50M139 30v50M149 30v50M159 30v50M119 40h50M119 50h50M119 60h50M119 70h50'/><g fill='#3a7' stroke='#153'><rect x='195' y='36' width='13' height='13'/><rect x='215' y='36' width='13' height='13'/><rect x='235' y='36' width='13' height='13'/><rect x='195' y='58' width='13' height='13'/><rect x='215' y='58' width='13' height='13'/></g></svg>`;
-const BLOCKS_420_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 275 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='62' y='30' width='50' height='50'/><rect x='119' y='30' width='50' height='50'/><rect x='176' y='30' width='50' height='50'/></g><path stroke='#963' d='M15 30v50M25 30v50M35 30v50M45 30v50M5 40h50M5 50h50M5 60h50M5 70h50M72 30v50M82 30v50M92 30v50M102 30v50M62 40h50M62 50h50M62 60h50M62 70h50M129 30v50M139 30v50M149 30v50M159 30v50M119 40h50M119 50h50M119 60h50M119 70h50M186 30v50M196 30v50M206 30v50M216 30v50M176 40h50M176 50h50M176 60h50M176 70h50'/><g fill='#f90' stroke='#963'><rect x='240' y='30' width='12' height='50'/><rect x='258' y='30' width='12' height='50'/></g></svg>`;
-const PLACE_VALUE_CHART_134_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 128'><rect x='5' y='5' width='280' height='118' fill='#fff' stroke='#333'/><path stroke='#333' d='M105 5v118M195 5v118M5 27h280M5 97h280'/><g font-size='11' fill='#333' text-anchor='middle'><text x='55' y='20'>hundreds</text><text x='150' y='20'>tens</text><text x='240' y='20'>ones</text></g><g fill='#fc6' stroke='#963'><rect x='30' y='37' width='50' height='50'/></g><path stroke='#963' d='M40 37v50M50 37v50M60 37v50M70 37v50M30 47h50M30 57h50M30 67h50M30 77h50'/><g fill='#f90' stroke='#963'><rect x='127' y='37' width='12' height='50'/><rect x='144' y='37' width='12' height='50'/><rect x='161' y='37' width='12' height='50'/></g><g fill='#3a7' stroke='#153'><rect x='222' y='44' width='13' height='13'/><rect x='242' y='44' width='13' height='13'/><rect x='222' y='66' width='13' height='13'/><rect x='242' y='66' width='13' height='13'/></g><g font-size='18' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='117'>1</text><text x='150' y='117'>3</text><text x='240' y='117'>4</text></g></svg>`;
+const BLOCKS_305_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='62' y='30' width='50' height='50'/><rect x='119' y='30' width='50' height='50'/></g><path stroke='#963' stroke-width='.5' d='M10 30v50M15 30v50M20 30v50M25 30v50M30 30v50M35 30v50M40 30v50M45 30v50M50 30v50M5 35h50M5 40h50M5 45h50M5 50h50M5 55h50M5 60h50M5 65h50M5 70h50M5 75h50M67 30v50M72 30v50M77 30v50M82 30v50M87 30v50M92 30v50M97 30v50M102 30v50M107 30v50M62 35h50M62 40h50M62 45h50M62 50h50M62 55h50M62 60h50M62 65h50M62 70h50M62 75h50M124 30v50M129 30v50M134 30v50M139 30v50M144 30v50M149 30v50M154 30v50M159 30v50M164 30v50M119 35h50M119 40h50M119 45h50M119 50h50M119 55h50M119 60h50M119 65h50M119 70h50M119 75h50'/><g fill='#3a7' stroke='#153'><rect x='195' y='36' width='13' height='13'/><rect x='215' y='36' width='13' height='13'/><rect x='235' y='36' width='13' height='13'/><rect x='195' y='58' width='13' height='13'/><rect x='215' y='58' width='13' height='13'/></g></svg>`;
+const BLOCKS_420_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 275 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='62' y='30' width='50' height='50'/><rect x='119' y='30' width='50' height='50'/><rect x='176' y='30' width='50' height='50'/></g><path stroke='#963' stroke-width='.5' d='M10 30v50M15 30v50M20 30v50M25 30v50M30 30v50M35 30v50M40 30v50M45 30v50M50 30v50M5 35h50M5 40h50M5 45h50M5 50h50M5 55h50M5 60h50M5 65h50M5 70h50M5 75h50M67 30v50M72 30v50M77 30v50M82 30v50M87 30v50M92 30v50M97 30v50M102 30v50M107 30v50M62 35h50M62 40h50M62 45h50M62 50h50M62 55h50M62 60h50M62 65h50M62 70h50M62 75h50M124 30v50M129 30v50M134 30v50M139 30v50M144 30v50M149 30v50M154 30v50M159 30v50M164 30v50M119 35h50M119 40h50M119 45h50M119 50h50M119 55h50M119 60h50M119 65h50M119 70h50M119 75h50M181 30v50M186 30v50M191 30v50M196 30v50M201 30v50M206 30v50M211 30v50M216 30v50M221 30v50M176 35h50M176 40h50M176 45h50M176 50h50M176 55h50M176 60h50M176 65h50M176 70h50M176 75h50'/><g fill='#f90' stroke='#963'><rect x='240' y='30' width='12' height='50'/><rect x='258' y='30' width='12' height='50'/></g></svg>`;
+const PLACE_VALUE_CHART_134_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 128'><rect x='5' y='5' width='280' height='118' fill='#fff' stroke='#333'/><path stroke='#333' d='M105 5v118M195 5v118M5 27h280M5 97h280'/><g font-size='11' fill='#333' text-anchor='middle'><text x='55' y='20'>hundreds</text><text x='150' y='20'>tens</text><text x='240' y='20'>ones</text></g><g fill='#fc6' stroke='#963'><rect x='30' y='37' width='50' height='50'/></g><path stroke='#963' stroke-width='.5' d='M35 37v50M40 37v50M45 37v50M50 37v50M55 37v50M60 37v50M65 37v50M70 37v50M75 37v50M30 42h50M30 47h50M30 52h50M30 57h50M30 62h50M30 67h50M30 72h50M30 77h50M30 82h50'/><g fill='#f90' stroke='#963'><rect x='127' y='37' width='12' height='50'/><rect x='144' y='37' width='12' height='50'/><rect x='161' y='37' width='12' height='50'/></g><g fill='#3a7' stroke='#153'><rect x='222' y='44' width='13' height='13'/><rect x='242' y='44' width='13' height='13'/><rect x='222' y='66' width='13' height='13'/><rect x='242' y='66' width='13' height='13'/></g><g font-size='18' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='117'>1</text><text x='150' y='117'>3</text><text x='240' y='117'>4</text></g></svg>`;
 const JOTTING_26_PLUS_17_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 118'><rect x='4' y='4' width='222' height='110' rx='6' fill='#fffbe8' stroke='#ba6'/><g font-family='monospace' font-size='15'><text x='16' y='28' fill='#333' font-weight='bold'>26 + 17</text><text x='16' y='54' fill='#b50'>tens: 20 + 10 = 30</text><text x='16' y='78' fill='#273'>ones:  6 +  7 = 13</text><text x='16' y='104' fill='#333' font-weight='bold'>30 + 13 = 43</text></g></svg>`;
 const TRADE_52_MINUS_17_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/><rect x='73' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='95' y='58' width='12' height='12'/><rect x='111' y='58' width='12' height='12'/></g><path d='M134 40h20' stroke='#333' stroke-width='3'/><polygon points='154,34 166,40 154,46' fill='#333'/><g fill='#f90' stroke='#963'><rect x='178' y='10' width='12' height='60'/><rect x='195' y='10' width='12' height='60'/><rect x='212' y='10' width='12' height='60'/><rect x='229' y='10' width='12' height='60'/></g><g fill='#9d6' stroke='#472'><rect x='250' y='10' width='12' height='12'/><rect x='250' y='26' width='12' height='12'/><rect x='250' y='42' width='12' height='12'/><rect x='250' y='58' width='12' height='12'/><rect x='266' y='10' width='12' height='12'/><rect x='266' y='26' width='12' height='12'/><rect x='266' y='42' width='12' height='12'/><rect x='266' y='58' width='12' height='12'/><rect x='282' y='10' width='12' height='12'/><rect x='282' y='26' width='12' height='12'/></g><g fill='#3a7' stroke='#153'><rect x='282' y='42' width='12' height='12'/><rect x='282' y='58' width='12' height='12'/></g></svg>`;
 const REGROUP_45_PLUS_28_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='77' y='10' width='12' height='12'/><rect x='77' y='26' width='12' height='12'/><rect x='77' y='42' width='12' height='12'/><rect x='77' y='58' width='12' height='12'/><rect x='93' y='10' width='12' height='12'/></g><text x='122' y='49' font-size='26' fill='#333' text-anchor='middle'>+</text><g fill='#f90' stroke='#963'><rect x='140' y='10' width='12' height='60'/><rect x='157' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='178' y='10' width='12' height='12'/><rect x='178' y='26' width='12' height='12'/><rect x='178' y='42' width='12' height='12'/><rect x='178' y='58' width='12' height='12'/><rect x='194' y='10' width='12' height='12'/><rect x='194' y='26' width='12' height='12'/><rect x='194' y='42' width='12' height='12'/><rect x='194' y='58' width='12' height='12'/></g></svg>`;
 const TRADE_54_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 165 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/></g><g fill='#9d6' stroke='#472'><rect x='80' y='10' width='12' height='12'/><rect x='80' y='26' width='12' height='12'/><rect x='80' y='42' width='12' height='12'/><rect x='80' y='58' width='12' height='12'/><rect x='96' y='10' width='12' height='12'/><rect x='96' y='26' width='12' height='12'/><rect x='96' y='42' width='12' height='12'/><rect x='96' y='58' width='12' height='12'/><rect x='112' y='10' width='12' height='12'/><rect x='112' y='26' width='12' height='12'/></g><g fill='#3a7' stroke='#153'><rect x='112' y='42' width='12' height='12'/><rect x='112' y='58' width='12' height='12'/><rect x='128' y='42' width='12' height='12'/><rect x='128' y='58' width='12' height='12'/></g></svg>`;
 const BLOCKS_83_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 82'><g fill='#f90' stroke='#963'><rect x='5' y='10' width='12' height='60'/><rect x='22' y='10' width='12' height='60'/><rect x='39' y='10' width='12' height='60'/><rect x='56' y='10' width='12' height='60'/><rect x='73' y='10' width='12' height='60'/><rect x='90' y='10' width='12' height='60'/><rect x='107' y='10' width='12' height='60'/><rect x='124' y='10' width='12' height='60'/></g><g fill='#3a7' stroke='#153'><rect x='148' y='58' width='12' height='12'/><rect x='164' y='58' width='12' height='12'/><rect x='180' y='58' width='12' height='12'/></g></svg>`;
 const COUNT_UP_18_TO_43_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 92'><path d='M12 60h316' stroke='#333' stroke-width='2'/><path stroke='#333' stroke-width='2' d='M30 53v14M80 53v14M250 53v14M310 53v14'/><path d='M30 54Q55 22 80 54M80 54Q165 4 250 54M250 54Q280 22 310 54' fill='none' stroke='#36c' stroke-width='3'/><g font-size='12' fill='#36c' text-anchor='middle' font-weight='bold'><text x='55' y='28'>+2</text><text x='165' y='22'>+20</text><text x='280' y='28'>+3</text></g><g font-size='14' fill='#333' text-anchor='middle'><text x='30' y='84'>18</text><text x='80' y='84'>20</text><text x='250' y='84'>40</text><text x='310' y='84'>43</text></g></svg>`;
-const RULER_ERASER_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='13' width='125' height='20' rx='3' fill='#f9b' stroke='#b57'/><rect x='15' y='13' width='40' height='20' rx='3' fill='#7ad' stroke='#b57'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='140' y1='37' x2='140' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
-const RULER_LEAF_NEAR_7_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><path d='M15 24Q100 2 185 24Q100 46 15 24Z' fill='#6b4' stroke='#362'/><path d='M15 24H185' stroke='#362'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='38' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='185' y1='30' x2='185' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
-const RULER_MARKER_NEAR_8_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='173' height='16' rx='3' fill='#36c' stroke='#124'/><rect x='188' y='18' width='12' height='10' fill='#ccd' stroke='#124'/><polygon points='200,18 210,23 200,28' fill='#124'/><rect x='10' y='45' width='310' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='210' y1='30' x2='210' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
-const RULER_COMB_NEAR_10_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='12' width='245' height='9' fill='#a63' stroke='#531'/><path stroke='#531' stroke-width='2' d='M19 21v12M26.9 21v12M34.8 21v12M42.7 21v12M50.6 21v12M58.5 21v12M66.4 21v12M74.3 21v12M82.2 21v12M90.1 21v12M98 21v12M105.9 21v12M113.8 21v12M121.7 21v12M129.6 21v12M137.5 21v12M145.4 21v12M153.3 21v12M161.2 21v12M169.1 21v12M177 21v12M184.9 21v12M192.8 21v12M200.7 21v12M208.6 21v12M216.5 21v12M224.4 21v12M232.3 21v12M240.2 21v12M248.1 21v12M256 21v12'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='260' y1='36' x2='260' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
-const RULER_THREE_THINGS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 128'><g font-size='13' font-weight='bold' fill='#333' text-anchor='middle'><text x='12' y='21'>A</text><text x='12' y='43'>B</text><text x='12' y='65'>C</text></g><g fill='#c5e' stroke='#727'><circle cx='38.25' cy='16' r='6.25'/><circle cx='50.75' cy='16' r='6.25'/><circle cx='63.25' cy='16' r='6.25'/><circle cx='75.75' cy='16' r='6.25'/><circle cx='88.25' cy='16' r='6.25'/><circle cx='100.75' cy='16' r='6.25'/><circle cx='113.25' cy='16' r='6.25'/><circle cx='125.75' cy='16' r='6.25'/></g><rect x='32' y='33' width='175' height='11' fill='#fff' stroke='#c33' stroke-width='2'/><path stroke='#c33' stroke-width='3' d='M52 33l8 11M80 33l8 11M108 33l8 11M136 33l8 11M164 33l8 11M192 33l8 11'/><rect x='32' y='54' width='250' height='12' fill='#fb3' stroke='#a60'/><rect x='27' y='80' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M32 80v12M57 80v12M82 80v12M107 80v12M132 80v12M157 80v12M182 80v12M207 80v12M232 80v12M257 80v12M282 80v12M307 80v12M332 80v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='32' y='107'>0</text><text x='57' y='107'>1</text><text x='82' y='107'>2</text><text x='107' y='107'>3</text><text x='132' y='107'>4</text><text x='157' y='107'>5</text><text x='182' y='107'>6</text><text x='207' y='107'>7</text><text x='232' y='107'>8</text><text x='257' y='107'>9</text><text x='282' y='107'>10</text><text x='307' y='107'>11</text><text x='332' y='107'>12</text></g><text x='319.5' y='90' font-size='8' fill='#555' text-anchor='middle'>cm</text><g stroke='#555' stroke-dasharray='3 3'><path d='M132 16v64M207 38v42M282 60v20'/></g><line x1='32' y1='6' x2='32' y2='80' stroke='#555' stroke-width='2'/></svg>`;
-const RULER_FEATHER_7_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><path d='M15 24Q60 6 160 12Q184 16 190 24Q184 32 160 36Q60 42 15 24Z' fill='#9cf' stroke='#369'/><path d='M15 24H190' stroke='#369' stroke-width='2'/><rect x='10' y='45' width='310' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='38' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='190' y1='34' x2='190' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
-const RULER_CUBES_PAPERCLIP_4_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 112'><rect x='15' y='4' width='100' height='14' rx='7' fill='none' stroke='#778' stroke-width='3'/><rect x='27' y='8' width='76' height='6' rx='3' fill='none' stroke='#778' stroke-width='2'/><g stroke='#333'><rect x='15' y='26' width='25' height='25' fill='#6cf'/><rect x='40' y='26' width='25' height='25' fill='#fc6'/><rect x='65' y='26' width='25' height='25' fill='#6cf'/><rect x='90' y='26' width='25' height='25' fill='#fc6'/></g><g font-size='12' fill='#333' text-anchor='middle' font-weight='bold'><text x='27.5' y='43'>1</text><text x='52.5' y='43'>2</text><text x='77.5' y='43'>3</text><text x='102.5' y='43'>4</text></g><rect x='10' y='60' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 60v12M40 60v12M65 60v12M90 60v12M115 60v12M140 60v12M165 60v12M190 60v12M215 60v12M240 60v12M265 60v12M290 60v12M315 60v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='87'>0</text><text x='40' y='87'>1</text><text x='65' y='87'>2</text><text x='90' y='87'>3</text><text x='115' y='87'>4</text><text x='140' y='87'>5</text><text x='165' y='87'>6</text><text x='190' y='87'>7</text><text x='215' y='87'>8</text><text x='240' y='87'>9</text><text x='265' y='87'>10</text><text x='290' y='87'>11</text><text x='315' y='87'>12</text></g><text x='302.5' y='70' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='51' x2='15' y2='60' stroke='#c22' stroke-width='2'/><line x1='115' y1='51' x2='115' y2='60' stroke='#c22' stroke-width='2'/></svg>`;
-const RULER_RIBBON_9_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='225' height='16' fill='#a6d' stroke='#539'/><path d='M15 23H240' stroke='#d9f' stroke-width='3'/><rect x='10' y='45' width='310' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='240' y1='37' x2='240' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_ERASER_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='13' width='125' height='20' rx='3' fill='#f9b' stroke='#b57'/><rect x='15' y='13' width='40' height='20' rx='3' fill='#7ad' stroke='#b57'/><rect x='10' y='45' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='140' y1='37' x2='140' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_LEAF_NEAR_7_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><path d='M15 24Q100 2 185 24Q100 46 15 24Z' fill='#6b4' stroke='#362'/><path d='M15 24H185' stroke='#362'/><rect x='10' y='45' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='38' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='185' y1='30' x2='185' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_MARKER_NEAR_8_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='173' height='16' rx='3' fill='#36c' stroke='#124'/><rect x='188' y='18' width='12' height='10' fill='#ccd' stroke='#124'/><polygon points='200,18 210,23 200,28' fill='#124'/><rect x='10' y='45' width='320' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='210' y1='30' x2='210' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_COMB_NEAR_10_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='12' width='245' height='9' fill='#a63' stroke='#531'/><path stroke='#531' stroke-width='2' d='M19 21v12M26.9 21v12M34.8 21v12M42.7 21v12M50.6 21v12M58.5 21v12M66.4 21v12M74.3 21v12M82.2 21v12M90.1 21v12M98 21v12M105.9 21v12M113.8 21v12M121.7 21v12M129.6 21v12M137.5 21v12M145.4 21v12M153.3 21v12M161.2 21v12M169.1 21v12M177 21v12M184.9 21v12M192.8 21v12M200.7 21v12M208.6 21v12M216.5 21v12M224.4 21v12M232.3 21v12M240.2 21v12M248.1 21v12M256 21v12'/><rect x='10' y='45' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='260' y1='36' x2='260' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_THREE_THINGS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 128'><g font-size='13' font-weight='bold' fill='#333' text-anchor='middle'><text x='12' y='21'>A</text><text x='12' y='43'>B</text><text x='12' y='65'>C</text></g><g fill='#c5e' stroke='#727'><circle cx='38.25' cy='16' r='6.25'/><circle cx='50.75' cy='16' r='6.25'/><circle cx='63.25' cy='16' r='6.25'/><circle cx='75.75' cy='16' r='6.25'/><circle cx='88.25' cy='16' r='6.25'/><circle cx='100.75' cy='16' r='6.25'/><circle cx='113.25' cy='16' r='6.25'/><circle cx='125.75' cy='16' r='6.25'/></g><rect x='32' y='33' width='175' height='11' fill='#fff' stroke='#c33' stroke-width='2'/><path stroke='#c33' stroke-width='3' d='M52 33l8 11M80 33l8 11M108 33l8 11M136 33l8 11M164 33l8 11M192 33l8 11'/><rect x='32' y='54' width='250' height='12' fill='#fb3' stroke='#a60'/><rect x='27' y='80' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M32 80v12M57 80v12M82 80v12M107 80v12M132 80v12M157 80v12M182 80v12M207 80v12M232 80v12M257 80v12M282 80v12M307 80v12M332 80v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='32' y='107'>0</text><text x='57' y='107'>1</text><text x='82' y='107'>2</text><text x='107' y='107'>3</text><text x='132' y='107'>4</text><text x='157' y='107'>5</text><text x='182' y='107'>6</text><text x='207' y='107'>7</text><text x='232' y='107'>8</text><text x='257' y='107'>9</text><text x='282' y='107'>10</text><text x='307' y='107'>11</text><text x='332' y='107'>12</text></g><text x='319.5' y='90' font-size='8' fill='#555' text-anchor='middle'>cm</text><g stroke='#555' stroke-dasharray='3 3'><path d='M132 16v64M207 38v42M282 60v20'/></g><line x1='32' y1='6' x2='32' y2='80' stroke='#555' stroke-width='2'/></svg>`;
+const RULER_FEATHER_7_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><path d='M15 24Q60 6 160 12Q184 16 190 24Q184 32 160 36Q60 42 15 24Z' fill='#9cf' stroke='#369'/><path d='M15 24H190' stroke='#369' stroke-width='2'/><rect x='10' y='45' width='320' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='38' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='190' y1='34' x2='190' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_CUBES_PAPERCLIP_4_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 112'><rect x='15' y='4' width='100' height='14' rx='7' fill='none' stroke='#778' stroke-width='3'/><rect x='27' y='8' width='76' height='6' rx='3' fill='none' stroke='#778' stroke-width='2'/><g stroke='#333'><rect x='15' y='26' width='25' height='25' fill='#6cf'/><rect x='40' y='26' width='25' height='25' fill='#fc6'/><rect x='65' y='26' width='25' height='25' fill='#6cf'/><rect x='90' y='26' width='25' height='25' fill='#fc6'/></g><g font-size='12' fill='#333' text-anchor='middle' font-weight='bold'><text x='27.5' y='43'>1</text><text x='52.5' y='43'>2</text><text x='77.5' y='43'>3</text><text x='102.5' y='43'>4</text></g><rect x='10' y='60' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 60v12M40 60v12M65 60v12M90 60v12M115 60v12M140 60v12M165 60v12M190 60v12M215 60v12M240 60v12M265 60v12M290 60v12M315 60v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='87'>0</text><text x='40' y='87'>1</text><text x='65' y='87'>2</text><text x='90' y='87'>3</text><text x='115' y='87'>4</text><text x='140' y='87'>5</text><text x='165' y='87'>6</text><text x='190' y='87'>7</text><text x='215' y='87'>8</text><text x='240' y='87'>9</text><text x='265' y='87'>10</text><text x='290' y='87'>11</text><text x='315' y='87'>12</text></g><text x='302.5' y='70' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='51' x2='15' y2='60' stroke='#c22' stroke-width='2'/><line x1='115' y1='51' x2='115' y2='60' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_RIBBON_9_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='225' height='16' fill='#a6d' stroke='#539'/><path d='M15 23H240' stroke='#d9f' stroke-width='3'/><rect x='10' y='45' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='240' y1='37' x2='240' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
 const TAPE_BEAN_PLANT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 250'><rect x='20' y='26' width='36' height='212' fill='#fe9' stroke='#333'/><path stroke='#333' d='M20 232h14M20 212h14M20 192h14M20 172h14M20 152h14M20 132h14M20 112h14M20 92h14M20 72h14M20 52h14M20 32h14'/><g font-size='10' fill='#333' text-anchor='middle'><text x='45' y='235.5'>0</text><text x='45' y='215.5'>1</text><text x='45' y='195.5'>2</text><text x='45' y='175.5'>3</text><text x='45' y='155.5'>4</text><text x='45' y='135.5'>5</text><text x='45' y='115.5'>6</text><text x='45' y='95.5'>7</text><text x='45' y='75.5'>8</text><text x='45' y='55.5'>9</text><text x='45' y='35.5'>10</text></g><text x='38' y='16' font-size='10' fill='#555' text-anchor='middle'>inches</text><rect x='60' y='232' width='105' height='14' fill='#964' stroke='#532'/><path d='M110 232V72' stroke='#2a5' stroke-width='5'/><g fill='#4b6' stroke='#274'><ellipse cx='95' cy='182' rx='16' ry='7'/><ellipse cx='126' cy='142' rx='16' ry='7'/><ellipse cx='95' cy='106' rx='15' ry='6.5'/></g><path d='M60 72H112' stroke='#c22' stroke-width='2' stroke-dasharray='4 3'/></svg>`;
 const HOUSE_PENTAGON_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 110'><polygon points='28,98 28,52 60,16 92,52 92,98' fill='#c9f' stroke='#639' stroke-width='3'/></svg>`;
 const HONEYCOMB_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 100'><polygon points='19,50 32,27.47 58,27.47 71,50 58,72.53 32,72.53' fill='#fc3' stroke='#a60' stroke-width='3'/><polygon points='58,72.5 71,49.97 97,49.97 110,72.5 97,95.03 71,95.03' fill='#fc3' stroke='#a60' stroke-width='3'/><polygon points='58,27.5 71,4.97 97,4.97 110,27.5 97,50.03 71,50.03' fill='#fc3' stroke='#a60' stroke-width='3'/><polygon points='97,50 110,27.47 136,27.47 149,50 136,72.53 110,72.53' fill='#fc3' stroke='#a60' stroke-width='3'/></svg>`;
 const SIDE_COUNT_SHAPES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 118'><polygon points='22,18 52,18 52,68 92,68 92,100 22,100' fill='#fc6' stroke='#a60' stroke-width='3'/><circle cx='22' cy='18' r='5' fill='#c22'/><g font-size='12' font-weight='bold' fill='#333' text-anchor='middle'><text x='37' y='13'>1</text><text x='61' y='47'>2</text><text x='72' y='63'>3</text><text x='101' y='88'>4</text><text x='57' y='114'>5</text><text x='12' y='63'>6</text></g><polygon points='140,30 205,18 228,86 152,102' fill='#8d8' stroke='#274' stroke-width='3'/><circle cx='140' cy='30' r='5' fill='#c22'/></svg>`;
+const SHAPES_BY_SIDE_COUNT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'><polygon points='14,72 62,64 34,14' fill='#e66' stroke='#922' stroke-width='2'/><polygon points='84,22 130,30 124,74 78,60' fill='#5bb' stroke='#166' stroke-width='2'/><polygon points='156,38 182,12 212,30 204,72 162,74' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='232,40 250,14 280,18 292,46 274,74 240,70' fill='#a8e' stroke='#539' stroke-width='2'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='37' y='94'>3</text><text x='104' y='94'>4</text><text x='183' y='94'>5</text><text x='262' y='94'>6</text></g></svg>`;
+const LOPSIDED_HEXAGON_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><polygon points='18,58 40,18 96,10 142,36 128,82 60,90' fill='#fc3' stroke='#a60' stroke-width='3'/></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "math-2-fall-2026",
@@ -296,6 +298,18 @@ const draft: Omit<ContentPack, "review"> = {
       src: SIDE_COUNT_SHAPES_SVG,
       alt: "Two shapes, each with a red start dot on one corner. The orange shape looks like the letter L and has its six sides numbered 1 to 6. The green shape is a tilted four-sided shape with no numbers.",
     },
+    {
+      id: "img-shapes-by-side-count",
+      kind: "inline_svg",
+      src: SHAPES_BY_SIDE_COUNT_SVG,
+      alt: "Four lopsided shapes in a row, each with its number of sides printed underneath: a red triangle with 3, a teal four-sided shape with 4, an orange pentagon with 5 and a purple hexagon with 6.",
+    },
+    {
+      id: "img-lopsided-hexagon",
+      kind: "inline_svg",
+      src: LOPSIDED_HEXAGON_SVG,
+      alt: "One yellow shape with six straight sides of different lengths — a lopsided hexagon.",
+    },
   ],
   activities: [
     // ─────────────────────────── instruction ───────────────────────────
@@ -437,7 +451,7 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Start at zero. Look at the other end. Read the number: five. Say the unit: five centimetres.",
+            prompt: "Start at zero. Look at the other end. Read the number: five. Then the unit: five centimetres.",
             responseMode: "pointing",
             supports: ["the two ends of the eraser flash on the ruler", "number and unit spoken and printed"],
           },
@@ -478,7 +492,8 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     // Promoted from the nova draft supplement (was draft-math-2-geo-inst-01); see the review notes
-    // for the one fix made on promotion.
+    // for the fix made on promotion. The independent red-team pass gave it its own picture: the
+    // draft showed img-shape-set, the picture the independent item math-2-ind-03 asks about.
     {
       id: "math-2-geo-inst-01",
       title: "Shapes are named by sides and angles",
@@ -488,13 +503,13 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Mathematicians name a shape by its attributes — how many straight sides and how many angles (corners) it has — never by its color or size. A triangle has 3 sides and 3 angles. A quadrilateral has 4 sides and 4 angles; a square is a special quadrilateral. A pentagon has 5 sides and a hexagon has 6. Watch: I trace the orange shape and count its sides — one, two, three, four, five. Five sides means it is a pentagon, even if it is tiny, huge, or turned upside down.",
       difficulty: "intro",
-      assetRefs: ["img-shape-set"],
+      assetRefs: ["img-shapes-by-side-count"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Count the sides. Five sides: pentagon. Six sides: hexagon. Four sides: quadrilateral — this one is a square.",
+              "Count the sides. Three sides: triangle. Four sides: quadrilateral. Five sides: pentagon. Six sides: hexagon.",
             responseMode: "pointing",
             supports: ["each side flashes as it is counted", "shape name spoken on touch"],
           },
@@ -624,7 +639,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Let's read these blocks together. Three flats: 100, 200, 300. Look closely — there are NO rods, so the tens place gets a 0 to hold its spot. Then count the five cubes. Which number do the blocks show?",
+        "Let's read these blocks together. Three flats: 100, 200, 300. Look closely — there are NO rods, so the tens place gets a 0 to hold its spot. Now you count the cubes. Which number do the blocks show?",
       difficulty: "core",
       assetRefs: ["img-blocks-305"],
       choices: [
@@ -636,7 +651,7 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Three flats: three hundred. No rods: zero tens. Five cubes. Tap the number.",
+            prompt: "Three flats: three hundred. No rods: zero tens. Count the cubes. Tap the number.",
             responseMode: "pointing",
             supports: ["empty tens space outlined on screen", "one-phrase prompt audio"],
           },
@@ -745,7 +760,9 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
-    // Promoted from the nova draft supplement (was draft-math-2-geo-guided-01), content unchanged.
+    // Promoted from the nova draft supplement (was draft-math-2-geo-guided-01). The independent
+    // red-team pass gave it its own hexagon picture (yellow, lopsided), because the draft counted
+    // the blue hexagon of img-shape-set, which is the answer to the independent item math-2-ind-03.
     {
       id: "math-2-geo-guided-01",
       title: "Count the hexagon together",
@@ -753,9 +770,9 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Let's count together. I'll trace each side of the blue hexagon while you count: one, two, three, four, five, six. Now count the corners where two sides meet. Which card describes a hexagon?",
+        "Let's count together. I'll trace each side of the yellow hexagon while you count: one, two, three, four, five, six. Now count the corners where two sides meet. Which card describes a hexagon?",
       difficulty: "intro",
-      assetRefs: ["img-shape-set"],
+      assetRefs: ["img-lopsided-hexagon"],
       choices: [
         { id: "six-six", label: "6 sides and 6 angles", correct: true },
         { id: "five-five", label: "5 sides and 5 angles", correct: false },
@@ -771,7 +788,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "Tap each side of the blue shape as it lights up, then tap the card that shows the same number of sides and corners.",
+              "Tap each side of the yellow shape as it lights up, then tap the card that shows the same number of sides and corners.",
             responseMode: "selection",
             supports: ["tap-each-side counting overlay", "picture cards replace word labels"],
           },
@@ -853,29 +870,29 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Ready check. There are 6 children on the bus. At the next stop, 5 more children get on. How many children are on the bus now?",
+        "Ready check. There are 8 children on the bus. At the next stop, 3 more children get on. How many children are on the bus now?",
       difficulty: "core",
       tags: [
         "prerequisite-probe:ccss-math.2.OA.B.2",
         "misconception:c10:count-on-slip-one-too-few",
-        "misconception:c1:subtracts-instead-of-adding",
+        "misconception:c5:subtracts-instead-of-adding",
       ],
       choices: [
         { id: "c10", label: "10", correct: false },
         { id: "c11", label: "11", correct: true },
-        { id: "c1", label: "1", correct: false },
+        { id: "c5", label: "5", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "6 children. 5 more get on. Tap how many now.",
+            prompt: "8 children. 3 more get on. Tap how many now.",
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
           NON_VERBAL: {
             prompt:
-              "6 children are on the bus and 5 more get on. Tap the number that shows how many children are on the bus now.",
+              "8 children are on the bus and 3 more get on. Tap the number that shows how many children are on the bus now.",
             responseMode: "selection",
             supports: ["child counters can be tapped to count, with no spoken count", "large answer targets"],
           },
@@ -989,31 +1006,31 @@ const draft: Omit<ContentPack, "review"> = {
     //    misconception a distractor signals ──
     {
       id: "math-2-facts-form-01",
-      title: "Check: 12 − 5 at your own pace",
+      title: "Check: 11 − 7 at your own pace",
       skillId: "ccss-math.2.OA.B.2",
       type: "multiple_choice",
       phase: "formative_check",
-      prompt: "Check — take the time you need. What is 12 − 5?",
+      prompt: "Check — take the time you need. What is 11 − 7?",
       difficulty: "core",
       tags: [
-        "misconception:c13:subtracts-the-smaller-digit-from-the-larger",
-        "misconception:c17:adds-instead-of-subtracting",
+        "misconception:c16:subtracts-the-smaller-digit-from-the-larger",
+        "misconception:c18:adds-instead-of-subtracting",
       ],
       choices: [
-        { id: "c13", label: "13", correct: false },
-        { id: "c7", label: "7", correct: true },
-        { id: "c17", label: "17", correct: false },
+        { id: "c16", label: "16", correct: false },
+        { id: "c4", label: "4", correct: true },
+        { id: "c18", label: "18", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "12 take away 5. Tap the answer.",
+            prompt: "11 take away 7. Tap the answer.",
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
           NON_VERBAL: {
-            prompt: "Tap the number that shows 12 − 5.",
+            prompt: "Tap the number that shows 11 − 7.",
             responseMode: "selection",
             supports: ["the fact stays on screen in large print", "large answer targets"],
           },
@@ -1270,13 +1287,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Start at 8. Hop 2 to ten. Hop 4 more: fourteen. Now start at 9. Tap how many hops to reach ten.",
+              "Start at 8. Hop 2 to ten. Hop 4 more: fourteen. Now start at 9. Tap how many you hop to reach ten.",
             responseMode: "pointing",
             supports: ["each hop lights up in turn", "numbers spoken and printed"],
           },
           NON_VERBAL: {
             prompt:
-              "Watch the hops light up: 8 to 10, then 10 to 14. Now find 9 on the line. Tap how many hops it takes to reach 10.",
+              "Watch the hops light up: 8 to 10, then 10 to 14. Now find 9 on the line. Tap the number that shows how far it is from 9 to 10.",
             responseMode: "selection",
             supports: ["tap-along highlighting", "large answer targets"],
           },
@@ -1336,13 +1353,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "43 take away 18. Hop up from 18: two, twenty, three. That makes twenty-five. Now start at 27. Tap how many hops to reach 30.",
+              "43 take away 18. Hop up from 18: two, twenty, three. That makes twenty-five. Now start at 27. Tap how many you hop to reach 30.",
             responseMode: "pointing",
             supports: ["each hop lights up in turn", "numbers spoken and printed"],
           },
           NON_VERBAL: {
             prompt:
-              "Watch the hops light up from 18 to 43. Now think of 27. Tap how many hops it takes to reach 30.",
+              "Watch the hops light up from 18 to 43. Now think of 27. Tap the number that shows how far it is from 27 up to 30.",
             responseMode: "selection",
             supports: ["a second line from 27 to 30 appears with its tick marks", "large answer targets"],
           },
@@ -1525,27 +1542,27 @@ const draft: Omit<ContentPack, "review"> = {
     // ── independent practice added in 2.1.0 (K12-7, agent-authored) ──
     {
       id: "math-2-facts-ind-01",
-      title: "On your own: 7 + 6",
+      title: "On your own: 9 + 9",
       skillId: "ccss-math.2.OA.B.2",
       type: "multiple_choice",
       phase: "independent_practice",
-      prompt: "On your own, at your own pace: what is 7 + 6?",
+      prompt: "On your own, at your own pace: what is 9 + 9?",
       difficulty: "core",
       choices: [
-        { id: "c12", label: "12", correct: false },
-        { id: "c13", label: "13", correct: true },
-        { id: "c14", label: "14", correct: false },
+        { id: "c17", label: "17", correct: false },
+        { id: "c18", label: "18", correct: true },
+        { id: "c19", label: "19", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "7 plus 6. Tap the answer.",
+            prompt: "9 plus 9. Tap the answer.",
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
           NON_VERBAL: {
-            prompt: "Tap the number that shows 7 + 6.",
+            prompt: "Tap the number that shows 9 + 9.",
             responseMode: "selection",
             supports: ["the fact stays on screen in large print", "large answer targets"],
           },
@@ -1680,7 +1697,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "independent_practice",
       prompt:
-        "On your own. The comb starts at 0, and its end lands between two marks. Measure it to the nearest centimetre. About how long is the comb?",
+        "On your own. The comb starts at 0, and its end lands between two marks. Use the ruler in the picture to measure it to the nearest centimetre. About how long is the comb?",
       difficulty: "core",
       assetRefs: ["img-ruler-comb-near-10"],
       choices: [
@@ -2221,31 +2238,31 @@ const draft: Omit<ContentPack, "review"> = {
     //    answer the prompt asks for plus how much help was needed ──
     {
       id: "math-2-facts-summ-01",
-      title: "Show what you know: 14 − 6",
+      title: "Show what you know: 12 − 9",
       skillId: "ccss-math.2.OA.B.2",
       type: "multiple_choice",
       phase: "summative",
-      prompt: "Show what you know — take the time you need. What is 14 − 6?",
+      prompt: "Show what you know — take the time you need. What is 12 − 9?",
       difficulty: "core",
       choices: [
-        { id: "c9", label: "9", correct: false },
-        { id: "c8", label: "8", correct: true },
-        { id: "c20", label: "20", correct: false },
+        { id: "c4", label: "4", correct: false },
+        { id: "c3", label: "3", correct: true },
+        { id: "c21", label: "21", correct: false },
       ],
       rubric: {
         criteria: [
           {
             id: "fact-accuracy",
-            description: "Finds the difference 14 − 6",
+            description: "Finds the difference 12 − 9",
             levels: [
               {
                 score: 1,
                 label: "Emerging",
                 descriptor:
-                  "Chooses 9 or 20; does not yet find the difference (counts back from the starting number, or adds).",
+                  "Chooses 4 or 21; does not yet find the difference (counts back from the starting number, or adds).",
               },
-              { score: 2, label: "Developing", descriptor: "Chooses 8 after changing a first choice." },
-              { score: 3, label: "Secure", descriptor: "Chooses 8 on the first attempt." },
+              { score: 2, label: "Developing", descriptor: "Chooses 3 after changing a first choice." },
+              { score: 3, label: "Secure", descriptor: "Chooses 3 on the first attempt." },
             ],
           },
           {
@@ -2275,12 +2292,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "14 take away 6. Tap the answer.",
+            prompt: "12 take away 9. Tap the answer.",
             responseMode: "pointing",
             supports: ["one-phrase prompt audio", "repeat-prompt button"],
           },
           NON_VERBAL: {
-            prompt: "Tap the number that shows 14 − 6.",
+            prompt: "Tap the number that shows 12 − 9.",
             responseMode: "selection",
             supports: ["the fact stays on screen in large print", "large answer targets"],
           },
@@ -2293,26 +2310,27 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-math.2.NBT.A.1",
       type: "multiple_choice",
       phase: "summative",
-      prompt: "Show what you know. In the number 590, what does the digit 9 stand for?",
+      prompt: "Show what you know. In the number 905, what does the digit 9 stand for?",
       difficulty: "core",
       choices: [
-        { id: "nine-hundreds", label: "9 hundreds, which is 900", correct: false },
-        { id: "nine-tens", label: "9 tens, which is 90", correct: true },
+        { id: "nine-tens", label: "9 tens, which is 90", correct: false },
+        { id: "nine-hundreds", label: "9 hundreds, which is 900", correct: true },
         { id: "nine-ones", label: "9 ones, which is 9", correct: false },
       ],
       rubric: {
         criteria: [
           {
             id: "digit-value",
-            description: "States what the digit 9 stands for in 590",
+            description: "States what the digit 9 stands for in 905",
             levels: [
               {
                 score: 1,
                 label: "Emerging",
-                descriptor: "Chooses 9 hundreds or 9 ones; does not yet read a digit's value from its place.",
+                descriptor:
+                  "Chooses 9 tens (reads 905 as if the 0 were not there) or 9 ones; does not yet read a digit's value from its place.",
               },
-              { score: 2, label: "Developing", descriptor: "Chooses 9 tens after changing a first choice." },
-              { score: 3, label: "Secure", descriptor: "Chooses 9 tens, which is 90, on the first attempt." },
+              { score: 2, label: "Developing", descriptor: "Chooses 9 hundreds after changing a first choice." },
+              { score: 3, label: "Secure", descriptor: "Chooses 9 hundreds, which is 900, on the first attempt." },
             ],
           },
           {
@@ -2342,12 +2360,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Look at 590. What does the 9 stand for? Tap the answer.",
+            prompt: "Look at 905. What does the 9 stand for? Tap the answer.",
             responseMode: "pointing",
             supports: ["each choice read aloud on touch", "repeat-prompt button"],
           },
           NON_VERBAL: {
-            prompt: "Look at the number 590. Tap the card that shows what the 9 stands for.",
+            prompt: "Look at the number 905. Tap the card that shows what the 9 stands for.",
             responseMode: "selection",
             supports: ["answer cards show 9 flats, 9 rods or 9 cubes beside the words", "large answer targets"],
           },

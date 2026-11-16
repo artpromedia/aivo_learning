@@ -2,12 +2,12 @@
 
 Source: `packages/content-pack/src/seeds/math-2-fall-2026.ts` (export `math2Fall2026`), graph `ccss-math-1-8`, tutor `nova`.
 
-**Who wrote this and what "reviewed" means here.** Every activity added in 2.1.0 is agent-authored (two of them were agent-drafted earlier and are promoted here). No subject specialist has read them. The review of record is the project owner's direction of 2026-11-16 that agent-authored content be marked reviewed; the pack's release notes record it as the owner attestation `owner-attested:2026-11-16` and say that it names no individual reviewer and is not an independent subject-specialist read. These notes are written so that a human reviewer can do that read.
+**Who wrote this and what "reviewed" means here.** Every activity added in 2.1.0 is agent-authored (two of them were agent-drafted earlier and are promoted here). No subject specialist has read them. A second AI agent then re-checked and changed the additions; its findings are in the last section, "Independent red-team pass", and sections 1–11 below have been brought up to date with those changes. The review of record is the project owner's direction of 2026-11-16 that agent-authored content be marked reviewed; the pack's release notes record it as the owner attestation `owner-attested:2026-11-16` and say that it names no individual reviewer and is not an independent subject-specialist read. These notes are written so that a human reviewer can do that read.
 
 ## 1. What changed from 2.0.0
 
 - 20 activities → 62: **40 new + 2 promoted from the nova draft supplement**. Four of the 40 are prerequisite probes (section 3). No 2.0.0 activity, variant, key, rubric or asset was edited, reordered or removed. `packages/content-pack/src/__tests__/superseded-seeds.test.ts` (retained 2.0.0 copy vs. current) passes against this source.
-- 6 assets → 30 (24 new inline SVGs).
+- 6 assets → 32 (26 new inline SVGs; two of them were added in the red-team pass).
 - `version` 2.0.0 → 2.1.0, `reviewedAt` → 2026-11-16, release notes prepended; `publishedAt` and reviewer identity unchanged.
 - `standards` gains `ccss-math.1.OA.A.1` and `ccss-math.1.NBT.B.2`. The publish floor requires every skill id an activity carries to be in the reviewed standards list, and the four probes carry those two grade-1 ids. The pack does not teach those skills.
 - Additions sit at the end of each phase section of the file under an `added in 2.1.0` comment. New ids are `math-2-<skill>-<phase>-<nn>` with skill = `facts` (2.OA.B.2), `pv` (2.NBT.A.1), `addsub` (2.NBT.B.5), `meas` (2.MD.A.1), `geo` (2.G.A.1), plus `math-2-prereq-<oa|tens>-form-<nn>` for the probes. The 2.0.0 ids (`math-2-<phase>-<nn>`) are untouched.
@@ -26,8 +26,8 @@ Source: `packages/content-pack/src/seeds/math-2-fall-2026.ts` (export `math2Fall
 
 | draft id | new id | changed on promotion |
 |---|---|---|
-| `draft-math-2-geo-inst-01` ("Shapes are named by sides and angles") | `math-2-geo-inst-01` | Base prompt, asset and NON_VERBAL variant unchanged. One fix: the LOW_VERBAL variant said "Four sides: square.", which teaches that four sides means a square; it now says "Four sides: quadrilateral — this one is a square." |
-| `draft-math-2-geo-guided-01` ("Count the hexagon together") | `math-2-geo-guided-01` | Nothing. Re-checked against the brief: one cue (the side count), one correct choice, LOW_VERBAL answers by pointing, NON_VERBAL by selection. |
+| `draft-math-2-geo-inst-01` ("Shapes are named by sides and angles") | `math-2-geo-inst-01` | Base prompt and NON_VERBAL variant unchanged. On promotion the LOW_VERBAL variant, which said "Four sides: square." (teaching that four sides means a square), was corrected. **The red-team pass then gave the item its own picture**, `img-shapes-by-side-count` (a triangle, a four-sided shape, an orange pentagon and a hexagon, all lopsided, with 3, 4, 5, 6 printed under them): the draft showed `img-shape-set`, which is the picture the independent item `math-2-ind-03` asks about. The LOW_VERBAL variant now reads "Three sides: triangle. Four sides: quadrilateral. Five sides: pentagon. Six sides: hexagon." |
+| `draft-math-2-geo-guided-01` ("Count the hexagon together") | `math-2-geo-guided-01` | Nothing on promotion (one cue — the side count —, one correct choice, LOW_VERBAL answers by pointing, NON_VERBAL by selection). **The red-team pass gave it its own picture**, `img-lopsided-hexagon` (one yellow hexagon with unequal sides), and changed "blue" to "yellow" in the prompt: the draft counted the six sides of the blue hexagon in `img-shape-set`, and the next item the planner binds, `math-2-ind-03`, asks the learner to find the six-sided shape in that same picture. |
 
 Both drafts used the helper `levels(LEVELS_STD_TO_NV)`; the pack writes the same four levels out literally.
 
@@ -44,7 +44,7 @@ The planner opens a plan with a probe of the objective's graph prerequisite only
 
 | objective (grade 2) | direct prerequisite in `ccss-math-1-8` | what 2.1.0 does |
 |---|---|---|
-| `ccss-math.2.OA.B.2` | `ccss-math.1.OA.A.1` (grade 1) | **Probes added:** `math-2-prereq-oa-form-01` (6 + 5, children on a bus), `math-2-prereq-oa-form-02` (12 − 4, muffins) |
+| `ccss-math.2.OA.B.2` | `ccss-math.1.OA.A.1` (grade 1) | **Probes added:** `math-2-prereq-oa-form-01` (8 + 3, children on a bus), `math-2-prereq-oa-form-02` (12 − 4, muffins) |
 | `ccss-math.2.NBT.A.1` | `ccss-math.1.NBT.B.2` (grade 1) | **Probes added:** `math-2-prereq-tens-form-01` (9 tens and 3 ones), `math-2-prereq-tens-form-02` (how many tens in 56) |
 | `ccss-math.2.NBT.B.5` | `ccss-math.2.NBT.A.1` (grade 2, taught in this pack) | Nothing added: its formative checks (`math-2-form-02`, `math-2-pv-form-01`) already serve as the probe. |
 | `ccss-math.2.MD.A.1` | none declared | Nothing added. The graph marks it an entry point; its comment says the true prerequisite (`1.MD.A.2`) lives in another graph that this one cannot reference. No edge was invented. |
@@ -54,7 +54,7 @@ About the four probes:
 
 - They carry the **true grade-1 skill ids** and are tagged `prerequisite-probe:<objective>`. They exist only as formative checks; this pack has no instruction, practice, reteach, transfer or summative for those two skills, and the planner refuses to bind them as objectives from this pack (checked: `no_usable_content` at all four levels, so a grade-2 learner who needs the grade-1 rung is planned from math-1).
 - A probe is "supported" evidence in the plan. It is never counted toward mastery of the grade-2 objective.
-- Number sets are new for the skill: math-1's `1.OA.A.1` items use 8 + 5, 14 − 6, 13 − 5, 9 + 6, 16 − 7, 7 + 6, 15 vs 9 and 15 − 7, and the v3 bank uses 5 + 2, 13 − 4, 14 vs 8, 8 − 3, 6 + ? = 11 and 12 − 5; the probes use 6 + 5 and 12 − 4. math-1's `1.NBT.B.2` items use 34, 62, 47, 58, 71, 75, 13 and 42, and the bank uses 24, 63, 38/83, 46, 52 and 76; the probes use 93 and 56.
+- Number sets are new for the skill: math-1's `1.OA.A.1` items use 8 + 5, 14 − 6, 13 − 5, 9 + 6, 16 − 7, 7 + 4, 15 − 8 and 5 + 9 (as changed in the math-1 red-team pass), and the v3 bank uses 5 + 2, 13 − 4, 14 vs 8, 8 − 3, 6 + ? = 11 and 12 − 5; the probes use 8 + 3 and 12 − 4 (the first was 6 + 5 until the red-team pass; 6, 5 and 11 are the numbers of the bank item 6 + ? = 11). math-1's `1.NBT.B.2` items use 34, 62, 47, 58, 71, 75, 13, 42 and 64, and the bank uses 24, 63, 38/83, 46, 52 and 76; the probes use 93 and 56.
 - What a miss means: the probe decides whether to bridge to the grade-1 skill first. The bridge content is in math-1 (its instruction and reteach items), not here.
 
 ## 4. Activities by skill and phase
@@ -158,7 +158,7 @@ Every other skill and level can produce all three kinds of evidence in its first
 
 ## 6. What differs by level
 
-All 41 additions declare exactly STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL (the levels `nova` declares). STANDARD and SUPPORTED use the base prompt; the pack-level SUPPORTED statement (one step at a time, a worked example first, three choices at most, extra thinking time) applies. Every addition has three choices or three drag cards.
+All 42 additions declare exactly STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL (the levels `nova` declares). STANDARD and SUPPORTED use the base prompt; the pack-level SUPPORTED statement (one step at a time, a worked example first, three choices at most, extra thinking time) applies. Every addition has three choices or three drag cards.
 
 | | STANDARD / SUPPORTED | LOW_VERBAL | NON_VERBAL |
 |---|---|---|---|
@@ -174,11 +174,11 @@ The supports name runtime behaviors (tap-to-count marking, drag-to-trade board, 
 
 | check | correct | distractor → misconception (tag) | recommended next step |
 |---|---|---|---|
-| `math-2-prereq-oa-form-01` — 6 children, 5 more get on | 11 | **10** → count-on slip, one too few (`count-on-slip-one-too-few`). **1** → subtracts (`subtracts-instead-of-adding`). | Bridge to `1.OA.A.1` in math-1 (counting on) before fluency work. A single slip of one with a correct second probe is weak evidence of a gap. |
+| `math-2-prereq-oa-form-01` — 8 children, 3 more get on | 11 | **10** → count-on slip, one too few (`count-on-slip-one-too-few`). **5** → subtracts (`subtracts-instead-of-adding`). | Bridge to `1.OA.A.1` in math-1 (counting on) before fluency work. A single slip of one with a correct second probe is weak evidence of a gap. |
 | `math-2-prereq-oa-form-02` — 12 muffins, 4 sold | 8 | **16** → adds (`adds-instead-of-subtracting`). **9** → counts back but says the starting number first (`counts-back-from-the-start-number`). | Bridge to `1.OA.A.1` in math-1 (cross out to subtract). |
 | `math-2-prereq-tens-form-01` — 9 tens and 3 ones | 93 | **39** → reverses the places (`reverses-tens-and-ones`). **12** → adds as if all were ones (`adds-tens-and-ones-as-if-all-were-ones`). | Bridge to `1.NBT.B.2` in math-1 before hundreds. |
 | `math-2-prereq-tens-form-02` — tens in 56 | 5 tens | **6 tens** → reads the ones digit as tens (`reads-the-ones-digit-as-the-tens`). **56 tens** → treats the whole number as tens (`treats-the-whole-number-as-tens`). | Bridge to `1.NBT.B.2` in math-1. |
-| `math-2-facts-form-01` — 12 − 5 | 7 | **13** → takes the smaller digit from the larger, 5 − 2 (`subtracts-the-smaller-digit-from-the-larger`). **17** → adds (`adds-instead-of-subtracting`). | Either → `math-2-facts-reteach-01` (hop through ten on a number line). |
+| `math-2-facts-form-01` — 11 − 7 | 4 | **16** → takes the smaller digit from the larger, 7 − 1, and keeps the ten (`subtracts-the-smaller-digit-from-the-larger`). **18** → adds (`adds-instead-of-subtracting`). | Either → `math-2-facts-reteach-01` (hop through ten on a number line). |
 | `math-2-pv-form-01` — 6 hundreds, 0 tens, 3 ones | 603 | **63** → leaves out the zero (`leaves-out-the-zero-that-holds-the-tens-place`). **630** → puts the zero in the ones place (`puts-the-zero-in-the-ones-place`). | Either → `math-2-pv-reteach-01` (place-value chart: every block has its box). Also the prerequisite probe for `2.NBT.B.5`. |
 | `math-2-addsub-form-01` — 28 + 34 | 62 | **52** → drops the new ten (`drops-the-new-ten-made-from-the-ones`). **512** → writes 5 tens and 12 ones side by side (`writes-the-tens-total-and-the-ones-total-side-by-side`). | Either → `math-2-reteach-01` (trade ten ones for a rod). |
 | `math-2-addsub-form-02` — 64 − 27 | 37 | **43** → smaller digit from larger in each place (`subtracts-the-smaller-digit-from-the-larger`). **47** → trades for ones but keeps all six tens (`trades-for-ones-but-keeps-all-the-tens`). | 43 → `math-2-addsub-inst-02` again (why a trade is needed), then `math-2-addsub-reteach-01`. 47 → `math-2-addsub-reteach-01` (count up, no trade to track). |
@@ -203,11 +203,11 @@ The 2.0.0 checks (`math-2-form-01`, `-02`, `-03`) carry no misconception tags an
 ## 9. Where a support could change what is measured
 
 - **Fluency with a model.** `math-2-facts-ind-02` shows two ten frames (8 and 5), and its NON_VERBAL support lets counters be dragged between frames. A correct answer there may come from counting or from moving counters, not from a mental strategy. It is pictorial practice of make-a-ten; the model-free evidence is `math-2-facts-ind-01`, `math-2-facts-form-01` and `math-2-facts-summ-01`.
-- **Blocks on `math-2-addsub-ind-02`** (the picture shows 83; NON_VERBAL may drag blocks to a take-away tray and trade a rod): this is subtraction *with a model* (the skill's second evidence statement). Model-free subtraction is `math-2-addsub-form-02` and `math-2-addsub-summ-01`.
+- **Blocks on `math-2-addsub-ind-02`** (the picture shows 83; NON_VERBAL may drag blocks to a take-away tray and trade a rod): this is subtraction *with a model*. It is scored by the chosen number only, so it does not record the solution path the skill's second evidence statement asks the learner to show. Model-free subtraction is `math-2-addsub-form-02` and `math-2-addsub-summ-01`.
 - **Guided items show the work** (`math-2-addsub-guided-02` shows 54 already traded; NON_VERBAL drags blocks to a tray and counts what is left). That is intended for guided practice and is never independent evidence.
-- **`math-2-pv-summ-01` NON_VERBAL** puts 9 flats, 9 rods or 9 cubes on the answer cards beside the words. It keeps the decision (which place is the 9 in?) but removes the need to read "hundreds / tens / ones".
+- **`math-2-pv-summ-01` NON_VERBAL** puts 9 flats, 9 rods or 9 cubes on the answer cards beside the words. It keeps the decision (which place is the 9 in 905?) but removes the need to read "hundreds / tens / ones".
 - **Drag summative `math-2-meas-summ-01`**: its only supports are read-aloud cards and snap-to-zone; the rubric separates "first try" from "after moving a card". The picture's dashed guide lines from each object's end to the ruler are part of the task at every level.
-- **Ruler pictures are not life-size.** One "centimetre" is 25 SVG units and one "inch" on the tape is 20. A learner who holds a real ruler to the screen will not get the printed answer. The items ask the learner to read the pictured ruler; a reviewer may want that said in the prompt.
+- **Ruler pictures are not life-size.** One "centimetre" is 25 SVG units and one "inch" on the tape is 20. A learner who holds a real ruler to the screen will not get the printed answer. Every added item asks the learner to read the pictured ruler or tape; none tells the learner to fetch or use a real one. The two independent items say so in words ("Use the ruler in the picture…", "Use the centimetre ruler in the picture.").
 - Reading is never required: every prompt and choice is read aloud.
 
 ## 10. Facts, figures and pictures to verify
@@ -222,31 +222,33 @@ Arithmetic and keys (each re-derived by hand and by a script that recomputes the
 | `math-2-pv-guided-01` | 3 flats, 0 rods, 5 cubes = 305 | 305 (35, 350) |
 | `math-2-addsub-guided-01` | 45 + 28 = 73 | 73 (63, 613) |
 | `math-2-addsub-guided-02` | 54 − 26 = 28 (4 tens 14 ones) | 28 (32, 38) |
-| `math-2-prereq-oa-form-01` / `-02` | 6 + 5 = 11; 12 − 4 = 8 | 11 (10, 1); 8 (16, 9) |
+| `math-2-prereq-oa-form-01` / `-02` | 8 + 3 = 11; 12 − 4 = 8 | 11 (10, 5); 8 (16, 9) |
 | `math-2-prereq-tens-form-01` / `-02` | 9 tens 3 ones = 93; 56 has 5 tens | 93 (39, 12); 5 tens (6 tens, 56 tens) |
-| `math-2-facts-form-01` | 12 − 5 = 7 | 7 (13, 17) |
+| `math-2-facts-form-01` | 11 − 7 = 4 | 4 (16, 18) |
 | `math-2-pv-form-01` | 6 hundreds 0 tens 3 ones = 603 | 603 (63, 630) |
 | `math-2-addsub-form-01` / `-02` | 28 + 34 = 62; 64 − 27 = 37 | 62 (52, 512); 37 (43, 47) |
 | `math-2-facts-reteach-01` | 8 + 6 = 14 via 8 + 2 + 4; 9 → 10 is 1 hop | 1 (4, 10) |
 | `math-2-pv-reteach-01` | 134 = 1 flat, 3 rods, 4 cubes; in 215 the 1 is in the tens place | The tens box |
 | `math-2-addsub-reteach-01` | 43 − 18 = 25 via 2 + 20 + 3; 27 → 30 is 3 | 3 (7, 30) |
-| `math-2-facts-ind-01` / `-02` | 7 + 6 = 13; 8 + 5 = 13 | 13 (12, 14); 13 (15, 12) |
+| `math-2-facts-ind-01` / `-02` | 9 + 9 = 18; 8 + 5 = 13 | 18 (17, 19); 13 (15, 12) |
 | `math-2-pv-ind-01` | 4 flats, 2 rods, 0 cubes = 420 | 420 (42, 402) |
 | `math-2-addsub-ind-01` / `-02` | 48 + 26 = 74; 83 − 45 = 38 | 74 (64, 84); 38 (42, 48) |
 | `math-2-facts-trans-01` | 7 + 9 = 16 | 16 (15, 2) |
 | `math-2-pv-trans-01` | 2 × 100 + 6 × 10 + 4 = 264 | 264 pencils (462, 12) |
 | `math-2-addsub-trans-01` | 27 + 48 = 75 | 75 cans (65, 21) |
-| `math-2-facts-summ-01` | 14 − 6 = 8 | 8 (9, 20) |
-| `math-2-pv-summ-01` | the 9 in 590 is 9 tens = 90 | 9 tens, which is 90 |
+| `math-2-facts-summ-01` | 12 − 9 = 3 | 3 (4, 21) |
+| `math-2-pv-summ-01` | the 9 in 905 is 9 hundreds = 900 | 9 hundreds, which is 900 (9 tens — reads past the 0; 9 ones) |
 | `math-2-addsub-summ-01` | 84 − 57 = 27 | 27 (33, 37) |
 
 Rulers (drawn from one function: the 0 mark at x = 15, one centimetre = 25 units, then looked at in a rendered sheet): eraser 0 → 5; leaf 0 → 6.8 ("about 7"); marker 0 → 7.8 ("about 8"); comb 0 → 9.8 ("about 10"); feather 0 → 7; ribbon 0 → 9; paper clip with four numbered cubes 0 → 4; three things on one ruler: beads 4, straw 7, ribbon 10; inch tape 0 → 10 with the plant top at 8.
 
-Shapes: `img-house-pentagon` has five sides; in `img-side-count-shapes` the L-shape has six sides numbered 1–6 and the green shape has four; `img-honeycomb-cells` is four six-sided cells that share sides.
+Shapes: `img-house-pentagon` has five sides; in `img-side-count-shapes` the L-shape has six sides numbered 1–6 and the green shape has four; `img-honeycomb-cells` is four six-sided cells that share sides; `img-shapes-by-side-count` shows a 3-, a 4-, a 5- and a 6-sided shape with those numbers printed under them; `img-lopsided-hexagon` has six sides.
+
+Base-ten blocks: the hundred flats in the three added pictures (`img-blocks-305`, `img-blocks-420`, `img-place-value-chart-134`) are drawn as 10 × 10 grids (changed in the red-team pass; they were 5 × 5). The 2.0.0 picture `img-blocks-247` still shows 5 × 5 flats.
 
 Please check by eye, on a device, at the size learners see:
 
-1. All 24 new SVGs. They were rendered to PNG and compared with their alt text and prompt here, but not viewed in the product.
+1. All 26 new SVGs. They were rendered to PNG and compared with their alt text and prompt here, but not viewed in the product.
 2. The "between two marks" pictures (leaf, marker, comb): confirm the tip is clearly nearer the intended mark at learner size.
 3. `img-jotting-26-plus-17` is SVG text in a monospace font; confirm it renders legibly where fonts differ.
 4. Units: the pack says "centimetres" (2.0.0 spelling) and the transfer uses inches. Confirm both unit systems are wanted for your learners.
@@ -280,3 +282,77 @@ Run on 2026-11-16 against the pack source:
 - A scratch check compared every 2.0.0 activity and asset with the base commit (deep-equal, same order), recomputed every keyed sum, and checked each addition for four levels, non-speech LOW_VERBAL / NON_VERBAL modes, one correct choice, misconception tags on formative checks, a context tag on transfers and an independence criterion on summatives. A second scratch check confirmed that each of the ten grade-1 and grade-2 skills binds only in the pack of its own grade and that each plan opens with the probe listed in section 5.
 
 Not done: no subject-specialist read; no trial with learners; no check in the running product that variants, supports and drag targets behave as described; no calibration of difficulty. Bank items were read for alignment only, and no bank prompt or scenario is reused.
+
+## Independent red-team pass
+
+**Who did this.** A second AI agent (`redteam-math`), on 2026-11-16, working from the pack source and not from the author's notes. It is **not** a human subject-specialist review and does not replace one. The review of record is unchanged (the owner direction of 2026-11-16).
+
+### What was checked
+
+- All 62 activities were read, with every LOW_VERBAL / NON_VERBAL variant, rubric and tag. The 42 added ones were reviewed for change; the 20 from 2.0.0 were read only to check the additions against them (shared answers, shared pictures, order in the plan).
+- Every fact, two-digit sum and difference, place-value split, ruler reading and side count was worked out first and then compared with the marked key, each distractor, each variant and the picture.
+- All 24 pictures the author added were traced from their coordinates (counters, flats, rods, cubes, the position of every object end against the ruler ticks, polygon vertices) and rendered to PNG with Chromium, at full size and at phone width for the "between two marks" rulers.
+- The production plan for each of the five skills at each of the four levels was composed with the real planner, to see which items a learner meets back to back. The bindings match the table in section 5.
+- The 30 v3 bank items for the five grade-2 skills and the 15 for the two probed grade-1 skills were read; no added prompt, number set or story is taken from them.
+
+Ruler readings re-derived from the drawings (0 mark at x = 15, 25 units to a centimetre): eraser 0 → 5; leaf 0 → 6.8; marker 0 → 7.8; comb 0 → 9.8; feather 0 → 7; ribbon 0 → 9; paper clip and four cubes 0 → 4; beads 4, straw 7, ribbon 10 on the shared ruler; bean plant 0 → 8 on the inch tape (20 units to an inch). All agree with the keys.
+
+### Findings and what was changed
+
+No wrong key was found in the added content.
+
+| # | severity | activity / asset | finding | change made |
+|---|---|---|---|---|
+| 1 | high | `img-blocks-305`, `img-blocks-420`, `img-place-value-chart-134` | Each hundred flat was drawn as a 5 × 5 grid: 25 small squares standing for one hundred. `math-2-pv-reteach-01` says "ten tens snap into 1 hundred flat" beside such a picture. (Copied from the 2.0.0 picture `img-blocks-247`.) | The flats in the three added pictures are now 10 × 10 grids. `img-blocks-247` is 2.0.0 content and still shows 5 × 5 flats — see "reported, not changed". |
+| 2 | medium | `math-2-geo-inst-01`, `math-2-geo-guided-01` | Both showed `img-shape-set`, the picture of `math-2-ind-03`, which is the only independent item for `2.G.A.1` at every level. The guided item counted the six sides of the blue hexagon; the very next item asks the learner to tap the shape with six sides in the same picture. The LOW_VERBAL instruction also named each shape in it. | Two new pictures: `img-shapes-by-side-count` for the instruction and `img-lopsided-hexagon` (yellow, unequal sides) for the guided item, with "blue" → "yellow" in its prompt. `img-shape-set` is now first seen in the independent item. |
+| 3 | medium | `math-2-facts-summ-01` | 14 − 6 = 8 is the reverse of the worked example of the added reteach `math-2-facts-reteach-01` (8 + 6 = 14, with 8, 10 and 14 marked on its number line). | Now 12 − 9 = 3 (distractors 4 = counts back saying the starting number first, 21 = adds). Rubric and variants updated. |
+| 4 | medium | `math-2-facts-ind-01` | 7 + 6 = 13 has the same answer as `math-2-facts-ind-02` (8 + 5 = 13); at NON_VERBAL the two are shown one after the other. It is also the fact family of the 2.0.0 check `math-2-form-01` (13 − 6). | Now 9 + 9 = 18 (distractors 17, 19). |
+| 5 | medium | `math-2-facts-form-01` | 12 − 5 = 7 has the same answer as the 2.0.0 check for the same skill (`math-2-form-01`, 13 − 6 = 7), so it is a weak "other form" after a reteach, and it is the reverse of the guided item `math-2-facts-guided-01` (7 + 5 = 12). | Now 11 − 7 = 4 (distractors 16 = smaller digit from larger, 18 = adds); tags renamed to the new choice ids. |
+| 6 | low | `math-2-pv-summ-01` | Same template and same answer place ("N tens, which is N0") as the 2.0.0 check `math-2-form-02` (the 3 in 536), which is the other form for this skill and the opening probe of the next one. | Now "In the number 905, what does the digit 9 stand for?" → 9 hundreds. The distractor "9 tens" now shows a learner who reads past the 0. |
+| 7 | low | `math-2-pv-guided-01` | Three cues: the flats were counted, the zero was explained and the cubes were counted ("the five cubes"). | The cube count is left to the learner; the zero is the one cue. |
+| 8 | low | `math-2-facts-reteach-01`, `math-2-addsub-reteach-01` | LOW_VERBAL / NON_VERBAL asked "how many hops to reach 30", but the answer is the size of one hop (3), not the number of hops (1). | Reworded: "Tap how many you hop to reach 30" / "Tap the number that shows how far it is from 27 up to 30" (and the same for 9 → 10). |
+| 9 | low | `math-2-meas-inst-01` | LOW_VERBAL variant said "Say the unit" although its response mode is pointing. | Now "Then the unit: five centimetres." |
+| 10 | low | `math-2-meas-ind-01` | "Measure it to the nearest centimetre" did not say with what. | Now "Use the ruler in the picture to measure it to the nearest centimetre." |
+| 11 | low | the eight added ruler pictures | The label 12 sat on the right edge of the ruler. | Ruler body widened by 10 units, as on the 2.0.0 rulers. |
+| 12 | low | `math-2-prereq-oa-form-01` | 6 children and 5 more (11) used the same three numbers as the v3 bank item for `1.OA.A.1` "had 6… now has 11… how many did she get" (6 + ? = 11). The story and the unknown differ, so the verifier's prompt check passes, but the fact would be shown before the assessment. | Now 8 children and 3 more (11; distractors 10 and 5). |
+
+### The author's judgement calls
+
+- **(d) Rulers and the tape are not life-size** — confirmed that no added prompt tells the learner to fetch, hold or use a real ruler; each one reads the pictured tool ("lined up with 0 on a centimetre ruler", "Read the tape at the top of the plant", "Use the centimetre ruler in the picture"). One prompt was tightened (finding 10). The limitation itself stands: these items show reading a scale, not handling a ruler.
+- **(e) The four prerequisite probes** — confirmed. `math-2-prereq-oa-form-01` / `-02` are an add-to and a take-from story within 20 (the grade-1 skill `1.OA.A.1` itself, not a grade-2 fact); `math-2-prereq-tens-form-01` / `-02` ask for the number made of 9 tens and 3 ones and for the tens in 56 (`1.NBT.B.2` itself). Their numbers (8 + 3, 12 − 4, 93, 56) appear in no math-1 item — re-checked after the math-1 red-team changes — and, after finding 12, in no bank item for those skills. They use the same question shapes as math-1's checks with new numbers; they are new forms, not copies. That a probe is never counted toward grade-2 mastery is the author's statement and was not tested here.
+- **Speed wording** — none in any added item. The fluency items say "take the time you need" or "at your own pace". The added content never calls fluency "fast".
+
+### Evidence statements that are still open (no added activity claims them)
+
+No added activity carries an evidence claim, and none says it covers the following:
+
+- `2.G.A.1`, statement 1: **no item shows a cube or asks about faces.** Statement 2: **no item asks the learner to pick out every shape with a stated attribute**; all are single-answer.
+- `2.NBT.B.5`, statement 2: **no item asks the learner to produce a jotting or show a solution path.** The jotting and the number line are modeled in instruction and reteach; the items score the chosen number.
+- `2.NBT.A.1`, statement 1 ("builds a three-digit number with… materials"): every item shows blocks already built.
+- `2.MD.A.1`, statement 1 ("measures the length of several everyday objects with the ruler or measuring tape provided"): every item reads a pictured ruler. No item has the learner place a ruler.
+- `2.NBT.B.5` in context: the transfer is an addition story; no subtraction story appears.
+
+### Defects seen in 2.0.0 content (reported, not changed)
+
+- `img-blocks-247` (used by `math-2-inst-02` and `math-2-guided-02`) draws each hundred flat as a 5 × 5 grid. After finding 1 the added pictures show 10 × 10 flats, so the two styles now meet in one skill. The 2.0.0 picture should be redrawn the same way.
+- Speed wording in `math-2-inst-01` ("Fast adders…"), `math-2-form-01` ("Quick check — no fingers if you can!"), `math-2-form-03` ("as quickly as you can"), `math-2-ind-05` ("speed round") and the `math-2-summ-01` rubric ("quickly"). `math-2-ind-05` is the independent item bound for `2.OA.B.2` at STANDARD, SUPPORTED and LOW_VERBAL.
+- The items already listed in section 11.
+
+### Left for a human reviewer
+
+- Everything under "still open" above.
+- `math-2-geo-trans-01`: "hexagon" is also the answer of the guided item and of the independent item. The transfer still needs a side count where cells share sides, but a learner who answers "hexagon" from habit is scored correct.
+- `math-2-geo-reteach-01` calls an L-shape a hexagon. That is correct (six sides), and it is the point of the reteach, but confirm it is wanted at grade 2.
+- Rods in this pack are plain bars and a cube is drawn larger than a tenth of a rod; the pictures are schematic. `math-2-addsub-inst-02` and `math-2-addsub-guided-02` rely on "one rod is ten cubes" being taken on trust.
+- `math-2-facts-summ-01` has the distractor 21, which is above 20.
+- Spelling: the additions keep the 2.0.0 "centimetres" but also write "color"; pick one convention.
+- Whether the supports the variants name (drag-to-trade board, tap-to-count marking, read-aloud cards) exist in the product. None was run.
+- All pictures at the size learners see, in particular the three "between two marks" rulers, where the object ends 0.2 cm short of the nearer mark.
+
+### Verification after the changes (2026-11-16)
+
+- `pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs packages/content-pack/src/seeds/math-2-fall-2026.ts math2Fall2026 nova --skills ccss-math.2.OA.B.2,ccss-math.2.NBT.A.1,ccss-math.2.NBT.B.5,ccss-math.2.MD.A.1,ccss-math.2.G.A.1` → exit 0, last line `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.`
+- `pnpm --dir packages/content-pack exec vitest run src/__tests__/superseded-seeds.test.ts` → 1 file, 4 tests, all pass (the 20 activities and 6 assets of 2.0.0 are unchanged). A separate deep-equal check against the retained 2.0.0 copy found no difference and the same order.
+- `pnpm --dir packages/content-pack exec vitest run` → 30 files, 1223 tests, all pass at the last run (1193 at the first run of this pass; the count rose as other packs were added to the shared tree).
+
+Not done in this pass: no run in the product, no trial with learners, no check of the planner beyond a first plan per skill and level, no human read.

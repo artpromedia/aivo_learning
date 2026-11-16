@@ -134,17 +134,17 @@ All history is generic, with no dates and no named real people. Each statement b
 
 | Statement | Where |
 | --- | --- |
-| Long ago the teacher rang a bell by hand to start the school day; today an electric bell rings by itself. | `ss2-his2-instruction-01`, `-02` |
+| Long ago, at many schools, a teacher rang a bell by hand to start the school day; today, at many schools, an electric bell rings by itself. | `ss2-his2-instruction-01`, `-02` |
 | Long ago people crossed the sea on ships pushed by the wind; children wrote with a pen dipped in ink. | `ss2-his2-guided-01` |
 | Long ago a rider on a horse carried a letter and it took many days; today a phone message arrives in seconds. | `ss2-his2-guided-02` |
 | Long ago: a lamp with a flame lit the classroom; a horse pulled a cart into town; a town crier rang a bell and called out the news in the street. | `ss2-his2-independent-01` |
 | Long ago a steam train puffed smoke as it pulled people from one town to the next; today an electric train does. | `ss2-his2-independent-02` |
-| Long ago, at many schools, children pumped water from a well in the yard. | `ss2-his2-check-01` |
+| Long ago, at many schools, children pumped water from a well in the yard; today, at many schools, children drink from a water fountain inside the school. | `ss2-his2-check-01` |
 | Long ago people walked, rode horses and sailed on ships; today people walk, drive cars and fly in airplanes. | `ss2-his2-check-02` |
 | Long ago many children carried lunch in a tin pail; teachers read stories aloud long ago and today. | `ss2-his2-reteach-01` |
 | Long ago children flew kites, jumped rope and rolled hoops. | `ss2-his2-transfer-01` |
-| Long ago a letter crossed the sea on a ship and took many weeks; children carried their books tied with a strap; a person rode a horse to the next town. | `ss2-his2-summative-01` |
-| Long ago farmers brought food to the town market in carts pulled by animals; today trucks bring food from farms to shops and markets. | `ss2-his2-summative-02` |
+| Long ago a letter crossed the sea on a sailing ship and took many weeks; children carried their books tied with a strap; a person rode a horse to the next town. | `ss2-his2-summative-01` |
+| Long ago most farmers brought food to the town market in carts pulled by animals; today, in most places, trucks bring food from farms to shops and markets. | `ss2-his2-summative-02` |
 
 Civics statements to verify against local practice:
 
@@ -153,7 +153,7 @@ Civics statements to verify against local practice:
 - "The crossing guard is in charge of the street crossing and tells walkers when it is safe to cross."
 - "If you are not sure who to ask, tell your teacher first." (`ss2-civ-instruction-02`) This was added so that no child is told to bypass their teacher.
 
-**Then-and-now cards are generalizations.** In some communities today people still use horse-drawn carts, flame lamps, hand pumps or steam trains. `ss2-his2-instruction-02` ends with "Some people still do things the older way today, too", and the keys follow the usual long-ago/today reading. A reviewer who knows the learners should replace any card that is everyday life for them.
+**Then-and-now cards are generalizations.** In some communities today people still use horse-drawn carts, flame lamps, hand pumps or steam trains. `ss2-his2-instruction-02` says "Some people still do things the older way today" at every level, the three sorts ask where each card "fits best", and the keys follow the usual long-ago/today reading. A reviewer who knows the learners should replace any card that is everyday life for them.
 
 ## 9. Overlap with the assessment bank
 
@@ -196,3 +196,60 @@ Exit 0. `c3.depth.2.Civ.1`: 7/7 phases; all four levels `bound (prerequisite_che
 Also run by the agent, with scripts kept outside the repository: `tsc --noEmit -p packages/content-pack` (exit 0); a print of every plan's segments (confirming the His.2 plan opens with `prerequisite_check` on `c3.depth.1.His.1` citing both probes); a walk of every planned session (2 skills × 4 levels, 96 served steps) through `projectKSteps` and `scoreKAnswer`, confirming that each authored key scores correct, each distractor does not, no positional strategy scores a sort or match correct, no picture is dropped for a checksum, and each skill has a routed reteach step.
 
 Not run: any test that needs the pack registered in `packages/content-pack/src/seeds/index.ts` or listed in Chrono's `defaultContentPackRefs` (the coordinator owns both files), and no learner or adult has used the lessons.
+
+## Independent red-team pass
+
+Performed on 2026-11-16 by a second AI agent (`redteam-social-studies`) that did not write this pack. **This pass was also performed by an AI agent. It is not a human subject-specialist review**, and it does not change the review of record stated at the top of this note.
+
+### What was checked
+
+All 26 activities were read in full, with every SUPPORTED, LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC variant (26 of 26; none was skipped). For each one:
+
+- every key and every card-to-person or card-to-box target was re-derived before looking at the marked answer;
+- each of the 14 pictures was traced from its coordinates and then rendered in headless Chromium at three times size and at the 160 px height the kindergarten stage uses, and compared with its prompt, its cards and its `alt`;
+- every scored step was walked through the real projection and scorer (`projectKStep`, `scoreKAnswer`) at the four Chrono levels: the authored key scores correct, every other choice does not, and no positional strategy (card n to box n, the reverse, every card to one box) scores a sort or match correct;
+- the twelve v3 bank items for Civ.1 and His.2, and the six for His.1, were read against every prompt and scenario;
+- every "long ago" and "today" statement was read for truth, for dates or named people (there are none), and for whether it presents something people still do today as only the past;
+- every civics item was read for a single defensible answer, for neutral description of people in authority, and for any suggestion that someone should be feared or obeyed regardless of safety (none found).
+
+### Findings and what was changed
+
+No high-severity defect was found: no wrong key, no picture that contradicts a key, no unsafe advice, no variant that cannot be scored. The two prerequisite probes measure `c3.depth.1.His.1` itself, keep its grade-1 id and reuse no story from the grade-1 pack or the bank.
+
+| # | Severity | Finding | Change made |
+| --- | --- | --- | --- |
+| 1 | medium | The sentence that some people still do things the older way was in the base and SUPPORTED prompts of `ss2-his2-instruction-02` only, so LOW_VERBAL and NON_VERBAL learners never heard it. Three statements also gave today's way as universal: the electric bell (`ss2-his2-instruction-01`), the indoor water fountain (`ss2-his2-check-01`), and "trucks carry the food now, not animal carts" (`ss2-his2-summative-02`). Hand bells, well pumps and animal carts are everyday life for some families and countries today. | The sentence was added to the LOW_VERBAL and NON_VERBAL variants. "At many schools" now qualifies the bell and the fountain on both sides. The food item says "most farmers" and "in most places", and its key and its swapped distractor read "most food comes by truck now, not by animal cart". |
+| 2 | medium | `ss2-civ-reteach-01` told the learner to put a finger on "the small box in the middle"; in the picture the Room 12 box is at the left of the school, not in the middle. | Now "the small white box marked Room 12" (base and SUPPORTED). |
+| 3 | low | The then-and-now sorts ask for one box per card, though some older ways continue. | The three sorts (`ss2-his2-guided-01`, `-independent-01`, `-summative-01`) now ask where each card "fits best", at every level. The summative card for the pictured sailing ship now says "sailing ship". |
+| 4 | low | Road safety. The check `ss2-civ-check-01` keys sound advice (tell the crossing guard; "run and get the ball" is the answer not to choose), but a child who chose to run was sent to a reteach that never said why not. | `ss2-civ-reteach-01` now says "Children never run into the road; they tell the crossing guard" at all four levels. |
+| 5 | low | Freshness of job cards. The summative card "Helps two classmates settle who goes first" restated the guided line-leader problem and its key; the independent card "Helps each child in Room 12 with their writing" was the guided "reading" card with one word changed. | Replaced with "Teaches the children in Room 12 a new counting game" (`counting-game`) and "Shows the children in Room 12 how to plant bean seeds" (`bean-seeds`). Both are still teacher cards, so the box order is unchanged. |
+| 6 | low | `ss2-his2-independent-01` began with the same long ago, today, today, long ago pattern as the guided sort. | Cards and picture reordered (lamp, town crier, bus, news screen, horse and cart, electric light). The first card is still a long-ago card so that the "Long ago" box stays first. |
+| 7 | low | Eight of sixteen multiple-choice keys were `b`. | The keys of `ss2-civ-reteach-01` and `ss2-his2-independent-02` moved to `a`. No formative check was touched, so the misconception tags still match their choice ids. |
+| 8 | low | `ss2-civ-instruction-01` opened with "Every group needs people who are in charge", an opinion stated as fact. | Now "A school and a town have people who are in charge". |
+| 9 | low | The independence criterion had no level for a learner who needed more than one repeat or reminder. | Level 0 now includes "more than one reminder" and a clue about the answer; level 1 covers one neutral reminder or the directions said again. Applies to all four rubrics. |
+| 10 | low | The pack-level SUPPORTED statement said "choice sets never exceed three", but the matches offer four people. | Reworded to "multiple-choice sets never exceed three, a match never offers more than four people". |
+
+The table of history statements in section 8 above was brought into line with the new wording.
+
+### Left for a human
+
+1. **Near-neighbors of the assessment bank (His.2).** No prompt is reused. Two things come close. `ss2-his2-guided-02` compares a letter carried by a rider with a phone message; the bank's harder "stayed the same" item compares a mailed letter with a phone message. And several single cards recur in both (steam train, video call, car, airplane, horse and cart, bus). The lesson has to teach then-and-now facts and the bank tests them, so some overlap is unavoidable; decide whether the guided letter-and-phone step should use another pair.
+2. **Facts stated earlier come back in the summative sort.** `ss2-his2-check-02` says people long ago rode horses and sailed on ships and people today drive cars; three of the six cards in `ss2-his2-summative-01` are a horse rider, a sailing ship and a car. The check is not in the default sequence (the His.1 probes take that slot), but it can be served as another form.
+3. **"Long ago" is defined as "before the oldest people you know were children".** Hand bells, dip pens and steam trains lasted into living memory, so a great-grandparent may say they used one. The statements stay true of the earlier time too, but a reviewer may prefer a looser definition.
+4. **`ss2-civ-summative-02` has no teacher among its choices**, so it is easier than `ss2-civ-independent-02`, where the teacher is the tempting wrong answer.
+5. **The first card of every sort and match belongs in the first box**, and in a four-person match the first three cards go to the first three boxes in turn. The scorer needs every card right, so no positional strategy scores an item, but only a shuffle in the renderer removes the pattern (`services/tutor-svc/src/lib/k-lesson-steps.ts`, `binsOf`; not edited).
+6. **PRE_SYMBOLIC routines on keyed steps.** Two routines sit on keyed guided-practice items. Chrono does not serve that level, so nothing is scored; if another tutor ever did, the facilitator text would appear above keyed choices. The snack-box routine deliberately uses a real small difficulty; its script limits the wait and always offers help.
+7. **Length.** `ss2-civ-reteach-01` is now about 140 words in its base form; the SUPPORTED variant breaks it into four places.
+8. **"Tell the crossing guard"** assumes a guard is on duty. Where there is none, the safe rule is to tell any grown-up; adjust to local road-safety teaching.
+9. Everything in section 12 above still stands. The pictures were viewed in headless Chromium only, not on a device, and no learner or adult has used the lessons.
+
+### Verification after the changes
+
+```
+pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs \
+  packages/content-pack/src/seeds/social-studies-2-fall-2026.ts socialStudies2Fall2026 chrono
+```
+
+Exit 0. `c3.depth.2.Civ.1` and `c3.depth.2.His.2` 7/7 phases and bound at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL (His.2 opening with `prerequisite_check[c3.depth.1.His.1]`); `c3.depth.1.His.1: prerequisite probe (formative check only) for c3.depth.2.His.2`; "✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse."
+
+Also run, with scripts kept outside the repository: `tsc --noEmit -p packages/content-pack` (exit 0); the scoring walk described above (both social-studies packs together: 648 checks, 0 problems, no picture dropped for a checksum). Not run: any test that reads the pack through the built registry (`packages/content-pack/dist`), which the coordinator rebuilds.

@@ -1,0 +1,1404 @@
+/**
+ * Writing — Grade 2 — Fall 2026 (K12-7).
+ *
+ * The first grade-2 writing pack, continuing the grade-1 opinion sequence on
+ * the reviewed graph `k12w1-writing-k-8`. Two grade-2 skills:
+ *
+ *   ccss-writing.2.W.1.reasons-closure   Back your opinion and land the ending        (CCSS W.2.1)
+ *   ccss-writing.2.L.2a                  Capitalize holidays, products, and places    (CCSS L.2.2a)
+ *
+ * Unit through-line: "Pen-Pal Mailbag". The class has pen pals, a
+ * second-grade class that lives far away. Each letter in the mailbag asks
+ * what the class thinks, and the class writes back with an opinion, at least
+ * two reasons and an ending sentence (W.2.1 reasons and closure). The letters
+ * are full of holidays, favorite things and places, so the class learns the
+ * capitals those special names need (L.2.2a).
+ *
+ * Every taught skill carries the full seven-phase loop in this order:
+ * instruction, guided practice, independent practice (two forms), formative
+ * check (two forms, each distractor a named misconception), reteach,
+ * transfer, summative (rubric with an independence criterion).
+ *
+ * Prerequisite probes. Both skills have a grade-1 prerequisite in the graph
+ * (ccss-writing.1.W.1 and ccss-writing.1.L.2a) that is TAUGHT in
+ * `writing-1-fall-2026`. The planner can only probe a prerequisite the same
+ * pack carries a formative check for, so this pack carries two formative
+ * checks for each of those grade-1 skills, under their true skill ids, as new
+ * equivalent forms. They are readiness checks only; this pack does not teach
+ * those two skills. The publish floor requires a pack to open with
+ * instruction, so the probe block for the first skill sits after its two
+ * instruction activities; the planner selects probes by skill id, not by
+ * file position.
+ *
+ * Composition, not selection, is the construct of the opinion skill: its
+ * first independent task, its transfer task and its summative all ask the
+ * learner to COMPOSE (write, type, dictate, or assemble from strips and
+ * cards) and are rubric-scored. Transcription is not scored: an adult may
+ * write down the learner's exact words. An adult supplying a reason or the
+ * ending is help and is scored as helped. For the capitalization skill the
+ * reverse holds: the learner's own choice is the construct.
+ *
+ * Product names in this pack (Zibbo, Flipzo, Twirlo, Snazzle) are invented
+ * for the unit; no real brand is used. Place and holiday names are real.
+ *
+ * Functioning levels. Every activity declares STANDARD, SUPPORTED,
+ * LOW_VERBAL and NON_VERBAL with authored LOW_VERBAL and NON_VERBAL
+ * variants; both skills are claimed at those four levels. No skill is
+ * claimed at PRE_SYMBOLIC. The publish floor requires pack-level coverage of
+ * all five levels, so facilitator-led real-object routines are authored on
+ * three activities only (the two instruction activities and the reteach of
+ * the opinion skill); they are shared participation routines, are not scored
+ * as the grade-2 skill, and no loop exists at that level.
+ *
+ * Agent-authored. See docs/curriculum/k12-7/review/writing-2-fall-2026.md.
+ */
+import type { ContentPack, Rubric, RubricCriterion } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
+
+type Level = "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
+
+/** The four levels every activity of this pack is authored for. */
+const core = (): Level[] => ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"];
+/** Core levels plus an unscored PRE_SYMBOLIC participation routine. */
+const coreWithRoutine = (): Level[] => [...core(), "PRE_SYMBOLIC"];
+
+const PLAN_ROWS = `<g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='6' y='6' width='328' height='32' rx='6'/><rect x='6' y='42' width='328' height='32' rx='6'/><rect x='6' y='78' width='328' height='32' rx='6'/><rect x='6' y='114' width='328' height='32' rx='6'/></g><rect x='6' y='6' width='74' height='32' rx='6' fill='#e0863b'/><rect x='6' y='42' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='78' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='114' width='74' height='32' rx='6' fill='#8e44ad'/><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'><text x='43' y='27'>I think</text><text x='43' y='63'>Reason 1</text><text x='43' y='99'>Reason 2</text><text x='43' y='135'>Ending</text></g>`;
+const LETTER_PLAN_MODEL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'>${PLAN_ROWS}<g font-family='sans-serif' font-size='10.5' fill='#123'><text x='88' y='26'>A blanket fort is the best.</text><text x='88' y='62'>A fort is a cozy place to read.</text><text x='88' y='98'>You can build it a new way every time.</text><text x='88' y='134'>That is why a blanket fort is my favorite.</text></g></svg>`;
+const LETTER_PLAN_BLANK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'>${PLAN_ROWS}<g stroke='#b9b2a0' stroke-width='2' stroke-linecap='round'><line x1='92' y1='29' x2='322' y2='29'/><line x1='92' y1='65' x2='322' y2='65'/><line x1='92' y1='101' x2='322' y2='101'/><line x1='92' y1='137' x2='322' y2='137'/></g></svg>`;
+const OPINION_SANDWICH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 170'><path d='M40 54 Q150 -6 260 54 Z' fill='#e2b06a' stroke='#a8742c' stroke-width='2'/><rect x='34' y='60' width='232' height='28' rx='8' fill='#8fd08f' stroke='#3a8f3e' stroke-width='2'/><rect x='34' y='94' width='232' height='28' rx='8' fill='#f6d55c' stroke='#c9a400' stroke-width='2'/><rect x='40' y='128' width='220' height='32' rx='10' fill='#e2b06a' stroke='#a8742c' stroke-width='2'/><g font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'><text x='150' y='44'>What I think</text><text x='150' y='79'>Reason 1</text><text x='150' y='113'>Reason 2</text><text x='150' y='149'>Ending</text></g></svg>`;
+const THREE_SPECIAL_NAMES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 120'><g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='8' y='8' width='98' height='104' rx='8'/><rect x='116' y='8' width='98' height='104' rx='8'/><rect x='224' y='8' width='98' height='104' rx='8'/></g><rect x='37' y='18' width='40' height='38' rx='4' fill='#fff' stroke='#555' stroke-width='2'/><rect x='37' y='18' width='40' height='10' rx='4' fill='#3399cc'/><polygon points='57,32 61,40 69,40 63,45 65,53 57,48 49,53 51,45 45,40 53,40' fill='#f0a81e'/><rect x='145' y='28' width='40' height='27' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='141' y='20' width='48' height='9' rx='2' fill='#e0b85a' stroke='#b8892b' stroke-width='2'/><path d='M273 18 c-9 0 -15 7 -15 15 c0 10 15 23 15 23 c0 0 15 -13 15 -23 c0 -8 -6 -15 -15 -15 Z' fill='#d63a2f'/><circle cx='273' cy='33' r='5' fill='#fff'/><g font-family='sans-serif' text-anchor='middle' fill='#123'><text x='57' y='79' font-size='17'><tspan fill='#c0392b' font-weight='bold'>E</tspan>arth <tspan fill='#c0392b' font-weight='bold'>D</tspan>ay</text><text x='165' y='79' font-size='20'><tspan fill='#c0392b' font-weight='bold'>Z</tspan>ibbo</text><text x='273' y='79' font-size='20'><tspan fill='#c0392b' font-weight='bold'>O</tspan>hio</text></g><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#036'><text x='57' y='102'>a holiday</text><text x='165' y='102'>a product</text><text x='273' y='102'>a place</text></g></svg>`;
+const ONE_OR_MANY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150'><rect x='6' y='6' width='308' height='138' rx='8' fill='#fff' stroke='#555' stroke-width='2'/><path d='M6 34 v-20 a8 8 0 0 1 8 -8 h292 a8 8 0 0 1 8 8 v20 Z' fill='#eef4ff' stroke='#555' stroke-width='2'/><line x1='160' y1='6' x2='160' y2='144' stroke='#555' stroke-width='2'/><g stroke='#ccc' stroke-width='1.5'><line x1='6' y1='62' x2='314' y2='62'/><line x1='6' y1='89' x2='314' y2='89'/><line x1='6' y1='116' x2='314' y2='116'/></g><g font-family='sans-serif' font-size='11' text-anchor='middle' fill='#1d4e79' font-weight='bold'><text x='83' y='24'>plain word: many</text><text x='237' y='24'>special name: just one</text></g><g font-family='sans-serif' font-size='14' text-anchor='middle' fill='#123'><text x='83' y='53'>holiday</text><text x='83' y='80'>toy</text><text x='83' y='107'>state</text><text x='83' y='134'>lake</text></g><g font-family='sans-serif' font-size='14' text-anchor='middle' fill='#c0392b' font-weight='bold'><text x='237' y='53'>Thanksgiving</text><text x='237' y='80'>Zibbo</text><text x='237' y='107'>Texas</text><text x='237' y='134'>Lake Erie</text></g></svg>`;
+
+/** Shared support lists for the keyed variants. */
+const LV_CHOICES = ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"];
+const NV_CHOICES = [
+  "each choice is read aloud one at a time; the learner touches, points to or looks at one",
+  "no spoken response required",
+];
+const LV_PRINT = [
+  "the words are read aloud once; the cards differ only in their capital letters, so the learner looks at each card",
+  "the prompt is repeated on request",
+];
+const NV_PRINT = [
+  "the words are read aloud once; the learner compares the capital letters and touches, points to or looks at one card",
+  "no spoken response required",
+];
+const LV_SORT = ["each card is read aloud before it is placed", "the groups are named aloud before the learner starts"];
+const NV_SORT = ["select-then-place: touch a card, then touch its group", "no spoken response required"];
+
+/** Capitalization skill: the learner's own choice is the construct. */
+const CONVENTIONS_INDEPENDENCE: RubricCriterion = {
+  id: "independence",
+  description:
+    "How much help the learner used with the capitals (reading the words aloud is not help; pointing to, naming or fixing a word or card is help)",
+  levels: [
+    {
+      score: 1,
+      label: "With help",
+      descriptor: "An adult or the device pointed to a word or card, said which one to change, or placed it before the learner finished.",
+    },
+    {
+      score: 2,
+      label: "After one hint",
+      descriptor: "The learner finished after one spoken reminder of the question (for example, 'Check each card'), with nothing pointed to, named or placed.",
+    },
+    {
+      score: 3,
+      label: "On their own",
+      descriptor: "The learner made every choice with no hint, pointing or placing from anyone.",
+    },
+  ],
+};
+
+/** Opinion skill: the ideas are the construct; transcription is not. */
+const IDEAS_INDEPENDENCE: RubricCriterion = {
+  id: "independence",
+  description:
+    "How much help the learner used with the IDEAS (an adult writing down the learner's exact words is not help; an adult supplying a reason or the ending is help)",
+  levels: [
+    {
+      score: 1,
+      label: "With help",
+      descriptor: "An adult or the device supplied a reason or the ending: suggested the words, offered a sentence to copy, or chose a card for the learner.",
+    },
+    {
+      score: 2,
+      label: "After one hint",
+      descriptor: "Every reason and the ending came from the learner after one spoken reminder of a part (for example, 'Is there another reason?'), with no idea, word or card suggested.",
+    },
+    {
+      score: 3,
+      label: "On their own",
+      descriptor: "The reasons and the ending all came from the learner with no reminder. Dictating to an adult, typing, or building with cards still counts as on their own.",
+    },
+  ],
+};
+
+/** The rubric every grade-2 opinion composing task is scored with. */
+function reasonsEndingRubric(): Rubric {
+  return {
+    criteria: [
+      {
+        id: "two-reasons",
+        description:
+          "Gives at least two of their own reasons that tell why they hold their opinion (any opinion is accepted; the opinion itself is never graded)",
+        levels: [
+          {
+            score: 1,
+            label: "Not yet",
+            descriptor: "Gives no reason, only says the opinion again, or states no opinion for a reason to support.",
+          },
+          {
+            score: 2,
+            label: "Developing",
+            descriptor: "Gives one reason that tells why, or two that say the same thing in different words, or adds a fact that does not tell why.",
+          },
+          {
+            score: 3,
+            label: "Secure",
+            descriptor: "Gives two or more different reasons, and each one tells why they hold their opinion.",
+          },
+        ],
+      },
+      {
+        id: "ending",
+        description: "Closes the piece with a concluding sentence instead of stopping after the last reason",
+        levels: [
+          {
+            score: 1,
+            label: "Not yet",
+            descriptor: "The piece stops after the last reason, with no ending sentence.",
+          },
+          {
+            score: 2,
+            label: "Developing",
+            descriptor: "The last sentence is one more reason, a new subject, or only the words 'The end'.",
+          },
+          {
+            score: 3,
+            label: "Secure",
+            descriptor: "Ends with a concluding sentence that points back to the opinion and shows the piece is finished (for example, 'That is why it is my choice').",
+          },
+        ],
+      },
+      IDEAS_INDEPENDENCE,
+    ],
+  };
+}
+
+const draft: Omit<ContentPack, "review"> = {
+  id: "writing-2-fall-2026",
+  title: "Writing — Grade 2 — Pen-Pal Mailbag: Reasons, Endings and Special-Name Capitals — Fall 2026",
+  version: "1.0.0",
+  schemaVersion: 1,
+  subject: "writing",
+  gradeBand: "2",
+  skillGraphRefs: ["k12w1-writing-k-8"],
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
+  license: "CC-BY-4.0",
+  publishedAt: "2026-11-16T00:00:00Z",
+  defaultAdaptations: {
+    extraThinkingTimeMs: 6000,
+    forceSubtitles: true,
+  },
+  levelAdaptations: {
+    STANDARD: {
+      description:
+        "Every prompt is read aloud and many are shown with a picture of the letter plan, cards or chart they name. Learners answer by choosing a card, tapping the words that need fixing, sorting cards, placing tags, or composing on their page. Composing tasks (the pen-pal letters and the speech card) may be handwritten, typed or dictated to an adult who writes the learner's exact words; transcription is not scored. Nothing is timed.",
+      supports: [
+        "read-aloud prompt audio with replay",
+        "a picture of the letter plan, cards or chart on the tasks that name one",
+        "handwriting, typing or dictation to an adult scribe accepted for every composing task",
+      ],
+      responseModes: ["selection", "manipulation", "drawing", "verbal", "text"],
+    },
+    SUPPORTED: {
+      description:
+        "The same tasks and the same prompts, one step at a time: the adult or device reads each choice or sentence separately, keeps the letter plan in view while the learner composes, and allows extra thinking time. For composing tasks the adult may write down the learner's exact words. Supplying a reason or an ending, pointing to a word, or fixing it is help; it is recorded on the independence criterion and never as independent work.",
+      supports: [
+        "choices and sentences read aloud one at a time",
+        "the letter plan kept in view while composing",
+        "extra thinking time",
+      ],
+      responseModes: ["selection", "pointing", "manipulation", "drawing", "verbal"],
+    },
+    LOW_VERBAL: {
+      description:
+        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Keyed tasks stay scorable selections, sorts or placements answered by touching or pointing. Composing tasks are built with sentence-starter strips, picture-word reason cards, and blank cards for the learner's own single words. The starter strips are a partial cue, and each such variant says so in its evidence claim.",
+      supports: [
+        "short-phrase prompt audio",
+        "choices, cards and groups read aloud one at a time before answering",
+        "sentence-starter strips, picture-word reason cards and blank cards for composing",
+      ],
+      responseModes: ["selection", "pointing", "manipulation"],
+    },
+    NON_VERBAL: {
+      description:
+        "Both skills are claimed at this level and every activity has a speech-free variant. Special-name capitals are shown by touching, pointing to, looking at or placing a card. Opinion letters are assembled from sentence strips and reason cards the learner chooses or adds, or with the learner's own AAC system; this pack treats that as the learner's dictation. The grade-2 evidence statements say 'writing, typing, or dictating' and do not name assembling, so this reading is flagged for the human reviewer. An adult may read a built letter back but never chooses a card for the learner.",
+      supports: [
+        "choices read aloud one at a time; touch, point or look to answer",
+        "sentence strips and picture-word reason cards, or the learner's own AAC system, for composing",
+        "no spoken response required",
+      ],
+      responseModes: ["selection", "pointing", "manipulation"],
+    },
+    PRE_SYMBOLIC: {
+      description:
+        "No skill in this pack is claimed at this level. Backing a written opinion with reasons and an ending, and capitalizing the names of holidays, products and places, are both work with symbolic text, and no evidence statement of these two skills describes a pre-symbolic performance. Facilitator-led real-object routines are authored on three activities only (the two instruction activities and the reteach of the opinion skill): choosing between two real objects while the adult names what the learner does with the chosen one, and a shared 'finished' routine. They are shared participation routines observed by the adult, are not scored as the grade-2 skill, and do not form a lesson. The capitalization skill has no routine at this level.",
+      supports: [
+        "two-real-object choice tray with pause-and-wait observation",
+        "a consistent 'finished' routine: the word, the sign and a finished box",
+      ],
+      responseModes: ["gesture", "manipulation"],
+    },
+  },
+  assets: [
+    {
+      id: "img-letter-plan-model",
+      kind: "inline_svg",
+      src: LETTER_PLAN_MODEL_SVG,
+      alt: "A letter plan with four strips. I think: A blanket fort is the best. Reason 1: A fort is a cozy place to read. Reason 2: You can build it a new way every time. Ending: That is why a blanket fort is my favorite.",
+    },
+    {
+      id: "img-letter-plan-blank",
+      kind: "inline_svg",
+      src: LETTER_PLAN_BLANK_SVG,
+      alt: "An empty letter plan with four strips labeled I think, Reason 1, Reason 2 and Ending. Each strip has a blank line to fill.",
+    },
+    {
+      id: "img-opinion-sandwich",
+      kind: "inline_svg",
+      src: OPINION_SANDWICH_SVG,
+      alt: "An opinion sandwich. The top slice of bread says What I think. Two fillings say Reason 1 and Reason 2. The bottom slice of bread says Ending.",
+    },
+    {
+      id: "img-three-special-names",
+      kind: "inline_svg",
+      src: THREE_SPECIAL_NAMES_SVG,
+      alt: "Three cards. A calendar page with a star and the words Earth Day, a holiday. A box with the word Zibbo, a product. A map pin with the word Ohio, a place. The first letter of each word in the names is a red capital.",
+    },
+    {
+      id: "img-one-or-many",
+      kind: "inline_svg",
+      src: ONE_OR_MANY_SVG,
+      alt: "A chart with two columns. The left column, plain word: many, lists holiday, toy, state and lake in small letters. The right column, special name: just one, lists Thanksgiving, Zibbo, Texas and Lake Erie, each starting with a capital letter.",
+    },
+  ],
+  activities: [
+    // ═══════════ ccss-writing.2.W.1.reasons-closure — Back your opinion and land the ending ═══════════
+    // (prerequisite ccss-writing.1.W.1: probed below with two formative checks)
+    // ── instruction ──
+    {
+      id: "w2-rc-inst-01",
+      title: "The mailbag: back your opinion with two reasons",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "The mailbag is here! This year our class has pen pals: a second-grade class that lives far away. This week they ask, 'What is the best thing to build?' In first grade you learned to give an opinion with a reason. Second-grade writers back an opinion with at least TWO reasons, and each reason must tell WHY. Watch me plan my letter. My opinion: 'I think a blanket fort is the best thing to build.' Now I ask myself, 'Why do I think that?' and I count my reasons on two fingers. Reason one: 'A fort is a cozy place to read.' Does it tell why I like forts? Yes. Reason two: 'You can build it a new way every time.' Does it tell why? Yes, and it is a different reason from the first. Here is a sentence I will NOT use: 'Blankets are made of cloth.' It is true, but it does not tell why a fort is the best thing to build, so it is not a reason for my opinion. Two different reasons that tell why: now my opinion has strong backing.",
+      difficulty: "intro",
+      assetRefs: ["img-letter-plan-model"],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: coreWithRoutine(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "The pen pals ask: what is the best thing to build? My opinion: a blanket fort is the best. I back it with TWO reasons that tell why. One: a fort is a cozy place to read. Two: you can build it a new way every time. 'Blankets are made of cloth' is true, but it does not tell why. It is not a reason. Point to each reason strip as I read it.",
+            responseMode: "pointing",
+            supports: ["strips read aloud one at a time with a pause", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Look at the letter plan. The opinion: a blanket fort is the best thing to build. Two reasons tell why: it is a cozy place to read, and you can build it a new way every time. Touch or look at each strip when I read it.",
+            responseMode: "pointing",
+            supports: ["one strip read aloud at a time with a pause", "no spoken response required"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: this is a shared choosing routine; it is not scored as the grade-2 skill. Offer two real, safe objects the learner enjoys, such as a textured ball and a soft brush, one in each hand at the learner's eye level. Wait for a reach, a held look or a lean, and give the chosen object. Name the choice, then name two things you see the learner do with it: 'You squeeze it. You roll it.' Offer the pair again on swapped sides and name what you see in the same way.",
+            responseMode: "gesture",
+            supports: ["two familiar real objects offered at eye level", "pause-and-wait, then the adult names the observed choice and two things the learner does with it"],
+          },
+        },
+      },
+    },
+    {
+      id: "w2-rc-inst-02",
+      title: "Land the ending",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "My letter has an opinion and two reasons. If I stop right after the second reason, my reader is left hanging, like a song that stops in the middle. So I land the ending with one more sentence. An ending sentence does two jobs: it reminds the reader what I think, and it shows that I am finished. It does not add a new reason, and it does not change the subject. Watch me test three sentences. 'Also, forts are fun to share.' That is one more reason, not an ending. 'I have a red umbrella.' That changes the subject. 'That is why a blanket fort is my favorite.' That one reminds my reader what I think, and it sounds finished. It is my ending. Here is my whole letter: 'I think a blanket fort is the best thing to build. A fort is a cozy place to read. You can build it a new way every time. That is why a blanket fort is my favorite.' Opinion, two reasons, ending.",
+      difficulty: "intro",
+      assetRefs: ["img-letter-plan-model"],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: coreWithRoutine(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Do not stop after the last reason. Land the ending. An ending sentence tells what you think one more time and shows you are done. 'Also, forts are fun to share' is one more reason, not an ending. 'I have a red umbrella' changes the subject. 'That is why a blanket fort is my favorite' is an ending. Point to the ending strip.",
+            responseMode: "pointing",
+            supports: ["the letter plan stays in view with its four strips", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Look at the last strip of the letter plan: the ending. An ending sentence says what you think one more time and shows you are done: 'That is why a blanket fort is my favorite.' Touch or look at the ending strip when I read it.",
+            responseMode: "pointing",
+            supports: ["one strip read aloud at a time with a pause", "no spoken response required"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: this is a shared finishing routine; it is not scored as the grade-2 skill. After a short favorite activity, such as rolling a ball back and forth five times, mark the end the same way every time: say 'Finished', make the finished sign, and place the object in a finished box together. On later turns, pause before the last step and wait. Watch for a look at the box, a reach toward it, or the learner's own finished signal.",
+            responseMode: "gesture",
+            supports: ["a consistent 'finished' routine: the word, the sign and a finished box", "pause-and-wait before the last step"],
+          },
+        },
+      },
+    },
+
+    // ═══════ Readiness probe for reasons-closure: ccss-writing.1.W.1 (taught in writing-1-fall-2026) ═══════
+    // Formative checks only, under the prerequisite's true skill id; new equivalent forms.
+    {
+      id: "w2-probe-opin-form-01",
+      title: "Warm-up check: a reason for Imani's opinion",
+      skillId: "ccss-writing.1.W.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "A quick warm-up before we open the mailbag. Imani wrote: 'I think the monkey bars are the best part of the playground.' Which sentence gives a reason for Imani's opinion?",
+      difficulty: "core",
+      evidenceClaim: {
+        demand: "recognition",
+        note: "Readiness probe for the grade-1 opinion skill: choosing the reason shows recognition only. It is not evidence of composing.",
+      },
+      choices: [
+        { id: "fact", label: "They are made of metal.", correct: false },
+        { id: "opinion-again", label: "The monkey bars are the best.", correct: false },
+        { id: "reason", label: "I can swing all the way across.", correct: true },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "prerequisite-probe",
+        "misconception:fact:any-fact-about-the-topic-is-a-reason",
+        "misconception:opinion-again:saying-the-opinion-again-is-a-reason",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "A warm-up. Imani wrote: 'I think the monkey bars are the best part of the playground.' Which sentence gives a reason for her opinion? Listen to each one, then touch it.",
+            responseMode: "selection",
+            supports: LV_CHOICES,
+          },
+          NON_VERBAL: {
+            prompt:
+              "A warm-up. Imani thinks the monkey bars are the best part of the playground. Touch the sentence that gives a reason for her opinion.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+    {
+      id: "w2-probe-opin-form-02",
+      title: "Warm-up check: a closing for Ravi's piece",
+      skillId: "ccss-writing.1.W.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "One more warm-up. Ravi wrote: 'I am writing about fruit. I think grapes are the best fruit because they are sweet.' Which sentence would make a closing for Ravi's piece?",
+      difficulty: "core",
+      evidenceClaim: {
+        demand: "recognition",
+        note: "Readiness probe for the grade-1 opinion skill: choosing the closing shows recognition only. It is not evidence of composing.",
+      },
+      choices: [
+        { id: "closing", label: "That is why I pick grapes.", correct: true },
+        { id: "fact", label: "Grapes grow on vines.", correct: false },
+        { id: "new-topic", label: "I also like fast trucks.", correct: false },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "prerequisite-probe",
+        "misconception:fact:a-new-fact-about-the-topic-is-a-closing",
+        "misconception:new-topic:any-last-sentence-is-a-closing-even-on-a-new-topic",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "One more warm-up. Ravi wrote: 'I think grapes are the best fruit because they are sweet.' Which sentence would make a closing for his piece? Listen to each one, then touch it.",
+            responseMode: "selection",
+            supports: LV_CHOICES,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Ravi thinks grapes are the best fruit because they are sweet. Touch the sentence that would make a closing for his piece.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+
+    // ── guided practice (reasons-closure) ──
+    {
+      id: "w2-rc-guided-01",
+      title: "Find Amara's second reason",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's answer a pen-pal letter together. The pen pals asked which class job is the best. Amara wrote: 'I think calendar helper is the best class job. You get to put the new number on the calendar.' She needs a second reason. Here is one hint: a second reason must tell why SHE thinks calendar helper is the best, and it must not say her first reason again. Which card is Amara's second reason?",
+      difficulty: "intro",
+      evidenceClaim: {
+        demand: "recognition",
+        note: "Choosing a reason card shows the learner can recognize a second, different reason. It is not evidence of composing reasons.",
+      },
+      choices: [
+        { id: "fact", label: "Our class has ten jobs.", correct: false },
+        { id: "same-again", label: "You get to stick the number on the calendar.", correct: false },
+        { id: "reason", label: "You get to tell the class what day it is.", correct: true },
+      ],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Amara wrote: 'I think calendar helper is the best class job. You get to put the new number on the calendar.' She needs a second reason. Hint: it must tell why, and it must not say the first reason again. Which card is her second reason? Listen to each card, then touch one.",
+            responseMode: "selection",
+            supports: ["each choice is read aloud one at a time before answering", "the one hint is repeated on request"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Amara thinks calendar helper is the best class job. Her first reason: you get to put the new number on the calendar. A second reason must tell why and must be different. Touch the card that is her second reason.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+    {
+      id: "w2-rc-guided-02",
+      title: "Land the ending of Amara's letter",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Amara's letter now says: 'I think calendar helper is the best class job. You get to put the new number on the calendar. You get to tell the class what day it is.' It stops right after the last reason. Here is one hint: an ending sentence says what she thinks one more time and adds nothing new. Which card lands the ending?",
+      difficulty: "core",
+      evidenceClaim: {
+        demand: "recognition",
+        note: "Choosing an ending card shows the learner can recognize a concluding sentence. It is not evidence of composing one.",
+      },
+      choices: [
+        { id: "ending", label: "That is why calendar helper is the job I like best.", correct: true },
+        { id: "new-reason", label: "You also get to change the weather card.", correct: false },
+        { id: "new-subject", label: "What is your favorite lunch?", correct: false },
+      ],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Amara's letter has her opinion and two reasons. It stops right after the last reason. Hint: an ending sentence says what she thinks one more time and adds nothing new. Which card lands the ending? Listen to each card, then touch one.",
+            responseMode: "selection",
+            supports: ["each choice is read aloud one at a time before answering", "the one hint is repeated on request"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Amara's letter says calendar helper is the best class job and gives two reasons. An ending sentence says what she thinks one more time and adds nothing new. Touch the card that lands the ending.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+    // ── independent practice ──
+    {
+      id: "w2-rc-ind-01",
+      title: "Write back: morning recess or afternoon recess?",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "draw",
+      phase: "independent_practice",
+      prompt:
+        "Your turn to answer the mailbag. The pen pals ask: 'Is it better to have recess in the morning or in the afternoon?' There is no right or wrong answer. Start your letter with what YOU think. Then add at least two reasons of your own that tell why, and land the ending with a sentence that closes your letter. Write it on your page, type it, or say it to a grown-up who writes down your exact words.",
+      difficulty: "core",
+      assetRefs: ["img-letter-plan-blank"],
+      evidenceClaim: {
+        demand: "independent_generation",
+        note: "The learner composes their own reasons and ending; no sentence is supplied. Handwriting, typing or dictation to an adult scribe are all accepted and transcription is not scored.",
+      },
+      rubric: reasonsEndingRubric(),
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "The pen pals ask: is recess better in the morning or in the afternoon? No right or wrong. Build your letter with the strips and cards. Start with what you think. Add at least two reasons that tell why. Then land the ending. You can add your own words on a blank card.",
+            responseMode: "manipulation",
+            supports: [
+              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
+              "picture-word reason cards for morning recess and for afternoon recess, mixed with cards that do not tell why",
+              "blank cards: an adult writes the learner's own single words exactly as said",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Built with sentence-starter strips and a reason-card bank that includes cards that do not tell why: the learner chooses, adds and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
+            },
+          },
+          NON_VERBAL: {
+            prompt:
+              "Is recess better in the morning or in the afternoon? Choose what you think. Then build your letter with the strips and cards or your talker: what you think, at least two reasons that tell why, and an ending.",
+            responseMode: "manipulation",
+            supports: [
+              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
+              "picture-word reason cards for both choices, mixed with cards that do not tell why, or the learner's own AAC system",
+              "no spoken response required; an adult reads the built letter back but never chooses a card",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Assembled from sentence-starter strips and a reason-card bank or the learner's own AAC vocabulary: the learner chooses and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
+            },
+          },
+        },
+      },
+    },
+    {
+      id: "w2-rc-ind-02",
+      title: "Sort Yusuf's cards: reason or not?",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "match",
+      phase: "independent_practice",
+      prompt:
+        "Yusuf is writing back about the best recess toy. His opinion is: 'I think a jump rope is the best recess toy.' Help him sort his cards. Which cards are REASONS that tell why, and which are NOT REASONS?",
+      difficulty: "core",
+      evidenceClaim: {
+        demand: "recognition",
+        note: "Sorting cards shows the learner can tell a reason from a fact or a restated opinion. It is not evidence of composing reasons.",
+      },
+      choices: [
+        { id: "is-a-toy", label: "A jump rope is a toy.", value: "Not a reason" },
+        { id: "friends", label: "You can jump alone or with friends.", value: "Reason that tells why" },
+        { id: "best-again", label: "Jump ropes are the best.", value: "Not a reason" },
+        { id: "carry", label: "It is easy to carry outside.", value: "Reason that tells why" },
+      ],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Yusuf thinks a jump rope is the best recess toy. Sort his cards. Is the card a reason that tells why, or is it not a reason? Touch a card, then touch its group.",
+            responseMode: "selection",
+            supports: LV_SORT,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Yusuf thinks a jump rope is the best recess toy. Touch a card, then touch its group: a reason that tells why, or not a reason.",
+            responseMode: "selection",
+            supports: ["each card is read aloud on touch; select-then-place", "no spoken response required"],
+          },
+        },
+      },
+    },
+    // ── formative checks ──
+    {
+      id: "w2-rc-form-01",
+      title: "Check: a second reason for Lena",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "The pen pals asked about the best lunch. Lena wrote: 'I think soup is the best lunch. Soup warms you up.' She needs one more reason. Which sentence gives Lena a second, different reason that tells why?",
+      difficulty: "core",
+      evidenceClaim: {
+        demand: "recognition",
+        note: "Choosing the second reason shows recognition of a different reason that tells why. It is not evidence of composing reasons.",
+      },
+      choices: [
+        { id: "same-again", label: "Soup makes you warm inside.", correct: false },
+        { id: "reason", label: "You can dip bread in it.", correct: true },
+        { id: "fact", label: "Soup is a kind of lunch.", correct: false },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "misconception:same-again:the-first-reason-in-new-words-counts-as-a-second-reason",
+        "misconception:fact:a-fact-about-the-topic-is-a-reason",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Lena wrote: 'I think soup is the best lunch. Soup warms you up.' She needs one more reason. Which sentence is a second, different reason that tells why? Listen to each one, then touch it.",
+            responseMode: "selection",
+            supports: LV_CHOICES,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Lena thinks soup is the best lunch. Her first reason: soup warms you up. Touch the sentence that gives a second, different reason that tells why.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+    {
+      id: "w2-rc-form-02",
+      title: "Check: land the ending of Theo's letter",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Theo's letter to his pen pal says: 'I think Saturday is the best day of the week. I can sleep late. I can play outside all day.' Which sentence should Theo add to land the ending?",
+      difficulty: "core",
+      evidenceClaim: {
+        demand: "recognition",
+        note: "Choosing the ending shows recognition of a concluding sentence. It is not evidence of composing one.",
+      },
+      choices: [
+        { id: "new-reason", label: "I can also stay up late.", correct: false },
+        { id: "the-end", label: "The end.", correct: false },
+        { id: "ending", label: "That is why Saturday is the day I like best.", correct: true },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "misconception:new-reason:one-more-reason-is-an-ending",
+        "misconception:the-end:the-words-the-end-are-a-concluding-sentence",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Theo wrote: 'I think Saturday is the best day of the week. I can sleep late. I can play outside all day.' Which sentence should he add to land the ending? Listen to each one, then touch it.",
+            responseMode: "selection",
+            supports: LV_CHOICES,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Theo thinks Saturday is the best day of the week. He gave two reasons: he can sleep late, and he can play outside all day. Touch the sentence that lands the ending of his letter.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+    // ── reteach ──
+    {
+      id: "w2-rc-reteach-01",
+      title: "Another way in: the opinion sandwich",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "narration",
+      phase: "reteach",
+      prompt:
+        "Let's build a letter like a sandwich. The top slice of bread is what you think: 'I think pancakes are the best breakfast.' The fillings are your reasons, and a good sandwich has at least two: 'They are soft and warm.' 'You can put fruit on top.' The bottom slice is the ending. Without a bottom slice, the fillings fall out! The ending holds it all together: 'That is why pancakes are my favorite breakfast.' Check each filling by asking, 'Does it tell WHY?' 'Pancakes are round' is true, but it does not tell why they are the best, so I leave it out. Check the bottom slice by asking, 'Does it say what I think one more time?' Now you try one piece. The top slice says: 'I think the swings are the best part of the playground.' Show me or tell me one filling: one reason that tells why someone might think that.",
+      difficulty: "intro",
+      assetRefs: ["img-opinion-sandwich"],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: coreWithRoutine(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "New way: a letter is a sandwich. Top slice: what I think. 'Pancakes are the best breakfast.' Two fillings: two reasons. 'They are soft and warm.' 'You can put fruit on top.' Bottom slice: the ending. 'That is why pancakes are my favorite.' With no bottom slice, the fillings fall out. Your turn: point to the part of the sandwich that holds the reasons.",
+            responseMode: "pointing",
+            supports: ["the sandwich picture stays in view with its four labeled parts", "each part is named aloud with a pause"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Look at the sandwich. Top slice: what I think. Two fillings: two reasons that tell why. Bottom slice: the ending that holds it together. Your turn: touch the part of the sandwich where the ending goes.",
+            responseMode: "pointing",
+            supports: ["the sandwich picture stays in view with its four labeled parts", "no spoken response required"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: this is a shared stacking-and-finishing routine with real objects; it is not scored as the grade-2 skill. Build a stack of three or four large soft blocks together, naming each one as it goes on: 'One. Another one.' Hold out the last block and wait for a look, a reach or a touch. Place it together, then mark the end the same way every time: say 'Finished', make the finished sign, and pause before anything new starts.",
+            responseMode: "manipulation",
+            supports: ["three or four large soft blocks", "pause-and-wait before the last block, then the same 'finished' word and sign every time"],
+          },
+        },
+      },
+    },
+    // ── transfer ──
+    {
+      id: "w2-rc-trans-01",
+      title: "New place: a speech card for the field-day vote",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "draw",
+      phase: "transfer",
+      prompt:
+        "New place: the gym. The school is planning field day, and every class votes for one game: a relay race or a bean-bag toss. There is no right or wrong answer. Make a speech card to share with your class before the vote. Say which game you think the class should pick, give at least two reasons of your own that tell why, and land the ending with a sentence that closes your speech. Write it, type it, or say it to a grown-up who writes down your exact words.",
+      difficulty: "stretch",
+      assetRefs: ["img-letter-plan-blank"],
+      evidenceClaim: {
+        demand: "transfer",
+        note: "The learner composes reasons and an ending for a new audience and purpose (a speech to classmates before a vote) that was not modeled. Handwriting, typing or dictation are accepted and transcription is not scored.",
+      },
+      rubric: reasonsEndingRubric(),
+      tags: ["context:field-day-vote"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "New place: the gym. The class votes for a field-day game: a relay race or a bean-bag toss. No right or wrong. Build a speech card with the strips and cards. Say which game you think the class should pick. Add at least two reasons that tell why. Then land the ending. You can add your own words on a blank card.",
+            responseMode: "manipulation",
+            supports: [
+              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
+              "picture-word reason cards for the relay race and for the bean-bag toss, mixed with cards that do not tell why",
+              "blank cards: an adult writes the learner's own single words exactly as said",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Built with sentence-starter strips and a reason-card bank in a new context: the learner chooses, adds and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
+            },
+          },
+          NON_VERBAL: {
+            prompt:
+              "The class votes for a field-day game: a relay race or a bean-bag toss. Choose the game you think the class should pick. Then build a speech card with the strips and cards or your talker: what you think, at least two reasons that tell why, and an ending.",
+            responseMode: "manipulation",
+            supports: [
+              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
+              "picture-word reason cards for both games, mixed with cards that do not tell why, or the learner's own AAC system",
+              "no spoken response required; an adult reads the built card back but never chooses a card",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Assembled from sentence-starter strips and a reason-card bank or the learner's own AAC vocabulary in a new context. The strips are a partial cue. Scored on the same rubric.",
+            },
+          },
+        },
+      },
+    },
+    // ── summative ──
+    {
+      id: "w2-rc-summ-01",
+      title: "Show what you know: a drawing or a riddle?",
+      skillId: "ccss-writing.2.W.1.reasons-closure",
+      type: "draw",
+      phase: "summative",
+      prompt:
+        "Show what you know. One more letter is in the mailbag. The pen pals ask: 'Which is the better thing to send a pen pal: a drawing or a riddle?' There is no right or wrong answer. Write back. Say what you think, add at least two reasons of your own that tell why, and land the ending with a sentence that closes your letter. Write it, type it, or say it to a grown-up who writes down your exact words.",
+      difficulty: "core",
+      assetRefs: ["img-letter-plan-blank"],
+      evidenceClaim: {
+        demand: "independent_generation",
+        note: "The learner composes their own reasons and ending; no sentence is supplied. Handwriting, typing or dictation to an adult scribe are all accepted and transcription is not scored.",
+      },
+      rubric: reasonsEndingRubric(),
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Show what you know. The pen pals ask: which is better to send a pen pal, a drawing or a riddle? No right or wrong. Build your letter with the strips and cards. Say what you think. Add at least two reasons that tell why. Then land the ending. You can add your own words on a blank card.",
+            responseMode: "manipulation",
+            supports: [
+              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
+              "picture-word reason cards for a drawing and for a riddle, mixed with cards that do not tell why",
+              "blank cards: an adult writes the learner's own single words exactly as said",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Built with sentence-starter strips and a reason-card bank that includes cards that do not tell why: the learner chooses, adds and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
+            },
+          },
+          NON_VERBAL: {
+            prompt:
+              "Show what you know. Which is better to send a pen pal: a drawing or a riddle? Choose what you think. Then build your letter with the strips and cards or your talker: what you think, at least two reasons that tell why, and an ending.",
+            responseMode: "manipulation",
+            supports: [
+              "four starter strips: 'I think', 'One reason is', 'Another reason is', 'That is why'",
+              "picture-word reason cards for both choices, mixed with cards that do not tell why, or the learner's own AAC system",
+              "no spoken response required; an adult reads the built letter back but never chooses a card",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Assembled from sentence-starter strips and a reason-card bank or the learner's own AAC vocabulary: the learner chooses and orders the reasons and the ending. The strips are a partial cue. Scored on the same rubric.",
+            },
+          },
+        },
+      },
+    },
+
+    // ═══════ Readiness probe for 2.L.2a: ccss-writing.1.L.2a (taught in writing-1-fall-2026) ═══════
+    // Formative checks only, under the prerequisite's true skill id; new equivalent forms.
+    {
+      id: "w2-probe-caps-form-01",
+      title: "Warm-up check: names and a day",
+      skillId: "ccss-writing.1.L.2a",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "A quick warm-up before our new capitals. Three cards say the same words, but their capital letters are different. Which card has every capital letter in the right place?",
+      difficulty: "core",
+      choices: [
+        { id: "first-only", label: "Tara and jamal play chess every tuesday.", correct: false },
+        { id: "names-day", label: "Tara and Jamal play chess every Tuesday.", correct: true },
+        { id: "every-word", label: "Tara And Jamal Play Chess Every Tuesday.", correct: false },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "prerequisite-probe",
+        "misconception:first-only:only-the-first-word-gets-a-capital",
+        "misconception:every-word:every-word-gets-a-capital",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "A warm-up. Three cards say the same words. The capital letters are different. Which card has its capital letters in the right places? Look at each card, then touch one.",
+            responseMode: "selection",
+            supports: LV_PRINT,
+          },
+          NON_VERBAL: {
+            prompt:
+              "A warm-up. Three cards say the same words with different capital letters. Touch the card with its capital letters in the right places.",
+            responseMode: "selection",
+            supports: NV_PRINT,
+          },
+        },
+      },
+    },
+    {
+      id: "w2-probe-caps-form-02",
+      title: "Warm-up check: a date",
+      skillId: "ccss-writing.1.L.2a",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "One more warm-up. Three cards show the same date for the top of a letter, but their capital letters are different. Which date is written the right way?",
+      difficulty: "core",
+      choices: [
+        { id: "both-capitals", label: "Wednesday, August 19", correct: true },
+        { id: "small-month", label: "Wednesday, august 19", correct: false },
+        { id: "small-day", label: "wednesday, August 19", correct: false },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "prerequisite-probe",
+        "misconception:small-month:the-name-of-a-month-does-not-need-a-capital",
+        "misconception:small-day:the-name-of-a-day-does-not-need-a-capital",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "One more warm-up. Three cards show the same date for the top of a letter. The capital letters are different. Which date is written the right way? Look at each card, then touch one.",
+            responseMode: "selection",
+            supports: LV_PRINT,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Three cards show the same date for the top of a letter with different capital letters. Touch the date that is written the right way.",
+            responseMode: "selection",
+            supports: NV_PRINT,
+          },
+        },
+      },
+    },
+
+    // ═══════════ ccss-writing.2.L.2a — Capitalize holidays, products, and places ═══════════
+    // (prerequisite ccss-writing.1.L.2a: probed above with two formative checks)
+    // ── instruction ──
+    {
+      id: "w2-caps-inst-01",
+      title: "Three more special names: holidays, products, places",
+      skillId: "ccss-writing.2.L.2a",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Our pen pals love to hear about our holidays, our favorite things and the places we go. Those letters are full of special names. In first grade you learned to capitalize the names of people, days and months. In second grade we add three more kinds of special names. One: the name of a holiday, like Earth Day or Thanksgiving. Two: the name of a product, the name printed on its box, like Zibbo, a pretend building set we made up for this unit. Three: the name of a place on a map, like Ohio, Lake Erie or Maple Street. Watch me fix a line from my letter: 'On earth day we took zibbo bricks to a park in ohio.' I check each word and ask: is this the special name of ONE holiday, ONE product or ONE place? 'earth day' is the name of a holiday. It has two words, and both get a capital: Earth Day. 'zibbo' is the name on the box, a product name: capital Z. 'bricks' is just the kind of thing, so it stays small. 'park' is a kind of place, not the name of one, so it stays small. 'ohio' is the name of a place on the map: capital O. Now it reads: 'On Earth Day we took Zibbo bricks to a park in Ohio.' A special name names one special thing. A plain word, like holiday, toy, lake or park, names a kind of thing and stays small.",
+      difficulty: "intro",
+      assetRefs: ["img-three-special-names"],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Three more kinds of special names get capital letters. A holiday: Earth Day. A product, the name on the box: Zibbo. A place on a map: Ohio. Plain words like holiday, toy and park stay small. 'On Earth Day we took Zibbo bricks to a park in Ohio.' Point to each card as I name it.",
+            responseMode: "pointing",
+            supports: ["cards named one at a time with a pause", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Look at the three cards. A holiday name, a product name and a place name each start with a capital letter: Earth Day, Zibbo, Ohio. Touch or look at each card when I name it.",
+            responseMode: "pointing",
+            supports: ["one card named at a time with a pause", "no spoken response required"],
+          },
+        },
+      },
+    },
+    // ── guided practice ──
+    {
+      id: "w2-caps-guided-01",
+      title: "Find the holiday in Mei's letter",
+      skillId: "ccss-writing.2.L.2a",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's fix a line from Mei's letter together: 'We had a picnic by the lake on memorial day.' One special name in this line still needs its capital letters. Here is one hint: look for the name of a holiday. Which words need capitals?",
+      difficulty: "intro",
+      choices: [
+        { id: "picnic", label: "picnic", correct: false },
+        { id: "memorial-day", label: "memorial day", correct: true },
+        { id: "lake", label: "lake", correct: false },
+      ],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Mei's letter says: 'We had a picnic by the lake on memorial day.' One special name needs its capital letters. Hint: look for the name of a holiday. Which words need capitals? Touch them.",
+            responseMode: "selection",
+            supports: ["each choice is read aloud one at a time before answering", "the one hint is repeated on request"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "'We had a picnic by the lake on memorial day.' One part of this line is the name of a holiday and needs capital letters. Touch it: picnic, memorial day, or lake.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+    {
+      id: "w2-caps-guided-02",
+      title: "Sort four words from Mei's letter",
+      skillId: "ccss-writing.2.L.2a",
+      type: "match",
+      phase: "guided_practice",
+      prompt:
+        "Now let's sort four words from Mei's letter. Here is one hint: ask of each word, 'Is this the name of ONE special holiday, product or place, or is it a plain word for a kind of thing?' Sort each word: SPECIAL NAME, so it needs a capital, or PLAIN WORD, so it stays small.",
+      difficulty: "core",
+      choices: [
+        { id: "country", label: "country", value: "Plain word: stays small" },
+        { id: "canada", label: "canada", value: "Special name: needs a capital" },
+        { id: "flipzo", label: "flipzo, the name on a puzzle box", value: "Special name: needs a capital" },
+        { id: "puzzle", label: "puzzle", value: "Plain word: stays small" },
+      ],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Sort four words from Mei's letter. Hint: is it the name of ONE special holiday, product or place, or a plain word for a kind of thing? Special names need a capital. Plain words stay small. Touch a word, then touch its group.",
+            responseMode: "selection",
+            supports: ["each card is read aloud before it is placed", "the one hint is repeated on request"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Sort four words from Mei's letter. Ask: is it the name of one special holiday, product or place? Touch a word, then touch its group: special name, needs a capital; or plain word, stays small.",
+            responseMode: "selection",
+            supports: NV_SORT,
+          },
+        },
+      },
+    },
+    // ── independent practice ──
+    {
+      id: "w2-caps-ind-01",
+      title: "Fix a line from Jun's letter",
+      skillId: "ccss-writing.2.L.2a",
+      type: "tap",
+      phase: "independent_practice",
+      prompt:
+        "Your turn. Here is a line from Jun's letter to his pen pal: 'Last thanksgiving we visited a farm in texas.' Tap EVERY word that needs a capital letter.",
+      difficulty: "core",
+      choices: [
+        { id: "thanksgiving", label: "thanksgiving", correct: true },
+        { id: "visited", label: "visited", correct: false },
+        { id: "farm", label: "farm", correct: false },
+        { id: "texas", label: "texas", correct: true },
+      ],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Jun's letter says: 'Last thanksgiving we visited a farm in texas.' Touch every word that needs a capital letter. There may be more than one.",
+            responseMode: "selection",
+            supports: ["the line is read aloud once, then each word card is named", "the prompt is repeated on request"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "'Last thanksgiving we visited a farm in texas.' Touch every word that needs a capital letter. Touch Done when you have them all.",
+            responseMode: "selection",
+            supports: ["the line is read aloud once; the learner touches, points to or looks at each word to pick it", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "w2-caps-ind-02",
+      title: "Sort the mailbag words and show why",
+      skillId: "ccss-writing.2.L.2a",
+      type: "match",
+      phase: "independent_practice",
+      prompt:
+        "Sort six words from the mailbag. Put each one in the group that shows why: HOLIDAY NAME, PRODUCT NAME or PLACE NAME, which all need capitals, or PLAIN WORD, which does not.",
+      difficulty: "core",
+      choices: [
+        { id: "river", label: "river", value: "Plain word: no capital" },
+        { id: "arbor-day", label: "arbor day", value: "Holiday name: capital" },
+        { id: "twirlo", label: "twirlo, the name on a toy's box", value: "Product name: capital" },
+        { id: "birthday", label: "birthday", value: "Plain word: no capital" },
+        { id: "mexico", label: "mexico", value: "Place name: capital" },
+        { id: "summer", label: "summer", value: "Plain word: no capital" },
+      ],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Sort six words from the mailbag. Each word goes in the group that shows why: holiday name, product name, place name, or plain word. The three kinds of names need capitals. Plain words do not. Touch a word, then touch its group.",
+            responseMode: "selection",
+            supports: LV_SORT,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Sort six mailbag words. Touch a word, then touch its group: holiday name, product name, place name, or plain word with no capital.",
+            responseMode: "selection",
+            supports: NV_SORT,
+          },
+        },
+      },
+    },
+    // ── formative checks ──
+    {
+      id: "w2-caps-form-01",
+      title: "Check: which kite line is right?",
+      skillId: "ccss-writing.2.L.2a",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Kofi wrote a line to his pen pal. Three cards say the same words, but their capital letters are different. Which card is written the right way?",
+      difficulty: "core",
+      choices: [
+        { id: "first-word-only", label: "On Flag day we flew kites at Lake erie.", correct: false },
+        { id: "all-small", label: "On flag day we flew kites at lake erie.", correct: false },
+        { id: "names-capitalized", label: "On Flag Day we flew kites at Lake Erie.", correct: true },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "misconception:first-word-only:only-the-first-word-of-a-special-name-gets-a-capital",
+        "misconception:all-small:special-names-in-the-middle-of-a-sentence-stay-small",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Kofi wrote a line to his pen pal. Three cards say the same words. The capital letters are different. Which card is written the right way? Look at each card, then touch one.",
+            responseMode: "selection",
+            supports: LV_PRINT,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Three cards show Kofi's line to his pen pal with different capital letters. Touch the card that is written the right way.",
+            responseMode: "selection",
+            supports: NV_PRINT,
+          },
+        },
+      },
+    },
+    {
+      id: "w2-caps-form-02",
+      title: "Check: which word is a special name?",
+      skillId: "ccss-writing.2.L.2a",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Three words from the mailbag are written small. Only one of them is a special name that needs a capital letter. Which one?",
+      difficulty: "core",
+      choices: [
+        { id: "holiday", label: "holiday", correct: false },
+        { id: "juneteenth", label: "juneteenth", correct: true },
+        { id: "winter", label: "winter", correct: false },
+      ],
+      tags: [
+        "context:pen-pal-letters",
+        "misconception:holiday:the-plain-word-for-a-kind-of-day-is-a-special-name",
+        "misconception:winter:seasons-get-capitals-like-months",
+      ],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Three mailbag words are written small: holiday, juneteenth, winter. Only one is a special name that needs a capital letter. Which one? Touch it.",
+            responseMode: "selection",
+            supports: LV_CHOICES,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Three mailbag words are written small: holiday, juneteenth, winter. Touch the one that is a special name and needs a capital letter.",
+            responseMode: "selection",
+            supports: NV_CHOICES,
+          },
+        },
+      },
+    },
+    // ── reteach ──
+    {
+      id: "w2-caps-reteach-01",
+      title: "Another way in: one or many?",
+      skillId: "ccss-writing.2.L.2a",
+      type: "narration",
+      phase: "reteach",
+      prompt:
+        "Let's try it with pairs. Every special name has a plain word that goes with it. Look at the chart. Plain word: holiday. Special name: Thanksgiving. Plain word: toy. Special name: Zibbo. Plain word: state. Special name: Texas. Plain word: lake. Special name: Lake Erie. Here is the one-or-many test. Say the word and ask, 'Could this be many different ones, or is it the name of just ONE?' Try 'lake': there are many lakes, so it is a plain word and stays small. Try 'lake erie': there is just one, so it is a special name, and both of its words get capitals. Try 'holiday': many, so small. Try 'thanksgiving': just one, so capital T. Now you try one. The word is 'city'. Show me or tell me: many, or just one?",
+      difficulty: "intro",
+      assetRefs: ["img-one-or-many"],
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "New way: one or many? A plain word can be many things. Many lakes: 'lake' stays small. A special name is just ONE. One Lake Erie: capitals. Many holidays: 'holiday' stays small. One Thanksgiving: capital. Your turn: 'city'. Point to the MANY side or the JUST ONE side of the chart.",
+            responseMode: "pointing",
+            supports: ["the two-column chart stays in view: plain word, many; special name, just one", "each pair is read aloud with a pause"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Look at the chart. The left side has plain words that can be many things. They stay small. The right side has special names of just one thing. They get capitals. Your turn: 'city'. Touch the MANY side or the JUST ONE side.",
+            responseMode: "pointing",
+            supports: ["the two-column chart stays in view: plain word, many; special name, just one", "no spoken response required"],
+          },
+        },
+      },
+    },
+    // ── transfer ──
+    {
+      id: "w2-caps-trans-01",
+      title: "New place: a caption in a trip scrapbook",
+      skillId: "ccss-writing.2.L.2a",
+      type: "tap",
+      phase: "transfer",
+      prompt:
+        "New place: a trip scrapbook. Elena is writing a caption under a photo: 'On independence day we rode a bus to denver and saw the rocky mountains.' The caption is cut into five cards. Tap EVERY card that needs capital letters.",
+      difficulty: "stretch",
+      choices: [
+        { id: "independence-day", label: "independence day", correct: true },
+        { id: "rode", label: "rode", correct: false },
+        { id: "bus", label: "bus", correct: false },
+        { id: "denver", label: "denver", correct: true },
+        { id: "rocky-mountains", label: "rocky mountains", correct: true },
+      ],
+      tags: ["context:trip-scrapbook"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "New place: a trip scrapbook. The caption says: 'On independence day we rode a bus to denver and saw the rocky mountains.' Five cards. Touch every card that needs capital letters. There is more than one.",
+            responseMode: "selection",
+            supports: ["the caption is read aloud once, then each card is named", "the prompt is repeated on request"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "A scrapbook caption says: 'On independence day we rode a bus to denver and saw the rocky mountains.' Touch every card that needs capital letters, then touch Done.",
+            responseMode: "selection",
+            supports: ["the caption is read aloud once; the learner touches, points to or looks at each card to pick it", "no spoken response required"],
+          },
+        },
+      },
+    },
+    // ── summative ──
+    {
+      id: "w2-caps-summ-01",
+      title: "Show what you know: fix the last line of our letter",
+      skillId: "ccss-writing.2.L.2a",
+      type: "drag_drop",
+      phase: "summative",
+      prompt:
+        "Show what you know. Here is the last line of our class letter to the pen pals: 'On groundhog day we mailed a flipzo puzzle to our pen pals in canada.' One word in the line is the name printed on the puzzle's box. Six parts of the line are on cards. Give each card a tag: CAPITAL if it is a special name that needs capital letters, or SMALL if it stays small.",
+      difficulty: "core",
+      choices: [
+        { id: "mailed", label: "mailed", value: "SMALL" },
+        { id: "groundhog-day", label: "groundhog day", value: "CAPITAL" },
+        { id: "puzzle", label: "puzzle", value: "SMALL" },
+        { id: "canada", label: "canada", value: "CAPITAL" },
+        { id: "pen-pals", label: "pen pals", value: "SMALL" },
+        { id: "flipzo", label: "flipzo", value: "CAPITAL" },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "capitalizes-special-names",
+            description: "Tags the holiday name, the product name and the place name CAPITAL",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "None or one of the three special names (groundhog day, flipzo, canada) is tagged CAPITAL.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Two of the three special names are tagged CAPITAL.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "All three special names are tagged CAPITAL: groundhog day, flipzo and canada.",
+              },
+            ],
+          },
+          {
+            id: "leaves-plain-words-small",
+            description: "Tags the plain words SMALL",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "None or one of the three plain parts (mailed, puzzle, pen pals) is tagged SMALL.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Two of the three plain parts are tagged SMALL.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "All three plain parts are tagged SMALL: mailed, puzzle and pen pals.",
+              },
+            ],
+          },
+          CONVENTIONS_INDEPENDENCE,
+        ],
+      },
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "The last line of our letter says: 'On groundhog day we mailed a flipzo puzzle to our pen pals in canada.' One word is the name on the puzzle's box. Six cards. Give each card a tag: CAPITAL if it is a special name, SMALL if it stays small. Touch a card, then touch its tag.",
+            responseMode: "manipulation",
+            supports: ["each card is read aloud before it is tagged", "the two tags are named aloud before the learner starts"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "'On groundhog day we mailed a flipzo puzzle to our pen pals in canada.' One word is the name on the puzzle's box. Touch a card, then touch its tag: CAPITAL for a special name, SMALL for a word that stays small.",
+            responseMode: "manipulation",
+            supports: ["select-then-place: touch a card, then touch its tag", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "w2-caps-summ-02",
+      title: "Show what you know: sort the last mailbag words",
+      skillId: "ccss-writing.2.L.2a",
+      type: "match",
+      phase: "summative",
+      prompt:
+        "Show what you know. Six more words came out of the mailbag. Sort each one into the group that shows why it does or does not need a capital: HOLIDAY NAME, PRODUCT NAME, PLACE NAME or PLAIN WORD.",
+      difficulty: "core",
+      choices: [
+        { id: "ocean", label: "ocean", value: "Plain word: no capital" },
+        { id: "veterans-day", label: "veterans day", value: "Holiday name: capital" },
+        { id: "snazzle", label: "snazzle, the name on a marker box", value: "Product name: capital" },
+        { id: "party", label: "party", value: "Plain word: no capital" },
+        { id: "florida", label: "florida", value: "Place name: capital" },
+        { id: "spring", label: "spring", value: "Plain word: no capital" },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "sorts-names-from-plain-words",
+            description: "Separates the special names, which need a capital, from the plain words, which do not",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "Three or fewer of the six words are on the correct side (a name in any of the three name groups, a plain word in the plain-word group).",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Four or five of the six words are on the correct side.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "All six words are on the correct side: veterans day, snazzle and florida in name groups; ocean, party and spring in the plain-word group.",
+              },
+            ],
+          },
+          {
+            id: "shows-why",
+            description: "Shows why each special name needs a capital by choosing its kind",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "None or one of the three special names is in its own kind of group.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Two of the three special names are in their own kind of group.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Veterans day is in the holiday group, snazzle is in the product group and florida is in the place group.",
+              },
+            ],
+          },
+          CONVENTIONS_INDEPENDENCE,
+        ],
+      },
+      tags: ["context:pen-pal-letters"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Show what you know. Six more mailbag words. Sort each one into the group that shows why: holiday name, product name, place name, or plain word. Touch a word, then touch its group.",
+            responseMode: "selection",
+            supports: LV_SORT,
+          },
+          NON_VERBAL: {
+            prompt:
+              "Show what you know. Touch a mailbag word, then touch its group: holiday name, product name, place name, or plain word.",
+            responseMode: "selection",
+            supports: NV_SORT,
+          },
+        },
+      },
+    },
+  ],
+};
+
+export const writing2Fall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum-review@aivolearning.com",
+  reviewerName: "AIVO Curriculum Review Board",
+  reviewedAt: "2026-11-16T00:00:00Z",
+  standards: ["W.2.1", "L.2.2a", "W.1.1", "L.1.2a"],
+  releaseNotes:
+    "Version 1.0.0: first grade-2 writing pack, on the k12w1-writing-k-8 graph — back your opinion and land the ending (W.2.1 reasons and closure) and capitalize holidays, products and places (L.2.2a). 26 activities in the unit 'Pen-Pal Mailbag': a full seven-phase loop per taught skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), rubric-scored composing tasks for the opinion skill, two prerequisite-probe formative checks each for the grade-1 skills W.1.1 and L.1.2a, authored LOW_VERBAL and NON_VERBAL variants on every activity and five inline-SVG assets. No skill is claimed at PRE_SYMBOLIC; three unscored participation routines are authored there. " +
+    "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
+});

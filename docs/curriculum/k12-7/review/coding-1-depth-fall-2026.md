@@ -5,7 +5,7 @@ Tutor: `pixel`. Graph: `coding-k12-depth` (reviewed). Band label: grade 1. Versi
 
 **Status.** Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.
 
-Nobody other than the authoring agent has read this content. The agent re-derived every key, read every variant, and rendered every picture to an image and looked at it. That is self-checking, not review. Section 9 lists what a person must still judge.
+No person has read this content. The authoring agent re-derived every key, read every variant, and rendered every picture to an image and looked at it; that is self-checking, not review. A second AI agent then red-teamed the pack and changed it (see "Independent red-team pass" at the end); that is also not a human review. Section 9 and the red-team section list what a person must still judge.
 
 ## 1. What this pack is for
 
@@ -111,7 +111,7 @@ Every rubric scores only what the prompt asks, in three observable levels, and e
 - **Plan-tag captions.** `img-plan-tags` shows GOAL ("the job"), STEPS ("in order") and CHECK ("what I will see"). It is used on `c1d-ap12-inst-01`, `-ind-02`, `-trans-01` and `-summ-01`. The captions gloss the tag names. The tag names are treated as task language here, not as the construct. A reviewer who wants tag meaning to be recalled should remove the picture from the summative.
 - **No picture on `c1d-da05-form-01`.** A saved-versus-unsaved picture would show the answer, so none is attached.
 - **Fewer choices at LOW_VERBAL.** The planner records a `reduced_choices` adaptation for LOW_VERBAL. If a surface drops one of the three choices, a formative check loses one of its two misconception distractors, and which one is not authored. The checks are diagnostic only with all three choices shown.
-- **Authored order.** The kindergarten step renderer (`KLessonStep.tsx`, `k-lesson-steps.ts`) shows choices, cards and bins in authored order and does not shuffle. The pack is authored for that: the key is in the first, second and third position 5, 4 and 5 times; cards in sorts are out of solution order; every sort or tag task has a tag shared by two or more cards, so placing card 1 in bin 1, card 2 in bin 2 never solves a task.
+- **Authored order.** The kindergarten step renderer (`KLessonStep.tsx`, `k-lesson-steps.ts`) shows choices, cards and bins in authored order and does not shuffle. The pack is authored for that: after the red-team pass the key is in the first, second and third position 3, 5 and 6 times; cards in sorts are out of solution order; every sort or tag task has a tag shared by two or more cards, so placing card 1 in bin 1, card 2 in bin 2 never solves a task. The renderer builds the bins from the cards in authored order, so the first card always belongs in the first bin; that cannot be authored away (see the red-team section).
 
 ## 9. What a person must check
 
@@ -147,3 +147,52 @@ Exit 0. All three skills: 7/7 phases, bound at STANDARD, SUPPORTED and LOW_VERBA
 Also run: `tsc --noEmit -p packages/content-pack` (no errors), and the source validators (`validate.ts`, `validate-floor.ts`) at the real clock (no issues).
 
 Not done: no person has read the content; nothing was tried with a learner; the pack is not yet in `packages/content-pack/src/seeds/index.ts` or in `pixel`'s `defaultContentPackRefs`, so the package test suite does not cover it yet.
+
+## Independent red-team pass
+
+Performed on 2026-11-16 by a second AI agent (`redteam-coding`) that did not write this pack. **This is not a human subject-specialist review** and does not replace one; it is one more automated read. Everything below was done by that agent.
+
+### What was checked
+
+All 30 activities and every authored variant were read (no sampling). For each keyed task the answer was worked out before the marked key was looked at; for each sort and tag task the whole target arrangement was re-derived, including the bin order the step renderer produces (`binsOf` in `services/tutor-svc/src/lib/k-lesson-steps.ts` builds bins from the cards' `value`s in first-appearance order). The skill's evidence statements were read from `coding-k12-depth`. The 18 v3 bank items for the three skills were read and compared by scenario, not only by prompt text. All nine SVGs were rendered with Chromium and compared with the prompt and `alt` of every activity that uses them. The production-mode planner was run for each skill at STANDARD and LOW_VERBAL to see the served order (the two formative checks open the lesson, the summative is served before the transfer), and at NON_VERBAL and PRE_SYMBOLIC to confirm no loop binds there (the planner refuses both with `no_usable_content` for all three skills). A script checked key counts, key positions, `misconception:` tags against choice ids, duplicate prompts and distractor sets, declared levels against authored variants, and the banned words.
+
+No wrong answer key, no number mismatch and no speech demand at NON_VERBAL was found. PRE_SYMBOLIC variants sit only on unscored narration.
+
+### Findings and changes
+
+| # | Severity | Activity | Finding | Change made |
+| --- | --- | --- | --- | --- |
+| 1 | medium | `c1d-da05-reteach-01`, `img-folder-board` | The reteach example was a saved leaf with an unsaved added part. Bank item `k12.v3.csta.depth.1.da.05.e1.on_level` is a saved leaf with an unsaved added dot: same object, same structure, so the reteach pre-taught an assessment scenario. Also, the leaf in the picture was drawn with a stalk while the narration says the saved leaf has "no stem". | Example changed to a cloud with raindrops added and not saved (base prompt and LOW_VERBAL variant). The whiteboard in the SVG now shows a plain cloud; `alt` updated. Rendered and checked. |
+| 2 | medium | `c1d-da05-form-01`, `c1d-da05-trans-01` | The check is the first thing a learner meets (it opens the lesson, before instruction), and its key is true only for an app that keeps nothing until Save is tapped. The item never said so; in an auto-saving app "the pumpkin with the smile" is the true answer. The transfer assumed the same of a different app. | The rule is now stated in the item: "Lena's drawing app keeps only what she saves." (base, LOW_VERBAL, NON_VERBAL) and "This app keeps only what is saved." (transfer base and LOW_VERBAL). The learner still has to apply it. |
+| 3 | medium | `c1d-ap11-ind-02`, `c1d-da05-ind-02` | Answer-by-position patterns under the no-shuffle renderer. Every two-bin sort in both coding packs placed its cards bin 1, bin 2, bin 2, bin 1. `c1d-da05-ind-02` had the same five-card placement pattern as `c1d-ap11-summ-01`. | `c1d-ap11-ind-02` reordered to bin 1, 2, 1, 2. `c1d-da05-ind-02` reordered to 3, NOT NEEDED, 1, 2, NOT NEEDED. No arrangement lists the cards in bin order. |
+| 4 | low | `c1d-da05-form-02`, `c1d-ap12-ind-01` | Key positions: in all three lessons the second opening check was keyed in the first position, and so was the first "Your turn" item in two of three. | `c1d-da05-form-02` key moved to position 2; `c1d-ap12-ind-01` key moved to position 3. Positions are now 3 / 5 / 6. |
+| 5 | low | `c1d-ap11-ind-02` | The card "Get everything ready" repeated the reteach's worked example ("Get ready" is too fuzzy), so a learner routed through the reteach could place it from memory. | Replaced with "Put things where they go" (choice id `things`). |
+| 6 | low | `c1d-ap12-inst-02` | The narration said "I draw Step-Bot watering the pot"; the plan-board picture shows a watering can pouring onto a pot and no robot. | Narration now says "I draw the job, water pouring onto the pot." |
+| 7 | low | `c1d-da05-summ-01` | "the name Wiggle and an orange circle label" treated the name and the label as two things; the lesson defines the label as a name and a picture sticker. | Now "an orange circle sticker". |
+
+The review-note sentences that these changes made stale (key-position counts, the status paragraph) were corrected in place.
+
+### Left for a person
+
+1. **Bin order and first card (renderer, outside this pack).** Because bins are built from the cards in authored order, (a) the first card of every sort always belongs in the first bin, and (b) number tags appear out of order whenever the cards are out of solution order: `c1d-ap11-summ-01` shows the tags as `2 | FIX ME | 1 | 3`, `c1d-da05-ind-02` as `3 | NOT NEEDED | 1 | 2`. Authoring cannot remove either. A stable sort or a seeded shuffle of bins and choices in the renderer would.
+2. **Choices are not read aloud by the step surface.** "Hear again" speaks the prompt only. Several choices are two or three sentences (`c1d-ap11-form-01`, `c1d-ap11-trans-01`). Until choices and bins can be heard, these items partly measure reading at grade 1.
+3. **Opening checks.** For AP.11 and DA.05 the lesson opens with the skill's own two checks before any teaching, and the AP.12 lesson opens with the same two AP.11 checks, so a learner who has just finished AP.11 sees identical items again. The planner decides this, not the pack.
+4. **AP.11: generating steps is never scored.** The evidence statement says the learner "breaks a familiar task into action cards". Every keyed task has the learner choose, sort or order cards that are given; only the unscored reteach asks for a step of the learner's own.
+5. **AP.12: order of the planned steps is never scored** (the author's section 10 says so). The evidence statement says "ordered actions". Scoring order inside the STEPS bin is not possible with this interaction.
+6. **`c1d-ap12-summ-01` says what each tag means** in the prompt ("GOAL for the job, …"); the two practice sorts do not, though their picture captions do. A reviewer who wants tag meaning recalled should cut the glosses and the picture.
+7. **`c1d-ap12-trans-01`.** "The frog crosses the pond" (GOAL) and "The frog sits on the far bank" (CHECK) are close. The key is defensible (a job against an end state) but an adult could argue the other way; watch for it in use.
+8. **`img-plan-board-watering`** shows the check box already ticked. That matches the end of the narration ("I mark the box") but not a board made before building. Not changed.
+9. **`img-hand-plan`.** The GOAL label sits above and to the left of the thumb rather than on it.
+10. **The narrator's label** is a green triangle in `c1d-da05-inst-02` and a blue square in `c1d-da05-reteach-01`, where a green-triangle folder is also in the picture. Each prompt names its label, so nothing is wrong, but one label throughout would be simpler for a learner who is already struggling.
+11. **`c1d-da05-form-01`** uses a pumpkin that gets a drawn smile. Some families avoid Halloween imagery. Not changed; a reviewer may prefer another object.
+12. **`c1d-ap12-reteach-01` LOW_VERBAL** ends by asking the learner to point to the finger that means CHECK, which is easier than the base prompt's "show me or tell me what you will see". The step is unscored.
+13. **The PRE_SYMBOLIC keep-box routine** (`c1d-da05-reteach-01`) moves a block out of sight; the script stops on protest. A specialist should confirm that is acceptable.
+
+### Verification after the changes
+
+```
+pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs \
+  packages/content-pack/src/seeds/coding-1-depth-fall-2026.ts coding1DepthFall2026 pixel
+```
+
+Exit 0: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.` `tsc --noEmit -p packages/content-pack` reports no errors. The pack's content digest changed with the edits; any ledger that records it must be regenerated by the coordinator. Nothing was tried with a learner.

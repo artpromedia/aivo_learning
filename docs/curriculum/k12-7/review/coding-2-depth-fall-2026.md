@@ -5,7 +5,7 @@ Tutor: `pixel`. Graph: `coding-k12-depth` (reviewed). Band label: grade 2. Versi
 
 **Status.** Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.
 
-Nobody other than the authoring agent has read this content. The agent re-derived every key, read every variant, and rendered every picture to an image and looked at it. That is self-checking, not review. Section 10 lists what a person must still judge.
+No person has read this content. The authoring agent re-derived every key, read every variant, and rendered every picture to an image and looked at it; that is self-checking, not review. A second AI agent then red-teamed the pack and changed it (see "Independent red-team pass" at the end); that is also not a human review. Section 10 and the red-team section list what a person must still judge.
 
 ## 1. What this pack is for
 
@@ -32,6 +32,7 @@ Each child builds a short program that makes Zip, a cartoon robot, dance. The bu
 - Every secret in the pack is a made-up practice secret (`jelly-rocket-snail-drum`, `window-pickle-tiger-boat`, `sock-thunder-melon-lamp`, `mango-scooter-cloud-fork`, `candle-otter-swing-plum`, `pepper-violin-harbor-nine`, and weak ones such as `zip`, `abc`, `showlocker`, `jun7`, `Qx7`, `book`, `dance`). Every account is pretend (Show Locker, Story Shelf).
 - No activity asks for, hints at or accepts a real password. Every NI.04 response is a selection or a sort. There is no typed or spoken answer field in which a learner could give one.
 - `c2d-ni04-inst-01` says: "Never type or tell a real password in a lesson."
+- `c2d-ni04-inst-02` says, of the strong example: "this practice secret is only for our lesson. Everyone here has seen it, so it must never be anyone's real password." (added in the red-team pass).
 - Private handling is taught as: not told to friends or classmates, not posted on a wall, board or tablet. A trusted adult may help. That appears in the instruction, the reteach and the transfer (asking the librarian to help remember it counts as keeping the account safe).
 - The accounts are personal, not class accounts, so that "keep it private from classmates" is consistent throughout.
 
@@ -125,7 +126,7 @@ Contexts are tagged `context:talking-storybook`, `context:pen-robot-drawing`, `c
 
 Every rubric scores only what the prompt asks, in three observable levels, and ends with the same independence criterion (with help / after one hint / on their own).
 
-- `c2d-ap13-summ-01` (drag-and-drop, four parts): the learner is told who made what and tags each part Me, Jun or School sound shelf. Criteria: credits the two borrowed parts; keeps the Me tag on the two own parts; independence. The facts are given in the prompt, as in the evidence statement; what is scored is attaching them rather than claiming everything.
+- `c2d-ap13-summ-01` (drag-and-drop, four parts): the learner is told who made what and tags each part Me, Priya or School sound shelf (parts changed in the red-team pass: own zigzag move and confetti picture, Priya's star jump, a cheer sound from the school sound shelf). Criteria: credits the two borrowed parts; keeps the Me tag on the two own parts; independence. The facts are given in the prompt, as in the evidence statement; what is scored is attaching them rather than claiming everything.
 - `c2d-ap15-summ-01` (drag-and-drop, five snapshots): tags FIRST (the goal card), NEXT (the first sequence and the test that shows the error), LAST (the moved card and the second test). The prompt gives the counts (one, two, two) but not which snapshot goes where. Criteria: development order; independence.
 - `c2d-ni04-summ-01` (multiple choice): one plan has a long practice secret kept private; one has the same secret written on the class board; one has a short, guessable secret kept private. Criteria: protects the account (secure / one of the two protections / does not settle); independence.
 
@@ -136,7 +137,7 @@ Every rubric scores only what the prompt asks, in three observable levels, and e
 - **Coding-word meanings (AP.15).** `img-coding-words` shows each word with its meaning. It is attached to the instruction and to the guided item only. It is not attached to `c2d-ap15-ind-01`, and that item's LOW_VERBAL support says the three words are named aloud without their meanings. Reading the meanings aloud there would turn a terminology task into matching.
 - **Pointing out length (NI.04).** Saying "this one is long" or counting a secret's words for the learner gives the answer. Reading the secrets aloud does not. `img-knock-patterns` carries no "easy" or "hard" captions for the same reason.
 - **Fewer choices at LOW_VERBAL.** If a surface drops one of three choices, a formative check loses one of its two misconception distractors. The checks are diagnostic only with all three shown.
-- **Authored order.** The kindergarten step renderer shows choices, cards and bins in authored order and does not shuffle. The key is in the first, second and third position 6, 7 and 5 times. Every sort or tag task has a tag shared by two or more cards, so placing card 1 in bin 1, card 2 in bin 2 never solves a task.
+- **Authored order.** The kindergarten step renderer shows choices, cards and bins in authored order and does not shuffle. After the red-team pass the key is in the first, second and third position 4, 7 and 7 times. Every sort or tag task has a tag shared by two or more cards, so placing card 1 in bin 1, card 2 in bin 2 never solves a task. The renderer builds the bins from the cards in authored order, so the first card always belongs in the first bin; that cannot be authored away (see the red-team section).
 
 **For a person to check**
 
@@ -172,3 +173,55 @@ Exit 0. The three taught skills: 7/7 phases, bound at STANDARD, SUPPORTED and LO
 Also run: `tsc --noEmit -p packages/content-pack` (no errors), and the source validators (`validate.ts`, `validate-floor.ts`) at the real clock (no issues).
 
 Not done: no person has read the content; nothing was tried with a learner; the pack is not yet in `packages/content-pack/src/seeds/index.ts` or in `pixel`'s `defaultContentPackRefs`, so the package test suite does not cover it yet.
+
+## Independent red-team pass
+
+Performed on 2026-11-16 by a second AI agent (`redteam-coding`) that did not write this pack. **This is not a human subject-specialist review** and does not replace one; it is one more automated read. Everything below was done by that agent.
+
+### What was checked
+
+All 34 activities and every authored variant were read (no sampling). For each keyed task the answer was worked out before the marked key was looked at; for each sort and tag task the whole target arrangement was re-derived, including the bin order the step renderer produces (`binsOf` in `services/tutor-svc/src/lib/k-lesson-steps.ts` builds bins from the cards' `value`s in first-appearance order). The evidence statements of the three taught skills and the two probed skills were read from `coding-k12-depth`. The 30 v3 bank items for those five skills were read and compared by scenario, not only by prompt text. All nine SVGs were rendered with Chromium and compared with the prompt and `alt` of every activity that uses them. The production-mode planner was run for each taught skill at STANDARD to see the served order (two checks open the lesson, the summative is served before the transfer), and at NON_VERBAL and PRE_SYMBOLIC to confirm no loop binds there (the planner refuses both with `no_usable_content`). A script checked key counts, key positions, `misconception:` tags against choice ids, duplicate prompts and distractor sets, declared levels against authored variants, and the banned words.
+
+Password safety (NI.04) was read line by line: every secret is fictional, every account is pretend, no item has a typed or spoken answer, nothing asks for a personal detail, and the handling advice (long and hard to guess; private from classmates; a trusted adult may help) is the same in the instruction, practice, checks, reteach, transfer and summative. Credit (AP.13) is taught as fair and honest, borrowing is called a good way to build, and the "borrowing is not allowed" idea appears only as a tagged misconception.
+
+No wrong answer key, no number mismatch, no picture that contradicts its prompt and no speech demand at NON_VERBAL was found. PRE_SYMBOLIC variants sit only on unscored narration.
+
+### Findings and changes
+
+| # | Severity | Activity | Finding | Change made |
+| --- | --- | --- | --- | --- |
+| 1 | high | `c2d-ap15-summ-01` | The five snapshots were authored FIRST, NEXT, NEXT, LAST, LAST, and the prompt says "One snapshot is FIRST. Two are NEXT. Two are LAST." The renderer shows cards in authored order, so tagging them in the order shown, without reading them, earned full credit on the exit task. | Cards reordered to FIRST, NEXT, LAST, LAST, NEXT (goal; first sequence; moved the bow card; ran it again; ran it and saw the error). The key and the bin order (FIRST, NEXT, LAST) are unchanged; the one valid development order was re-derived. |
+| 2 | medium | `c2d-ap13-trans-01` | It had the same placement pattern as `c2d-ap13-summ-01` (bin 1, 2, 1, 3), and the summative is served immediately before it, so the transfer could be answered by repeating positions. | Transfer cards reordered (owl picture, story words, page-turn sound, page-turn code: bin 1, 2, 3, 2). |
+| 3 | medium | `c2d-ap13-summ-01` | Not a fresh instance: "Jun painted the … curtain" repeated the guided item's key (curtain, Jun) and "order of the moves" repeated a card of `c2d-ap13-ind-02`. Both own parts were moves and both borrowed parts were media, so "moves are mine" found the key. The prompt asked "who made it" although one tag is a shelf. | New parts: own zigzag move and own confetti picture; Priya's star jump; a cheer sound from the school sound shelf (choice ids `star-jump`, `confetti`). The prompt now asks for "the tag that says whose it is". Rubric descriptors and both variants updated to match. |
+| 4 | medium | `c2d-ni04-inst-02` | The lesson said practice secrets are "just for learning" but never said the strong examples must not be used for real. A child could take `jelly-rocket-snail-drum`, which is printed in a published pack, as a real password. | Added to the worked example (base and LOW_VERBAL): "this practice secret is only for our lesson. Everyone here has seen it, so it must never be anyone's real password." |
+| 5 | medium | `c2d-ni04-ind-02`, `c2d-ni04-trans-01`, `c2d-ap15-ind-01` | Answer-by-position patterns. Every two-bin sort in both coding packs placed its cards bin 1, 2, 2, 1 (the NI.04 transfer repeated that for its first four cards), and `c2d-ap15-ind-01` listed its cards in bin order. | `c2d-ni04-ind-02` reordered to 1, 2, 1, 2; `c2d-ni04-trans-01` to 1, 2, 2, 2, 1; `c2d-ap15-ind-01` to repeat, sequence, error, repeat (its LOW_VERBAL prompt names the words in the new bin order). `c2d-ap13-ind-02` keeps 1, 2, 2, 1 and is now the only sort in this pack with that pattern. "Safe" stays the first bin so the bins still match the closed and open lock in the picture. No arrangement lists the cards in bin order. |
+| 6 | low | `c2d-ap12-form-02`, `c2d-ap13-ind-01`, `c2d-ni04-guided-01`, `c2d-ni04-ind-01` | Key positions: the second opening check was keyed first in two of three lessons, and the first independent choice item was keyed first in all three. | `c2d-ap12-form-02` key moved to position 3, `c2d-ap13-ind-01` to 3, `c2d-ni04-guided-01` to 1, `c2d-ni04-ind-01` to 2. Positions are now 4 / 7 / 7. |
+| 7 | low | `c2d-ap15-form-02` | The telling said "After my test, I swapped two cards" and the question asked for "a CHANGE she made after a test": answerable by matching the phrase. | Telling rewritten: "Then I ran my program, and Zip waved at the end where I wanted a spin. So I swapped the wave card for a spin card." Key label: "She swapped one card for another". Choice ids and misconception tags unchanged. |
+| 8 | low | `c2d-ap15-form-01`, `c2d-ap15-form-02` | Both checks used the summative's story (Zip bows too early; the bow card is moved), so a learner who met them first knew which summative snapshot was the fix. | `c2d-ap15-form-01` is now an extra kick card that is taken out; `c2d-ap15-form-02` a wrong card that is swapped (see 7). |
+| 9 | low | `c2d-ni04-ind-01` | In every NI.04 item the key was the only hyphenated choice, so the format found the answer. `showlockershowlockershowlocker` is also unreadable aloud. | Distractor changed to `show-locker-show-locker`: hyphenated and as long as the key, but only the account's own name twice. |
+| 10 | low | `c2d-ap13-form-01` | This check opens the AP.13 lesson before any teaching and used "credits board" without saying what one is. | One sentence added (base, LOW_VERBAL, NON_VERBAL): "A credits board shows who made each part." |
+| 11 | low | `c2d-ap15-inst-01` (PRE_SYMBOLIC) | The routine topples a block tower on purpose with no word about the blocks or the learner's reaction. | Script now asks for large, light blocks (foam or cardboard), tips the tower away from the learner, and stops to comfort a learner the fall upsets. |
+
+The review-note sentences that these changes made stale (the AP.13 summative description, key-position counts, the status paragraph, the password-safety list) were corrected in place.
+
+### Left for a person
+
+1. **Bin order and first card (renderer, outside this pack).** Bins are built from the cards in authored order, so the first card of every sort always belongs in the first bin. Authoring cannot remove that. A stable sort or a seeded shuffle of bins and choices in the renderer would.
+2. **Choices are not read aloud by the step surface.** "Hear again" speaks the prompt only. The tellings in `c2d-ap15-trans-01` are two sentences each. Check how `abcabcabcabcabcabcabcabcabc`, `Qx7` and `jun7` sound when a device or an adult reads them.
+3. **AP.15 summative scores order only.** Pairing a coding word with an action and naming a choice and a change (the rest of the evidence statements) are in practice, the checks and the transfer, not in the exit task.
+4. **NI.04: the learner never uses a secret in a practice sign-in.** Evidence statement 2 says "uses the fictional secret in a practice sign-in". The pack has no typed input on purpose, so that part is described, not performed.
+5. **NI.04 instruction against the bank.** `c2d-ni04-inst-02` rejects `zip` because it is the robot's name. Bank item `k12.v3.csta.depth.2.ni.04.e0.harder` offers a pretend dog's name, `Pip`, against four hyphenated words. The idea is the construct, but the two are close; a person should decide whether the worked example should use a different kind of weak secret.
+6. **`c2d-ap15-trans-01`.** The keyed telling follows the sentence pattern of the worked example's telling, and the author's note already compares it with a bank item. A person should confirm it is far enough from both.
+7. **Password advice and policy.** Passphrases of unrelated words, and a librarian or teacher as the trusted adult who may help, should be checked against district guidance. Teachers should be told not to reuse any secret printed in the pack.
+8. **Credit and permission.** The pack teaches credit, not when borrowing needs permission (the author's section 10 says so).
+9. **`img-knock-patterns`.** The word "stomp" fills its pill edge to edge; it is readable at the rendered size but should be looked at on a small screen.
+10. **`c2d-ni04-ind-01`** now needs the learner to see that the account's own name is easy to guess even when it is long and hyphenated. That is the intended construct ("hard to guess"), but it is harder than before; watch the miss rate.
+
+### Verification after the changes
+
+```
+pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs \
+  packages/content-pack/src/seeds/coding-2-depth-fall-2026.ts coding2DepthFall2026 pixel
+```
+
+Exit 0: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.` `tsc --noEmit -p packages/content-pack` reports no errors. The pack's content digest changed with the edits; any ledger that records it must be regenerated by the coordinator. Nothing was tried with a learner.

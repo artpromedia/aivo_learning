@@ -55,6 +55,11 @@ export const elaTutor: TutorDefinition = defineTutor({
     "writing-k-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "writing-k-lessons-fall-2026",
+    // K12-7: the first grade-1 and grade-2 writing units. They follow the
+    // grade's reading pack, so the objective-bound planner reaches them for a
+    // writing objective and the reading pack still leads a derived one.
+    "writing-1-fall-2026",
+    "writing-2-fall-2026",
     "ela-3-5-fall-2026",
     "writing-3-5-fall-2026",
     "ela-6-8-fall-2026",

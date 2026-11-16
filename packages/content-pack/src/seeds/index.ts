@@ -22,6 +22,12 @@ import { ela1Fall2026 } from "./ela-1-fall-2026.js";
 import { ela2Fall2026 } from "./ela-2-fall-2026.js";
 import { coding1Fall2026 } from "./coding-1-fall-2026.js";
 import { coding2Fall2026 } from "./coding-2-fall-2026.js";
+// K12-7: the CSTA 1A and C3 K-2 band standards AIVO's sequence teaches at
+// grade 1 and grade 2 (docs/curriculum/k12-7/band-sequence.md).
+import { coding1DepthFall2026 } from "./coding-1-depth-fall-2026.js";
+import { coding2DepthFall2026 } from "./coding-2-depth-fall-2026.js";
+import { socialStudies1Fall2026 } from "./social-studies-1-fall-2026.js";
+import { socialStudies2Fall2026 } from "./social-studies-2-fall-2026.js";
 import { writingKFall2026 } from "./writing-k-fall-2026.js";
 import { selKFall2026 } from "./sel-k-fall-2026.js";
 import { speechKFall2026 } from "./speech-k-fall-2026.js";
@@ -52,6 +58,10 @@ import { speechEarlyFall2026 } from "./speech-early-fall-2026.js";
 import { stemEngineering35Fall2026 } from "./stem-engineering-3-5-fall-2026.js";
 import { worldLanguagesNoviceLowFall2026 } from "./world-languages-novice-low-fall-2026.js";
 import { ela35Fall2026 } from "./ela-3-5-fall-2026.js";
+// K12-7: the first grade-1 and grade-2 writing units (opinion writing and
+// sentence conventions).
+import { writing1Fall2026 } from "./writing-1-fall-2026.js";
+import { writing2Fall2026 } from "./writing-2-fall-2026.js";
 import { writing35Fall2026 } from "./writing-3-5-fall-2026.js";
 import { sel35Fall2026 } from "./sel-3-5-fall-2026.js";
 import { geography35Fall2026 } from "./geography-3-5-fall-2026.js";
@@ -164,6 +174,10 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [codingK2Fall2026.id]: codingK2Fall2026,
   [coding1Fall2026.id]: coding1Fall2026,
   [coding2Fall2026.id]: coding2Fall2026,
+  [coding1DepthFall2026.id]: coding1DepthFall2026,
+  [coding2DepthFall2026.id]: coding2DepthFall2026,
+  [socialStudies1Fall2026.id]: socialStudies1Fall2026,
+  [socialStudies2Fall2026.id]: socialStudies2Fall2026,
   [writingKFall2026.id]: writingKFall2026,
   [selKFall2026.id]: selKFall2026,
   [speechKFall2026.id]: speechKFall2026,
@@ -276,6 +290,8 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [selKLessonsFall2026.id]: selKLessonsFall2026,
   [socialStudiesKLessonsFall2026.id]: socialStudiesKLessonsFall2026,
   [writingKLessonsFall2026.id]: writingKLessonsFall2026,
+  [writing1Fall2026.id]: writing1Fall2026,
+  [writing2Fall2026.id]: writing2Fall2026,
   [mathKLessonsFall2026.id]: mathKLessonsFall2026,
   [speechKLessonsFall2026.id]: speechKLessonsFall2026,
 };

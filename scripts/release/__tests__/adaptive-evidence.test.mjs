@@ -30,8 +30,8 @@ describe("the gate list runs existing commands only", () => {
       const base = join(ROOT, gate.cwd ?? ".");
       for (const arg of gate.command) {
         if (!/\.(mjs|ts|json)$/.test(arg) || arg.includes("*")) continue;
-        const path = arg.startsWith("packages/") || arg.startsWith("scripts/") || arg.startsWith("services/") ? join(ROOT, arg) : join(base, arg);
-        assert.ok(existsSync(path), `${gate.id}: ${arg} does not exist`);
+        // A gate runs in its own cwd; a path it names is relative to that, or to the repository root.
+        assert.ok(existsSync(join(base, arg)) || existsSync(join(ROOT, arg)), `${gate.id}: ${arg} does not exist`);
       }
     }
   });

@@ -45,7 +45,13 @@ export const codingTutor: TutorDefinition = defineTutor({
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    // K12-7: the CSTA 1A band standards the sequence teaches at grade 1
+    // (1A-AP-11, 1A-AP-12, and the 1A-DA-05 depth skill) and grade 2
+    // (1A-AP-13, 1A-AP-15, 1A-NI-04). Each follows its grade's pack, so the
+    // objective-bound planner falls through to it per objective.
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "coding-3-5-fall-2026",
     "coding-6-8-fall-2026",
     "coding-9-12-fall-2026",

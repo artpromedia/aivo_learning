@@ -14,14 +14,14 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { SEEDED_PACKS, getSeededPack, type ContentPack } from "@aivo/content-pack";
+import { SEEDED_PACKS, SUPERSEDED_SEEDED_PACKS, getSeededPack, getSupersededSeededPack, type ContentPack } from "@aivo/content-pack";
 import { SEED_GRAPHS } from "@aivo/skill-graphs";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { composeLearningPlan, PlannerError } from "../src/agent/planner.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
-import { resolvePlanContentPacks } from "../src/routes/learningPlan.js";
+import { resolvePinnedContentPack, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 // The ONE attestation rule (owner-accepted 2026-11-15).
 import { parseAttestation } from "../../../scripts/curriculum/attestation-rule.mjs";
 
@@ -259,6 +259,76 @@ describe("K12-7 — review of record on the packs this candidate adds or re-vers
     }
     for (const id of ["math-1-fall-2026", "math-2-fall-2026"]) {
       assert.ok(!getSeededPack(id)!.activities.some((a) => a.id.startsWith("draft-")), `${id}: no draft-prefixed id in a sealed pack`);
+    }
+  });
+});
+
+describe("K12-7 — a pin on a re-versioned pack resolves the retained version exactly, or nothing", () => {
+  const RETAINED: ReadonlyArray<[id: string, version: string, digest: string]> = [
+    ["math-1-fall-2026", "2.0.0", "880a6fb3902fd01c28c671e0a061b8854cc52d5f7d02cb102ccdabc3a415767f"],
+    ["math-2-fall-2026", "2.0.0", "1856feb827b6765a26239b7a957c1102df6ef968f73010f985ea7de3b3532786"],
+  ];
+  const nova = getTutorDefinition("nova")!;
+
+  for (const [id, version, digest] of RETAINED) {
+    it(`${id}@${version} resolves by exact id, version and review digest, and only that way`, () => {
+      const retained = getSupersededSeededPack(id, version);
+      assert.ok(retained, `${id}@${version} is retained`);
+      assert.equal(retained!.review?.contentDigest, digest, "the retained source is the one a stored plan would have recorded");
+      const current = getSeededPack(id)!;
+      assert.notEqual(current.version, version, "the current pack was re-versioned");
+      assert.notEqual(current.review?.contentDigest, digest);
+
+      const ref = { packId: id, version, contentDigest: digest };
+      assert.strictEqual(resolvePinnedContentPack("nova", ref, PRODUCTION), retained, "the pin resolves the retained pack itself — never the current version");
+      // Never a substitution: a different digest or an unknown version is explicit recovery.
+      assert.equal(resolvePinnedContentPack("nova", { ...ref, contentDigest: "0".repeat(64) }, PRODUCTION), null);
+      assert.equal(resolvePinnedContentPack("nova", { ...ref, version: "1.9.9" }, PRODUCTION), null);
+      // A pin on the current version still resolves the current pack.
+      assert.strictEqual(
+        resolvePinnedContentPack("nova", { packId: id, version: current.version, contentDigest: current.review!.contentDigest }, PRODUCTION),
+        current,
+      );
+      // A plan that cited the promoted (and removed) draft supplement cannot be
+      // re-applied: explicit recovery, even where drafts are allowed.
+      const draftPin = { ...ref, draftSupplement: { digest: `sha256:${"1".repeat(64)}`, activityIds: ["draft-nova-removed"], status: "draft_pending_review" as const } };
+      assert.equal(resolvePinnedContentPack("nova", draftPin, { AIVO_DRAFT_TUTOR_CONTENT: "allow" }), null);
+    });
+
+    it(`${id}@${version} alone never composed a plan, so only a draft-layered plan can have pinned it`, () => {
+      // Stated so the rollout note is not read as "paused production plans
+      // resume on 2.0.0": with drafts denied the planner refused every skill
+      // of this version at every level — the gap this candidate closes.
+      const retained = getSupersededSeededPack(id, version)!;
+      for (const level of nova.functioningLevels) {
+        const adaptiveState = buildAdaptiveStateV2({
+          brainContext: { grade_band: retained.gradeBand, functioning_level_profile: { level } },
+          functioningLevel: level, def: nova, aiPersonalizationConsent: false, now: NOW,
+        });
+        const compose = (objectiveSkillIds?: string[]) => composeLearningPlan({
+          tutorKey: "nova" as never, def: nova, pedagogyPack: getPedagogyPack("nova")!, contentPack: retained, adaptiveState,
+          tenantId: "t-k12-7", learnerId: "l-k12-7", tutorProfileVersion: "v-k12-7", allowScaffold: false,
+          objectiveSkillIds, draftSupplement: null, now: NOW, idFactory: () => "plan-k12-7-retained",
+        });
+        assert.throws(() => compose(), (err: unknown) => err instanceof PlannerError && err.code === "no_usable_content", `${level}: derived objective`);
+        for (const skillId of new Set(retained.activities.map((a) => a.skillId))) {
+          assert.throws(() => compose([skillId]), (err: unknown) => err instanceof PlannerError && err.code === "no_usable_content", `${level}: ${skillId}`);
+        }
+      }
+    });
+  }
+
+  it("a superseded version is never offered to a new plan and never registered", () => {
+    for (const retained of SUPERSEDED_SEEDED_PACKS) {
+      assert.notStrictEqual(getSeededPack(retained.id), retained);
+      assert.ok(!(Object.values(SEEDED_PACKS) as ContentPack[]).includes(retained));
+    }
+    for (const band of ["PRE_K", "K", "1", "2", "3", "5", "8", "12"]) {
+      for (const env of [PRODUCTION, { AIVO_DRAFT_TUTOR_CONTENT: "allow" }]) {
+        for (const candidate of resolvePlanContentPacks("nova", undefined, band, env)) {
+          assert.ok(!SUPERSEDED_SEEDED_PACKS.some((r) => r.id === candidate.pack.id && r.version === candidate.pack.version), `${candidate.pack.id}@${candidate.pack.version} offered at ${band}`);
+        }
+      }
     }
   });
 });

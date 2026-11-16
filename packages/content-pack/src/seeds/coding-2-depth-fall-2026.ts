@@ -300,9 +300,9 @@ const draft: Omit<ContentPack, "review"> = {
         "Your turn. Priya coded all the jumps in her dance show herself. The rainbow floor picture came from the school's shared picture shelf, where pictures are put for classes to use. Which card belongs beside the rainbow floor on Priya's credits board?",
       difficulty: "core",
       choices: [
-        { id: "shelf", label: "The picture shelf card", correct: true },
         { id: "priya", label: "Priya's own card", correct: false },
         { id: "friend", label: "Her best friend's card", correct: false },
+        { id: "shelf", label: "The picture shelf card", correct: true },
       ],
       tags: ["context:robot-dance-show"],
       adaptations: {
@@ -354,7 +354,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Zainab made a dance program. She built the steps herself, and she used a moon picture that her classmate Jun drew for her. Which credits board tells the truth?",
+        "Zainab made a dance program. She built the steps herself, and she used a moon picture that her classmate Jun drew for her. A credits board shows who made each part. Which credits board tells the truth?",
       difficulty: "core",
       choices: [
         { id: "all-me", label: "Steps: Zainab. Moon picture: Zainab.", correct: false },
@@ -371,13 +371,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Zainab built the steps herself. Jun drew the moon picture for her. Which credits board tells the truth? Listen to each board, then touch one.",
+              "Zainab built the steps herself. Jun drew the moon picture for her. A credits board shows who made each part. Which credits board tells the truth? Listen to each board, then touch one.",
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"],
           },
           NON_VERBAL: {
             prompt:
-              "Zainab built the steps herself. Jun drew the moon picture for her. Touch the credits board that tells the truth.",
+              "Zainab built the steps herself. Jun drew the moon picture for her. A credits board shows who made each part. Touch the credits board that tells the truth.",
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time; the learner touches, points to or looks at one", "no spoken response required"],
           },
@@ -456,10 +456,10 @@ const draft: Omit<ContentPack, "review"> = {
         "New project: a talking story for the kindergarten class. Aiyana wrote the story words and coded the page turns herself. The owl picture was drawn by Theo. The page-turn sound came from the tablet's built-in sound list. Match each part of the program to the credit card that belongs beside it.",
       difficulty: "stretch",
       choices: [
-        { id: "words", label: "Story words", value: "Aiyana" },
         { id: "owl", label: "Owl picture", value: "Theo" },
-        { id: "turns", label: "Code for the page turns", value: "Aiyana" },
+        { id: "words", label: "Story words", value: "Aiyana" },
         { id: "sound", label: "Page-turn sound", value: "Tablet sound list" },
+        { id: "turns", label: "Code for the page turns", value: "Aiyana" },
       ],
       tags: ["context:talking-storybook"],
       adaptations: {
@@ -482,12 +482,12 @@ const draft: Omit<ContentPack, "review"> = {
       type: "drag_drop",
       phase: "summative",
       prompt:
-        "Show what you know. Pretend this dance show is yours. You made the zigzag move, and you chose the order of the moves. Jun painted the striped curtain and let you use it. The cheer sound came from the school sound shelf. Fill in your credits board: give each part the tag that tells who made it.",
+        "Show what you know. Pretend this dance show is yours. You made the zigzag move, and you drew the confetti picture. Priya made up the star jump and let you use it. The cheer sound came from the school sound shelf. Fill in your credits board: give each part the tag that says whose it is.",
       difficulty: "core",
       choices: [
         { id: "zigzag", label: "Zigzag move", value: "Me" },
-        { id: "curtain", label: "Striped curtain", value: "Jun" },
-        { id: "order", label: "Order of the moves", value: "Me" },
+        { id: "star-jump", label: "Star jump", value: "Priya" },
+        { id: "confetti", label: "Confetti picture", value: "Me" },
         { id: "cheer", label: "Cheer sound", value: "School sound shelf" },
       ],
       rubric: {
@@ -509,7 +509,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "The striped curtain is tagged Jun and the cheer sound is tagged School sound shelf.",
+                descriptor: "The star jump is tagged Priya and the cheer sound is tagged School sound shelf.",
               },
             ],
           },
@@ -522,7 +522,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "The zigzag move and the order of the moves are both tagged Me.",
+                descriptor: "The zigzag move and the confetti picture are both tagged Me.",
               },
             ],
           },
@@ -535,13 +535,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Pretend this show is yours. You made the zigzag move and chose the order of the moves. Jun painted the striped curtain. The cheer sound came from the school sound shelf. Give each part the tag that tells who made it. Touch a part, then touch its tag.",
+              "Pretend this show is yours. You made the zigzag move and drew the confetti picture. Priya made up the star jump and let you use it. The cheer sound came from the school sound shelf. Give each part the tag that says whose it is. Touch a part, then touch its tag.",
             responseMode: "manipulation",
             supports: ["each part is read aloud before it is placed", "the tags are named aloud before the learner starts"],
           },
           NON_VERBAL: {
             prompt:
-              "Pretend this show is yours. You made the zigzag move and the order of the moves. Jun painted the striped curtain. The cheer sound is from the school sound shelf. Touch a part, then touch the tag that tells who made it.",
+              "Pretend this show is yours. You made the zigzag move and drew the confetti picture. Priya made up the star jump and let you use it. The cheer sound is from the school sound shelf. Touch a part, then touch the tag that says whose it is.",
             responseMode: "manipulation",
             supports: ["select-then-place: touch a part, then touch its tag", "no spoken response required"],
           },
@@ -593,9 +593,9 @@ const draft: Omit<ContentPack, "review"> = {
         "Priya's plan has a check picture: Zip with both arms up. She builds her program and runs it. What should Priya do with the check picture now?",
       difficulty: "core",
       choices: [
-        { id: "compare", label: "Look at Zip and see if it matches the picture", correct: true },
         { id: "put-away", label: "Put it away, because the program already ran", correct: false },
         { id: "color", label: "Color it in to finish the plan", correct: false },
+        { id: "compare", label: "Look at Zip and see if it matches the picture", correct: true },
       ],
       tags: [
         "context:robot-dance-show",
@@ -647,9 +647,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: build a three-block tower with the learner, then add a large block placed far off-center so the tower tips over. Pause and say, 'Oh! It fell.' Rebuild slowly, place that block straight and say, 'Changed it. Now it stays.' Offer the last block and wait. Watch whether the learner places it, pushes a crooked block straight, or looks to you to try again. Trying, seeing what happens and changing one thing is a first experience of improving a build; it is not scored as the grade-2 skill.",
+              "Facilitator: use large, light blocks, such as foam or cardboard ones. Build a three-block tower with the learner, then add a block placed far off-center so the tower tips over, away from the learner. Pause and say, 'Oh! It fell.' If the fall upsets the learner, stop and comfort them first. Rebuild slowly, place that block straight and say, 'Changed it. Now it stays.' Offer the last block and wait. Watch whether the learner places it, pushes a crooked block straight, or looks to you to try again. Trying, seeing what happens and changing one thing is a first experience of improving a build; it is not scored as the grade-2 skill.",
             responseMode: "manipulation",
-            supports: ["four large blocks", "pause-and-wait after the tower falls and after it stays"],
+            supports: ["four large, light blocks (foam or cardboard)", "pause-and-wait after the tower falls and after it stays"],
           },
         },
       },
@@ -723,10 +723,10 @@ const draft: Omit<ContentPack, "review"> = {
         "Your turn. Priya is telling how she built her show. Match each thing she did to the coding word that names it.",
       difficulty: "core",
       choices: [
-        { id: "order", label: "Put the cards in order: step, turn, step", value: "sequence" },
         { id: "again", label: "Made Zip wave again and again, 4 times, with one card", value: "repeat" },
-        { id: "taps", label: "Used a 'do 3 times' card for the toe taps", value: "repeat" },
+        { id: "order", label: "Put the cards in order: step, turn, step", value: "sequence" },
         { id: "early", label: "Saw in her test that Zip stopped too early", value: "error" },
+        { id: "taps", label: "Used a 'do 3 times' card for the toe taps", value: "repeat" },
       ],
       tags: ["context:robot-dance-show"],
       adaptations: {
@@ -734,7 +734,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Priya tells how she built her show. Match each thing she did to its coding word: sequence, repeat or error. Touch a card, then touch its word.",
+              "Priya tells how she built her show. Match each thing she did to its coding word: repeat, sequence or error. Touch a card, then touch its word.",
             responseMode: "selection",
             supports: ["each card is read aloud before it is placed", "the three coding words are named aloud, without their meanings, before the learner starts"],
           },
@@ -776,7 +776,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Zainab has three snapshots of her dance project, all mixed up. One shows her fix, where she moved the bow card to the end. One shows her plan. One shows her test, where Zip bowed too early. Which order tells how she really built it?",
+        "Zainab has three snapshots of her dance project, all mixed up. One shows her fix, where she took out an extra kick card. One shows her plan. One shows her test, where Zip kicked one time too many. Which order tells how she really built it?",
       difficulty: "core",
       choices: [
         { id: "test-first", label: "Test, plan, fix", correct: false },
@@ -793,13 +793,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Zainab has three mixed-up snapshots: her fix, her plan, and her test, where Zip bowed too early. Which order tells how she really built it? Listen to each order, then touch one.",
+              "Zainab has three mixed-up snapshots: her fix, her plan, and her test, where Zip kicked one time too many. Which order tells how she really built it? Listen to each order, then touch one.",
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"],
           },
           NON_VERBAL: {
             prompt:
-              "Zainab has three mixed-up snapshots: her fix, her plan, and her test, where Zip bowed too early. Touch the order that tells how she really built it.",
+              "Zainab has three mixed-up snapshots: her fix, her plan, and her test, where Zip kicked one time too many. Touch the order that tells how she really built it.",
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time; the learner touches, points to or looks at one", "no spoken response required"],
           },
@@ -813,10 +813,10 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Aiyana tells about her project: 'I picked a repeat card so Zip would clap three times. After my test, I swapped two cards, because Zip bowed before clapping.' Which part tells about a CHANGE she made after a test?",
+        "Aiyana tells about her project: 'I picked a repeat card so Zip would clap three times. Then I ran my program, and Zip waved at the end where I wanted a spin. So I swapped the wave card for a spin card.' Which part tells about a CHANGE she made after a test?",
       difficulty: "core",
       choices: [
-        { id: "swap", label: "She swapped two cards", correct: true },
+        { id: "swap", label: "She swapped one card for another", correct: true },
         { id: "picked", label: "She picked a repeat card", correct: false },
         { id: "wanted", label: "Zip would clap three times", correct: false },
       ],
@@ -830,7 +830,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Aiyana says: I picked a repeat card so Zip would clap three times. After my test, I swapped two cards, because Zip bowed before clapping. Which part is a change she made after a test? Listen to each choice, then touch one.",
+              "Aiyana says: I picked a repeat card so Zip would clap three times. Then I ran my program, and Zip waved where I wanted a spin. So I swapped the wave card for a spin card. Which part is a change she made after a test? Listen to each choice, then touch one.",
             responseMode: "selection",
             supports: ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"],
           },
@@ -907,10 +907,10 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       choices: [
         { id: "goal", label: "Goal card: two claps, then a bow", value: "FIRST" },
-        { id: "ran", label: "Ran it: Zip bowed before the claps. An error!", value: "NEXT" },
         { id: "cards", label: "Put the cards in a sequence: bow, clap, clap", value: "NEXT" },
-        { id: "again", label: "Ran it again: clap, clap, bow. It matches the goal!", value: "LAST" },
         { id: "moved", label: "Moved the bow card to the end of the sequence", value: "LAST" },
+        { id: "again", label: "Ran it again: clap, clap, bow. It matches the goal!", value: "LAST" },
+        { id: "ran", label: "Ran it: Zip bowed before the claps. An error!", value: "NEXT" },
       ],
       rubric: {
         criteria: [
@@ -1071,7 +1071,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Watch me choose a practice secret for my pretend Show Locker account. First one: zip. It is short, and it is my robot's name, so anyone could guess it. No. Second one: jelly-rocket-snail-drum. I check two things. Is it long? Yes, four words. Is it hard to guess? Yes, the words do not go together. I pick it, because a long, surprising secret keeps guessers out. Then I keep it private: I do not tell friends, and I do not stick it on the wall. A trusted adult, like a teacher or a grown-up who looks after me, may help me keep it safe.",
+        "Watch me choose a practice secret for my pretend Show Locker account. First one: zip. It is short, and it is my robot's name, so anyone could guess it. No. Second one: jelly-rocket-snail-drum. I check two things. Is it long? Yes, four words. Is it hard to guess? Yes, the words do not go together. I pick it, because a long, surprising secret keeps guessers out. Then I keep it private: I do not tell friends, and I do not stick it on the wall. A trusted adult, like a teacher or a grown-up who looks after me, may help me keep it safe. One more thing: this practice secret is only for our lesson. Everyone here has seen it, so it must never be anyone's real password.",
       difficulty: "intro",
       assetRefs: ["img-practice-secrets"],
       tags: ["context:robot-dance-show"],
@@ -1080,7 +1080,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Watch me choose a practice secret. 'zip' is short and easy to guess: no. 'jelly-rocket-snail-drum' is long and hard to guess: yes. I keep it private. A trusted adult may help me keep it safe. Point to the long practice secret.",
+              "Watch me choose a practice secret. 'zip' is short and easy to guess: no. 'jelly-rocket-snail-drum' is long and hard to guess: yes. I keep it private. A trusted adult may help me keep it safe. It is only for our lesson. Everyone here has seen it, so it is never a real password. Point to the long practice secret.",
             responseMode: "pointing",
             supports: ["the two practice secret cards named one at a time", "pointing along is the only response and nothing is scored"],
           },
@@ -1098,8 +1098,8 @@ const draft: Omit<ContentPack, "review"> = {
         "Let's choose one together. I need a practice secret to lock my pretend Show Locker account. Here is one hint: look for the secret that is long AND that nobody could guess. Which practice secret is the strongest?",
       difficulty: "intro",
       choices: [
-        { id: "abc", label: "abc", correct: false },
         { id: "words", label: "window-pickle-tiger-boat", correct: true },
+        { id: "abc", label: "abc", correct: false },
         { id: "name", label: "showlocker", correct: false },
       ],
       tags: ["context:robot-dance-show"],
@@ -1132,8 +1132,8 @@ const draft: Omit<ContentPack, "review"> = {
         "Your turn. Jun must choose a practice secret for his pretend Show Locker account. Which one would be the hardest for another person to guess?",
       difficulty: "core",
       choices: [
+        { id: "repeated-name", label: "show-locker-show-locker", correct: false },
         { id: "words", label: "sock-thunder-melon-lamp", correct: true },
-        { id: "repeated-name", label: "showlockershowlockershowlocker", correct: false },
         { id: "short-name", label: "jun7", correct: false },
       ],
       tags: ["context:robot-dance-show"],
@@ -1162,8 +1162,8 @@ const draft: Omit<ContentPack, "review"> = {
       choices: [
         { id: "look-away", label: "You type the secret while friends look away", value: "Account stays safe" },
         { id: "tape", label: "You tape the secret to the tablet", value: "Others could get in" },
-        { id: "tell", label: "You tell the secret to a classmate", value: "Others could get in" },
         { id: "other-guess", label: "Someone types a guess that is not the secret", value: "Account stays safe" },
+        { id: "tell", label: "You tell the secret to a classmate", value: "Others could get in" },
       ],
       tags: ["context:robot-dance-show"],
       adaptations: {
@@ -1292,8 +1292,8 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "long", label: "Pick the practice secret pepper-violin-harbor-nine", value: "Keeps Story Shelf safe" },
         { id: "short", label: "Pick the practice secret book", value: "Lets others in" },
         { id: "board", label: "Write the secret on the library board", value: "Lets others in" },
-        { id: "adult", label: "Ask the librarian, a trusted adult, to help you remember it", value: "Keeps Story Shelf safe" },
         { id: "group", label: "Tell your whole reading group", value: "Lets others in" },
+        { id: "adult", label: "Ask the librarian, a trusted adult, to help you remember it", value: "Keeps Story Shelf safe" },
       ],
       tags: ["context:library-reading-account"],
       adaptations: {

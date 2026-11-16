@@ -28,7 +28,7 @@ import {
   tutorOutcomeRecords,
   tutorSessions,
 } from "@aivo/db";
-import { getSeededPack, type ContentPack } from "@aivo/content-pack";
+import { getSeededPack, getSupersededSeededPack, type ContentPack } from "@aivo/content-pack";
 import { gradeBandGroupOf, normalizeExtendedGradeBand } from "@aivo/scoring";
 import { normalizeGradeBand } from "../lib/learnerContext.js";
 import { collectPlanPrekProbeObservations, enqueuePlanPrekProbeObservations, planPrekProbes } from "../lib/prek-probe-observations.js";
@@ -326,6 +326,12 @@ export function packCoversBand(packBand: string | undefined, learnerBand: string
  * must not start citing some). A pin WITH one re-applies exactly that
  * supplement — same digest, every pinned activity present, drafts still
  * allowed by policy — or returns `null` (never a silent drop or swap).
+ *
+ * K12-7: a seed that was re-versioned keeps its previous version in the
+ * superseded registry, byte for byte, so a plan paused on that version
+ * resumes on the content it was composed from. That registry is consulted
+ * ONLY here, by exact (id, version): a superseded version is never a
+ * candidate for a new plan, and the digest rule below applies to it too.
  */
 /**
  * B02: pinned resolution across BOTH content sources. The seed registry is
@@ -353,9 +359,11 @@ export function resolvePinnedContentPack(
   env: EnvSource = process.env,
 ): ContentPack | null {
   if (!ref) return null;
-  const candidates = [getSeededPack(ref.packId), getStarterContentPack(tutorKey)].filter(
-    (p): p is ContentPack => !!p,
-  );
+  const candidates = [
+    getSeededPack(ref.packId),
+    getStarterContentPack(tutorKey),
+    getSupersededSeededPack(ref.packId, ref.version),
+  ].filter((p): p is ContentPack => !!p);
   for (const pack of candidates) {
     if (pack.id !== ref.packId || pack.version !== ref.version) continue;
     const digest = pack.review?.contentDigest;
