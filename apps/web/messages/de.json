@@ -143,6 +143,7 @@
     "limited_evidence": {
       "placement_deferred": "Dein Ausgangspunkt wurde noch nicht gemessen.",
       "estimate_pending": "Deine Lerneinschätzung steht noch aus. Du kannst üben.",
+      "practice_available": "Die Übung ist bereit. Eine Lektion für dein Ziel ist noch nicht bereit.",
       "access_barrier": "Deine Unterstützung funktioniert nicht. Dein Platz ist gespeichert; antworte, wenn sie wieder funktioniert",
       "not_counted": "Das war Übung und zählt nicht als Beherrschungsnachweis."
     },
@@ -154,6 +155,7 @@
       "ready": "Deine Lektion ist bereit.",
       "bridge": "Zuerst eine kurze Aufwärmübung.",
       "estimate_pending": "Deine Lerneinschätzung steht noch aus. Du kannst üben.",
+      "practice_available": "Nur Übungen verfügbar: Der Dienst bietet Übungen statt einer Lektion zum Lernziel an. Das bedeutet nicht, dass eine Bewertung aussteht.",
       "preparing": "Deine Lektion wird vorbereitet.",
       "required_accommodation_unavailable": "Ein Erwachsener muss helfen, deine benötigte Unterstützung wiederherzustellen.",
       "baseline_required": "Mache vor dieser Lektion eine Überprüfung.",

@@ -76,6 +76,7 @@
     "limited_evidence": {
       "placement_deferred": "Seu ponto de partida ainda não foi medido.",
       "estimate_pending": "Sua estimativa de aprendizagem ainda está pendente. Você pode praticar.",
+      "practice_available": "A prática está pronta. Uma lição para seu objetivo ainda não está pronta.",
       "access_barrier": "Seu apoio não está funcionando. Seu lugar está salvo; responda quando ele voltar a funcionar",
       "not_counted": "Isso foi prática e não contou para o domínio."
     },
@@ -87,6 +88,7 @@
       "ready": "Sua aula está pronta.",
       "bridge": "Primeiro, um breve aquecimento.",
       "estimate_pending": "Sua estimativa de aprendizagem ainda está pendente. Você pode praticar.",
+      "practice_available": "Somente prática disponível: o serviço oferece prática em vez de uma lição para o objetivo. Isso não indica uma avaliação pendente.",
       "preparing": "Sua aula está sendo preparada.",
       "required_accommodation_unavailable": "Um adulto precisa ajudar a restabelecer seu apoio necessário.",
       "baseline_required": "Faça uma verificação antes desta aula.",

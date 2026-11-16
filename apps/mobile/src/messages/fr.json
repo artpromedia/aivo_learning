@@ -76,6 +76,7 @@
     "limited_evidence": {
       "placement_deferred": "Ton point de départ n’a pas encore été mesuré.",
       "estimate_pending": "Ton estimation d’apprentissage est en attente. Tu peux t’entraîner.",
+      "practice_available": "L’entraînement est prêt. Une leçon pour ton objectif n’est pas encore prête.",
       "access_barrier": "Ton aide ne fonctionne pas. Ta place est gardée ; réponds quand elle fonctionnera à nouveau",
       "not_counted": "C’était un entraînement, non comptabilisé pour la maîtrise."
     },
@@ -87,6 +88,7 @@
       "ready": "Ta leçon est prête.",
       "bridge": "Une courte mise en route d’abord.",
       "estimate_pending": "Ton estimation d’apprentissage est en attente. Tu peux t’entraîner.",
+      "practice_available": "Entraînement uniquement : le service propose un entraînement plutôt qu’une leçon pour l’objectif. Cela ne signifie pas qu’une évaluation est en attente.",
       "preparing": "Ta leçon est en préparation.",
       "required_accommodation_unavailable": "Un adulte doit aider à rétablir ton aide nécessaire.",
       "baseline_required": "Fais une vérification avant cette leçon.",

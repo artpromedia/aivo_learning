@@ -76,6 +76,7 @@
     "limited_evidence": {
       "placement_deferred": "開始地点はまだ測定されていません。",
       "estimate_pending": "学習状況の推定はまだ保留中です。練習はできます。",
+      "practice_available": "練習の準備ができています。目標に向けたレッスンはまだ準備できていません。",
       "access_barrier": "サポートが動いていません。場所は保存されています。復旧したらもう一度答えてください",
       "not_counted": "これは練習であり、習熟の証拠には数えられません。"
     },
@@ -87,6 +88,7 @@
       "ready": "レッスンの準備ができました。",
       "bridge": "まずは短い準備運動です。",
       "estimate_pending": "学習状況の推定はまだ保留中です。練習はできます。",
+      "practice_available": "現在は練習のみ利用できます。サービスは目標に向けたレッスンではなく練習を提供しています。評価が保留中であることを示すものではありません。",
       "preparing": "レッスンを準備しています。",
       "required_accommodation_unavailable": "必要なサポートの復旧に大人の助けが必要です。",
       "baseline_required": "このレッスンの前に確認を行ってください。",

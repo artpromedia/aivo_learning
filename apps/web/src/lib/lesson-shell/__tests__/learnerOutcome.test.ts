@@ -14,6 +14,13 @@ const readiness = (state: TutorReadinessV2["state"], reasons: string[] = []): Tu
 const bridge = { goal: "Investigate energy", warmUp: "Compare energy", role: "bridge", supports: [] } as const;
 
 describe("learner outcome fixtures", () => {
+  it.each([[], ["objective_unaligned"]])("describes practice-only availability without claiming a pending assessment: %j", (reasons) => {
+    const result = resolveLearnerOutcome({ readiness: readiness("practice_only", reasons) });
+    expect(result.learner.messageKey).toBe("learnerOutcome.limited_evidence.practice_available");
+    expect(result.learner.primary.action).toBe("practice");
+    expect(result.adult.reasonKey).toBe("learnerOutcome.adult.practice_available");
+    expect(result.adult.reasons).toEqual(reasons);
+  });
   it("allows a service-ready placement probe without an objective", () => {
     expect(resolveLearnerOutcome({ readiness: { ...readiness("ready"), objective: null } })).toMatchObject({
       kind: "ready", learner: { primary: { action: "start_lesson" } },

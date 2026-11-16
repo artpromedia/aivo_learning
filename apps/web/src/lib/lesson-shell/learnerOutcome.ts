@@ -190,7 +190,7 @@ export function resolveLearnerOutcome(input: LearnerOutcomeInput): LearnerOutcom
   if (input.prepareStatus === "placement_deferred" || readiness?.reasons.includes("placement_deferred")) {
     return finish("limited_evidence", "start_lesson", "placement_deferred", input.prepareStatus === "placement_deferred" ? "prepareStatus=placement_deferred" : "readinessV2.reasons=placement_deferred");
   }
-  if (readiness?.state === "practice_only") return finish("limited_evidence", "practice", "estimate_pending", "readinessV2.state=practice_only");
+  if (readiness?.state === "practice_only") return finish("limited_evidence", "practice", "practice_available", "readinessV2.state=practice_only");
   if (input.answer && (evidence.counted === false || evidence.evidence === "access_barrier")) {
     return finish("limited_evidence", evidence.evidence === "access_barrier" ? "keep_place_and_retry" : "practice",
       evidence.evidence === "access_barrier" ? "access_barrier" : "not_counted",

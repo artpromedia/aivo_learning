@@ -76,6 +76,7 @@
     "limited_evidence": {
       "placement_deferred": "Your starting point has not been measured yet.",
       "estimate_pending": "Your learning estimate is still pending. You can practice.",
+      "practice_available": "Practice is ready. A lesson for your goal isn't ready yet.",
       "access_barrier": "Your support isn't working — your place is saved, answer again when it's back",
       "not_counted": "This was practice, not counted toward mastery."
     },
@@ -87,6 +88,7 @@
       "ready": "Your lesson is ready.",
       "bridge": "A quick warm-up first.",
       "estimate_pending": "Your learning estimate is still pending. You can practice.",
+      "practice_available": "Practice-only availability: the service is offering practice rather than an objective lesson. This does not indicate a pending assessment.",
       "preparing": "Your lesson is being prepared.",
       "required_accommodation_unavailable": "An adult needs to help restore your required support.",
       "baseline_required": "Start a check before this lesson.",

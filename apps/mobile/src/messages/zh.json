@@ -76,6 +76,7 @@
     "limited_evidence": {
       "placement_deferred": "尚未测定你的起点。",
       "estimate_pending": "学习情况估计仍待确定。你可以练习。",
+      "practice_available": "练习已准备好。针对你目标的课程还没准备好。",
       "access_barrier": "你的支持功能无法使用。进度已保存，恢复后请再次作答",
       "not_counted": "这是练习，不计入掌握程度。"
     },
@@ -87,6 +88,7 @@
       "ready": "课程已准备好。",
       "bridge": "先做简短热身。",
       "estimate_pending": "学习情况估计仍待确定。你可以练习。",
+      "practice_available": "目前仅提供练习：服务提供的是练习，而非针对目标的课程。这不表示有待完成的评估。",
       "preparing": "正在准备你的课程。",
       "required_accommodation_unavailable": "需要大人帮助恢复你所需的支持功能。",
       "baseline_required": "请在本课前完成检查。",

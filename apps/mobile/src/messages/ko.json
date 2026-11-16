@@ -76,6 +76,7 @@
     "limited_evidence": {
       "placement_deferred": "시작 수준은 아직 측정되지 않았어요.",
       "estimate_pending": "학습 수준 추정은 아직 대기 중이에요. 연습할 수 있어요.",
+      "practice_available": "연습이 준비됐어요. 목표에 맞는 수업은 아직 준비되지 않았어요.",
       "access_barrier": "지원 기능이 작동하지 않아요. 위치는 저장되어 있어요. 복구되면 다시 답해 주세요",
       "not_counted": "이것은 연습이었으며 숙달 증거에는 반영되지 않아요."
     },
@@ -87,6 +88,7 @@
       "ready": "수업이 준비되었어요.",
       "bridge": "먼저 짧은 준비 활동을 해요.",
       "estimate_pending": "학습 수준 추정은 아직 대기 중이에요. 연습할 수 있어요.",
+      "practice_available": "현재 연습만 이용할 수 있습니다. 서비스가 목표에 맞는 수업 대신 연습을 제공합니다. 평가가 대기 중이라는 뜻은 아닙니다.",
       "preparing": "수업을 준비하고 있어요.",
       "required_accommodation_unavailable": "필요한 지원을 복구하려면 어른의 도움이 필요해요.",
       "baseline_required": "이 수업 전에 확인 활동을 해 주세요.",

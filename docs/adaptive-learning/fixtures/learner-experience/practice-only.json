@@ -5,7 +5,7 @@
     "readiness": {
       "state": "practice_only",
       "reasons": [
-        "model_unqualified"
+        "objective_unaligned"
       ],
       "nextBasis": "learner_evidence",
       "preparation": null,
