@@ -2012,7 +2012,7 @@ jobs:
       # The quality checks and coverage report call the REAL lesson-shell
       # registry, grade guard and selector from the built dist.
       - name: Build the packages the gates import
-        run: pnpm turbo run build --filter=@aivo/skill-graphs --filter=@aivo/scoring --filter=@aivo/content-pack --filter=@aivo/lesson-shell --filter=@aivo/serving-coverage --filter=@aivo/tutor-svc^...
+        run: pnpm turbo run build --filter=@aivo/skill-graphs --filter=@aivo/scoring --filter=@aivo/content-pack --filter=@aivo/lesson-shell --filter=@aivo/serving-coverage --filter=@aivo/adaptive-baseline --filter=@aivo/tutor-svc^...
 
       - name: Skill catalogue export in sync with the seeds
         run: pnpm --filter @aivo/skill-graphs export:check
@@ -2070,8 +2070,49 @@ jobs:
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 
+      # K12-7: every new pack is proved from source against the structural
+      # validator, the publish floor and the REAL production-mode planner at
+      # every level its tutor declares; the band-standard school sequence, the
+      # exact objective work order (the whole Pre-K-12 denominator and the
+      # delta against the frozen base snapshot), the sequence fixtures, the v3
+      # review handoff, the committed runtime policy and the release scope
+      # matrix are all generated, so drift in any of them fails here.
+      - name: K12-7 authored packs bind their loops (production-mode planner)
+        run: |
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/coding-1-depth-fall-2026.ts coding1DepthFall2026 pixel
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/coding-2-depth-fall-2026.ts coding2DepthFall2026 pixel
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/social-studies-1-fall-2026.ts socialStudies1Fall2026 chrono
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/social-studies-2-fall-2026.ts socialStudies2Fall2026 chrono
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/math-1-fall-2026.ts math1Fall2026 nova --skills ccss-math.1.OA.A.1,ccss-math.1.NBT.B.2,ccss-math.1.NBT.C.4,ccss-math.1.MD.B.3,ccss-math.1.G.A.2
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/math-2-fall-2026.ts math2Fall2026 nova --skills ccss-math.2.OA.B.2,ccss-math.2.NBT.A.1,ccss-math.2.NBT.B.5,ccss-math.2.MD.A.1,ccss-math.2.G.A.1
+
+      - name: K12-7 band-standard school sequence fresh
+        run: pnpm k12:band-sequence:check
+
+      - name: K12-7 exact objective work order fresh (denominator and delta)
+        run: pnpm k12:work-order:check
+
+      - name: K12-7 sequence fixtures fresh
+        run: pnpm k12:fixtures:check
+
+      - name: K12-7 v3 review handoff fresh; importer validation of the real handoff
+        run: |
+          pnpm k12:v3-handoff:check
+          pnpm assessment:bank:validate:v3
+
+      - name: K12-7 measurement scope by subject fresh
+        run: pnpm k12:measurement-scope:check
+
+      - name: K12-7 committed runtime policy fresh
+        run: pnpm release:adaptive-policy:check
+
+      - name: K12-7 release scope matrix fresh; statuses computed, never declared
+        run: |
+          pnpm release:adaptive-scope:check
+          pnpm release:adaptive-scope:test
+
       - name: Curriculum gate self-tests (planted defects fail)
-        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/attestation-rule.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/attestation-rule.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs scripts/curriculum/__tests__/k12-7-tooling.test.mjs scripts/curriculum/__tests__/k12-7-v3-review-handoff.test.mjs packages/db/scripts/__tests__/assessment-bank-v3-handoff.test.mjs
 
       # Resolver parity invokes identity-svc's TypeScript implementation. The
       # Python-only matrix has no Node dependencies, so run it here with both

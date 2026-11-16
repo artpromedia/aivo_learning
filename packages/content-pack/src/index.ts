@@ -259,6 +259,9 @@ export {
   scienceKFall2026,
   codingK2Fall2026,
 } from "./seeds/index.js";
+// K12-7: prior versions of re-versioned seeds, retained only so in-flight
+// plans that pinned them keep resolving; never a candidate for a new plan.
+export { SUPERSEDED_SEEDED_PACKS, getSupersededSeededPack } from "./seeds/superseded/index.js";
 
 export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
 export * from "./math-workbench.js";

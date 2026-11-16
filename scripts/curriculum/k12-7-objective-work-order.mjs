@@ -118,7 +118,7 @@ export async function loadInputs() {
     const index = readJson(join(HANDOFF_DIR, "handoff.json"));
     for (const shard of index.shards ?? []) {
       const doc = readJson(join(HANDOFF_DIR, shard.file));
-      for (const item of doc.items ?? []) {
+      for (const item of doc.entries ?? []) {
         const key = String(item.skillId).toLowerCase();
         const bucket = handoff.get(key) ?? { items: 0, accepted: 0 };
         bucket.items += 1;

@@ -127,6 +127,27 @@ export function maskGitHead(text) {
 }
 
 /**
+ * The human act a pack's release notes record as its review of record
+ * (K12-7). Read from the pack itself, never assigned here:
+ *   owner_attested     the notes carry `owner-attested:<date>` (the one
+ *                      owner form of scripts/curriculum/attestation-rule.mjs)
+ *   owner_approved     the notes record the owner's dated approval in prose
+ *                      (the K12-5 PreK packs)
+ *   sealed_code_review a seed sealed in source with no owner statement in
+ *                      its notes: the merged pull request is the review of
+ *                      record (docs/curriculum/k12-4/wave-4-review.md)
+ */
+export function reviewOfRecordOf(pack) {
+  if (!pack?.review?.reviewerId) return null;
+  const notes = String(pack.review.releaseNotes ?? "");
+  const attested = [...notes.matchAll(/owner-attested:(\d{4}-\d{2}-\d{2})/g)].map((m) => m[1]).sort();
+  if (attested.length) return { kind: "owner_attested", date: attested[attested.length - 1] };
+  const approved = notes.match(/owner[^.]{0,80}?approved on (\d{4}-\d{2}-\d{2})/i) ?? notes.match(/owner-approved[^.]{0,120}?\((\d{4}-\d{2}-\d{2})\)/i);
+  if (approved) return { kind: "owner_approved", date: approved[1] };
+  return { kind: "sealed_code_review", date: String(pack.review.reviewedAt ?? "").slice(0, 10) || null };
+}
+
+/**
  * Build the whole objective-depth ledger in memory (every join the file
  * header lists, nothing read from a committed report). Shared with
  * k12-coverage-report.mjs, whose instructional-content layer credits the
@@ -453,6 +474,10 @@ export async function buildObjectiveDepthLedger() {
       id: pack.id, kind, version: pack.version, subject: pack.subject, gradeBand: pack.gradeBand,
       skillGraphRefs: pack.skillGraphRefs, activities: pack.activities.length, assets: pack.assets.length,
       reviewer: pack.review?.reviewerId ?? null, reviewedAt: pack.review?.reviewedAt ?? null, publishedAt: pack.publishedAt,
+      // K12-7: the exact revision a release row cites, and the human act the
+      // pack's own release notes record as its review of record.
+      contentDigest: pack.review?.contentDigest ?? null,
+      reviewOfRecord: reviewOfRecordOf(pack),
       activityTypes: [...types].sort(), levelActivityCounts: levelCounts,
       responseModesByLevel: Object.fromEntries(Object.entries(responseModes).map(([l, s]) => [l, [...s].sort()])),
       scorers: { choiceKeyed, voiceKeyed, rubrics, freeForm },
@@ -460,6 +485,10 @@ export async function buildObjectiveDepthLedger() {
       skillsWithSevenPhases: skillRows.filter((r) => r.sevenPhases).length,
     };
   });
+
+  // K12-7: the functioning levels each tutor declares (the planner refuses
+  // any other), so a row can say which declared levels a loop does NOT bind.
+  const tutorLevels = Object.fromEntries([...tutors].map(([key, def]) => [key, [...def.functioningLevels]]));
 
   // ── Tutor × subject × exact grade serving ledger ─────────────────────
   const tutorLedger = [];
@@ -530,7 +559,7 @@ export async function buildObjectiveDepthLedger() {
     },
     totals, bySubject, bySubjectGrade,
     adult: { entries: adultLedger.length, byClassification: Object.fromEntries(classes.map((c) => [c, adultLedger.filter((r) => r.classification === c).length])), ids: adultLedger.map((r) => r.id) },
-    runtime, tutorLedger, packInventory, workOrders: Object.values(workOrders).sort((a, b) => a.shard.localeCompare(b.shard)),
+    runtime, tutorLevels, tutorLedger, packInventory, workOrders: Object.values(workOrders).sort((a, b) => a.shard.localeCompare(b.shard)),
     entries: ledger, adultEntries: adultLedger, sources,
   };
   return report;

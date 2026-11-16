@@ -11,7 +11,11 @@
  *   2. every activity teaches a skill of one of the pack's own graphs, and
  *      that skill's grade sits in the pack's band group (a pack never
  *      relabels another band's skill);
- *   3. every taught skill carries all seven instructional phases;
+ *   3. every taught skill carries all seven instructional phases (a skill
+ *      that appears ONLY as formative checks and is a direct graph
+ *      prerequisite of a fully taught skill of the pack is a prerequisite
+ *      probe — the planner's opening `prerequisite_check` reads it — and is
+ *      reported as such, not as a taught skill);
  *   4. the REAL objective-bound planner (`composeLearningPlan`, production
  *      mode: `allowScaffold` off, drafts off) binds the loop for every taught
  *      skill at every functioning level the tutor declares;
@@ -22,11 +26,16 @@
  *
  *   pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs \
  *     packages/content-pack/src/seeds/<pack>.ts <exportName> <tutorKey> \
- *     [--skills id,id] [--json]
+ *     [--skills id,id] [--expect-unbound skill@LEVEL,skill@LEVEL] [--json]
  *
  * `--skills` restricts checks 3-5 to the listed skills (a pack that also
  * carries older partial skills can be verified for the loops a change
- * claims to complete). Exit 0 only when every check passes.
+ * claims to complete). `--expect-unbound` names the (skill, level) pairs a
+ * pack deliberately does NOT claim because the skill cannot honestly be shown
+ * at that level (oral fluency without speech, print decoding at a
+ * pre-symbolic level): each must be refused by the planner — and one that
+ * binds after all fails the run, so the list can never go stale. Exit 0 only
+ * when every check passes.
  */
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -68,7 +77,9 @@ async function importFrom(rel) {
  * Verify one pack object. Pure given its inputs; returns
  * `{ ok, problems[], skills: { [skillId]: { phases, levels } } }`.
  */
-export async function verifyPack(pack, tutorKey, { onlySkills = null } = {}) {
+export async function verifyPack(pack, tutorKey, { onlySkills = null, expectUnbound = [] } = {}) {
+  const expected = new Set(expectUnbound);
+  const seenExpected = new Set();
   const cp = await importFrom("packages/content-pack/dist/index.js");
   const sg = await importFrom("packages/skill-graphs/dist/index.js");
   const registry = await importFrom("services/tutor-svc/src/modes/registry.ts");
@@ -100,7 +111,7 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null } = {}) {
       continue;
     }
     if (graph.status === "draft") problems.push(`skill graph "${ref}" is draft (not servable)`);
-    for (const skill of graph.skills) graphSkills.set(skill.id, { graph: ref, gradeBand: skill.gradeBand ?? null });
+    for (const skill of graph.skills) graphSkills.set(skill.id, { graph: ref, gradeBand: skill.gradeBand ?? null, prerequisites: skill.prerequisites ?? [] });
   }
   if (!def.gradeBands.includes(pack.gradeBand)) problems.push(`tutor ${tutorKey} does not declare band "${pack.gradeBand}"`);
   if (def.coverageMatrix?.[pack.gradeBand] !== "authored") {
@@ -122,7 +133,17 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null } = {}) {
     taught.get(a.skillId).add(a.phase ?? "unphased");
   }
 
-  const checked = onlySkills ? [...taught.keys()].filter((id) => onlySkills.includes(id)) : [...taught.keys()];
+  // Prerequisite probes: formative checks only, for a direct prerequisite of
+  // a skill this pack teaches through the whole loop.
+  const fullyTaught = [...taught.entries()].filter(([, phases]) => SEVEN_PHASES.every((p) => phases.has(p))).map(([id]) => id);
+  const probes = new Map(); // probe skill -> [skills it is a prerequisite of]
+  for (const [skillId, phases] of taught) {
+    if (phases.size !== 1 || !phases.has("formative_check")) continue;
+    const dependants = fullyTaught.filter((id) => (graphSkills.get(id)?.prerequisites ?? []).includes(skillId));
+    if (dependants.length) probes.set(skillId, dependants);
+  }
+
+  const checked = (onlySkills ? [...taught.keys()].filter((id) => onlySkills.includes(id)) : [...taught.keys()]).filter((id) => !probes.has(id));
   for (const want of onlySkills ?? []) if (!taught.has(want)) problems.push(`--skills: "${want}" is not taught by this pack`);
 
   // v3 bank exposure: the prompts a lesson shows must not be the bank's.
@@ -159,8 +180,17 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null } = {}) {
         const targetPhases = [...new Set(plan.segments.filter((s) => s.skillId === skillId).map((s) => s.phase))];
         levels[level] = bound ? `bound (${targetPhases.join(" > ")})` : "planner_chose_other_objective";
         if (!bound) problems.push(`${skillId} @ ${level}: planner chose another objective`);
+        if (bound && expected.has(`${skillId}@${level}`)) {
+          seenExpected.add(`${skillId}@${level}`);
+          problems.push(`${skillId} @ ${level}: listed as intentionally unbound, but the planner binds it — remove it from --expect-unbound`);
+        }
       } catch (err) {
         const code = err instanceof planner.PlannerError ? err.code : "error";
+        if (code === "no_usable_content" && expected.has(`${skillId}@${level}`)) {
+          seenExpected.add(`${skillId}@${level}`);
+          levels[level] = "intentionally unbound (the pack does not claim this level for this skill)";
+          continue;
+        }
         levels[level] = `${code}: ${String(err?.message ?? err).slice(0, 220)}`;
         problems.push(`${skillId} @ ${level}: ${levels[level]}`);
       }
@@ -177,6 +207,10 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null } = {}) {
     skills[skillId] = { phases: SEVEN_PHASES.filter((p) => phases.has(p)), levels };
   }
 
+  for (const pair of expected) {
+    if (!seenExpected.has(pair)) problems.push(`--expect-unbound: "${pair}" names a skill or level this run did not check`);
+  }
+
   return {
     ok: problems.length === 0,
     pack: { id: pack.id, version: pack.version, gradeBand: pack.gradeBand, contentDigest: pack.review?.contentDigest ?? null, activities: pack.activities.length },
@@ -184,6 +218,7 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null } = {}) {
     levels: [...def.functioningLevels],
     problems,
     skills,
+    prerequisiteProbes: Object.fromEntries(probes),
   };
 }
 
@@ -192,10 +227,12 @@ async function main() {
   const json = args.includes("--json");
   const skillsFlag = args.indexOf("--skills");
   const onlySkills = skillsFlag >= 0 ? String(args[skillsFlag + 1] ?? "").split(",").map((s) => s.trim()).filter(Boolean) : null;
-  const positional = args.filter((a, i) => !a.startsWith("--") && (skillsFlag < 0 || i !== skillsFlag + 1));
+  const unboundFlag = args.indexOf("--expect-unbound");
+  const expectUnbound = unboundFlag >= 0 ? String(args[unboundFlag + 1] ?? "").split(",").map((s) => s.trim()).filter(Boolean) : [];
+  const positional = args.filter((a, i) => !a.startsWith("--") && (skillsFlag < 0 || i !== skillsFlag + 1) && (unboundFlag < 0 || i !== unboundFlag + 1));
   const [source, exportName, tutorKey] = positional;
   if (!source || !exportName || !tutorKey) {
-    console.error("usage: k12-7-verify-pack.mjs <pack source .ts> <exportName> <tutorKey> [--skills id,id] [--json]");
+    console.error("usage: k12-7-verify-pack.mjs <pack source .ts> <exportName> <tutorKey> [--skills id,id] [--expect-unbound skill@LEVEL,...] [--json]");
     process.exit(2);
   }
   const mod = await importFrom(source);
@@ -204,7 +241,7 @@ async function main() {
     console.error(`${source} has no content-pack export "${exportName}"`);
     process.exit(2);
   }
-  const result = await verifyPack(pack, tutorKey, { onlySkills });
+  const result = await verifyPack(pack, tutorKey, { onlySkills, expectUnbound });
   if (json) {
     console.log(JSON.stringify(result, null, 2));
   } else {
@@ -213,11 +250,14 @@ async function main() {
       console.log(`  ${skillId}: ${s.phases.length}/7 phases`);
       for (const [level, state] of Object.entries(s.levels)) console.log(`    ${level}: ${state}`);
     }
+    for (const [skillId, dependants] of Object.entries(result.prerequisiteProbes ?? {})) {
+      console.log(`  ${skillId}: prerequisite probe (formative check only) for ${dependants.join(", ")}`);
+    }
     if (result.problems.length) {
       console.log(`\n${result.problems.length} problem(s):`);
       for (const p of result.problems) console.log(`  ✗ ${p}`);
     } else {
-      console.log("\n✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.");
+      console.log(`\n✓ structural + publish floor clean; every checked skill binds a full loop at every declared level${expectUnbound.length ? ` except the ${expectUnbound.length} intentionally unbound pair(s)` : ""}; no bank-prompt reuse.`);
     }
   }
   process.exit(result.ok ? 0 : 1);
