@@ -1,0 +1,43 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "grade7-science-bridge",
+  "context": {
+    "enrolledGrade": "7",
+    "objectiveGradeBand": "5"
+  },
+  "input": {
+    "readiness": {
+      "state": "ready",
+      "reasons": [],
+      "nextBasis": "learner_evidence",
+      "preparation": null,
+      "asOf": "2026-11-16T00:00:00.000Z",
+      "etag": "readiness-v1",
+      "objective": {
+        "id": "science-prerequisite-5",
+        "title": "Compare forms of energy",
+        "version": "v1"
+      }
+    },
+    "lessonGoal": {
+      "goal": "Investigate energy transfer",
+      "warmUp": "Compare forms of energy",
+      "role": "bridge",
+      "supports": [
+        "visuals"
+      ],
+      "bridgeKind": "foundation",
+      "plannedSessions": {
+        "low": 2,
+        "high": 3
+      }
+    },
+    "register": "g38"
+  },
+  "expected": {
+    "kind": "bridge",
+    "primary": "start_bridge",
+    "evidence": "pending",
+    "serviceField": "lessonGoal.role=bridge"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "offline-mid-answer",
+  "input": {
+    "sync": "offline",
+    "step": {
+      "purpose": "independent_check"
+    },
+    "answer": {
+      "independence": "independent",
+      "validity": "valid",
+      "countsTowardMastery": true
+    },
+    "register": "g38"
+  },
+  "expected": {
+    "kind": "interrupted",
+    "primary": "keep_place_and_retry",
+    "evidence": "independent",
+    "serviceField": "sync=offline"
+  }
+}

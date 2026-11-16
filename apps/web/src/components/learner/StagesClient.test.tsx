@@ -322,6 +322,16 @@ describe("the availability notice names its state by id", () => {
 });
 
 describe("readiness cards stay reachable and learner-scoped", () => {
+  it("adds an actionable practice-only outcome outside the existing preview link", async () => {
+    readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "nova", readiness: "practice_only", readinessV2: { state: "practice_only", reasons: [], objective: null } }] });
+    const el = await mount();
+    const outcome = el.querySelector('[data-testid="learner-next-step"]')!;
+    expect(outcome.textContent).toContain("Practice is ready. A lesson for your goal isn't ready yet.");
+    expect(outcome.textContent).not.toContain("estimate is still pending");
+    expect(outcome.querySelector("button")?.textContent).toBe("Practice");
+    expect(outcome.closest("a")).toBeNull();
+    expect(q("tutors-card-nova")?.getAttribute("href")).toBe("/learner/stages/nova");
+  });
   it("keeps an unavailable card linked to its tutor preview with an honest label", async () => {
     listTutorsForLearner.mockResolvedValue({
       status: "success",

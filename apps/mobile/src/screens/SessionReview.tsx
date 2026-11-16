@@ -8,6 +8,7 @@ import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import { SessionEvidenceExplainerNative } from "@mobile/components/LessonEvidenceExplainerNative";
 
 /**
  * Per-session lesson review for a guardian — web
@@ -113,7 +114,7 @@ function ParentSessionReview({ tablet }: { tablet?: boolean }) {
           // The link named a learner: prove the session is THAT learner's
           // before rendering a word of it.
           if (learnerId && summary.learnerId && summary.learnerId !== learnerId) return notFound;
-          return <SummaryBody summary={summary} t={t} summaryT={summaryT} d03T={d03T} engagementT={engagementT} />;
+          return <View style={{ gap: 12 }}><SummaryBody summary={summary} t={t} summaryT={summaryT} d03T={d03T} engagementT={engagementT} /><SessionEvidenceExplainerNative learnerId={learnerId || summary.learnerId || ""} sessionId={sessionId} /></View>;
         }}
       </ParentResultBoundary>
     </View>

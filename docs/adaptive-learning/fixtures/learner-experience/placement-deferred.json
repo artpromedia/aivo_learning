@@ -1,0 +1,13 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "placement-deferred",
+  "input": {
+    "prepareStatus": "placement_deferred"
+  },
+  "expected": {
+    "kind": "limited_evidence",
+    "primary": "start_lesson",
+    "evidence": "pending",
+    "serviceField": "prepareStatus=placement_deferred"
+  }
+}

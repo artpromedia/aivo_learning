@@ -1,0 +1,26 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "ready-with-activity",
+  "input": {
+    "readiness": {
+      "state": "ready",
+      "reasons": [],
+      "nextBasis": "learner_evidence",
+      "preparation": null,
+      "asOf": "2026-11-16T00:00:00.000Z",
+      "etag": "readiness-v1",
+      "objective": {
+        "id": "science-target",
+        "title": "Investigate energy transfer",
+        "version": "v1"
+      }
+    },
+    "register": "g38"
+  },
+  "expected": {
+    "kind": "ready",
+    "primary": "start_lesson",
+    "evidence": "pending",
+    "serviceField": "readinessV2.state=ready"
+  }
+}

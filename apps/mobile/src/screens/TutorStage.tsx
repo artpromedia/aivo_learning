@@ -1,6 +1,9 @@
 import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
 import * as React from "react";
+import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
+import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
+import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
@@ -662,6 +665,7 @@ function LessonTutorStage() {
       {session.sessionId && learnerId ? (
         <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} objectiveRole={goalObjectiveRole(session.lessonGoal)} />
       ) : null}
+      {inLesson && session.step && <LessonPhaseStripNative step={session.step} answer={session.lastAnswer?.verdict} lessonGoal={session.lessonGoal} register={registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null)} bridgeShown />}
       {session.sessionId ? <TeachingPlanChip sessionId={session.sessionId} representations={session.representations} /> : null}
       {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
@@ -783,6 +787,7 @@ function LessonTutorStage() {
   } else if (session.status === "systemState" && session.systemState) {
     body = (
       <SystemStateCard
+        register={registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null)}
         state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume" | "placement_deferred">}
         preparing={tutorPreparing}
         tutorName={tutorName}
@@ -795,6 +800,7 @@ function LessonTutorStage() {
   } else if (session.status === "resumeOffer" && session.resume) {
     body = (
       <ResumeCard
+        register={registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null)}
         resume={session.resume}
         onKeepGoing={() => {
           // A REAL resume: the chip/banner may say "Resumed" until the
@@ -908,6 +914,7 @@ function LessonTutorStage() {
     );
   } else if (session.status === "complete" && session.summary) {
     body = (
+      <View style={{ gap: 12 }}>
       <CompleteCard
         summary={session.summary}
         rewards={session.rewards}
@@ -923,6 +930,8 @@ function LessonTutorStage() {
         }) : undefined}
         onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }}
       />
+      <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />
+      </View>
     );
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} returnPoint={returnPoint} breakSync={session.breakSync} />;

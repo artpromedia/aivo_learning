@@ -2,6 +2,7 @@ import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { SessionReviewClient } from "@/components/parent/SessionReviewClient";
+import { SessionEvidenceExplainer } from "@/components/adaptive/LessonEvidenceExplainer";
 
 /**
  * Per-session review page — one completed adaptive-lesson session.
@@ -19,5 +20,5 @@ export default async function ParentSessionReviewPage({
   const { learnerId, sessionId } = await params;
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <ParentPageSurface><SessionReviewClient learnerId={learnerId} sessionId={sessionId} /></ParentPageSurface>;
+  return <ParentPageSurface><div className="space-y-4"><SessionReviewClient learnerId={learnerId} sessionId={sessionId} /><SessionEvidenceExplainer learnerId={learnerId} sessionId={sessionId} /></div></ParentPageSurface>;
 }

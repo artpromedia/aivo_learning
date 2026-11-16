@@ -1,0 +1,32 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "grade7-science-bridge-reentry",
+  "context": {
+    "enrolledGrade": "7",
+    "objectiveGradeBand": "7"
+  },
+  "input": {
+    "prepareStatus": "ready",
+    "lessonGoal": {
+      "goal": "Investigate energy transfer",
+      "warmUp": null,
+      "role": "target",
+      "supports": [
+        "visuals"
+      ],
+      "bridgeKind": "foundation",
+      "plannedSessions": {
+        "low": 2,
+        "high": 3
+      }
+    },
+    "previousRole": "bridge",
+    "register": "g38"
+  },
+  "expected": {
+    "kind": "ready",
+    "primary": "return_to_goal",
+    "evidence": "pending",
+    "serviceField": "lessonGoal.role=target;previousRole=bridge"
+  }
+}

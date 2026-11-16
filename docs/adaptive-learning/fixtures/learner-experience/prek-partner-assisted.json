@@ -1,0 +1,15 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "prek-partner-assisted",
+  "input": {
+    "prepareStatus": "ready",
+    "prekLevel": "partner_assisted",
+    "register": "prek"
+  },
+  "expected": {
+    "kind": "ready",
+    "primary": "start_lesson",
+    "evidence": "supported",
+    "serviceField": "prepareStatus=ready"
+  }
+}

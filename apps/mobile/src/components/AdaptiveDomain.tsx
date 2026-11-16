@@ -21,6 +21,7 @@ import { useTranslations, useLocale } from "@mobile/i18n";
 import { formatDate } from "@mobile/i18n-format";
 import { DataState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
+import { LessonEvidenceExplainerNative } from "@mobile/components/LessonEvidenceExplainerNative";
 
 /**
  * WS8 mobile twins of the web adaptive surfaces (design D "Virtual Brain per
@@ -381,6 +382,7 @@ export function LatestSessionEvidenceSection({ learnerId }: { learnerId: string 
         const role = d.conformance?.servedRole ?? "no_contract";
         return (
           <View style={{ gap: 12 }} testID="adaptive-session-evidence">
+            <LessonEvidenceExplainerNative summary={d} />
             <Card>
               <Text style={s.cardHead}>{t("sessionTitle", { subject: d.subject, tutor: tutorLabel(d.tutorSlug) })}</Text>
               <View style={{ flexDirection: "row", gap: 6, flexWrap: "wrap", marginVertical: 6 }}>

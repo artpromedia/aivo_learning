@@ -1,4 +1,6 @@
 import * as React from "react";
+import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
+import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { AppState, View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { getTutorShell } from "@aivo/lesson-shell/client";
@@ -172,9 +174,11 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
     : null;
   const readinessState = readinessRow ? effectiveReadiness(readinessRow) : undefined;
   const preparation = readinessRow?.readinessV2?.preparation;
-  const readinessUnavailable = readinessState === "unavailable" || (readinessState === "preparing" && !preparation);
+  const outcome = readinessRow?.readinessV2 ? resolveLearnerOutcome({ readiness: readinessRow.readinessV2, register: registerForGrade(gradeBand) }) : null;
+  const readinessUnavailable = readinessState === "unavailable" || (outcome?.kind === "unavailable" && readinessState !== "preparing") || (readinessState === "preparing" && !preparation);
   const readinessPreparing = readinessState === "preparing" && !!preparation;
-  const startBlocked = readinessUnavailable || readinessPreparing;
+  const startBlocked = readinessUnavailable || readinessPreparing || outcome?.kind === "unavailable";
+  const showInventoryCopy = !outcome || ["no_inventory", "objective_unaligned"].some((reason) => outcome.adult.reasonKey === `learnerOutcome.adult.${reason}`);
 
   // Unknown tutor slug: the web route 404s · the honest native equivalent is
   // the empty recovery with a real way back, never a substituted tutor.
@@ -339,20 +343,25 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
             <EntryCheckOfferCard entryCheck={entryCheck} domain={entryCheckSummary.subjectKey} />
           ) : null}
 
+          {outcome && outcome.kind !== "ready" && <LearnerNextStepNative outcome={outcome} availableActions={["baseline", "check_later", ...(!startBlocked && !starting && !denial && ["available", "practice_only"].includes(state) ? ["practice", "start_lesson"] as const : [])]} onAction={(action) => {
+            if (action === "baseline") navigate("baseline");
+            else if (action === "check_later") goTutors();
+            else void startLesson();
+          }} />}
           {startBlocked ? (
             <View
               testID={readinessUnavailable ? "preview-readiness-unavailable" : "preview-readiness-preparing"}
               accessibilityRole="summary"
               style={s.offerCard}
             >
-              <Text style={s.offerTitle}>
+              {(!readinessUnavailable || showInventoryCopy) && <><Text style={s.offerTitle}>
                 {readinessUnavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}
               </Text>
               <Text style={s.offerBody}>
                 {readinessUnavailable
                   ? tp("readinessUnavailableBody")
                   : trd(PREPARATION_STATUS_KEYS[preparation!.status])}
-              </Text>
+              </Text></>}
               {readinessUnavailable ? (
                 <Pressable onPress={goTutors} accessibilityRole="button" testID="preview-pick-another-tutor" style={s.outlineBtn}>
                   <Text style={s.outlineBtnText}>{tp("pickAnotherTutor")}</Text>

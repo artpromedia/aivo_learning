@@ -50,6 +50,9 @@ import { INTEREST_EMOJI } from "@/components/learner/discovery/InterestControlSh
 import { EntryCheckOffer } from "@/components/learner/entry-check/EntryCheckOffer";
 import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
 import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import { LearnerNextStep } from "./lesson-shell/LearnerNextStep";
+import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
+import { openHelp } from "@/lib/help";
 import type { Result } from "@/lib/contracts/types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
@@ -213,9 +216,11 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
     : null;
   const readinessState = readiness ? effectiveReadiness(readiness) : undefined;
   const preparation = readiness?.readinessV2?.preparation;
-  const unavailable = readinessState === "unavailable" || (readinessState === "preparing" && !preparation);
+  const learnerOutcome = readiness?.readinessV2 ? resolveLearnerOutcome({ readiness: readiness.readinessV2, register: registerForGrade(gradeBand) }) : null;
+  const unavailable = readinessState === "unavailable" || readinessState === "locked" || (learnerOutcome?.kind === "unavailable" && readinessState !== "preparing") || (readinessState === "preparing" && !preparation);
   const preparing = readinessState === "preparing" && !!preparation;
   const startBlocked = unavailable || preparing;
+  const showInventoryCopy = !learnerOutcome || ["no_inventory", "objective_unaligned"].some((reason) => learnerOutcome.adult.reasonKey === `learnerOutcome.adult.${reason}`);
   const entryCheckSummary = domains.status === "success"
     ? (domains.data?.domains ?? []).find((d) => d.tutorSlug === tutorId && d.entryCheck?.available)
     : undefined;
@@ -600,8 +605,10 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                 data-testid={unavailable ? "preview-readiness-unavailable" : "preview-readiness-preparing"}
                 className="rounded-2xl border border-subtle bg-card px-4 py-3"
               >
-                <h3 className="font-extrabold">{unavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}</h3>
-                <p>{unavailable ? tp("readinessUnavailableBody") : tr(PREPARATION_STATUS_KEYS[preparation!.status])}</p>
+                {(!unavailable || showInventoryCopy) && <>
+                  <h3 className="font-extrabold">{unavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}</h3>
+                  <p>{unavailable ? tp("readinessUnavailableBody") : tr(PREPARATION_STATUS_KEYS[preparation!.status])}</p>
+                </>}
                 {unavailable ? (
                   <Link href="/learner/stages" data-testid="preview-pick-another-tutor" className="mt-2 inline-flex min-h-12 items-center font-extrabold">
                     {tp("pickAnotherTutor")}
@@ -609,6 +616,14 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                 ) : null}
               </section>
             ) : null}
+            {learnerOutcome && learnerOutcome.kind !== "ready" && (
+              <LearnerNextStep outcome={learnerOutcome} availableActions={["practice", "start_lesson", "baseline", "request_adult_help", "check_later"]} onAction={(action) => {
+                if (action === "request_adult_help") openHelp();
+                else if (action === "baseline") router.push(`/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`);
+                else if (action === "check_later") router.push("/learner/stages");
+                else void start();
+              }} />
+            )}
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               {/* The ONE place the availability answer is said (the line
                   already speaks every non-ready status, loading included).

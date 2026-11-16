@@ -337,6 +337,20 @@ jest.mock("@mobile/components/lessonShellDomain", () => {
 });
 const mockPanel = jest.requireMock("@mobile/components/lessonShellDomain").DomainTaskPanel as jest.Mock;
 
+test("mounts the service task phase beside the lesson goal", () => {
+  Object.assign(mockSession.step, { purpose: "teaching" });
+  render(<TutorStage />);
+  expect(screen.getByTestId("lesson-phase-strip-native")).toBeTruthy();
+  expect(screen.getByText("phase.teaching")).toBeTruthy();
+});
+
+test("completion offers only the existing next journey, without predicting bridge re-entry", () => {
+  Object.assign(mockSession, { status: "complete", summary: { stars: 1, mins: 2, hintsUsed: 0, breaks: 0, nextUp: "Continue practice" } });
+  render(<TutorStage />);
+  expect(screen.getByTestId("learner-action-continue")).toBeTruthy();
+  expect(screen.queryByTestId("learner-action-return_to_goal")).toBeNull();
+});
+
 beforeEach(() => {
   mockResolution.mode = "standard";
   mockResolution.ageBand = "g912";

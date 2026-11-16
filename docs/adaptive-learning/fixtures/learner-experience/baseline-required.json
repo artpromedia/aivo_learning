@@ -1,0 +1,13 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "baseline-required",
+  "input": {
+    "prepareStatus": "baseline_required"
+  },
+  "expected": {
+    "kind": "unavailable",
+    "primary": "baseline",
+    "evidence": "pending",
+    "serviceField": "prepareStatus=baseline_required"
+  }
+}

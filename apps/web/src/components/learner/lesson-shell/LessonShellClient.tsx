@@ -9,6 +9,9 @@
  */
 import * as React from "react";
 import { GoalCard } from "./GoalCard";
+import { LearnerNextStep } from "./LearnerNextStep";
+import { LessonPhaseStrip } from "./LessonPhaseStrip";
+import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -355,6 +358,8 @@ export function LessonShellClient({
   // representation. A failed or pending profile read resolves to safe_unknown
   // (every support on, low density), never to the least-supported level.
   const presentationHandle = useLearnerPresentation(learnerId);
+  const outcomeProfile = presentationHandle.learner;
+  const outcomeRegister = registerForGrade(outcomeProfile?.status === "success" && outcomeProfile.data?.id === learnerId ? outcomeProfile.data.gradeBand : null);
   // teaching-segment/v1 realization: the learner's usable profile interest,
   // read only on a KNOWN presentation (as on discovery) and fail-closed to
   // plain. A preference for the picture, never evidence or diagnosis.
@@ -692,6 +697,7 @@ export function LessonShellClient({
       return (
         <ShellStateRoot uiState={uiState}>
           <LessonStateScreen
+            register={outcomeRegister}
             state="offline"
             tutor={view.tutor}
             tutorSlug={tutorSlug}
@@ -741,6 +747,7 @@ export function LessonShellClient({
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
+          register={outcomeRegister}
           state={view.systemState}
           preparing={tutorPreparing}
           tutor={view.tutor}
@@ -770,6 +777,7 @@ export function LessonShellClient({
     return (
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
+          register={outcomeRegister}
           state="resume"
           tutor={view.tutor}
           tutorSlug={tutorSlug}
@@ -838,6 +846,12 @@ export function LessonShellClient({
           rewards={view.rewards}
           probeLearnerId={(view.lessonGoal as { kind?: string } | null)?.kind === "probe" ? learnerId : null}
           sessionId={view.sessionId}
+          nextStep={<LearnerNextStep
+            outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: view.lessonGoal, register: outcomeRegister })}
+            availableActions={["continue"]}
+            onAction={() => router.push(`/learner/path/${encodeURIComponent(tutor.slug)}`)}
+            onReadAloud={(text) => view.readAloud(text)}
+          />}
         />
       </ShellStateRoot>
     );
@@ -1087,6 +1101,7 @@ export function LessonShellClient({
         largeText={largeText}
         curriculumSource={view.curriculumContext?.source ?? null}
       />
+      <LessonPhaseStrip step={step} answer={view.lastAnswer?.verdict} lessonGoal={view.lessonGoal} register={outcomeRegister} bridgeShown />
       {view.lessonGoal?.goal && step.objectiveRole === "bridge" ? (
         <div
           data-testid="lesson-bridge-return"

@@ -48,6 +48,7 @@ module.exports = {
     // expo install (same reasoning as the react/react-native pins above).
     "^expo/virtual/env$": "<rootDir>/node_modules/expo/virtual/env.js",
     "^@aivo/brand/tier-themes$": "<rootDir>/../../packages/brand/src/generated/tier-themes.ts",
+    "^@aivo/learner-ui/presentation$": "<rootDir>/../../packages/learner-ui/src/presentation/safeUnknown.ts",
     // Workspace packages use ESM-style `./x.js` relative imports in TS
     // sources; strip the extension so jest resolves the .ts files (Metro
     // does the same via its resolver).

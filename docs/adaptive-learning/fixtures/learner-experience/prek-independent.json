@@ -1,0 +1,18 @@
+{
+  "fixtureVersion": "learner-experience/1",
+  "case": "prek-independent",
+  "context": {
+    "enrolledGrade": "PRE_K"
+  },
+  "input": {
+    "prepareStatus": "ready",
+    "prekLevel": "independent",
+    "register": "prek"
+  },
+  "expected": {
+    "kind": "ready",
+    "primary": "start_lesson",
+    "evidence": "independent",
+    "serviceField": "prepareStatus=ready"
+  }
+}

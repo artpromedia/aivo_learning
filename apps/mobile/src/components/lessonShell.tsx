@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import type { LessonRewards } from "@/lib/api/lesson-shell";
+import type { LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
 import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -59,13 +60,13 @@ import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
  * Callers wrap this in a Pressable styled `s.primaryBtn` (the clipping
  * wrapper) so disabled opacity and scan targets stay at the call site.
  */
-export function PrimaryCtaLabel({ label }: { label: string }) {
+export function PrimaryCtaLabel({ label, minHeight }: { label: string; minHeight?: number }) {
   return (
     <LinearGradient
       colors={GRADIENT_CTA}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
-      style={s.primaryBtnFill}
+      style={[s.primaryBtnFill, minHeight ? { minHeight } : undefined]}
       testID="primary-cta-gradient"
     >
       <Text style={s.primaryBtnText}>{label}</Text>
@@ -1733,7 +1734,8 @@ const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: bool
 /** specs/04 system states, never blame the learner, always a way forward.
  *  The gate REASON is always surfaced (entitlement, quota, baseline, …),
  *  never a generic retry loop. */
-export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline, preparing }: {
+export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline, preparing, register }: {
+  register?: LearnerRegister | null;
   state: SystemState;
   tutorName: string;
   context: Record<string, string | number | null> | null;
@@ -1745,6 +1747,7 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   preparing?: boolean;
 }) {
   const t = useTranslations("learner.lesson");
+  const targetStyle = register === "prek" || register === "k2" ? { minHeight: 64, minWidth: 64, justifyContent: "center" as const } : undefined;
   // WS8 G — reason-specific gate copy (web parity): the lesson service being
   // unreachable, or the content on hand not matching the class goal, each
   // say exactly that — never a generic retry loop, never a swapped lesson.
@@ -1772,35 +1775,35 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
         <Text style={s.resetsLine}>{t("states.weeklyLimitResets", { day: resetsAt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) })}</Text>
       ) : null}
       {copy.retry ? (
-        <ScanTarget onActivate={onRetry} label={t("states.unavailableCta")} radius={RADIUS.md}>
-          <Pressable onPress={onRetry} accessibilityRole="button" style={s.primaryBtn}>
-            <PrimaryCtaLabel label={t("states.unavailableCta")} />
+        <ScanTarget onActivate={onRetry} label={t("states.unavailableCta")} radius={RADIUS.md} style={targetStyle}>
+          <Pressable onPress={onRetry} accessibilityRole="button" style={[s.primaryBtn, targetStyle]}>
+            <PrimaryCtaLabel label={t("states.unavailableCta")} minHeight={targetStyle?.minHeight} />
           </Pressable>
         </ScanTarget>
       ) : null}
       {state === "empty_curriculum" && reason === "no_lesson_for_grade" && preparing ? (
-        <ScanTarget onActivate={onBack} label={t("states.pickAnotherTutorCta")} radius={RADIUS.md}>
+        <ScanTarget onActivate={onBack} label={t("states.pickAnotherTutorCta")} radius={RADIUS.md} style={targetStyle}>
           <Pressable
             onPress={onBack}
             accessibilityRole="button"
             testID="lesson-gate-pick-another-tutor"
-            style={s.primaryBtn}
+            style={[s.primaryBtn, targetStyle]}
           >
-            <PrimaryCtaLabel label={t("states.pickAnotherTutorCta")} />
+            <PrimaryCtaLabel label={t("states.pickAnotherTutorCta")} minHeight={targetStyle?.minHeight} />
           </Pressable>
         </ScanTarget>
       ) : null}
       {/* The warm-up gate gets a real way forward, not just an explanation, 
           the same "Start my warm-up" CTA the web gate offers. */}
       {state === "baseline_required" && onStartBaseline ? (
-        <ScanTarget onActivate={onStartBaseline} label={t("states.baselineCta")} radius={RADIUS.md}>
-          <Pressable onPress={onStartBaseline} accessibilityRole="button" style={s.primaryBtn}>
-            <PrimaryCtaLabel label={t("states.baselineCta")} />
+        <ScanTarget onActivate={onStartBaseline} label={t("states.baselineCta")} radius={RADIUS.md} style={targetStyle}>
+          <Pressable onPress={onStartBaseline} accessibilityRole="button" style={[s.primaryBtn, targetStyle]}>
+            <PrimaryCtaLabel label={t("states.baselineCta")} minHeight={targetStyle?.minHeight} />
           </Pressable>
         </ScanTarget>
       ) : null}
-      <ScanTarget onActivate={onBack} label={t(backCta)} radius={RADIUS.md}>
-        <Pressable onPress={onBack} accessibilityRole="button" style={s.ghostBtn}>
+      <ScanTarget onActivate={onBack} label={t(backCta)} radius={RADIUS.md} style={targetStyle}>
+        <Pressable onPress={onBack} accessibilityRole="button" style={[s.ghostBtn, targetStyle]}>
           <Text style={s.ghostBtnText}>{t(backCta)}</Text>
         </Pressable>
       </ScanTarget>
@@ -1808,12 +1811,14 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   );
 }
 
-export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
+export function ResumeCard({ resume, onKeepGoing, onStartFresh, register }: {
+  register?: LearnerRegister | null;
   resume: { stepIndex: number; lessonTitle: string };
   onKeepGoing: () => void;
   onStartFresh: () => void;
 }) {
   const t = useTranslations("learner.lesson");
+  const targetStyle = register === "prek" || register === "k2" ? { minHeight: 64, minWidth: 64, justifyContent: "center" as const } : undefined;
   // Contract ids (lessonShellSemantics: the resume offer is a welcome variant
   // carrying lesson-resume-offer), web parity — LessonStateScreen renders the
   // same three ids. Without them the E2E flows could see lesson-root-welcome
@@ -1825,13 +1830,13 @@ export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
     <View style={s.card} testID="lesson-resume-offer" collapsable={false}>
       <Text style={s.cardTitle}>{t("resumeTitle")}</Text>
       <Text style={s.bodyLine}>{t("resumeBody", { step: resume.stepIndex + 1, lesson: resume.lessonTitle })}</Text>
-      <ScanTarget onActivate={onKeepGoing} label={t("resumeKeepGoing")} radius={RADIUS.md}>
-        <Pressable onPress={onKeepGoing} accessibilityRole="button" testID="lesson-resume-keep-going" style={s.primaryBtn}>
-          <PrimaryCtaLabel label={t("resumeKeepGoing")} />
+      <ScanTarget onActivate={onKeepGoing} label={t("resumeKeepGoing")} radius={RADIUS.md} style={targetStyle}>
+        <Pressable onPress={onKeepGoing} accessibilityRole="button" testID="lesson-resume-keep-going" style={[s.primaryBtn, targetStyle]}>
+          <PrimaryCtaLabel label={t("resumeKeepGoing")} minHeight={targetStyle?.minHeight} />
         </Pressable>
       </ScanTarget>
-      <ScanTarget onActivate={onStartFresh} label={t("resumeStartFresh")} radius={RADIUS.md}>
-        <Pressable onPress={onStartFresh} accessibilityRole="button" testID="lesson-resume-start-fresh" style={s.ghostBtn}>
+      <ScanTarget onActivate={onStartFresh} label={t("resumeStartFresh")} radius={RADIUS.md} style={targetStyle}>
+        <Pressable onPress={onStartFresh} accessibilityRole="button" testID="lesson-resume-start-fresh" style={[s.ghostBtn, targetStyle]}>
           <Text style={s.ghostBtnText}>{t("resumeStartFresh")}</Text>
         </Pressable>
       </ScanTarget>
