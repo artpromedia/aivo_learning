@@ -573,7 +573,8 @@
         "settings": "सेटिंग्स और इंटीग्रेशन",
         "corrections": "सुधार",
         "item-bank": "आइटम बैंक",
-        "learning-evidence": "सीखने के साक्ष्य"
+        "learning-evidence": "सीखने के साक्ष्य",
+        "campaigns": "मूल्य अभियान"
       },
       "pills": {
         "commandCenter": "कमांड",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhooks",
       "url": "URL पता",
-      "empty": "कोई वेबहुक कॉन्फ़िगर नहीं है।"
+      "empty": "कोई वेबहुक कॉन्फ़िगर नहीं है।",
+      "resumedNotice": "Webhook फिर से शुरू हो गया।",
+      "pausedNotice": "Webhook रोका गया।",
+      "readOnlyIntro": "आपकी भूमिका के लिए Webhook एंडपॉइंट और डिलीवरी टेलीमेट्री केवल पढ़ने योग्य हैं।",
+      "updating": "अपडेट हो रहा है…",
+      "pauseAction": "रोकें",
+      "resumeAction": "फिर शुरू करें",
+      "deliveriesTitle": "हालिया डिलीवरी",
+      "deliveriesTableLabel": "हालिया Webhook डिलीवरी",
+      "deliveryEvent": "इवेंट",
+      "deliveryStatus": "HTTP स्थिति",
+      "deliveryWebhook": "Webhook एंडपॉइंट",
+      "deliveryTime": "डिलीवरी समय"
     },
     "integrations": {
       "empty": "कोई एकीकरण कॉन्फ़िगर नहीं है।",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "कनेक्टेड",
         "disconnected": "डिस्कनेक्टेड",
-        "error": "त्रुटि"
+        "error": "त्रुटि",
+        "unknown": "अज्ञात"
       },
       "tableLabel": "एकीकरण",
-      "type": "प्रकार"
+      "type": "प्रकार",
+      "openConsole": "एकीकरण संचालन खोलें"
     },
     "notifications": {
       "categories": {
@@ -1977,7 +1992,7 @@
       "more": "अधिक रिकॉर्ड उपलब्ध हैं।",
       "truncated": "परिणाम सीमित किए गए हैं।",
       "connections": "कनेक्शन",
-      "connection": "कनेक्शन आईडी",
+      "connection": "कनेक्शन ID",
       "providerId": "प्रदाता आईडी",
       "status": "स्थिति",
       "health": "स्वास्थ्य",
@@ -2091,7 +2106,19 @@
     "unavailable": "स्रोत उपलब्ध नहीं है। वर्तमान साक्ष्य पढ़ने के लिए पुनः प्रयास करें।",
     "forbidden": "आपको यह स्रोत पढ़ने की अनुमति नहीं है।",
     "not_found": "अनुरोधित रिकॉर्ड नहीं मिला।",
-    "retry": "पुनः पढ़ें"
+    "retry": "पुनः पढ़ें",
+    "connectionLogs": "कनेक्शन रन लॉग",
+    "tenantDrilldownRestricted": "टेनेंट-स्तरीय कनेक्शन निरीक्षण के लिए टेनेंट पठन अनुमति आवश्यक है।",
+    "nextPage": "अगला पृष्ठ लोड करें",
+    "firstPage": "पहला पृष्ठ",
+    "reauthorizationRequiredRetry": "पुनः प्राधिकरण आवश्यक — पुनः प्रयास करने से पहले जिला व्यवस्थापक की कार्रवाई आवश्यक है।",
+    "retryUnsupportedSis": "SIS फ़ाइल आयात के लिए स्वचालित पुनः प्रयास समर्थित नहीं है; जिला व्यवस्थापक से संपर्क करें।",
+    "selectConnection": "एक कनेक्शन चुनें…",
+    "syncTypeLabel": "सिंक मोड",
+    "retryReasonLabel": "पुनः प्रयास का कारण",
+    "retryReasonPlaceholder": "मैन्युअल पुनः प्रयास का कारण",
+    "retryingConnection": "कतार में जोड़ा जा रहा है…",
+    "retryConnection": "सिंक पुनः प्रयास करें"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "रकम",
       "status": "स्थिति",
       "window": "खिड़की",
-      "selectCampaign": "परिणामों और उपलब्ध कार्रवाइयों का निरीक्षण करने के लिए एक अभियान चुनें।"
+      "selectCampaign": "परिणामों और उपलब्ध कार्रवाइयों का निरीक्षण करने के लिए एक अभियान चुनें।",
+      "financeHandoffNote": "केवल ड्राफ़्ट अधिकार: सहेजे गए अभियान तब तक ड्राफ़्ट में रहते हैं जब तक वित्त संचालन या प्लेटफ़ॉर्म सुपर एडमिन ऑपरेटर स्टेप-अप सत्यापन के साथ उनकी समीक्षा कर प्रकाशित न कर दे।",
+      "awaitingFinancePublish": "वित्त संचालन से प्रकाशन अनुमोदन की प्रतीक्षा में"
     },
     "recovery": {
       "title": "भुगतान प्रसंस्करण पुनर्प्राप्ति",
@@ -3483,7 +3512,28 @@
       "title": "शीर्षक",
       "freshCountUnavailable": "उपलब्ध नहीं — हाल के कनेक्शन की संख्या की रिपोर्ट नहीं दी गई।",
       "staleCountUnavailable": "उपलब्ध नहीं — पुराने कनेक्शन की संख्या की रिपोर्ट नहीं दी गई।",
-      "neverSyncedUnavailable": "उपलब्ध नहीं — कभी सिंक न हुए कनेक्शन की संख्या की रिपोर्ट नहीं दी गई।"
+      "neverSyncedUnavailable": "उपलब्ध नहीं — कभी सिंक न हुए कनेक्शन की संख्या की रिपोर्ट नहीं दी गई।",
+      "postureTitle": "बहु-प्राधिकरण एकीकरण स्थिति",
+      "postureSubtitle": "integration-svc, identity-svc और admin-svc द्वारा प्रबंधित लाइव सारांश।",
+      "postureLti": "LTI 1.3 शिक्षण प्लेटफ़ॉर्म",
+      "postureSsoScim": "SSO और SCIM प्रोविज़निंग",
+      "postureSisImport": "SIS और CSV आयात",
+      "postureEdfi": "Ed-Fi / SEDM निर्यात",
+      "ltiSetupTitle": "टेनेंट LTI 1.3 सेटअप और गतिशील पंजीकरण",
+      "ltiSetupSubtitle": "पंजीकृत LTI प्लेटफ़ॉर्म देखें, मैन्युअल पंजीकरण कॉन्फ़िगर करें, या टेनेंट व्यवस्थापक के लिए अल्पकालिक गतिशील पंजीकरण लिंक बनाएं।",
+      "ltiTenantIdLabel": "टेनेंट UUID",
+      "ltiLoadButton": "टेनेंट LTI सेटअप लोड करें",
+      "ltiMintDynReg": "गतिशील पंजीकरण लिंक बनाएं",
+      "ltiDynRegCreated": "अल्पकालिक पंजीकरण URL तैयार किया गया:",
+      "ltiToolConfigLabel": "टूल कॉन्फ़िगरेशन एंडपॉइंट्स",
+      "ltiRegisteredPlatforms": "पंजीकृत प्लेटफ़ॉर्म",
+      "ltiNoPlatforms": "इस टेनेंट के लिए कोई LTI 1.3 प्लेटफ़ॉर्म पंजीकृत नहीं है।",
+      "ltiRemove": "हटाएं",
+      "ltiRegisterButton": "LTI प्लेटफ़ॉर्म पंजीकृत करें",
+      "ltiLoadFailed": "इस टेनेंट ID के लिए LTI प्लेटफ़ॉर्म लोड नहीं हो सके।",
+      "ltiCreateFailed": "LTI प्लेटफ़ॉर्म पंजीकृत नहीं किया जा सका।",
+      "ltiDynRegFailed": "गतिशील पंजीकरण लिंक नहीं बनाया जा सका।",
+      "ltiDeleteFailed": "LTI प्लेटफ़ॉर्म हटाया नहीं जा सका।"
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "कैनोनिकल आईडी",
         "lifecycle": "जीवनचक्र",
         "provider": "प्रदाता",
-        "version": "संस्करण"
+        "version": "संस्करण",
+        "authMode": "प्रमाणीकरण",
+        "availability": "उपलब्धता"
       },
       "configureAnother": "दूसरे को कॉन्फ़िगर करें",
       "configureDescription": "विवरण कॉन्फ़िगर करें",
@@ -3607,7 +3659,11 @@
       "open": "खुला",
       "readFailure": "विफलता पढ़ें",
       "subtitle": "उपशीर्षक",
-      "title": "शीर्षक"
+      "title": "शीर्षक",
+      "staticValidated": "परिभाषा सत्यापित",
+      "publishedVersion": "प्रकाशित v{version}",
+      "selectedDistrictsCount": "{count} जिला/जिले",
+      "allDistricts": "सभी जिले"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "संक्रमण अस्वीकृत",
       "secretReferencesHelp": "केवल लिखने के लिए: सहेजे गए संदर्भ कभी नहीं दिखते। नए संदर्भ केवल उन्हें बदलने के लिए दर्ज करें।",
       "adapterFamily": "अडैप्टर परिवार {family}",
-      "correlationReference": "सहसंबंध {id}"
+      "correlationReference": "सहसंबंध {id}",
+      "versionConflict": "जब आप संपादन कर रहे थे तब किसी ने नया संशोधन सहेजा। सर्वर तथ्य ताज़ा कर दिए गए और आपका स्थानीय ड्राफ़्ट रखा गया।",
+      "rollback": "स्नैपशॉट रोलबैक करें",
+      "rolledBack": "सक्रिय स्नैपशॉट को v{version} पर रोलबैक किया गया।",
+      "draftValidatedYes": "परिभाषा सत्यापित",
+      "draftValidatedNo": "ड्राफ़्ट असत्यापित",
+      "activeVersionBadge": "प्रकाशित v{version}",
+      "unpublishedChanges": "ड्राफ़्ट प्रकाशित स्नैपशॉट से आगे है",
+      "policyEffectNote": "प्रकाशन सत्यापित स्नैपशॉट को टेनेंट कनेक्शन पर लागू करता है। रोकने से नए नामांकन और निर्धारित सिंक बंद हो जाते हैं; सेवानिवृत्त करने से परिभाषा स्थायी रूप से लॉक हो जाती है।",
+      "publishReasonLabel": "परिवर्तन का कारण (वैकल्पिक)",
+      "publishReasonPlaceholder": "प्रकाशन या परिवर्तन का कारण",
+      "publishReferenceLabel": "परिवर्तन संदर्भ (वैकल्पिक)",
+      "publishReferencePlaceholder": "टिकट या RFC संदर्भ",
+      "checkingPreflight": "प्रभाव की जाँच हो रही है…",
+      "checkPreflight": "प्रकाशन प्रभाव का पूर्वावलोकन करें",
+      "staticTestNotice": "स्थैतिक सत्यापन जाँच: बाहरी विक्रेता एंडपॉइंट्स की जाँच किए बिना केवल परिभाषा आकार और एडाप्टर क्षमताओं को सत्यापित करता है।",
+      "preflightTitle": "प्रकाशन पूर्व प्रभाव",
+      "preflightSummary": "ड्राफ़्ट v{version} → {connections} कनेक्शन प्रभावित, {pendingJobs} लंबित सिंक कार्य।",
+      "reauthorizationWarning": "जोड़े गए OAuth स्कोप के लिए जिला व्यवस्थापकों को सक्रिय कनेक्शन पुनः अधिकृत करने की आवश्यकता होगी।",
+      "activeSnapshotTitle": "प्रकाशित स्नैपशॉट v{version}",
+      "secretRefsConfiguredCount": "{count} कॉन्फ़िगर किए गए",
+      "rollbackTitle": "संस्करण इतिहास और रोलबैक",
+      "rollbackHelp": "पहले प्रकाशित स्नैपशॉट को सुरक्षित रूप से पुनर्स्थापित करें। सीक्रेट संदर्भ अपरिवर्तित रहते हैं।",
+      "rollbackTargetLabel": "लक्ष्य स्नैपशॉट संस्करण",
+      "rollbackReasonLabel": "रोलबैक का कारण",
+      "rollbackReasonPlaceholder": "रोलबैक का कारण"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "सर्वर द्वारा सत्यापित नहीं।",
       "actions": {
         "openDeal": "डील खोलें",
-        "retry": "{step} को फिर से आज़माएँ"
+        "retry": "{step} को फिर से आज़माएँ",
+        "authorizeOrder": "ऑर्डर अधिकृत करें",
+        "requestFulfillment": "पूर्ति का अनुरोध करें"
       },
       "common": {
-        "retry": "वरी कोशिश कयो"
+        "retry": "वरी कोशिश कयो",
+        "cancel": "रद्द करें"
       },
       "empty": {
         "noDeal": "इस लीड के लिए कोई डील नहीं बनाई गई है।"
@@ -4020,7 +4104,9 @@
       "loading": "डील लोड हो रही है...",
       "notices": {
         "requestAccepted": "{action} अनुरोध स्वीकार किया गया।",
-        "wonNotAuthorized": "ऑर्डर को ऐक्टिवेट करने के लिए WON लीड कमर्शियल ऑथराइज़ेशन नहीं है।"
+        "wonNotAuthorized": "ऑर्डर को ऐक्टिवेट करने के लिए WON लीड कमर्शियल ऑथराइज़ेशन नहीं है।",
+        "replayed": "आइडमपोटेंट प्रतिक्रिया पुनः प्राप्त हुई",
+        "financeHandoff": "वाणिज्यिक ऑर्डर प्राधिकरण के लिए वित्त संचालन या प्लेटफ़ॉर्म सुपर एडमिन ऑपरेटर की आवश्यकता होती है।"
       },
       "orders": {
         "active": "ऐक्टिव",
@@ -4036,7 +4122,26 @@
         "pending": "लंबित ",
         "provisioning": "प्रावधान करना",
         "suspended": "गति",
-        "title": "ऑर्डर {reference}"
+        "title": "ऑर्डर {reference}",
+        "fields": {
+          "authorizationKind": "प्राधिकरण विधि",
+          "authorizationReference": "Stripe चालान ID या PO / वायर संदर्भ",
+          "authorizationNote": "प्राधिकरण टिप्पणी (वैकल्पिक)",
+          "fulfillmentTarget": "लक्ष्य टेनेंट",
+          "existingTenant": "मौजूदा टेनेंट",
+          "newTenant": "नया टेनेंट बनाएं",
+          "tenantId": "मौजूदा टेनेंट ID",
+          "tenantName": "टेनेंट संगठन का नाम",
+          "tenantType": "टेनेंट प्रकार",
+          "firstAdminName": "प्रथम व्यवस्थापक का नाम",
+          "firstAdminEmail": "प्रथम व्यवस्थापक का ईमेल"
+        },
+        "errors": {
+          "referenceRequired": "भुगतान या अनुमोदन संदर्भ दर्ज करें।",
+          "tenantIdRequired": "मौजूदा टेनेंट ID दर्ज करें।",
+          "tenantWriteRequired": "नया टेनेंट बनाने के लिए टेनेंट प्रोविज़निंग अनुमति आवश्यक है।",
+          "firstAdminRequired": "टेनेंट का नाम और प्रथम व्यवस्थापक का विवरण दर्ज करें।"
+        }
       },
       "pipeline": {
         "closedLost": "बंद हो गया",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "कोई ऑफ़र चुनें।",
           "invalidTerm": "एक मान्य अवधि सीमा दर्ज करें।",
-          "minimumSeats": "इस ऑफ़र के लिए कम - से - कम {minimum} सीटें चाहिए।"
+          "minimumSeats": "इस ऑफ़र के लिए कम - से - कम {minimum} सीटें चाहिए।",
+          "signatoryRequired": "कोटेशन स्वीकार करने वाले ग्राहक हस्ताक्षरकर्ता का नाम दर्ज करें।"
         },
         "fields": {
           "billing": "बिलिंग का तरीका",
@@ -4070,7 +4176,9 @@
           "poReference": "खरीद ऑर्डर का संदर्भ",
           "seats": "सीटें",
           "termEnd": "अवधि खत्म हो रही है",
-          "termStart": "अवधि शुरू हो रही है"
+          "termStart": "अवधि शुरू हो रही है",
+          "customerSignatory": "ग्राहक हस्ताक्षरकर्ता",
+          "acceptanceReference": "हस्ताक्षरित ऑर्डर या ईमेल संदर्भ (वैकल्पिक)"
         },
         "heading": "भाव",
         "issueRevision": "इश्यू रिवीजन {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "ड्राफ्ट",
         "statusIssued": "निर्गत",
         "statusSuperseded": "अधिरोपित",
-        "priceOption": "{label} - {price}/सीट ({version})"
+        "priceOption": "{label} - {price}/सीट ({version})",
+        "acceptQuote": "कोटेशन स्वीकार करें",
+        "confirmAcceptance": "स्वीकृति की पुष्टि करें"
       },
       "recipientKinds": {
         "district": "जिला ",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "डील का स्रोत पढ़ा नहीं जा सका। फिर से जाँच करने के लिए फिर से कोशिश करें।",
         "title": "डील उपलब्ध नहीं है"
+      },
+      "refusals": {
+        "version_conflict": "लोड करने के बाद से डील बदल गई है। नवीनतम संशोधन पर ताज़ा किया जा रहा है।",
+        "quote_not_valid": "यह कोटेशन संशोधन सर्वर सत्यापन में विफल रहा।",
+        "quote_requires_approval": "इस कोटेशन को जारी करने से पहले वाणिज्यिक अनुमोदन आवश्यक है।",
+        "quote_validation_stale": "इस ड्राफ़्ट के सहेजे जाने के बाद मूल्य या कैटलॉग शर्तें बदल गई हैं। नया संशोधन सहेजें।",
+        "quote_expired": "यह कोटेशन समाप्त हो गया है और इसे अब स्वीकार नहीं किया जा सकता।",
+        "quote_superseded": "इस कोटेशन को एक नए संशोधन द्वारा प्रतिस्थापित कर दिया गया है।",
+        "quote_not_issued": "केवल जारी किया गया कोटेशन ही स्वीकार किया जा सकता है।",
+        "quote_not_draft": "केवल ड्राफ़्ट कोटेशन ही जारी किया जा सकता है।",
+        "payment_not_verified": "इस ऑर्डर के मिरर्ड Stripe चालानों के विरुद्ध भुगतान सत्यापन विफल रहा।",
+        "order_not_authorized": "पूर्ति का अनुरोध करने से पहले इस ऑर्डर के लिए वाणिज्यिक प्राधिकरण आवश्यक है।",
+        "order_not_pending": "यह ऑर्डर अब वाणिज्यिक प्राधिकरण की प्रतीक्षा में नहीं है।",
+        "authorization_kind_mismatch": "नेट शर्तें प्राधिकरण केवल चालान नेट शर्तों पर बिल किए गए कोटेशन के लिए मान्य है।",
+        "tenant_already_contracted": "इस टेनेंट के पास पहले से एंटरप्राइज़ अनुबंध या सीट क्षमता है; इसके बजाय विस्तार या नवीनीकरण का कोटेशन बनाएं।",
+        "tenant_required": "मौजूदा टेनेंट ID निर्दिष्ट करें या नया ग्राहक टेनेंट बनाने के लिए विवरण दर्ज करें।",
+        "unknown_tenant": "इस ID के साथ कोई ग्राहक टेनेंट मौजूद नहीं है।",
+        "idempotency_key_reused": "यह अनुरोध कुंजी पहले ही किसी अन्य कार्रवाई के लिए उपयोग की जा चुकी है। फिर से सबमिट करें।",
+        "step_up_required": "इस कार्रवाई को पूरा करने से पहले स्टेप-अप सत्यापन आवश्यक है।"
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "कुल मासिक आवर्ती राजस्व",
       "accounts": "खाते",
       "pastDue": "बकाया",
-      "canceled": "रद्द"
+      "canceled": "रद्द",
+      "ordersQueue": {
+        "title": "एंटरप्राइज़ बिक्री ऑर्डर",
+        "subtitle": "वाणिज्यिक ऑर्डर प्राधिकरण कतार — सत्यापित Stripe भुगतान या अनुमोदित नेट शर्तें प्रोविज़निंग को अनलॉक करती हैं।",
+        "filterLabel": "ऑर्डर स्थिति",
+        "loadFailed": "बिक्री ऑर्डर कतार लोड नहीं हो सकी।",
+        "referenceRequired": "भुगतान या अनुमोदन संदर्भ दर्ज करें।",
+        "authorizeAction": "ऑर्डर {reference} अधिकृत करें",
+        "authorizedNotice": "ऑर्डर {reference} वाणिज्यिक रूप से अधिकृत हो गया।",
+        "authorizeFailed": "ऑर्डर अधिकृत नहीं किया जा सका।",
+        "replayed": "आइडमपोटेंट प्रतिक्रिया पुनः प्राप्त हुई",
+        "loading": "ऑर्डर कतार लोड हो रही है…",
+        "unavailable": "बिक्री ऑर्डर कतार अस्थायी रूप से अनुपलब्ध है।",
+        "retry": "पुनः प्रयास करें",
+        "empty": "इस स्थिति से कोई बिक्री ऑर्डर मेल नहीं खाता।",
+        "openDeal": "डील खोलें",
+        "cancel": "रद्द करें",
+        "authorize": "अधिकृत करें",
+        "methodLabel": "प्राधिकरण विधि",
+        "paymentMethod": "भुगतान की पुष्टि हुई",
+        "netTermsMethod": "अनुमोदित नेट शर्तें",
+        "referenceLabel": "Stripe चालान ID या PO / वायर संदर्भ",
+        "noteLabel": "टिप्पणी (वैकल्पिक)",
+        "confirmAuthorize": "प्राधिकरण की पुष्टि करें",
+        "loadingMore": "और लोड हो रहा है…",
+        "loadMore": "और लोड करें",
+        "statuses": {
+          "pending": "प्राधिकरण लंबित",
+          "commercially_authorized": "वाणिज्यिक रूप से अधिकृत",
+          "provisioning": "प्रोविज़निंग",
+          "partially_failed": "आंशिक रूप से विफल",
+          "active": "सक्रिय",
+          "suspended": "निलंबित",
+          "expired": "समाप्त",
+          "cancelled": "रद्द",
+          "all": "सभी ऑर्डर"
+        }
+      }
     },
     "systemHealth": {
       "title": "सिस्टम स्थिति",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "पुनःप्रमाणन रोक हटाएँ (दूसरा अनुमोदक)…",
         "requireRecertification": "पुन:प्रमाणन की आवश्यकता है...",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "मंद क्रियाएँ होवर पर उनके अवरोधन नियम को नाम देती हैं - वही सक्षमता मानचित्र tutor-svc लागू करता है (एक मंद बटन एक नियम है, कोई गायब सुविधा नहीं)। मारना/पुनर्स्थापित करना, चरण और उपकरण क्रियाएं चरण-दर-चरण संरक्षित हैं; rollback_model / retire_adapter अनुपस्थित रहें क्योंकि अभी तक कोई प्रति-शिक्षक मॉडल कलाकृति नहीं परोसी गई है।",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "रीड-ओनली सीट - नियंत्रण के लिए एक प्रबंधन सीट (प्लेटफ़ॉर्म सुपर एडमिन, सुरक्षा और ट्रस्ट) की आवश्यकता होती है, और tutor-svc हर कॉल को फिर से अधिकृत करता है।",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "रीड-ओनली सीट — नियंत्रणों के लिए प्लेटफ़ॉर्म सुपर एडमिन (PLATFORM_ADMIN) आवश्यक है, और tutor-svc प्रत्येक कॉल को पुनः अधिकृत करता है।",
         "auditTrail": "ऑडिट ट्रेल",
         "everyMutationHereLandsAHashChainedAuditEvent": "यहां प्रत्येक उत्परिवर्तन ऑपरेटर, कारण और परिणामी स्थिति के साथ tutor-svc (स्विच फ़्लिप, स्टेज परिवर्तन, टूल किल्स, घटनाएं, रीसर्ट होल्ड) में एक हैश-चेन ऑडिट इवेंट को जन्म देता है। अभी तक कोई भी ऑप्स रीड एंडपॉइंट उन पंक्तियों को उजागर नहीं करता है - यह पैनल एक आविष्कृत समयरेखा प्रस्तुत करने के बजाय कुछ भी नहीं जोड़ता है।",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "पंक्तियाँ स्वयं (नियंत्रण, जीवनचक्र, उपकरण, घटनाएँ) वर्तमान, वास्तविक रिकॉर्ड हैं - इस पृष्ठ पर tutor-svc से लाइव पढ़ें।",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "घटना सहेजी गई — tutor-svc ने पुष्टि की",
         "failed": "विफल - {action}: {error}। कोई राज्य नहीं बदला.",
         "updatedAtLabel": "पर अद्यतन किया गया",
-        "markIncidentEllipsis": "घटना दर्ज करें…"
+        "markIncidentEllipsis": "घटना दर्ज करें…",
+        "readOnlyEscalation": "सुरक्षा और विश्वास के पास इस कंसोल पर केवल रीड-ओनली AI निगरानी अधिकार है। ट्यूटर नियंत्रण, टूल किल और रोलआउट क्रियाएं tutor-svc में प्लेटफ़ॉर्म सुपर एडमिन (PLATFORM_ADMIN) तक सीमित हैं।"
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "{stages} से अनुमति - वर्तमान चरण {stage} है",
         "blockedRecert": "पुनःप्रमाणन रोक सक्रिय है — दूसरे अनुमोदक द्वारा हटाए जाने तक अगले चरण में जाना अवरुद्ध है"
-      }
+      },
+      "escalationBanner": "रीड-ओनली मॉनिटरिंग दृश्य (AI पठन): tutor-svc नियंत्रण, टूल और जीवनचक्र लेखन को प्लेटफ़ॉर्म सुपर एडमिन (PLATFORM_ADMIN) तक सीमित करता है। किल, पॉज़ या रोलबैक अनुरोधों को प्लेटफ़ॉर्म सुपर एडमिन को एस्केलेट करें।",
+      "escalationLink": "ऑडिट लॉग की समीक्षा करें →"
     },
     "tutorDetail": {
       "title": "ट्यूटर एजेंट संचालन",

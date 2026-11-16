@@ -61,9 +61,10 @@ EXPECT_HEAL="0399_baseline_access_preferences_version, 0400_k_facilitator_observ
 # (additive learner/actor indexes), 0410 (session-paging and grace-expiry
 # indexes; both index migrations are built by the migrator here, since the
 # rehearsal does not pre-create them), 0411 (the safety hard-flag queue
-# table, X13) and 0412 (data only: the seven-day tutor add-on grace
-# provision, P14/O21).
-EXPECT_TAIL="0402_curriculum_version_revision, 0403_curriculum_ingestion_fidelity, 0404_curriculum_link_intents, 0405_weekly_plan_objective_ids, 0406_pacing_application_receipts, 0407_math_surface_erasure_fence, 0408_shadowed_constraint_reassert, 0409_hot_table_learner_indexes, 0410_session_paging_grace_expiry_indexes, 0411_safety_hard_flag_queue, 0412_tutor_addon_grace_provision"
+# table, X13), 0412 (data only: the seven-day tutor add-on grace
+# provision, P14/O21) and 0413 (catalog only: the mastery tables' column
+# defaults stated again).
+EXPECT_TAIL="0402_curriculum_version_revision, 0403_curriculum_ingestion_fidelity, 0404_curriculum_link_intents, 0405_weekly_plan_objective_ids, 0406_pacing_application_receipts, 0407_math_surface_erasure_fence, 0408_shadowed_constraint_reassert, 0409_hot_table_learner_indexes, 0410_session_paging_grace_expiry_indexes, 0411_safety_hard_flag_queue, 0412_tutor_addon_grace_provision, 0413_mastery_tables_restore_defaults"
 EXPECT_TAIL_N="$(awk -F', ' '{print NF}' <<<"${EXPECT_TAIL}")"
 MAIN_HEAD_WHEN=1794499200000
 
@@ -400,7 +401,7 @@ wf "${TREE_INT}" dry-run "${DB_PROD}" e2-prod-int-dry-run || bad "(e2) dry-run"
 P="$(plan_line e2-prod-int-dry-run)"
 echo "    OBSERVED ${P}"
 expect_eq "(e) rows/heal" "0/" "$(rows_of "${P}")/$(heal_of "${P}" | sed 's/^-$//')"
-expect_eq "(e) migrator tail = 7 Claude + Devin five + 0407 + 0408 + 0409 + 0410 + 0411 + 0412" "$(IFS=,; echo "${CLAUDE_TAGS[*]}" | sed 's/,/, /g'), ${EXPECT_TAIL}" "$(tail_of "${P}")"
+expect_eq "(e) migrator tail = 7 Claude + Devin five + 0407 + 0408 + 0409 + 0410 + 0411 + 0412 + 0413" "$(IFS=,; echo "${CLAUDE_TAGS[*]}" | sed 's/,/, /g'), ${EXPECT_TAIL}" "$(tail_of "${P}")"
 wf "${TREE_INT}" migrate "${DB_PROD}" e3-prod-int-migrate || bad "(e3) migrate"
 ( cd "${REPO}" && DATABASE_URL="$(url_for "${DB_PROD}")" node packages/db/scripts/backfill-drizzle-journal.mjs --expect-clean ) \
   >"${WORK_DIR}/logs/e4-prod-expect-clean.log" 2>&1 && ok "(e) --expect-clean" || bad "(e) --expect-clean"

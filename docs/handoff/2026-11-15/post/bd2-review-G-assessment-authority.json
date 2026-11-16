@@ -1,0 +1,72 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane G's single commit, 8eab55480 on burn/deferred, and both items it reports closed are closed. I found no defects, so I made no follow-up commits.\n\n**O25.** The chapter and complete routes now use authorizeDiscoveryWrite in /home/user/aivo-land/services/assessment-svc/src/routes/learner-baseline.ts. It decides access with resolveBaselineRunAuthority, the same function the baseline-run writes use, and it covers every actor the task listed. No legitimate flow loses access:\n- The learner's own session and the primary parent are still allowed, so a parent helping a young learner keeps access.\n- No web, mobile, platform-admin, e2e or load-test code calls either route, now or in git history. The staff Discovery page goes through the baseline-run routes, which already used this authority.\n\n**Existence oracle.** For chapter and complete, an unknown id, a malformed id and a learner the caller has no relationship to now all get the frozen 404 from 6b57bf5fe, byte for byte. The api-client lists only a default 200 for these routes, so no generated contract changes.\n\n**Re-runs.** I re-ran the checks on my own PostgreSQL 16 scratch database (migrated, then the v2 bank imported), and dropped it afterwards:\n- learner-baseline-access passes 13/13.\n- With the old route put back temporarily, cases 4, 6, 7, 8, 9 and 10 fail, as the teammate reported.\n- baseline-run-authority passes 8/8 once the bank is imported, which confirms the teammate's case-8 failure came from the missing bank, not from this change.\n\nThe commit message, trailers and pathspecs are correct, and the CI JSON changes are only the two count bumps.",
+ "items": [
+  {
+   "id": "O25",
+   "state": "closed",
+   "what": "Discovery chapter and complete now decide access with resolveBaselineRunAuthority through authorizeDiscoveryWrite (/home/user/aivo-land/services/assessment-svc/src/routes/learner-baseline.ts), and the read routes keep canAccessLearner.\n- Allowed: the learner by users.id, with and without the learnerId claim; the primary parent; a co-parent seat; a guardian grant; platform support; the SERVICE principal.\n- Typed 403 input_only_contributor: classroom and linked teachers, a therapist with a grant or caseload, a caregiver with the progress permission.\n- Typed 403 school_proctoring_not_permitted: a campus admin.\n- Proctor allowed only while the learner's active policy permits school proctoring, re-read on every request.\n- Frozen 404: a district admin, every revoked or unlinked actor, every other-tenant role.\n\nI re-ran it myself: 13/13 pass on PostgreSQL 16 with the v2 bank imported. With the 8eab55480~1 route put back temporarily, cases 4, 6, 7, 8, 9 and 10 fail, so the new tests fail on the old code. complete's metadata.submittedBy is checked by case 9.\n\nCallers: none. No web, mobile or platform-admin code, e2e, load test or BFF allowlist entry calls either route, now or in git history. The staff Discovery page (apps/web/src/app/discovery/[learnerId]) uses AdaptiveBaselineRunner, which calls the /api/baseline routes and so already used this authority. No legitimate actor loses access.",
+   "commits": [
+    "8eab55480"
+   ]
+  },
+  {
+   "id": "review-new: chapter/complete existence oracle (404 Learner not found vs 403)",
+   "state": "closed",
+   "what": "Before any lookup, a malformed id gets the frozen DISCOVERY_LEARNER_NOT_AVAILABLE 404. An unknown id and a no_authority caller get the same 404. Test 7 compares status, body and content-type against a random unknown id, for both routes and for every caller without authority, the district admin included. The typed refusal goes only to callers who already have a relationship to the learner. A lookup that cannot decide is still the 503 (test 13). The api-client and OpenAPI list only a default 200 for these routes, and no client handles them, so no caller handling changes.",
+   "commits": [
+    "8eab55480"
+   ]
+  }
+ ],
+ "unproven": [
+  "Timing: an unknown id answers without any relationship lookup, while a no-relationship PARENT or TEACHER waits for a seat or link lookup first, so response time could still hint that the learner exists. The status route from 6b57bf5fe has the same property. I did not measure it."
+ ],
+ "checks": [
+  {
+   "command": "tsx --test test/learner-baseline-access.test.ts (own scratch DB, migrated and v2 bank imported, then dropped)",
+   "result": "pass",
+   "detail": "13/13"
+  },
+  {
+   "command": "same suite with the 8eab55480~1 learner-baseline.ts restored temporarily (file restored afterwards; git status clean)",
+   "result": "pass",
+   "detail": "Behaves as expected: 6/13 fail (cases 4, 6, 7, 8, 9, 10), so the new tests fail on the old code"
+  },
+  {
+   "command": "tsx --test test/baseline-run-authority.test.ts",
+   "result": "pass",
+   "detail": "7/8 without the bank (case 8: 'discovery-v1 requires a frozen DB assessment bank'), 8/8 after pnpm assessment:bank:import:v2. The teammate's failure was the missing bank."
+  },
+  {
+   "command": "tsx --test discovery-curriculum-provenance, baseline-legacy-retirement, baseline-proxy-enrichment, official-evidence-materializer, problem-session-ledger-service-auth, assessments-ownership, ix04-lms-assessment-event",
+   "result": "pass",
+   "detail": "15, 3, 4, 5, 3, 7 and 11 cases, all passing (the last two are the other suites that call these routes)"
+  },
+  {
+   "command": "pnpm exec tsc --noEmit -p tsconfig.json (in services/assessment-svc, TypeScript 5.9.3)",
+   "result": "pass",
+   "detail": "Run from the repo root, npx picks TypeScript 6.0.2 instead, which reports TS2871 at baseline-readiness.ts:1675. That file was not changed on this branch; this is a toolchain resolution difference, not a lane defect."
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/db-certification.test.mjs",
+   "result": "pass",
+   "detail": "98/98"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs",
+   "result": "pass",
+   "detail": "159/159"
+  },
+  {
+   "command": "node scripts/check-audit-trail.mjs",
+   "result": "pass",
+   "detail": "0 findings"
+  }
+ ],
+ "corrections": [],
+ "newItems": [
+  "services/assessment-svc/src/routes/baseline-access-modes.ts: the header says 'Authorization mirrors the baseline run routes (canAccessLearner)', but the run writes now use resolveBaselineRunAuthority, so the comment is out of date. Its preference write (responseMode, readAloud, microphone attestation) still uses the read rule, so a linked teacher or a caregiver with the progress permission can change a learner's baseline presentation. ADR 0009 Rule A says these settings are not a measurement input, so whether those actors may change them is a product or policy question, not a clear defect. Options: (a) keep canAccessLearner and fix the comment; (b) restrict the write to run-authority holders. Recommended default: (a). Owner: assessment-svc owner."
+ ],
+ "notes": "I made no commits. Files I reviewed: /home/user/aivo-land/services/assessment-svc/src/routes/learner-baseline.ts, /home/user/aivo-land/services/assessment-svc/test/learner-baseline-access.test.ts, /home/user/aivo-land/scripts/ci/db-certification-manifest.json and /home/user/aivo-land/scripts/ci/candidate-evidence-policy.json; the CI JSON files change only the learner-baseline-access count (both now 13).\n\nPoints I checked that need no change:\n- The Discovery routes (status, chapter, complete) answer no-relationship callers with a 404, while baseline-run's learnerNotReachable answers 403. Both remove the oracle, and the task directed the 404.\n- complete records the actor under metadata.submittedBy, while the baseline-run responses use an 'authority' field. Nothing reads either from attempt metadata.\n- decision-sheet.md has no open item on proctoring or Discovery authority, so no owner decision was implemented as if settled.\n\nDatabase: I created my own scratch database (name in /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/revg-dbname), migrated it, imported the v2 bank, and dropped it afterwards. The credential came from this session's scratchpad script /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/run-suites.sh and was never printed. I touched no other agent's database or files."
+}

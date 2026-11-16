@@ -23,10 +23,12 @@
 #     (aivo-ml-campaign on a RunPod training pod) has no path here by design —
 #     it needs a reviewed ingress (HOLD; INFERENCE_SECURITY_RUNBOOK.md §9).
 #   * default-deny egress; explicit allowances ONLY for cluster DNS, the
-#     registry database (CloudNativePG pods of this namespace), the inference
-#     replicas' proxy port in the model-plane namespace, the OTel collector and
-#     the in-cluster identity issuer. NO ipBlock — forbidIpBlockEgress makes
-#     the chart refuse to render one, so a hosted-provider CIDR cannot be
+#     registry database (CloudNativePG pods of this namespace plus the one
+#     private db1 host on TCP 5432), the inference replicas' proxy port in the
+#     model-plane namespace, the OTel collector and the in-cluster identity
+#     issuer. The db1 exception is emitted only from the chart's validated
+#     single-private-IPv4 externalDatabaseHost value; forbidIpBlockEgress still
+#     rejects arbitrary ipBlock rules, so a hosted-provider CIDR cannot be
 #     re-added by a values edit.
 #   * the code half (AIVO_MODEL_EGRESS_ALLOWLIST, egress.py) names the same
 #     runtime hosts, so a CNI gap cannot silently reopen egress.
@@ -47,9 +49,11 @@
 #                      address; NOT `monitoring`. Set below as networkPolicy.
 #                      metricsScrape.namespace; the render gate asserts equality
 #                      with the PrometheusRule namespace
-# If DATABASE_URL still points at the legacy db1 host outside the cluster, the
-# registry becomes UNAVAILABLE (fail closed, visible) rather than reachable —
-# add a reviewed ipBlock ONLY after flipping forbidIpBlockEgress with a record.
+# Production DATABASE_URL still points at db1 (10.0.0.1:5432), verified from a
+# running production service on 2026-11-15. Deploy — Production #43773286332
+# confirmed that model-serving-svc could not read its registry without this
+# narrow exception. The host value below emits only 10.0.0.1/32:5432; remove it
+# when production DATABASE_URL moves to the in-cluster aivo-prod-pg-rw service.
 #
 # NOTE: model-serving-svc IS a ci/components.json component (added with the
 # Day-One handoff), so the pipeline builds it and this file is its live deploy
@@ -298,6 +302,7 @@ networkPolicy:
     dnsNamespace: kube-system
     dnsPodLabels:
       k8s-app: kube-dns
+    externalDatabaseHost: "10.0.0.1"
     rules:
       # Registry database: model_deployment_bindings lives in the CNPG cluster
       # of this namespace (pods carry cnpg.io/cluster=<cluster>).
@@ -375,7 +380,7 @@ networkPolicy:
       # Allowed ingress direction: this client → the gateway Service.
       AIVO_NETPOL_EXPECT_ALLOWED: "model-serving-svc:3000"
       # Allowed egress (if the peer exists): database, replicas, identity.
-      AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT: "aivo-prod-pg-rw:5432,aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,identity-svc:3000,otel-collector.monitoring.svc.cluster.local:4317"
+      AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT: "10.0.0.1:5432,aivo-prod-pg-rw:5432,aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,identity-svc:3000,otel-collector.monitoring.svc.cluster.local:4317"
       # Denied: hosted providers and the object store (the gateway has no
       # object-store allowance; only the plane's synchronizer does).
       AIVO_NETPOL_EXPECT_DENIED: "api.openai.com:443,api.anthropic.com:443,generativelanguage.googleapis.com:443,minio.minio.svc.cluster.local:9000"

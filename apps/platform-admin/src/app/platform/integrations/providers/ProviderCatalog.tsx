@@ -100,8 +100,10 @@ export function ProviderCatalog({ operator }: { operator: Operator }) {
               <th className="px-5 py-3 font-bold">{t("columns.provider")}</th>
               <th className="px-4 py-3 font-bold">{t("columns.canonicalId")}</th>
               <th className="px-4 py-3 font-bold">{t("columns.adapterFamily")}</th>
+              <th className="px-4 py-3 font-bold">{t.has("columns.authMode") ? t("columns.authMode") : "Auth"}</th>
               <th className="px-4 py-3 font-bold">{t("columns.lifecycle")}</th>
               <th className="px-4 py-3 font-bold">{t("columns.version")}</th>
+              <th className="px-4 py-3 font-bold">{t.has("columns.availability") ? t("columns.availability") : "Availability"}</th>
               <th className="px-4 py-3 font-bold"><span className="sr-only">{t("open")}</span></th>
             </tr>
           </thead>
@@ -116,12 +118,34 @@ export function ProviderCatalog({ operator }: { operator: Operator }) {
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-500">{row.canonicalId}</td>
                   <td className="px-4 py-3 text-slate-500">{row.adapterFamily}</td>
+                  <td className="px-4 py-3 font-mono text-xs text-slate-600">{row.authType}</td>
                   <td className="px-4 py-3">
-                    <Badge tone={meta.tone}>
-                      {t(`lifecycle.${meta.label}`)}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge tone={meta.tone}>
+                        {t(`lifecycle.${meta.label}`)}
+                      </Badge>
+                      {row.draftValidated ? (
+                        <Badge tone="ok">{t.has("staticValidated") ? t("staticValidated") : "Definition validated"}</Badge>
+                      ) : null}
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-500">v{row.version}</td>
+                  <td className="px-4 py-3 text-xs text-slate-600">
+                    <div>v{row.version}</div>
+                    {row.publishedVersion != null ? (
+                      <div className="text-slate-500">
+                        {t.has("publishedVersion")
+                          ? t("publishedVersion", { version: row.publishedVersion })
+                          : `Published v${row.publishedVersion}`}
+                      </div>
+                    ) : null}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-600">
+                    {row.availability?.mode === "selected"
+                      ? (t.has("selectedDistrictsCount")
+                        ? t("selectedDistrictsCount", { count: row.availability.tenantIds?.length ?? 0 })
+                        : `Selected (${row.availability.tenantIds?.length ?? 0})`)
+                      : (t.has("allDistricts") ? t("allDistricts") : "All districts")}
+                  </td>
                   <td className="px-4 py-3">
                     <Link
                       className="text-xs font-bold text-aivo-primary hover:underline"

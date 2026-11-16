@@ -231,6 +231,22 @@ export function TutorOpsClient({
         {t("globalGateNote")}
       </p>
 
+      {!canManage ? (
+        <div
+          data-testid="tutor-ops-readonly-escalation"
+          className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900"
+        >
+          <span>
+            {t.has("escalationBanner")
+              ? t("escalationBanner")
+              : "Read-only monitoring view (AI read): tutor-svc restricts control, tool, and lifecycle writes to Platform Super Admin (PLATFORM_ADMIN). Escalate kill, pause, or rollback requests to Platform Super Admin."}
+          </span>
+          <Link href="/platform/audit" className="font-bold underline hover:text-amber-700">
+            {t.has("escalationLink") ? t("escalationLink") : "Review audit log →"}
+          </Link>
+        </div>
+      ) : null}
+
       {receipt ? (
         <div
           role="status"

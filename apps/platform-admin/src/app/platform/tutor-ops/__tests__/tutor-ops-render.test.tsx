@@ -409,4 +409,21 @@ describe("localized tutor detail and subjects", () => {
     expect(html).not.toContain("Mathematics");
     expect(html).toContain("DISABLE NOVA");
   });
+
+  it("renders read-only escalation notice on list view when canManage is false (A02)", () => {
+    const matrixHtml = renderToStaticMarkup(
+      <TutorOpsClient
+        matrix={fixtureMatrix()}
+        readState="ok"
+        reasonCode={null}
+        canManage={false}
+        operatorName="Ada Ops"
+        operatorEmail="ada@aivolearning.com"
+      />,
+    );
+    expect(matrixHtml).toContain("data-testid=\"tutor-ops-readonly-escalation\"");
+    expect(matrixHtml).toContain("PLATFORM_ADMIN");
+    expect(matrixHtml).not.toContain("Kill switch");
+  });
 });
+

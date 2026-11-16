@@ -10,6 +10,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runInstructionalJob } from "../instructional/sync-runner.js";
+import { integrationProviders } from "@aivo/db";
 
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 
@@ -22,16 +23,27 @@ afterEach(() => {
  * execute(), thenable select chains resolving empty, insert/update chains
  * recording credential persistence.
  */
-function makeDb() {
+function makeDb(policyCapabilities?: string[]) {
   const persisted: any[] = [];
   const chain = () => {
+    let rows: unknown[] = [];
     const q: any = {
-      from: () => q,
+      from: (table: unknown) => {
+        if (table === integrationProviders && policyCapabilities !== undefined) {
+          rows = [{
+            canonicalId: "google_classroom",
+            adapterFamily: "google_classroom",
+            lifecycle: "PUBLISHED",
+            capabilities: policyCapabilities,
+          }];
+        }
+        return q;
+      },
       innerJoin: () => q,
       where: () => q,
       orderBy: () => q,
-      limit: () => Promise.resolve([]),
-      then: (res: any, rej: any) => Promise.resolve([]).then(res, rej),
+      limit: () => Promise.resolve(rows),
+      then: (res: any, rej: any) => Promise.resolve(rows).then(res, rej),
     };
     return q;
   };
@@ -63,6 +75,22 @@ function makeDb() {
 }
 
 describe("instructional runner credential refresh (R03)", () => {
+  it("makes no provider calls when the published capabilities are explicitly empty", async () => {
+    vi.stubEnv("AIVO_FEATURE_CLASSROOM_SYNC", "true");
+    const fetchImpl = vi.fn();
+    const result = await runInstructionalJob(makeDb([]), {
+      id: "conn-1",
+      tenantId: "tenant-1",
+      connectorId: "google_classroom",
+      status: "active",
+      credentials: { accessToken: "token", expiresAt: Date.now() + 3600000 },
+      config: { syncMode: "classwork" },
+    }, { type: "instructional.discovery" }, { fetchImpl });
+    expect(result.status).toBe("skipped");
+    expect(result.errors).toContainEqual(expect.objectContaining({ code: "capability_inactive" }));
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it("refreshes an expired grant itself and calls the provider with the fresh token", async () => {
     vi.stubEnv("AIVO_FEATURE_CLASSROOM_SYNC", "true");
     vi.stubEnv("GOOGLE_CLIENT_ID", "gid");

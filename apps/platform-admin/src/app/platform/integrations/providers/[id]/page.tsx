@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+import { Permission, hasPermission } from "@aivo/security/permissions";
 import { requireConsole, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ProviderEditor } from "./ProviderEditor";
@@ -10,6 +12,9 @@ export default async function PlatformProviderDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const session = await requireConsole("integrations");
+  if (!hasPermission(session.permissions, Permission.IntegrationsManage)) {
+    redirect("/platform/integrations");
+  }
   const { id } = await params;
   const t = await getTranslations("platformB.providerDetail");
   return (

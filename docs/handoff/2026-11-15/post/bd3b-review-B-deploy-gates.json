@@ -1,0 +1,81 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane B's commits 3f7baba79, 6b6c5fcff and b892d7f8f. Both items are rightly reported as partly closed. I found no defect in the code. I found one test gap and fixed it in d87387096 (not pushed).\n\nO34: the mint matches identity-svc. district-login opens the TOTP challenge for MFA-forced roles. verify-mfa returns user.role, user.tenantId and the refreshToken cookie. Logout deletes the session by that cookie. The fail-closed and waiver logic is the same as before: a missing tenant id was never waived and still is not. The bare-import crash the teammate reported is real: there is no node_modules/@aivo/admin-contracts at the repo root. No workflow, script or test still reads STAGING_DISTRICT_ADMIN_TOKEN. The gap: every test drove runProbe() with an injected mask hook. Removing the ::add-mask:: wiring from main(), or breaking the by-path contract import, left all 21 cases green. I added a 22nd case that runs the CLI as the workflow does. It fails with the mask removed and with the path changed.\n\nS14: the job uses the same build settings as ci.yml (heap 5120, NEXT_BUILD_CACHE=off, NEXT_BUILD_TARGET=server, telemetry). It runs one stack at a time. Its anti-skip gates are real (19 journeys for fullstack, at least 2 for enquiry). The probe's live/revoked/session-less comparison is sound, because a check of signatures alone cannot give the revoked bearer a 401. The fidelity note is accurate: only identity-svc, admin-svc and billing-svc install the check, and baseline-stack and iep-canonical boot none of them. The guard test fails on the old e2e.yml.",
+ "items": [
+  {
+   "id": "O34",
+   "state": "partly-closed",
+   "what": "The engineering is complete. scripts/smoke/district-staging-probe.mjs gets the DISTRICT_ADMIN bearer at run time: POST /api/auth/district-login, then /api/auth/verify-mfa with a TOTP code. It checks the role is DISTRICT_ADMIN and the tenant is STAGING_DISTRICT_TENANT_ID, calls the overview, then signs out with the refresh cookie. I checked each step against services/identity-svc/src/routes/auth.ts (district-login ~L1537-1745, verify-mfa ~L5046, logout ~L2449). The bearer and the refresh cookie are masked with ::add-mask:: as soon as they exist and are never printed. deploy-staging.yml district-fixture-probe reads vars.STAGING_PLATFORM_GATE_DISTRICT_EMAIL, secrets.STAGING_PLATFORM_GATE_DISTRICT_PASSWORD, secrets.STAGING_PLATFORM_GATE_DISTRICT_TOTP_SECRET and vars.STAGING_DISTRICT_TENANT_ID. STAGING_DISTRICT_ADMIN_TOKEN no longer appears in any workflow, script or test. The waiver is unchanged in kind: it applies only when a credential is missing and the variable is exactly pending-fixture-provisioning, and a missing tenant id still fails. Runbook section 5 is corrected. My follow-up d87387096 adds a test that runs the CLI as the workflow does (GITHUB_ACTIONS=true, a copy of the probe beside a stub admin-contracts dist, the local identity/admin fixture). The fixture now also accepts codes for the current and previous 30-second step on the real clock. The test requires the bearer mask on the first output line, the refresh cookie masked, the PASS line and the sign-out, and no credential on any other line. It fails with the main() mask wiring removed and with the contract path changed. Before it, both changes passed all 21 cases.",
+   "commits": [
+    "3f7baba79",
+    "b892d7f8f",
+    "d87387096"
+   ],
+   "remains": "Operator step 6 in decision-sheet.md (item S3), which should also name the new TOTP secret and enrolment. Provision the synthetic B2B_DISTRICT tenant and its DISTRICT_ADMIN through onboarding, with the password door open (org SSO not enforced, no Clerk-only cut-over). Enrol TOTP on that admin. Store STAGING_PLATFORM_GATE_DISTRICT_EMAIL and STAGING_DISTRICT_TENANT_ID as variables, and _PASSWORD and _TOTP_SECRET as secrets. Then delete DISTRICT_STAGING_PROBE_WAIVER. Proof is the next Deploy \u2014 Staging run: job district-fixture-probe must print 'PASS district-staging-probe: 200 contract-valid overview ... bearer minted at run time'."
+  },
+  {
+   "id": "S14",
+   "state": "partly-closed",
+   "what": "There is a new job, authority-stacks, in .github/workflows/e2e.yml. It does one production web build with the measured settings, the same as ci.yml real-service-journeys: heap 5120 MB, NEXT_BUILD_CACHE=off, NEXT_BUILD_TARGET=server, /usr/bin/time and free -m. Then it runs one stack at a time on that build. (1) pnpm e2e:fullstack: launcher 013de3f09, run.sh's gate of at least 19 journeys with no skips, a [memory] sampler. (2) scripts/e2e/fullstack-authority-probe.sh: a services-only boot on its own databases, then assert-access-token-authority.mjs checks live, revoked and session-less bearers against identity-svc, admin-svc and billing-svc. (3) The public enquiry journey, judged by assert-journeys-ran --min 2. The other stacks already run in e2e.yml: iep-canonical in api-lanes, baseline-stack in baseline-readiness, lms-stack in lms-passback, where identity-svc's buildApp installs the check. installPlatformAuthority is called only in the identity-svc, admin-svc and billing-svc entrypoints, so the fidelity note is accurate. The guard test scripts/ci/__tests__/e2e-authority-stacks.test.mjs has 12 cases; it passes on HEAD and fails on the old e2e.yml.",
+   "commits": [
+    "6b6c5fcff",
+    "b892d7f8f"
+   ],
+   "remains": "It closes only when a hosted run passes. The proving run is a workflow_dispatch of 'E2E (API + UI journeys)' on burn/deferred after it is pushed. In job authority-stacks, read: (1) the build line 'web build (authority stacks): \u2026 s; its largest process peaked at \u2026 kB' and free -m before and after; (2) the fullstack step's 'OK: 19 staging journey(s) ran, 0 skipped, 0 failed', its 'fullstack certification: \u2026 kB' line and the [memory] lines; (3) the probe table with three PASS rows and 'Authority check: ON in every service (PASS)'; (4) the enquiry step's '2 passed', its assert-journeys-ran verdict and the 'public enquiry journey: \u2026 kB' line. In the same run, check that api-lanes, baseline-readiness and lms-passback are green. One release-gate decision is still open. Options: (a) add authority-stacks to e2e-api-ui requiredJobs in candidate-evidence-policy.json after its first green run (recommended); (b) add it to api-e2e's needs, which makes it a required PR check; (c) leave it advisory."
+  }
+ ],
+ "unproven": [
+  "No hosted run of authority-stacks yet. The fullstack lane boots five services from source with tsx, next start and Chromium, and its peak memory on the 2-core, 7.9 GB runner is not measured. The local run used 4 cores and 15 GB.",
+  "The run-time mint has not run against real staging identity-svc. Two staging effects are untested: TOTP replay protection (one accept per code per 30-second step across all flows, so a re-run inside the same step would be refused, which fails closed), and any per-tenant IP or SSO policy on the fixture tenant.",
+  "actionlint and zizmor are not installed, so neither was run on deploy-staging.yml or e2e.yml."
+ ],
+ "checks": [
+  {
+   "command": "node --test scripts/__tests__/district-fixture-probe.test.mjs",
+   "result": "pass",
+   "detail": "22/22 after d87387096, 3 consecutive runs. Against the old deploy-staging.yml: 3 failures. With the mask wiring removed in a scratch copy: the new CLI case fails (the 21 old cases pass). With the contract path changed: 2 failures."
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/e2e-authority-stacks.test.mjs",
+   "result": "pass",
+   "detail": "12/12. Against fc1b061a9's e2e.yml it fails, because the job is undefined."
+  },
+  {
+   "command": "node --test platform-login-gate, e2e-heavy-isolation, production-mutation-graph, verify-candidate-evidence, reusable-workflow-permissions tests",
+   "result": "pass",
+   "detail": "230/230"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/ci/check-shell-script-modes.mjs",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings across 679 route files; no route changed in this lane"
+  },
+  {
+   "command": "pnpm audit-trail:audit / i18n checks",
+   "result": "not-run",
+   "detail": "no audit or copy change in this lane"
+  },
+  {
+   "command": "hosted e2e.yml dispatch / staging deploy",
+   "result": "not-run",
+   "detail": "forbidden here (no push, no workflow trigger)"
+  }
+ ],
+ "corrections": [
+  "The teammate's O34 tests did not pin the CLI wiring. Every case injected ctx.mask, so deleting the ::add-mask:: line in main(), or pointing the contract import at a path that does not exist, left all 21 cases green. Fixed by the end-to-end CLI test in d87387096.",
+  "Their claim that the O34 test 'fails on the old code' is true only for the workflow and the module exports. Before d87387096 nothing tested that the bearer is masked in the real run path."
+ ],
+ "newItems": [
+  "assert-access-token-authority.mjs judge() counts any non-401, non-5xx status (for example 403) as an honoured live bearer. The comparison with the revoked bearer is still sound. But 'live' in the PASS table can mean 'refused for scope' rather than '200 served'. Consider requiring 2xx once the hosted run confirms 200 on all three routes. Owner: lane B. Optional hardening, not a defect."
+ ],
+ "notes": "My only commit is d87387096. It changes one file, scripts/__tests__/district-fixture-probe.test.mjs, committed with an explicit pathspec and not pushed. I did not touch the other agent's uncommitted files (scripts/check-*.mjs, scripts/generate-journey-inventory.mjs, scripts/release/next-route-handlers.mjs and the related test). Test copies for the old-code runs went to /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/rv-b/. Files reviewed: /home/user/aivo-land/scripts/smoke/district-staging-probe.mjs, /home/user/aivo-land/.github/workflows/deploy-staging.yml, /home/user/aivo-land/docs/runbooks/district-fault-injection.md, /home/user/aivo-land/.github/workflows/e2e.yml, /home/user/aivo-land/scripts/e2e/fullstack-authority-probe.sh, /home/user/aivo-land/scripts/e2e/assert-access-token-authority.mjs, /home/user/aivo-land/scripts/ci/__tests__/e2e-authority-stacks.test.mjs, /home/user/aivo-land/scripts/__tests__/district-fixture-probe.test.mjs. No e2e-lane-request.md exists in the handoff work directory, so no ui-journeys entry was due."
+}

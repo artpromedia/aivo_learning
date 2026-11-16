@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { bffGet } from "./client";
+import { bffGet, bffMutate } from "./client";
 import type { Result } from "./types";
 
 const text = z.string().min(1);
 const time = z.string().datetime({ offset: true });
+const nullableTime = z.string().min(1).nullable();
 const count = z.number().int().nonnegative();
 const counts = z.record(count);
 const health = z.enum(["connected", "degraded", "stale", "disconnected", "error", "unknown"]);
@@ -40,6 +41,7 @@ export const tenantSchema = z.object({
     status: text, health, syncMode: z.string().nullable(), connectedAt: time.nullable(),
     lastSuccessfulSyncAt: time.nullable(), lastSyncAt: time.nullable(),
     lastSyncStatus: z.string().nullable(), freshness, updatedAt: time.nullable(),
+    reauthRequired: z.boolean().optional(), remediationOwner: z.string().nullable().optional(),
   })),
 });
 export const providerTenantsSchema = z.object({
@@ -51,6 +53,55 @@ export const providerTenantsSchema = z.object({
     neverSyncedCount: count, notTrackedCount: count,
     lastSuccessfulSyncAt: time.nullable(), lastSyncAt: time.nullable(), sourceAsOf: time.nullable(),
   })),
+});
+export const connectionLogsSchema = z.object({
+  contract: z.literal("integration-connection-logs/v1"),
+  connectionId: text,
+  source: text,
+  tenantId: text.nullable(),
+  providerId: text,
+  reauthRequired: z.boolean(),
+  remediationOwner: z.string().nullable(),
+  items: z.array(z.object({
+    id: text,
+    syncType: text,
+    status: text,
+    recordsSynced: count,
+    recordsFailed: count,
+    recordsSkipped: count,
+    errorCount: count,
+    errorSummaries: z.array(z.object({ code: z.string().nullable(), summary: z.string() })),
+    startedAt: z.string().nullable(),
+    completedAt: z.string().nullable(),
+    durationMs: z.number().nullable(),
+  })),
+  nextCursor: text.nullable(),
+  readAt: time,
+});
+export const integrationPostureSchema = z.object({
+  contract: z.literal("integration-posture/v1"),
+  scope: z.enum(["fleet", "tenant"]),
+  tenantId: text.nullable(),
+  lti: z.object({
+    platforms: count,
+    tenantsWithPlatform: count,
+    deployments: count,
+    registeredDeployments: count,
+    lastLaunchAt: nullableTime,
+    passbackAttempts: z.object({ total: count, pending: count, posted: count, failed: count }),
+  }),
+  sso: z.object({ samlEnabledTenants: count, oidcEnabledTenants: count, enforcedTenants: count }),
+  scim: z.object({ activeTokens: count, lastUsedAt: nullableTime, unresolvedGroups: count }),
+  sisImport: z.object({ totalJobs: count, succeeded: count, withErrors: count, lastRunAt: nullableTime }),
+  edfiSedm: z.object({
+    featureEnabled: z.boolean(),
+    availability: text,
+    exportRuns: count,
+    completedRuns: count,
+    failedRuns: count,
+    lastExportAt: nullableTime,
+  }),
+  readAt: time,
 });
 const status = z.enum(["operational", "degraded_performance", "partial_outage", "major_outage", "under_maintenance"]);
 const impact = z.enum(["none", "minor", "major", "critical"]);
@@ -111,8 +162,79 @@ async function read<T>(request: Promise<Result<unknown>>, schema: z.ZodType<T>, 
 }
 export const getConsent = (id: string) => read(bffGet(`identity/api/impersonation/sessions/${encodeURIComponent(id)}/consent`, () => null), consentSchema, true);
 export const getRevocations = () => read(bffGet("identity/api/impersonation/consent-revocations", () => null), revocationsSchema);
-export const getTenantIntegrations = (id: string) => read(bffGet(`integration/api/platform/integrations/tenants/${encodeURIComponent(id)}`, () => null), tenantSchema, true);
-export const getProviderTenants = (id: string) => read(bffGet(`integration/api/platform/integrations/providers/${encodeURIComponent(id)}/tenants`, () => null), providerTenantsSchema);
+export const getTenantIntegrations = (id: string, cursor?: string) =>
+  read(bffGet(`integration/api/platform/integrations/tenants/${encodeURIComponent(id)}${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, () => null), tenantSchema, true);
+export const getProviderTenants = (id: string, cursor?: string) =>
+  read(bffGet(`integration/api/platform/integrations/providers/${encodeURIComponent(id)}/tenants${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, () => null), providerTenantsSchema);
+export const getConnectionLogs = (connectionId: string, cursor?: string) =>
+  read(bffGet(`integration/api/platform/integrations/connections/${encodeURIComponent(connectionId)}/logs${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, () => null), connectionLogsSchema, true);
+export const getIntegrationPosture = (tenantId?: string) =>
+  read(
+    bffGet(
+      tenantId ? `integration/api/platform/integrations/posture?tenantId=${encodeURIComponent(tenantId)}` : "integration/api/platform/integrations/posture",
+      () => null,
+    ),
+    integrationPostureSchema,
+  );
+export const retryIntegrationConnection = (connectionId: string, body?: { syncType?: "delta" | "full"; reason?: string }) =>
+  bffMutate<{ status: string; connectionId: string; tenantId?: string; syncId: string; receiptId: string; startedAt: string; remediationOwner?: string }>(
+    "POST",
+    `integration/api/platform/integrations/connections/${encodeURIComponent(connectionId)}/retry`,
+    body ?? {},
+  );
+
+export interface LtiPlatformSummary {
+  id: string;
+  tenantId: string;
+  issuer: string;
+  clientId: string;
+  jwksUrl?: string;
+  authTokenUrl?: string;
+  authLoginUrl?: string;
+  label?: string | null;
+  agsEndpoints?: string[];
+  deployments?: Array<{ id?: string; deploymentId: string; label?: string | null; registered?: boolean }>;
+}
+
+export const listLtiPlatforms = (tenantId: string) =>
+  bffGet<{ platforms: LtiPlatformSummary[]; count: number; tenantId: string }>(
+    `integration/api/lti/platforms?tenantId=${encodeURIComponent(tenantId)}`,
+    () => null,
+  );
+export const createLtiPlatform = (input: {
+  tenantId: string;
+  issuer: string;
+  clientId: string;
+  jwksUrl: string;
+  authTokenUrl: string;
+  authLoginUrl: string;
+  label?: string;
+  deployments?: Array<{ deploymentId: string; label?: string }>;
+}) =>
+  bffMutate<{ platformId: string; deploymentIds: string[] }>("POST", "integration/api/lti/platforms", input);
+export const updateLtiPlatform = (
+  id: string,
+  input: {
+    tenantId: string;
+    label?: string | null;
+    jwksUrl?: string;
+    authTokenUrl?: string;
+    authLoginUrl?: string;
+    deployments?: Array<{ deploymentId: string; label?: string }>;
+  },
+) =>
+  bffMutate<LtiPlatformSummary>("PUT", `integration/api/lti/platforms/${encodeURIComponent(id)}`, input);
+export const deleteLtiPlatform = (id: string, tenantId: string) =>
+  bffMutate("DELETE", `integration/api/lti/platforms/${encodeURIComponent(id)}?tenantId=${encodeURIComponent(tenantId)}`);
+export const mintLtiDynamicRegistrationToken = (input: { tenantId: string; label?: string }) =>
+  bffMutate<{ registrationUrl: string; expiresAt: string; tenantId: string }>(
+    "POST",
+    "integration/api/lti/dynamic-registration/tokens",
+    input,
+  );
+export const getLtiToolConfiguration = () =>
+  bffGet<Record<string, unknown>>("integration/api/lti/tool-configuration", () => null);
+
 export const getStatusPreview = () => read(bffGet("status/api/statuspage/preview", () => null), previewSchema);
 export const getTutorOutcomes = (id: string) => read(bffGet(`tutor/api/tutor/agent/ops/${encodeURIComponent(id)}/outcomes`, () => null), outcomesSchema, true);
 export const getTutorAudit = (id: string) => read(bffGet(`tutor/api/tutor/agent/ops/${encodeURIComponent(id)}/audit`, () => null), auditSchema, true);

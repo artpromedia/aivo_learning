@@ -1,0 +1,141 @@
+{
+ "ok": true,
+ "summary": "I reviewed the teammate's five commits on burn/deferred and found two real defects. I fixed both in two follow-up commits: 50a0b7064 and 2b8879261. Nothing was pushed.\n\nDefect 1, in migration 0412 and in the runbook count query. Both trimmed the status with E' \\t\\n\\r\\f\\v', but PostgreSQL has no \\v escape. E'\\v' is the plain letter v (I checked on PG16: `E'\\v' = 'v'` is true). As a result:\n- a status spelled `vgrace_periodv`, which the readers read as `inactive`, was matched and given a new end date;\n- a real vertical-tab character was not trimmed;\n- grace spellings padded with characters the readers' String.prototype.trim() removes (U+00A0, U+3000, U+FEFF and others) were missed. With a NULL end those rows keep granting for ever, and the expiry job never ends them.\n\nThe trim set is now chr() of exactly the readers' set. The non-ASCII part is added only on a UTF8 database. The test now seeds NBSP/U+3000 and VT/BOM grace rows (they must be provisioned) and a `vgrace_periodv` row (it must be untouched). It also checks the file's chr() list against JavaScript's trim set. The test failed on the old statement and on a mutation that adds 'v' back, and passes now.\n\nDefect 2, in the runbook. It did not say that the seven days start at the migrate step, not at the deploy. The deploy pipeline will not deploy while a migration is pending, so the provision always runs before the new readers serve traffic. The old code keeps granting in between. If the deploy slips past the printed `until` time, the cut-off at deploy comes back, because 0412 does not run again. The staging runbook now also says that staging's count does not predict production's: staging's lapsed rows were already expired by the job, and 0412 never revives them.\n\nEverything else held up:\n- The statement: a single UPDATE inside a DO block. It never revives a row outside grace, never shortens a grace with time left, and writes no other table. A second run does nothing. It is safe on an empty table.\n- The time handling: the end is computed in UTC, which matches the column (timestamp without time zone).\n- Writers: I traced every writer and none can still create a grace row with a NULL end (Stripe webhook item reconcile and subscription.deleted, reconciliationService, tutor-svc unsubscribe, the fixed test-mode seed route; the store's own inserts and the sanitized seed fixture only write `active`).\n- The test reads the migration file's own text.\n- I put the old state back for two checks and both failed as they should: removing the NULL match failed the 0412 test, and reverting the seed route failed its test.\n\nExact statement after the fix:\n\n```sql\nDO $$\nDECLARE\n  provision_at timestamp := now() AT TIME ZONE 'UTC';\n  provision_until timestamp := (now() AT TIME ZONE 'UTC') + interval '7 days';\n  ...\n  trim_set text := chr(9)||chr(10)||chr(11)||chr(12)||chr(13)||chr(32);\nBEGIN\n  IF current_setting('server_encoding')='UTF8' THEN\n    trim_set := trim_set || chr(160)||chr(5760)||chr(8192..8202)||chr(8232)||chr(8233)||chr(8239)||chr(8287)||chr(12288)||chr(65279);\n  END IF;\n  WITH provisioned AS (\n    UPDATE \"tutor_subscriptions\" SET \"grace_ends_at\" = provision_until\n     WHERE lower(btrim(\"status\", trim_set)) = 'grace_period'\n       AND (\"grace_ends_at\" IS NULL OR \"grace_ends_at\" <= provision_at)\n    RETURNING \"tenant_id\", \"status\")\n  SELECT count(*), count(DISTINCT \"tenant_id\"), count(*) FILTER (WHERE \"status\" <> 'grace_period') ... ;\n  RAISE NOTICE ...;\nEND $$;\n```\n\nCounts the tests saw: the first run now provisions at least 7 rows across at least 2 tenants, 3 of them with a non-standard spelling (the new rows are 2 more of each). The second run changed 0 rows. After one grace was made to lapse again, the run changed 1 row in 1 tenant, 1 of them with a non-standard spelling. A real migrate down and up on my scratch database printed 3 rows across 2 tenants, 0 with a non-standard spelling (rows left behind by other test suites). The scratch role and database are dropped.\n\nThe user's request also asked to calculate the annual Stripe prices. That was not part of this review step and was not touched (items P12/P13 in the handoff).",
+ "items": [
+  {
+   "id": "P14",
+   "state": "closed",
+   "what": "Migration 0412_tutor_addon_grace_provision gives every tutor add-on in grace whose end is NULL or already reached seven days from the moment migrate runs. Rows outside grace are never touched and grace with time left is never shortened. The migrate log prints the rows, tenants and non-standard spellings changed. Reviewer fix: the status match now uses exactly the readers' trim set; the old E'\\v' was the letter v.",
+   "commits": [
+    "79a36cacd",
+    "1da984a3c",
+    "31363c1b7",
+    "50a0b7064",
+    "2b8879261"
+   ],
+   "remains": "The billing owner and support must contact the affected families before the printed 'until' time. Production must deploy before that time, or the cut-off at deploy comes back (the runbook now says to stop and ask). Rows whose own end falls between the migrate and the deploy are not provisioned (by design: they still had time left at migrate) and stop granting as soon as the new readers serve."
+  },
+  {
+   "id": "O21",
+   "state": "closed",
+   "what": "0412 gives legacy grace rows with a NULL end seven days; after that the rule and the expiry job end them. Every current writer was traced and all stamp now + 7 days, including the test-mode seed route that 07e3d9749 fixed. Reviewer fix: NULL-end grace rows padded with Unicode whitespace (which the readers trim) used to be missed and would have granted for ever; they are provisioned now.",
+   "commits": [
+    "79a36cacd",
+    "07e3d9749",
+    "803b225e4",
+    "50a0b7064"
+   ],
+   "remains": "0412 supersedes the O21 operator backfill script another agent is writing under the earlier plan (commit a984a809f seen by name, not read): the lead should reconcile or drop it. A NULL-end grace row created later by a hand edit would still grant for ever."
+  },
+  {
+   "id": "runbook",
+   "state": "closed",
+   "what": "Production runbook step 5: the 0412 NOTICE line to read, a read-only count query that is now correct (same chr() trim set; run on scratch PG16, it counted NULL-end and NBSP-padded rows correctly), who to tell and by when. Also new: the seven days start at migrate, and what to do if the deploy slips past 'until'. Staging runbook: points to it and says staging's count does not predict production's.",
+   "commits": [
+    "31363c1b7",
+    "2b8879261"
+   ]
+  },
+  {
+   "id": "cliff-elsewhere",
+   "state": "closed",
+   "what": "Teammate's finding kept, nothing changed: Focus add-ons, store-managed grace and sponsored plans have no new clock-based end in this release, compared against local main. Not re-verified line by line by the reviewer."
+  },
+  {
+   "id": "review-statement-safety",
+   "state": "closed",
+   "what": "Checked: one statement, so a second run does nothing until a grace lapses again. Empty table is safe. It takes row locks only on the grace rows it matches (the table lock does not block other writes); the drizzle migrator holds them until the batch commits, and 0412 is the last migration in the batch. The lower(btrim()) predicate cannot use the 0410 partial index, so it does one sequential scan of tutor_subscriptions, acceptable for a one-off. The down file is a documented no-op that keeps the new end dates. Journal idx 412 (when 1794672010000); no snapshot convention applies (meta holds only 0000-0002). The pending-migration gate in deploy-staging.yml and deploy-production.yml means migrate always runs before the new readers serve.",
+   "commits": [
+    "50a0b7064"
+   ]
+  }
+ ],
+ "unproven": [
+  "Production and staging counts: no access from here. The read-only query and the 0412 NOTICE will give them.",
+  "The production database's server_encoding. If it is not UTF8, only the ASCII part of the trim set is used, which matches what such a database can store.",
+  "The full staging-reconcile-rehearsal.sh was not run (too heavy for the shared machine).",
+  "That local main matches what production runs, which the check for the same cut-off elsewhere assumes; I did not re-trace the Focus and sponsored-plan code myself.",
+  "On staging, add-ons that the job already expired before 0412 stay expired: correct under the never-revive rule, but those staging users stay cut off."
+ ],
+ "checks": [
+  {
+   "command": "node --test --import tsx tests/addon-grace-provision-0412.test.ts tests/addon-grace-expiry.test.ts tests/test-helpers-seed-addon-grace.test.ts (billing-svc, real PG16, AIVO_REQUIRE_REAL_DB=1)",
+   "result": "pass",
+   "detail": "8/8, 0 skipped (one new static trim-set test)"
+  },
+  {
+   "command": "The 0412 test against the old statement (ASCII trim with E'\\v')",
+   "result": "pass",
+   "detail": "Failed as expected ('row ... must be provisioned' for the NBSP row)"
+  },
+  {
+   "command": "Mutation: trim_set || 'v'",
+   "result": "pass",
+   "detail": "The test failed; the file was restored and checked byte-identical with cmp"
+  },
+  {
+   "command": "Put back the old state: 0412 without the NULL match, and test-helpers.ts from before 07e3d9749",
+   "result": "pass",
+   "detail": "Both the 0412 test and the seed-addon test failed; the files were restored"
+  },
+  {
+   "command": "pnpm run db:migrate / db:migrate:down / db:migrate (scratch DB)",
+   "result": "pass",
+   "detail": "NOTICE: 3 rows / 2 tenants / 0 non-standard spellings; backfill-drizzle-journal --expect-clean: clean at 1794672010000"
+  },
+  {
+   "command": "node packages/db/scripts/generate-down-migrations.mjs --check",
+   "result": "pass",
+   "detail": "430 down files"
+  },
+  {
+   "command": "npx vitest run src/__tests__/schema-migration-parity.test.ts; node --test packages/db/scripts/__tests__/*.test.mjs",
+   "result": "pass",
+   "detail": "Parity test: 1 skipped, a skip that existed before; scripts: 30 pass"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/*.test.mjs",
+   "result": "pass",
+   "detail": "1304 pass, 0 fail, 4 skipped"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "PASS, 2 P2 findings that existed before"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/check-billing-audit.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "npx tsc --noEmit -p services/billing-svc",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/ci/check-journal-on-main.mjs",
+   "result": "not-run",
+   "detail": "Needs a main tree listing from the GitHub API; 0412 is not on main yet, so the check would refuse it as expected (newItems)"
+  },
+  {
+   "command": "audit:network-policy-render / audit:guardrail-flags-render",
+   "result": "not-run",
+   "detail": "helm and kustomize are not installed (RENDER-TOOL-MISSING)"
+  }
+ ],
+ "corrections": [
+  "The teammate said the 0412 status match was 'the readers' reading'. It was not: E'\\v' in PostgreSQL is the letter v. So the old statement matched `vgrace_periodv` (read as inactive), did not trim a real vertical tab, and missed the Unicode whitespace that String.prototype.trim() removes. Fixed in 50a0b7064.",
+  "The runbook's read-only count query had the same E'\\v' defect. Fixed in 2b8879261.",
+  "The runbook did not say that the seven days run from migrate, not from deploy, or what to do if the deploy is delayed past 'until'. Added in 2b8879261.",
+  "The teammate's 'first run 5 rows / 2 tenants / 1 non-standard' count is now at least 7 / 2 / 3 with the added whitespace rows."
+ ],
+ "newItems": [
+  "0412's SQL changed after the teammate's commits. It has not been applied in any real environment (it is not on main), so no applied checksum is affected. It must still be merged to main before the staging migrate, or check-journal-on-main refuses it unless allow_unmerged_journal is set.",
+  "The production promotion must follow the migrate step well within seven days. If it slips past the printed 'until', the new readers cut those tutors off immediately and 0412 will not run again.",
+  "Grace rows whose own end falls between the migrate and the deploy are not provisioned, by design (they still had time left at migrate). The old code never enforced their end, so they stop as soon as the new readers serve. The billing owner should know those families get no seven-day notice."
+ ],
+ "notes": "Reviewer commits: 50a0b7064 changes packages/db/drizzle/0412_tutor_addon_grace_provision.sql and services/billing-svc/tests/addon-grace-provision-0412.test.ts; 2b8879261 changes docs/devops/production-deployment-runbook.md and docs/devops/staging-deployment-runbook.md. Nothing was pushed, and the scratch role and database rv0412 are dropped. The down file (/home/user/aivo-land/packages/db/drizzle/down/0412_tutor_addon_grace_provision.down.sql) is a no-op that keeps the new end dates; the old end dates exist only in the pre-migration backup. No repository convention exists for recording a data backfill, so 0412 writes no audit rows from SQL; the expiry job writes one audit event per tenant when each grace ends."
+}

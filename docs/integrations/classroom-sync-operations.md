@@ -23,6 +23,17 @@ observability, and rollout/rollback. Companion to ADR 0016 and
 must render it informationally, never with a fix-it CTA. A provider whose
 classwork capabilities are all inactive is labelled ROSTER_ONLY.
 
+### Published provider policy
+
+Runtime jobs honor the published capability set and tenant availability, plus
+live PAUSED/RETIRED restrictions. An explicitly empty published capability set
+disables instructional jobs, including credential refresh. Registry read failures
+and missing published snapshots fail closed; built-in defaults apply only when a
+successful registry lookup finds no legacy provider row.
+
+School admins may read their tenant's shared LTI registry, but only district and
+platform admins may register, update, or delete its platforms.
+
 ## Job domains (BullMQ, shared queue)
 
 | Job | Trigger | Notes |
@@ -50,6 +61,11 @@ exponential-backoff retry with dead-letter after 6 attempts.
    the next renewal cron pass.
 Platform operators can see per-tenant reauth pressure in the sync logs
 (`errors[].code === "REAUTH_REQUIRED"`).
+
+Platform retry receipts, pending logs, and the connection state transition commit
+with their audit append in one transaction. An audit failure returns 503 without
+leaving an orphaned pending run. Platform connection-log responses contain redacted
+`errorSummaries` entries shaped as `{ code: string | null, summary: string }`.
 
 ## Retention & deletion
 

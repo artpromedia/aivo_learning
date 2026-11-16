@@ -27,8 +27,12 @@ export type DealCapability =
   | "sales.quote.create"
   | "sales.quote.issue"
   | "sales.order.create"
+  | "sales.order.authorize"
   | "sales.fulfillment.request"
-  | "sales.fulfillment.retry";
+  | "sales.fulfillment.retry"
+  | "sales.deal.close"
+  | "sales.order.cancel"
+  | "sales.order.suspend";
 
 export interface QuoteLine {
   offerId: string;
@@ -58,9 +62,33 @@ export interface Order {
   reference: string;
   quoteId: string;
   status: OrderStatus;
-  authorization: { kind: "payment" | "net_terms" | null; at: string | null };
+  kind?: "new" | "expansion" | "renewal";
+  billing?: "card" | "invoice_net_terms";
+  seats?: number;
+  currency?: string;
+  totalMinor?: number;
+  customerTenantId?: string | null;
+  authorization: {
+    kind: "payment" | "net_terms" | null;
+    at: string | null;
+    reference?: string | null;
+    evidence?: string | null;
+  };
   fulfillment: { step: FulfillmentStep; state: "pending" | "done" | "failed"; error: string | null; retryable: boolean }[];
   partnerInventory: { purchased: number; assigned: number; redeemed: number; remaining: number } | null;
+}
+export interface OrdersQueueItem extends Order {
+  dealId: string;
+  leadId: string;
+  contractingOrganization: string;
+  payer: string;
+  quoteRevision: number;
+  quoteAcceptedAt: string | null;
+  poReference: string | null;
+  netTermsDays: number | null;
+  customerSignatory: string | null;
+  capabilities: DealCapability[];
+  createdAt: string | null;
 }
 export interface Deal {
   id: string;
@@ -139,9 +167,17 @@ function adaptOrder(v: unknown): Order | null {
     reference: str(o.reference),
     quoteId: str(o.quoteId),
     status: oneOf(o.status, ORDER_STATUSES, "pending"),
+    ...(o.kind === "new" || o.kind === "expansion" || o.kind === "renewal" ? { kind: o.kind } : {}),
+    ...(o.billing === "card" || o.billing === "invoice_net_terms" ? { billing: o.billing } : {}),
+    ...(typeof o.seats === "number" ? { seats: o.seats } : {}),
+    ...(typeof o.currency === "string" ? { currency: o.currency } : {}),
+    ...(typeof o.totalMinor === "number" ? { totalMinor: o.totalMinor } : {}),
+    ...(o.customerTenantId !== undefined ? { customerTenantId: strOrNull(o.customerTenantId) } : {}),
     authorization: {
       kind: auth.kind === "payment" || auth.kind === "net_terms" ? auth.kind : null,
       at: strOrNull(auth.at),
+      ...(auth.reference !== undefined ? { reference: strOrNull(auth.reference) } : {}),
+      ...(auth.evidence !== undefined ? { evidence: strOrNull(auth.evidence) } : {}),
     },
     fulfillment: arr(o.fulfillment).map((f) => {
       const s = obj(f);
@@ -155,6 +191,25 @@ function adaptOrder(v: unknown): Order | null {
     partnerInventory: inv
       ? { purchased: num(inv.purchased), assigned: num(inv.assigned), redeemed: num(inv.redeemed), remaining: num(inv.remaining) }
       : null,
+  };
+}
+
+export function adaptOrdersQueueItem(v: unknown): OrdersQueueItem {
+  const o = obj(v);
+  const base = adaptOrder(v)!;
+  return {
+    ...base,
+    dealId: str(o.dealId),
+    leadId: str(o.leadId),
+    contractingOrganization: nameOf(o.contractingOrganization),
+    payer: nameOf(o.payer),
+    quoteRevision: num(o.quoteRevision),
+    quoteAcceptedAt: strOrNull(o.quoteAcceptedAt),
+    poReference: strOrNull(o.poReference),
+    netTermsDays: typeof o.netTermsDays === "number" ? o.netTermsDays : null,
+    customerSignatory: strOrNull(o.customerSignatory),
+    capabilities: arr(o.capabilities).filter((c): c is DealCapability => typeof c === "string") as DealCapability[],
+    createdAt: strOrNull(o.createdAt),
   };
 }
 
@@ -191,6 +246,29 @@ export const listDealsForLead = (leadId: string): Promise<Result<Deal[]>> =>
     return items.map(adaptDeal);
   });
 
+export const listOrdersQueue = (params?: {
+  status?: string;
+  cursor?: string | null;
+  limit?: number;
+}): Promise<Result<{ items: OrdersQueueItem[]; nextCursor: string | null }>> => {
+  const sp = new URLSearchParams();
+  if (params?.status) sp.set("status", params.status);
+  if (params?.cursor) sp.set("cursor", params.cursor);
+  if (params?.limit) sp.set("limit", String(params.limit));
+  const qs = sp.toString();
+  return bffGet<{ items: OrdersQueueItem[]; nextCursor: string | null }>(
+    `${ADMIN}/orders${qs ? `?${qs}` : ""}`,
+    () => null,
+    (w) => {
+      const o = obj(w);
+      return {
+        items: arr(o.items ?? o.data).map(adaptOrdersQueueItem),
+        nextCursor: strOrNull(o.nextCursor),
+      };
+    },
+  );
+};
+
 export const listPriceOptions = (): Promise<Result<PriceOption[]>> =>
   bffGet<PriceOption[]>(`${ADMIN}/sales/price-options`, () => null, (w) =>
     (Array.isArray(w) ? w : arr(obj(w).items)).map((p) => {
@@ -202,7 +280,8 @@ export const listPriceOptions = (): Promise<Result<PriceOption[]>> =>
     }),
   );
 
-export const createDealFromLead = (leadId: string) => bffMutate<unknown>("POST", `${ADMIN}/deals`, { leadId });
+export const createDealFromLead = (leadId: string, idempotencyKey?: string) =>
+  bffMutate<unknown>("POST", `${ADMIN}/deals`, { leadId }, undefined, idempotencyKey ? { idempotencyKey } : undefined);
 
 export interface QuoteDraftInput {
   expectedVersion: number;
@@ -213,14 +292,85 @@ export interface QuoteDraftInput {
   netTermsDays: number | null;
   poReference: string | null;
 }
-export const createQuoteRevision = (dealId: string, input: QuoteDraftInput) =>
-  bffMutate<unknown>("POST", `${ADMIN}/deals/${encodeURIComponent(dealId)}/quotes`, input);
+export const createQuoteRevision = (dealId: string, input: QuoteDraftInput, idempotencyKey?: string) =>
+  bffMutate<unknown>(
+    "POST",
+    `${ADMIN}/deals/${encodeURIComponent(dealId)}/quotes`,
+    input,
+    undefined,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 
-export const issueQuote = (quoteId: string) =>
-  bffMutate<unknown>("POST", `${ADMIN}/quotes/${encodeURIComponent(quoteId)}/issue`, {});
+export const issueQuote = (
+  quoteId: string,
+  input?: { expectedVersion?: number },
+  stepUpToken?: string,
+  idempotencyKey?: string,
+) =>
+  bffMutate<unknown>(
+    "POST",
+    `${ADMIN}/quotes/${encodeURIComponent(quoteId)}/issue`,
+    input?.expectedVersion !== undefined ? { expectedVersion: input.expectedVersion } : {},
+    stepUpToken,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 
-export const retryFulfillment = (orderId: string, step: FulfillmentStep) =>
-  bffMutate<unknown>("POST", `${ADMIN}/orders/${encodeURIComponent(orderId)}/fulfillment/retry`, { step });
+export const acceptQuote = (
+  quoteId: string,
+  input: { customerSignatory: string; acceptanceReference?: string | null },
+  idempotencyKey?: string,
+) =>
+  bffMutate<unknown>(
+    "POST",
+    `${ADMIN}/quotes/${encodeURIComponent(quoteId)}/accept`,
+    input,
+    undefined,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
+
+export const authorizeOrder = (
+  orderId: string,
+  input: { kind: "payment" | "net_terms"; reference: string; note?: string | null },
+  stepUpToken?: string,
+  idempotencyKey?: string,
+) =>
+  bffMutate<unknown>(
+    "POST",
+    `${ADMIN}/orders/${encodeURIComponent(orderId)}/authorize`,
+    input,
+    stepUpToken,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
+
+export const requestFulfillment = (
+  orderId: string,
+  input: {
+    tenantId?: string;
+    newTenant?: {
+      name?: string | null;
+      type?: "B2B_DISTRICT" | "B2B_NONPROFIT" | "B2B_FOUNDATION";
+      firstAdmin: { name: string; email: string };
+    };
+  },
+  stepUpToken?: string,
+  idempotencyKey?: string,
+) =>
+  bffMutate<unknown>(
+    "POST",
+    `${ADMIN}/orders/${encodeURIComponent(orderId)}/fulfillment`,
+    input,
+    stepUpToken,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
+
+export const retryFulfillment = (orderId: string, step: FulfillmentStep, idempotencyKey?: string) =>
+  bffMutate<unknown>(
+    "POST",
+    `${ADMIN}/orders/${encodeURIComponent(orderId)}/fulfillment/retry`,
+    { step },
+    undefined,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 
 /** Has the customer actually been commercially authorized? CRM "won" is NOT this. */
 export const isCommerciallyAuthorized = (o: Order | null): boolean =>

@@ -152,17 +152,46 @@ export const listCampaignTemplates = (): Promise<Result<CampaignTemplate[]>> =>
     }),
   );
 
-export const createCampaignDraft = (input: CampaignDraftInput) =>
-  bffMutate<unknown>("POST", BASE, input);
+export const createCampaignDraft = (input: CampaignDraftInput, idempotencyKey?: string) =>
+  bffMutate<unknown>("POST", BASE, input, undefined, idempotencyKey ? { idempotencyKey } : undefined);
 
-export const publishCampaign = (id: string, expectedVersion: number) =>
-  bffMutate<unknown>("POST", `${BASE}/${encodeURIComponent(id)}/publish`, { expectedVersion });
+export const publishCampaign = (
+  id: string,
+  expectedVersion: number,
+  stepUpToken?: string,
+  idempotencyKey?: string,
+) =>
+  bffMutate<unknown>(
+    "POST",
+    `${BASE}/${encodeURIComponent(id)}/publish`,
+    { expectedVersion },
+    stepUpToken,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 
-export const revokeCampaign = (id: string, expectedVersion: number) =>
-  bffMutate<unknown>("POST", `${BASE}/${encodeURIComponent(id)}/revoke`, { expectedVersion });
+export const revokeCampaign = (
+  id: string,
+  expectedVersion: number,
+  stepUpToken?: string,
+  idempotencyKey?: string,
+  reason?: string,
+) =>
+  bffMutate<unknown>(
+    "POST",
+    `${BASE}/${encodeURIComponent(id)}/revoke`,
+    reason ? { expectedVersion, reason } : { expectedVersion },
+    stepUpToken,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 
-export const retryCampaignSync = (id: string) =>
-  bffMutate<unknown>("POST", `${BASE}/${encodeURIComponent(id)}/sync`, {});
+export const retryCampaignSync = (id: string, idempotencyKey?: string) =>
+  bffMutate<unknown>(
+    "POST",
+    `${BASE}/${encodeURIComponent(id)}/sync`,
+    {},
+    undefined,
+    idempotencyKey ? { idempotencyKey } : undefined,
+  );
 
 /** 404/405/501 mean the route has not shipped yet; distinct from denial/outage. */
 export function isRouteUnavailable(r: Result<unknown>): boolean {

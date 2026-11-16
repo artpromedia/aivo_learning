@@ -45,7 +45,7 @@ export async function buildDashboard(
   session: PlatformSessionView,
   period: Period,
 ): Promise<DashboardViewModel> {
-  const keys = sourcesForRole(session.role);
+  const keys = sourcesForRole(session.role, session.permissions);
   const results = await Promise.all(keys.map((key) => READERS[key](period)));
   const bag: SourceBag = {};
   keys.forEach((key, i) => {
@@ -53,6 +53,7 @@ export async function buildDashboard(
   });
   return buildViewModel({
     role: session.role,
+    permissions: session.permissions,
     operator: { email: session.email, operatorId: session.operatorId },
     period,
     bag,

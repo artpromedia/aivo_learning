@@ -44,6 +44,8 @@ export interface CapabilityState {
 
 export interface ClassroomProvider {
   id: string;
+  name?: string;
+  adapterFamily?: string;
   /** True when an instructional connector exists (not just roster). */
   instructional: boolean;
   capabilities: CapabilityState[];
@@ -52,6 +54,12 @@ export interface ClassroomProvider {
 export interface ConnectionCapabilities {
   connectionId: string;
   provider: string;
+  adapterFamily?: string;
+  providerPolicy?: {
+    allowed: boolean;
+    reason?: string | null;
+    lifecycle?: string | null;
+  };
   rosterOnly: boolean;
   probe?: Record<string, unknown> | null;
   capabilities: CapabilityState[];
@@ -634,3 +642,145 @@ export const retryFailedSync = (connectionId: string) =>
     SVC, `/api/classroom-sync/connections/${enc(connectionId)}/retry-failed`,
     { method: "POST", body: {} },
     (w) => w, unavailable);
+
+export function isProviderPolicyBlocked(r: { status: string; error?: { code?: string; details?: Record<string, unknown> } }): boolean {
+  if (r.status !== "error" || !r.error) return false;
+  const code = (r.error.details as { error?: string } | undefined)?.error ?? r.error.code ?? "";
+  return code === "provider_policy_blocked" || code === "provider_disabled" || code === "tenant_not_eligible";
+}
+
+// ── LTI 1.3 district registration & posture ───────────────────────────────────
+
+export interface LtiToolConfiguration {
+  toolName: string;
+  loginUrl: string;
+  launchUrl: string;
+  redirectUris: string[];
+  jwksUrl: string;
+  deepLinkUrl: string;
+  targetLinkUri: string;
+  scopes: string[];
+  dynamicRegistration?: { tokenEndpoint: string };
+}
+
+export interface LtiPlatformDeployment {
+  id: string;
+  deploymentId: string;
+  label: string | null;
+}
+
+export interface LtiPlatform {
+  id: string;
+  tenantId: string;
+  issuer: string;
+  clientId: string;
+  jwksUrl: string;
+  authTokenUrl: string;
+  authLoginUrl: string;
+  label: string | null;
+  agsEndpoints: string[];
+  createdAt: string;
+  deployments: LtiPlatformDeployment[];
+}
+
+export interface LtiPostureSummary {
+  scope: "tenant" | "fleet";
+  tenantId: string | null;
+  readAt: string;
+  platforms: { total: number; tenantsWithPlatform: number };
+  deployments: { total: number; registered: number; autoRecorded: number };
+  launches: { contexts: number; resourceLinks: number; memberships: number; lastLaunchAt: string | null };
+  gradePassback: {
+    lineitems: number;
+    assignments: number;
+    total: number;
+    pending: number;
+    posted: number;
+    failed: number;
+    dead: number;
+    skipped: number;
+  };
+}
+
+export interface RegisterLtiPlatformInput {
+  issuer: string;
+  clientId: string;
+  jwksUrl: string;
+  authTokenUrl: string;
+  authLoginUrl: string;
+  label?: string;
+  agsEndpoints?: string[];
+  deployments?: Array<{ deploymentId: string; label?: string }>;
+}
+
+const ltiUnavailable = <T>(): Promise<Result<T>> =>
+  Promise.resolve({
+    status: "error",
+    error: { code: "SERVICE_UNCONFIGURED", message: "LTI service is not configured", ref: "AIVO-LTI-503" },
+  });
+
+export const getLtiToolConfiguration = () =>
+  viaService<LtiToolConfiguration, LtiToolConfiguration>(
+    SVC,
+    "/api/lti/tool-configuration",
+    (w) => w,
+    ltiUnavailable,
+  );
+
+export const listLtiPlatforms = () =>
+  viaService<{ platforms?: LtiPlatform[] }, LtiPlatform[]>(
+    SVC,
+    "/api/lti/platforms",
+    (w) => w.platforms ?? [],
+    ltiUnavailable,
+  );
+
+export const registerLtiPlatform = (input: RegisterLtiPlatformInput) =>
+  viaServiceWrite<{ platformId: string; deploymentIds: string[] }, { platformId: string; deploymentIds: string[] }>(
+    SVC,
+    "/api/lti/platforms",
+    { method: "POST", body: input },
+    (w) => w,
+    ltiUnavailable,
+  );
+
+export const updateLtiPlatform = (
+  platformId: string,
+  input: Partial<Omit<RegisterLtiPlatformInput, "issuer" | "clientId">>,
+) =>
+  viaServiceWrite<LtiPlatform, LtiPlatform>(
+    SVC,
+    `/api/lti/platforms/${enc(platformId)}`,
+    { method: "PUT", body: input },
+    (w) => w,
+    ltiUnavailable,
+  );
+
+export const deleteLtiPlatform = (platformId: string) =>
+  viaServiceWrite<Record<string, never>, boolean>(
+    SVC,
+    `/api/lti/platforms/${enc(platformId)}`,
+    { method: "DELETE" },
+    () => true,
+    ltiUnavailable,
+  );
+
+export const mintLtiDynamicRegistrationToken = (input?: { label?: string }) =>
+  viaServiceWrite<
+    { registrationUrl: string; expiresAt: string; tenantId: string },
+    { registrationUrl: string; expiresAt: string; tenantId: string }
+  >(
+    SVC,
+    "/api/lti/dynamic-registration/tokens",
+    { method: "POST", body: input ?? {} },
+    (w) => w,
+    ltiUnavailable,
+  );
+
+export const getLtiPosture = () =>
+  viaService<LtiPostureSummary, LtiPostureSummary>(
+    SVC,
+    "/api/lti/posture",
+    (w) => w,
+    ltiUnavailable,
+  );

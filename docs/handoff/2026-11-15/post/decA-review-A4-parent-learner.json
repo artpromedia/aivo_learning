@@ -1,0 +1,159 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane A4's nine commits against the decision sheet rows and found one defect, which I fixed in one follow-up commit, e65464b5c (O3).\n\nThe defect was in the tutor-svc K baseline gate. It cleared the gate for any readiness answer that did not contain baseline_required. But learning-svc's readiness projection reports not_entitled or consent_required in place of a baseline verdict, and lesson-shell prepare checks the baseline before entitlement. So a learner with no baseline whose projection was locked was cleared for a K lesson that the lesson shell would refuse. The fix: placement_deferred still clears the gate, and a locked answer that says nothing about the baseline now refuses as baseline_required. The new test fails on the old code.\n\nEverything else holds:\n- C6, O29, O30, O31, O32, O1 and O5 match their rows, neither narrower nor wider.\n- O3 is correctly reported as partly closed: the whole-learner serve policy and the tutor-unavailable gate are still missing.\n- I restored the old code temporarily for O31, the O3 web half, the O3 tutor-svc half, O30 and my own fix. Every test failed on the old code as expected.\n- The checks pass: rbac, audit-trail, log-PII, the five i18n checks, typecheck for tutor-svc and learning-svc, the db-certification manifest and its self-test (both now pass because the other lanes have registered their suites) and the candidate-evidence self-test.\n- I ran the K-lessons route test and four learning-svc completion suites on a scratch Postgres database. I created the scratch role and database for this and dropped both afterwards.\n\nNothing was pushed.",
+ "items": [
+  {
+   "id": "C6",
+   "state": "closed",
+   "what": "The \"Reading & Math focus\" clause is gone from parent.learnerProfile.meta and metaNamedGrade in all 10 web locales. The header component (layout.tsx) never had its own hard-coded copy, and a search finds no other copy anywhere. layout-placement.test.tsx pins age, grade and streak only, in every locale. The i18n checks pass. No new strings need translation.",
+   "commits": [
+    "0c89afd7c"
+   ],
+   "remains": "The later half of the default, reading the selected subjects from billing-svc, is not built; the sheet says \"later\"."
+  },
+  {
+   "id": "O29",
+   "state": "closed",
+   "what": "Web child settings and the native EditLearner screen now keep both parent_override and parent_selected grades when the date of birth changes. The suggestion is offered, never applied silently. I checked identity-svc's placementForUpdate: it keeps the grade on a date-only change, so no server change is needed. The default test fixture moved to suggested_confirmed. That is a pinned policy test changed together with the policy, and the commit body says so. Web tests (144) and native jest (31) pass.",
+   "commits": [
+    "d38c5e2d8"
+   ]
+  },
+  {
+   "id": "O30",
+   "state": "closed",
+   "what": "GET /api/parent/learners/:learnerId calls identity-svc only when a parent sends ?readBack=canonical. Child settings sends that once, after a save that landed. The layout's read on every render was removed, along with the refreshPlacement option in access.ts. No web or native caller still uses that option. The scope is unchanged: the row is selected by tenant and guardian before any read-back. With layout.tsx and access.ts reverted, 4 of the 5 layout-canonical-placement tests fail, including both \"no identity-svc call\" tests.",
+   "commits": [
+    "5c1efa5f4"
+   ]
+  },
+  {
+   "id": "O31",
+   "state": "closed",
+   "what": "Each mirror write that changes a row on the roster or onboarding-context read appends one learner_mirror_synced event, in the same transaction as the write. The event names the changed columns, not their values. Nothing is appended on a no-op, when there is no canonical answer, or in a View As session. With the roster route reverted, all three O31 roster tests fail (change, no-op and failed append). audit-trail:audit passes.",
+   "commits": [
+    "ae225c0c1"
+   ]
+  },
+  {
+   "id": "O32",
+   "state": "closed",
+   "what": "A test pins today's behaviour: name sync keeps the local last name when the canonical name has a first name only. There is no behaviour change, so this test is expected to pass on the old code.",
+   "commits": [
+    "743524854"
+   ]
+  },
+  {
+   "id": "O1",
+   "state": "closed",
+   "what": "A contract comment, plus tests that pin rung to \"full\" or \"conversation\" (\"full\" exactly when planReadiness is target_bound) and objective_unmapped to \"conversation\". The 55 agent-session-route tests pass. No wire change.",
+   "commits": [
+    "39f48f72e"
+   ]
+  },
+  {
+   "id": "O5",
+   "state": "closed",
+   "what": "The dormant learning-svc producer, its completion hook, the shell field, the unused completion stage and its only test are removed. My own search finds no importer of any removed export. The tutor-svc producer stays. The removed suite's manifest and policy entries were dropped, and check-manifest now passes. The four learning-svc completion and outbox suites pass on Postgres (23 tests).",
+   "commits": [
+    "2ec72a2c6"
+   ]
+  },
+  {
+   "id": "O3",
+   "state": "partly-closed",
+   "what": "Web: topic= and graphSkillId= links now skip the K switch the way resume= does. With stageRouting.ts reverted, the two new stage-entry tests fail. Native has no such entry. tutor-svc: K eligibility and the K open now ask learning-svc's readiness projection (service auth, which checkLearnerAccess accepts) and refuse with 409 baseline_required, or with 503 lesson_readiness_unavailable when the check cannot be read. Web and native both ask eligibility before the open and fall back to the lesson shell. Review fix e65464b5c: a locked readiness answer (not_entitled or consent_required) no longer clears the gate for a learner with no baseline.",
+   "commits": [
+    "bff85a779",
+    "60d09be0d",
+    "e65464b5c"
+   ],
+   "remains": "Two of the three gates the sheet names are still missing: the whole-learner serve policy (wholeLearnerServePolicy and withholdWholeLearnerSteps in services/learning-svc/src/services/whole-learner-policy.ts) and tutor-unavailable. learning-svc's readiness projection does not report either. They need the owner of learning-svc's lesson-shell routes to either report them on the projection or an internal route, or move the policy into a shared package. kLessons.ts would then apply them. Deployment: tutor-svc pods need LEARNING_SVC_URL and INTERNAL_SERVICE_TOKEN; the outbox drain already depends on both. Without them, K learners with no baseline get the lesson shell."
+  }
+ ],
+ "corrections": [
+  "Their notes say the two O3 commits do not name the owner-acceptance phrase. They do: both bodies begin \"O3: owner accepted the recommended default on 2026-11-15.\"",
+  "Their db-certification check-manifest and self-test failures were caused by other lanes' unregistered suites, and those suites are now registered. Both now pass (manifest matches; self-test 98/98), and the candidate-evidence self-test passes 160/160.",
+  "O3 tutor-svc defect fixed in e65464b5c: kGateFromReadiness cleared the baseline gate when the projection reported not_entitled or consent_required, which it reports in place of a baseline verdict. Prepare checks the baseline first, so the K path could open where the lesson shell would refuse. Such an answer now refuses as baseline_required; the new test fails on 60d09be0d."
+ ],
+ "newItems": [
+  "O30/O31 gap (also in the teammate's list): the read-back on the detail route writes the local mirror without a learner_mirror_synced event, because O31 names only the roster and onboarding-context reads. Owner: should this third write also be audited?",
+  "O3: a learner without a baseline now triggers a full readiness projection in learning-svc on each eligibility check and each K open. That projection covers all 14 tutors, with entitlement, evidence and bank-coverage reads. It is a cost to watch, not a defect.",
+  "O3: if tutor-svc's entitlement check and learning-svc's disagree, the K path now refuses as baseline_required, the shell's own first gate, rather than serving."
+ ],
+ "unproven": [
+  "pnpm --filter @aivo/api-client run api:check was not run: it needs every service's dist build. No changed route has a declared response schema that changes.",
+  "audit:network-policy-render and audit:guardrail-flags-render were not run: helm and kustomize are not installed. I read the files instead. tutor-svc pods get LEARNING_SVC_URL from the aivo-svc-urls ConfigMap (infra/helm/aivo-service/values-production-tutor-svc.yaml, infra/k8s/web/base/svc-urls-configmap.yaml).",
+  "The tutor-svc to learning-svc readiness call is still tested only with learning-svc stubbed at the fetch boundary. I read checkLearnerAccess and confirmed it accepts x-internal-service plus x-service-token with a matching x-tenant-id, but the call has not run against a live learning-svc.",
+  "Whether K packs contain any health or SEL step that the whole-learner serve policy would withhold is not established."
+ ],
+ "checks": [
+  {
+   "command": "apps/web vitest: parent learner [learnerId] tests, canonical-placement-sync, stageRouting, stage-entry",
+   "result": "pass",
+   "detail": "7 files, 144 tests"
+  },
+  {
+   "command": "apps/web vitest: parent-onboarding-routes, parent-learners-canonical-placement, stage dir, stageRouting",
+   "result": "pass",
+   "detail": "73 tests"
+  },
+  {
+   "command": "tests fail on old code: O31 roster route, O3 stageRouting, O30 layout+access, O3 kLessons.ts, e65464b5c gate",
+   "result": "pass",
+   "detail": "Every new case fails with the old code restored. The files were restored afterwards and git status was confirmed clean."
+  },
+  {
+   "command": "apps/mobile jest EditLearner.test.tsx",
+   "result": "pass",
+   "detail": "31 passed"
+  },
+  {
+   "command": "services/tutor-svc tsx --test k-lesson-shell-gates + agent-session-route",
+   "result": "pass",
+   "detail": "61 passed (60 before my fix, plus 1 new)"
+  },
+  {
+   "command": "DATABASE_URL=<scratch> services/tutor-svc tsx --test tests/k-lessons-route.test.ts",
+   "result": "pass",
+   "detail": "15 passed before and after e65464b5c. Scratch role and database dropped."
+  },
+  {
+   "command": "DATABASE_URL=<scratch> learning-svc p04-durable-completion, b11-completion-exactly-once, outbox-assessment-routing, completion-failure-diagnostic",
+   "result": "pass",
+   "detail": "23 passed"
+  },
+  {
+   "command": "tsc --noEmit services/tutor-svc, services/learning-svc",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "Only 2 P2 findings, both in apps/shop, outside this lane"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm i18n:audit, i18n:call-sites, i18n:ui-terms, i18n:single-registry, i18n:surface-copy",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/ci/db-certification.mjs check-manifest; node --test db-certification.test.mjs; verify-candidate-evidence.test.mjs",
+   "result": "pass",
+   "detail": "Manifest matches; self-tests 98/98 and 160/160"
+  },
+  {
+   "command": "pnpm --filter @aivo/api-client run api:check",
+   "result": "not-run",
+   "detail": "needs every service's dist build"
+  }
+ ],
+ "notes": "My one commit is e65464b5c on burn/decisions in /home/user/aivo-dec. It touches only services/tutor-svc/src/lib/k-lesson-shell-gates.ts and services/tutor-svc/tests/k-lesson-shell-gates.test.ts, and was committed with explicit pathspecs; I did not touch other agents' modified files. All ten lane A4 commits match the commit-message rule and carry the trailers. Coordination note: kLessons.ts uses loadAuthorizedLearner from services/tutor-svc/src/lib/scope.ts, which another agent is changing. Re-run tests/k-lessons-route.test.ts after that change lands."
+}

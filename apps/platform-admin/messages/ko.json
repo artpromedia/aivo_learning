@@ -573,7 +573,8 @@
         "settings": "설정 및 연동",
         "corrections": "정정",
         "item-bank": "항목 뱅크",
-        "learning-evidence": "학습 증거"
+        "learning-evidence": "학습 증거",
+        "campaigns": "가격 캠페인"
       },
       "pills": {
         "commandCenter": "커맨드",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "웹훅",
       "url": "웹훅 URL",
-      "empty": "웹훅이 설정되지 않았습니다."
+      "empty": "웹훅이 설정되지 않았습니다.",
+      "resumedNotice": "Webhook이 재개되었습니다.",
+      "pausedNotice": "Webhook이 일시 중지되었습니다.",
+      "readOnlyIntro": "Webhook 엔드포인트 및 전송 원격 측정은 현재 역할에서 읽기 전용입니다.",
+      "updating": "업데이트 중…",
+      "pauseAction": "일시 중지",
+      "resumeAction": "재개",
+      "deliveriesTitle": "최근 전송 내역",
+      "deliveriesTableLabel": "최근 Webhook 전송 내역",
+      "deliveryEvent": "이벤트",
+      "deliveryStatus": "HTTP 상태",
+      "deliveryWebhook": "Webhook 대상",
+      "deliveryTime": "전송 일시"
     },
     "integrations": {
       "empty": "구성된 통합이 없습니다.",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "연결됨",
         "disconnected": "연결 끊김",
-        "error": "오류"
+        "error": "오류",
+        "unknown": "알 수 없음"
       },
       "tableLabel": "통합",
-      "type": "유형"
+      "type": "유형",
+      "openConsole": "통합 운영 열기"
     },
     "notifications": {
       "categories": {
@@ -2091,7 +2106,19 @@
     "unavailable": "소스를 사용할 수 없습니다. 최신 증거를 읽으려면 다시 시도하세요.",
     "forbidden": "이 소스를 읽을 권한이 없습니다.",
     "not_found": "요청한 기록을 찾을 수 없습니다.",
-    "retry": "다시 읽기"
+    "retry": "다시 읽기",
+    "connectionLogs": "연결 실행 로그",
+    "tenantDrilldownRestricted": "테넌트 수준 연결 점검에는 테넌트 읽기 권한이 필요합니다.",
+    "nextPage": "다음 페이지 불러오기",
+    "firstPage": "첫 페이지",
+    "reauthorizationRequiredRetry": "재승인 필요 — 다시 시도하기 전에 학군 관리자의 조치가 필요합니다.",
+    "retryUnsupportedSis": "SIS 파일 가져오기에는 자동 재시도가 지원되지 않습니다. 학군 관리자에게 문의하세요.",
+    "selectConnection": "연결 선택…",
+    "syncTypeLabel": "동기화 모드",
+    "retryReasonLabel": "재시도 사유",
+    "retryReasonPlaceholder": "수동 재시도 사유",
+    "retryingConnection": "대기열에 추가 중…",
+    "retryConnection": "동기화 재시도"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "금액",
       "status": "상태",
       "window": "창",
-      "selectCampaign": "결과와 사용 가능한 조치를 검사하려면 캠페인을 선택하세요."
+      "selectCampaign": "결과와 사용 가능한 조치를 검사하려면 캠페인을 선택하세요.",
+      "financeHandoffNote": "초안 권한만 있음: 저장된 캠페인은 재무 운영 또는 플랫폼 최고 관리자가 단계별 인증으로 검토 및 게시할 때까지 초안 상태로 유지됩니다.",
+      "awaitingFinancePublish": "재무 운영 게시 승인 대기 중"
     },
     "recovery": {
       "title": "결제 처리 복구",
@@ -3483,7 +3512,28 @@
       "title": "제목",
       "freshCountUnavailable": "사용할 수 없음 — 최신 연결 수가 보고되지 않았습니다.",
       "staleCountUnavailable": "사용할 수 없음 — 오래된 연결 수가 보고되지 않았습니다.",
-      "neverSyncedUnavailable": "사용할 수 없음 — 한 번도 동기화되지 않은 연결 수가 보고되지 않았습니다."
+      "neverSyncedUnavailable": "사용할 수 없음 — 한 번도 동기화되지 않은 연결 수가 보고되지 않았습니다.",
+      "postureTitle": "다중 권한 통합 상태",
+      "postureSubtitle": "integration-svc, identity-svc 및 admin-svc가 제공하는 실시간 요약입니다.",
+      "postureLti": "LTI 1.3 학습 관리 시스템",
+      "postureSsoScim": "SSO 및 SCIM 프로비저닝",
+      "postureSisImport": "SIS 및 CSV 가져오기",
+      "postureEdfi": "Ed-Fi / SEDM 내보내기",
+      "ltiSetupTitle": "테넌트 LTI 1.3 설정 및 동적 등록",
+      "ltiSetupSubtitle": "등록된 LTI 플랫폼을 확인하고, 수동 등록을 구성하거나, 테넌트 관리자를 위한 단기 동적 등록 링크를 발급합니다.",
+      "ltiTenantIdLabel": "테넌트 UUID",
+      "ltiLoadButton": "테넌트 LTI 설정 불러오기",
+      "ltiMintDynReg": "동적 등록 링크 발급",
+      "ltiDynRegCreated": "단기 등록 URL이 생성되었습니다:",
+      "ltiToolConfigLabel": "도구 구성 엔드포인트",
+      "ltiRegisteredPlatforms": "등록된 플랫폼",
+      "ltiNoPlatforms": "이 테넌트에 등록된 LTI 1.3 플랫폼이 없습니다.",
+      "ltiRemove": "제거",
+      "ltiRegisterButton": "LTI 플랫폼 등록",
+      "ltiLoadFailed": "해당 테넌트 ID의 LTI 플랫폼을 불러올 수 없습니다.",
+      "ltiCreateFailed": "LTI 플랫폼을 등록할 수 없습니다.",
+      "ltiDynRegFailed": "동적 등록 링크를 발급할 수 없습니다.",
+      "ltiDeleteFailed": "LTI 플랫폼을 제거할 수 없습니다."
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "정식 ID",
         "lifecycle": "수명주기",
         "provider": "공급자",
-        "version": "버전"
+        "version": "버전",
+        "authMode": "인증 방식",
+        "availability": "사용 범위"
       },
       "configureAnother": "다른 구성",
       "configureDescription": "설명 구성",
@@ -3607,7 +3659,11 @@
       "open": "열기",
       "readFailure": "읽기 실패",
       "subtitle": "자막",
-      "title": "제목"
+      "title": "제목",
+      "staticValidated": "정의 검증됨",
+      "publishedVersion": "게시됨 v{version}",
+      "selectedDistrictsCount": "{count}개 학군",
+      "allDistricts": "전체 학군"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "전환이 거부됨",
       "secretReferencesHelp": "쓰기 전용: 저장된 참조 값은 표시되지 않습니다. 교체할 때만 새 참조 값을 입력하세요.",
       "adapterFamily": "어댑터 계열 {family}",
-      "correlationReference": "상관관계 ID {id}"
+      "correlationReference": "상관관계 ID {id}",
+      "versionConflict": "편집하는 동안 다른 사용자가 새 버전을 저장했습니다. 서버 데이터를 새로고침하고 로컬 초안을 유지했습니다.",
+      "rollback": "스냅샷 롤백",
+      "rolledBack": "활성 스냅샷을 v{version}(으)로 롤백했습니다.",
+      "draftValidatedYes": "정의 검증됨",
+      "draftValidatedNo": "초안 미검증",
+      "activeVersionBadge": "게시됨 v{version}",
+      "unpublishedChanges": "초안이 게시된 스냅샷보다 앞서 있음",
+      "policyEffectNote": "게시하면 검증된 스냅샷이 테넌트 연결에 적용됩니다. 일시 중지하면 새 연결과 예약된 동기화가 중단되며 사용 중지 시 정의가 영구 잠깁니다.",
+      "publishReasonLabel": "변경 사유(선택 사항)",
+      "publishReasonPlaceholder": "게시 또는 변경 사유",
+      "publishReferenceLabel": "변경 참조(선택 사항)",
+      "publishReferencePlaceholder": "티켓 또는 RFC 참조",
+      "checkingPreflight": "영향 확인 중…",
+      "checkPreflight": "게시 영향 미리보기",
+      "staticTestNotice": "정적 검증 확인: 외부 공급자 엔드포인트를 호출하지 않고 정의 형식과 어댑터 기능만 검증합니다.",
+      "preflightTitle": "게시 사전 영향 점검",
+      "preflightSummary": "초안 v{version} → 연결 {connections}개 영향, 대기 중인 동기화 작업 {pendingJobs}개.",
+      "reauthorizationWarning": "추가된 OAuth 범위로 인해 학군 관리자가 활성 연결을 다시 승인해야 합니다.",
+      "activeSnapshotTitle": "게시된 스냅샷 v{version}",
+      "secretRefsConfiguredCount": "{count}개 구성됨",
+      "rollbackTitle": "버전 기록 및 롤백",
+      "rollbackHelp": "이전에 게시된 스냅샷을 복원합니다. 비밀 참조는 변경되지 않습니다.",
+      "rollbackTargetLabel": "대상 스냅샷 버전",
+      "rollbackReasonLabel": "롤백 사유",
+      "rollbackReasonPlaceholder": "롤백 사유"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "서버에서 검증되지 않았습니다.",
       "actions": {
         "openDeal": "공개 거래",
-        "retry": "{step} 재시도"
+        "retry": "{step} 재시도",
+        "authorizeOrder": "주문 승인",
+        "requestFulfillment": "프로비저닝 요청"
       },
       "common": {
-        "retry": "다시 해 보다"
+        "retry": "다시 해 보다",
+        "cancel": "취소"
       },
       "empty": {
         "noDeal": "이 리드에 대해 생성된 거래가 없습니다."
@@ -4020,7 +4104,9 @@
       "loading": "거래 로드 중…",
       "notices": {
         "requestAccepted": "{action} 요청이 승인되었습니다.",
-        "wonNotAuthorized": "획득한 리드는 주문을 활성화하기 위한 상업적 승인이 아닙니다."
+        "wonNotAuthorized": "획득한 리드는 주문을 활성화하기 위한 상업적 승인이 아닙니다.",
+        "replayed": "멱등 응답을 재사용했습니다",
+        "financeHandoff": "주문 상업 승인은 재무 운영 또는 플랫폼 최고 관리자 권한이 필요합니다."
       },
       "orders": {
         "active": "활동적인",
@@ -4036,7 +4122,26 @@
         "pending": "보류 중",
         "provisioning": "프로비저닝",
         "suspended": "정지된",
-        "title": "{reference} 주문"
+        "title": "{reference} 주문",
+        "fields": {
+          "authorizationKind": "승인 방식",
+          "authorizationReference": "Stripe 청구서 ID 또는 PO / 송금 참조",
+          "authorizationNote": "승인 메모(선택 사항)",
+          "fulfillmentTarget": "대상 테넌트",
+          "existingTenant": "기존 테넌트",
+          "newTenant": "새 테넌트 생성",
+          "tenantId": "기존 테넌트 ID",
+          "tenantName": "테넌트 조직 이름",
+          "tenantType": "테넌트 유형",
+          "firstAdminName": "최초 관리자 이름",
+          "firstAdminEmail": "최초 관리자 이메일"
+        },
+        "errors": {
+          "referenceRequired": "결제 또는 승인 참조 번호를 입력하세요.",
+          "tenantIdRequired": "기존 테넌트 ID를 입력하세요.",
+          "tenantWriteRequired": "새 테넌트를 생성하려면 테넌트 프로비저닝 권한이 필요합니다.",
+          "firstAdminRequired": "테넌트 이름과 최초 관리자 정보를 입력하세요."
+        }
       },
       "pipeline": {
         "closedLost": "폐쇄 분실",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "제안을 선택하세요.",
           "invalidTerm": "유효한 용어 범위를 입력하세요.",
-          "minimumSeats": "이 제안에는 최소 {minimum} 좌석이 필요합니다."
+          "minimumSeats": "이 제안에는 최소 {minimum} 좌석이 필요합니다.",
+          "signatoryRequired": "견적을 수락한 고객 서명자를 입력하세요."
         },
         "fields": {
           "billing": "청구방법",
@@ -4070,7 +4176,9 @@
           "poReference": "구매 주문 참조",
           "seats": "좌석",
           "termEnd": "임기 종료",
-          "termStart": "학기 시작"
+          "termStart": "학기 시작",
+          "customerSignatory": "고객 서명자",
+          "acceptanceReference": "서명된 주문 또는 이메일 참조(선택 사항)"
         },
         "heading": "인용 부호",
         "issueRevision": "발행 개정판 {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "초안",
         "statusIssued": "발급됨",
         "statusSuperseded": "대체됨",
-        "priceOption": "{label} — {price}/좌석 ({version})"
+        "priceOption": "{label} — {price}/좌석 ({version})",
+        "acceptQuote": "견적 수락",
+        "confirmAcceptance": "수락 확인"
       },
       "recipientKinds": {
         "district": "구역",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "거래 소스를 읽을 수 없습니다. 다시 확인해 보세요.",
         "title": "거래 불가"
+      },
+      "refusals": {
+        "version_conflict": "불러온 이후 거래가 변경되었습니다. 최신 버전으로 새로 고치는 중입니다.",
+        "quote_not_valid": "이 견적 버전이 서버 검증을 통과하지 못했습니다.",
+        "quote_requires_approval": "이 견적을 발행하기 전에 상업 승인이 필요합니다.",
+        "quote_validation_stale": "이 초안을 저장한 이후 가격 또는 카탈로그 조건이 변경되었습니다. 새 버전을 저장하세요.",
+        "quote_expired": "이 견적은 만료되어 더 이상 수락할 수 없습니다.",
+        "quote_superseded": "이 견적은 더 새로운 버전으로 대체되었습니다.",
+        "quote_not_issued": "발행된 견적만 수락할 수 있습니다.",
+        "quote_not_draft": "초안 견적만 발행할 수 있습니다.",
+        "payment_not_verified": "이 주문의 미러링된 Stripe 청구서에 대한 결제 검증에 실패했습니다.",
+        "order_not_authorized": "프로비저닝을 요청하기 전에 이 주문의 상업 승인이 필요합니다.",
+        "order_not_pending": "이 주문은 더 이상 상업 승인 대기 상태가 아닙니다.",
+        "authorization_kind_mismatch": "외상 조건 승인은 청구서 외상 조건 견적에만 유효합니다.",
+        "tenant_already_contracted": "이 테넌트에는 이미 엔터프라이즈 계약 또는 시트 용량이 있습니다. 대신 확장 또는 갱신 견적을 작성하세요.",
+        "tenant_required": "기존 테넌트 ID를 지정하거나 새 고객 테넌트를 생성할 세부 정보를 입력하세요.",
+        "unknown_tenant": "해당 ID의 고객 테넌트가 없습니다.",
+        "idempotency_key_reused": "이 요청 키는 이미 다른 작업에 사용되었습니다. 다시 제출하세요.",
+        "step_up_required": "이 작업을 완료하려면 단계별 인증이 필요합니다."
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "총 월간 반복 매출",
       "accounts": "계정",
       "pastDue": "기한 초과",
-      "canceled": "취소됨"
+      "canceled": "취소됨",
+      "ordersQueue": {
+        "title": "엔터프라이즈 영업 주문",
+        "subtitle": "상업 주문 승인 대기열 — 검증된 Stripe 결제 또는 승인된 외상 조건이 프로비저닝을 활성화합니다.",
+        "filterLabel": "주문 상태",
+        "loadFailed": "영업 주문 대기열을 불러올 수 없습니다.",
+        "referenceRequired": "결제 또는 승인 참조 번호를 입력하세요.",
+        "authorizeAction": "주문 {reference} 승인",
+        "authorizedNotice": "주문 {reference}이(가) 상업 승인되었습니다.",
+        "authorizeFailed": "주문을 승인할 수 없습니다.",
+        "replayed": "멱등 응답을 재사용했습니다",
+        "loading": "주문 대기열을 불러오는 중…",
+        "unavailable": "영업 주문 대기열을 일시적으로 사용할 수 없습니다.",
+        "retry": "다시 시도",
+        "empty": "이 상태에 일치하는 영업 주문이 없습니다.",
+        "openDeal": "거래 열기",
+        "cancel": "취소",
+        "authorize": "승인",
+        "methodLabel": "승인 방식",
+        "paymentMethod": "결제 확인됨",
+        "netTermsMethod": "승인된 외상 조건",
+        "referenceLabel": "Stripe 청구서 ID 또는 PO / 송금 참조",
+        "noteLabel": "메모(선택 사항)",
+        "confirmAuthorize": "승인 확인",
+        "loadingMore": "더 불러오는 중…",
+        "loadMore": "더 불러오기",
+        "statuses": {
+          "pending": "승인 대기 중",
+          "commercially_authorized": "상업 승인됨",
+          "provisioning": "프로비저닝 중",
+          "partially_failed": "부분 실패",
+          "active": "활성",
+          "suspended": "일시 중지됨",
+          "expired": "만료됨",
+          "cancelled": "취소됨",
+          "all": "모든 주문"
+        }
+      }
     },
     "systemHealth": {
       "title": "시스템 상태",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "재인증 보류 해제(다른 승인자 필요)…",
         "requireRecertification": "재인증 필요…",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "흐리게 표시된 작업은 마우스를 올리면 차단 규칙의 이름을 지정합니다. 동일한 활성화 맵 tutor-svc가 적용됩니다(흐리게 표시된 버튼은 누락된 기능이 아니라 규칙입니다). 종료/복원, 스테이지 및 도구 작업은 단계적으로 보호됩니다. rollback_model / retire_adapter는 아직 교사별 모델 아티팩트가 제공되지 않으므로 사용하지 마세요.",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "읽기 전용 시트 - 컨트롤에는 관리 시트(플랫폼 최고 관리자, 보안 및 신뢰)가 필요하며 tutor-svc는 모든 통화를 다시 승인합니다.",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "읽기 전용 시트 — 제어에는 플랫폼 최고 관리자(PLATFORM_ADMIN)가 필요하며 tutor-svc는 모든 호출을 다시 인가합니다.",
         "auditTrail": "감사 추적",
         "everyMutationHereLandsAHashChainedAuditEvent": "여기의 모든 변형은 운영자, 이유 및 결과 상태와 함께 tutor-svc(스위치 전환, 단계 변경, 도구 종료, 사고, 재인증 보류)에 해시 체인 감사 이벤트를 발생시킵니다. 작업 읽기 끝점은 아직 해당 행을 노출하지 않습니다. 이 패널은 고안된 타임라인을 렌더링하는 것 외에는 아무것도 연결하지 않습니다.",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "행 자체(제어, 수명 주기, 도구, 사건)는 현재의 실제 기록입니다. 이 페이지의 tutor-svc에서 실시간으로 읽습니다.",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "인시던트 저장 완료 — tutor-svc에서 확인함",
         "failed": "실패 — {action}: {error}. 상태가 변경되지 않았습니다.",
         "updatedAtLabel": "업데이트 날짜",
-        "markIncidentEllipsis": "인시던트 기록…"
+        "markIncidentEllipsis": "인시던트 기록…",
+        "readOnlyEscalation": "보안 및 신뢰 팀은 이 콘솔에서 읽기 전용 AI 감독 권한만 보유합니다. 튜터 제어, 도구 중지 및 롤아웃 작업은 tutor-svc에서 플랫폼 최고 관리자(PLATFORM_ADMIN)로 제한됩니다."
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "{stages}에서 허용 — 현재 단계는 {stage}입니다.",
         "blockedRecert": "재인증 보류가 설정되어 있습니다. 다른 승인자가 해제할 때까지 상위 단계로 진행할 수 없습니다"
-      }
+      },
+      "escalationBanner": "읽기 전용 모니터링 보기(AI 읽기): tutor-svc는 제어, 도구 및 수명 주기 쓰기를 플랫폼 최고 관리자(PLATFORM_ADMIN)로 제한합니다. 중단, 일시 중지 또는 롤백 요청은 플랫폼 최고 관리자에게 에스컬레이션하세요.",
+      "escalationLink": "감사 로그 검토 →"
     },
     "tutorDetail": {
       "title": "튜터 에이전트 운영",

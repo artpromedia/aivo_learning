@@ -1246,10 +1246,15 @@ describe("every production-reaching workflow is classified and behind its barrie
     assert.match(environmentBindingProblems(file, jobs, INVENTORY.workflows[file]).join("\n"), /email-rail-diagnose\.yml:diagnose holds a production secret without a GitHub Environment \(class operator-diagnostic is not read-only; executes inside production pods/);
     // ...even if it were reclassified as a read-only diagnostic.
     assert.match(environmentBindingProblems(file, jobs, { class: "read-only-diagnostic" }).join("\n"), /executes inside production pods/);
-    // The get/logs reader is the one allowed unbound shape; a mutating command in it is not.
+    // Identity diagnostics now exec into pods and must bind the target Environment.
     const reader = ".github/workflows/identity-auth-diagnose.yml";
     const rjobs = structuredClone(loadWorkflow(reader).jobs);
-    assert.equal(rjobs.diagnose.environment, undefined);
+    assert.equal(rjobs.diagnose.environment, "${{ inputs.environment }}");
+    assert.deepEqual(environmentBindingProblems(reader, rjobs, INVENTORY.workflows[reader]), []);
+    delete rjobs.diagnose.environment;
+    assert.match(environmentBindingProblems(reader, rjobs, INVENTORY.workflows[reader]).join("\n"), /executes inside production pods/);
+    // A get/logs-only reader remains the allowed unbound shape.
+    rjobs.diagnose.steps = [{ run: 'kubectl -n "${NAMESPACE}" logs deploy/identity-svc', env: { KUBE_CONFIG: "${{ secrets.PRODUCTION_KUBE_CONFIG }}" } }];
     assert.deepEqual(environmentBindingProblems(reader, rjobs, INVENTORY.workflows[reader]), []);
     rjobs.diagnose.steps.push({ run: 'kubectl -n "${NAMESPACE}" rollout restart deploy/identity-svc' });
     assert.match(environmentBindingProblems(reader, rjobs, INVENTORY.workflows[reader]).join("\n"), /identity-auth-diagnose\.yml:diagnose holds a production secret without a GitHub Environment/);

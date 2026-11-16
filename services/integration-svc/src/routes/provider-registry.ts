@@ -26,12 +26,13 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { audited } from "@aivo/audit-client";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   integrationConnections,
   integrationProviders,
   integrationProviderTestReceipts,
   integrationProviderVersions,
+  integrationSyncLogs,
   OperationConflictError,
   operationDisplayNames,
   runAdminOperation,
@@ -39,7 +40,12 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
-import { getInstructionalConnector, instructionalProviders } from "../instructional/registry.js";
+import {
+  builtinProviderDefinitions,
+  implementedCapabilitiesForFamily,
+  isInstalledAdapterFamily,
+  redactSecretRefs,
+} from "../lib/provider-policy.js";
 import { integrationRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -78,7 +84,7 @@ async function requirePlatformAdmin(req: any, reply: any): Promise<any | null> {
 
 /** Looks like secret MATERIAL rather than a reference name. */
 function looksLikeInlineSecret(value: string): boolean {
-  return value.length > 64 || /\s/.test(value) === false && /[A-Za-z0-9+/=_-]{40,}/.test(value);
+  return value.length > 64 || (/\s/.test(value) === false && /[A-Za-z0-9+/=_-]{40,}/.test(value));
 }
 
 interface CheckRow {
@@ -91,21 +97,22 @@ interface CheckRow {
 /** Static, server-side validation of one provider definition. */
 export function runProviderChecks(provider: Record<string, any>): CheckRow[] {
   const checks: CheckRow[] = [];
-  const connector = getInstructionalConnector(String(provider.adapterFamily));
+  const family = String(provider.adapterFamily);
+  const installed = isInstalledAdapterFamily(family);
   checks.push({
     key: "adapter_installed",
-    ok: connector !== null,
-    detail: connector
+    ok: installed,
+    detail: installed
       ? `adapter family "${provider.adapterFamily}" is installed`
       : `no installed adapter implements "${provider.adapterFamily}" — a name never installs a vendor`,
   });
 
-  const implemented = connector ? new Set<string>(connector.implementedCapabilities() as string[]) : new Set<string>();
+  const implemented = new Set<string>(implementedCapabilitiesForFamily(family));
   const requested: string[] = Array.isArray(provider.capabilities) ? provider.capabilities.map(String) : [];
   const unsupported = requested.filter((c) => !implemented.has(c));
   checks.push({
     key: "capabilities_subset",
-    ok: connector !== null && unsupported.length === 0,
+    ok: installed && unsupported.length === 0,
     detail:
       unsupported.length === 0
         ? `${requested.length} capability(ies), all implemented by the adapter`
@@ -171,29 +178,57 @@ export function runProviderChecks(provider: Record<string, any>): CheckRow[] {
 
 /** Backfill built-ins from the code registry — identity untouched. */
 export async function ensureBuiltinProviders(db: any): Promise<void> {
-  for (const family of instructionalProviders()) {
-    const connector = getInstructionalConnector(family)!;
+  const now = new Date();
+  for (const def of builtinProviderDefinitions()) {
     await db
       .insert(integrationProviders)
       .values({
-        canonicalId: family,
-        displayName: family.replace(/_/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()),
-        adapterFamily: family,
-        adapterVersion: "builtin-1",
-        authType: "oauth2",
-        capabilities: connector.implementedCapabilities(),
-        requiredScopes: [
-          ...new Set(connector.implementedCapabilities().flatMap((c) => connector.requiredScopes(c))),
-        ],
+        canonicalId: def.canonicalId,
+        displayName: def.displayName,
+        adapterFamily: def.adapterFamily,
+        adapterVersion: def.adapterVersion,
+        authType: def.authType,
+        capabilities: def.capabilities,
+        requiredScopes: def.requiredScopes,
+        approvedOrigins: def.approvedOrigins,
         lifecycle: "PUBLISHED",
         builtin: true,
-        statusEvents: [{ at: new Date().toISOString(), to: "PUBLISHED", reason: "builtin_backfill" }],
+        statusEvents: [{ at: now.toISOString(), to: "PUBLISHED", reason: "builtin_backfill" }],
       })
       .onConflictDoNothing({ target: [integrationProviders.canonicalId] });
+
+    const [row] = await db
+      .select()
+      .from(integrationProviders)
+      .where(eq(integrationProviders.canonicalId, def.canonicalId))
+      .limit(1);
+    if (row && row.lifecycle === "PUBLISHED" && !row.publishedVersionId) {
+      const snapshot = buildSnapshot(row);
+      await db
+        .insert(integrationProviderVersions)
+        .values({
+          providerId: row.id,
+          version: row.version,
+          snapshot,
+          publishedBy: null,
+        })
+        .onConflictDoNothing({ target: [integrationProviderVersions.providerId, integrationProviderVersions.version] });
+      const [ver] = await db
+        .select()
+        .from(integrationProviderVersions)
+        .where(and(eq(integrationProviderVersions.providerId, row.id), eq(integrationProviderVersions.version, row.version)))
+        .limit(1);
+      if (ver) {
+        await db
+          .update(integrationProviders)
+          .set({ publishedVersionId: ver.id })
+          .where(and(eq(integrationProviders.id, row.id), sql`${integrationProviders.publishedVersionId} IS NULL`));
+      }
+    }
   }
 }
 
-function serialize(row: any) {
+function buildSnapshot(row: any) {
   return {
     id: row.id,
     canonicalId: row.canonicalId,
@@ -205,12 +240,57 @@ function serialize(row: any) {
     capabilities: row.capabilities,
     requiredScopes: row.requiredScopes,
     approvedOrigins: row.approvedOrigins,
-    secretRefs: row.secretRefs,
+    ...redactSecretRefs(row.secretRefs),
     healthTestPolicy: row.healthTestPolicy,
     availability: row.availability,
     lifecycle: row.lifecycle,
     version: row.version,
     publishedVersionId: row.publishedVersionId,
+    builtin: row.builtin,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function serialize(
+  row: any,
+  opts: { activeVersion?: any | null; draftValidated?: boolean } = {},
+) {
+  const redaction = redactSecretRefs(row.secretRefs);
+  const activeSnap = opts.activeVersion?.snapshot as Record<string, any> | undefined;
+  return {
+    id: row.id,
+    canonicalId: row.canonicalId,
+    displayName: row.displayName,
+    adapterFamily: row.adapterFamily,
+    adapterVersion: row.adapterVersion,
+    authType: row.authType,
+    configSchema: row.configSchema,
+    capabilities: row.capabilities,
+    requiredScopes: row.requiredScopes,
+    approvedOrigins: row.approvedOrigins,
+    ...redaction,
+    healthTestPolicy: row.healthTestPolicy,
+    availability: row.availability,
+    lifecycle: row.lifecycle,
+    version: row.version,
+    publishedVersionId: row.publishedVersionId,
+    publishedVersion: opts.activeVersion?.version ?? null,
+    activeSnapshot: activeSnap
+      ? {
+          version: opts.activeVersion.version,
+          publishedAt: opts.activeVersion.publishedAt,
+          displayName: activeSnap.displayName ?? row.displayName,
+          capabilities: Array.isArray(activeSnap.capabilities) ? activeSnap.capabilities : [],
+          requiredScopes: Array.isArray(activeSnap.requiredScopes) ? activeSnap.requiredScopes : [],
+          approvedOrigins: Array.isArray(activeSnap.approvedOrigins) ? activeSnap.approvedOrigins : [],
+          availability: activeSnap.availability ?? { mode: "all", tenantIds: [] },
+        }
+      : null,
+    draftValidated:
+      opts.draftValidated ??
+      row.lifecycle === "VALIDATED",
+    draftHasUnpublishedChanges:
+      opts.activeVersion != null && Number(row.version) > Number(opts.activeVersion.version),
     builtin: row.builtin,
     updatedAt: row.updatedAt,
   };
@@ -282,9 +362,18 @@ interface ProviderMutation {
   diff?: { field: string; before: string | null; after: string | null }[];
 }
 
+function diffSets(prev: unknown, next: unknown): { added: string[]; removed: string[] } {
+  const prevSet = new Set(Array.isArray(prev) ? prev.map(String) : []);
+  const nextSet = new Set(Array.isArray(next) ? next.map(String) : []);
+  return {
+    added: [...nextSet].filter((s) => !prevSet.has(s)),
+    removed: [...prevSet].filter((s) => !nextSet.has(s)),
+  };
+}
+
 export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): void {
   /**
-   * Provider create/publish run through @aivo/db runAdminOperation
+   * Provider create/publish/rollback run through @aivo/db runAdminOperation
    * (redesign addendum C2): the registry write, a hash-chained
    * admin_audit_log row and the operation_receipts row commit in ONE
    * transaction on the platform database — an audit failure rolls the
@@ -359,6 +448,80 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
     return reply.code(spec.status).send(bodyOf(out.result, out.operation, out.receipt));
   }
 
+  async function computePreflight(executor: any, row: any) {
+    const versionRow = row.publishedVersionId
+      ? (
+          await executor
+            .select()
+            .from(integrationProviderVersions)
+            .where(eq(integrationProviderVersions.id, row.publishedVersionId))
+            .limit(1)
+        )[0] ?? null
+      : null;
+
+    const conns: Array<{ id: string; status: string }> = await executor
+      .select({ id: integrationConnections.id, status: integrationConnections.status })
+      .from(integrationConnections)
+      .where(eq(integrationConnections.connectorId, row.canonicalId));
+
+    const statusBreakdown: Record<string, number> = {};
+    for (const c of conns) {
+      const s = String(c.status);
+      statusBreakdown[s] = (statusBreakdown[s] ?? 0) + 1;
+    }
+
+    let pendingSyncJobs = 0;
+    if (conns.length > 0) {
+      const [{ n: pending }] = await executor
+        .select({ n: sql<number>`count(*)` })
+        .from(integrationSyncLogs)
+        .where(
+          and(
+            inArray(
+              integrationSyncLogs.connectionId,
+              conns.map((c) => c.id),
+            ),
+            inArray(integrationSyncLogs.status, ["pending", "running"]),
+          ),
+        );
+      pendingSyncJobs = Number(pending ?? 0);
+    }
+
+    const prevSnap = (versionRow?.snapshot as Record<string, any> | undefined) ?? null;
+    const scopeDelta = diffSets(prevSnap?.requiredScopes ?? [], row.requiredScopes);
+    const capabilityDelta = diffSets(prevSnap?.capabilities ?? [], row.capabilities);
+    const originsDelta = diffSets(prevSnap?.approvedOrigins ?? [], row.approvedOrigins);
+
+    const [passingReceipt] = await executor
+      .select({ id: integrationProviderTestReceipts.id })
+      .from(integrationProviderTestReceipts)
+      .where(
+        and(
+          eq(integrationProviderTestReceipts.providerId, row.id),
+          eq(integrationProviderTestReceipts.version, row.version),
+          eq(integrationProviderTestReceipts.outcome, "passed"),
+        ),
+      )
+      .limit(1);
+
+    const activeCount = (statusBreakdown.active ?? 0) + (statusBreakdown.authorized ?? 0) + (statusBreakdown.syncing ?? 0);
+    return {
+      providerId: row.id,
+      canonicalId: row.canonicalId,
+      lifecycle: row.lifecycle,
+      currentVersion: row.version,
+      publishedVersion: versionRow?.version ?? null,
+      draftValidated: Boolean(passingReceipt),
+      affectedConnections: conns.length,
+      connectionStatuses: statusBreakdown,
+      pendingSyncJobs,
+      scopeDelta,
+      capabilityDelta,
+      originsDelta,
+      reauthorizationRequired: scopeDelta.added.length > 0 && activeCount > 0,
+    };
+  }
+
   app.get(
     "/api/platform/providers",
     { schema: { response: { 200: LOOSE } } },
@@ -368,7 +531,45 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
       if (!db) return reply.code(503).send({ error: "database unavailable", code: "temporarily_unavailable", retryable: true });
       await ensureBuiltinProviders(db);
       const rows = await db.select().from(integrationProviders).orderBy(integrationProviders.canonicalId);
-      return { providers: rows.map(serialize) };
+      const versionIds = rows
+        .map((r: any) => r.publishedVersionId)
+        .filter((id: any): id is string => typeof id === "string" && id.length > 0);
+      const versionMap = new Map<string, any>();
+      if (versionIds.length > 0) {
+        const versions = await db
+          .select()
+          .from(integrationProviderVersions)
+          .where(inArray(integrationProviderVersions.id, versionIds));
+        for (const v of versions) versionMap.set(String(v.id), v);
+      }
+      const passedReceipts = rows.length > 0
+        ? await db
+            .select({
+              providerId: integrationProviderTestReceipts.providerId,
+              version: integrationProviderTestReceipts.version,
+            })
+            .from(integrationProviderTestReceipts)
+            .where(
+              and(
+                inArray(
+                  integrationProviderTestReceipts.providerId,
+                  rows.map((r: any) => r.id),
+                ),
+                eq(integrationProviderTestReceipts.outcome, "passed"),
+              ),
+            )
+        : [];
+      const validatedKeys = new Set(passedReceipts.map((r: any) => `${r.providerId}:${r.version}`));
+      return {
+        providers: rows.map((r: any) =>
+          serialize(r, {
+            activeVersion: r.publishedVersionId ? (versionMap.get(String(r.publishedVersionId)) ?? null) : null,
+            draftValidated:
+              r.lifecycle === "VALIDATED" ||
+              validatedKeys.has(`${r.id}:${r.version}`),
+          }),
+        ),
+      };
     },
   );
 
@@ -392,7 +593,7 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
       }
       if (!body.displayName) return reply.code(400).send({ error: "displayName is required" });
       // A new vendor protocol requires an implemented adapter FIRST.
-      if (!getInstructionalConnector(String(body.adapterFamily))) {
+      if (!isInstalledAdapterFamily(String(body.adapterFamily))) {
         return reply.code(422).send({
           error: "adapter_not_installed",
           detail: "Only an installed, contract-tested adapter family can be configured — publishing a name or URL never installs a vendor.",
@@ -443,7 +644,7 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
               row,
               resourceId: row.id,
               resourceName: row.displayName,
-              body: { provider: serialize(row) },
+              body: { provider: serialize(row, { draftValidated: false }) },
               auditDetails: { canonicalId: row.canonicalId, adapterFamily: row.adapterFamily },
             };
           } catch (err: any) {
@@ -476,7 +677,48 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
         .where(eq(integrationProviderTestReceipts.providerId, row.id))
         .orderBy(desc(integrationProviderTestReceipts.ranAt))
         .limit(10);
-      return { provider: serialize(row), receipts };
+      const versions = await db
+        .select()
+        .from(integrationProviderVersions)
+        .where(eq(integrationProviderVersions.providerId, row.id))
+        .orderBy(desc(integrationProviderVersions.version))
+        .limit(20);
+      const activeVersion = row.publishedVersionId
+        ? versions.find((v: any) => String(v.id) === String(row.publishedVersionId)) ?? null
+        : null;
+      const draftValidated =
+        row.lifecycle === "VALIDATED" ||
+        receipts.some((rec: any) => rec.outcome === "passed" && Number(rec.version) === Number(row.version));
+      return {
+        provider: serialize(row, { activeVersion, draftValidated }),
+        receipts,
+        versions: versions.map((v: any) => ({
+          id: v.id,
+          version: v.version,
+          publishedBy: v.publishedBy,
+          publishedAt: v.publishedAt,
+          capabilities: Array.isArray((v.snapshot as any)?.capabilities) ? (v.snapshot as any).capabilities : [],
+          requiredScopes: Array.isArray((v.snapshot as any)?.requiredScopes) ? (v.snapshot as any).requiredScopes : [],
+          approvedOrigins: Array.isArray((v.snapshot as any)?.approvedOrigins) ? (v.snapshot as any).approvedOrigins : [],
+        })),
+      };
+    },
+  );
+
+  app.get(
+    "/api/platform/providers/:providerId/preflight",
+    { schema: { response: { 200: LOOSE, 404: LOOSE } } },
+    async (req: any, reply: any) => {
+      const user = await requirePlatformAdmin(req, reply);
+      if (!user) return;
+      if (!db) return reply.code(503).send({ error: "database unavailable", code: "temporarily_unavailable", retryable: true });
+      const [row] = await db
+        .select()
+        .from(integrationProviders)
+        .where(eq(integrationProviders.id, req.params.providerId))
+        .limit(1);
+      if (!row) return reply.code(404).send({ error: "Provider not found" });
+      return computePreflight(db, row);
     },
   );
 
@@ -501,13 +743,13 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
         .limit(1);
       if (!row) return reply.code(404).send({ error: "Provider not found" });
       if (row.lifecycle === "RETIRED") {
-        return reply.code(409).send({ error: "provider_retired" });
+        return reply.code(409).send({ error: "provider_retired", code: "provider_retired" });
       }
       // Optimistic versioning: the caller edits the version they read.
       if (typeof body.version !== "number" || body.version !== row.version) {
-        return reply.code(409).send({ error: "version_conflict", currentVersion: row.version });
+        return reply.code(409).send({ error: "version_conflict", code: "version_conflict", currentVersion: row.version });
       }
-      if (body.adapterFamily && !getInstructionalConnector(String(body.adapterFamily))) {
+      if (body.adapterFamily && !isInstalledAdapterFamily(String(body.adapterFamily))) {
         return reply.code(422).send({ error: "adapter_not_installed" });
       }
       const now = new Date();
@@ -526,7 +768,7 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
       const patch: Record<string, unknown> = {};
       for (const key of editable) if (key in body) patch[key] = body[key];
       // Any edit invalidates prior validation; the PUBLISHED snapshot the
-      // fleet uses stays immutable until the next publish.
+      // fleet uses stays immutable on publishedVersionId until the next publish.
       const nextLifecycle =
         row.lifecycle === "PUBLISHED" || row.lifecycle === "PAUSED" ? row.lifecycle : "NEEDS_CONFIGURATION";
       const [updated] = await db
@@ -536,14 +778,29 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
           lifecycle: nextLifecycle,
           version: row.version + 1,
           statusEvents: sql`${integrationProviders.statusEvents} || ${JSON.stringify([
-            { at: now.toISOString(), actorId: user.sub ?? null, reason: "edited", fields: Object.keys(patch) },
+            {
+              at: now.toISOString(),
+              actorId: user.sub ?? null,
+              reason: "edited",
+              draftStale: row.lifecycle === "PUBLISHED" || row.lifecycle === "PAUSED",
+              fields: Object.keys(patch),
+            },
           ])}::jsonb`,
           updatedAt: now,
         })
         .where(and(eq(integrationProviders.id, row.id), eq(integrationProviders.version, row.version)))
         .returning();
-      if (!updated) return reply.code(409).send({ error: "version_conflict" });
-      return { provider: serialize(updated) };
+      if (!updated) return reply.code(409).send({ error: "version_conflict", code: "version_conflict" });
+      const activeVersion = updated.publishedVersionId
+        ? (
+            await db
+              .select()
+              .from(integrationProviderVersions)
+              .where(eq(integrationProviderVersions.id, updated.publishedVersionId))
+              .limit(1)
+          )[0] ?? null
+        : null;
+      return { provider: serialize(updated, { activeVersion, draftValidated: false }) };
     },
   );
 
@@ -593,7 +850,12 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
           updatedAt: now,
         })
         .where(eq(integrationProviders.id, row.id));
-      return { receipt, lifecycle: nextLifecycle };
+      return {
+        receipt,
+        lifecycle: nextLifecycle,
+        mode: "static",
+        connectivityProbed: false,
+      };
     },
   );
 
@@ -620,6 +882,25 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
         // Only a definition with a PASSING test publishes.
         return reply.code(409).send({ error: "not_validated", code: "not_validated", lifecycle: row.lifecycle });
       }
+      const [preCheckReceipt] = await db
+        .select({ id: integrationProviderTestReceipts.id })
+        .from(integrationProviderTestReceipts)
+        .where(
+          and(
+            eq(integrationProviderTestReceipts.providerId, row.id),
+            eq(integrationProviderTestReceipts.version, row.version),
+            eq(integrationProviderTestReceipts.outcome, "passed"),
+          ),
+        )
+        .limit(1);
+      if (!preCheckReceipt) {
+        return reply.code(409).send({
+          error: "not_validated",
+          code: "not_validated",
+          lifecycle: row.lifecycle,
+          detail: "Run a passing validation test on the current draft version before publishing.",
+        });
+      }
       const note = parseNote((req.body ?? {}) as Record<string, unknown>);
       if ("error" in note) return reply.code(400).send(note);
 
@@ -637,7 +918,7 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
         status: 200,
         idempotencyRoute: `integration.providers.publish:${row.id}`,
         mutate: async (tx) => {
-          // Re-read under a row lock: the lifecycle and version checked
+          // Re-read under a row lock: the lifecycle and passing receipt checked
           // above must still hold when the snapshot is taken.
           const [current] = await tx
             .select()
@@ -652,8 +933,27 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
               lifecycle: current?.lifecycle ?? null,
             });
           }
+          const [passingReceipt] = await tx
+            .select({ id: integrationProviderTestReceipts.id })
+            .from(integrationProviderTestReceipts)
+            .where(
+              and(
+                eq(integrationProviderTestReceipts.providerId, current.id),
+                eq(integrationProviderTestReceipts.version, current.version),
+                eq(integrationProviderTestReceipts.outcome, "passed"),
+              ),
+            )
+            .limit(1);
+          if (!passingReceipt) {
+            throw new OperationConflictError("draft edited after last test", {
+              error: "not_validated",
+              code: "not_validated",
+              lifecycle: current.lifecycle,
+            });
+          }
+
           const now = new Date();
-          const snapshot = serialize(current);
+          const snapshot = buildSnapshot(current);
           const [versionRow] = await tx
             .insert(integrationProviderVersions)
             .values({ providerId: current.id, version: current.version, snapshot, publishedBy: user.sub ?? null })
@@ -679,11 +979,26 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
             removed: [...prevScopes].filter((s) => !nextScopes.has(s)),
           };
 
+          const resolvedVersionRow =
+            versionRow ??
+            (
+              await tx
+                .select()
+                .from(integrationProviderVersions)
+                .where(
+                  and(
+                    eq(integrationProviderVersions.providerId, current.id),
+                    eq(integrationProviderVersions.version, current.version),
+                  ),
+                )
+                .limit(1)
+            )[0];
+
           const [updated] = await tx
             .update(integrationProviders)
             .set({
               lifecycle: "PUBLISHED",
-              publishedVersionId: versionRow?.id ?? current.publishedVersionId,
+              publishedVersionId: resolvedVersionRow?.id ?? current.publishedVersionId,
               statusEvents: sql`${integrationProviders.statusEvents} || ${JSON.stringify([
                 { at: now.toISOString(), to: "PUBLISHED", actorId: user.sub ?? null, version: current.version },
               ])}::jsonb`,
@@ -696,17 +1011,150 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
             row: updated,
             resourceId: updated.id,
             resourceName: updated.displayName,
-            body: { provider: serialize(updated), affectedConnections: affected, scopeDelta },
+            body: {
+              provider: serialize(updated, { activeVersion: resolvedVersionRow ?? null, draftValidated: true }),
+              affectedConnections: affected,
+              scopeDelta,
+            },
             auditDetails: {
               canonicalId: updated.canonicalId,
               version: current.version,
-              publishedVersionId: versionRow?.id ?? current.publishedVersionId ?? null,
+              publishedVersionId: resolvedVersionRow?.id ?? current.publishedVersionId ?? null,
               affectedConnections: affected,
               scopeDelta,
             },
             diff: [
               { field: "lifecycle", before: current.lifecycle, after: "PUBLISHED" },
               { field: "publishedVersion", before: prevPublished ? String(prevPublished.version) : null, after: String(current.version) },
+            ],
+          };
+        },
+      });
+    },
+  );
+
+  app.post(
+    "/api/platform/providers/:providerId/rollback",
+    {
+      schema: { body: LOOSE, response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE } },
+      ...audited("integration.provider.rolled_back", {
+        entityType: "integration_provider",
+        entityId: (r) => String((r.params as { providerId?: string })?.providerId ?? ""),
+      }),
+    },
+    async (req: any, reply: any) => {
+      const user = await requirePlatformAdmin(req, reply);
+      if (!user) return;
+      if (!db) return reply.code(503).send({ error: "database unavailable", code: "temporarily_unavailable", retryable: true });
+      const body = (req.body ?? {}) as Record<string, any>;
+      const targetVersion = Number(body.targetVersion);
+      if (!Number.isInteger(targetVersion) || targetVersion < 1) {
+        return reply.code(400).send({ error: "targetVersion must be a positive integer", code: "invalid_target_version" });
+      }
+      const note = parseNote(body);
+      if ("error" in note) return reply.code(400).send(note);
+
+      const [row] = await db
+        .select()
+        .from(integrationProviders)
+        .where(eq(integrationProviders.id, req.params.providerId))
+        .limit(1);
+      if (!row) return reply.code(404).send({ error: "Provider not found" });
+      if (row.lifecycle === "RETIRED") {
+        return reply.code(409).send({ error: "provider_retired", code: "provider_retired" });
+      }
+      const [targetVer] = await db
+        .select()
+        .from(integrationProviderVersions)
+        .where(
+          and(
+            eq(integrationProviderVersions.providerId, row.id),
+            eq(integrationProviderVersions.version, targetVersion),
+          ),
+        )
+        .limit(1);
+      if (!targetVer) {
+        return reply.code(404).send({ error: "target_version_not_found", code: "target_version_not_found" });
+      }
+
+      if (!(await verifyStepUpViaIdentity(req.headers, user, PROVIDER_STEP_UP.scope))) {
+        return stepUpRequired(reply, "integration.provider.publish");
+      }
+
+      return runProviderOperation(req, reply, user, {
+        capability: "integration.provider.publish",
+        actionLabel: "Rollback LMS provider version",
+        auditAction: "integration.provider.rolled_back",
+        note,
+        status: 200,
+        idempotencyRoute: `integration.providers.rollback:${row.id}:${targetVersion}`,
+        mutate: async (tx) => {
+          const [current] = await tx
+            .select()
+            .from(integrationProviders)
+            .where(eq(integrationProviders.id, row.id))
+            .for("update")
+            .limit(1);
+          if (!current || current.lifecycle === "RETIRED") {
+            throw new OperationConflictError("provider cannot roll back", {
+              error: "provider_retired",
+              code: "provider_retired",
+            });
+          }
+          const snap = (targetVer.snapshot as Record<string, any>) ?? {};
+          const now = new Date();
+          const newDraftVersion = Number(current.version) + 1;
+          const [updated] = await tx
+            .update(integrationProviders)
+            .set({
+              displayName: typeof snap.displayName === "string" ? snap.displayName : current.displayName,
+              capabilities: Array.isArray(snap.capabilities) ? snap.capabilities : current.capabilities,
+              requiredScopes: Array.isArray(snap.requiredScopes) ? snap.requiredScopes : current.requiredScopes,
+              approvedOrigins: Array.isArray(snap.approvedOrigins) ? snap.approvedOrigins : current.approvedOrigins,
+              availability: snap.availability ?? current.availability,
+              lifecycle: "PUBLISHED",
+              publishedVersionId: targetVer.id,
+              version: newDraftVersion,
+              statusEvents: sql`${integrationProviders.statusEvents} || ${JSON.stringify([
+                {
+                  at: now.toISOString(),
+                  to: "PUBLISHED",
+                  actorId: user.sub ?? null,
+                  reason: "rolled_back",
+                  restoredVersion: targetVersion,
+                },
+              ])}::jsonb`,
+              updatedAt: now,
+            })
+            .where(eq(integrationProviders.id, current.id))
+            .returning();
+
+          const [{ n: affectedConnections }] = await tx
+            .select({ n: sql<number>`count(*)` })
+            .from(integrationConnections)
+            .where(eq(integrationConnections.connectorId, current.canonicalId));
+          const scopeDelta = diffSets(current.requiredScopes, snap.requiredScopes ?? []);
+
+          return {
+            row: updated,
+            resourceId: updated.id,
+            resourceName: updated.displayName,
+            body: {
+              provider: serialize(updated, { activeVersion: targetVer, draftValidated: false }),
+              restoredVersion: targetVersion,
+              affectedConnections: Number(affectedConnections ?? 0),
+              scopeDelta,
+            },
+            auditDetails: {
+              canonicalId: updated.canonicalId,
+              restoredVersion: targetVersion,
+              publishedVersionId: targetVer.id,
+              affectedConnections: Number(affectedConnections ?? 0),
+              scopeDelta,
+            },
+            diff: [
+              { field: "publishedVersionId", before: current.publishedVersionId ?? null, after: targetVer.id },
+              { field: "restoredVersion", before: String(current.version), after: String(targetVersion) },
             ],
           };
         },
@@ -748,18 +1196,31 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
           .from(integrationConnections)
           .where(eq(integrationConnections.connectorId, row.canonicalId));
         const now = new Date();
+        const reason = typeof req.body?.reason === "string" ? req.body.reason.trim().slice(0, 500) : null;
         const [updated] = await db
           .update(integrationProviders)
           .set({
             lifecycle: t.to,
             statusEvents: sql`${integrationProviders.statusEvents} || ${JSON.stringify([
-              { at: now.toISOString(), from: row.lifecycle, to: t.to, actorId: user.sub ?? null },
+              { at: now.toISOString(), from: row.lifecycle, to: t.to, actorId: user.sub ?? null, ...(reason ? { reason } : {}) },
             ])}::jsonb`,
             updatedAt: now,
           })
           .where(eq(integrationProviders.id, row.id))
           .returning();
-        return { provider: serialize(updated), affectedConnections: Number(affectedConnections ?? 0) };
+        const activeVersion = updated.publishedVersionId
+          ? (
+              await db
+                .select()
+                .from(integrationProviderVersions)
+                .where(eq(integrationProviderVersions.id, updated.publishedVersionId))
+                .limit(1)
+            )[0] ?? null
+          : null;
+        return {
+          provider: serialize(updated, { activeVersion }),
+          affectedConnections: Number(affectedConnections ?? 0),
+        };
       },
     );
   }

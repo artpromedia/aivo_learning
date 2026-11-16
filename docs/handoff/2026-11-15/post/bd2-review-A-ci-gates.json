@@ -1,0 +1,171 @@
+{
+ "ok": true,
+ "summary": "I reviewed all seven Lane A commits (ca87ac542, 13ce74d65, ba84eb50d, 30ceb232a, 77d070dfe, 14ca06a88, febe0ee24), re-ran their checks, and put the old code back to see the tests fail for T12, T6, X18, X1 and H7. The core work holds. Five defects needed follow-up commits, all now on burn/deferred in /home/user/aivo-land. Nothing was pushed.\n\nThe most serious one was in H7. The guard compared only journal entries (tag, idx and `when`). A branch that edits a migration main already has keeps the same journal entry, so a staging migrate from that branch would pass the guard. It would then apply the branch's SQL under main's tag, and that migration never re-runs when main's version lands. Fixed in 6e2cd3ece.\n\nThe other four:\n- S23: the map's test only checked that step names existed (709bfa6b8).\n- T6: the count check missed forms like \"34-case\" (b7045e036).\n- X18: stale script paths in the matrix and schema (b086d3f09).\n- T12: the fan-in execution test passed silently when jq was missing (b45c09a69).\n\nNo commit includes another agent's files. Every message matches the rule and carries the trailers. No secret value was printed. Nothing implements an open item in decision-sheet.md.",
+ "items": [
+  {
+   "id": "T12",
+   "state": "closed",
+   "what": "Confirmed. The ci.yml verify and db-certification fan-ins and the security.yml security-gate fan-in now parse the needs results into a variable under set -euo pipefail and refuse an empty verdict.\n- The process-substitution form is gone from every needs fan-in. The ops-drill workflows parse needs in Node, and the security.yml kubeconform loop has its own found=0 guard.\n- With the old workflows put back, the new workspace-shards test fails. With the empty-verdict check removed from security-gate, it fails too.\n- Review follow-up: the executing half used to return early, and pass, when jq was missing. Under CI it now fails instead.",
+   "commits": [
+    "ca87ac542",
+    "b45c09a69"
+   ]
+  },
+  {
+   "id": "T1",
+   "state": "closed",
+   "what": "Confirmed. The workflow was not changed. The test asserts the exact condition `github.event_name != 'workflow_dispatch' || inputs.environment == ''` and evaluates it for:\n- pull_request, push, merge_group, schedule and a hand-dispatched CI call (the cycle runs);\n- operator staging and production dispatches (the cycle is skipped).\n\nThe suite now runs in verify-static. It passes locally (12/12) with no token or network.",
+   "commits": [
+    "13ce74d65"
+   ]
+  },
+  {
+   "id": "T6",
+   "state": "closed",
+   "what": "Confirmed. The leg comments point at db-certification-manifest.json and state no counts, and the self-test fails on the old ci.yml.\n\nReview follow-up: the pattern only caught \"<digits> suites/cases\". It now also catches hyphenated counts (\"34-case floor\"), \"tests\", and spelled-out numbers. A planted \"34-case floor\" comment makes it fail; the committed ci.yml passes (98/98).",
+   "commits": [
+    "ba84eb50d",
+    "b7045e036"
+   ]
+  },
+  {
+   "id": "X18",
+   "state": "closed",
+   "what": "Confirmed:\n- COMM-011 SAFETY_MODERATOR_EMAIL is in the matrix, backed by comms-svc's boot contract and by helm values for both environments.\n- The parity script is a faithful port of 8e070a96d (only import paths differ) and runs in verify-static. Its self-test fails on the old matrix (4 of 9).\n- secret-preflight.test.mjs passes 27/27, and the matrix validates against the schema with ajv 8.20.0.\n- mobile-store-identity.test.mjs, another matrix consumer, passes 15/15.\n- check-env.mjs against an empty production environment: 6 new MISSING rows, as expected for the new boot-required rows, and no row changes verdict. No CI or deploy workflow runs check-env.\n\nReview follow-up: the schema descriptions of bootContracts and bootEnforcement, and DB-002's bootEnforcement text, named scripts/env/boot-contract-parity.mjs, which does not exist. They now name scripts/ci/.",
+   "commits": [
+    "30ceb232a",
+    "b086d3f09"
+   ],
+   "remains": "An operator still has to confirm the safety@ inboxes are staffed. No repository test can show that."
+  },
+  {
+   "id": "H7",
+   "state": "closed",
+   "what": "The guard's shape is right:\n- staging only;\n- runs before any cluster access;\n- covers migrate, backfill-journal and backfill-journal-heal;\n- fails closed when main cannot be read;\n- the override defaults to false, only migrations.yml migrate-staging passes it, and production refuses it.\n\nNo other caller is affected. deploy-staging and deploy-production call the reusable workflow only with verify_only or verify_pending, which skip the guard. The migrate-staging caller inherits contents: read.\n\nReview defect, fixed: the guard compared only tag, idx and `when`, so a ref that edits a migration main already has passed it. The guard now also reads main's contents-API listing of packages/db/drizzle (one call, git blob shas). It refuses a same-tag entry whose <tag>.sql differs from main's or is missing on either side. An unreadable listing, or one at the API's 1000-entry directory limit, fails closed.\n\nTests: the new tests cover the blob id, the listing parser, an edited migration through the CLI and through the guard shell with a stub gh, and a missing listing. Three tests fail on 77d070dfe; 11/11 pass now.\n\nRun against the real main (1a2165876): with 0410 removed from this branch's journal, all 410 SQL files match main (exit 0). With 0410 present, it is reported absent (exit 1).\n\nproduction-mutation-graph (53), reusable-workflow-permissions (8), migrations-workflow-events (4) and actionlint all pass.",
+   "commits": [
+    "77d070dfe",
+    "6e2cd3ece"
+   ]
+  },
+  {
+   "id": "X1",
+   "state": "closed",
+   "what": "Confirmed:\n- Both workflows run zricethezav/gitleaks:v8.30.1 pinned by sha256 digest.\n- .gitleaks.toml sets useDefault = true and has no global allowlist.\n- Every allowlist targets exactly one rule. The high-confidence rules are allowlisted only file by file, and the prose entries match one file and the exact words.\n\nRe-run here with the v8.30.1 binary taken from the pinned image, on a git archive of HEAD:\n- default rules with no allowlist: 4,005 findings;\n- the committed config: no leaks;\n- the config self-test: 9/9 including the canaries, and 6 of 8 fail on the old config.\n\nAlso checked:\n- The broad generic-api-key test-path patterns hide only two files outside test-named files (e2e/utils/ix03-stack/client.ts line 36 and services/family-svc/test/helpers/learner-read-matrix.ts line 282). Read with values masked, they are local e2e stack constants and a role label, not credentials.\n- One worry was a full checkout scanning .git. A planted GitHub token in .git/config is not reported, while the same text outside .git is, so `detect --no-git` skips .git.\n- No finding could be a live credential, so nothing goes to an operator for rotation.",
+   "commits": [
+    "14ca06a88"
+   ],
+   "remains": "The redacted token, which is expired, is still in git history, because the scan never covers history (G-037). The digest-pinned docker pull and the docker cp canary step will first be proven in a real CI run."
+  },
+  {
+   "id": "S23",
+   "state": "closed",
+   "what": "Confirmed:\n- docs/ci/run-ci-locally.md maps every check S23 lists to a real step.\n- The two checks that had no CI step now run in verify-static: the Dockerfile build-context self-test, and actionlint v1.7.12 pinned by sha256. actionlint passes on every workflow here.\n- @aivo/db, which carries the testcontainers suite, is in the identity-svc verify-test shard, and its vitest config includes src/__tests__.\n\nReview defect, fixed: ci-check-map.test.mjs only checked that the workflow, job and step names existed and that the required-context column was right. A step that kept its name but stopped running the check, or gained an `if:`, still passed. Each row must now match exactly one command rule:\n- the step's run text and env carry the check's command, the 8 GB NODE_OPTIONS heap, or AIVO_REQUIRE_RESTORE_DRILL_TESTS=1;\n- neither the step nor its job has a condition;\n- exactly one shard tests @aivo/db.\n\nLowering the typecheck heap to 4096 makes the test fail; 4/4 pass now.",
+   "commits": [
+    "febe0ee24",
+    "709bfa6b8"
+   ],
+   "remains": "infra-integration, model-plane-network-policy (ci:k8s-validate) and coverage-matrix run on every PR but block no merge, because no required context depends on them. Whether to make them required is a CI-owner decision (see newItems)."
+  }
+ ],
+ "corrections": [
+  "H7 (6e2cd3ece): the guard missed a ref that edits a migration main already has under the same tag. A staging migrate from such a ref would apply and record the edited SQL. The guard now compares migration-file blob shas against main's contents-API listing and fails closed on an unreadable or possibly truncated listing.",
+  "S23 (709bfa6b8): the map's self-test proved only that step names existed. It now requires each mapped step to run its check's command or env, without a step or job condition, and checks that the testcontainers suite actually reaches a verify-test shard.",
+  "T6 (b7045e036): the count pattern missed hyphenated counts (\"34-case floor\"), \"N tests\" and spelled-out numbers.",
+  "X18 (b086d3f09): the credential-matrix schema descriptions and DB-002's bootEnforcement text named scripts/env/boot-contract-parity.mjs, which does not exist on this branch. They now name scripts/ci/.",
+  "T12 (b45c09a69): the fan-in execution test passed silently when jq was absent. It now fails under CI."
+ ],
+ "newItems": [
+  "CI owner decision (carried over from Lane A's report): infra-integration, model-plane-network-policy (pnpm ci:k8s-validate) and coverage-matrix run on every PR, but no required context depends on them. Options: add them to verify's needs, make them required contexts, or leave them advisory. Recommended default: add model-plane-network-policy and coverage-matrix to verify's needs once their recent main runs are green.",
+  "Secret scanning never covers git history (gitleaks --no-git, G-037), so the expired download token redacted in docs/redesign/round2/d2-highlights-handoff-export.md is still in history. Option: a scheduled `gitleaks git` job on the pinned image, after triaging history.",
+  "The H7 guard's listing check depends on the GitHub contents API listing at most 1,000 entries per directory. packages/db/drizzle has 413 today; once it reaches 1,000, staging migrate fails closed until the guard switches to the git trees API.",
+  "The 8e070a96d changes to check-env.mjs, which make env:check:production share the secret preflight's row rules (per-environment status, deprecated and conditional rows, name overrides), were not ported. env:check:production therefore still judges rows differently from the preflight. This is outside the CI lane (scripts/env/)."
+ ],
+ "unproven": [
+  "The H7 guard's two `gh api` reads (main's journal in raw media type, and the drizzle directory listing) have run only against a stub gh in tests. I did read the real listing from main through gh here, and the script judged it correctly. The first staging dispatch proves the reads inside the workflow with github.token.",
+  "The X1 workflow steps (the digest-pinned docker run, and the docker create/cp that feeds the canary self-test) were proven only with the binary extracted from the same image. The first CI run proves them there.",
+  "verify-static's new actionlint step downloads from github.com on the runner. It is checksum-pinned, but its first CI run proves the download.",
+  "The gitleaks canary step in gitleaks.yml uses the runner's own node and python3 (tomllib, PyYAML) without setup steps, as verify-static already does. Not observed in a CI run.",
+  "The identity-svc helm-render case relies on helm from the runner image (not pinned). I did not observe it in CI."
+ ],
+ "checks": [
+  {
+   "command": "node --test scripts/ci/__tests__/workspace-shards.test.mjs",
+   "result": "pass",
+   "detail": "17/17. With the old ci.yml and security.yml put back, the fan-in test fails, and also with the empty-verdict check removed. Under CI=true without jq it fails."
+  },
+  {
+   "command": "node --test scripts/__tests__/check-branch-protection.test.mjs",
+   "result": "pass",
+   "detail": "12/12"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/migrations-workflow-events.test.mjs",
+   "result": "pass",
+   "detail": "4/4"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/db-certification.test.mjs",
+   "result": "pass",
+   "detail": "98/98; a planted \"34-case floor\" comment makes it fail"
+  },
+  {
+   "command": "node scripts/ci/boot-contract-parity.mjs && node --test scripts/ci/__tests__/boot-contract-parity.test.mjs",
+   "result": "pass",
+   "detail": "PASS and 9/9; on the old matrix the script reports 112 problems and 4 of 9 tests fail"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/secret-preflight.test.mjs",
+   "result": "pass",
+   "detail": "27/27"
+  },
+  {
+   "command": "ajv 8.20.0: matrix against environment-credential-matrix.schema.json",
+   "result": "pass"
+  },
+  {
+   "command": "node --test scripts/__tests__/mobile-store-identity.test.mjs",
+   "result": "pass",
+   "detail": "15/15 (another matrix consumer)"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/journal-on-main.test.mjs",
+   "result": "pass",
+   "detail": "11/11; 3 fail with 77d070dfe's workflow and script"
+  },
+  {
+   "command": "node scripts/ci/check-journal-on-main.mjs against origin/main's journal and the real contents-API listing",
+   "result": "pass",
+   "detail": "Exit 1 with this branch's journal (0410 absent from main), as expected. Exit 0 with 0410 removed: all 410 SQL files match main."
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/ci-check-map.test.mjs",
+   "result": "pass",
+   "detail": "4/4; fails when the typecheck heap is lowered to 4096"
+  },
+  {
+   "command": "GITLEAKS_BIN=<v8.30.1 from the pinned image> node --test scripts/ci/__tests__/gitleaks-config.test.mjs",
+   "result": "pass",
+   "detail": "9/9 including the canaries; 6 of 8 fail on the old .gitleaks.toml"
+  },
+  {
+   "command": "gitleaks v8.30.1 detect --no-git on git archive HEAD with .gitleaks.toml",
+   "result": "pass",
+   "detail": "no leaks found; the default rules with no allowlist give 4,005 findings"
+  },
+  {
+   "command": "gitleaks dir scan with a planted token in .git/config",
+   "result": "pass",
+   "detail": "not reported inside .git, reported outside it"
+  },
+  {
+   "command": "actionlint v1.7.12 -shellcheck= -pyflakes= (all workflows)",
+   "result": "pass"
+  },
+  {
+   "command": "node --test production-mutation-graph, reusable-workflow-permissions, check-docker-build-context",
+   "result": "pass",
+   "detail": "53, 8 and 9 pass"
+  }
+ ],
+ "notes": "Worktree: /home/user/aivo-land, branch burn/deferred.\n\nReview follow-up commits (one per item):\n- 6e2cd3ece (H7)\n- 709bfa6b8 (S23)\n- b7045e036 (T6)\n- b086d3f09 (X18)\n- b45c09a69 (T12)\n\nd462275c5 sits between them and belongs to another agent.\n\nFiles changed:\n- /home/user/aivo-land/scripts/ci/check-journal-on-main.mjs\n- /home/user/aivo-land/scripts/ci/__tests__/journal-on-main.test.mjs\n- /home/user/aivo-land/.github/workflows/reusable-db-migrate.yml\n- /home/user/aivo-land/scripts/ci/__tests__/ci-check-map.test.mjs\n- /home/user/aivo-land/scripts/ci/__tests__/db-certification.test.mjs\n- /home/user/aivo-land/scripts/ci/__tests__/workspace-shards.test.mjs\n- /home/user/aivo-land/docs/devops/environment-credential-matrix.json and environment-credential-matrix.schema.json (text only, outside the lane like the teammate's X18 schema change)\n\nThe old-code checks ran in a scratch copy of HEAD, which I deleted afterwards. The real worktree's files were never reverted.\n\nThe only external call was a read-only `gh api` on this repository's own contents endpoint. No scan report with unredacted values was kept. Earlier redacted reports (gl-8*.json) from before this round are still in the scratchpad."
+}

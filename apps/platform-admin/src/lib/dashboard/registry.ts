@@ -8,7 +8,10 @@ import {
   validateCategoryData,
   validateTrendSeries,
 } from "@aivo/admin-contracts";
-import { canManage, canSee, type PlatformRole } from "@/lib/rbac/roles";
+import { hasPermission } from "@aivo/security/permissions";
+import {
+  canManage, canSee, NAV_PERMISSION, navManagePermission, type PlatformRole,
+} from "@/lib/rbac/roles";
 import { emailStatusTotal, type EmailEventRow, type OverviewSourceResult } from "@/lib/platform-api/types";
 import {
   SEVERITY_RANK, type AttentionItem, type AttentionSeverity, type DashboardViewModel, type KpiView,
@@ -70,14 +73,20 @@ export const ROLE_SOURCES: Record<PlatformRole, SourceKey[]> = {
   care: ["support", "learners", "tenants"],
 };
 
-/** The sources actually fetched: role intent ∩ console visibility. */
-export function sourcesForRole(role: PlatformRole): SourceKey[] {
-  return ROLE_SOURCES[role].filter((key) => canSee(role, SOURCE_NAV[key]));
+/** The sources actually fetched: role intent ∩ console visibility ∩ effective permissions. */
+export function sourcesForRole(role: PlatformRole, permissions?: readonly string[]): SourceKey[] {
+  return ROLE_SOURCES[role].filter((key) => {
+    const navKey = SOURCE_NAV[key];
+    if (!canSee(role, navKey)) return false;
+    if (!permissions) return true;
+    const perm = NAV_PERMISSION[navKey];
+    return perm ? hasPermission(permissions, perm) : true;
+  });
 }
 
 /** Roles whose dashboard reacts to the period control (trend widgets). */
-export function isPeriodAware(role: PlatformRole): boolean {
-  return sourcesForRole(role).includes("trends");
+export function isPeriodAware(role: PlatformRole, permissions?: readonly string[]): boolean {
+  return sourcesForRole(role, permissions).includes("trends");
 }
 
 export type RegistryTranslator = (key: string, values?: Record<string, string | number>) => string;
@@ -108,6 +117,7 @@ const SNAPSHOT = message("copy.currentSnapshot");
 
 interface BuildInput {
   role: PlatformRole;
+  permissions?: readonly string[];
   operator: { email: string; operatorId: string };
   period: Period;
   bag: SourceBag;
@@ -579,10 +589,11 @@ function seatsPanel(bag: SourceBag): PanelView | null {
   });
 }
 
-function auditActivity(bag: SourceBag, role: PlatformRole) {
+function auditActivity(bag: SourceBag, role: PlatformRole, permissions?: readonly string[]) {
   const r = bag.audit;
   if (!r) return null;
   const readable = isReadable(r.state) && r.data != null;
+  const canViewAudit = canSee(role, "audit") && (!permissions || !NAV_PERMISSION.audit || hasPermission(permissions, NAV_PERMISSION.audit));
   return {
     rows: readable
       ? r.data!.slice(0, 6).map((a) => ({
@@ -592,7 +603,7 @@ function auditActivity(bag: SourceBag, role: PlatformRole) {
       : [],
     state: r.state, source: r.source, readAt: r.readAt,
     ...(r.sourceAsOf ? { sourceAsOf: r.sourceAsOf } : {}),
-    href: canSee(role, "audit") ? "/platform/audit" : undefined,
+    href: canViewAudit ? "/platform/audit" : undefined,
   };
 }
 
@@ -700,7 +711,7 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
     kpis: kpis.filter((k): k is KpiView => k != null).slice(0, 6),
     panels: [growthPanel(bag, period), revenueMixPanel(bag), aiCostPanel(bag)].filter((p): p is PanelView => p != null),
     queue: null, // the attention queue IS super's work queue
-    activity: auditActivity(bag, input.role),
+    activity: auditActivity(bag, input.role, input.permissions),
     signals: [
       md?.usersTotal != null ? { label: message("copy.users"), value: fmtInt(md.usersTotal) } : null,
       md?.aiModelsActive24h != null ? { label: message("copy.aiModelsActive24h"), value: fmtInt(md.aiModelsActive24h) } : null,
@@ -777,7 +788,7 @@ function buildOps(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "per
     kpis: kpis.map(mark).filter((k): k is KpiView => k != null).slice(0, 6),
     panels: [growthPanel(bag, period), aiCostPanel(bag)].filter((p): p is PanelView => p != null),
     queue: jobsQueue,
-    activity: auditActivity(bag, input.role),
+    activity: auditActivity(bag, input.role, input.permissions),
     signals: [
       md?.aiModelsActive24h != null ? { label: message("copy.aiModelsActive24h"), value: fmtInt(md.aiModelsActive24h) } : null,
       bag.jobs && isReadable(bag.jobs.state) && bag.jobs.data
@@ -1349,7 +1360,7 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
     kpis: kpis.filter((k): k is KpiView => k != null).slice(0, 6),
     panels: [incidentsPanel, aiCostPanel(bag)].filter((p): p is PanelView => p != null),
     queue: incidentQueue,
-    activity: auditActivity(bag, input.role),
+    activity: auditActivity(bag, input.role, input.permissions),
     signals: ([
       secReadable ? { label: message("copy.resolvedIncidentsInRead"), value: fmtInt(sec!.data!.filter((i) => i.status === "resolved").length), href: "/platform/security?tab=Resolved" } : null,
       impReadable ? { label: message("copy.endedImpersonationsInRead"), value: fmtInt(imp!.data!.filter((s) => s.status === "ended").length), href: "/platform/impersonation" } : null,
@@ -1501,20 +1512,32 @@ export function buildViewModel(input: BuildInput): DashboardViewModel {
   })();
 
   const results = Object.values(input.bag).filter((r): r is OverviewSourceResult<unknown> => r != null);
-  const keys = sourcesForRole(input.role);
-  const readOnly = !keys.some((k) => canManage(input.role, SOURCE_NAV[k]));
+  const keys = sourcesForRole(input.role, input.permissions);
+  const readOnly = !keys.some((k) => {
+    const navKey = SOURCE_NAV[k];
+    if (!canManage(input.role, navKey)) return false;
+    if (!input.permissions) return true;
+    const perm = navManagePermission(navKey);
+    return perm ? hasPermission(input.permissions, perm) : true;
+  });
 
   // A role that cannot act on a quick action's destination never receives it.
+  const canActOn = (navKey: string) => {
+    if (!canManage(input.role, navKey)) return false;
+    if (!input.permissions) return true;
+    const perm = navManagePermission(navKey);
+    return perm ? hasPermission(input.permissions, perm) : true;
+  };
   const quickActions: QuickAction[] = body.quickActions.filter((qa) => {
-    if (qa.href.startsWith("/platform/provision")) return canManage(input.role, "provision");
-    if (qa.href.startsWith("/platform/impersonation")) return canManage(input.role, "impersonation");
+    if (qa.href.startsWith("/platform/provision")) return canActOn("provision");
+    if (qa.href.startsWith("/platform/impersonation")) return canActOn("impersonation");
     return true;
   });
 
   return {
     ...body,
     quickActions,
-    periodAware: isPeriodAware(input.role),
+    periodAware: isPeriodAware(input.role, input.permissions),
     snapshot: snapshotOf(results, input.readAt),
     readOnly,
   };

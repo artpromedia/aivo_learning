@@ -19,6 +19,42 @@ export type ProviderLifecycle =
   | "PAUSED"
   | "RETIRED";
 
+export interface ProviderActiveSnapshot {
+  version: number;
+  publishedAt?: string | null;
+  displayName?: string;
+  capabilities: string[];
+  requiredScopes: string[];
+  approvedOrigins: string[];
+  availability?: { mode: "all" | "selected"; tenantIds: string[] };
+}
+
+export interface ProviderVersionSummary {
+  id: string;
+  version: number;
+  publishedBy?: string | null;
+  publishedAt: string;
+  capabilities: string[];
+  requiredScopes: string[];
+  approvedOrigins: string[];
+}
+
+export interface ProviderPreflight {
+  providerId: string;
+  canonicalId: string;
+  lifecycle: ProviderLifecycle;
+  currentVersion: number;
+  publishedVersion: number | null;
+  draftValidated: boolean;
+  affectedConnections: number;
+  connectionStatuses: Record<string, number>;
+  pendingSyncJobs: number;
+  scopeDelta: { added: string[]; removed: string[] };
+  capabilityDelta: { added: string[]; removed: string[] };
+  originsDelta: { added: string[]; removed: string[] };
+  reauthorizationRequired: boolean;
+}
+
 export interface ProviderRow {
   id: string;
   canonicalId: string;
@@ -32,6 +68,12 @@ export interface ProviderRow {
   approvedOrigins: string[];
   secretRefs: string[];
   secretRefsPresent?: boolean;
+  secretRefsCount?: number;
+  secretRefKeys?: string[];
+  publishedVersion?: number | null;
+  activeSnapshot?: ProviderActiveSnapshot | null;
+  draftValidated?: boolean;
+  draftHasUnpublishedChanges?: boolean;
   availability: { mode: "all" | "selected"; tenantIds: string[] };
   lifecycle: ProviderLifecycle;
   version: number;
@@ -48,29 +90,52 @@ export interface TestReceipt {
   ranAt: string;
 }
 
+function adaptProviderRow(provider: any): ProviderRow {
+  const secretRefsPresent =
+    typeof provider.secretRefsPresent === "boolean"
+      ? provider.secretRefsPresent
+      : Array.isArray(provider.secretRefs) && provider.secretRefs.length > 0;
+  const secretRefsCount =
+    typeof provider.secretRefsCount === "number"
+      ? provider.secretRefsCount
+      : Array.isArray(provider.secretRefs)
+        ? provider.secretRefs.length
+        : secretRefsPresent
+          ? 1
+          : 0;
+  return {
+    ...provider,
+    secretRefsPresent,
+    secretRefsCount,
+    secretRefKeys: Array.isArray(provider.secretRefKeys) ? provider.secretRefKeys.map(String) : [],
+    secretRefs: [],
+  };
+}
+
 export const listProviders = (): Promise<Result<ProviderRow[]>> =>
   bffGet<ProviderRow[]>(
     "integration/api/platform/providers",
     () => null,
-    (w: any) => (w?.providers ?? []).map((provider: ProviderRow) => ({
-      ...provider,
-      secretRefsPresent: Array.isArray(provider.secretRefs) && provider.secretRefs.length > 0,
-      secretRefs: [],
-    })),
+    (w: any) => (w?.providers ?? []).map(adaptProviderRow),
   );
 
-export const getProvider = (id: string): Promise<Result<{ provider: ProviderRow; receipts: TestReceipt[] }>> =>
+export const getProvider = (
+  id: string,
+): Promise<Result<{ provider: ProviderRow; receipts: TestReceipt[]; versions?: ProviderVersionSummary[] }>> =>
   bffGet(
     `integration/api/platform/providers/${encodeURIComponent(id)}`,
-    () => ({ provider: null as never, receipts: [] }),
+    () => ({ provider: null as never, receipts: [], versions: [] }),
     (w: any) => ({
-      provider: w?.provider && {
-        ...w.provider,
-        secretRefsPresent: Array.isArray(w.provider.secretRefs) && w.provider.secretRefs.length > 0,
-        secretRefs: [],
-      },
+      provider: w?.provider ? adaptProviderRow(w.provider) : (null as never),
       receipts: w?.receipts ?? [],
+      versions: Array.isArray(w?.versions) ? w.versions : [],
     }),
+  );
+
+export const preflightProvider = (id: string): Promise<Result<ProviderPreflight>> =>
+  bffGet<ProviderPreflight>(
+    `integration/api/platform/providers/${encodeURIComponent(id)}/preflight`,
+    () => null,
   );
 
 export const createProvider = async (input: {
@@ -84,10 +149,10 @@ export const createProvider = async (input: {
   withMutationReceipt(await bffMutate<{ provider: ProviderRow; receipt?: unknown }>("POST", "integration/api/platform/providers", input, stepUpToken, { idempotencyKey }));
 
 export const patchProvider = (id: string, patch: Record<string, unknown> & { version: number }) =>
-  bffMutate<{ provider: ProviderRow }>("PATCH", `integration/api/platform/providers/${encodeURIComponent(id)}`, patch);
+  bffMutate<{ provider: ProviderRow; currentVersion?: number }>("PATCH", `integration/api/platform/providers/${encodeURIComponent(id)}`, patch);
 
 export const testProvider = (id: string) =>
-  bffMutate<{ receipt: TestReceipt; lifecycle: ProviderLifecycle }>(
+  bffMutate<{ receipt: TestReceipt; lifecycle: ProviderLifecycle; mode?: string; connectivityProbed?: boolean }>(
     "POST",
     `integration/api/platform/providers/${encodeURIComponent(id)}/test`,
   );
@@ -100,6 +165,22 @@ export const publishProvider = async (id: string, stepUpToken?: string, idempote
     stepUpToken,
     { idempotencyKey },
   ));
+
+export const rollbackProvider = async (
+  id: string,
+  input: { targetVersion: number; reason?: string; reference?: string },
+  stepUpToken?: string,
+  idempotencyKey?: string,
+) =>
+  withMutationReceipt(
+    await bffMutate<{ provider: ProviderRow; receipt?: unknown; rolledBackToVersion: number; affectedConnections: number }>(
+      "POST",
+      `integration/api/platform/providers/${encodeURIComponent(id)}/rollback`,
+      input,
+      stepUpToken,
+      { idempotencyKey },
+    ),
+  );
 
 export const transitionProvider = (id: string, action: "pause" | "resume" | "retire") =>
   bffMutate<{ provider: ProviderRow; affectedConnections: number }>(

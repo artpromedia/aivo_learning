@@ -1,0 +1,567 @@
+[
+  {
+    "label": "web: dob + confirmed suggestion + zip + iep no",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15",
+      "grade": "1",
+      "iep": "no",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-a3609b22-d55e-47e8-9499-90668157d458",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-ef79a7fb-ac97-4e1b-8df4-94e6a259ed89"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 1",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: iep not answered (empty string)",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15",
+      "grade": "1",
+      "iep": "",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-dc7d871b-7ed2-4e99-8181-dcda3df31bcd",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-1f39e00f-6fdd-438a-83a0-f337a98254bf"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 1",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: iep unsure",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15",
+      "grade": "1",
+      "iep": "unsure",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-a3ffb881-10c7-40e0-8c86-bfbdce6ce2e9",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-3d91587c-ba6c-4438-bd6d-cd42b1d3d409"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 1",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: iep yes, PreK, age 3",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2023-01-15",
+      "grade": "PreK",
+      "iep": "yes",
+      "zipCode": "10001",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-f0f026f7-933e-4eb8-8372-fa700f0582a0",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-1e7c2aff-7f06-4f93-b212-4a4f5ec5bb68"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "yes",
+      "dateOfBirth": "2023-01-15",
+      "gradeLevel": "PreK",
+      "location": {
+        "zip": "10001"
+      },
+      "zipCode": "10001",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: K",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2021-01-15",
+      "grade": "K",
+      "iep": "no",
+      "zipCode": "10001",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-5402ba22-e568-4b67-bd8c-a53dca950805",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-0d885e80-c52b-4ddc-b38e-eeefb9f53622"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2021-01-15",
+      "gradeLevel": "K",
+      "location": {
+        "zip": "10001"
+      },
+      "zipCode": "10001",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: grade 12, age 17",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2009-01-15",
+      "grade": "12",
+      "iep": "no",
+      "zipCode": "10001",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-7c67f1de-370f-4291-a9e9-b7886a802544",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-cc667015-2e96-41b4-8b1b-c8d2a7c7d589"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2009-01-15",
+      "gradeLevel": "Grade 12",
+      "location": {
+        "zip": "10001"
+      },
+      "zipCode": "10001",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: outside US (country only)",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2018-01-15",
+      "grade": "3",
+      "iep": "no",
+      "country": "GB"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-1d9da0f9-0744-4030-a21c-6c22103f908f",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-9402775c-4dbb-4be0-b313-9e26235e8093"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2018-01-15",
+      "gradeLevel": "Grade 3",
+      "location": {
+        "country": "GB"
+      },
+      "country": "GB"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: override far from suggestion",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15",
+      "grade": "9",
+      "iep": "no",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-61ea33cf-eebb-4afc-a7ca-0e492698b513",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-7c1b9ea5-206e-42b1-8c74-3dad96eebe31"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 9",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: two-word first name",
+    "clientBody": {
+      "firstName": "Mary Jane",
+      "dateOfBirth": "2020-01-15",
+      "grade": "1",
+      "iep": "no",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-7956b807-7003-4f24-be1b-bef1173d7372",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-2062a76e-8f62-4d1b-9835-e09034968de6"
+    },
+    "body": {
+      "name": "Mary Jane",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 1",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "web: accented + apostrophe name",
+    "clientBody": {
+      "firstName": "Zoë O'Neil-Çelik",
+      "dateOfBirth": "2020-01-15",
+      "grade": "1",
+      "iep": "no",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-7cb61149-3a90-45fb-90ba-f0318c0706a7",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-da0c649a-2568-492f-b852-0cfb375085f4"
+    },
+    "body": {
+      "name": "Zoë O'Neil-Çelik",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 1",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "native: dob only (grade undefined, iep undefined)",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-3bc29c51-7fed-4b0f-b77c-c2b1b5dcb564",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-26b2e740-f04b-480a-b316-0641130972ef"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "dateOfBirth": "2020-01-15",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "native: dob + grade, iep unsure",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2016-03-02",
+      "grade": "5",
+      "iep": "unsure",
+      "zipCode": "73301",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-fb15568a-b043-4391-aa78-dc24b773abbb",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-0a74fcf6-b52b-4819-99e1-5acbf9a8353b"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "dateOfBirth": "2016-03-02",
+      "gradeLevel": "Grade 5",
+      "location": {
+        "zip": "73301"
+      },
+      "zipCode": "73301",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "api: dob only, no place",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-6bdea779-dded-4f6b-8075-3f1b1036a4e7",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-7a03e141-89b5-4c42-82f9-ad33db17d8d2"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "dateOfBirth": "2020-01-15"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "api: grade only (no dob)",
+    "clientBody": {
+      "firstName": "Mila",
+      "grade": "4",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-18f8b20f-6bc0-4529-960b-c46ba0452b60",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-bdd39270-0422-4642-a535-04792629013f"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "gradeLevel": "Grade 4",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "api: legacy band",
+    "clientBody": {
+      "firstName": "Mila",
+      "grade": "g35"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-6762701a-a76c-4e4b-a64b-d99b37a20fa6",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-1ae4e401-bd65-4684-9a68-a680de8f2f34"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "gradeLevel": "g35"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "api: schoolingMode homeschool",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15",
+      "schoolingMode": "homeschool",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-08f76491-25ea-4b4b-b8b4-3425fe80a355",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-b4ef0102-be66-41f9-8d24-15d637526c10"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "unknown",
+      "dateOfBirth": "2020-01-15",
+      "location": {
+        "zip": "90210"
+      },
+      "schoolingMode": "homeschool",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "edge: 300-char first name",
+    "clientBody": {
+      "firstName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "dateOfBirth": "2020-01-15",
+      "grade": "1",
+      "iep": "no",
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-840b4894-ee7c-4aed-aac3-24313670ba00",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-1a1a49d5-ac75-4096-b331-5afa33d77f18"
+    },
+    "body": {
+      "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 1",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  },
+  {
+    "label": "edge: ZIP+4",
+    "clientBody": {
+      "firstName": "Mila",
+      "dateOfBirth": "2020-01-15",
+      "grade": "1",
+      "iep": "no",
+      "zipCode": "90210-1234",
+      "country": "US"
+    },
+    "url": "http://identity.test/api/users/learners",
+    "method": "POST",
+    "headers": {
+      "authorization": "Bearer test-access-token",
+      "accept": "application/json",
+      "content-type": "application/json",
+      "x-aivo-user": "parent-19d0af5f-92da-4834-b01a-46922d40590e",
+      "x-aivo-active-role": "parent",
+      "idempotency-key": "probe-capture-d8143036-feee-4ee9-9c4a-5039cde038f4"
+    },
+    "body": {
+      "name": "Mila",
+      "reportedIepStatus": "no",
+      "dateOfBirth": "2020-01-15",
+      "gradeLevel": "Grade 1",
+      "location": {
+        "zip": "90210"
+      },
+      "zipCode": "90210-1234",
+      "country": "US"
+    },
+    "bffStatusWhenIdentityAnswers503": 503
+  }
+]

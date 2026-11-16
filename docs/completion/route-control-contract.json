@@ -11,7 +11,7 @@
       "platform-admin": {
         "routes": 81,
         "apis": 17,
-        "controls": 705
+        "controls": 707
       },
       "help-center": {
         "routes": 15,
@@ -28,7 +28,7 @@
       "routes": 474,
       "apis": 315,
       "screens": 108,
-      "controls": 1809
+      "controls": 1811
     }
   },
   "apps": {
@@ -14531,6 +14531,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "getWebhooksWithMeta",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/settings/webhooks",
+              "store": "services/admin-svc"
+            },
+            {
               "name": "markAllPlatformNotificationsRead",
               "kind": "mutation",
               "wire": "bff-service",
@@ -14584,6 +14592,14 @@
               "wire": "bff-service",
               "method": "PUT",
               "path": "admin/api/admin-svc/me/notification-prefs",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "updateWebhookStatus",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "PATCH",
+              "path": "admin/api/admin-svc/settings/webhooks/*",
               "store": "services/admin-svc"
             }
           ]

@@ -573,7 +573,8 @@
         "settings": "Configuración e integraciones",
         "corrections": "Correcciones",
         "item-bank": "Banco de ítems",
-        "learning-evidence": "Evidencia de aprendizaje"
+        "learning-evidence": "Evidencia de aprendizaje",
+        "campaigns": "Campañas de precios"
       },
       "pills": {
         "commandCenter": "Mando",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhooks",
       "url": "Dirección URL",
-      "empty": "No hay webhooks configurados."
+      "empty": "No hay webhooks configurados.",
+      "resumedNotice": "Webhook reanudado.",
+      "pausedNotice": "Webhook pausado.",
+      "readOnlyIntro": "Los puntos finales de webhook y la telemetría de entrega son de solo lectura para su rol.",
+      "updating": "Actualizando…",
+      "pauseAction": "Pausar",
+      "resumeAction": "Reanudar",
+      "deliveriesTitle": "Entregas recientes",
+      "deliveriesTableLabel": "Entregas recientes de webhooks",
+      "deliveryEvent": "Evento",
+      "deliveryStatus": "Estado HTTP",
+      "deliveryWebhook": "Punto webhook",
+      "deliveryTime": "Entregado"
     },
     "integrations": {
       "empty": "No hay integraciones configuradas.",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "Conectado",
         "disconnected": "Desconectado",
-        "error": "Se produjo un error"
+        "error": "Se produjo un error",
+        "unknown": "Desconocido"
       },
       "tableLabel": "Integraciones",
-      "type": "Tipo"
+      "type": "Tipo",
+      "openConsole": "Abrir Operaciones de Integración"
     },
     "notifications": {
       "categories": {
@@ -2091,7 +2106,19 @@
     "unavailable": "Fuente no disponible. Reintente para consultar la evidencia actual.",
     "forbidden": "No tiene permiso para consultar esta fuente.",
     "not_found": "No se encontró el registro solicitado.",
-    "retry": "Reintentar consulta"
+    "retry": "Reintentar consulta",
+    "connectionLogs": "Registros de ejecución de conexión",
+    "tenantDrilldownRestricted": "La inspección de conexiones por inquilino requiere permiso de lectura de inquilinos.",
+    "nextPage": "Cargar página siguiente",
+    "firstPage": "Primera página",
+    "reauthorizationRequiredRetry": "Reautorización requerida: se necesita acción del administrador de distrito antes de reintentar.",
+    "retryUnsupportedSis": "El reintento automático no es compatible con importaciones de archivos SIS; contacte al administrador del distrito.",
+    "selectConnection": "Seleccionar una conexión…",
+    "syncTypeLabel": "Modo de sincronización",
+    "retryReasonLabel": "Motivo del reintento",
+    "retryReasonPlaceholder": "Motivo del reintento manual",
+    "retryingConnection": "Encolando…",
+    "retryConnection": "Reintentar sincronización"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "Cantidad",
       "status": "Estado",
       "window": "ventana",
-      "selectCampaign": "Seleccione una campaña para inspeccionar los resultados y las acciones disponibles."
+      "selectCampaign": "Seleccione una campaña para inspeccionar los resultados y las acciones disponibles.",
+      "financeHandoffNote": "Solo permiso de borrador: las campañas guardadas permanecen en borrador hasta que un operador de Operaciones Financieras o Superadministrador de plataforma las revise y publique con verificación reforzada.",
+      "awaitingFinancePublish": "En espera de aprobación de publicación de Operaciones Financieras"
     },
     "recovery": {
       "title": "Recuperación de pagos",
@@ -3483,7 +3512,28 @@
       "title": "Título",
       "freshCountUnavailable": "No disponible: no se informó del número de conexiones recientes.",
       "staleCountUnavailable": "No disponible: no se informó del número de conexiones obsoletas.",
-      "neverSyncedUnavailable": "No disponible: no se informó del número de conexiones nunca sincronizadas."
+      "neverSyncedUnavailable": "No disponible: no se informó del número de conexiones nunca sincronizadas.",
+      "postureTitle": "Estado de integraciones multi-autoridad",
+      "postureSubtitle": "Resúmenes en vivo de integration-svc, identity-svc y admin-svc.",
+      "postureLti": "LMS LTI 1.3",
+      "postureSsoScim": "SSO y aprovisionamiento SCIM",
+      "postureSisImport": "Importaciones SIS y CSV",
+      "postureEdfi": "Exportación Ed-Fi / SEDM",
+      "ltiSetupTitle": "Configuración LTI 1.3 de inquilino y registro dinámico",
+      "ltiSetupSubtitle": "Inspeccione plataformas LTI registradas, configure registros manuales o genere un enlace temporal de registro dinámico para un administrador de inquilino.",
+      "ltiTenantIdLabel": "UUID del inquilino",
+      "ltiLoadButton": "Cargar configuración LTI",
+      "ltiMintDynReg": "Generar enlace de registro dinámico",
+      "ltiDynRegCreated": "URL de registro temporal generada:",
+      "ltiToolConfigLabel": "Puntos finales de configuración de herramienta",
+      "ltiRegisteredPlatforms": "Plataformas registradas",
+      "ltiNoPlatforms": "No hay plataformas LTI 1.3 registradas para este inquilino.",
+      "ltiRemove": "Eliminar",
+      "ltiRegisterButton": "Registrar plataforma LTI",
+      "ltiLoadFailed": "No se pudieron cargar las plataformas LTI para ese ID de inquilino.",
+      "ltiCreateFailed": "No se pudo registrar la plataforma LTI.",
+      "ltiDynRegFailed": "No se pudo generar el enlace de registro dinámico.",
+      "ltiDeleteFailed": "No se pudo eliminar la plataforma LTI."
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "Identificación canónica",
         "lifecycle": "Ciclo de vida",
         "provider": "Proveedor",
-        "version": "Versión"
+        "version": "Versión",
+        "authMode": "Autenticación",
+        "availability": "Disponibilidad"
       },
       "configureAnother": "Configurar otro",
       "configureDescription": "Configurar descripción",
@@ -3607,7 +3659,11 @@
       "open": "Abierto",
       "readFailure": "Leer fracaso",
       "subtitle": "Subtítulo",
-      "title": "Título"
+      "title": "Título",
+      "staticValidated": "Definición validada",
+      "publishedVersion": "Publicado v{version}",
+      "selectedDistrictsCount": "{count} distrito(s)",
+      "allDistricts": "Todos los distritos"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "Transición rechazada",
       "secretReferencesHelp": "Solo escritura: las referencias guardadas nunca se muestran. Introduce referencias nuevas solo para reemplazarlas.",
       "adapterFamily": "adaptador de la familia {family}",
-      "correlationReference": "correlación {id}"
+      "correlationReference": "correlación {id}",
+      "versionConflict": "Alguien guardó una revisión más reciente mientras editaba. Se actualizaron los datos del servidor y se conservó su borrador local.",
+      "rollback": "Revertir instantánea",
+      "rolledBack": "Instantánea activa revertida a v{version}.",
+      "draftValidatedYes": "Definición validada",
+      "draftValidatedNo": "Borrador sin validar",
+      "activeVersionBadge": "Publicado v{version}",
+      "unpublishedChanges": "Borrador adelantado a la instantánea publicada",
+      "policyEffectNote": "La publicación aplica la instantánea validada a las conexiones de inquilinos. Pausar detiene nuevas vinculaciones y sincronizaciones programadas; retirar bloquea la definición permanentemente.",
+      "publishReasonLabel": "Motivo del cambio (opcional)",
+      "publishReasonPlaceholder": "Motivo de publicación o cambio",
+      "publishReferenceLabel": "Referencia del cambio (opcional)",
+      "publishReferencePlaceholder": "Referencia de ticket o RFC",
+      "checkingPreflight": "Verificando impacto…",
+      "checkPreflight": "Previsualizar impacto",
+      "staticTestNotice": "Validación estática: solo verifica la estructura de definición y capacidades del adaptador sin consultar puntos finales externos.",
+      "preflightTitle": "Impacto previo a la publicación",
+      "preflightSummary": "Borrador v{version} → {connections} conexión(es) afectada(s), {pendingJobs} tarea(s) de sincronización pendiente(s).",
+      "reauthorizationWarning": "Los alcances OAuth agregados requerirán que los administradores de distrito reautoricen las conexiones activas.",
+      "activeSnapshotTitle": "Instantánea publicada v{version}",
+      "secretRefsConfiguredCount": "{count} configurado(s)",
+      "rollbackTitle": "Historial de versiones y reversión",
+      "rollbackHelp": "Restaure limpiamente una instantánea publicada anteriormente. Las referencias secretas permanecen intactas.",
+      "rollbackTargetLabel": "Versión de instantánea de destino",
+      "rollbackReasonLabel": "Motivo de reversión",
+      "rollbackReasonPlaceholder": "Motivo de la reversión"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "No validado por el servidor.",
       "actions": {
         "openDeal": "trato abierto",
-        "retry": "Reintentar {step}"
+        "retry": "Reintentar {step}",
+        "authorizeOrder": "Autorizar pedido",
+        "requestFulfillment": "Solicitar aprovisionamiento"
       },
       "common": {
-        "retry": "Rever"
+        "retry": "Rever",
+        "cancel": "Cancelar"
       },
       "empty": {
         "noDeal": "No se ha creado ningún acuerdo para este cliente potencial."
@@ -4020,7 +4104,9 @@
       "loading": "Cargando oferta…",
       "notices": {
         "requestAccepted": "Solicitud {action} aceptada.",
-        "wonNotAuthorized": "Un cliente potencial ganado no es una autorización comercial para activar un pedido."
+        "wonNotAuthorized": "Un cliente potencial ganado no es una autorización comercial para activar un pedido.",
+        "replayed": "Respuesta idempotente reproducida",
+        "financeHandoff": "La autorización comercial del pedido requiere un operador de Operaciones Financieras o Superadministrador de plataforma."
       },
       "orders": {
         "active": "Activo",
@@ -4036,7 +4122,26 @@
         "pending": "Pendiente",
         "provisioning": "Aprovisionamiento",
         "suspended": "Suspendido",
-        "title": "Orden {reference}"
+        "title": "Orden {reference}",
+        "fields": {
+          "authorizationKind": "Método de autorización",
+          "authorizationReference": "ID de factura Stripe o referencia de OC / transferencia",
+          "authorizationNote": "Nota de autorización (opcional)",
+          "fulfillmentTarget": "Inquilino de destino",
+          "existingTenant": "Inquilino existente",
+          "newTenant": "Crear nuevo inquilino",
+          "tenantId": "ID del inquilino existente",
+          "tenantName": "Nombre de la organización del inquilino",
+          "tenantType": "Tipo de inquilino",
+          "firstAdminName": "Nombre del primer administrador",
+          "firstAdminEmail": "Correo del primer administrador"
+        },
+        "errors": {
+          "referenceRequired": "Ingrese una referencia de pago o aprobación.",
+          "tenantIdRequired": "Ingrese el ID del inquilino existente.",
+          "tenantWriteRequired": "Crear un nuevo inquilino requiere permiso de aprovisionamiento de inquilinos.",
+          "firstAdminRequired": "Ingrese el nombre del inquilino y los datos del primer administrador."
+        }
       },
       "pipeline": {
         "closedLost": "Cerrado perdido",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "Elige una oferta.",
           "invalidTerm": "Introduzca un rango de términos válido.",
-          "minimumSeats": "Esta oferta requiere al menos asientos {minimum}."
+          "minimumSeats": "Esta oferta requiere al menos asientos {minimum}.",
+          "signatoryRequired": "Ingrese el firmante del cliente que aceptó la cotización."
         },
         "fields": {
           "billing": "Método de facturación",
@@ -4070,7 +4176,9 @@
           "poReference": "Referencia de orden de compra",
           "seats": "Asientos",
           "termEnd": "Termina el plazo",
-          "termStart": "Comienza el plazo"
+          "termStart": "Comienza el plazo",
+          "customerSignatory": "Firmante del cliente",
+          "acceptanceReference": "Referencia de pedido firmado o correo (opcional)"
         },
         "heading": "Citas",
         "issueRevision": "Revisión del problema {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "Borrador",
         "statusIssued": "Emitido",
         "statusSuperseded": "Reemplazado",
-        "priceOption": "{label} — {price}/asiento ({version})"
+        "priceOption": "{label} — {price}/asiento ({version})",
+        "acceptQuote": "Aceptar cotización",
+        "confirmAcceptance": "Confirmar aceptación"
       },
       "recipientKinds": {
         "district": "Distrito",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "No se pudo leer la fuente del acuerdo. Vuelva a intentar comprobarlo.",
         "title": "Oferta no disponible"
+      },
+      "refusals": {
+        "version_conflict": "El acuerdo cambió desde que lo cargó. Actualizando a la última revisión.",
+        "quote_not_valid": "Esta revisión de cotización no superó la validación del servidor.",
+        "quote_requires_approval": "Se requiere aprobación comercial antes de poder emitir esta cotización.",
+        "quote_validation_stale": "Los precios o términos del catálogo cambiaron desde que se guardó este borrador. Guarde una nueva revisión.",
+        "quote_expired": "Esta cotización ha caducado y ya no se puede aceptar.",
+        "quote_superseded": "Esta cotización ha sido reemplazada por una revisión más reciente.",
+        "quote_not_issued": "Solo se puede aceptar una cotización emitida.",
+        "quote_not_draft": "Solo se puede emitir una cotización en borrador.",
+        "payment_not_verified": "La verificación del pago frente a las facturas de Stripe replicadas falló para este pedido.",
+        "order_not_authorized": "Este pedido requiere autorización comercial antes de poder solicitar el aprovisionamiento.",
+        "order_not_pending": "Este pedido ya no está pendiente de autorización comercial.",
+        "authorization_kind_mismatch": "La autorización por condiciones netas solo es válida para cotizaciones facturadas a plazo neto.",
+        "tenant_already_contracted": "Este inquilino ya tiene un contrato empresarial o capacidad de puestos; cotice una ampliación o renovación en su lugar.",
+        "tenant_required": "Especifique un ID de inquilino existente o ingrese los detalles para crear un nuevo inquilino.",
+        "unknown_tenant": "No existe ningún inquilino de cliente con ese ID.",
+        "idempotency_key_reused": "Esta clave de solicitud ya se usó para una acción diferente. Envíe de nuevo.",
+        "step_up_required": "Se requiere verificación reforzada antes de completar esta acción."
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "Ingresos recurrentes mensuales totales",
       "accounts": "Cuentas",
       "pastDue": "Vencido",
-      "canceled": "Cancelado"
+      "canceled": "Cancelado",
+      "ordersQueue": {
+        "title": "Pedidos comerciales empresariales",
+        "subtitle": "Cola de autorización comercial de pedidos: un pago verificado en Stripe o condiciones netas aprobadas habilitan el aprovisionamiento.",
+        "filterLabel": "Estado del pedido",
+        "loadFailed": "No se pudo cargar la cola de pedidos comerciales.",
+        "referenceRequired": "Ingrese una referencia de pago o aprobación.",
+        "authorizeAction": "Autorizar pedido {reference}",
+        "authorizedNotice": "Pedido {reference} autorizado comercialmente.",
+        "authorizeFailed": "No se pudo autorizar el pedido.",
+        "replayed": "Respuesta idempotente reproducida",
+        "loading": "Cargando cola de pedidos…",
+        "unavailable": "La cola de pedidos comerciales no está disponible temporalmente.",
+        "retry": "Reintentar",
+        "empty": "Ningún pedido comercial coincide con este estado.",
+        "openDeal": "Abrir acuerdo",
+        "cancel": "Cancelar",
+        "authorize": "Autorizar",
+        "methodLabel": "Método de autorización",
+        "paymentMethod": "Pago confirmado",
+        "netTermsMethod": "Condiciones netas aprobadas",
+        "referenceLabel": "ID de factura Stripe o referencia de OC / transferencia",
+        "noteLabel": "Nota (opcional)",
+        "confirmAuthorize": "Confirmar autorización",
+        "loadingMore": "Cargando más…",
+        "loadMore": "Cargar más",
+        "statuses": {
+          "pending": "Pendiente de autorización",
+          "commercially_authorized": "Comercialmente autorizado",
+          "provisioning": "Aprovisionando",
+          "partially_failed": "Fallido parcialmente",
+          "active": "Activo",
+          "suspended": "Suspendido",
+          "expired": "Caducado",
+          "cancelled": "Cancelado",
+          "all": "Todos los pedidos"
+        }
+      }
     },
     "systemHealth": {
       "title": "Estado del sistema",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "Retirar bloqueo de recertificación (segundo aprobador)…",
         "requireRecertification": "Requerir recertificación...",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "Las acciones atenuadas nombran su regla de bloqueo al pasar el mouse: el mismo mapa de habilitación que aplica tutor-svc (un botón atenuado es una regla, no una característica faltante). Las acciones de eliminación/restauración, etapa y herramienta están protegidas por pasos; rollback_model/retire_adapter permanecen ausentes porque aún no se ha entregado ningún artefacto del modelo por tutor.",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "Puesto de solo lectura: los controles requieren un puesto de administración (Platform Super Admin, Security & Trust), y tutor-svc vuelve a autorizar cada llamada.",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "Puesto de solo lectura: los controles requieren Superadministrador de plataforma (PLATFORM_ADMIN), y tutor-svc vuelve a autorizar cada llamada.",
         "auditTrail": "Pista de auditoría",
         "everyMutationHereLandsAHashChainedAuditEvent": "Cada mutación aquí genera un evento de auditoría encadenado hash en tutor-svc (cambios de interruptor, cambios de etapa, muertes de herramientas, incidentes, recertificaciones) con el operador, el motivo y el estado resultante. Ningún punto final de lectura de operaciones expone esas filas todavía; este panel no vincula nada en lugar de representar una línea de tiempo inventada.",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "Las filas en sí (control, ciclo de vida, herramientas, incidentes) son los registros reales y actuales; lea en vivo desde tutor-svc en esta página.",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "Incidente guardado — confirmado por tutor-svc",
         "failed": "FALLADO: {action}: {error}. Ningún estado cambió.",
         "updatedAtLabel": "Actualizado en",
-        "markIncidentEllipsis": "Registrar incidente…"
+        "markIncidentEllipsis": "Registrar incidente…",
+        "readOnlyEscalation": "Seguridad y Confianza tiene supervisión IA de solo lectura en esta consola. El control de tutores, el bloqueo de herramientas y las acciones de despliegue están restringidos al Superadministrador de plataforma (PLATFORM_ADMIN) en tutor-svc."
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "permitido desde {stages} — la etapa actual es {stage}",
         "blockedRecert": "Retención de recertificación activa: no se permite avanzar hasta que un segundo aprobador la retire"
-      }
+      },
+      "escalationBanner": "Vista de supervisión de solo lectura (lectura IA): tutor-svc restringe las escrituras de control, herramientas y ciclo de vida al Superadministrador de plataforma (PLATFORM_ADMIN). Escale las solicitudes de interrupción, pausa o reversión a un Superadministrador de plataforma.",
+      "escalationLink": "Revisar registro de auditoría →"
     },
     "tutorDetail": {
       "title": "Operaciones del agente tutor",
