@@ -113,7 +113,7 @@ describe("named learner journeys (real components, fixture-backed service slices
     expect(strip.textContent).not.toMatch(/grade|\b[57]\b/i);
     expect(rendered.container.textContent).toContain("Enrolment grade: 7");
     expect(rendered.container.textContent).toContain("Working skill grade band: 5");
-    expect(rendered.container.textContent).toContain("does not count toward the 7 goal");
+    expect(rendered.container.textContent).toContain("does not count toward the Grade 7 goal");
     expect(rendered.container.textContent).toContain("when the service serves the target again");
     const reentry = fixture("grade7-science-bridge-reentry");
     const action = vi.fn();

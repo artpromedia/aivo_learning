@@ -33,6 +33,11 @@ afterEach(() => { renders.splice(0).forEach((r) => r.unmount()); });
 beforeEach(() => { api.latest.mockReset(); api.session.mockReset(); });
 
 describe("LessonEvidenceExplainer", () => {
+  it.each([["7", "Grade 7"], ["K", "Kindergarten"], ["PRE_K", "Pre-K"]])("labels the bridge target grade %s", async (targetGrade, label) => {
+    const base = summary();
+    const el = await mount(summary({ contract: { ...base.contract!, targetGrade }, bridge: { kind: "warmup", plannedSessions: null } }));
+    expect(el.querySelector('[data-testid="adult-bridge-credit"]')?.textContent).toContain(`Bridge work does not count toward the ${label} goal.`);
+  });
   it("distinguishes the enrolment target from a prerequisite bridge and never predicts re-entry", async () => {
     const base = summary();
     const el = await mount(summary({ contract: { ...base.contract!, targetStatus: "bridge_only", objectiveGradeBand: "5", bridgeSkills: [{ id: "energy-foundation", title: "Compare forms of energy" }] }, bridge: { kind: "foundation", plannedSessions: { low: 2, high: 3 } }, conformance: { ...base.conformance!, servedRole: "bridge" } }));
@@ -42,7 +47,7 @@ describe("LessonEvidenceExplainer", () => {
     expect(el.textContent).toContain("Compare forms of energy");
     expect(el.textContent).toContain("Bridge type: Foundation work");
     expect(el.textContent).toContain("Planned bridge sessions: 2–3");
-    expect(el.textContent).toContain("does not count toward the 7 goal");
+    expect(el.textContent).toContain("does not count toward the Grade 7 goal");
     expect(el.textContent).toContain("when the service serves the target again");
     expect(el.textContent).not.toMatch(/will return after|return in 3/i);
   });

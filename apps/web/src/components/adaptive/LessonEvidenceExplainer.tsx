@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { Card } from "@/components/primitives/Card";
+import { profileGradeText } from "@/components/parent/learning-profile/grade-label";
 import { getLatestSessionAdaptiveSummary, getSessionAdaptiveSummary, type SessionAdaptiveSummary } from "@/lib/api/adaptive-learning";
 import { useResult } from "@/lib/api/useResult";
 import { LessonRoleChip, TargetStatusChip } from "./chips";
@@ -11,9 +12,11 @@ import { StateChip } from "./StateChip";
 export function LessonEvidenceExplainer({ summary }: { summary: SessionAdaptiveSummary }) {
   const t = useTranslations("adultEvidence");
   const adult = useTranslations("learnerOutcome.adult");
+  const meta = useTranslations("mobile.components.learnerMeta");
   const format = useFormatter();
   const headingId = React.useId();
   const contract = summary.contract;
+  const targetGrade = profileGradeText(meta, contract?.targetGrade, "");
   const pending = t("pending");
   const text = (value: string | null | undefined) => value?.trim() ? value : pending;
   const number = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) ? format.number(value) : pending;
@@ -48,7 +51,7 @@ export function LessonEvidenceExplainer({ summary }: { summary: SessionAdaptiveS
         <p>{t("plannedSessions", { low: number(bridge?.plannedSessions?.low), high: number(bridge?.plannedSessions?.high) })}</p>
         {bridgeWork && (
           <div className="rounded-input border border-default bg-surface p-3" data-testid="adult-bridge-credit">
-            <p>{contract?.targetGrade ? t("bridgeNoCredit", { targetGrade: contract.targetGrade }) : t("bridgeNoCreditUnknown")}</p>
+            <p>{targetGrade ? t("bridgeNoCredit", { targetGrade }) : t("bridgeNoCreditUnknown")}</p>
             <p className="mt-1">{t("reentry")}</p>
           </div>
         )}

@@ -14,7 +14,7 @@ test("bridge explanation separates official target and prerequisite and leaves r
   expect(screen.getByText("Enrolment grade: 7")).toBeTruthy();
   expect(screen.getByText("Working skill grade band: 5")).toBeTruthy();
   expect(screen.getByText("Compare energy")).toBeTruthy();
-  expect(screen.getByText("Bridge work does not count toward the 7 goal.")).toBeTruthy();
+  expect(screen.getByText("Bridge work does not count toward the Grade 7 goal.")).toBeTruthy();
   expect(screen.getByText(/Return happens when the service serves the target again/)).toBeTruthy();
   expect(screen.getAllByText("Pending — not tracked yet")).toHaveLength(2);
   expect(screen.getByText("No delayed check recorded")).toBeTruthy();
@@ -25,6 +25,11 @@ test("independent-only evidence keeps accommodations separate", () => {
   expect(screen.getByText(/2 correct out of 3 attempts/)).toBeTruthy();
   expect(screen.getByText("These accommodations did not lower independence.")).toBeTruthy();
   expect(screen.getByText("No supported attempts recorded")).toBeTruthy();
+});
+test.each([["7", "Grade 7"], ["K", "Kindergarten"], ["PRE_K", "Pre-K"]])("bridge target grade %s uses its learner-meta label", (targetGrade, label) => {
+  const base = summary();
+  render(<LessonEvidenceExplainerNative summary={summary({ contract: { ...base.contract!, targetGrade } })} />);
+  expect(screen.getByText(`Bridge work does not count toward the ${label} goal.`)).toBeTruthy();
 });
 test("an access barrier names educator responsibility and excludes the attempt", () => {
   render(<LessonEvidenceExplainerNative summary={summary({ supported: [{ skillId: "energy", standardCode: null, attempted: 5, correct: 4, isBridge: false, reason: "access_barrier", hintsUsed: null, supportLevel: null, outcome: "access_barrier" }] })} />);

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { getSessionAdaptiveSummary, type SessionAdaptiveSummary } from "@/lib/api/adaptive-learning";
+import { profileGradeText } from "@/components/parent/learning-profile/grade-label";
 import { C, FONT } from "@mobile/theme";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { formatDate } from "@mobile/i18n-format";
@@ -10,6 +11,7 @@ import { Card, Tag } from "@mobile/components/ui";
 export function LessonEvidenceExplainerNative({ summary }: { summary: SessionAdaptiveSummary }) {
   const t = useTranslations("adultEvidence");
   const adult = useTranslations("learnerOutcome.adult");
+  const meta = useTranslations("mobile.components.learnerMeta");
   const role = useTranslations("adaptive.role");
   const status = useTranslations("adaptive.targetStatus");
   const { locale } = useLocale();
@@ -17,6 +19,7 @@ export function LessonEvidenceExplainerNative({ summary }: { summary: SessionAda
   const text = (value: string | null | undefined) => value?.trim() ? value : pending;
   const num = (value: number | null | undefined) => typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat(locale).format(value) : pending;
   const c = summary.contract;
+  const targetGrade = profileGradeText(meta, c?.targetGrade, "");
   const bridge = summary.bridge;
   const bridgeWork = bridge || c?.targetStatus === "bridge_only" || summary.conformance?.servedRole === "bridge";
   const skill = (row: { skillId: string; standardCode?: string | null }) => t("skillReference", { reference: text(row.standardCode ?? row.skillId) });
@@ -40,7 +43,7 @@ export function LessonEvidenceExplainerNative({ summary }: { summary: SessionAda
       {line(t("bridgeKind", { kind: bridge?.kind ? t(`bridgeKinds.${bridge.kind}`) : pending }))}
       {line(t("plannedSessions", { low: num(bridge?.plannedSessions?.low), high: num(bridge?.plannedSessions?.high) }))}
       {bridgeWork && <View testID="adult-bridge-credit-native" style={{ gap: 6 }}>
-        {line(c?.targetGrade ? t("bridgeNoCredit", { targetGrade: c.targetGrade }) : t("bridgeNoCreditUnknown"))}
+        {line(targetGrade ? t("bridgeNoCredit", { targetGrade }) : t("bridgeNoCreditUnknown"))}
         {line(t("reentry"))}
       </View>}
       {heading(t("counted"))}
