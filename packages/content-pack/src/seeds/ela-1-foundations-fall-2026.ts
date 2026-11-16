@@ -45,7 +45,8 @@
  * below, so one drawing is checked once and a word card always shows
  * exactly the word passed to its builder.
  *
- * Agent-authored. See docs/curriculum/k12-7/review/ela-1-foundations-fall-2026.md.
+ * Agent-authored. See docs/curriculum/k12-7/review/ela-1-foundations-fall-2026.md,
+ * which also records an independent agent red-team pass (not a human review).
  */
 import type { Asset, ContentPack, RubricCriterion, RubricLevel } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
@@ -56,12 +57,12 @@ const LOCK_PIC = `<path d='M20 30 V21 a12 12 0 0 1 24 0 V30' fill='none' stroke=
 const ONE_BEAN = `<ellipse rx='14' ry='9' fill='#8d3b2b' stroke='#333' stroke-width='2'/><path d='M-6 9 Q0 3 6 9 Z' fill='#fffdf5' stroke='#333' stroke-width='1.5'/>`;
 
 const PIC = {
-  ant: `<g stroke='#333' stroke-width='2' stroke-linecap='round'><line x1='24' y1='40' x2='16' y2='54'/><line x1='29' y1='41' x2='29' y2='56'/><line x1='34' y1='40' x2='42' y2='54'/><line x1='12' y1='29' x2='6' y2='18'/><line x1='16' y1='28' x2='15' y2='16'/></g><circle cx='14' cy='35' r='7' fill='#333'/><circle cx='29' cy='35' r='6' fill='#333'/><ellipse cx='47' cy='35' rx='12' ry='9' fill='#333'/><circle cx='11' cy='33' r='1.5' fill='#fff'/>`,
+  ant: `<g stroke='#333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'><polyline points='25,38 16,44 8,55'/><polyline points='26,40 20,48 16,57'/><polyline points='28,41 26,49 24,58'/><polyline points='30,41 32,49 34,58'/><polyline points='32,40 38,48 42,57'/><polyline points='33,38 42,45 50,55'/><line x1='12' y1='29' x2='6' y2='18'/><line x1='16' y1='28' x2='15' y2='16'/></g><circle cx='14' cy='35' r='7' fill='#333'/><circle cx='29' cy='35' r='6' fill='#333'/><ellipse cx='47' cy='35' rx='12' ry='9' fill='#333'/><circle cx='11' cy='33' r='1.5' fill='#fff'/>`,
   bag: `<path d='M19 24 C19 6 33 6 33 24' fill='none' stroke='#333' stroke-width='2.5'/><path d='M31 24 C31 6 45 6 45 24' fill='none' stroke='#333' stroke-width='2.5'/><path d='M12 24 H52 L57 58 H7 Z' fill='#8e6bbf' stroke='#333' stroke-width='2' stroke-linejoin='round'/><line x1='11' y1='33' x2='53' y2='33' stroke='#6f4fa3' stroke-width='3'/><polygon points='32,37 34.6,43 41,43.4 36,47.4 37.6,53.6 32,50.2 26.4,53.6 28,47.4 23,43.4 29.4,43' fill='#f4c20d' stroke='#333' stroke-width='1' stroke-linejoin='round'/>`,
   bean: `<g transform='translate(21 20) rotate(-20)'>${ONE_BEAN}</g><g transform='translate(45 28) rotate(25)'>${ONE_BEAN}</g><g transform='translate(27 47) rotate(5)'>${ONE_BEAN}</g>`,
   bed: `<rect x='6' y='16' width='6' height='40' fill='#8a5a2b' stroke='#333' stroke-width='2'/><rect x='52' y='30' width='6' height='26' fill='#8a5a2b' stroke='#333' stroke-width='2'/><rect x='12' y='36' width='40' height='12' fill='#fff' stroke='#333' stroke-width='2'/><rect x='26' y='32' width='26' height='16' rx='3' fill='#5bc0de' stroke='#333' stroke-width='2'/><ellipse cx='19' cy='33' rx='7' ry='4' fill='#fff' stroke='#333' stroke-width='2'/>`,
   bell: `<path d='M32 9 C19 11 18 30 13 45 H51 C46 30 45 11 32 9 Z' fill='#f4c20d' stroke='#333' stroke-width='2'/><rect x='10' y='44' width='44' height='6' rx='3' fill='#d9a400' stroke='#333' stroke-width='2'/><circle cx='32' cy='55' r='5' fill='#8a5a2b' stroke='#333' stroke-width='2'/><circle cx='32' cy='7' r='3' fill='#d9a400' stroke='#333' stroke-width='2'/>`,
-  belt: `<ellipse cx='32' cy='30' rx='25' ry='15' fill='none' stroke='#333' stroke-width='11'/><ellipse cx='32' cy='30' rx='25' ry='15' fill='none' stroke='#8a5a2b' stroke-width='7'/><rect x='23' y='37' width='18' height='16' rx='2' fill='#fffdf5' stroke='#333' stroke-width='5'/><rect x='23' y='37' width='18' height='16' rx='2' fill='none' stroke='#d4af37' stroke-width='3'/><line x1='32' y1='40' x2='32' y2='50' stroke='#d4af37' stroke-width='3'/>`,
+  belt: `<ellipse cx='32' cy='30' rx='25' ry='15' fill='none' stroke='#333' stroke-width='11'/><ellipse cx='32' cy='30' rx='25' ry='15' fill='none' stroke='#8a5a2b' stroke-width='7'/><g fill='#333'><circle cx='46.3' cy='42.3' r='1.5'/><circle cx='51.2' cy='39.6' r='1.5'/><circle cx='54.7' cy='36.3' r='1.5'/></g><rect x='23' y='37' width='18' height='16' rx='2' fill='#fffdf5' stroke='#333' stroke-width='5'/><rect x='23' y='37' width='18' height='16' rx='2' fill='none' stroke='#d4af37' stroke-width='3'/><line x1='32' y1='40' x2='32' y2='50' stroke='#d4af37' stroke-width='3'/>`,
   blocks: `<rect x='7' y='34' width='24' height='24' fill='#d9534f' stroke='#333' stroke-width='2'/><rect x='33' y='34' width='24' height='24' fill='#5bc0de' stroke='#333' stroke-width='2'/><rect x='20' y='10' width='24' height='24' fill='#f0ad4e' stroke='#333' stroke-width='2'/><circle cx='19' cy='46' r='6' fill='#fff' opacity='0.7'/><rect x='39' y='40' width='12' height='12' fill='#fff' opacity='0.7'/><polygon points='32,15 39,28 25,28' fill='#fff' opacity='0.7'/>`,
   bone: `<g fill='#f5f0e1' stroke='#333' stroke-width='2'><circle cx='15' cy='25' r='7'/><circle cx='15' cy='39' r='7'/><circle cx='49' cy='25' r='7'/><circle cx='49' cy='39' r='7'/><rect x='17' y='26' width='30' height='12'/></g><rect x='14' y='27.2' width='36' height='9.6' fill='#f5f0e1'/>`,
   box: `<polygon points='10,24 18,12 58,12 52,24' fill='#e0c08a' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='10' y='24' width='42' height='32' fill='#c9a66b' stroke='#333' stroke-width='2'/><polygon points='52,24 58,12 58,44 52,56' fill='#b08d55' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='27' y='24' width='8' height='10' fill='#f1e3c4' stroke='#333' stroke-width='1'/>`,
@@ -92,7 +93,7 @@ const PIC = {
   nut: `<path d='M32 8 C52 18 54 44 32 58 C10 44 12 18 32 8 Z' fill='#a9713a' stroke='#333' stroke-width='2'/><path d='M22 50 Q32 44 42 50 Q38 56 32 58 Q26 56 22 50 Z' fill='#e2c9a0' stroke='#333' stroke-width='1.5'/><path d='M26 18 Q22 28 24 38' fill='none' stroke='#c9925a' stroke-width='2' stroke-linecap='round'/>`,
   pan: `<rect x='38' y='30' width='24' height='8' rx='4' fill='#333'/><circle cx='24' cy='34' r='20' fill='#555' stroke='#333' stroke-width='2'/><circle cx='24' cy='34' r='14' fill='#8a8f96'/>`,
   pen: `<g transform='rotate(40 32 32)'><rect x='27' y='4' width='10' height='42' rx='2' fill='#2a6fdb' stroke='#333' stroke-width='2'/><rect x='27' y='4' width='10' height='9' rx='2' fill='#1b4fa0' stroke='#333' stroke-width='2'/><rect x='37' y='6' width='3' height='16' fill='#1b4fa0' stroke='#333' stroke-width='1'/><polygon points='27,46 37,46 32,58' fill='#d8dde3' stroke='#333' stroke-width='2' stroke-linejoin='round'/><polygon points='30.5,54 33.5,54 32,58' fill='#333'/></g><path d='M4 59 q4 -7 8 0 t8 0' fill='none' stroke='#2a6fdb' stroke-width='2' stroke-linecap='round'/>`,
-  pin: `<polygon points='30,30 34,30 32,60' fill='#c9ccd1' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><rect x='23' y='24' width='18' height='6' rx='3' fill='#b52b27' stroke='#333' stroke-width='2'/><circle cx='32' cy='15' r='11' fill='#d9534f' stroke='#333' stroke-width='2'/><circle cx='28' cy='11' r='3' fill='#fff' opacity='0.7'/>`,
+  pig: `<polygon points='12,22 14,6 28,16' fill='#f08fb0' stroke='#333' stroke-width='2' stroke-linejoin='round'/><polygon points='52,22 50,6 36,16' fill='#f08fb0' stroke='#333' stroke-width='2' stroke-linejoin='round'/><circle cx='32' cy='36' r='22' fill='#f7b6cf' stroke='#333' stroke-width='2'/><circle cx='23' cy='29' r='2.6' fill='#333'/><circle cx='41' cy='29' r='2.6' fill='#333'/><ellipse cx='32' cy='42' rx='11' ry='8' fill='#f08fb0' stroke='#333' stroke-width='2'/><ellipse cx='28' cy='42' rx='2' ry='3' fill='#333'/><ellipse cx='36' cy='42' rx='2' ry='3' fill='#333'/><path d='M26 53 Q32 57 38 53' fill='none' stroke='#333' stroke-width='1.5' stroke-linecap='round'/>`,
   plane: `<polygon points='27,30 39,30 30,8 22,8' fill='#5bc0de' stroke='#333' stroke-width='2' stroke-linejoin='round'/><polygon points='27,34 39,34 30,56 22,56' fill='#5bc0de' stroke='#333' stroke-width='2' stroke-linejoin='round'/><polygon points='8,30 4,18 13,22 16,30' fill='#5bc0de' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M8 32 Q8 26 16 26 H46 Q60 27 60 32 Q60 37 46 38 H16 Q8 38 8 32 Z' fill='#eef2f6' stroke='#333' stroke-width='2'/><g fill='#333'><circle cx='24' cy='32' r='1.6'/><circle cx='31' cy='32' r='1.6'/><circle cx='38' cy='32' r='1.6'/><circle cx='45' cy='32' r='1.6'/></g><path d='M50 28.5 Q56 29 58 32 H50 Z' fill='#cfe9ff' stroke='#333' stroke-width='1'/>`,
   plant: `<line x1='32' y1='42' x2='32' y2='14' stroke='#2e7d32' stroke-width='3'/><ellipse cx='22' cy='26' rx='10' ry='5' fill='#4caf50' stroke='#333' stroke-width='1.5' transform='rotate(25 22 26)'/><ellipse cx='42' cy='20' rx='10' ry='5' fill='#4caf50' stroke='#333' stroke-width='1.5' transform='rotate(-25 42 20)'/><ellipse cx='32' cy='11' rx='5' ry='8' fill='#4caf50' stroke='#333' stroke-width='1.5'/><polygon points='18,40 46,40 42,58 22,58' fill='#c1693c' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='16' y='36' width='32' height='6' rx='2' fill='#d27d4e' stroke='#333' stroke-width='2'/>`,
   plug: `<rect x='24' y='6' width='5' height='16' fill='#d4af37' stroke='#333' stroke-width='1.5'/><rect x='35' y='6' width='5' height='16' fill='#d4af37' stroke='#333' stroke-width='1.5'/><rect x='17' y='20' width='30' height='22' rx='6' fill='#555' stroke='#333' stroke-width='2'/><path d='M32 42 V50 Q32 58 42 58 H62' fill='none' stroke='#333' stroke-width='4' stroke-linecap='round'/>`,
@@ -106,7 +107,7 @@ const PIC = {
   smile: `<circle cx='32' cy='32' r='25' fill='#ffd54a' stroke='#333' stroke-width='2'/><circle cx='23' cy='25' r='3' fill='#333'/><circle cx='41' cy='25' r='3' fill='#333'/><path d='M17 36 Q32 54 47 36' fill='none' stroke='#c0392b' stroke-width='4' stroke-linecap='round'/>`,
   snail: `<path d='M6 50 Q4 42 12 40 H44 Q58 42 58 50 Q58 54 52 54 H12 Q6 54 6 50 Z' fill='#c8d98a' stroke='#333' stroke-width='2'/><g stroke='#333' stroke-width='2' stroke-linecap='round'><line x1='10' y1='41' x2='6' y2='28'/><line x1='15' y1='40' x2='16' y2='27'/></g><circle cx='6' cy='27' r='2' fill='#333'/><circle cx='16' cy='26' r='2' fill='#333'/><circle cx='38' cy='30' r='17' fill='#e0a458' stroke='#333' stroke-width='2'/><path d='M38 19 a11 11 0 1 1 -11 11 a7 7 0 1 1 7 7 a4 4 0 1 1 4 -4' fill='none' stroke='#8a5a2b' stroke-width='2'/>`,
   sock: `<path d='M22 6 H40 V32 Q56 40 56 50 Q56 58 46 58 H30 Q22 58 22 48 Z' fill='#5bc0de' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='22' y='6' width='18' height='9' fill='#fff' stroke='#333' stroke-width='2'/><path d='M22 44 Q28 48 26 56' fill='none' stroke='#2a8fb0' stroke-width='2'/>`,
-  stamp: `<circle cx='32' cy='11' r='8' fill='#8a5a2b' stroke='#333' stroke-width='2'/><rect x='28' y='17' width='8' height='12' fill='#8a5a2b' stroke='#333' stroke-width='2'/><rect x='14' y='28' width='36' height='10' rx='2' fill='#5a3a22' stroke='#333' stroke-width='2'/><rect x='16' y='38' width='32' height='4' fill='#c0392b' stroke='#333' stroke-width='1'/><polygon points='32,46 34.4,52.4 41,52.6 35.8,56.8 37.6,63 32,59.4 26.4,63 28.2,56.8 23,52.6 29.6,52.4' fill='#c0392b'/>`,
+  stamp: `<circle cx='32' cy='11' r='8' fill='#8a5a2b' stroke='#333' stroke-width='2'/><rect x='28' y='17' width='8' height='12' fill='#8a5a2b' stroke='#333' stroke-width='2'/><rect x='14' y='28' width='36' height='10' rx='2' fill='#5a3a22' stroke='#333' stroke-width='2'/><rect x='16' y='38' width='32' height='4' fill='#c0392b' stroke='#333' stroke-width='1'/><polygon points='12,46 52,46 58,63 6,63' fill='#fff' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><g transform='translate(32 54.8) scale(0.72) translate(-32 -54.8)'><polygon points='32,46 34.4,52.4 41,52.6 35.8,56.8 37.6,63 32,59.4 26.4,63 28.2,56.8 23,52.6 29.6,52.4' fill='#c0392b'/></g>`,
   stump: `<path d='M14 28 V50 Q10 54 6 56 H58 Q54 54 50 50 V28 Z' fill='#8a5a2b' stroke='#333' stroke-width='2' stroke-linejoin='round'/><ellipse cx='32' cy='28' rx='18' ry='8' fill='#e2c9a0' stroke='#333' stroke-width='2'/><ellipse cx='32' cy='28' rx='11' ry='4.5' fill='none' stroke='#a9713a' stroke-width='1.5'/><ellipse cx='32' cy='28' rx='5' ry='2' fill='none' stroke='#a9713a' stroke-width='1.5'/><g stroke='#4caf50' stroke-width='2' stroke-linecap='round'><line x1='8' y1='60' x2='6' y2='53'/><line x1='12' y1='60' x2='13' y2='54'/><line x1='54' y1='60' x2='56' y2='53'/></g>`,
   ten: `<rect x='7' y='12' width='50' height='40' rx='6' fill='#fff' stroke='#333' stroke-width='2'/><text x='32' y='43' font-size='30' font-weight='bold' text-anchor='middle' fill='#1d4e79'>10</text>`,
   tent: `<polygon points='32,8 60,54 4,54' fill='#f0ad4e' stroke='#333' stroke-width='2' stroke-linejoin='round'/><polygon points='32,24 43,54 21,54' fill='#7a4a1e' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><line x1='2' y1='55' x2='62' y2='55' stroke='#4caf50' stroke-width='3'/>`,
@@ -131,7 +132,7 @@ const PIC_ALT: Record<PicName, string> = {
   bug: "a ladybug",
   bun: "a bread bun",
   bus: "a bus",
-  cake: "a birthday cake",
+  cake: "a cake with candles",
   can: "a tin can",
   cane: "a candy cane",
   cat: "a cat's face",
@@ -155,7 +156,7 @@ const PIC_ALT: Record<PicName, string> = {
   nut: "a nut",
   pan: "a frying pan",
   pen: "a pen",
-  pin: "a push pin",
+  pig: "a pig's face",
   plane: "a plane",
   plant: "a plant in a pot",
   plug: "an electric plug",
@@ -169,7 +170,7 @@ const PIC_ALT: Record<PicName, string> = {
   smile: "a smiling face",
   snail: "a snail",
   sock: "a sock",
-  stamp: "a rubber stamp",
+  stamp: "a rubber stamp printing a red star on paper",
   stump: "a tree stump",
   ten: "the number 10",
   tent: "a tent",
@@ -400,7 +401,7 @@ const independence = (withHelp: string, oneHint: string, onOwn: string): RubricC
 });
 
 const INDEPENDENCE_BLEND = independence(
-  "Someone said the whole word, stretched it, or pushed two or more of the sounds together before the learner chose.",
+  "After the sounds were given, someone said the whole word, stretched it, or pushed two or more of the sounds together before the learner chose. Naming the three pictures beforehand is not help.",
   "The learner chose after one reminder to count the sounds or to start with the first sound; the sounds were only ever said one at a time.",
   "The learner chose after hearing the separate sounds, once or repeated the same way, with nothing else said.",
 );
@@ -410,12 +411,12 @@ const INDEPENDENCE_WORD = independence(
   "The learner read the card and chose with no reminder; naming the pictures aloud beforehand does not count as help.",
 );
 const INDEPENDENCE_ALOUD = independence(
-  "Someone read one or more of the words aloud, or said their sounds, before the learner read them.",
+  "Someone read one or more of the words aloud, said any of their sounds, or finished a word the learner had started.",
   "The learner read the words after one reminder to touch under each letter; no sound and no word was said for them.",
   "The learner read every word with no reminder and no word or sound said for them.",
 );
 const INDEPENDENCE_TEXT = independence(
-  "Someone read all or part of the story card aloud to the learner, or told the learner a word on it.",
+  "Someone read all or part of the story card aloud to the learner, told the learner a word on it, or sounded a word out for them.",
   "The learner read the card after one reminder to read every line or to look back at the card; no word on the card was read for them.",
   "The learner read the card with no reminder and no word read for them; having the question and choices read aloud does not count as help.",
 );
@@ -449,7 +450,7 @@ const draft: Omit<ContentPack, "review"> = {
         "Instructions are read aloud by the device or an adult. The learner blends spoken sounds and picks a picture, reads a word card and picks its picture or card, and reads a short story card and answers by choosing; where speech is used, the learner also reads aloud to an adult who scores a rubric. In every scored step the target word or story is shown as print and is NOT read aloud to the learner. Nothing is timed.",
       supports: [
         "instructions, questions and answer choices read aloud with replay; the target word card or story card is never read aloud in a scored step",
-        "sounds written between slashes are said as single speech sounds, never letter names: short vowels, and /ay/ for the long a",
+        "sounds written between slashes are said as single speech sounds, never letter names: short vowels, and /ay/ for the long a; an adult says them unless the device voice has been checked to say single speech sounds correctly",
         "numbered picture choices or lettered word cards beside every target, at the learner's own pace with no timer",
       ],
       responseModes: ["selection", "verbal"],
@@ -509,7 +510,7 @@ const draft: Omit<ContentPack, "review"> = {
     { id: "img-rf3b-sound-out", kind: "inline_svg", src: SOUND_OUT_SVG, alt: "Two word cards. The first shows the letters p, i, g with a dot under each letter and an arrow sweeping under the whole word. The second shows the letters f, r, o, g with four dots and an arrow, next to a picture of a frog." },
     wordAndPictures("img-rf3b-card-01", "bug", ["bag", "bug", "bus"]),
     wordAndPictures("img-rf3b-card-02", "belt", ["belt", "bed", "bell"]),
-    wordAndPictures("img-rf3b-card-03", "pen", ["pin", "pan", "pen"]),
+    wordAndPictures("img-rf3b-card-03", "pen", ["pig", "pan", "pen"]),
     wordAndPictures("img-rf3b-card-04", "plum", ["plant", "plum", "plug"]),
     wordAndPictures("img-rf3b-card-05", "net", ["ten", "nut", "net"]),
     wordAndPictures("img-rf3b-card-06", "clip", ["clip", "lip", "cup"]),
@@ -569,7 +570,7 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       LINE_MARKER,
     ),
-    ...textPages("img-rf4a-how-to", "The Trip Bag", ["1. Get a big bag.", "2. Drop in a mat.", "3. Drop in a cup.", "4. Drop in a net.", "5. Zip the bag."], [
+    ...textPages("img-rf4a-how-to", "The Trip Bag", ["1. Get a big bag.", "2. Drop in a mat.", "3. Drop in a pan.", "4. Drop in a net.", "5. Zip the bag."], [
       unread("how-to", 1, "a title and two numbered steps"),
       unread("how-to", 2, "three numbered steps"),
     ]),
@@ -601,7 +602,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Each train car has one sound. Hook the cars and the sounds make a word. Listen: /b/ … /u/ … /s/. Bus. Four cars now: /f/ … /r/ … /o/ … /g/. Keep every sound. Frog. Point to each car as you hear its sound.",
+              "Each train car has one sound. Hook the cars and the sounds make a word. Listen: /b/ … /u/ … /s/. Bus. Four cars now: /f/ … /r/ … /o/ … /g/. Keep every sound. Frog. Point to each of the four cars as you hear each sound of frog.",
             responseMode: "pointing",
             supports: ["one sound said for each car, with a pause", "pointing along is the only response and nothing is scored"],
           },
@@ -613,9 +614,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: use two or three toy train cars or large blocks that push together, and a real object the learner knows well, such as a cup. Say the object's name slowly while you push the cars together, then say it at normal speed and offer the object. Pause and wait. Watch for a look, a reach, a smile or a sound. Repeat with one more familiar object. This shared sound-play routine is a first experience of sounds joining into a word; it is not scored as the grade-1 skill.",
+              "Facilitator: use two or three toy train cars or large blocks that push together, each too big to swallow and with no loose wheels or small parts, and a real object the learner knows well, such as an unbreakable cup. Say the object's name slowly while you push the cars together, then say it at normal speed and offer the object. Pause and wait. Watch for a look, a reach, a smile or a sound. Repeat with one more familiar object. This shared sound-play routine is a first experience of sounds joining into a word; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
-            supports: ["toy train cars or large blocks that push together, and two familiar real objects", "pause-and-wait after each word, with the adult noting looks, reaches and sounds"],
+            supports: ["toy train cars or large blocks that push together and are too big to swallow, and two familiar real objects that cannot break", "pause-and-wait after each word, with the adult noting looks, reaches and sounds"],
           },
         },
       },
@@ -831,7 +832,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's try blending a new way, with your hands. Put four buttons or blocks in a row, one for each sound: /s/ … /l/ … /e/ … /d/. We will not jump to the whole word. We build it up. Push the first two buttons together and say just those two sounds as one: sl. Push the next button in: sle. Push the last one in: sled. Sled! Building up a bit at a time keeps every sound in its place, even when two sounds sit side by side. Now you try one step. Here are two buttons: /d/ … /r/. Push them together. What do they say together?",
+        "Let's try blending a new way, with your hands. Put four big buttons or blocks in a row, each too big to swallow, one for each sound: /s/ … /w/ … /i/ … /m/. We will not jump to the whole word. We build it up. Push the first two buttons together and say just those two sounds as one: sw. Push the next button in: swi. Push the last one in: swim. Swim! Building up a bit at a time keeps every sound in its place, even when two sounds sit side by side. Now you try one step. Here are two buttons: /d/ … /r/. Push them together. What do they say together?",
       difficulty: "intro",
       assetRefs: ["img-rf2b-build-up"],
       tags: ["context:sound-train"],
@@ -840,21 +841,21 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "New way. Four buttons, four sounds: /s/ … /l/ … /e/ … /d/. Push two together: sl. Push one more: sle. Push the last: sled. Your turn: two buttons, /d/ … /r/. Push them together. Say them together, or just push.",
+              "New way. Four buttons, four sounds: /s/ … /w/ … /i/ … /m/. Push two together: sw. Push one more: swi. Push the last: swim. Your turn: two buttons, /d/ … /r/. Push them together. Say them together, or just push.",
             responseMode: "manipulation",
-            supports: ["four buttons or blocks to push together", "pushing the buttons is the response; saying the joined sounds is welcome and nothing is scored"],
+            supports: ["four big buttons or blocks, too big to swallow, to push together", "pushing the buttons is the response; saying the joined sounds is welcome and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Four buttons, four sounds: /s/ … /l/ … /e/ … /d/. Push the buttons together one at a time while the joined sounds are said for you: sl, sle, sled. Your turn: push the two buttons for /d/ … /r/ together.",
+              "Four buttons, four sounds: /s/ … /w/ … /i/ … /m/. Push the buttons together one at a time while the joined sounds are said for you: sw, swi, swim. Your turn: push the two buttons for /d/ … /r/ together.",
             responseMode: "manipulation",
-            supports: ["four buttons or blocks to push together", "no spoken response required and nothing is scored"],
+            supports: ["four big buttons or blocks, too big to swallow, to push together", "no spoken response required and nothing is scored"],
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: put two large blocks on the table a hand apart. Say one sound as you touch each block, then slide them together with the learner, hand-under-hand if that is welcome, and say the two sounds joined. Pause before each slide and wait for the learner to start the push. Enjoy the click together. This cause-and-effect routine is shared participation; it is not scored as the grade-1 skill.",
+              "Facilitator: put two large blocks on the table a hand apart. Say one sound as you touch each block, then slide them together with the learner, hand-under-hand if that is welcome, and say the two sounds joined. Pause before each slide and wait for the learner to start the push. Let the blocks meet gently and enjoy the soft bump together; for a learner who dislikes sudden sounds, stop just before they touch. This cause-and-effect routine is shared participation; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
-            supports: ["two large blocks that click or bump together", "pause-and-wait before each slide, with the adult noting any start of the push"],
+            supports: ["two large blocks, too big to swallow, that meet with a soft bump", "pause-and-wait before each slide, with the adult noting any start of the push"],
           },
         },
       },
@@ -1055,7 +1056,7 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       assetRefs: ["img-rf3b-card-03"],
       choices: [
-        { id: "pin", label: "1: it holds paper on a board", correct: false },
+        { id: "pig", label: "1: a pink farm animal", correct: false },
         { id: "pan", label: "2: you fry an egg in it", correct: false },
         { id: "pen", label: "3: you write with it", correct: true },
       ],
@@ -1210,9 +1211,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: hide a large letter card and a favorite toy that is too big to swallow under a cloth or a flap. Help the learner lift the flap, then name the letter's sound and the toy with delight. Hide them again and wait for the learner to reach for the flap. This lift-and-find routine is shared participation with print in view; it is not scored as the grade-1 skill.",
+              "Facilitator: hide a large letter card and a favorite toy that is too big to swallow under a light cloth or a card flap on the table, never over the learner's face or head. Help the learner lift the flap, then name the letter's sound and the toy with delight. Hide them again and wait for the learner to reach for the flap. This lift-and-find routine is shared participation with print in view; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
-            supports: ["a cloth or card flap, one large letter card and one favorite toy", "pause-and-wait before each lift, with the adult noting any reach for the flap"],
+            supports: ["a light cloth or card flap on the table, one large letter card and one favorite toy too big to swallow", "pause-and-wait before each lift, with the adult noting any reach for the flap"],
           },
         },
       },
@@ -1270,11 +1271,11 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "reads-the-word",
-            description: "Reads a regular four-letter word with a starting blend and matches it to its picture",
+            description: "Reads a regular four-letter word with a starting blend and matches it to its picture (the learner's final choice is scored)",
             levels: levels3(
-              "Chooses the playground picture or the sleeping picture, or does not choose.",
-              "Starts on another picture, then changes to the snowy-hill picture without anyone prompting.",
-              "Chooses the snowy-hill picture as the first and only answer.",
+              "Chooses the sleeping picture, or does not choose: the two letters at the start were not both read.",
+              "Chooses the playground picture: the two starting letters were read, but the rest of the word was not read letter by letter.",
+              "Chooses the snowy-hill picture; changing to it from another picture without anyone prompting counts.",
             ),
           },
           INDEPENDENCE_WORD,
@@ -1321,7 +1322,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           {
             id: "blends-kept",
-            description: "Keeps every sound in the two words that have consonants side by side (words 3 and 4)",
+            description: "Keeps every sound in the two words that have consonants side by side (words 3 and 4); a sound the learner also leaves out or changes in everyday speech, because of an accent or a speech difference, is scored as kept",
             levels: levels3(
               "Leaves out a consonant in both of these words, or does not try them.",
               "Keeps every sound in one of the two words.",
@@ -1379,9 +1380,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: use large letter tiles for c, a and n, a separate bright e tile, and a real, clean tin can with no sharp edge. Build c-a-n, say 'can' and let the learner hold the can. Then guide the learner's hand to slide the e tile onto the end, and say 'cane'. Pause before each slide and watch for a reach toward the e tile. This shared tile routine is a first experience of a word changing; it is not scored as the grade-1 skill.",
+              "Facilitator: use large letter tiles for c, a and n, a separate bright e tile, and a toy can or a small unopened food can. Never use an opened can: a cut rim can be sharp. Build c-a-n, say 'can' and hold the can together with the learner. Then guide the learner's hand to slide the e tile onto the end, and say 'cane'. Pause before each slide and watch for a reach toward the e tile. This shared tile routine is a first experience of a word changing; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
-            supports: ["large letter tiles with one bright e tile, and a clean tin can with no sharp edge", "pause-and-wait before each slide, with the adult noting any reach for the e tile"],
+            supports: ["large letter tiles with one bright e tile, and a toy can or a small unopened can (never an opened can)", "pause-and-wait before each slide, with the adult noting any reach for the e tile"],
           },
         },
       },
@@ -1393,7 +1394,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "One more new car: the vowel team. Sometimes two vowels ride in one car and make ONE sound. In the teams ai, ea and oa, you hear the name of the first letter. Look at the cards. t, r, ai, n: the ai says /ay/, so the word is train. In seat, the ea says /ee/. In toast, the oa says /oh/. So now you have two things to look for when you read a word: a silent e at the end, or two vowels riding together. Either one tells you the vowel says its name.",
+        "One more new car: the vowel team. Sometimes two vowels ride in one car and make ONE sound. In the teams ai, ea and oa, you most often hear the name of the first letter. Look at the cards. t, r, ai, n: the ai says /ay/, so the word is train. In seat, the ea says /ee/. In toast, the oa says /oh/. So now you have two things to look for when you read a word: a silent e at the end, or two vowels riding together. Either one is a clue that the vowel says its name.",
       difficulty: "intro",
       assetRefs: ["img-rf3c-vowel-teams"],
       tags: ["context:sound-train"],
@@ -1402,7 +1403,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Two vowels in one car make one sound. You hear the name of the first one. ai in train. ea in seat. oa in toast. Point to each vowel team as it is named.",
+              "Two vowels in one car make one sound. Most often you hear the name of the first one. ai in train. ea in seat. oa in toast. Point to each vowel team as it is named.",
             responseMode: "pointing",
             supports: ["one vowel team shown at a time, with a pause", "pointing along is the only response and nothing is scored"],
           },
@@ -1486,11 +1487,11 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Your turn, with no hint. The train has stopped at a new word card. Look at every letter, right to the end of the word, and read it by yourself. Which picture matches the word? No one will read it for you.",
+        "Your turn, with no hint. The train has stopped at a new word card. Read the word by yourself, then find the picture that matches it. No one will read it for you.",
       difficulty: "core",
       assetRefs: ["img-rf3c-card-03"],
       choices: [
-        { id: "cake", label: "1: you eat it at a birthday", correct: true },
+        { id: "cake", label: "1: a sweet baked treat with candles on top", correct: true },
         { id: "cat", label: "2: a pet that says meow", correct: false },
         { id: "cup", label: "3: you drink from it", correct: false },
       ],
@@ -1499,12 +1500,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "No hint this time. A new word card. Look at every letter, right to the end. Read it by yourself. Which picture matches the word? Touch it.",
+            prompt: "No hint this time. The train stops at a new word card. Read it by yourself. Which picture matches the word? Touch it.",
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.cardNotRead],
           },
           NON_VERBAL: {
-            prompt: "No hint this time. Look at every letter of the new word card, right to the end, and read it in your head. Touch, point to or look at the picture that matches the word.",
+            prompt: "No hint this time. The train stops at a new word card. Read it by yourself, in your head. Touch, point to or look at the picture that matches the word.",
             responseMode: "selection",
             supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
           },
@@ -1645,9 +1646,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: fix three large letter cards to a board and give the learner one bright e card with a hook-and-loop dot. Help the learner press the e onto the end and pull it off again, saying the word each way with a clear change in your voice. Pause with the e in the learner's hand and wait. This press-and-pull routine is shared participation with print in view; it is not scored as the grade-1 skill.",
+              "Facilitator: fix three large letter cards to a board and give the learner one bright e card, too big to mouth, with a hook-and-loop dot that is stuck on firmly; check that the dot cannot be picked off. Help the learner press the e onto the end and pull it off again, saying the word each way with a clear change in your voice. If the ripping sound bothers the learner, rest the e card on a ledge instead. Pause with the e in the learner's hand and wait. This press-and-pull routine is shared participation with print in view; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
-            supports: ["large letter cards on a board and one bright e card with a hook-and-loop dot", "pause-and-wait with the e card in the learner's hand"],
+            supports: ["large letter cards on a board and one bright e card, too big to mouth, with a firmly fixed hook-and-loop dot or a ledge to rest it on", "pause-and-wait with the e card in the learner's hand"],
           },
         },
       },
@@ -1705,11 +1706,11 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "reads-silent-e-word",
-            description: "Reads a word with a silent e and matches it to its picture",
+            description: "Reads a word with a silent e and matches it to its picture (the learner's final choice is scored)",
             levels: levels3(
-              "Chooses the bread-roll picture or the seed picture, or does not choose.",
-              "Starts on another picture, then changes to the picture of what a dog chews without anyone prompting.",
-              "Chooses the picture of what a dog chews as the first and only answer.",
+              "Chooses the bread-roll picture, or does not choose: the vowel was read as a short sound, so the silent e was not used.",
+              "Chooses the seed picture: the first and last sounds were read and the vowel was made long, but not with the sound of the vowel letter that is printed.",
+              "Chooses the picture of what a dog chews; changing to it from another picture without anyone prompting counts.",
             ),
           },
           INDEPENDENCE_WORD,
@@ -1750,11 +1751,11 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "reads-vowel-team-word",
-            description: "Reads a word with a taught vowel team and matches it to its picture",
+            description: "Reads a word with a taught vowel team and matches it to its picture (the learner's final choice is scored)",
             levels: levels3(
-              "Chooses the fishing picture or the tying picture, or does not choose.",
-              "Starts on another picture, then changes to the picture of what cars drive on without anyone prompting.",
-              "Chooses the picture of what cars drive on as the first and only answer.",
+              "Chooses the fishing picture, or does not choose: the two vowels were not read as a team, so the vowel was read as a short sound.",
+              "Chooses the tying picture: the vowel team was read as one long sound, but the last letter was not read.",
+              "Chooses the picture of what cars drive on; changing to it from another picture without anyone prompting counts.",
             ),
           },
           INDEPENDENCE_WORD,
@@ -1801,7 +1802,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           {
             id: "vowel-team-words",
-            description: "Reads the three vowel-team words (words 3, 4 and 5), giving each team one long sound",
+            description: "Reads the three vowel-team words (words 3, 4 and 5), giving each team one long sound (the learner's usual speech sounds are accepted)",
             levels: levels3(
               "Reads none or one of the three words correctly.",
               "Reads two of the three words correctly.",
@@ -1860,9 +1861,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: share the story card with a toy train and a small red bag. Read one line, then pause and let the learner hold or move the object the line is about: the train, then the bag. Wait before each line and watch for a look at the card, a reach for the object or a sound. This shared-reading routine is a first experience of a story having parts; it is not scored as the grade-1 skill.",
+              "Facilitator: share the story card with a toy train that is too big to swallow and a small red cloth bag (never a plastic bag). Read one line, then pause and let the learner hold or move the object the line is about: the train, then the bag. Wait before each line and watch for a look at the card, a reach for the object or a sound. This shared-reading routine is a first experience of a story having parts; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
-            supports: ["the printed story card, a toy train and a small red bag", "pause-and-wait before each line, with the adult noting looks, reaches and sounds"],
+            supports: ["the printed story card, a toy train too big to swallow and a small red cloth bag", "pause-and-wait before each line, with the adult noting looks, reaches and sounds"],
           },
         },
       },
@@ -1904,7 +1905,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Let's get ready to read a new card together. So far the card shows only its title. Read the title by yourself. Here is one hint: a good thing to find out is something the title makes you wonder about. Listen to the three ideas. Which is a good thing to find out by reading THIS card?",
+        "Let's get ready to read a new card together. So far the card shows only its title. Read the title by yourself. Here is one hint: a good thing to find out is something the title makes you wonder about. Listen to the three ideas: where Lin goes on the train, what the cat does, or how to plant a bean. Which is a good thing to find out by reading THIS card?",
       difficulty: "intro",
       assetRefs: ["img-rf4a-title-only"],
       choices: [
@@ -1917,12 +1918,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "The card shows only its title. Read the title by yourself. Hint: pick something the title makes you wonder about. Which is a good thing to find out from this card? Listen to each one, then touch one.",
+            prompt: "The card shows only its title. Read the title by yourself. Hint: pick something the title makes you wonder about. Three ideas: where Lin goes on the train, what the cat does, how to plant a bean. Which is a good thing to find out from this card? Touch one.",
             responseMode: "selection",
             supports: [S.hintRepeated, S.questionReadAloud, "the title on the card is not read aloud to the learner"],
           },
           NON_VERBAL: {
-            prompt: "The card shows only its title. Read the title by yourself, in your head. Hint: pick something the title makes you wonder about. Touch, point to or look at the good thing to find out from this card.",
+            prompt: "The card shows only its title. Read the title by yourself, in your head. Hint: pick something the title makes you wonder about. The ideas are: where Lin goes on the train, what the cat does, or how to plant a bean. Touch, point to or look at the good thing to find out from this card.",
             responseMode: "selection",
             supports: [S.hintRepeated, S.questionReadAloud, "the title on the card is not read aloud to the learner"],
           },
@@ -1936,7 +1937,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Now the whole card is here, on two pages. Read every line of both pages by yourself, at your own speed. Then answer this: where does the cat nap at the end? Here is one hint: look back at the last line of page 2. I will not read the card for you, but I will read you the three answers.",
+        "Now the whole card is here, on two pages. Read every line of both pages by yourself, at your own speed. Then answer this: where does the cat nap at the end? Here is one hint: look back at the last line of page 2. I will not read the card for you, but here are the three answers: on the bed, on Lin's lap, or on a mat.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-cat-1", "img-rf4a-story-cat-2"],
       choices: [
@@ -1949,12 +1950,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Read every line of both pages by yourself. Take your time. Where does the cat nap at the end? Hint: look back at the last line of page 2. Listen to each answer, then touch one.",
+            prompt: "Read every line of both pages by yourself. Take your time. Where does the cat nap at the end? Hint: look back at the last line of page 2. On the bed, on Lin's lap, or on a mat? Touch one.",
             responseMode: "selection",
             supports: [S.hintRepeated, S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Read every line of both pages by yourself, in your head. Where does the cat nap at the end? Hint: look back at the last line of page 2. Touch, point to or look at the answer.",
+            prompt: "Read every line of both pages by yourself, in your head. Where does the cat nap at the end: on the bed, on Lin's lap, or on a mat? Hint: look back at the last line of page 2. Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.hintRepeated, S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -1969,7 +1970,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Your turn, with no hint. Here is a new story card with two pages. Read both pages by yourself, at your own speed; no one will read them to you. Then answer: what does Dev drop in the mud? Listen to the three answers, then choose.",
+        "Your turn, with no hint. Here is a new story card with two pages. Read both pages by yourself, at your own speed; no one will read them to you. Then answer: what does Dev drop in the mud? The three answers are: his cap, his bag, or a rag.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-cap-1", "img-rf4a-story-cap-2"],
       choices: [
@@ -1982,12 +1983,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "A new story card. No hint. Read both pages by yourself. Take your time. What does Dev drop in the mud? Listen to each answer, then touch one.",
+            prompt: "A new story card. No hint. Read both pages by yourself. Take your time. What does Dev drop in the mud? His cap, his bag, or a rag? Touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "A new story card, with no hint. Read both pages by yourself, in your head. What does Dev drop in the mud? Touch, point to or look at the answer.",
+            prompt: "A new story card, with no hint. Read both pages by yourself, in your head. What does Dev drop in the mud: his cap, his bag, or a rag? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -2001,7 +2002,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Before reading, Jade picks what she wants to find out: what does Tam's dog eat? Read both pages of the card by yourself, at your own speed. Then decide: did the card tell Jade what the dog eats? Listen to the three answers, then choose.",
+        "Before reading, Jade picks what she wants to find out: what does Tam's dog eat? Read both pages of the card by yourself, at your own speed. Then decide: did the card tell Jade what the dog eats? The three answers are: yes, it says the dog eats a bone; yes, it says the dog eats on a rug; or no, it tells what the dog can do, but not what it eats.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-dog-1", "img-rf4a-story-dog-2"],
       choices: [
@@ -2014,12 +2015,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Jade wants to find out: what does Tam's dog eat? Read both pages of the card by yourself. Take your time. Did the card tell Jade what the dog eats? Listen to each answer, then touch one.",
+            prompt: "Jade wants to find out: what does Tam's dog eat? Read both pages of the card by yourself. Take your time. Did the card tell Jade what the dog eats? Yes, a bone. Yes, it eats on a rug. Or no, it does not say. Touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Jade wants to find out: what does Tam's dog eat? Read both pages of the card by yourself, in your head. Did the card tell Jade what the dog eats? Touch, point to or look at the answer.",
+            prompt: "Jade wants to find out: what does Tam's dog eat? Read both pages of the card by yourself, in your head. Did the card tell Jade what the dog eats? The answers are: yes, a bone; yes, it eats on a rug; or no, it does not say. Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -2033,7 +2034,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: RF4A,
       type: "multiple_choice",
       phase: "formative_check",
-      prompt: "Story card check. Read both pages of the card by yourself, at your own speed. Then answer: who put the nut in the can? Listen to the three answers, then choose.",
+      prompt: "Story card check. Read both pages of the card by yourself, at your own speed. Then answer: who put the nut in the can? The three answers are: Zak, Min, or Min and Zak together.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-can-1", "img-rf4a-story-can-2"],
       choices: [
@@ -2051,12 +2052,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Check. Read both pages of the card by yourself. Take your time. Who put the nut in the can? Listen to each answer, then touch one.",
+            prompt: "Check. Read both pages of the card by yourself. Take your time. Who put the nut in the can? Zak, Min, or Min and Zak together? Touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Check. Read both pages of the card by yourself, in your head. Who put the nut in the can? Touch, point to or look at the answer.",
+            prompt: "Check. Read both pages of the card by yourself, in your head. Who put the nut in the can: Zak, Min, or Min and Zak together? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -2070,30 +2071,30 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "One more story card check. Before reading, Raj picks what he wants to find out: what does a snail eat? Read both pages of the card by yourself. Then decide: did the card tell Raj what a snail eats? Listen to the three answers, then choose.",
+        "One more story card check. Before reading, Raj picks what he wants to find out: what does a snail eat? Read both pages of the card by yourself. Then decide: did the card tell Raj what a snail eats? The three answers are: no, it does not say what a snail eats; yes, it says a snail eats grass; or yes, it says a snail eats a leaf.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-snail-1", "img-rf4a-story-snail-2"],
       choices: [
         { id: "no", label: "No. It does not say what a snail eats.", correct: false },
-        { id: "yes-bug", label: "Yes. It says a snail eats a bug.", correct: false },
+        { id: "yes-grass", label: "Yes. It says a snail eats grass.", correct: false },
         { id: "yes-leaf", label: "Yes. It says a snail eats a leaf.", correct: true },
       ],
       tags: [
         "context:sound-train",
         ...TEXT_TAGS,
         "misconception:no:stops-reading-before-the-line-with-the-answer",
-        "misconception:yes-bug:answers-from-own-ideas-instead-of-the-card",
+        "misconception:yes-grass:answers-from-own-ideas-instead-of-the-card",
       ],
       adaptations: {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "One more check. Raj wants to find out: what does a snail eat? Read both pages of the card by yourself. Did the card tell Raj what a snail eats? Listen to each answer, then touch one.",
+            prompt: "One more check. Raj wants to find out: what does a snail eat? Read both pages of the card by yourself. Did the card tell Raj what a snail eats? No, it does not say. Yes, grass. Or yes, a leaf. Touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "One more check. Raj wants to find out: what does a snail eat? Read both pages of the card by yourself, in your head. Did the card tell him? Touch, point to or look at the answer.",
+            prompt: "One more check. Raj wants to find out: what does a snail eat? Read both pages of the card by yourself, in your head. Did the card tell him? The answers are: no, it does not say; yes, grass; or yes, a leaf. Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -2144,12 +2145,12 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "New kind of reading: a how-to card. It is not a story; it tells you what to do, one step at a time. Read both pages of the card by yourself, at your own speed. What goes into the bag right after the mat? Listen to the three answers, then choose.",
+        "New kind of reading: a how-to card. It is not a story; it tells you what to do, one step at a time. Read both pages of the card by yourself, at your own speed. What goes into the bag right after the mat? The three answers are: a net, a pan, or a map.",
       difficulty: "stretch",
       assetRefs: ["img-rf4a-how-to-1", "img-rf4a-how-to-2"],
       choices: [
         { id: "net", label: "A net", correct: false },
-        { id: "cup", label: "A cup", correct: true },
+        { id: "pan", label: "A pan", correct: true },
         { id: "map", label: "A map", correct: false },
       ],
       tags: ["context:how-to-card", ...TEXT_TAGS],
@@ -2157,12 +2158,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "A new kind of card: a how-to card. It tells you what to do, step by step. Read both pages by yourself. Take your time. What goes into the bag right after the mat? Listen to each answer, then touch one.",
+            prompt: "A new kind of card: a how-to card. It tells you what to do, step by step. Read both pages by yourself. Take your time. What goes into the bag right after the mat? A net, a pan, or a map? Touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, "the how-to card is not read aloud to the learner; if it is, the step is shared reading, not the learner's own reading"],
           },
           NON_VERBAL: {
-            prompt: "A how-to card tells you what to do, step by step. Read both pages by yourself, in your head. What goes into the bag right after the mat? Touch, point to or look at the answer.",
+            prompt: "A how-to card tells you what to do, step by step. Read both pages by yourself, in your head. What goes into the bag right after the mat: a net, a pan, or a map? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, "the how-to card is not read aloud to the learner; if it is, the step is shared reading, not the learner's own reading"],
           },
@@ -2177,12 +2178,12 @@ const draft: Omit<ContentPack, "review"> = {
       type: "match",
       phase: "summative",
       prompt:
-        "Last stop: the story card. Show what you know. Read both pages of the story card by yourself, at your own speed; no one will read them to you. Then listen to four sentences, one at a time, and sort each one. Does the story card say this, or does it not say this?",
+        "Last stop: the story card. Show what you know. Read both pages of the story card by yourself, at your own speed; no one will read them to you. Then sort four sentences, one at a time. Does the story card say this, or does it not say this? Sentence one: Raj has a plum. Sentence two: The train stops at a camp. Sentence three: Lin eats the plum. Sentence four: Lin has the map.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-trip-1", "img-rf4a-story-trip-2"],
       choices: [
-        { id: "fruit", label: "Raj has fruit in his bag.", value: "The card says this" },
-        { id: "farm", label: "The train stops at a farm.", value: "The card does not say this" },
+        { id: "plum", label: "Raj has a plum.", value: "The card says this" },
+        { id: "camp", label: "The train stops at a camp.", value: "The card does not say this" },
         { id: "lin-eats", label: "Lin eats the plum.", value: "The card does not say this" },
         { id: "map", label: "Lin has the map.", value: "The card says this" },
       ],
@@ -2205,12 +2206,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Last stop. Read both pages of the story card by yourself. Take your time. Then sort four sentences. Does the card say this, or not? Listen to a sentence, touch it, then touch its bin.",
+            prompt: "Last stop. Read both pages of the story card by yourself. Take your time. Then sort four sentences. Does the card say this, or not? One: Raj has a plum. Two: The train stops at a camp. Three: Lin eats the plum. Four: Lin has the map. Touch a sentence, then touch its bin.",
             responseMode: "selection",
             supports: ["the four sentences and the two bin names are read aloud as often as the learner asks", S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Last stop. Read both pages of the story card by yourself, in your head. Then sort four sentences: does the card say this, or not? Touch a sentence, then touch its bin.",
+            prompt: "Last stop. Read both pages of the story card by yourself, in your head. Then sort four sentences: does the card say this, or not? The sentences are: Raj has a plum. The train stops at a camp. Lin eats the plum. Lin has the map. Touch a sentence, then touch its bin.",
             responseMode: "selection",
             supports: ["the four sentences and the two bin names are read aloud as often as the learner asks", S.ownPace, S.storyNotRead],
           },
@@ -2232,19 +2233,19 @@ const draft: Omit<ContentPack, "review"> = {
         criteria: [
           {
             id: "reads-the-words",
-            description: "Reads the 25 words of the story aloud, not counting the title (speed is not scored; the learner's usual speech sounds are accepted)",
+            description: "Reads the 25 words of the story aloud, not counting the title (speed is not scored; the learner's usual speech sounds are accepted; a word the learner fixes without help counts as read)",
             levels: levels3(
               "Stops before the end, or more than half of the words are left wrong or are told to the learner.",
               "Reads to the end, but three or more words are left wrong or are told to the learner.",
-              "Reads to the end with no more than two words left wrong; sounding out and self-corrections count as correct.",
+              "Reads to the end with no more than two words left wrong or told to the learner; sounding out and self-corrections count as correct.",
             ),
           },
           {
             id: "tells-what-happened",
-            description: "Tells where the flag landed and how Meg got it back",
+            description: "Tells where the flag landed and how Meg got it back (in any words; hearing the question again does not lower the score)",
             levels: levels3(
               "Tells neither detail, or tells something the card does not say.",
-              "Tells one of the two details, or tells both only after the question is asked a second time.",
+              "Tells one of the two details.",
               "Tells both details: the flag landed in a pond, and Meg got it with a net.",
             ),
           },

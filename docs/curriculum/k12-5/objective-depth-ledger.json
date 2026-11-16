@@ -11557,7 +11557,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "dabb338a477367fcdad17e8aa4506b87006ffd1ba53e5230b9af7b870a2f8ec9",
+   "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -11685,7 +11685,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "9456dc94dbf5e3edc80dc7d4f5ff999865fe6be443763ea6a89b2301644c5d3b",
+   "contentDigest": "6a22cc4160a1855353f4faa8a9ec11cfb3b48915235681122ba259b516005f7a",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -35292,9 +35292,9 @@
    "packages/content-pack/src/seeds/creative-arts-prek-fall-2026.ts": "74a5b618cfa181f9a1ab5a38bf06f46e9620bebf0a2c211da994956af7be912f",
    "packages/content-pack/src/seeds/creative-arts-prek-protocols-fall-2026.ts": "e0c6aaf9f4e8e5b6e1ed67b9a0b3d1f4885b3cdd0816af851091ce013a619adc",
    "packages/content-pack/src/seeds/ela-1-fall-2026.ts": "2c442ab00e7fb231eb2db1946c19c9c721e509fb8e1118224b92ff3da498ccf6",
-   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "43bbd6271507280b3ca02fe0aaa6c199b49a4f6ac8d5af8885a9e989459ccf54",
+   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "8a1a7fc6354b110ac3d15827059169de0326781d56dade065a066f3931163f8e",
    "packages/content-pack/src/seeds/ela-2-fall-2026.ts": "3a95d3483090490dee67dec8c5a0a0b2de4480ac0b6559afa6c49adfd572843c",
-   "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "b1ad27b85a3152a1659b4ad7246e97332ac821bd9558df72acb855cb3069e1fb",
+   "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "76730c295e17da1231b18f3a1785fdf35b31a1fea4f5aa1ca350e13b568fde5c",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "44ba9fda01c3c1c013917a6b256fb0c7ecdfcaf649e6bd1a33b351daf14779ef",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "f819b521edde2d0a96722605cc631ed4eb9494122efa660da17ef1f0100e63d7",
    "packages/content-pack/src/seeds/ela-9-12-fall-2026.ts": "5de4c1848f43231974c36c30141c6206bfad5861ed0bb339852581a5b1cf5902",

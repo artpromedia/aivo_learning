@@ -83,13 +83,13 @@ All words are one syllable and regularly spelled for the pattern claimed. Words 
 | ind-01, sort | A: stem (short; an e that is not silent) · B: gate (long, silent e) · C: soap (long, team oa, no final e) · D: drip (short) |
 | ind-02, picture of a pan | A: pain (long, team ai) · **B: pan (short)** · C: pane (long, silent e) |
 | form-01, "which is short?" | **A: nest (short)** · B: neat (long, team ea) · C: nine (long, silent e) |
-| form-02, sort two pairs | A: mat (short) · B: cute (long) · C: cut (short) · D: mate (long) |
+| form-02, sort two pairs and one team word | A: cut (short) · B: cute (long) · C: wait (long, team ai) · D: mate (long) · E: mat (short) |
 | reteach-01 (model; try) | rob, robe; bite |
-| trans-01, sort a lunch list | A: jam (short) · B: lime (long, silent e) · C: toast (long, team oa) · D: peas (long, team ea) |
-| summ-01, sort | A: pond (short) · B: seat (long, team ea) · C: sled (short; an e that is not silent) · D: vine (long, silent e) · E: road (long, team oa) |
+| trans-01, sort a lunch list | A: toast (long, team oa) · B: jam (short) · C: peas (long, team ea) · D: lime (long, silent e) |
+| summ-01, sort | A: seat (long, team ea) · B: vine (long, silent e) · C: pond (short) · D: road (long, team oa) · E: sled (short; an e that is not silent) |
 | summ-02, read aloud | 1 drop (short) · 2 spoke (long) · 3 trail (long) · 4 best (short) |
 
-Two shortcuts are deliberately made to fail: "any word with an e is long" (stem, sled, nest, red, best) and "only a final e makes a vowel long" (soap, toast, peas, seat, road, neat, pain, trail). Twice the answer is the short word of a pair, so "pick the longer card" also fails.
+Two shortcuts are deliberately made to fail: "any word with an e is long" (stem, sled, nest, red, best) and "only a final e makes a vowel long" (soap, toast, peas, seat, road, neat, pain, trail, wait). Twice the answer is the short word of a pair, so "pick the longer card" also fails.
 
 ### RF.2.3b — oo, ow, oy, aw
 
@@ -99,15 +99,15 @@ Two shortcuts are deliberately made to fail: "any word with an e is long" (stem,
 | guided-01, word card | **spoon** → pictures: sun, **spoon**, moon |
 | guided-02, "same oo as zoo?" | 1: wood (hook sound) · **2: stool (zoo sound)** · 3: shook (hook sound) |
 | ind-01, word card | **crown** → pictures: clown, crow, **crown** |
-| ind-02, sort oo | A: tooth (zoo) · B: hood (hook) · C: loop (zoo) · D: wool (hook) · E: noon (zoo) |
-| form-01, word card | **straw** → pictures: star, **straw**, saw |
-| form-02, sort ow | A: frown (town) · B: howl (town) · C: bowl (grow) · D: glow (grow) |
+| ind-02, sort oo | A: hood (hook) · B: hoot (zoo) · C: loop (zoo) · D: noon (zoo) · E: foot (hook) |
+| form-01, word card | **tooth** → pictures: toys, the number 2, **tooth** |
+| form-02, sort ow | A: bowl (grow) · B: howl (town) · C: frown (town) · D: glow (grow) |
 | reteach-01 (model; try) | blow; tool |
-| trans-01, word card | **cook** → pictures: **cook**, coat, cake |
-| summ-01, word card | **town** → pictures: tooth, toys, **town** |
+| trans-01, word card | **cook** → pictures: **cook**, coat, cone |
+| summ-01, word card | **straw** → pictures: star, **straw**, saw |
 | summ-02, read aloud | 1 soon (oo, zoo) · 2 took (oo, hook) · 3 down (ow, town) · 4 slow (ow, grow) · 5 boy (oy) · 6 draw (aw) |
 
-`form-02` puts "howl" and "bowl" side by side: they end alike and sound different, so the cards cannot be sorted by how they look.
+`form-02` puts "howl" and "bowl" side by side: they end alike and sound different, so the cards cannot be sorted by how they look. `ind-02` does the same with "hood", "hoot" and "foot". The order of the cards in every sort, the words "hoot", "foot" and "wait", the cone and the summative word were changed by the independent red-team pass (see the last section); "wool" and the key word "town" are no longer scored.
 
 ### RF.1.3c probes
 
@@ -150,10 +150,11 @@ On the read-aloud tasks the learner's usual way of saying sounds is accepted. Th
 | | a pin (`pin`) | Reads only the second vowel letter | The grade-1 RF.3c lesson (vowel teams) |
 | `e2f-rf3a-form-01` (which is short?) | Card B, "neat" (`neat`) | Treats a vowel team as a short vowel | `e2f-rf3a-reteach-01` (two dots side by side are a team), then `e2f-rf3a-ind-01` |
 | | Card C, "nine" (`nine`) | Does not use the final e | `e2f-rf3a-reteach-01` (a dot under an e at the very end), then `e2f-rf3a-guided-01` |
-| `e2f-rf3a-form-02` (sort two pairs) | "cute" or "mate" in the short bin (`cute`, `mate`) | Does not use the final e | `e2f-rf3a-reteach-01`, then `e2f-rf3a-guided-02` |
+| `e2f-rf3a-form-02` (sort two pairs and one team word) | "cute" or "mate" in the short bin (`cute`, `mate`) | Does not use the final e | `e2f-rf3a-reteach-01`, then `e2f-rf3a-guided-02` |
+| | "wait" in the short bin (`wait`) | Treats a vowel team as a short vowel | `e2f-rf3a-reteach-01` (two dots side by side are a team), then `e2f-rf3a-ind-01` |
 | | "cut" or "mat" in the long bin (`cut`, `mat`) | Mixes up the names short and long | Re-show the notebook of `e2f-rf3a-inst-01` with the two bin names; then `e2f-rf3a-ind-01` |
-| `e2f-rf3b-form-01` (straw) | a star (`star`) | Does not keep the team together and mixes the letter order | `e2f-rf3b-inst-01` key card (aw is one sound), then `e2f-rf3b-ind-01` |
-| | a saw (`saw`) | Skips the consonants in the middle of the word | Grade-1 blending of a starting blend; then `e2f-rf3b-guided-01` |
+| `e2f-rf3b-form-01` (tooth) | toys (`toys`) | Guesses from the first two letters without reading the team | `e2f-rf3b-inst-01` key card (oo is one team), then `e2f-rf3b-guided-01` |
+| | the number 2 (`two`) | Reads the team but not the two letters after it | Uncover the word to its last letters; then `e2f-rf3b-ind-01` |
 | `e2f-rf3b-form-02` (sort ow) | "bowl" with "howl", either way (`bowl`, `howl`) | Sorts by look-alike endings instead of reading the word | `e2f-rf3b-reteach-01` (try the first key, check for a real word, flip to the second) |
 | | "glow" or "frown" in the other bin (`glow`, `frown`) | Uses one sound for every ow | `e2f-rf3b-reteach-01`, then `e2f-rf3b-ind-02` for the same idea with oo |
 
@@ -164,7 +165,7 @@ Tags are `misconception:<choiceId>:<slug>` on each check; in a sort the choice i
 | Task | Same construct because | Differs from practice by |
 | --- | --- | --- |
 | `e2f-rf3a-trans-01` (a packing list at the lunch table) | The learner still reads printed one-syllable words and sorts each by short or long vowel | New place and word set, off the detective's desk; an uneven sort (one short, three long), so "two in each bin" does not work; two of the three long words are teams with no final e |
-| `e2f-rf3b-trans-01` (a page of a picture dictionary) | The learner still decodes a word with one of the new teams and matches it to a picture | New setting chosen to hint at none of the pictures; the short oo sound, which is the less common one; the wrong pictures are the same frame with a grade-1 team (coat) and a silent e (cake), so the new team has to be told apart from the old patterns |
+| `e2f-rf3b-trans-01` (a page of a picture dictionary) | The learner still decodes a word with one of the new teams and matches it to a picture | New setting chosen to hint at none of the pictures; the short oo sound, which is the less common one; the wrong pictures are the same frame with a grade-1 team (coat) and a silent e (cone), so the new team has to be told apart from the old patterns |
 
 Contexts are tagged `context:lunch-list` and `context:picture-dictionary`; everything else is `context:vowel-detectives`.
 
@@ -172,9 +173,9 @@ Contexts are tagged `context:lunch-list` and `context:picture-dictionary`; every
 
 Every rubric scores only what the prompt asks, in three observable levels (Not yet / Developing / Secure), and ends with an independence criterion (With help / After one hint / On their own).
 
-- `e2f-rf3a-summ-01` (sort five cards): **sorts by vowel sound** (two or fewer right / three or four / all five); **reads the whole spelling** on the three cards a shortcut gets wrong, card C (sled) and cards B and E (seat, road) (none or one / two / all three); independence. "With help" if anyone read a card aloud or said its vowel sound. Hearing the two bin names is not help.
+- `e2f-rf3a-summ-01` (sort five cards): **sorts by vowel sound** (two or fewer right / three or four / all five); **reads the whole spelling** on the three cards a shortcut gets wrong, card E (sled) and cards A and D (seat, road) (none or one / two / all three); independence. "With help" if anyone read a card aloud or said its vowel sound. Hearing the two bin names is not help.
 - `e2f-rf3a-summ-02` (read four words aloud, say short or long): words read; names the vowel sound; independence.
-- `e2f-rf3b-summ-01` (town): Secure = the right picture as the first and only answer; Developing = starts on another picture and changes without prompting; Not yet = a wrong picture or none. Independence: "With help" if anyone read the word aloud, said its sounds or blended any of it. Naming the pictures aloud is not help.
+- `e2f-rf3b-summ-01` (straw): the learner's final choice is scored. Secure = the straw, and changing to it without prompting counts; Developing = the saw (the team was read, the consonants before it were not all read); Not yet = the star or none. (Until the independent red-team pass the word was the key word "town" and a self-correction was scored Developing; "straw" was the formative check, which now uses "tooth".) Independence: "With help" if anyone read the word aloud, said its sounds or blended any of it. Naming the pictures aloud is not help.
 - `e2f-rf3b-summ-02` (read six words aloud): words read (a first try with the team's other sound that the learner then fixes counts as correct); picks the right team sound on the four two-sound words; independence.
 
 Rubric descriptors name cards by tag and pictures by description, not by the printed word.
@@ -195,18 +196,18 @@ Rubric descriptors name cards by tag and pictures by description, not by the pri
 
 ## 11. What a reading specialist must check, in this order
 
-1. **Check every word against its pattern and its vowel sound** (section 5), in the accents of your learners. The author kept out words known to vary (room, roof, broom, hoop). Still to judge: "wool", "hood", "wood", "shook", "cook", "took", "stood" for the hook sound; "tooth", "loop", "noon", "stool", "spoon", "soon", "scoop", "tool" for the zoo sound; "bowl", "glow", "slow", "blow" for the long o. "gold" is a foil card on a probe and has a long o although no clue signals it; that does not affect the key.
+1. **Check every word against its pattern and its vowel sound** (section 5), in the accents of your learners. The author kept out words known to vary (room, roof, broom, hoop). Still to judge: "hood", "foot", "wood", "shook", "cook", "took", "stood" for the hook sound; "tooth", "loop", "noon", "hoot", "stool", "spoon", "soon", "scoop", "tool" for the zoo sound ("stool" and "tool" have the vowel before l, where some accents do not keep the two sounds apart); "bowl", "glow", "slow", "blow" for the long o. "gold" is a foil card on a probe and has a long o although no clue signals it; that does not affect the key.
 2. **Is sorting enough evidence for RF.2.3a at NON_VERBAL?** A learner can sort by the look of the spelling without reading the word (section 10). The pack follows the graph's evidence statements; a specialist should say whether that is acceptable exit evidence.
 3. **oy has almost no scored print.** Few oy words can be pictured. The team is taught (joy), appears as a wrong picture (toys), and is read once in the read-aloud list (boy). The evidence statement also names ou and au; they are not taught here.
-4. **Do children name each picture with the intended word?** Lower-agreement pictures: the cook (a face in a tall white hat), the town (three buildings on a street), the toys (a teddy bear, a block and a ball), the crow (a black bird), the straw (a striped straw in a glass), the pants. The picture-to-card items rely on high-agreement pictures only: a hat, a pan, a globe. Adults may name pictures aloud; say so to teachers.
+4. **Do children name each picture with the intended word?** Lower-agreement pictures: the cook (a face in a tall white hat, which most children call a chef), the toys (a teddy bear, a block and a ball), the crow (a black bird), the straw (a striped straw in a glass), the pants. The picture-to-card items rely on high-agreement pictures only: a hat, a pan, a globe. Adults may name pictures aloud; say so to teachers.
 5. **Does the serving surface keep the rule?** Confirm on the surface that serves grades 1–2: (a) nothing speaks the SVG cards; (b) the two bin names can be heard; (c) tagged cards are large enough to read (30-unit type; a five-card row is 548 units wide and shrinks on a phone); (d) the learner understands that the "Card A" tag stands for the card lettered A in the picture.
-6. **First card, first bin.** The kindergarten step route builds the bins from the cards in authored order, so in every sort card A belongs in the first bin. The sorts are authored so the bins read short then long, zoo then hook, town then grow, and their placement patterns differ (bins 1-2-2-1, 1-2-1-2, 1-2-2-2, 1-2-1-2-2, 1-2-1-2-1, 1-1-2-2). A shuffle in the renderer would remove the first-card cue.
+6. **First card, first bin.** The kindergarten step route builds the bins from the cards in authored order, so in every sort card A belongs in the first bin. After the independent red-team pass the first bin is not always the same one (short first in two sorts, long first in two; hook first; grow first) and the placement patterns are 1-2-2-1, 1-2-2-2-1, 1-1-2-1-2 and 1-2-1-1 for RF.2.3a and 1-2-2-2-1 and 1-2-2-1 for RF.2.3b: no sort is solved by "all in one bin", "every other card" or "first half, second half". A shuffle in the renderer would remove the first-card cue.
 7. **Probes as an opening check.** Both lessons open with the same two grade-1 probes. A miss sends the learner on into the grade-2 lesson: this pack has no reteach for the grade-1 skill. Someone must decide what a missed probe should do (most likely: assign the grade-1 pack).
 8. **The independence criterion depends on the adult.** Nothing in the software knows whether a word was read for the child.
 9. **Blind and low-vision learners.** Cards are spelled in alt text. There is no braille or large-print path in this pack.
 10. **PRE_SYMBOLIC scripts.** Check materials and safety: a soft scarf held at one end by the adult throughout, a large vowel-letter card with a chunky dot stamper or large stickers, two soft toys, two big paper keys held in the adult's hands.
 11. **Length.** Instruction and reteach narrations run 94–133 words. Listen to them at the pace of a seven-year-old.
-12. **Assessment items.** The author read the 12 v3 bank items for the two grade-2 skills and the 6 for RF.1.3c, and avoided their words and scenarios. None of the bank's target words (pet, Pete, cub, cube, hop, hope, rat, ran, rake, pin, pine, cap, cape, tub, tube, dim, dime; boot, boat, shout, toy, brown, owl, mouse, moon, book, food, foot, pool, good, cool, look, low, cow, snow, plow; tap, tape, rid, ride, got, goat, seal, rain, rail) is a scored target here. "moon" and a saw appear as wrong pictures and "toys" as a wrong picture; a pin is a wrong picture on a probe. A person should confirm nothing here pre-teaches a bank item.
+12. **Assessment items.** The author read the 12 v3 bank items for the two grade-2 skills and the 6 for RF.1.3c, and avoided their words and scenarios. None of the bank's target words (pet, Pete, cub, cube, hop, hope, rat, ran, rake, pin, pine, cap, cape, tub, tube, dim, dime; boot, boat, shout, toy, brown, owl, mouse, moon, book, food, foot, pool, good, cool, look, low, cow, snow, plow; tap, tape, rid, ride, got, goat, seal, rain, rail) is a scored target here. "moon" and a saw appear as wrong pictures and "toys" as a wrong picture; a pin is a wrong picture on a probe. Since the independent red-team pass, "foot" is a card in the oo sort: the bank uses "foot" as its sound guide for the short oo in two items (as "hook" is used here) and as an ordinary word in a third, and does not score it as a word to read. A person should confirm nothing here pre-teaches a bank item.
 
 No statistics, dates or outside facts appear in the content.
 
@@ -237,3 +238,74 @@ Everything else is clean: structural validator and publish floor report nothing;
 Also run: `tsc --noEmit -p packages/content-pack` (no errors); `vitest run src/__tests__/entry-points.test.ts` in `packages/content-pack` (9 passed; it parses every source module, including this one); an author's audit script that re-checks, for every scored activity, that the choice order equals the picture or card order in the asset, that the key equals the printed word or the pictured word, that no prompt, variant, title, label or bin contains a word the learner must read, that every wrong choice of a formative check has a misconception tag, and that the banned words are absent. The long and short key of every sort card was re-derived by hand.
 
 Not done: no person has read the content; nothing was tried with a learner; no surface that serves grades 1–2 was exercised (the kindergarten step route serves band K only); the pack is not yet in `packages/content-pack/src/seeds/index.ts` or in `sage`'s `defaultContentPackRefs`, so the package test suite does not cover it as a registered seed.
+
+## Independent red-team pass
+
+Performed on 2026-11-16 by a second AI agent (`redteam-reading`) that did not write this pack. **This pass was also performed by an AI agent. It is not a human subject-specialist review**, and it does not change the review of record stated at the top of this note. Nothing was tried with a learner, no device voice was listened to, and no serving surface was exercised.
+
+### What was checked
+
+All 25 activities were read in full with every LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC variant (25 of 25; none was skipped), first in the source and again as the step projection serves them after the changes below.
+
+- Every key was worked out before the marked answer was looked at. For every printed word the vowel sound was written out and compared with the bin or pattern the activity claims, in General American and against the accent differences that matter here (the two sounds of oo before l, pin and pen said alike, cot and caught).
+- Every sort was re-derived card by card from my own word list, and then run through the real projection and scorer (`projectKStep`, `scoreKAnswer`) with three position-only strategies: all in one bin, every other card, first half then second half.
+- All 25 pictures and cards were rendered in headless Chromium and looked at, every sheet at about twice size and the twelve least certain pictures alone at about three times size with no name beside them.
+- Every keyed step was scored through the real scorer at each level it declares: the authored key scores correct, every other choice does not, no asset is dropped and no key reaches the served step.
+- The production-mode planner was run for both skills at STANDARD, NON_VERBAL and PRE_SYMBOLIC (both refused at PRE_SYMBOLIC with `no_usable_content`), and for `ccss-ela.1.RF.3c`, which this pack rightly refuses to teach.
+- The 12 v3 bank items for the two grade-2 skills and the 6 for RF.1.3c were read against every prompt and word list.
+
+### Findings and what was changed
+
+No wrong key was found, and no picture contradicts its prompt.
+
+| # | Severity | Finding | Change made |
+| --- | --- | --- | --- |
+| 1 | high | `e2f-rf3b-summ-01`: the exit word was "town", the key word that is printed on the key card, on the paper keys and in a bin name, and is said in the instruction. The exit task could be answered from memory of the key card. | The exit word is now "straw" (star, straw, saw), which was the formative check; the formative check `e2f-rf3b-form-01` now reads "tooth" (toys, the number 2, tooth) with new misconception tags. "tooth" left the oo sort, so both words are met once. The exit task now scores aw, a team no other step of the default plan scores. |
+| 2 | medium | The sorts could be answered by position. Every RF.2.3a sort began short, long. The check `e2f-rf3a-form-02` and the exit sort shared their first four placements. The oo sort alternated; the ow sort was two blocks. With the surface building bins from the cards in order, "every other card" passed two sorts and "first half, second half" passed a third. | Cards reordered in five of the six sorts; `e2f-rf3a-form-02` gained a fifth card, "wait" (a team with no final e), with its own tag. No position-only strategy now scores any sort correct, and no two sorts of a skill share a pattern (section 11, point 6). The rubric of `e2f-rf3a-summ-01` names the new card letters. |
+| 3 | medium | `e2f-rf3b-ind-02`: "wool" in the hook bin. The vowel before l is the hardest place to hear this difference, and accents that say "pull" and "pool" alike do not keep it. | "wool" is now "foot", and "hoot" replaces "tooth": "hood", "hoot" and "foot" look alike and sound different. |
+| 4 | medium | `e2f-rf3b-trans-01`: the word "cook" beside a cake. A learner who reads the word correctly can tie it to the cake (something you cook), and most children call the cook picture a chef. | The cake is now a road cone (the same drawing as in the grade-1 pack). |
+| 5 | medium | `e2f-rf3b-summ-01` rubric scored an unprompted change of mind as "Developing". | The learner's final choice is scored; "Developing" is the nearer wrong picture (section 9). |
+| 6 | medium | `e2f-rf3b-summ-02`: the exit prompt reminded the learner of the strategy ("if a word does not sound right, try the team's other sound"). | Replaced by "You may try a word again to fix it." The rubric still counts a fixed first try as correct. |
+| 7 | medium | `e2f-rf3a-reteach-01` said that two vowel dots side by side are a team whose first vowel says its name. Case 2 of this same pack teaches four teams for which that is false. | Limited to "ai, ea or oa" in the base and LOW_VERBAL prompts. |
+| 8 | medium | PRE_SYMBOLIC routines: a scarf with no word about the neck, stickers for a learner who may mouth them, soft toys with no word about small parts, paper keys with corners. | Each script now names the safe form; the pack-level text matches. |
+| 9 | low | `e2f-rf3a-inst-01`: "three quick things" (speed wording); "one quick shake" of the scarf. | "three things"; "one small shake". |
+| 10 | low | `e2f-rf3b-reteach-01`: the try-step said "the word is 'tool'" aloud while asking the learner to find its sound. | The letters are now given ("t, oo, l") at every level. |
+| 11 | low | The read-aloud independence criterion did not name an adult finishing a word; `e2f-rf3a-summ-02` did not say that a changed "short" or "long" counts by its final form. | Both reworded. |
+
+Unchanged on purpose: activity ids, levels, the 25 activities, the review block. Two unused drawings (the cake and the town) were removed and two added (the cone and the number 2); the pack still has 25 assets.
+
+### The prerequisite probes
+
+Both probes measure `ccss-ela.1.RF.3c` itself: `e2f-probe-rf3c-form-01` asks which spelling fits a globe (glob, gold, globe), which is that skill's first evidence statement (a final e changing the vowel), and `e2f-probe-rf3c-form-02` asks the learner to read "paint" and match it (paint, pants, pin), which is its second (a taught vowel team). They carry the grade-1 skill id and are not relabeled grade-2 items. None of their words is in the grade-1 pack or in the bank. "gold" has a long o with no clue in its spelling; it is a wrong card and does not affect the key.
+
+### What I decided about the print-target rule
+
+The author's claim holds: no scored prompt, variant, title, label, bin name or shown tag contains a word printed on a card to be read. The key words zoo, hook, town and grow are in prompts and bins as sound labels, and after finding 1 none of them is a scored card. `alt` text spells each card letter by letter; I judged that acceptable for the same reason as in the grade-1 note.
+
+### PRE_SYMBOLIC
+
+The four facilitator routines sit only on each skill's first instruction and its reteach, each says it is not scored as the grade-2 skill, and the planner refuses both skills at this level.
+
+### Left for a human (not changed)
+
+1. **Read-aloud is held for every step of both skills**, instruction and bin names included, because the surface holds it for any skill in a "phonics" sub-domain. No prompt contains a target word, so the hold only needs to cover the cards. As it stands every instruction and both bin names need an adult.
+2. **"stool"** (the key of `e2f-rf3b-guided-02`) and **"tool"** (the reteach try-step) have the vowel before l, like "wool". I left them because the other two cards of the guided step are plainly the hook sound and the reteach is not scored.
+3. **"foot"** is the bank's sound guide for the short oo in two items for this skill (the role "hook" has here) and an ordinary word in a third. It is not a word the bank scores. The author had kept it out; I used it because the other unused hook-sound words (brook, crook, nook) are words many seven-year-olds do not know. If that is too close to the bank, "brook" is the alternative.
+4. **"hate"** is a wrong card beside the hat (`e2f-rf3a-guided-02`). It is the usual pair for this pattern; a school may prefer another.
+5. **oy and ow are thinly scored.** oy: the word "boy" in the read-aloud list and a picture of toys. ow: one word card (`crown`), the ow sort (served only after a reteach) and two read-aloud words. A specialist should say whether that is enough for this skill.
+6. **The exit picture for "straw"** is a striped straw in a glass of juice. A child told to find the straw will find it; a child asked to name the picture may say "juice".
+7. **The first card of every sort still belongs in the first bin**, and the first bin now changes from sort to sort. A shuffle in the surface would remove the cue.
+8. **A missed probe has no reteach in this pack** and the same two probes open both lessons (the author's point 7 in section 11).
+9. **Words met in the grade-1 pack** (seat, road, sled, toast) are sorted here by vowel sound. The judgement asked is different, so I left them.
+
+### Verification after the changes
+
+```
+pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs \
+  packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts ela2FoundationsFall2026 sage \
+  --expect-unbound "ccss-ela.2.RF.3a@PRE_SYMBOLIC,ccss-ela.2.RF.3b@PRE_SYMBOLIC"
+```
+
+Exit 0: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 2 intentionally unbound pair(s); no bank-prompt reuse.` Both skills show 7/7 phases and bind at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL, each opening with `prerequisite_check[ccss-ela.1.RF.3c]`. `tsc --noEmit -p .` in `packages/content-pack` exits 0; `vitest run src/__tests__/entry-points.test.ts` passes (9 of 9).
+
+Not done by this pass: nothing was registered, no ledger or fixture was regenerated, the package was not rebuilt, and no mobile or web surface was run. These changes alter the pack's content digest, so every generated file and the built package that carry the earlier digest must be regenerated at integration.

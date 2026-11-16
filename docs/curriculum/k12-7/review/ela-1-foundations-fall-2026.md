@@ -86,11 +86,11 @@ Scope of "regular" in this pack: one syllable; each consonant letter has its usu
 | ind-02 | /p/ /l/ /a/ /n/ /t/ | plant | pan, ant (keep only part of the word) |
 | form-01 | /t/ /e/ /n/ /t/ | tent | ten, net |
 | form-02 | /s/ /n/ /ay/ /l/ | snail | nail, sail |
-| reteach-01 (model; try) | /s/ /l/ /e/ /d/; /d/ /r/ | sled; "dr" | — |
+| reteach-01 (model; try) | /s/ /w/ /i/ /m/; /d/ /r/ | swim; "dr" | — |
 | trans-01 | /b/ /l/ /o/ /k/ /s/ | blocks | box (drops /l/), locks (drops /b/) |
 | summ-01 | /t/ /r/ /u/ /k/ | truck | track (middle sound), duck (starting sounds) |
 
-Starting blends: fr, cl, pl, sn, bl, tr, sl, dr. Ending blends: st, nt, ks. Three, four and five sounds.
+Starting blends: fr, cl, pl, sn, bl, tr, sw, dr. Ending blends: st, nt, ks. Three, four and five sounds. (The reteach model was "sled" until the independent red-team pass; "sled" is the print target of the RF.3b exit task.)
 
 ### RF.3b — regular short-vowel words in print
 
@@ -102,7 +102,7 @@ Starting blends: fr, cl, pl, sn, bl, tr, sl, dr. Ending blends: st, nt, ks. Thre
 | Scored, with a blend | belt (CVCC, lt), plum (CCVC, pl), clip (CCVC, cl), stamp (CCVCC, st + mp), sled (CCVC, sl) | each letter one sound |
 | Read aloud (`summ-02`) | jet, hut, mask, twig | CVC, CVC, CVCC (sk), CCVC (tw) |
 
-Pictures used as wrong choices (never printed): bag, bus, bed, bell, pin, pan, plant, plug, ten, nut, lip, cup, stump, lamp, slide.
+Pictures used as wrong choices (never printed): bag, bus, bed, bell, pig, pan, plant, plug, ten, nut, lip, cup, stump, lamp, slide. (A push pin stood beside the word "pen" until the independent red-team pass; it was replaced by a pig because many learners say "pin" and "pen" the same way.)
 
 ### RF.3c — silent e, and the teams ai, ea, oa
 
@@ -131,7 +131,7 @@ Each card is print on two SVG pages, in 24-unit type. Words are limited to the p
 | The Tin Can | form-01 | Min has a tin can. Zak drops a nut in it. Min taps the can. Tap, tap! Zak grins. | 19 |
 | The Snail | form-02 | A snail is wet and soft. It can hide in its home. A snail eats a leaf. It likes the rain. | 21 |
 | The Kite | reteach-01 (first two lines modeled) | Gus has a kite. The kite dips. Gus tugs the rope. Up, up it lifts! | 15 |
-| The Trip Bag (how-to) | trans-01 | 1. Get a big bag. 2. Drop in a mat. 3. Drop in a cup. 4. Drop in a net. 5. Zip the bag. | 19 |
+| The Trip Bag (how-to) | trans-01 | 1. Get a big bag. 2. Drop in a mat. 3. Drop in a pan. 4. Drop in a net. 5. Zip the bag. | 19 |
 | The Trip | summ-01 | Raj and Lin get on the train. Raj has a plum in his bag. Lin has a map. The train stops at a lake. Raj eats his plum on the sand. | 31 |
 | The Flag | summ-02 (read aloud by the learner) | Meg has a flag. A gust lifts the flag. It lands in a pond. Meg gets a net. At last, Meg has the wet flag. | 25 |
 
@@ -181,7 +181,7 @@ On the read-aloud tasks the learner's usual way of saying sounds is accepted. Th
 | `e1f-rf4a-form-01` (who put the nut in?) | Min (`min`) | Answers with the first name in the story | `e1f-rf4a-reteach-01` (one line at a time: who, and what happened?) |
 | | Min and Zak together (`both`) | Does not track who does each action | `e1f-rf4a-reteach-01`, then `e1f-rf4a-ind-01` |
 | `e1f-rf4a-form-02` (did the card tell what a snail eats?) | "No…" (`no`) | Stops reading before the line with the answer | Re-read with the strip, both pages; then `e1f-rf4a-ind-02` |
-| | "Yes… a bug" (`yes-bug`) | Answers from own ideas instead of the card | "Find the line that says it" with `e1f-rf4a-guided-02` |
+| | "Yes… grass" (`yes-grass`) | Answers from own ideas instead of the card | "Find the line that says it" with `e1f-rf4a-guided-02` |
 
 Tags are `misconception:<choiceId>:<slug>` on each check. The suggested next steps are the author's; the step route itself sends any miss to the skill's reteach once.
 
@@ -201,10 +201,10 @@ Contexts are tagged `context:toy-shelf`, `context:craft-table`, `context:book-co
 Every rubric scores only what the prompt asks, in three observable levels (Not yet / Developing / Secure), and ends with an independence criterion (With help / After one hint / On their own).
 
 - `e1f-rf2b-summ-01` (truck): Secure = the truck; Developing = the train track (both starting sounds kept, middle sound not); Not yet = the duck or no choice. Independence: "With help" if anyone said the whole word, stretched it, or pushed two or more sounds together. Hearing the separate sounds again, said the same way, is not help.
-- `e1f-rf3b-summ-01` (sled), `e1f-rf3c-summ-01` (bone), `e1f-rf3c-summ-02` (road): Secure = the right picture as the first and only answer; Developing = starts on another picture and changes without prompting; Not yet = a wrong picture or none. Independence: "With help" if anyone read the word aloud, said its sounds or blended any of it. Naming the pictures aloud is not help.
+- `e1f-rf3b-summ-01` (sled), `e1f-rf3c-summ-01` (bone), `e1f-rf3c-summ-02` (road): the learner's final choice is scored. Secure = the right picture, and changing to it without prompting counts; Developing = the nearer wrong picture (the playground slide for "sled": the starting blend was read; the beans for "bone": a long vowel, but not the printed one; the rope for "road": the team was read, the last letter was not); Not yet = the other wrong picture or none. (Until the independent red-team pass, a self-correction was scored Developing.) Independence: "With help" if anyone read the word aloud, said its sounds or blended any of it. Naming the pictures aloud is not help.
 - `e1f-rf3b-summ-02`, `e1f-rf3c-summ-03` (word lists read aloud): words read; blends kept (RF.3b) or silent e words and vowel-team words scored separately (RF.3c); independence.
 - `e1f-rf4a-summ-01` (sort four sentences): Secure = all four in the right bin; Developing = three; Not yet = two or fewer. Independence: "With help" if anyone read any of the story card aloud or told the learner a word on it. Having the four sentences and the bin names read aloud is not help.
-- `e1f-rf4a-summ-02` (read 25 words aloud, tell two details): word reading (to the end with no more than two words left wrong; speed is not scored; self-corrections count as correct); tells both details; independence.
+- `e1f-rf4a-summ-02` (read 25 words aloud, tell two details): word reading (to the end with no more than two words left wrong or told; speed is not scored; self-corrections count as correct); tells both details (hearing the question again does not lower the score); independence.
 
 The rubric descriptors of the picture tasks name the picture by a description ("the snowy-hill picture"), not by the printed word.
 
@@ -225,7 +225,7 @@ The rubric descriptors of the picture tasks name the picture by a description ("
 
 ## 11. What a reading specialist must check, in this order
 
-1. **Do children name each picture with the intended word?** A word-card item is valid only if the child knows the word the picture stands for. The clue label helps an adult; it is not read by the step route. Lower-agreement pictures: the nut (drawn as a hazelnut), the leg, the bun (a burger bun), the beans, the loaf, the rod (a fishing rod), the sail (drawn as a boat with a red sail), the stamp (a rubber stamp), the train track, the clip, the pin, the lips. Adults may name pictures aloud; say so to teachers.
+1. **Do children name each picture with the intended word?** A word-card item is valid only if the child knows the word the picture stands for. The clue label helps an adult; it is not read by the step route. Lower-agreement pictures: the nut (drawn as a hazelnut), the leg, the bun (a burger bun), the beans, the loaf, the rod (a fishing rod), the sail (drawn as a boat with a red sail), the stamp (a rubber stamp, now shown printing a star on paper), the train track, the clip, the lips. Adults may name pictures aloud; say so to teachers.
 2. **Are the sounds said correctly for RF.2b?** No recorded audio exists. Stop consonants must not get an added "uh"; "/k/ … /l/ …" must be two sounds; `/ay/` is the long a. A device voice reading the slashed sounds was not tested. If it reads them badly, RF.2b needs an adult.
 3. **Check every word against its pattern** (section 5), and the three scope decisions: no digraphs anywhere (so no "ck", "sh", "th" beyond the word "the"); a plain -s ending on verbs although `ccss-ela.1.RF.3f` is not taught; six everyday words (the, a, is, has, his, he) in story cards although `ccss-ela.1.RF.3g` is not taught or probed here.
 4. **Are the story cards "on-level" for RF.4a?** The skill is titled "Read a grade 1 book"; its evidence statement says "an on-level text". The scored cards are 19–31 decodable words, an early grade-1 level, because they are limited to what this pack teaches. A specialist should decide whether exit evidence on these cards is enough, or whether a longer, less controlled text must follow.
@@ -234,10 +234,10 @@ The rubric descriptors of the picture tasks name the picture by a description ("
 7. **The independence criterion depends on the adult.** Nothing in the software knows whether a word was read for the child. The rubric only works if the adult records help honestly.
 8. **Opening checks before teaching.** The RF.2b lesson opens with RF.2b's own two checks, because its prerequisite is a kindergarten skill with no check in this pack. A learner who has not been taught may miss them and be sent to the reteach before the instruction. The same two RF.3b checks open both the RF.3c and the RF.4a lessons, so a learner sees them twice. The planner decides this, not the pack.
 9. **`e1f-rf4a-summ-01`, first card.** The step route builds the bins from the cards in authored order, so the first sentence always belongs in the first bin. Three of four sentences still have to be judged. A shuffle in the renderer would remove this.
-10. **PRE_SYMBOLIC scripts.** Check materials and safety: toy train cars or large blocks, large letter tiles, a clean tin can with no sharp edge, a favorite toy too big to swallow, a cloth flap, hook-and-loop letter cards, a card strip.
+10. **PRE_SYMBOLIC scripts.** Check materials and safety: toy train cars or large blocks, large letter tiles, a toy can or a small unopened can (never an opened one), a favorite toy too big to swallow, a light cloth or card flap on the table, a hook-and-loop e card too big to mouth, a card strip, a small cloth bag.
 11. **Length.** Instruction and reteach narrations run 83–131 words. Listen to them at the pace of a six-year-old.
 12. **Names and settings.** Raj, Lin, Dev, Tam, Min, Zak, Meg, Gus and Jade were chosen partly because they can be sounded out. Check they suit your schools. No family, home, faith or income is assumed anywhere.
-13. **Assessment items.** The author read the 24 v3 bank items for these four skills and avoided their words and scenarios: none of the bank's target words (map, mat, mop, flag, stop, top, slip, mist, bat, band; jug, rug, mug, web, cot, fin, mud, clog, wet, tub, spot, skip, desk, deck, dens, clap, stomp; cub, cube, hop, hope, tap, tape, rid, ride, got, goat, seal, rain, boat, rail) is a scored target here. Ten of them appear as ordinary words inside story cards, where they are read in a sentence and not scored one by one: map, mat, flag, stop, rug, mud, can, wet, tap, rain. The nearest scenario is the bank's packed bag that tips ("Sam packs an apple and a cup"); this pack has a how-to card for packing a bag. A person should confirm nothing here pre-teaches a bank item.
+13. **Assessment items.** The author read the 24 v3 bank items for these four skills and avoided their words and scenarios: none of the bank's target words (map, mat, mop, flag, stop, top, slip, mist, bat, band; jug, rug, mug, web, cot, fin, mud, clog, wet, tub, spot, skip, desk, deck, dens, clap, stomp; cub, cube, hop, hope, tap, tape, rid, ride, got, goat, seal, rain, boat, rail) is a scored target here. Ten of them appear as ordinary words inside story cards, where they are read in a sentence and not scored one by one: map, mat, flag, stop, rug, mud, can, wet, tap, rain. The nearest scenario is the bank's packed bag that tips ("Sam packs an apple and a cup"); this pack has a how-to card for packing a bag (a mat, a pan and a net; the cup was taken out by the independent red-team pass). A person should confirm nothing here pre-teaches a bank item.
 
 No statistics, dates or outside facts appear in the content.
 
@@ -272,3 +272,79 @@ Everything else is clean: structural validator and publish floor report nothing;
 Also run: `tsc --noEmit -p packages/content-pack` (no errors); `vitest run src/__tests__/entry-points.test.ts` in `packages/content-pack` (9 passed; it parses every source module, including this one); an author's audit script that re-checks, for every scored word-card activity, that the choice order equals the picture or card order in the asset, that the key equals the printed word or the pictured word, that no prompt, variant, title, label or bin contains a word the learner must read, that every wrong choice of a formative check has a misconception tag, and that the banned words are absent.
 
 Not done: no person has read the content; nothing was tried with a learner; no surface that serves grades 1–2 was exercised (the kindergarten step route serves band K only); the pack is not yet in `packages/content-pack/src/seeds/index.ts` or in `sage`'s `defaultContentPackRefs`, so the package test suite does not cover it as a registered seed.
+
+## Independent red-team pass
+
+Performed on 2026-11-16 by a second AI agent (`redteam-reading`) that did not write this pack. **This pass was also performed by an AI agent. It is not a human subject-specialist review**, and it does not change the review of record stated at the top of this note. Nothing was tried with a learner, no device voice was listened to, and no serving surface was exercised.
+
+### What was checked
+
+All 46 activities were read in full with every LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC variant (46 of 46; none was skipped), first in the source and again as the step projection serves them after the changes below.
+
+- Every key was worked out before the marked answer was looked at. For every word the learner hears or reads, the sounds were written out and compared with the pattern the activity claims, in General American and against the accent differences that most often break early-reading items (pin and pen said alike, cot and caught, short a before n and m, dropped final consonant clusters, vowels before l).
+- All 55 pictures and cards were rendered in headless Chromium and looked at: every sheet at about two and a half times size, and every one of the 57 small pictures alone at about three times size with no name beside it, judged as "what would a six-year-old call this?".
+- Every scored step was walked through the real projection and scorer (`projectKStep`, `scoreKAnswer`) at each level it declares: the authored key scores correct, every other choice does not, no asset is dropped, no key reaches the served step, and the one sort is not solved by "all in one bin", "every other card" or "first half, second half".
+- The production-mode planner was run for each skill at STANDARD, LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC to see the served order and to confirm PRE_SYMBOLIC is refused with `no_usable_content` for all four skills.
+- A script compared, for every word-card activity, the order of the choices with the order of the pictures or cards in the asset, and the key with the printed word; it also checked key counts, key positions, `misconception:` tags against choice ids, duplicate prompts and distractor sets, declared levels against authored variants, speed wording and the banned words. It found that no scored prompt, title, label or bin of a decoding item contains a word printed on its card.
+- The 24 v3 bank items for the four skills were read against every prompt, word list and story.
+- Every word of the ten story cards was checked against the patterns this pack teaches and the six allowed everyday words. No word breaks the rule (the card texts are in section 5).
+
+### Findings and what was changed
+
+No wrong key was found, and no picture contradicts its prompt.
+
+| # | Severity | Finding | Change made |
+| --- | --- | --- | --- |
+| 1 | high | `e1f-rf3b-ind-01`: the word "pen" stood beside a push pin, a pan and a pen. For the many learners who say "pin" and "pen" the same way, two pictures match the word they read. | The pin is now a pig (new drawing): all three pictures still start with p, and the learner still has to read the vowel and the last letter. |
+| 2 | medium | `e1f-rf4a-summ-01`: "Raj has fruit in his bag" was keyed "the card says this", but the card says "plum". A learner who answers literally sorts it the other way and is right. "The train stops at a farm" put an untaught pattern (ar) in a sentence the learner may have to read. | The sentences are now "Raj has a plum." and "The train stops at a camp." All four sentences are decodable and none repeats a whole line of the card. |
+| 3 | medium | RF.4a prompts said "Listen to the three answers", but the step surface speaks only the prompt: the answers were heard only if an adult read them, and several are not decodable. | In all eight keyed RF.4a activities, at every level, the answers (or the four sentences of the sort) are now part of the spoken prompt. |
+| 4 | medium | `e1f-rf4a-form-02`: general knowledge points to the key ("a snail eats a leaf") and away from the lure ("a bug"), so the check could be passed without reading. | The lure is now "grass" (choice id and tag renamed `yes-grass`): both "yes" answers are equally likely from general knowledge. |
+| 5 | medium | `e1f-rf3b-summ-01`, `e1f-rf3c-summ-01`, `e1f-rf3c-summ-02`: an unprompted change of mind was scored "Developing", while the read-aloud rubrics of the same pack count a self-correction as correct. | The learner's final choice is scored. "Developing" is now the nearer wrong picture, with what it shows (section 9). |
+| 6 | medium | `e1f-rf3b-summ-02`, criterion `blends-kept`: a consonant left out of "mask" or "twig" was scored as not read, with no allowance for an accent or a speech pattern that drops it in everyday talk. | The criterion now scores such a sound as kept. |
+| 7 | medium | `e1f-rf4a-summ-02`: "Secure" did not count a word told to the learner, and asking the question a second time lowered the comprehension score. | Told words count with wrong words; hearing the question again no longer lowers the score. |
+| 8 | medium | PRE_SYMBOLIC routines: an opened tin can (a cut rim), a "small red bag" that could be plastic, a hook-and-loop dot that can come off and makes a ripping sound, a cloth with no word on where it goes, toy train cars with no size given. The hands-on reteach for all levels used "buttons". | Each script now names a safe form: a toy or unopened can, a cloth bag, a firmly fixed dot or a ledge, a cloth on the table and never over the face, parts too big to swallow, big buttons or blocks, a soft bump for a learner who dislikes sudden sounds. |
+| 9 | medium | `e1f-rf2b-reteach-01` modelled "sled" by ear; "sled" is the print target of the RF.3b exit task. | The model word is now "swim" (/s/ /w/ /i/ /m/), used nowhere else. |
+| 10 | medium | `e1f-rf3c-ind-01` said "no hint" and then gave one ("look at every letter, right to the end of the word"), which points at the silent e. | The reminder was removed at all levels. |
+| 11 | low | The ant was drawn with three legs. | Six legs. |
+| 12 | low | The belt read as a ring; the stamp stood over a loose star. | Holes added to the belt; the stamp now prints a star on a sheet of paper. |
+| 13 | low | `e1f-rf3c-ind-01`: "you eat it at a birthday" assumes birthdays are celebrated. | "a sweet baked treat with candles on top". |
+| 14 | low | `e1f-rf4a-trans-01` packed a cup into a bag; a v3 bank item for this skill is about a packed bag with a cup. | The cup is now a pan. |
+| 15 | low | `e1f-rf3c-inst-02` stated "you hear the name of the first letter" with no limit. | "most often" added; the last sentence now says "a clue". |
+| 16 | low | The blending independence criterion counted "someone said the whole word" as help, which is also true of naming the pictures. The read-aloud and story criteria did not name an adult finishing or sounding out a word. | All three reworded. |
+| 17 | low | `e1f-rf2b-inst-01` LOW_VERBAL asked the learner to point to a car for each sound of a three-sound word under a picture of four cars. | Pointing is now asked for the four sounds of "frog" only. |
+
+Unchanged on purpose: activity ids, levels, the 46 activities, the 55 assets, the review block.
+
+### What I decided about the print-target rule
+
+The author's claim holds. In no scored decoding step does the target word appear in a prompt, a variant, a title, a choice label, a bin name or a tag that is shown; the script and my reading agree. The `alt` text of a word card spells the letters and names all three pictures, the right one among them. I judged that acceptable: a screen-reader user still has to turn spelled letters into a word, which is the skill, and no `alt` says which picture is right. Story pages give no text in `alt`; a blind learner has no path through RF.4a in this pack.
+
+### PRE_SYMBOLIC
+
+The eight facilitator routines sit only on each skill's first instruction and its reteach. Each says it is not scored as the grade-1 skill and asks the adult to note looks, reaches and sounds. The planner refuses all four skills at this level. I did not find a routine that reads as evidence of the grade skill.
+
+### Left for a human (not changed)
+
+1. **The sounds of RF.2b.** "Hear again" sends the prompt text, slashes included, to the device voice. A synthetic voice will not say "/k/ … /a/ … /t/" as three speech sounds. Until recorded sounds exist, an adult must say them; the STANDARD supports now say so. This is the first thing to check.
+2. **Read-aloud is held for every RF.3b and RF.3c step**, instruction included, because the surface holds it for any skill in a "phonics" sub-domain. The prompts never contain the target, so the hold only needs to cover the card. As it stands these lessons need an adult to read every instruction.
+3. **RF.4a cards use RF.3c patterns** (The Snail: snail, hide, home, eats, leaf, likes, rain; The Kite: kite, rope; The Trip: train, lake, eats), but RF.3c is not a graph prerequisite of RF.4a and the RF.4a lesson opens with RF.3b checks only. The exit sort can still be answered without "lake" and "eats"; `e1f-rf4a-form-02` and the reteach cannot. Decide whether to add the graph edge or rewrite three cards.
+4. **Pictures a child may not name with the intended word.** As wrong choices only: the nut, the loaf, the bun, the beans, the fishing rod, the sailboat, the leg, the smiling face. As right answers, judged readable but untried: the plum, the pen, the stamp, the belt, the paper clip, the nail.
+5. **"Raj"** is usually said with the vowel of "father", not a short a. It is never scored aloud.
+6. **"sled"** is the RF.3b exit word; a child who has never seen snow may not know it.
+7. **Choice labels on word-card items** (the meaning clues) are text only: the surface does not speak them.
+8. **The first sentence of the exit sort** always belongs in the first bin, because the surface builds bins from the cards in order.
+9. **Near neighbours in the bank** that I left: "Dev has a red cap" (bank: "Mia has a red hat"), fruit in a bag (bank: an apple), a dog card (bank: a dog item). The events and questions differ.
+10. **RF.4a evidence statement 2:** the learner's own purpose is never scored (the author says so in section 12).
+11. **Narration steps score as correct in `scoreKAnswer`.** Someone should confirm that an instruction or reteach result, at PRE_SYMBOLIC or any level, is never counted as evidence of the skill.
+
+### Verification after the changes
+
+```
+pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs \
+  packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts ela1FoundationsFall2026 sage \
+  --expect-unbound "ccss-ela.1.RF.2b@PRE_SYMBOLIC,ccss-ela.1.RF.3b@PRE_SYMBOLIC,ccss-ela.1.RF.3c@PRE_SYMBOLIC,ccss-ela.1.RF.4a@PRE_SYMBOLIC"
+```
+
+Exit 0: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 4 intentionally unbound pair(s); no bank-prompt reuse.` All four skills show 7/7 phases and bind at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL. `tsc --noEmit -p .` in `packages/content-pack` exits 0; `vitest run src/__tests__/entry-points.test.ts` passes (9 of 9).
+
+Not done by this pass: nothing was registered, no ledger or fixture was regenerated, the package was not rebuilt, and no mobile or web surface was run. These changes alter the pack's content digest, so every generated file and the built package that carry the earlier digest must be regenerated at integration.
