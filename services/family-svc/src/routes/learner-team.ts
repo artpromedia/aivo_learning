@@ -85,6 +85,18 @@ const LIVE_SEAT_UNIQUE_INDEXES: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * An ORDER BY term that puts a live seat before every other row. The real
+ * `status` columns are nullable, and `status IN (...)` is NULL for a row with
+ * no status; in a descending sort PostgreSQL puts NULL before TRUE, so the
+ * bare comparison would pick such a row over the live one. `IS TRUE` makes
+ * the term a plain boolean: live first, everything else (ended or no status)
+ * after.
+ */
+export function liveSeatFirst(statusColumn: unknown) {
+  return sql`((${statusColumn} in ('PENDING', 'ACCEPTED', 'ACTIVE', 'SUSPENDED')) is true) desc`;
+}
+
+/**
  * Whether the database refused a write because the person already holds a
  * live seat on this learner's team. Drizzle wraps the driver's error, so the
  * cause chain is walked.

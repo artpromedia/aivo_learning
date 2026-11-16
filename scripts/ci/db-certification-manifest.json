@@ -528,7 +528,7 @@
         },
         {
           "file": "test/teacher-parent-invite.test.ts",
-          "minCases": 5
+          "minCases": 6
         },
         {
           "file": "test/teacher-parity-concurrency.test.ts",
