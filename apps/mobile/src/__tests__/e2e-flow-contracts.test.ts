@@ -753,3 +753,25 @@ test("the teacher-curriculum flows reach both ends of the review editor by id, n
     }
   }
 });
+
+/**
+ * Same run, android shard 5: parent-curriculum-sources-plans revealed
+ * weekly-plans-add without centring it. The reveal stopped with the control
+ * at y 2146-2272, its centre under the tab bar (y 2193-2336), and the tap at
+ * (540, 2209) opened the IEP tab instead of the composer.
+ */
+test("parent-curriculum-sources-plans centres every control it reveals downwards and then taps", () => {
+  assertOverlaidTabBarShell();
+  const parent = readFlow("parent-curriculum-sources-plans.yaml");
+  const tapped = new Set(tapsOf(parent).filter((t) => t.kind === "id").map((t) => t.value));
+  const revealedDown = directedRevealsOf(parent).filter((r) => r.direction === "DOWN" && tapped.has(r.id));
+  assert.deepEqual(
+    [...new Set(revealedDown.map((r) => r.id))].sort(),
+    ["weekly-plan-composer-cancel", "weekly-plan-composer-save", "weekly-plans-add", "weekly-plans-toggle"],
+  );
+  for (const r of revealedDown) {
+    assert.ok(r.center, `parent-curriculum-sources-plans: ${r.id} must be centred before its tap`);
+    // Six iterations for a control that ends the column (see END_OF_CONTENT above).
+    assert.ok(r.timeout >= 30000, `parent-curriculum-sources-plans: ${r.id} has ${r.timeout} ms`);
+  }
+});
