@@ -275,7 +275,8 @@ function writeReceipt(caseName: string, observed: Record<string, unknown>): void
         service: "tutor-svc",
         producedBy: TEST_FILE,
         gitSha: process.env.GIT_SHA ?? git(["rev-parse", "HEAD"]),
-        workingTree: git(["status", "--porcelain"]).length > 0 ? "uncommitted changes present (shared multi-agent tree)" : "clean",
+        // Receipts are excluded: writing the first would make every later one of the same run say "uncommitted".
+        workingTree: git(["status", "--porcelain", "--", ":(top)", ":(top,exclude)docs/adaptive-learning/fixtures/k12-7"]).length > 0 ? "uncommitted changes present (shared multi-agent tree)" : "clean",
         database,
         flags: { AIVO_DRAFT_TUTOR_CONTENT: process.env.AIVO_DRAFT_TUTOR_CONTENT ?? null, NODE_ENV: process.env.NODE_ENV ?? null },
         observed: JSON.parse(body),

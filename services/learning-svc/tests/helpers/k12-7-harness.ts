@@ -412,7 +412,9 @@ function gitSha(): string {
 
 function gitDirty(): boolean | null {
   try {
-    return execFileSync("git", ["status", "--porcelain"], { encoding: "utf8" }).trim().length > 0;
+    // The receipts themselves are excluded: writing the first one would
+    // otherwise make every later receipt of the same run say "uncommitted".
+    return execFileSync("git", ["status", "--porcelain", "--", ":(top)", ":(top,exclude)docs/adaptive-learning/fixtures/k12-7"], { encoding: "utf8" }).trim().length > 0;
   } catch {
     return null;
   }
