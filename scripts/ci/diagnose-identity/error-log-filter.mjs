@@ -115,7 +115,23 @@ function renderEntry(json) {
   const named = typeof json.msg === "string" && Object.hasOwn(NAMED_EVENTS, json.msg) ? NAMED_EVENTS[json.msg] : [];
   const eventFacts = named.filter((k) => json[k] !== undefined && json[k] !== null).map((k) => `${k}=${oneLine(json[k], 120)}`);
   if (eventFacts.length > 0) lines.push(clean(`    ${eventFacts.join(" ")}`));
-  const err = json.err;
+  // The request hook of @aivo/observability logs the thrown error flat: `err`
+  // is the message, beside `err_cause`, `err_name`, `err_code`, `cause_code`
+  // and `stack`. A failed query's message carries the bound values, so it goes
+  // through failedQueryFacts, and only the frames of the stack are printed
+  // (its first line repeats the message).
+  if (typeof json.err === "string") {
+    lines.push(clean(`    err=${failedQueryFacts(json.err)}`));
+    const flat = ["err_name", "err_code", "cause_code", "err_cause", "request_id"]
+      .filter((k) => json[k] !== undefined && json[k] !== null)
+      .map((k) => `${k}=${oneLine(json[k], 300)}`);
+    if (flat.length > 0) lines.push(clean(`    ${flat.join(" ")}`));
+  }
+  if (typeof json.stack === "string") {
+    const frames = json.stack.split("\n").filter((line) => /^\s*at\s/.test(line)).slice(0, 12);
+    for (const frame of frames) lines.push(clean(`    ${frame.trim()}`));
+  }
+  const err = typeof json.err === "object" ? json.err : null;
   if (err) {
     if (err.type || err.message) {
       lines.push(
