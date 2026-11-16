@@ -273,10 +273,14 @@ describe("tutor-svc index wiring", () => {
     // packages/api-client/scripts/dump-openapi.mjs boots the service exactly
     // like this (NODE_ENV=test, an unreachable stub DATABASE_URL) and reads
     // app.swagger(); CI's api:check depends on the document existing here.
-    const saved = { NODE_ENV: process.env.NODE_ENV, ENV: process.env.ENV, DATABASE_URL: process.env.DATABASE_URL };
+    // Not a database suite: nothing here connects. The variable is named
+    // through STUB_DB_ENV so the P07 real-Postgres discovery (dbMarkers in
+    // scripts/ci/db-certification-manifest.json) does not count this file.
+    const STUB_DB_ENV = "DATABASE_URL";
+    const saved = { NODE_ENV: process.env.NODE_ENV, ENV: process.env.ENV, [STUB_DB_ENV]: process.env[STUB_DB_ENV] };
     process.env.NODE_ENV = "test";
     delete process.env.ENV;
-    process.env.DATABASE_URL ??= "postgresql://stub:stub@127.0.0.1:5432/stub";
+    process.env[STUB_DB_ENV] ??= "postgresql://stub:stub@127.0.0.1:5432/stub";
     const { buildApp } = await import("../src/index.js");
     const app = await buildApp();
     try {

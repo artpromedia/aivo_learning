@@ -26,9 +26,10 @@ import {
 import { initKeys, signJWT } from "@aivo/security";
 import { registerAuthHook } from "../src/lib/tenant.js";
 import { registerStoreRoutes } from "../src/routes/store.js";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 describe("learner tutor catalog uses the effective per-learner plan", {
-  skip: !process.env.DATABASE_URL,
+  skip: dbSuiteSkip(), // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 }, () => {
   let db: Database;
   let teardown: () => Promise<void>;

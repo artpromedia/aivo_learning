@@ -26,9 +26,12 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
+import { dbSuiteRuntimeUrl, dbSuiteSkip } from "./helpers/db-gate.js";
 
-const RUNTIME_URL = process.env.AIVO_C02_PG_RUNTIME_URL;
-const SKIP = !process.env.DATABASE_URL || !RUNTIME_URL;
+// Both skip without their URL; both FAIL without it under AIVO_REQUIRE_DB_CERTIFICATION=1.
+const SKIP_NO_DB = dbSuiteSkip();
+const RUNTIME_URL = dbSuiteRuntimeUrl();
+const SKIP = SKIP_NO_DB || !RUNTIME_URL;
 const REASON = { "x-support-reason": "district ticket 7781" };
 
 let app: FastifyInstance;

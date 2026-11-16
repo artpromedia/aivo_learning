@@ -30,8 +30,10 @@ import {
   users,
 } from "@aivo/db";
 import { registerAgentOpsRoutes } from "../src/routes/agentOps.js";
+import { dbSuiteDatabaseUrl } from "./helpers/db-gate.js";
 
-const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
+const dbUrl = dbSuiteDatabaseUrl(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
+const db = dbUrl ? createDb(dbUrl) : null;
 after(async () => {
   await (db as any)?.$client?.end?.();
 });

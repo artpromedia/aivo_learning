@@ -24,10 +24,13 @@ import {
 import { registerAgentOpsRoutes } from "../src/routes/agentOps.js";
 import { _resetTutorLifecycleCacheForTest } from "../src/agent/tutor-lifecycle.js";
 import { _resetTutorControlsCacheForTest } from "../src/agent/tutor-controls.js";
+import { dbSuiteDatabaseUrl, prerequisiteSkipOrFail } from "./helpers/db-gate.js";
 
-const url = process.env.DATABASE_URL ?? "";
+const url = dbSuiteDatabaseUrl() ?? ""; // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
 const localEnv = { AIVO_LOCAL_FIXTURES: "1", NODE_ENV: "test", DATABASE_URL: url };
-const allowed = !!url && decideLocalFixtures(localEnv).allowed;
+// A database local fixture mode refuses (not loopback, a deployed-env marker) skips here, and FAILS the certification run.
+const fixtureRefusal = url ? (decideLocalFixtures(localEnv).reason ?? null) : null;
+const allowed = !!url && !prerequisiteSkipOrFail(fixtureRefusal && `local fixture mode refuses this database (${fixtureRefusal})`);
 const db = allowed ? createDb(url) : null;
 after(async () => {
   if (db) {
