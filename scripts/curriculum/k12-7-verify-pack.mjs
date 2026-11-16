@@ -93,13 +93,14 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null, expectUnbo
   const pedagogyPack = pedagogy.getPedagogyPack(tutorKey);
   if (!pedagogyPack) problems.push(`tutor "${tutorKey}" has no pedagogy pack`);
 
-  for (const issue of cp.validateContentPack(pack)) {
-    problems.push(`validateContentPack: ${issue.code} ${issue.path ?? ""} ${issue.message ?? ""}`.trim());
-  }
-  const structural = new Set(cp.validateContentPack(pack).map((i) => `${i.code}|${i.path}`));
+  // Validator issues carry { code, refId?, detail }.
+  const describe = (issue) => `${issue.code}${issue.refId ? ` (${issue.refId})` : ""}${issue.detail ? `: ${issue.detail}` : ""}`;
+  const structuralIssues = cp.validateContentPack(pack);
+  for (const issue of structuralIssues) problems.push(`validateContentPack: ${describe(issue)}`);
+  const structural = new Set(structuralIssues.map(describe));
   for (const issue of cp.validateAuthoredPackFloor(pack, { now: VERIFY_NOW })) {
-    if (structural.has(`${issue.code}|${issue.path}`)) continue;
-    problems.push(`publish floor: ${issue.code} ${issue.path ?? ""} ${issue.message ?? ""}`.trim());
+    if (structural.has(describe(issue))) continue;
+    problems.push(`publish floor: ${describe(issue)}`);
   }
 
   // Graph membership and band group.
@@ -177,8 +178,12 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null, expectUnbo
           now: () => VERIFY_NOW, idFactory: () => "verify",
         });
         const bound = plan.objective.skillIds.includes(skillId);
+        // The opening probe may sit on a prerequisite skill: show it, with the
+        // skill it checks, ahead of the objective's own phases.
+        const opening = plan.segments[0];
+        const probe = opening && opening.skillId !== skillId ? `${opening.phase}[${opening.skillId}] > ` : "";
         const targetPhases = [...new Set(plan.segments.filter((s) => s.skillId === skillId).map((s) => s.phase))];
-        levels[level] = bound ? `bound (${targetPhases.join(" > ")})` : "planner_chose_other_objective";
+        levels[level] = bound ? `bound (${probe}${targetPhases.join(" > ")})` : "planner_chose_other_objective";
         if (!bound) problems.push(`${skillId} @ ${level}: planner chose another objective`);
         if (bound && expected.has(`${skillId}@${level}`)) {
           seenExpected.add(`${skillId}@${level}`);
