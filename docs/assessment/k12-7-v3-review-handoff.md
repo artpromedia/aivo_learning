@@ -10,7 +10,8 @@ exact content, with the review records that back it. The importer reads nothing 
 document is the contract.
 
 State on 2026-11-16 (handoff release `k12-7-2026-11-16`): **0 of 18,810 items are accepted for
-import. Nothing from v3 is imported anywhere.** Section 9 gives the counts and who owns each gap.
+import, so an import run writes no bank version.** Section 9 gives the counts and who owns each
+gap.
 
 | | |
 |---|---|
