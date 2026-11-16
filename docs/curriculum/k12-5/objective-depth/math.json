@@ -5531,7 +5531,12 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
      "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
@@ -5544,17 +5549,27 @@
       "source": "default:math-1-fall-2026",
       "skillId": "ccss.math.1.g.a.2",
       "phases": [
+       "instruction",
+       "guided_practice",
        "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "1",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -5562,27 +5577,28 @@
        "manipulation",
        "pointing",
        "selection",
+       "single_word",
        "verbal"
       ],
       "activityTypes": [
        "drag_drop",
-       "draw"
+       "draw",
+       "multiple_choice",
+       "narration"
       ],
       "scorers": {
-       "choiceKeyed": 0,
+       "choiceKeyed": 5,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 0,
-       "activities": 2
+       "activities": 9
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.1-g-a-3",
@@ -5760,9 +5776,13 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
      "independent_practice",
-     "transfer"
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-1-fall-2026"
@@ -5774,18 +5794,27 @@
       "source": "default:math-1-fall-2026",
       "skillId": "ccss.math.1.md.b.3",
       "phases": [
+       "instruction",
        "guided_practice",
        "independent_practice",
-       "transfer"
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "1",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -5796,24 +5825,24 @@
        "verbal"
       ],
       "activityTypes": [
+       "drag_drop",
        "multiple_choice",
+       "narration",
        "tap"
       ],
       "scorers": {
-       "choiceKeyed": 3,
+       "choiceKeyed": 7,
        "voiceKeyed": 0,
-       "rubric": 0,
+       "rubric": 1,
        "freeForm": 0,
-       "activities": 3
+       "activities": 9
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.1-md-c-4",
@@ -5902,15 +5931,14 @@
      "independent_practice",
      "formative_check",
      "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "math-1-fall-2026"
+     "math-1-fall-2026",
+     "math-2-fall-2026"
     ],
-    "draftPhases": [
-     "independent_practice",
-     "transfer"
-    ],
+    "draftPhases": [],
     "boundPackLoops": [
      {
       "packId": "math-1-fall-2026",
@@ -5922,16 +5950,22 @@
        "independent_practice",
        "formative_check",
        "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "1",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -5948,20 +5982,53 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 4,
+       "choiceKeyed": 7,
        "voiceKeyed": 1,
        "rubric": 1,
        "freeForm": 0,
-       "activities": 7
+       "activities": 10
+      }
+     },
+     {
+      "packId": "math-2-fall-2026",
+      "source": "default:math-2-fall-2026",
+      "skillId": "ccss.math.1.oa.a.1",
+      "phases": [
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.1-oa-a-2",
@@ -6379,12 +6446,15 @@
     "reviewedPhasesAnywhere": [
      "instruction",
      "guided_practice",
+     "independent_practice",
      "formative_check",
      "reteach",
-     "transfer"
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "math-1-fall-2026"
+     "math-1-fall-2026",
+     "math-2-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -6395,18 +6465,25 @@
       "phases": [
        "instruction",
        "guided_practice",
+       "independent_practice",
        "formative_check",
        "reteach",
-       "transfer"
+       "transfer",
+       "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "1",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -6423,20 +6500,53 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 3,
+       "choiceKeyed": 10,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 1,
-       "activities": 5
+       "activities": 12
+      }
+     },
+     {
+      "packId": "math-2-fall-2026",
+      "source": "default:math-2-fall-2026",
+      "skillId": "ccss.math.1.nbt.b.2",
+      "phases": [
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.1-nbt-b-2a",
@@ -6475,12 +6585,15 @@
     "reviewedPhasesAnywhere": [
      "instruction",
      "guided_practice",
+     "independent_practice",
      "formative_check",
      "reteach",
-     "transfer"
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
-     "math-1-fall-2026"
+     "math-1-fall-2026",
+     "math-2-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -6491,18 +6604,25 @@
       "phases": [
        "instruction",
        "guided_practice",
+       "independent_practice",
        "formative_check",
        "reteach",
-       "transfer"
+       "transfer",
+       "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "1",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -6519,20 +6639,53 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 3,
+       "choiceKeyed": 10,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 1,
-       "activities": 5
+       "activities": 12
+      }
+     },
+     {
+      "packId": "math-2-fall-2026",
+      "source": "default:math-2-fall-2026",
+      "skillId": "ccss.math.1.nbt.b.2",
+      "phases": [
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.1-nbt-b-2b",
@@ -6724,8 +6877,12 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
@@ -6738,18 +6895,27 @@
       "source": "default:math-1-fall-2026",
       "skillId": "ccss.math.1.nbt.c.4",
       "phases": [
+       "instruction",
+       "guided_practice",
        "independent_practice",
        "formative_check",
+       "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "1",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -6761,23 +6927,22 @@
       ],
       "activityTypes": [
        "multiple_choice",
+       "narration",
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 2,
+       "choiceKeyed": 8,
        "voiceKeyed": 1,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 0,
-       "activities": 3
+       "activities": 10
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.1-nbt-c-5",
@@ -6919,35 +7084,45 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
      "independent_practice",
+     "formative_check",
+     "reteach",
      "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-2-fall-2026"
     ],
-    "draftPhases": [
-     "instruction",
-     "guided_practice"
-    ],
+    "draftPhases": [],
     "boundPackLoops": [
      {
       "packId": "math-2-fall-2026",
       "source": "default:math-2-fall-2026",
       "skillId": "ccss.math.2.g.a.1",
       "phases": [
+       "instruction",
+       "guided_practice",
        "independent_practice",
+       "formative_check",
+       "reteach",
        "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "2",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -6961,24 +7136,23 @@
       "activityTypes": [
        "draw",
        "multiple_choice",
+       "narration",
        "tap",
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 2,
+       "choiceKeyed": 6,
        "voiceKeyed": 0,
        "rubric": 3,
        "freeForm": 1,
-       "activities": 4
+       "activities": 9
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.2-g-a-2",
@@ -7121,9 +7295,13 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
+     "independent_practice",
+     "formative_check",
      "reteach",
-     "transfer"
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-2-fall-2026"
@@ -7135,18 +7313,27 @@
       "source": "default:math-2-fall-2026",
       "skillId": "ccss.math.2.md.a.1",
       "phases": [
+       "instruction",
        "guided_practice",
+       "independent_practice",
+       "formative_check",
        "reteach",
-       "transfer"
+       "transfer",
+       "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "2",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -7157,24 +7344,24 @@
        "verbal"
       ],
       "activityTypes": [
+       "drag_drop",
        "multiple_choice",
+       "narration",
        "tap"
       ],
       "scorers": {
-       "choiceKeyed": 3,
+       "choiceKeyed": 9,
        "voiceKeyed": 0,
-       "rubric": 0,
+       "rubric": 1,
        "freeForm": 0,
-       "activities": 3
+       "activities": 12
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.2-md-a-2",
@@ -7691,7 +7878,10 @@
      "instruction",
      "guided_practice",
      "independent_practice",
-     "formative_check"
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-2-fall-2026"
@@ -7706,16 +7896,24 @@
        "instruction",
        "guided_practice",
        "independent_practice",
-       "formative_check"
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "2",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -7732,20 +7930,18 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 2,
+       "choiceKeyed": 9,
        "voiceKeyed": 2,
-       "rubric": 0,
+       "rubric": 1,
        "freeForm": 0,
-       "activities": 5
+       "activities": 12
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.2-oa-c-3",
@@ -7881,7 +8077,10 @@
      "instruction",
      "guided_practice",
      "independent_practice",
-     "formative_check"
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "math-2-fall-2026"
@@ -7896,16 +8095,24 @@
        "instruction",
        "guided_practice",
        "independent_practice",
-       "formative_check"
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "2",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -7922,20 +8129,18 @@
        "narration"
       ],
       "scorers": {
-       "choiceKeyed": 2,
+       "choiceKeyed": 8,
        "voiceKeyed": 0,
-       "rubric": 0,
+       "rubric": 1,
        "freeForm": 0,
-       "activities": 4
+       "activities": 10
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.2-nbt-a-1a",
@@ -8211,8 +8416,12 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
      "independent_practice",
+     "formative_check",
      "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
@@ -8225,18 +8434,27 @@
       "source": "default:math-2-fall-2026",
       "skillId": "ccss.math.2.nbt.b.5",
       "phases": [
+       "instruction",
+       "guided_practice",
        "independent_practice",
+       "formative_check",
        "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content",
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL"
+      ],
+      "plannerStandard": "bound",
       "packGradeBand": "2",
       "exactGrade": true,
       "review": {
        "reviewerId": "curriculum-review@aivolearning.com",
-       "reviewedAt": "2026-07-01T00:00:00Z"
+       "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
        "drawing",
@@ -8252,20 +8470,18 @@
        "narration"
       ],
       "scorers": {
-       "choiceKeyed": 3,
+       "choiceKeyed": 12,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 0,
-       "activities": 4
+       "activities": 15
       }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.math.ccss.2-nbt-b-6",

@@ -9444,6 +9444,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9453,6 +9454,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9488,6 +9490,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9497,6 +9500,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9527,6 +9531,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9536,6 +9541,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9566,6 +9572,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9575,6 +9582,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9605,6 +9613,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9614,6 +9623,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9644,6 +9654,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9653,45 +9664,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "1",
-     "subDomain": "opinion-argument",
-     "universeEntry": "u.writing.ccss.w-1-1",
-     "skillId": "ccss.writing.1.w.1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Writes, dictates, or assembles an opinion piece that names the topic or book and states what they think",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Gives a reason for the opinion and adds a closing word or sentence",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-1-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-2-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9722,6 +9695,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9731,6 +9705,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9761,6 +9736,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9770,84 +9746,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "1",
-     "subDomain": "revision",
-     "universeEntry": "u.writing.ccss.w-1-5",
-     "skillId": "ccss.writing.1.w.5",
-     "graphStatus": "legacy",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After hearing a peer's or adult's question or suggestion, adds a detail or word that strengthens the draft",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows or tells which suggestion they acted on and where the piece changed",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-1-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-2-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "1",
-     "subDomain": "revision",
-     "universeEntry": "u.writing.ccss.w-1-5",
-     "skillId": "ccss.writing.1.w.5.topic-focus",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "While revising with support, tells, signs, or shows for each part of the piece whether it is about the topic",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Removes or redirects a sentence or drawing that wanders off the topic, with adult or peer support",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-1-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-2-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9878,6 +9777,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9887,6 +9787,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9919,6 +9820,7 @@
      ],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9928,6 +9830,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9960,6 +9863,7 @@
      ],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -9969,6 +9873,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -9999,6 +9904,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10008,6 +9914,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10038,6 +9945,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10047,6 +9955,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10077,6 +9986,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10086,6 +9996,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10116,6 +10027,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10125,6 +10037,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10155,6 +10068,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10164,6 +10078,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10194,6 +10109,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10203,6 +10119,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10233,6 +10150,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10242,6 +10160,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10272,6 +10191,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10281,6 +10201,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10311,6 +10232,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10320,6 +10242,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10350,6 +10273,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10359,6 +10283,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10389,6 +10314,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10398,84 +10324,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "1",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-1-2a",
-     "skillId": "ccss.writing.1.l.2a",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Corrects a sentence so the names of people, days, and months start with capital letters",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Writes or assembles a date with its capital, such as 'Monday, May 4'",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-1-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-2-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "1",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-1-2b",
-     "skillId": "ccss.writing.1.l.2b",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Ends their own telling, asking, and exclaiming sentences with the matching end mark",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Selects the end mark for sentences read aloud in telling, asking, or excited voices",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-1-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-2-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10506,6 +10355,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10515,6 +10365,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10545,6 +10396,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10554,6 +10406,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10584,6 +10437,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-1-fall-2026",
+      "writing-1-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10593,6 +10447,7 @@
       "ela-2-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-2-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10623,6 +10478,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10632,6 +10488,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10662,6 +10519,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10671,6 +10529,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10701,6 +10560,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10710,6 +10570,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10745,6 +10606,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10754,6 +10616,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10784,6 +10647,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10793,84 +10657,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "2",
-     "subDomain": "opinion-argument",
-     "universeEntry": "u.writing.ccss.w-2-1",
-     "skillId": "ccss.writing.2.w.1",
-     "graphStatus": "legacy",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Writes, types, or dictates an opinion piece that names its topic or book and states an opinion about it",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Joins the opinion and the ideas around it with linking words such as because and also",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-2-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-1-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "2",
-     "subDomain": "opinion-argument",
-     "universeEntry": "u.writing.ccss.w-2-1",
-     "skillId": "ccss.writing.2.w.1.reasons-closure",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Adds at least two of their own reasons that tell why they hold the stated opinion, by writing, typing, or dictating",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Writes or dictates a concluding sentence that closes the piece instead of stopping after the last reason",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-2-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-1-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10901,6 +10688,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10910,6 +10698,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10940,6 +10729,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10949,6 +10739,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10979,6 +10770,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -10988,6 +10780,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11018,6 +10811,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11027,6 +10821,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11057,6 +10852,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11066,6 +10862,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11096,6 +10893,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11105,6 +10903,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11135,6 +10934,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11144,6 +10944,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11174,6 +10975,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11183,6 +10985,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11213,6 +11016,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11222,6 +11026,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11252,6 +11057,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11261,6 +11067,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11296,6 +11103,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11305,6 +11113,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11335,6 +11144,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11344,45 +11154,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "2",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-2-2a",
-     "skillId": "ccss.writing.2.l.2a",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Corrects sentences so holiday names, product names, and geographic names start with capitals",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Sorts words into needs-a-capital and no-capital groups and shows why",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-2-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-k-fall-2026",
-      "ela-k-lessons-fall-2026",
-      "ela-1-fall-2026",
-      "writing-k-fall-2026",
-      "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11413,6 +11185,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11422,6 +11195,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11452,6 +11226,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11461,6 +11236,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11491,6 +11267,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11500,6 +11277,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11530,6 +11308,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11539,6 +11318,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11569,6 +11349,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11578,6 +11359,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11608,6 +11390,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "ela-2-fall-2026",
+      "writing-2-fall-2026",
       "ela-prek-fall-2026",
       "ela-prek-protocols-fall-2026",
       "writing-prek-fall-2026",
@@ -11617,6 +11400,7 @@
       "ela-1-fall-2026",
       "writing-k-fall-2026",
       "writing-k-lessons-fall-2026",
+      "writing-1-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []

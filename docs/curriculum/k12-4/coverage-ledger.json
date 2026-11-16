@@ -224,7 +224,9 @@
             "ela-1-fall-2026",
             "ela-2-fall-2026",
             "writing-k-fall-2026",
-            "writing-k-lessons-fall-2026"
+            "writing-k-lessons-fall-2026",
+            "writing-1-fall-2026",
+            "writing-2-fall-2026"
           ],
           "exactPackIds": [
             "ela-prek-fall-2026",
@@ -248,7 +250,9 @@
             "writing-prek-fall-2026",
             "writing-prek-protocols-fall-2026",
             "ela-1-fall-2026",
-            "ela-2-fall-2026"
+            "ela-2-fall-2026",
+            "writing-1-fall-2026",
+            "writing-2-fall-2026"
           ],
           "exactPackIds": [
             "ela-k-fall-2026",
@@ -264,6 +268,7 @@
           "gradeBand": "1",
           "packIds": [
             "ela-1-fall-2026",
+            "writing-1-fall-2026",
             "ela-prek-fall-2026",
             "ela-prek-protocols-fall-2026",
             "writing-prek-fall-2026",
@@ -272,10 +277,12 @@
             "ela-k-lessons-fall-2026",
             "ela-2-fall-2026",
             "writing-k-fall-2026",
-            "writing-k-lessons-fall-2026"
+            "writing-k-lessons-fall-2026",
+            "writing-2-fall-2026"
           ],
           "exactPackIds": [
-            "ela-1-fall-2026"
+            "ela-1-fall-2026",
+            "writing-1-fall-2026"
           ],
           "starterPackIds": [
             "sage-ela-k-starter"
@@ -285,6 +292,7 @@
           "gradeBand": "2",
           "packIds": [
             "ela-2-fall-2026",
+            "writing-2-fall-2026",
             "ela-prek-fall-2026",
             "ela-prek-protocols-fall-2026",
             "writing-prek-fall-2026",
@@ -293,10 +301,12 @@
             "ela-k-lessons-fall-2026",
             "ela-1-fall-2026",
             "writing-k-fall-2026",
-            "writing-k-lessons-fall-2026"
+            "writing-k-lessons-fall-2026",
+            "writing-1-fall-2026"
           ],
           "exactPackIds": [
-            "ela-2-fall-2026"
+            "ela-2-fall-2026",
+            "writing-2-fall-2026"
           ],
           "starterPackIds": [
             "sage-ela-k-starter"
@@ -628,7 +638,9 @@
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
             "social-studies-k-fall-2026",
-            "social-studies-k-lessons-fall-2026"
+            "social-studies-k-lessons-fall-2026",
+            "social-studies-1-fall-2026",
+            "social-studies-2-fall-2026"
           ],
           "exactPackIds": [
             "social-studies-prek-fall-2026",
@@ -644,7 +656,9 @@
             "social-studies-k-fall-2026",
             "social-studies-k-lessons-fall-2026",
             "social-studies-prek-fall-2026",
-            "social-studies-prek-protocols-fall-2026"
+            "social-studies-prek-protocols-fall-2026",
+            "social-studies-1-fall-2026",
+            "social-studies-2-fall-2026"
           ],
           "exactPackIds": [
             "social-studies-k-fall-2026",
@@ -657,12 +671,16 @@
         {
           "gradeBand": "1",
           "packIds": [
+            "social-studies-1-fall-2026",
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
             "social-studies-k-fall-2026",
-            "social-studies-k-lessons-fall-2026"
+            "social-studies-k-lessons-fall-2026",
+            "social-studies-2-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-1-fall-2026"
+          ],
           "starterPackIds": [
             "chrono-history-k2-starter"
           ]
@@ -670,12 +688,16 @@
         {
           "gradeBand": "2",
           "packIds": [
+            "social-studies-2-fall-2026",
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
             "social-studies-k-fall-2026",
-            "social-studies-k-lessons-fall-2026"
+            "social-studies-k-lessons-fall-2026",
+            "social-studies-1-fall-2026"
           ],
-          "exactPackIds": [],
+          "exactPackIds": [
+            "social-studies-2-fall-2026"
+          ],
           "starterPackIds": [
             "chrono-history-k2-starter"
           ]
@@ -810,7 +832,9 @@
             "coding-k2-fall-2026",
             "coding-k-lessons-fall-2026",
             "coding-1-fall-2026",
-            "coding-2-fall-2026"
+            "coding-1-depth-fall-2026",
+            "coding-2-fall-2026",
+            "coding-2-depth-fall-2026"
           ],
           "exactPackIds": [
             "coding-prek-fall-2026",
@@ -828,7 +852,9 @@
             "coding-prek-fall-2026",
             "coding-prek-protocols-fall-2026",
             "coding-1-fall-2026",
-            "coding-2-fall-2026"
+            "coding-1-depth-fall-2026",
+            "coding-2-fall-2026",
+            "coding-2-depth-fall-2026"
           ],
           "exactPackIds": [
             "coding-k2-fall-2026",
@@ -842,14 +868,17 @@
           "gradeBand": "1",
           "packIds": [
             "coding-1-fall-2026",
+            "coding-1-depth-fall-2026",
             "coding-prek-fall-2026",
             "coding-prek-protocols-fall-2026",
             "coding-k2-fall-2026",
             "coding-k-lessons-fall-2026",
-            "coding-2-fall-2026"
+            "coding-2-fall-2026",
+            "coding-2-depth-fall-2026"
           ],
           "exactPackIds": [
-            "coding-1-fall-2026"
+            "coding-1-fall-2026",
+            "coding-1-depth-fall-2026"
           ],
           "starterPackIds": [
             "pixel-coding-k2-starter"
@@ -859,14 +888,17 @@
           "gradeBand": "2",
           "packIds": [
             "coding-2-fall-2026",
+            "coding-2-depth-fall-2026",
             "coding-prek-fall-2026",
             "coding-prek-protocols-fall-2026",
             "coding-k2-fall-2026",
             "coding-k-lessons-fall-2026",
-            "coding-1-fall-2026"
+            "coding-1-fall-2026",
+            "coding-1-depth-fall-2026"
           ],
           "exactPackIds": [
-            "coding-2-fall-2026"
+            "coding-2-fall-2026",
+            "coding-2-depth-fall-2026"
           ],
           "starterPackIds": [
             "pixel-coding-k2-starter"

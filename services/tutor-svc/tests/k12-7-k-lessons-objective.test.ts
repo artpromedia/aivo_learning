@@ -433,6 +433,10 @@ describe("K12-7 K lessons — an assigned objective", { skip: SKIP }, () => {
     // What the registered content can do for it today, by the route's own resolver + planner.
     const kGroup = resolvePlanContentPacks("pixel", undefined, "K", DENY);
     const closer = kGroup.find((c) => closes("pixel", c, K_ANCHORED_GRADE1_SKILL)) ?? null;
+    // With the K12-7 packs registered the grade-1 pack closes it; the refusal
+    // branch below stays as the contract for an objective no pack teaches.
+    assert.equal(closer?.pack.id, "coding-1-depth-fall-2026", "the registered grade-1 pack closes the kindergarten-anchored objective");
+    assert.equal(closer?.pack.gradeBand, "1");
 
     asLearner(kinder);
     const learnerBefore = (await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, kinder.learnerId))).length;
@@ -456,6 +460,55 @@ describe("K12-7 K lessons — an assigned objective", { skip: SKIP }, () => {
       registeredKGroupCandidates: kGroup.map((c) => `${c.pack.id}@${c.pack.version} (${c.pack.gradeBand})`),
       packThatClosesIt: closer ? `${closer.pack.id}@${closer.pack.version}` : null,
       route: { http: r.status, code: r.body.code ?? null, plannedSkill: r.body.skill?.skillId ?? null },
+    });
+  });
+
+  // The ten kindergarten-anchored band objectives the K12-7 packs teach at
+  // their own grade (CSTA 1A and C3 K-2 are K-2 BAND standards). A service
+  // caller assigning one to a kindergarten learner reaches the grade-1 or
+  // grade-2 pack through the K-2 band group; the learner's enrolled grade and
+  // the pack's grade label are both unchanged. No committed caller supplies
+  // this assignment (trace gap G-K1) — this proves the route, not a journey.
+  const K_ANCHORED_BAND_OBJECTIVES: ReadonlyArray<[tutor: string, skillId: string, packId: string, packGrade: string]> = [
+    ["pixel", "csta.depth.1.AP.11", "coding-1-depth-fall-2026", "1"],
+    ["pixel", "csta.depth.1.AP.12", "coding-1-depth-fall-2026", "1"],
+    ["pixel", "csta.depth.2.AP.13", "coding-2-depth-fall-2026", "2"],
+    ["pixel", "csta.depth.2.AP.15", "coding-2-depth-fall-2026", "2"],
+    ["pixel", "csta.depth.2.NI.04", "coding-2-depth-fall-2026", "2"],
+    ["chrono", "c3.depth.1.Eco.1", "social-studies-1-fall-2026", "1"],
+    ["chrono", "c3.depth.1.Geo.1", "social-studies-1-fall-2026", "1"],
+    ["chrono", "c3.depth.1.His.1", "social-studies-1-fall-2026", "1"],
+    ["chrono", "c3.depth.2.Civ.1", "social-studies-2-fall-2026", "2"],
+    ["chrono", "c3.depth.2.His.2", "social-studies-2-fall-2026", "2"],
+  ];
+  it("each of the ten kindergarten-anchored band objectives, assigned by a service caller, is planned from the pack of the skill's own grade", async () => {
+    const observed: unknown[] = [];
+    for (const [tutor, skillId, packId, packGrade] of K_ANCHORED_BAND_OBJECTIVES) {
+      const kinder = await seedKinder(`band-${skillId.replace(/[^a-z0-9]/gi, "")}`);
+      asService(kinder);
+      const r = await open(kinder, tutor, { objectiveSkillIds: [skillId] });
+      assert.equal(r.status, 200, `${skillId}: ${r.raw.slice(0, 300)}`);
+      assert.equal(r.body.skill.skillId, skillId, `${skillId}: the assigned objective is the lesson's objective`);
+      const plan = await planRowFor(r.body.sessionId);
+      const ref = plan.document.provenance.contentPackRefs[0];
+      assert.equal(ref.packId, packId, `${skillId}: planned from the pack that teaches it`);
+      const candidate = resolvePlanContentPacks(tutor, undefined, "K", DENY).find((c) => c.pack.id === packId)!;
+      assert.equal(candidate.pack.gradeBand, packGrade, `${skillId}: the pack keeps its own grade label — never relabelled as kindergarten`);
+      assert.equal(candidate.draft, null, `${skillId}: reviewed content only`);
+      const target = plan.document.segments.filter((seg: any) => seg.objectiveRole === "target");
+      assert.ok(target.length > 0 && target.every((seg: any) => seg.skillId === skillId), `${skillId}: every target segment teaches the assigned skill`);
+      const phases = target.map((seg: any) => seg.phase);
+      for (const phase of ["concept", "guided_practice", "independent_practice", "transfer", "reflection"]) {
+        assert.ok(phases.includes(phase), `${skillId}: the plan carries ${phase}`);
+      }
+      assert.ok(phases.indexOf("independent_practice") > phases.indexOf("concept"), `${skillId}: teaches before it asks`);
+      assert.match(JSON.stringify(await planCreatedAudit(r.body.sessionId)), /"objectiveSource":"service_assigned"/);
+      observed.push({ tutor, assigned: skillId, pack: `${ref.packId}@${ref.version}`, packGradeLabel: packGrade, http: r.status, phases: [...new Set(plan.document.segments.map((seg: any) => seg.phase))] });
+    }
+    writeReceipt("case5-k-anchored-band-objectives-service-assigned", {
+      learner: { enrolledGrade: "K", planningBand: "K" },
+      note: "Route proof only: a service caller assigns the objective. No committed caller does (gap G-K1), so no kindergarten learner is served these lessons today.",
+      observed,
     });
   });
 

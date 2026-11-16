@@ -1,0 +1,1301 @@
+/**
+ * ELA — Grade 2 — Reading foundations: Vowel Detectives — Fall 2026 (K12-7).
+ *
+ * Lessons for two grade-2 skills of the reviewed graph `k12w1-reading-k-8`,
+ * plus prerequisite probes that tie them to the grade-1 pack
+ * `ela-1-foundations-fall-2026`:
+ *
+ *   ccss-ela.2.RF.3a  Spot the vowel sound while reading   (RF.2.3a)  needs 1.RF.2a, 1.RF.3c
+ *   ccss-ela.2.RF.3b  More vowel teams to read             (RF.2.3b)  needs 1.RF.3c
+ *   ccss-ela.1.RF.3c  Silent e and vowel teams             (RF.1.3c)  PROBE ONLY: two formative
+ *                     checks, new forms, so the planner can open either grade-2 lesson by
+ *                     checking the grade-1 skill it stands on. It is not taught here.
+ *
+ * Unit through-line: "Vowel Detectives". The learner is a detective who
+ * looks for clues in a word's spelling. Case 1: is the vowel short or long?
+ * (one closed-in vowel; a silent e; a vowel team). Case 2: the teams that
+ * make new sounds — oo, ow, oy and aw — and what to do when a team has two
+ * sounds (try one, check for a real word, try the other).
+ *
+ * THE CONSTRUCT RULE OF THIS PACK (the same as the grade-1 pack). These are
+ * reading skills, so reading the target for the learner removes the skill.
+ * In every scored step the target words are PRINT inside an inline SVG card
+ * (never in the prompt, a choice label or a title). Instructions may be read
+ * aloud. The answer is a numbered picture, a tagged card, or a sort of
+ * tagged cards into two named bins:
+ *
+ *   - word card -> numbered pictures: labels are a number plus a meaning
+ *     clue, never the picture's name;
+ *   - picture or question -> tagged word cards: labels are "Card A" / "Card 1";
+ *   - sorts: the items are "Card A" … "Card E"; only the bins are named.
+ *
+ * Reading a word card aloud for the learner is a fine PRACTICE support but
+ * turns the step into a shared model. Each scored activity says so in its
+ * prompt, tags and variant supports, and every exit rubric's independence
+ * criterion records it as helped, never as independent.
+ *
+ * Levels. STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL carry a complete
+ * seven-phase loop for both skills without speech (sorting and selecting are
+ * the graph's own evidence). The two read-aloud rubrics are extra and are
+ * not declared for NON_VERBAL. PRE_SYMBOLIC is NOT claimed for either
+ * skill: facilitator routines are authored on instruction and reteach only
+ * and are not scored as the grade-2 skill (see `levelAdaptations`).
+ *
+ * Agent-authored. See docs/curriculum/k12-7/review/ela-2-foundations-fall-2026.md.
+ */
+import type { Asset, ContentPack, RubricCriterion, RubricLevel } from "../types.js";
+import { sealAuthoredPack } from "../digest.js";
+
+// ───────────────────────────── pictures (64 × 64) ─────────────────────────────
+
+const PIC = {
+  cake: `<g fill='#f4c20d'><ellipse cx='20' cy='13' rx='2.5' ry='4'/><ellipse cx='32' cy='13' rx='2.5' ry='4'/><ellipse cx='44' cy='13' rx='2.5' ry='4'/></g><g fill='#5bc0de' stroke='#333' stroke-width='1.5'><rect x='18' y='17' width='4' height='12'/><rect x='30' y='17' width='4' height='12'/><rect x='42' y='17' width='4' height='12'/></g><rect x='9' y='29' width='46' height='25' rx='3' fill='#f7b6cf' stroke='#333' stroke-width='2'/><path d='M9 32 V30 Q9 29 12 29 H52 Q55 29 55 32 V36 Q49 44 43 36 Q37 44 31 36 Q25 44 19 36 Q14 44 9 36 Z' fill='#fff' stroke='#333' stroke-width='2'/><line x1='5' y1='55' x2='59' y2='55' stroke='#333' stroke-width='3' stroke-linecap='round'/>`,
+  clown: `<circle cx='12' cy='30' r='9' fill='#f57c00' stroke='#333' stroke-width='1.5'/><circle cx='52' cy='30' r='9' fill='#f57c00' stroke='#333' stroke-width='1.5'/><circle cx='32' cy='36' r='20' fill='#fff5e6' stroke='#333' stroke-width='2'/><polygon points='22,18 42,18 32,3' fill='#2a6fdb' stroke='#333' stroke-width='2' stroke-linejoin='round'/><circle cx='32' cy='4' r='3' fill='#f4c20d' stroke='#333' stroke-width='1'/><circle cx='24' cy='31' r='2.5' fill='#333'/><circle cx='40' cy='31' r='2.5' fill='#333'/><circle cx='32' cy='38' r='5' fill='#d9534f' stroke='#333' stroke-width='1.5'/><path d='M20 44 Q32 56 44 44' fill='none' stroke='#d9534f' stroke-width='4' stroke-linecap='round'/>`,
+  coat: `<path d='M24 6 L32 14 L40 6 L52 12 L60 50 L51 52 L47 28 V60 H17 V28 L13 52 L4 50 L12 12 Z' fill='#2a6fdb' stroke='#333' stroke-width='2' stroke-linejoin='round'/><line x1='32' y1='14' x2='32' y2='60' stroke='#333' stroke-width='2'/><path d='M24 6 L28 20 L32 14 L36 20 L40 6' fill='#1b4fa0' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><g fill='#f4c20d' stroke='#333' stroke-width='1'><circle cx='36' cy='28' r='2'/><circle cx='36' cy='38' r='2'/><circle cx='36' cy='48' r='2'/></g><rect x='20' y='44' width='8' height='7' fill='none' stroke='#333' stroke-width='1.5'/>`,
+  cook: `<circle cx='32' cy='44' r='15' fill='#c68642' stroke='#333' stroke-width='2'/><circle cx='27' cy='43' r='1.8' fill='#333'/><circle cx='37' cy='43' r='1.8' fill='#333'/><path d='M26 49 Q32 55 38 49' fill='none' stroke='#333' stroke-width='2' stroke-linecap='round'/><path d='M18 26 Q8 24 10 14 Q12 6 22 8 Q26 0 36 4 Q46 0 48 10 Q58 12 54 22 Q52 26 46 26 Z' fill='#fff' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='18' y='24' width='28' height='8' fill='#fff' stroke='#333' stroke-width='2'/>`,
+  crow: `<polygon points='12,40 2,50 16,46' fill='#222'/><ellipse cx='30' cy='36' rx='20' ry='12' fill='#222' transform='rotate(-12 30 36)'/><circle cx='48' cy='22' r='9' fill='#222'/><polygon points='55,19 64,23 55,26' fill='#f0932b' stroke='#333' stroke-width='1' stroke-linejoin='round'/><circle cx='50' cy='20' r='2' fill='#fff'/><circle cx='50.5' cy='20' r='1' fill='#222'/><g stroke='#333' stroke-width='2' stroke-linecap='round'><line x1='28' y1='46' x2='26' y2='58'/><line x1='36' y1='45' x2='36' y2='58'/><line x1='22' y1='58' x2='30' y2='58'/><line x1='32' y1='58' x2='40' y2='58'/></g><path d='M18 34 Q30 26 42 34 Q30 40 18 34 Z' fill='#555'/>`,
+  crown: `<polygon points='8,48 6,18 20,32 32,10 44,32 58,18 56,48' fill='#f4c20d' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='8' y='44' width='48' height='10' rx='2' fill='#e0ac00' stroke='#333' stroke-width='2'/><circle cx='32' cy='10' r='3' fill='#d9534f' stroke='#333' stroke-width='1'/><circle cx='6' cy='18' r='3' fill='#5bc0de' stroke='#333' stroke-width='1'/><circle cx='58' cy='18' r='3' fill='#5bc0de' stroke='#333' stroke-width='1'/><circle cx='20' cy='49' r='2.5' fill='#d9534f'/><circle cx='32' cy='49' r='2.5' fill='#5bc0de'/><circle cx='44' cy='49' r='2.5' fill='#d9534f'/>`,
+  globe: `<path d='M12 12 A24 24 0 0 0 46 46' fill='none' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/><circle cx='32' cy='26' r='19' fill='#5bc0de' stroke='#333' stroke-width='2'/><path d='M22 14 Q30 10 34 16 Q30 24 24 26 Q18 22 22 14 Z' fill='#5cb85c' stroke='#333' stroke-width='1'/><path d='M36 26 Q44 22 46 30 Q44 40 38 40 Q32 34 36 26 Z' fill='#5cb85c' stroke='#333' stroke-width='1'/><rect x='29' y='48' width='6' height='8' fill='#8a5a2b' stroke='#333' stroke-width='1.5'/><rect x='18' y='55' width='28' height='5' rx='2' fill='#8a5a2b' stroke='#333' stroke-width='1.5'/>`,
+  hat: `<ellipse cx='32' cy='44' rx='28' ry='8' fill='#d2b48c' stroke='#333' stroke-width='2'/><path d='M16 44 V28 Q16 12 32 12 Q48 12 48 28 V44 Q32 50 16 44 Z' fill='#d2b48c' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M16 36 Q32 42 48 36 V43 Q32 49 16 43 Z' fill='#d9534f' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/>`,
+  moon: `<path d='M40 6 A26 26 0 1 0 58 44 A22 22 0 1 1 40 6 Z' fill='#f4d35e' stroke='#333' stroke-width='2' stroke-linejoin='round'/>`,
+  paint: `<path d='M8 30 Q24 2 40 30' fill='none' stroke='#555' stroke-width='2'/><path d='M8 28 V54 A16 5 0 0 0 40 54 V28 Z' fill='#c9ccd1' stroke='#333' stroke-width='2'/><ellipse cx='24' cy='28' rx='16' ry='5' fill='#d9534f' stroke='#333' stroke-width='2'/><path d='M10 30 Q11 46 15 40 Q17 32 20 33 Z' fill='#d9534f' stroke='#333' stroke-width='1.2' stroke-linejoin='round'/><g transform='rotate(30 50 30)'><rect x='47' y='4' width='6' height='26' rx='2' fill='#8a5a2b' stroke='#333' stroke-width='1.5'/><rect x='45' y='29' width='10' height='6' fill='#9aa3ad' stroke='#333' stroke-width='1.5'/><path d='M45 35 H55 V46 Q50 51 45 46 Z' fill='#d9534f' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/></g>`,
+  pan: `<rect x='38' y='30' width='24' height='8' rx='4' fill='#333'/><circle cx='24' cy='34' r='20' fill='#555' stroke='#333' stroke-width='2'/><circle cx='24' cy='34' r='14' fill='#8a8f96'/>`,
+  pants: `<path d='M16 6 H48 L52 58 H36 L32 26 L28 58 H12 Z' fill='#2a6fdb' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='16' y='6' width='32' height='7' fill='#1b4fa0' stroke='#333' stroke-width='2'/><circle cx='32' cy='9.5' r='1.6' fill='#f4c20d'/>`,
+  pin: `<polygon points='30,30 34,30 32,60' fill='#c9ccd1' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><rect x='23' y='24' width='18' height='6' rx='3' fill='#b52b27' stroke='#333' stroke-width='2'/><circle cx='32' cy='15' r='11' fill='#d9534f' stroke='#333' stroke-width='2'/><circle cx='28' cy='11' r='3' fill='#fff' opacity='0.7'/>`,
+  saw: `<polygon points='20,26 60,34 60,44 20,40' fill='#c9ccd1' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M20 40 l4 5 l4 -4.6 l4 5 l4 -4.6 l4 5 l4 -4.6 l4 5 l4 -4.6 l4 5 l4 -4.6' fill='#c9ccd1' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><path d='M4 22 H20 V46 H4 Q0 34 4 22 Z' fill='#8a5a2b' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='8' y='29' width='8' height='10' rx='3' fill='#fffdf5' stroke='#333' stroke-width='1.5'/>`,
+  spoon: `<line x1='30' y1='30' x2='56' y2='56' stroke='#333' stroke-width='8' stroke-linecap='round'/><line x1='30' y1='30' x2='56' y2='56' stroke='#c9ccd1' stroke-width='4.5' stroke-linecap='round'/><ellipse cx='20' cy='20' rx='11' ry='15' transform='rotate(-45 20 20)' fill='#dfe3e8' stroke='#333' stroke-width='2'/><ellipse cx='19' cy='19' rx='6' ry='10' transform='rotate(-45 19 19)' fill='#f4f6f8'/>`,
+  star: `<polygon points='32,4 39.6,22.5 59.6,24 44.3,37 49.1,56.5 32,46 14.9,56.5 19.7,37 4.4,24 24.4,22.5' fill='#f4d35e' stroke='#333' stroke-width='2' stroke-linejoin='round'/>`,
+  straw: `<path d='M16 24 H44 L40 58 H20 Z' fill='#eaf6ff' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M18.6 38 H41.4 L39.2 57 H20.8 Z' fill='#f7b267'/><path d='M30 52 L36 16 L54 8' fill='none' stroke='#333' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/><path d='M30 52 L36 16 L54 8' fill='none' stroke='#fff' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M30 52 L36 16 L54 8' fill='none' stroke='#d9534f' stroke-width='5' stroke-dasharray='4 5' stroke-linejoin='round'/>`,
+  sun: `<g stroke='#f0932b' stroke-width='4' stroke-linecap='round'><line x1='32' y1='4' x2='32' y2='12'/><line x1='32' y1='52' x2='32' y2='60'/><line x1='4' y1='32' x2='12' y2='32'/><line x1='52' y1='32' x2='60' y2='32'/><line x1='12' y1='12' x2='18' y2='18'/><line x1='46' y1='46' x2='52' y2='52'/><line x1='12' y1='52' x2='18' y2='46'/><line x1='46' y1='18' x2='52' y2='12'/></g><circle cx='32' cy='32' r='15' fill='#ffd54a' stroke='#333' stroke-width='2'/>`,
+  tooth: `<path d='M14 20 Q14 8 24 10 Q32 14 40 10 Q50 8 50 20 Q50 32 44 44 Q42 56 38 56 Q35 56 34 44 Q32 36 30 44 Q29 56 26 56 Q22 56 20 44 Q14 32 14 20 Z' fill='#fff' stroke='#333' stroke-width='2.5' stroke-linejoin='round'/><path d='M22 18 Q24 14 28 16' fill='none' stroke='#9fd3e6' stroke-width='2' stroke-linecap='round'/>`,
+  town: `<rect x='4' y='26' width='16' height='30' fill='#d9534f' stroke='#333' stroke-width='2'/><rect x='22' y='12' width='18' height='44' fill='#5bc0de' stroke='#333' stroke-width='2'/><rect x='42' y='30' width='18' height='26' fill='#f0ad4e' stroke='#333' stroke-width='2'/><polygon points='42,30 51,20 60,30' fill='#8a5a2b' stroke='#333' stroke-width='2' stroke-linejoin='round'/><g fill='#fffdf5' stroke='#333' stroke-width='1'><rect x='8' y='31' width='4' height='5'/><rect x='14' y='31' width='4' height='5'/><rect x='8' y='41' width='4' height='5'/><rect x='14' y='41' width='4' height='5'/><rect x='26' y='17' width='4' height='5'/><rect x='33' y='17' width='4' height='5'/><rect x='26' y='27' width='4' height='5'/><rect x='33' y='27' width='4' height='5'/><rect x='26' y='37' width='4' height='5'/><rect x='33' y='37' width='4' height='5'/><rect x='46' y='36' width='4' height='5'/></g><rect x='52' y='44' width='5' height='12' fill='#8a5a2b' stroke='#333' stroke-width='1'/><line x1='2' y1='58' x2='62' y2='58' stroke='#666' stroke-width='4'/>`,
+  toys: `<circle cx='14' cy='12' r='5' fill='#a9713a' stroke='#333' stroke-width='1.5'/><circle cx='34' cy='12' r='5' fill='#a9713a' stroke='#333' stroke-width='1.5'/><circle cx='24' cy='22' r='13' fill='#a9713a' stroke='#333' stroke-width='2'/><ellipse cx='24' cy='26' rx='5' ry='4' fill='#e2c9a0'/><circle cx='19' cy='20' r='1.6' fill='#333'/><circle cx='29' cy='20' r='1.6' fill='#333'/><circle cx='24' cy='25' r='1.6' fill='#333'/><rect x='6' y='40' width='20' height='20' fill='#f0ad4e' stroke='#333' stroke-width='2'/><polygon points='16,44 21,54 11,54' fill='#fff' opacity='0.7'/><circle cx='47' cy='46' r='13' fill='#d9534f' stroke='#333' stroke-width='2'/><path d='M36 40 Q47 46 58 40' fill='none' stroke='#fff' stroke-width='3'/><path d='M36 52 Q47 46 58 52' fill='none' stroke='#fff' stroke-width='3'/>`,
+} as const;
+
+type PicName = keyof typeof PIC;
+
+/** What each picture shows, for alt text (meanings may be named; the printed target never is). */
+const PIC_ALT: Record<PicName, string> = {
+  cake: "a birthday cake",
+  clown: "a clown's face",
+  coat: "a coat",
+  cook: "a cook in a tall white hat",
+  crow: "a black crow",
+  crown: "a gold crown",
+  globe: "a globe on a stand",
+  hat: "a hat",
+  moon: "a crescent moon",
+  paint: "a can of red paint and a brush",
+  pan: "a frying pan",
+  pants: "a pair of pants",
+  pin: "a push pin",
+  saw: "a hand saw",
+  spoon: "a spoon",
+  star: "a star",
+  straw: "a striped drinking straw in a glass",
+  sun: "the sun",
+  tooth: "a tooth",
+  town: "a row of town buildings on a street",
+  toys: "a teddy bear, a toy block and a ball",
+};
+
+// ───────────────────────────── card builders ─────────────────────────────
+
+const FRAME = "fill='#fffdf5' stroke='#c8a05c' stroke-width='2'";
+const CARD = "fill='#fff' stroke='#1d4e79' stroke-width='3'";
+
+/** A complete, self-contained sheet with its real size, so print renders large. */
+const sheet = (w: number, h: number, body: string): string =>
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} ${h}' width='${w}' height='${h}' font-family='sans-serif'><rect width='${w}' height='${h}' fill='#fff'/>${body}</svg>`;
+
+const badge = (cx: number, cy: number, tag: string): string =>
+  `<circle cx='${cx}' cy='${cy}' r='11' fill='#1d4e79'/><text x='${cx}' y='${cy + 5}' font-size='14' font-weight='bold' text-anchor='middle' fill='#fff'>${tag}</text>`;
+
+/** One picture tile, 84 wide; a tag puts a numbered badge in its corner. */
+const pictureTile = (x: number, pic: PicName, tag?: string): string =>
+  `<rect x='${x}' y='8' width='84' height='96' rx='10' ${FRAME}/><g transform='translate(${x + 10},${tag ? 34 : 24})'>${PIC[pic]}</g>${tag ? badge(x + 16, 23, tag) : ""}`;
+
+/** Letters set one by one at a fixed step, so marks can sit exactly under or around them. */
+const spelled = (x0: number, y: number, word: string, size: number, step: number, fill = "#111"): string =>
+  [...word].map((ch, i) => `<text x='${x0 + i * step}' y='${y}' font-size='${size}' text-anchor='middle' fill='${fill}'>${ch}</text>`).join("");
+
+const taggedCard = (x: number, word: string, tag: string): string =>
+  `${badge(x + 50, 20, tag)}<rect x='${x}' y='36' width='100' height='64' rx='8' ${CARD}/><text x='${x + 50}' y='79' font-size='30' text-anchor='middle' fill='#111'>${word}</text>`;
+
+const spell = (word: string): string => [...word].join(", ");
+const LETTER_TAGS = ["A", "B", "C", "D", "E"] as const;
+const NUMBER_TAGS = ["1", "2", "3", "4", "5", "6"] as const;
+type Tags = readonly string[];
+
+/**
+ * One word card to read, then three numbered pictures. The alt text spells
+ * the word letter by letter and never says it, so a screen reader does not
+ * read the target aloud.
+ */
+function wordAndPictures(id: string, word: string, pics: readonly [PicName, PicName, PicName]): Asset {
+  return {
+    id,
+    kind: "inline_svg",
+    src: sheet(
+      430,
+      112,
+      `<rect x='8' y='8' width='140' height='96' rx='10' ${CARD}/><text x='78' y='70' font-size='40' text-anchor='middle' fill='#111'>${word}</text>` +
+        pics.map((p, i) => pictureTile(162 + i * 88, p, NUMBER_TAGS[i])).join(""),
+    ),
+    alt: `A word card with the letters ${spell(word)}, and three numbered pictures: 1 ${PIC_ALT[pics[0]]}, 2 ${PIC_ALT[pics[1]]}, 3 ${PIC_ALT[pics[2]]}.`,
+  };
+}
+
+/** One picture, then tagged word cards to choose from. */
+function pictureAndCards(id: string, pic: PicName, words: readonly string[], tags: Tags = LETTER_TAGS): Asset {
+  return {
+    id,
+    kind: "inline_svg",
+    src: sheet(108 + words.length * 108, 112, pictureTile(8, pic) + words.map((w, i) => taggedCard(108 + i * 108, w, tags[i]!)).join("")),
+    alt: `A picture of ${PIC_ALT[pic]} next to ${words.length} word cards. ${words.map((w, i) => `Card ${tags[i]} shows the letters ${spell(w)}.`).join(" ")}`,
+  };
+}
+
+/** A row of tagged word cards (for a question about the cards, or a sort). */
+function wordCards(id: string, words: readonly string[], tags: Tags = LETTER_TAGS): Asset {
+  return {
+    id,
+    kind: "inline_svg",
+    src: sheet(8 + words.length * 108, 112, words.map((w, i) => taggedCard(8 + i * 108, w, tags[i]!)).join("")),
+    alt: `${words.length} word cards in a row. ${words.map((w, i) => `Card ${tags[i]} shows the letters ${spell(w)}.`).join(" ")}`,
+  };
+}
+
+/** Numbered words to read aloud to an adult; `first` is the number of the first word. */
+function wordList(id: string, words: readonly string[], first = 1): Asset {
+  return {
+    id,
+    kind: "inline_svg",
+    src: sheet(8 + words.length * 108, 112, words.map((w, i) => taggedCard(8 + i * 108, w, String(first + i))).join("")),
+    alt: `A card with ${words.length} numbered words to read. ${words.map((w, i) => `Word ${first + i} has the letters ${spell(w)}.`).join(" ")}`,
+  };
+}
+
+// ───────────────────────────── teaching diagrams ─────────────────────────────
+
+/** A notebook card: the word, a yellow box round the vowel spelling, a red silent e, and its label. */
+const clueCard = (x: number, word: string, boxStart: number, boxLetters: number, label: string, silentE = false): string => {
+  const first = x + 67 - ((word.length - 1) * 20) / 2;
+  const letters = silentE ? word.slice(0, -1) : word;
+  return (
+    `<rect x='${x}' y='10' width='134' height='70' rx='10' ${CARD}/>` +
+    `<rect x='${first + boxStart * 20 - 11}' y='22' width='${boxLetters * 20 + 2}' height='46' rx='8' fill='#ffe58a' stroke='#c0392b' stroke-width='2'/>` +
+    spelled(first, 58, letters, 36, 20) +
+    (silentE ? `<text x='${first + (word.length - 1) * 20}' y='58' font-size='36' font-weight='bold' text-anchor='middle' fill='#c0392b'>e</text>` : "") +
+    `<text x='${x + 67}' y='102' font-size='17' font-weight='bold' text-anchor='middle' fill='#1d4e79'>${label}</text>`
+  );
+};
+const NOTEBOOK_SVG = sheet(430, 112, clueCard(8, "kit", 1, 1, "short") + clueCard(148, "kite", 1, 1, "long", true) + clueCard(288, "mail", 1, 2, "long"));
+
+const dotUnder = (x: number): string => `<circle cx='${x}' cy='82' r='5' fill='#c0392b'/>`;
+const DOTS_SVG = sheet(
+  430,
+  112,
+  `<rect x='8' y='14' width='196' height='88' rx='10' ${FRAME}/>${spelled(82, 66, "rob", 40, 26)}${dotUnder(108)}` +
+    `<rect x='226' y='14' width='196' height='88' rx='10' ${FRAME}/>${spelled(286, 66, "rob", 40, 26)}<text x='364' y='66' font-size='40' font-weight='bold' text-anchor='middle' fill='#c0392b'>e</text>${dotUnder(312)}${dotUnder(364)}`,
+);
+
+const keyTile = (x: number, team: string, words: readonly string[]): string =>
+  `<rect x='${x}' y='8' width='100' height='96' rx='10' ${FRAME}/><text x='${x + 50}' y='44' font-size='34' font-weight='bold' text-anchor='middle' fill='#c0392b'>${team}</text>` +
+  words.map((w, i) => `<text x='${x + 50}' y='${70 + i * 22}' font-size='19' text-anchor='middle' fill='#111'>${w}</text>`).join("");
+const KEY_CARD_SVG = sheet(430, 112, keyTile(6, "oo", ["zoo", "hook"]) + keyTile(112, "ow", ["town", "grow"]) + keyTile(218, "oy", ["joy"]) + keyTile(324, "aw", ["paw"]));
+
+const keyTag = (x: number, team: string, word: string): string =>
+  `<rect x='${x}' y='10' width='100' height='92' rx='16' fill='#ffe58a' stroke='#333' stroke-width='2'/><circle cx='${x + 50}' cy='24' r='6' fill='#fff' stroke='#333' stroke-width='2'/>` +
+  `<text x='${x + 50}' y='58' font-size='22' font-weight='bold' text-anchor='middle' fill='#c0392b'>${team}</text><text x='${x + 50}' y='86' font-size='24' text-anchor='middle' fill='#111'>${word}</text>`;
+const KEYS_SVG = sheet(430, 112, keyTag(6, "oo", "zoo") + keyTag(112, "oo", "hook") + keyTag(218, "ow", "town") + keyTag(324, "ow", "grow"));
+
+// ───────────────────────────── shared wording ─────────────────────────────
+
+/** Supports that keep the measured skill intact; quoted on the variants that need them. */
+const S = {
+  cardNotRead: "no one reads a word card aloud or says its sounds for the learner; if that happens the step is a shared model, not the learner's own reading",
+  picturesMayBeNamed: "an adult may name the pictures aloud, because pictures are meanings, not the printed word",
+  pictureMayBeNamed: "an adult may say the picture's name aloud, because the picture is a meaning, not the printed word",
+  touchPicture: "touching, pointing to or looking at a picture is the answer; no spoken answer is needed",
+  touchCard: "touching, pointing to or looking at a card is the answer; no spoken answer is needed",
+  binsNamed: "the two bin names are read aloud before the learner starts and whenever asked; the word cards never are",
+  sortByTouch: "touch a card tag, then touch its bin; no spoken answer is needed",
+  hintRepeated: "the one hint in the prompt may be repeated; no other hint is given",
+} as const;
+
+/** Practice supports that would change what a scored step measures (recorded as helped). */
+const DECODE_TAGS = ["construct:decoding", "support-changes-construct:reading-a-word-card-aloud", "support-changes-construct:sounding-out-or-blending-for-the-learner"];
+
+const levels3 = (notYet: string, developing: string, secure: string): RubricLevel[] => [
+  { score: 1, label: "Not yet", descriptor: notYet },
+  { score: 2, label: "Developing", descriptor: developing },
+  { score: 3, label: "Secure", descriptor: secure },
+];
+
+const independence = (withHelp: string, oneHint: string, onOwn: string): RubricCriterion => ({
+  id: "independence",
+  description: "How much help the learner used (helped work is never recorded as independent)",
+  levels: [
+    { score: 1, label: "With help", descriptor: withHelp },
+    { score: 2, label: "After one hint", descriptor: oneHint },
+    { score: 3, label: "On their own", descriptor: onOwn },
+  ],
+});
+
+const INDEPENDENCE_SORT = independence(
+  "Someone read one or more of the word cards aloud, or said a card's vowel sound, before the learner sorted it.",
+  "The learner sorted the cards after one reminder to look at the whole spelling of each word; no card was read for them.",
+  "The learner read and sorted every card with no reminder; hearing the two bin names read aloud does not count as help.",
+);
+const INDEPENDENCE_WORD = independence(
+  "Someone read the word aloud, said its sounds, or blended any of it for the learner before the learner chose.",
+  "The learner chose after one reminder to look at every letter; no sound and no part of the word was said for them.",
+  "The learner read the card and chose with no reminder; naming the pictures aloud beforehand does not count as help.",
+);
+const INDEPENDENCE_ALOUD = independence(
+  "Someone read one or more of the words aloud, or said their sounds, before the learner read them.",
+  "The learner read the words after one reminder to look at every letter; no sound and no word was said for them.",
+  "The learner read every word with no reminder and no word or sound said for them.",
+);
+
+const ALL_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+const LOOP_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"] as const;
+
+const RF3A = "ccss-ela.2.RF.3a";
+const RF3B = "ccss-ela.2.RF.3b";
+/** Grade-1 prerequisite of both skills: probed here with formative checks only, never taught. */
+const PROBE_RF3C = "ccss-ela.1.RF.3c";
+
+const SHORT = "short vowel sound";
+const LONG = "long vowel sound";
+const OO_ZOO = "oo as in zoo";
+const OO_HOOK = "oo as in hook";
+const OW_TOWN = "ow as in town";
+const OW_GROW = "ow as in grow";
+
+const draft: Omit<ContentPack, "review"> = {
+  id: "ela-2-foundations-fall-2026",
+  title: "ELA — Grade 2 — Reading Foundations: Vowel Detectives — Fall 2026",
+  version: "1.0.0",
+  schemaVersion: 1,
+  subject: "ela",
+  gradeBand: "2",
+  skillGraphRefs: ["k12w1-reading-k-8"],
+  publisher: { name: "AIVO Curriculum Team", email: "curriculum@aivolearning.com" },
+  license: "CC-BY-4.0",
+  publishedAt: "2026-11-16T00:00:00Z",
+  defaultAdaptations: {
+    extraThinkingTimeMs: 8000,
+    forceSubtitles: true,
+  },
+  levelAdaptations: {
+    STANDARD: {
+      description:
+        "Instructions are read aloud by the device or an adult. The learner reads word cards and sorts them by vowel sound, picks the card that fits a picture, or picks the picture that fits a card; where speech is used, the learner also reads a short word list aloud to an adult who scores a rubric. In every scored step the target words are shown as print and are NOT read aloud to the learner. Nothing is timed.",
+      supports: [
+        "instructions and bin names read aloud with replay; target word cards are never read aloud in a scored step",
+        "numbered picture choices or tagged word cards beside every target",
+        "the learner's own pace, with no timer",
+      ],
+      responseModes: ["selection", "verbal"],
+    },
+    SUPPORTED: {
+      description:
+        "The same tasks and prompts, one step at a time, with extra thinking time. An adult may repeat the instructions and the bin names, name the pictures, and point to one card at a time without reading it. Reading a word card aloud for the learner, or saying its vowel sound, is welcome as practice but turns the step into a shared model: it is recorded as helped, never as independent.",
+      supports: [
+        "instructions given one step at a time and repeated on request",
+        "an adult may point to one card at a time without reading it",
+        "extra thinking time; a word read for the learner is recorded as helped",
+      ],
+      responseModes: ["selection", "pointing", "verbal"],
+    },
+    LOW_VERBAL: {
+      description:
+        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Answers are given by touching or pointing to a picture, a card or a bin. Reading aloud is offered one word at a time on the two word-list tasks and is never required: the sorting and matching tasks carry the same evidence without speech.",
+      supports: [
+        "short-phrase instructions with replay",
+        "touching or pointing accepted for every keyed answer",
+        "the learner's usual way of saying sounds is accepted on read-aloud tasks; only the reading is scored",
+      ],
+      responseModes: ["selection", "pointing", "single_word", "manipulation"],
+    },
+    NON_VERBAL: {
+      description:
+        "Both skills have a complete speech-free loop: the vowel sound of a printed word is shown by sorting its card, and decoding is shown by matching print to pictures or pictures to print. The read-aloud tasks and their rubrics are not offered at this level, and no oral-reading claim is made for it.",
+      supports: [
+        "touch, point or look to answer; no spoken response is ever required",
+        "instructions and bin names read aloud; target word cards are never read aloud",
+      ],
+      responseModes: ["selection", "pointing", "manipulation"],
+    },
+    PRE_SYMBOLIC: {
+      description:
+        "Neither skill in this pack is claimed at this level, and no lesson loop is authored for it. Reading print depends on treating letters as symbols for sounds, so a learner who communicates before symbols cannot honestly be scored on it. Each skill's instruction and reteach carry one facilitator-led shared routine with a stretchy band, large letter cards, sound-making toys or big paper keys; the adult observes looks, reaches and sounds, and nothing is scored as the grade-2 skill.",
+      supports: [
+        "a stretchy band, large letter cards, soft toys and big paper keys named in each facilitator script (nothing small enough to swallow)",
+        "pause-and-wait observation of looks, reaches and sounds after each single action",
+      ],
+      responseModes: ["manipulation", "gesture"],
+    },
+  },
+  assets: [
+    // RF.2.3a — is the vowel short or long?
+    { id: "img-rf3a-notebook", kind: "inline_svg", src: NOTEBOOK_SVG, alt: "Three notebook cards. The first shows the letters k, i, t with a box around the i and the label short. The second shows k, i, t and a red letter e with a box around the i and the label long. The third shows m, a, i, l with a box around the a and i together and the label long." },
+    wordCards("img-rf3a-cards-01", ["rod", "red", "rode"]),
+    pictureAndCards("img-rf3a-cards-02", "hat", ["hate", "hat"]),
+    wordCards("img-rf3a-cards-03", ["stem", "gate", "soap", "drip"]),
+    pictureAndCards("img-rf3a-cards-04", "pan", ["pain", "pan", "pane"]),
+    wordCards("img-rf3a-cards-05", ["nest", "neat", "nine"]),
+    wordCards("img-rf3a-cards-06", ["cut", "mat", "cute", "mate"]),
+    { id: "img-rf3a-dots", kind: "inline_svg", src: DOTS_SVG, alt: "Two cards. The first shows the letters r, o, b with one red dot under the o. The second shows r, o, b and a red letter e, with one red dot under the o and one under the e." },
+    wordCards("img-rf3a-cards-07", ["jam", "toast", "milk", "lime"]),
+    wordCards("img-rf3a-cards-08", ["pond", "vine", "seat", "sled", "road"]),
+    wordList("img-rf3a-read-aloud", ["drop", "spoke", "trail", "best"]),
+    // RF.2.3b — the vowel teams oo, ow, oy, aw
+    { id: "img-rf3b-key-card", kind: "inline_svg", src: KEY_CARD_SVG, alt: "A key card with four vowel teams and their key words: o, o with the words zoo and hook; o, w with the words town and grow; o, y with the word joy; and a, w with the word paw." },
+    wordAndPictures("img-rf3b-card-01", "spoon", ["sun", "spoon", "moon"]),
+    wordCards("img-rf3b-cards-02", ["wood", "stool", "shook"], NUMBER_TAGS),
+    wordAndPictures("img-rf3b-card-03", "crown", ["clown", "crow", "crown"]),
+    wordCards("img-rf3b-cards-04", ["tooth", "hood", "wool", "hoop"]),
+    wordAndPictures("img-rf3b-card-05", "straw", ["star", "straw", "saw"]),
+    wordCards("img-rf3b-cards-06", ["frown", "howl", "bowl", "glow"]),
+    { id: "img-rf3b-keys", kind: "inline_svg", src: KEYS_SVG, alt: "Four paper key tags. Two are for the team o, o: one with the key word zoo and one with the key word hook. Two are for the team o, w: one with the key word town and one with the key word grow." },
+    wordAndPictures("img-rf3b-card-07", "cook", ["coat", "cook", "cake"]),
+    wordAndPictures("img-rf3b-card-08", "town", ["tooth", "toys", "town"]),
+    wordList("img-rf3b-read-aloud-1", ["soon", "took", "down"], 1),
+    wordList("img-rf3b-read-aloud-2", ["slow", "boy", "draw"], 4),
+    // RF.1.3c prerequisite probes
+    pictureAndCards("img-probe-rf3c-01", "globe", ["glob", "gold", "globe"], NUMBER_TAGS),
+    wordAndPictures("img-probe-rf3c-02", "paint", ["pants", "paint", "pin"]),
+  ],
+  activities: [
+    // ═══════════ ccss-ela.2.RF.3a — Spot the vowel sound while reading ═══════════
+    // (prerequisites ccss-ela.1.RF.2a and ccss-ela.1.RF.3c; the 1.RF.3c probes are at the end of this file)
+    // ── instruction ──
+    {
+      id: "e2f-rf3a-inst-01",
+      title: "Case 1: short or long? Three spelling clues",
+      skillId: RF3A,
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Welcome, Vowel Detectives! A detective looks for clues. Our clues are in the spelling, and they tell us what the vowel in a word will say. Look at my notebook. Clue one: the word 'kit' has ONE vowel letter, i, and a consonant closes it in at the end. A closed-in vowel is usually short: /i/, kit. Clue two: 'kite' has a silent e at the end. The silent e makes the vowel long, so it says its name: kite. Clue three: 'mail' has two vowels working as a team, a and i. A vowel team like ai, ea or oa is long too: the a says its name, mail. So before I read a word, I ask three quick things. How many vowel letters do I see? Is there a silent e at the end? Is there a vowel team? Then I say the vowel short or long and read the word: short in kit, long in kite, long in mail.",
+      difficulty: "intro",
+      assetRefs: ["img-rf3a-notebook"],
+      tags: ["context:vowel-detectives"],
+      adaptations: {
+        functioningLevels: [...ALL_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Spelling clues tell the vowel sound. One vowel, closed in by a consonant: short. Kit. A silent e at the end: long. Kite. Two vowels in a team: long. Mail. Point to each card as its clue is said.",
+            responseMode: "pointing",
+            supports: ["one clue shown at a time, with a pause", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the three clues. One closed-in vowel is short: kit. A silent e makes the vowel long: kite. A vowel team is long: mail. Touch the clue in each card as it is named: the one vowel, the silent e, the team.",
+            responseMode: "pointing",
+            supports: ["one clue shown at a time, with a pause", "no spoken response required and nothing is scored"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: hold a wide stretchy band with the learner. Say a long, held vowel sound while you both pull the band slowly apart, then a short, quick vowel sound with one quick tap of your hands together. Pause and wait for the learner to pull or tap to ask for the next sound. Watch for looks, pulls, taps and sounds. This shared long-and-short sound play is a first experience of the two kinds of sound; it is not scored as the grade-2 skill.",
+            responseMode: "manipulation",
+            supports: ["a wide stretchy band held by adult and learner together", "pause-and-wait after each sound, with the adult noting pulls, taps, looks and sounds"],
+          },
+        },
+      },
+    },
+    // ── guided practice ──
+    {
+      id: "e2f-rf3a-guided-01",
+      title: "Which card is long? (one hint)",
+      skillId: RF3A,
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's crack one together. Three word cards are on the desk: card A, card B and card C. Here is one hint: look at the END of each word for a silent e. Which card has a LONG vowel sound? I will not read the cards for you.",
+      difficulty: "intro",
+      assetRefs: ["img-rf3a-cards-01"],
+      choices: [
+        { id: "rod", label: "Card A", correct: false },
+        { id: "red", label: "Card B", correct: false },
+        { id: "rode", label: "Card C", correct: true },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three word cards: A, B and C. Hint: look at the end of each word for a silent e. Which card has a long vowel sound? Touch it.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Three word cards: A, B and C. Hint: look at the end of each word for a silent e. Touch, point to or look at the card that has a long vowel sound.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, S.touchCard, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3a-guided-02",
+      title: "Two look-alike cards and one picture (one hint)",
+      skillId: RF3A,
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "One more together. Look at the picture and think of its name. Two cards look almost the same. Here is one hint: say the picture's name slowly and listen to its vowel. Is it short, or does it say its name? Which card is the word for the picture? I will not read the cards for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3a-cards-02"],
+      choices: [
+        { id: "hate", label: "Card A", correct: false },
+        { id: "hat", label: "Card B", correct: true },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at the picture. Think of its name. Two cards look almost the same. Hint: listen to the vowel in the picture's name. Short, or its own name? Which card is the word for the picture? Touch it.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, S.pictureMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the picture and think of its name. Hint: think about the vowel in the picture's name. Is it short, or does it say its name? Touch, point to or look at the card that is the word for the picture.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, S.pictureMayBeNamed, S.touchCard, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── independent practice ──
+    {
+      id: "e2f-rf3a-ind-01",
+      title: "Your turn: sort four cards, short or long",
+      skillId: RF3A,
+      type: "match",
+      phase: "independent_practice",
+      prompt:
+        "Your turn, with no hint. Four word cards are in the case file: card A, card B, card C and card D. Read each one by yourself and sort it: does it have a short vowel sound or a long vowel sound? No one will read the cards for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3a-cards-03"],
+      choices: [
+        { id: "stem", label: "Card A", value: SHORT },
+        { id: "gate", label: "Card B", value: LONG },
+        { id: "soap", label: "Card C", value: LONG },
+        { id: "drip", label: "Card D", value: SHORT },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "No hint this time. Four word cards: A, B, C and D. Read each one by yourself. Short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "No hint this time. Read each of the four word cards by yourself, in your head. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3a-ind-02",
+      title: "Your turn: three look-alike cards and one picture",
+      skillId: RF3A,
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "Another case, still with no hint. Look at the picture and think of its name. Three cards look alike, but only one is spelled with the right vowel sound. Which card is the word for the picture? No one will read the cards for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3a-cards-04"],
+      choices: [
+        { id: "pain", label: "Card A", correct: false },
+        { id: "pan", label: "Card B", correct: true },
+        { id: "pane", label: "Card C", correct: false },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Another case. No hint. Look at the picture. Think of its name. Three cards look alike. Only one has the right vowel sound. Which card is the word for the picture? Touch it.",
+            responseMode: "selection",
+            supports: [S.pictureMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Another case, with no hint. Look at the picture and think of its name. Three cards look alike, but only one has the right vowel sound. Touch, point to or look at the card that is the word for the picture.",
+            responseMode: "selection",
+            supports: [S.pictureMayBeNamed, S.touchCard, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── formative checks ──
+    {
+      id: "e2f-rf3a-form-01",
+      title: "Check: which card is short?",
+      skillId: RF3A,
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Detective check. Read the three word cards by yourself: card A, card B and card C. Which card has a SHORT vowel sound?",
+      difficulty: "core",
+      assetRefs: ["img-rf3a-cards-05"],
+      choices: [
+        { id: "nest", label: "Card A", correct: true },
+        { id: "neat", label: "Card B", correct: false },
+        { id: "nine", label: "Card C", correct: false },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        ...DECODE_TAGS,
+        "misconception:neat:treats-a-vowel-team-as-a-short-vowel",
+        "misconception:nine:does-not-use-the-final-e",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Check. Read the three word cards by yourself: A, B and C. Which card has a short vowel sound? Touch it.",
+            responseMode: "selection",
+            supports: [S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Check. Read the three word cards by yourself, in your head. Touch, point to or look at the card that has a short vowel sound.",
+            responseMode: "selection",
+            supports: [S.touchCard, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3a-form-02",
+      title: "Check: sort two look-alike pairs",
+      skillId: RF3A,
+      type: "match",
+      phase: "formative_check",
+      prompt:
+        "One more detective check. Two pairs of look-alike words are mixed up: card A, card B, card C and card D. Read each card by yourself and sort it: short vowel sound, or long vowel sound?",
+      difficulty: "core",
+      assetRefs: ["img-rf3a-cards-06"],
+      choices: [
+        { id: "cut", label: "Card A", value: SHORT },
+        { id: "mat", label: "Card B", value: SHORT },
+        { id: "cute", label: "Card C", value: LONG },
+        { id: "mate", label: "Card D", value: LONG },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        ...DECODE_TAGS,
+        "misconception:cute:does-not-use-the-final-e",
+        "misconception:mate:does-not-use-the-final-e",
+        "misconception:cut:mixes-up-the-names-short-and-long",
+        "misconception:mat:mixes-up-the-names-short-and-long",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "One more check. Two pairs of look-alike words: cards A, B, C and D. Read each card by yourself. Short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "One more check. Read the four look-alike word cards by yourself, in your head. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── reteach ──
+    {
+      id: "e2f-rf3a-reteach-01",
+      title: "Another way in: dot the vowels, then stretch the word",
+      skillId: RF3A,
+      type: "narration",
+      phase: "reteach",
+      prompt:
+        "Let's check vowels a new way, with a pencil and your voice. Step one: put a dot under every vowel letter in the word. Step two: count the dots. One dot with a consonant after it? The vowel is closed in, so try the short sound. Two dots? Look closer. If the second dot is under an e at the very end, that e is silent. If the two dots are side by side, the vowels are a team. Either way, the first vowel says its name. Step three is the stretch test: say the word slowly, and if you can hear a letter's NAME inside it, the vowel is long. Try it with me. 'Rob' has one dot: short o. 'Robe' has two dots, and the last one is under a silent e, so the o says its name. Now you try one step: write the word 'bite' and put a dot under each vowel letter.",
+      difficulty: "intro",
+      assetRefs: ["img-rf3a-dots"],
+      tags: ["context:vowel-detectives"],
+      adaptations: {
+        functioningLevels: [...ALL_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "New way: dot the vowels. One dot, closed in: short. Rob. Two dots, and the last is a silent e: long. Robe. Two dots side by side: a team, long. Your turn: the word is 'bite'. Put a dot under each vowel letter, or point to each one.",
+            responseMode: "pointing",
+            supports: ["a pencil for dots, or pointing to each vowel letter", "pointing is accepted; nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the dots. One dot, closed in: short, rob. Two dots with a silent e at the end: long, robe. Your turn: the word 'bite' is written for you. Put a dot under each vowel letter, or touch each one.",
+            responseMode: "manipulation",
+            supports: ["a pencil or dot stickers, with the word written large", "no spoken response required and nothing is scored"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: write one large vowel letter on a card and give the learner a chunky dot stamper or a large round sticker. Help the learner press a dot under the letter, hand-under-hand if that is welcome, and say the vowel's sound each time a dot lands. Pause with the stamper in the learner's hand and wait. This press-and-hear routine is shared participation with print in view; it is not scored as the grade-2 skill.",
+            responseMode: "manipulation",
+            supports: ["one large vowel-letter card and a chunky dot stamper or large stickers", "pause-and-wait with the stamper in the learner's hand"],
+          },
+        },
+      },
+    },
+    // ── transfer ──
+    {
+      id: "e2f-rf3a-trans-01",
+      title: "New place: vowel detectives at the lunch table",
+      skillId: RF3A,
+      type: "match",
+      phase: "transfer",
+      prompt:
+        "New place: the lunch table. A packing list has four words on it: card A, card B, card C and card D. Be a vowel detective at lunch. Read each word by yourself and sort it: short vowel sound, or long vowel sound?",
+      difficulty: "stretch",
+      assetRefs: ["img-rf3a-cards-07"],
+      choices: [
+        { id: "jam", label: "Card A", value: SHORT },
+        { id: "toast", label: "Card B", value: LONG },
+        { id: "milk", label: "Card C", value: SHORT },
+        { id: "lime", label: "Card D", value: LONG },
+      ],
+      tags: ["context:lunch-list", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "New place: the lunch table. Four words on a packing list: cards A, B, C and D. Read each word by yourself. Short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "New place: the lunch table. Read the four words on the packing list by yourself, in your head. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── summative ──
+    {
+      id: "e2f-rf3a-summ-01",
+      title: "Show what you know: sort the last case file",
+      skillId: RF3A,
+      type: "match",
+      phase: "summative",
+      prompt:
+        "Case closed? Show what you know. Five word cards are in the last case file: card A to card E. Read each card by yourself; no one will read them for you. Sort every card: short vowel sound, or long vowel sound?",
+      difficulty: "core",
+      assetRefs: ["img-rf3a-cards-08"],
+      choices: [
+        { id: "pond", label: "Card A", value: SHORT },
+        { id: "vine", label: "Card B", value: LONG },
+        { id: "seat", label: "Card C", value: LONG },
+        { id: "sled", label: "Card D", value: SHORT },
+        { id: "road", label: "Card E", value: LONG },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "sorts-by-vowel-sound",
+            description: "Sorts five printed one-syllable words by short or long vowel sound",
+            levels: levels3(
+              "Two or fewer of the five cards are in the right bin.",
+              "Three or four of the five cards are in the right bin.",
+              "All five cards are in the right bin.",
+            ),
+          },
+          {
+            id: "reads-the-whole-spelling",
+            description: "Uses the whole spelling, not one shortcut, on the three cards a shortcut gets wrong: card D (an e that is not silent) and cards C and E (vowel teams with no final e)",
+            levels: levels3(
+              "None or one of these three cards is in the right bin.",
+              "Two of these three cards are in the right bin.",
+              "All three of these cards are in the right bin.",
+            ),
+          },
+          INDEPENDENCE_SORT,
+        ],
+      },
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Show what you know. Five word cards: A to E. Read each card by yourself. No one reads them for you. Short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Show what you know. Read the five word cards by yourself, in your head. No one reads them for you. Sort every card: short vowel sound, or long vowel sound? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3a-summ-02",
+      title: "Read four words aloud and say short or long",
+      skillId: RF3A,
+      type: "voice",
+      phase: "summative",
+      freeForm: true,
+      prompt:
+        "Reading aloud time, detectives. The card shows four words. Read each word aloud to your adult, then say 'short' or 'long' for its vowel sound. Go at your own speed. No one will read the words for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3a-read-aloud"],
+      rubric: {
+        criteria: [
+          {
+            id: "words-read",
+            description: "Reads four regular one-syllable words aloud (the learner's usual speech sounds are accepted; only the reading is scored)",
+            levels: levels3(
+              "Reads none or one of the four words correctly.",
+              "Reads two or three of the four words correctly.",
+              "Reads all four words correctly; sounding out first and self-corrections count as correct.",
+            ),
+          },
+          {
+            id: "names-the-vowel-sound",
+            description: "Says whether the vowel sound of each word is short or long (words 1 and 4 are short; words 2 and 3 are long)",
+            levels: levels3(
+              "Names the vowel sound correctly for none or one of the four words.",
+              "Names the vowel sound correctly for two or three of the four words.",
+              "Names the vowel sound correctly for all four words.",
+            ),
+          },
+          INDEPENDENCE_ALOUD,
+        ],
+      },
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Four words. Point to a word. Say the word. Then say one word for its vowel sound: 'short' or 'long'. Your adult listens. No one reads the words for you.",
+            responseMode: "single_word",
+            supports: [
+              "one word is read at a time, with as long a wait as the learner needs",
+              "the learner's usual way of saying sounds is accepted; only the reading is scored",
+              "a word that is read aloud for the learner is scored as helped",
+            ],
+          },
+        },
+      },
+    },
+
+    // ═══════════ ccss-ela.2.RF.3b — More vowel teams to read (oo, ow, oy, aw) ═══════════
+    // (prerequisite ccss-ela.1.RF.3c; the probes are at the end of this file)
+    // ── instruction ──
+    {
+      id: "e2f-rf3b-inst-01",
+      title: "Case 2: the teams that make new sounds",
+      skillId: RF3B,
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "A new case for the Vowel Detectives: the teams that do not say a letter's name. You know the teams ai, ea and oa. Today's four teams make brand-new sounds. Look at the key card. The team oo usually says /oo/, as in zoo. Sometimes it says the shorter sound in hook. The team ow says /ow/, as in town, or it says the long o, as in grow. The team oy says /oy/, as in joy. The team aw says /aw/, as in paw. Two of these teams have two sounds, so a detective tries one sound and checks for a real word. Watch me. The letters are s, c, oo, p. I try the zoo sound first: scoop. That is a word I know, so I stop. Next: s, t, oo, d. With the zoo sound it does not sound like a word I know. I try the hook sound: stood. That fits. Spot the team, try a sound, and check that you get a real word.",
+      difficulty: "intro",
+      assetRefs: ["img-rf3b-key-card"],
+      tags: ["context:vowel-detectives"],
+      adaptations: {
+        functioningLevels: [...ALL_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Four new teams. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. Two sounds? Try one. Not a real word? Try the other. Point to each team on the key card as it is named.",
+            responseMode: "pointing",
+            supports: ["one team named at a time, with a pause", "pointing along is the only response and nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Look at the key card. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. When a team has two sounds, try one, and try the other if it is not a real word. Touch each team as it is named.",
+            responseMode: "pointing",
+            supports: ["one team named at a time, with a pause", "no spoken response required and nothing is scored"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: use two soft toys whose sounds you can make, such as a cow and an owl. Hold one up, make its sound with a long, clear vowel, and pause. Offer both toys and wait for the learner to look at, reach for or touch one, then make that toy's sound again. This shared sound-and-toy routine is a first experience of sounds belonging to things; it is not scored as the grade-2 skill.",
+            responseMode: "manipulation",
+            supports: ["two soft animal toys with sounds the adult can make", "pause-and-wait after each sound, with the adult noting looks, reaches and touches"],
+          },
+        },
+      },
+    },
+    // ── guided practice ──
+    {
+      id: "e2f-rf3b-guided-01",
+      title: "Read a new-team card together (one hint)",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's crack one together. Look at the word card. Here is one hint: the two o's are a team, so try the zoo sound for them. Read the whole word. Which picture matches? I will not read the word for you.",
+      difficulty: "intro",
+      assetRefs: ["img-rf3b-card-01"],
+      choices: [
+        { id: "sun", label: "1: it shines in the sky in the day", correct: false },
+        { id: "spoon", label: "2: you eat soup with it", correct: true },
+        { id: "moon", label: "3: it shines in the sky at night", correct: false },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Look at the word card. Hint: the two o's are a team. Try the zoo sound. Read the whole word. Which picture matches? Touch it.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the word card. Hint: the two o's are a team, so try the zoo sound. Read the whole word in your head. Touch, point to or look at the picture that matches.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3b-guided-02",
+      title: "Which card has the zoo sound? (one hint)",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "One more together. Three word cards all have the team oo, but the team does not sound the same in all three: card 1, card 2 and card 3. Here is one hint: try each word with the zoo sound, then with the hook sound, and keep the one that makes a real word. Which card has the SAME oo sound as 'zoo'?",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-cards-02"],
+      choices: [
+        { id: "wood", label: "Card 1", correct: false },
+        { id: "stool", label: "Card 2", correct: true },
+        { id: "shook", label: "Card 3", correct: false },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three word cards with oo: cards 1, 2 and 3. Hint: try each word with the zoo sound, then the hook sound. Keep the real word. Which card has the same oo sound as 'zoo'? Touch it.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, "the key words 'zoo' and 'hook' may be said aloud; the three word cards never are", S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Three word cards with oo: cards 1, 2 and 3. Hint: try each word in your head with the zoo sound, then the hook sound, and keep the real word. Touch, point to or look at the card with the same oo sound as 'zoo'.",
+            responseMode: "selection",
+            supports: [S.hintRepeated, "the key words 'zoo' and 'hook' may be said aloud; the three word cards never are", S.touchCard, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── independent practice ──
+    {
+      id: "e2f-rf3b-ind-01",
+      title: "Your turn: read a new-team card, no hint",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "Your turn, with no hint. A new word card is in the case file. Read it by yourself and find the picture that matches. No one will read it for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-card-03"],
+      choices: [
+        { id: "clown", label: "1: a funny person at a circus", correct: false },
+        { id: "crow", label: "2: a black bird", correct: false },
+        { id: "crown", label: "3: a king or queen wears it", correct: true },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "No hint this time. A new word card. Read it by yourself. Which picture matches the word? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "No hint this time. Read the new word card by yourself, in your head. Touch, point to or look at the picture that matches the word.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3b-ind-02",
+      title: "Your turn: sort the two sounds of oo",
+      skillId: RF3B,
+      type: "match",
+      phase: "independent_practice",
+      prompt:
+        "Another case with no hint: the two sounds of oo. Four word cards are mixed up: card A, card B, card C and card D. Read each one by yourself and sort it by its oo sound: the sound in 'zoo', or the sound in 'hook'.",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-cards-04"],
+      choices: [
+        { id: "tooth", label: "Card A", value: OO_ZOO },
+        { id: "hood", label: "Card B", value: OO_HOOK },
+        { id: "wool", label: "Card C", value: OO_HOOK },
+        { id: "hoop", label: "Card D", value: OO_ZOO },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "The two sounds of oo. No hint. Four word cards: A, B, C and D. Read each one by yourself. Is its oo the sound in 'zoo', or the sound in 'hook'? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "The two sounds of oo, with no hint. Read the four word cards by yourself, in your head. Sort every card by its oo sound: the sound in 'zoo', or the sound in 'hook'. Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── formative checks ──
+    {
+      id: "e2f-rf3b-form-01",
+      title: "Check: read a card with a new team",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Detective check on the new teams. Read the word on the card by yourself. Which picture matches the word?",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-card-05"],
+      choices: [
+        { id: "star", label: "1: it twinkles in the night sky", correct: false },
+        { id: "straw", label: "2: you drink through it", correct: true },
+        { id: "saw", label: "3: a tool that cuts wood", correct: false },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        ...DECODE_TAGS,
+        "misconception:star:does-not-keep-the-team-together-and-mixes-the-letter-order",
+        "misconception:saw:skips-the-consonants-in-the-middle-of-the-word",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Check on the new teams. Read the word card by yourself. Which picture matches the word? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Check on the new teams. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches the word.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3b-form-02",
+      title: "Check: sort the two sounds of ow",
+      skillId: RF3B,
+      type: "match",
+      phase: "formative_check",
+      prompt:
+        "One more check: the two sounds of ow. Four word cards are mixed up: card A, card B, card C and card D. Read each card by yourself and sort it: ow as in 'town', or ow as in 'grow'?",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-cards-06"],
+      choices: [
+        { id: "frown", label: "Card A", value: OW_TOWN },
+        { id: "howl", label: "Card B", value: OW_TOWN },
+        { id: "bowl", label: "Card C", value: OW_GROW },
+        { id: "glow", label: "Card D", value: OW_GROW },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        ...DECODE_TAGS,
+        "misconception:bowl:sorts-by-look-alike-endings-instead-of-reading-the-word",
+        "misconception:howl:sorts-by-look-alike-endings-instead-of-reading-the-word",
+        "misconception:glow:uses-one-sound-for-every-ow",
+        "misconception:frown:uses-one-sound-for-every-ow",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "One more check: the two sounds of ow. Four word cards: A, B, C and D. Read each card by yourself. ow as in 'town', or ow as in 'grow'? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "One more check: the two sounds of ow. Read the four word cards by yourself, in your head. Sort every card: ow as in 'town', or ow as in 'grow'? Touch a card tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.binsNamed, S.sortByTouch, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── reteach ──
+    {
+      id: "e2f-rf3b-reteach-01",
+      title: "Another way in: two paper keys for a two-sound team",
+      skillId: RF3B,
+      type: "narration",
+      phase: "reteach",
+      prompt:
+        "Let's use paper keys for the teams with two sounds. Make two keys for oo: write 'zoo' on one and 'hook' on the other. Make two keys for ow: 'town' and 'grow'. When you meet oo or ow in a word, hold up the first key and try its sound. Ask: is that a word I know? If not, flip to the second key. Try it with me. The letters are b, l, ow. Town key first: it rhymes with 'now', and that is not a word I know. Grow key: blow. Yes, like blowing out a candle. The teams oy and aw are easier. They need only one key each: oy says /oy/, and aw says /aw/. Now you try one step. The word is 'tool'. Hold up the zoo key and say the word with that sound. Is it a word you know?",
+      difficulty: "intro",
+      assetRefs: ["img-rf3b-keys"],
+      tags: ["context:vowel-detectives"],
+      adaptations: {
+        functioningLevels: [...ALL_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Paper keys for two-sound teams. oo has two keys: zoo and hook. ow has two keys: town and grow. Try the first key. Not a real word? Flip to the second. b, l, ow: the grow key makes blow. Your turn: the word is 'tool'. Hold up the key that makes it a real word, or point to that key.",
+            responseMode: "pointing",
+            supports: ["four paper keys with the key words on them", "pointing to or holding up a key is accepted; nothing is scored"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Paper keys for two-sound teams. oo: a zoo key and a hook key. ow: a town key and a grow key. Try the first key, and flip to the second if the word is not real. Your turn: the word is 'tool'. Hold up or touch the key that makes it a real word.",
+            responseMode: "manipulation",
+            supports: ["four paper keys with the key words on them", "no spoken response required and nothing is scored"],
+          },
+          PRE_SYMBOLIC: {
+            prompt:
+              "Facilitator: cut two big paper keys in different bright colors and tie them on a ribbon. Hold the ribbon out and wait for the learner to reach for or touch a key. Each time, make that key's own sound, one long sound for one color and one short sound for the other, and keep the pairing the same. This choose-and-hear routine is shared participation; it is not scored as the grade-2 skill.",
+            responseMode: "manipulation",
+            supports: ["two big paper keys in different bright colors on a ribbon", "pause-and-wait with the keys held out, with the adult noting reaches and touches"],
+          },
+        },
+      },
+    },
+    // ── transfer ──
+    {
+      id: "e2f-rf3b-trans-01",
+      title: "New place: a page of a picture dictionary",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "New place: a page of a picture dictionary. One word is printed under an empty box. Read the word by yourself; no one will read it for you. Which picture belongs in the box?",
+      difficulty: "stretch",
+      assetRefs: ["img-rf3b-card-07"],
+      choices: [
+        { id: "coat", label: "1: you wear it when it is cold", correct: false },
+        { id: "cook", label: "2: a person who makes meals in a kitchen", correct: true },
+        { id: "cake", label: "3: you eat it at a birthday", correct: false },
+      ],
+      tags: ["context:picture-dictionary", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "New place: a picture dictionary. One word is under an empty box. Read the word by yourself. Which picture belongs in the box? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "New place: a picture dictionary. One word is under an empty box. Read the word by yourself, in your head. Touch, point to or look at the picture that belongs in the box.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+    // ── summative ──
+    {
+      id: "e2f-rf3b-summ-01",
+      title: "Show what you know: a new-team word on your own",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "summative",
+      prompt:
+        "Case closed? Show what you know about the new teams. Read the word on the card by yourself; no one will read it or sound it out for you. Then choose its picture.",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-card-08"],
+      choices: [
+        { id: "tooth", label: "1: it is in your mouth and you brush it", correct: false },
+        { id: "toys", label: "2: things you play with", correct: false },
+        { id: "town", label: "3: a place with streets, shops and homes", correct: true },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "reads-new-team-word",
+            description: "Reads a word with one of the new vowel teams and matches it to its picture",
+            levels: levels3(
+              "Chooses the mouth picture or the playthings picture, or does not choose.",
+              "Starts on another picture, then changes to the picture of streets, shops and homes without anyone prompting.",
+              "Chooses the picture of streets, shops and homes as the first and only answer.",
+            ),
+          },
+          INDEPENDENCE_WORD,
+        ],
+      },
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Show what you know. Read the word card by yourself. No one reads it or sounds it out for you. Which picture matches the word? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Show what you know. Read the word card by yourself, in your head. No one reads it or sounds it out for you. Touch, point to or look at the picture that matches the word.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3b-summ-02",
+      title: "Read six new-team words aloud to your adult",
+      skillId: RF3B,
+      type: "voice",
+      phase: "summative",
+      freeForm: true,
+      prompt:
+        "Reading aloud time for the new teams. The two cards show six words. Read each word aloud to your adult, one at a time, at your own speed. If a word does not sound right, try the team's other sound. No one will read the words for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-read-aloud-1", "img-rf3b-read-aloud-2"],
+      rubric: {
+        criteria: [
+          {
+            id: "words-read",
+            description: "Reads six words with the teams oo, ow, oy and aw aloud (the learner's usual speech sounds are accepted; only the reading is scored)",
+            levels: levels3(
+              "Reads two or fewer of the six words correctly.",
+              "Reads three to five of the six words correctly.",
+              "Reads all six words correctly; a first try with the team's other sound that the learner then fixes counts as correct.",
+            ),
+          },
+          {
+            id: "picks-the-right-team-sound",
+            description: "On the four words whose team has two sounds (words 1 to 4), settles on the sound that makes the real word",
+            levels: levels3(
+              "Settles on the right team sound in none or one of these four words.",
+              "Settles on the right team sound in two or three of these four words.",
+              "Settles on the right team sound in all four of these words.",
+            ),
+          },
+          INDEPENDENCE_ALOUD,
+        ],
+      },
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Six words on two cards. Read one word at a time. Point to a word. Say it. If it does not sound right, try the team's other sound. Your adult listens. No one reads the words for you.",
+            responseMode: "single_word",
+            supports: [
+              "one word is read at a time, with as long a wait as the learner needs",
+              "the learner's usual way of saying sounds is accepted; only the reading is scored",
+              "a word that is read aloud for the learner is scored as helped",
+            ],
+          },
+        },
+      },
+    },
+
+    // ═══════════ ccss-ela.1.RF.3c — PREREQUISITE PROBES (formative checks only) ═══════════
+    // Both grade-2 skills above list ccss-ela.1.RF.3c as a graph prerequisite. These two checks are
+    // new forms (not used in ela-1-foundations-fall-2026 or in the v3 bank) and carry the true
+    // grade-1 skill id, so the planner can open a grade-2 lesson by probing it. Nothing here teaches
+    // the grade-1 skill: its lesson loop lives in the grade-1 pack.
+    {
+      id: "e2f-probe-rf3c-form-01",
+      title: "Detective warm-up: which card is the word for the picture?",
+      skillId: PROBE_RF3C,
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Detective warm-up. Look at the picture and think of its name. Three word cards are next to it: card 1, card 2 and card 3. Which card is the word for the picture? No one will read the cards for you.",
+      difficulty: "core",
+      assetRefs: ["img-probe-rf3c-01"],
+      choices: [
+        { id: "glob", label: "Card 1", correct: false },
+        { id: "gold", label: "Card 2", correct: false },
+        { id: "globe", label: "Card 3", correct: true },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        "prerequisite-probe",
+        ...DECODE_TAGS,
+        "misconception:glob:does-not-use-the-final-e",
+        "misconception:gold:mixes-up-the-order-of-the-letters",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Warm-up. Look at the picture. Think of its name. Three word cards: 1, 2 and 3. Which card is the word for the picture? Touch it.",
+            responseMode: "selection",
+            supports: [S.pictureMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "Warm-up. Look at the picture and think of its name. Touch, point to or look at the one card, out of three, that is the word for the picture.",
+            responseMode: "selection",
+            supports: [S.pictureMayBeNamed, S.touchCard, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-probe-rf3c-form-02",
+      title: "Detective warm-up: read a card with two vowels together",
+      skillId: PROBE_RF3C,
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "One more detective warm-up. Read the word on the card by yourself. Which picture matches the word? No one will read the word for you.",
+      difficulty: "core",
+      assetRefs: ["img-probe-rf3c-02"],
+      choices: [
+        { id: "pants", label: "1: you wear them on your legs", correct: false },
+        { id: "paint", label: "2: you brush it on to add color", correct: true },
+        { id: "pin", label: "3: it holds paper on a board", correct: false },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        "prerequisite-probe",
+        ...DECODE_TAGS,
+        "misconception:pants:says-a-short-a-and-skips-the-second-vowel-letter",
+        "misconception:pin:reads-only-the-second-vowel-letter",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "One more warm-up. Read the word card by yourself. Which picture matches the word? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "One more warm-up. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches the word.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+  ],
+};
+
+export const ela2FoundationsFall2026: ContentPack = sealAuthoredPack(draft, {
+  reviewerId: "curriculum-review@aivolearning.com",
+  reviewerName: "AIVO Curriculum Review Board",
+  reviewedAt: "2026-11-16T00:00:00Z",
+  standards: ["RF.2.3a", "RF.2.3b", "RF.1.3c"],
+  releaseNotes:
+    "Version 1.0.0: first lesson pack for two grade-2 reading-foundations skills of the k12w1-reading-k-8 graph — spot the vowel sound while reading (RF.2.3a) and more vowel teams: oo, ow, oy and aw (RF.2.3b) — plus two prerequisite probes (formative checks only, new forms) for the grade-1 skill both stand on, silent e and vowel teams (RF.1.3c), which is taught in ela-1-foundations-fall-2026 and not here. 24 activities in the unit 'Vowel Detectives': a full seven-phase loop per grade-2 skill (instruction, two guided steps, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion). Target words are print inside inline-SVG cards and are never read aloud in a scored step; answers are pictures, tagged cards or sorts, with authored LOW_VERBAL and NON_VERBAL variants on every keyed activity. PRE_SYMBOLIC is not claimed for either skill. " +
+    "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
+});

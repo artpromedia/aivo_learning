@@ -7,27 +7,27 @@
   "catalogueSkills": 4691,
   "catalogueSkillsWithUniverseRefs": 4441,
   "evidenceStatements": 6479,
-  "reviewedPacks": 141,
-  "seededPacks": 127,
+  "reviewedPacks": 147,
+  "seededPacks": 133,
   "starterPacks": 14,
-  "reviewedActivities": 6599,
-  "distinctSkillsTaughtInSeededPacks": 871,
-  "seededSkillsWithInstruction": 776,
-  "seededSkillsWithSevenPhases": 677,
-  "draftSupplements": 22,
-  "draftActivities": 106,
+  "reviewedActivities": 6857,
+  "distinctSkillsTaughtInSeededPacks": 888,
+  "seededSkillsWithInstruction": 799,
+  "seededSkillsWithSevenPhases": 704,
+  "draftSupplements": 20,
+  "draftActivities": 102,
   "lessonTemplates": 62
  },
  "totals": {
   "full_gap": 0,
-  "mapping_only": 3636,
-  "partial_loop": 143,
+  "mapping_only": 3620,
+  "partial_loop": 132,
   "loop_bound": 0,
-  "complete": 649,
+  "complete": 676,
   "entries": 4428,
   "skillMapped": 4428,
   "itemsComplete": 4428,
-  "taughtAnywhere": 792,
+  "taughtAnywhere": 808,
   "templateBound": 24,
   "prekExactBound": 206
  },
@@ -35,9 +35,9 @@
   "math": {
    "full_gap": 0,
    "mapping_only": 461,
-   "partial_loop": 27,
+   "partial_loop": 16,
    "loop_bound": 0,
-   "complete": 61,
+   "complete": 72,
    "entries": 549,
    "skillMapped": 549,
    "itemsComplete": 549,
@@ -60,14 +60,14 @@
   },
   "writing": {
    "full_gap": 0,
-   "mapping_only": 357,
+   "mapping_only": 351,
    "partial_loop": 12,
    "loop_bound": 0,
-   "complete": 39,
+   "complete": 45,
    "entries": 408,
    "skillMapped": 408,
    "itemsComplete": 408,
-   "taughtAnywhere": 51,
+   "taughtAnywhere": 57,
    "templateBound": 0,
    "prekExactBound": 7
   },
@@ -86,14 +86,14 @@
   },
   "social-studies": {
    "full_gap": 0,
-   "mapping_only": 377,
+   "mapping_only": 372,
    "partial_loop": 16,
    "loop_bound": 0,
-   "complete": 90,
+   "complete": 95,
    "entries": 483,
    "skillMapped": 483,
    "itemsComplete": 483,
-   "taughtAnywhere": 106,
+   "taughtAnywhere": 111,
    "templateBound": 1,
    "prekExactBound": 13
   },
@@ -112,14 +112,14 @@
   },
   "coding": {
    "full_gap": 0,
-   "mapping_only": 93,
+   "mapping_only": 88,
    "partial_loop": 9,
    "loop_bound": 0,
-   "complete": 30,
+   "complete": 35,
    "entries": 132,
    "skillMapped": 132,
    "itemsComplete": 132,
-   "taughtAnywhere": 39,
+   "taughtAnywhere": 44,
    "templateBound": 3,
    "prekExactBound": 12
   },
@@ -271,9 +271,9 @@
   "math|1": {
    "full_gap": 0,
    "mapping_only": 18,
-   "partial_loop": 6,
+   "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 6,
    "entries": 24,
    "skillMapped": 24,
    "itemsComplete": 24,
@@ -284,9 +284,9 @@
   "math|2": {
    "full_gap": 0,
    "mapping_only": 23,
-   "partial_loop": 5,
+   "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 5,
    "entries": 28,
    "skillMapped": 28,
    "itemsComplete": 28,
@@ -595,27 +595,27 @@
   },
   "writing|1": {
    "full_gap": 0,
-   "mapping_only": 27,
+   "mapping_only": 23,
    "partial_loop": 1,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 4,
    "entries": 28,
    "skillMapped": 28,
    "itemsComplete": 28,
-   "taughtAnywhere": 1,
+   "taughtAnywhere": 5,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "writing|2": {
    "full_gap": 0,
-   "mapping_only": 25,
+   "mapping_only": 23,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 2,
    "entries": 25,
    "skillMapped": 25,
    "itemsComplete": 25,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 2,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -881,14 +881,14 @@
   },
   "social-studies|K": {
    "full_gap": 0,
-   "mapping_only": 5,
+   "mapping_only": 0,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 75,
+   "complete": 80,
    "entries": 80,
    "skillMapped": 80,
    "itemsComplete": 80,
-   "taughtAnywhere": 75,
+   "taughtAnywhere": 80,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1245,14 +1245,14 @@
   },
   "coding|K": {
    "full_gap": 0,
-   "mapping_only": 5,
+   "mapping_only": 0,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 13,
+   "complete": 18,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 13,
+   "taughtAnywhere": 18,
    "templateBound": 2,
    "prekExactBound": 0
   },
@@ -3287,6 +3287,12 @@
      "exact": true
     },
     {
+     "id": "writing-1-fall-2026",
+     "source": "default:writing-1-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
      "id": "ela-prek-fall-2026",
      "source": "default:ela-prek-fall-2026",
      "gradeBand": "PRE_K",
@@ -3341,6 +3347,12 @@
      "exact": false
     },
     {
+     "id": "writing-2-fall-2026",
+     "source": "default:writing-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
      "id": "sage-ela-k-starter",
      "source": "starter",
      "gradeBand": "K",
@@ -3351,6 +3363,12 @@
     {
      "id": "ela-2-fall-2026",
      "source": "default:ela-2-fall-2026",
+     "gradeBand": "2",
+     "exact": true
+    },
+    {
+     "id": "writing-2-fall-2026",
+     "source": "default:writing-2-fall-2026",
      "gradeBand": "2",
      "exact": true
     },
@@ -3406,6 +3424,12 @@
      "id": "writing-k-lessons-fall-2026",
      "source": "default:writing-k-lessons-fall-2026",
      "gradeBand": "K",
+     "exact": false
+    },
+    {
+     "id": "writing-1-fall-2026",
+     "source": "default:writing-1-fall-2026",
+     "gradeBand": "1",
      "exact": false
     },
     {
@@ -3617,6 +3641,18 @@
      "exact": false
     },
     {
+     "id": "writing-1-fall-2026",
+     "source": "default:writing-1-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "writing-2-fall-2026",
+     "source": "default:writing-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
      "id": "sage-ela-k-starter",
      "source": "starter",
      "gradeBand": "K",
@@ -3681,6 +3717,18 @@
     {
      "id": "ela-2-fall-2026",
      "source": "default:ela-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
+     "id": "writing-1-fall-2026",
+     "source": "default:writing-1-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "writing-2-fall-2026",
+     "source": "default:writing-2-fall-2026",
      "gradeBand": "2",
      "exact": false
     },
@@ -3929,6 +3977,12 @@
   "chrono": {
    "1": [
     {
+     "id": "social-studies-1-fall-2026",
+     "source": "default:social-studies-1-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
      "id": "social-studies-prek-fall-2026",
      "source": "default:social-studies-prek-fall-2026",
      "gradeBand": "PRE_K",
@@ -3950,6 +4004,12 @@
      "id": "social-studies-k-lessons-fall-2026",
      "source": "default:social-studies-k-lessons-fall-2026",
      "gradeBand": "K",
+     "exact": false
+    },
+    {
+     "id": "social-studies-2-fall-2026",
+     "source": "default:social-studies-2-fall-2026",
+     "gradeBand": "2",
      "exact": false
     },
     {
@@ -3961,6 +4021,12 @@
    ],
    "2": [
     {
+     "id": "social-studies-2-fall-2026",
+     "source": "default:social-studies-2-fall-2026",
+     "gradeBand": "2",
+     "exact": true
+    },
+    {
      "id": "social-studies-prek-fall-2026",
      "source": "default:social-studies-prek-fall-2026",
      "gradeBand": "PRE_K",
@@ -3982,6 +4048,12 @@
      "id": "social-studies-k-lessons-fall-2026",
      "source": "default:social-studies-k-lessons-fall-2026",
      "gradeBand": "K",
+     "exact": false
+    },
+    {
+     "id": "social-studies-1-fall-2026",
+     "source": "default:social-studies-1-fall-2026",
+     "gradeBand": "1",
      "exact": false
     },
     {
@@ -4097,6 +4169,18 @@
      "exact": false
     },
     {
+     "id": "social-studies-1-fall-2026",
+     "source": "default:social-studies-1-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "social-studies-2-fall-2026",
+     "source": "default:social-studies-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
      "id": "chrono-history-k2-starter",
      "source": "starter",
      "gradeBand": "K",
@@ -4126,6 +4210,18 @@
      "id": "social-studies-prek-protocols-fall-2026",
      "source": "default:social-studies-prek-protocols-fall-2026",
      "gradeBand": "PRE_K",
+     "exact": false
+    },
+    {
+     "id": "social-studies-1-fall-2026",
+     "source": "default:social-studies-1-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "social-studies-2-fall-2026",
+     "source": "default:social-studies-2-fall-2026",
+     "gradeBand": "2",
      "exact": false
     },
     {
@@ -4145,6 +4241,12 @@
      "exact": true
     },
     {
+     "id": "coding-1-depth-fall-2026",
+     "source": "default:coding-1-depth-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
      "id": "coding-prek-fall-2026",
      "source": "default:coding-prek-fall-2026",
      "gradeBand": "PRE_K",
@@ -4175,6 +4277,12 @@
      "exact": false
     },
     {
+     "id": "coding-2-depth-fall-2026",
+     "source": "default:coding-2-depth-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
      "id": "pixel-coding-k2-starter",
      "source": "starter",
      "gradeBand": "K",
@@ -4185,6 +4293,12 @@
     {
      "id": "coding-2-fall-2026",
      "source": "default:coding-2-fall-2026",
+     "gradeBand": "2",
+     "exact": true
+    },
+    {
+     "id": "coding-2-depth-fall-2026",
+     "source": "default:coding-2-depth-fall-2026",
      "gradeBand": "2",
      "exact": true
     },
@@ -4215,6 +4329,12 @@
     {
      "id": "coding-1-fall-2026",
      "source": "default:coding-1-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "coding-1-depth-fall-2026",
+     "source": "default:coding-1-depth-fall-2026",
      "gradeBand": "1",
      "exact": false
     },
@@ -4337,8 +4457,20 @@
      "exact": false
     },
     {
+     "id": "coding-1-depth-fall-2026",
+     "source": "default:coding-1-depth-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "coding-2-fall-2026",
      "source": "default:coding-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
+     "id": "coding-2-depth-fall-2026",
+     "source": "default:coding-2-depth-fall-2026",
      "gradeBand": "2",
      "exact": false
     },
@@ -4381,8 +4513,20 @@
      "exact": false
     },
     {
+     "id": "coding-1-depth-fall-2026",
+     "source": "default:coding-1-depth-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "coding-2-fall-2026",
      "source": "default:coding-2-fall-2026",
+     "gradeBand": "2",
+     "exact": false
+    },
+    {
+     "id": "coding-2-depth-fall-2026",
+     "source": "default:coding-2-depth-fall-2026",
      "gradeBand": "2",
      "exact": false
     },
@@ -6581,6 +6725,101 @@
    ]
   }
  },
+ "tutorLevels": {
+  "nova": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL"
+  ],
+  "sage": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "spark": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "chrono": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL"
+  ],
+  "pixel": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL"
+  ],
+  "echo": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "harmony": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "atlas": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "cadence": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "vigor": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "lingua": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL"
+  ],
+  "forge": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "compass": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ],
+  "muse": [
+   "STANDARD",
+   "SUPPORTED",
+   "LOW_VERBAL",
+   "NON_VERBAL",
+   "PRE_SYMBOLIC"
+  ]
+ },
  "tutorLedger": [
   {
    "tutor": "nova",
@@ -6635,8 +6874,8 @@
    ],
    "exactGradePack": true,
    "universeEntries": 24,
-   "complete": 0,
-   "loopBound": 0,
+   "complete": 6,
+   "loopBound": 6,
    "mappingOnlyOrGap": 18
   },
   {
@@ -6654,8 +6893,8 @@
    ],
    "exactGradePack": true,
    "universeEntries": 28,
-   "complete": 0,
-   "loopBound": 0,
+   "complete": 5,
+   "loopBound": 5,
    "mappingOnlyOrGap": 23
   },
   {
@@ -6809,6 +7048,8 @@
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:writing-1-fall-2026 (pack grade 1, group fallback)",
+    "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -6832,6 +7073,8 @@
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:writing-1-fall-2026 (pack grade 1, group fallback)",
+    "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -6855,6 +7098,8 @@
     "default:writing-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:writing-1-fall-2026 (pack grade 1, group fallback)",
+    "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter"
    ],
    "exactGradePack": true,
@@ -6878,6 +7123,8 @@
     "default:writing-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
+    "default:writing-1-fall-2026 (pack grade 1, group fallback)",
+    "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter"
    ],
    "exactGradePack": true,
@@ -6892,6 +7139,7 @@
    "gradeBand": "1",
    "boundPacks": [
     "default:ela-1-fall-2026",
+    "default:writing-1-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:writing-prek-fall-2026 (pack grade PRE_K, group fallback)",
@@ -6901,6 +7149,7 @@
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -6915,6 +7164,7 @@
    "gradeBand": "1",
    "boundPacks": [
     "default:ela-1-fall-2026",
+    "default:writing-1-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:writing-prek-fall-2026 (pack grade PRE_K, group fallback)",
@@ -6924,13 +7174,14 @@
     "default:ela-2-fall-2026 (pack grade 2, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:writing-2-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 28,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 27
+   "complete": 4,
+   "loopBound": 4,
+   "mappingOnlyOrGap": 23
   },
   {
    "tutor": "sage",
@@ -6938,6 +7189,7 @@
    "gradeBand": "2",
    "boundPacks": [
     "default:ela-2-fall-2026",
+    "default:writing-2-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:writing-prek-fall-2026 (pack grade PRE_K, group fallback)",
@@ -6947,6 +7199,7 @@
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:writing-1-fall-2026 (pack grade 1, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -6961,6 +7214,7 @@
    "gradeBand": "2",
    "boundPacks": [
     "default:ela-2-fall-2026",
+    "default:writing-2-fall-2026",
     "default:ela-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:ela-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:writing-prek-fall-2026 (pack grade PRE_K, group fallback)",
@@ -6970,13 +7224,14 @@
     "default:ela-1-fall-2026 (pack grade 1, group fallback)",
     "default:writing-k-fall-2026 (pack grade K, group fallback)",
     "default:writing-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:writing-1-fall-2026 (pack grade 1, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 25,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 25
+   "complete": 2,
+   "loopBound": 2,
+   "mappingOnlyOrGap": 23
   },
   {
    "tutor": "sage",
@@ -7469,6 +7724,8 @@
     "default:social-studies-prek-protocols-fall-2026",
     "default:social-studies-k-fall-2026 (pack grade K, group fallback)",
     "default:social-studies-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:social-studies-1-fall-2026 (pack grade 1, group fallback)",
+    "default:social-studies-2-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -7486,26 +7743,30 @@
     "default:social-studies-k-lessons-fall-2026",
     "default:social-studies-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:social-studies-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
+    "default:social-studies-1-fall-2026 (pack grade 1, group fallback)",
+    "default:social-studies-2-fall-2026 (pack grade 2, group fallback)",
     "starter"
    ],
    "exactGradePack": true,
    "universeEntries": 80,
-   "complete": 75,
-   "loopBound": 75,
-   "mappingOnlyOrGap": 5
+   "complete": 80,
+   "loopBound": 80,
+   "mappingOnlyOrGap": 0
   },
   {
    "tutor": "chrono",
    "subject": "social-studies",
    "gradeBand": "1",
    "boundPacks": [
+    "default:social-studies-1-fall-2026",
     "default:social-studies-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:social-studies-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:social-studies-k-fall-2026 (pack grade K, group fallback)",
     "default:social-studies-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:social-studies-2-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
-   "exactGradePack": false,
+   "exactGradePack": true,
    "universeEntries": 14,
    "complete": 0,
    "loopBound": 0,
@@ -7516,13 +7777,15 @@
    "subject": "social-studies",
    "gradeBand": "2",
    "boundPacks": [
+    "default:social-studies-2-fall-2026",
     "default:social-studies-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:social-studies-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:social-studies-k-fall-2026 (pack grade K, group fallback)",
     "default:social-studies-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:social-studies-1-fall-2026 (pack grade 1, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
-   "exactGradePack": false,
+   "exactGradePack": true,
    "universeEntries": 14,
    "complete": 0,
    "loopBound": 0,
@@ -7668,7 +7931,9 @@
     "default:coding-k2-fall-2026 (pack grade K, group fallback)",
     "default:coding-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:coding-1-fall-2026 (pack grade 1, group fallback)",
+    "default:coding-1-depth-fall-2026 (pack grade 1, group fallback)",
     "default:coding-2-fall-2026 (pack grade 2, group fallback)",
+    "default:coding-2-depth-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -7687,14 +7952,16 @@
     "default:coding-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:coding-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:coding-1-fall-2026 (pack grade 1, group fallback)",
+    "default:coding-1-depth-fall-2026 (pack grade 1, group fallback)",
     "default:coding-2-fall-2026 (pack grade 2, group fallback)",
+    "default:coding-2-depth-fall-2026 (pack grade 2, group fallback)",
     "starter"
    ],
    "exactGradePack": true,
    "universeEntries": 18,
-   "complete": 13,
-   "loopBound": 13,
-   "mappingOnlyOrGap": 5
+   "complete": 18,
+   "loopBound": 18,
+   "mappingOnlyOrGap": 0
   },
   {
    "tutor": "pixel",
@@ -7702,11 +7969,13 @@
    "gradeBand": "1",
    "boundPacks": [
     "default:coding-1-fall-2026",
+    "default:coding-1-depth-fall-2026",
     "default:coding-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:coding-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:coding-k2-fall-2026 (pack grade K, group fallback)",
     "default:coding-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:coding-2-fall-2026 (pack grade 2, group fallback)",
+    "default:coding-2-depth-fall-2026 (pack grade 2, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -7721,11 +7990,13 @@
    "gradeBand": "2",
    "boundPacks": [
     "default:coding-2-fall-2026",
+    "default:coding-2-depth-fall-2026",
     "default:coding-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:coding-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:coding-k2-fall-2026 (pack grade K, group fallback)",
     "default:coding-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:coding-1-fall-2026 (pack grade 1, group fallback)",
+    "default:coding-1-depth-fall-2026 (pack grade 1, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -9960,6 +10231,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "305c4e6a2536e0427118f55a24ea8501b628dd93463e5c8346613ab3be049b8b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -10141,17 +10417,22 @@
   {
    "id": "math-1-fall-2026",
    "kind": "seeded",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "subject": "math",
    "gradeBand": "1",
    "skillGraphRefs": [
     "ccss-math-1-8"
    ],
-   "activities": 20,
-   "assets": 7,
+   "activities": 50,
+   "assets": 29,
    "reviewer": "curriculum-review@aivolearning.com",
-   "reviewedAt": "2026-07-01T00:00:00Z",
+   "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "72e2407099a5bef908788f058014a31c5f6870531416ada94bf799be9b4dbff6",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -10161,10 +10442,10 @@
     "voice"
    ],
    "levelActivityCounts": {
-    "STANDARD": 20,
-    "SUPPORTED": 20,
-    "LOW_VERBAL": 11,
-    "NON_VERBAL": 11,
+    "STANDARD": 50,
+    "SUPPORTED": 50,
+    "LOW_VERBAL": 41,
+    "NON_VERBAL": 41,
     "PRE_SYMBOLIC": 5
    },
    "responseModesByLevel": {
@@ -10180,6 +10461,7 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "manipulation",
      "pointing",
      "selection",
      "single_word"
@@ -10196,30 +10478,39 @@
     ]
    },
    "scorers": {
-    "choiceKeyed": 12,
+    "choiceKeyed": 37,
     "voiceKeyed": 2,
-    "rubrics": 4,
+    "rubrics": 8,
     "freeForm": 1
    },
    "skills": [
     {
      "skillId": "ccss.math.1.g.a.2",
      "phases": [
+      "instruction",
+      "guided_practice",
       "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
       "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
     {
      "skillId": "ccss.math.1.md.b.3",
      "phases": [
+      "instruction",
       "guided_practice",
       "independent_practice",
-      "transfer"
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
@@ -10228,22 +10519,28 @@
      "phases": [
       "instruction",
       "guided_practice",
+      "independent_practice",
       "formative_check",
       "reteach",
-      "transfer"
+      "transfer",
+      "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
     {
      "skillId": "ccss.math.1.nbt.c.4",
      "phases": [
+      "instruction",
+      "guided_practice",
       "independent_practice",
       "formative_check",
+      "reteach",
+      "transfer",
       "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
@@ -10255,29 +10552,35 @@
       "independent_practice",
       "formative_check",
       "reteach",
+      "transfer",
       "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     }
    ],
-   "skillsWithSevenPhases": 0
+   "skillsWithSevenPhases": 5
   },
   {
    "id": "math-2-fall-2026",
    "kind": "seeded",
-   "version": "2.0.0",
+   "version": "2.1.0",
    "subject": "math",
    "gradeBand": "2",
    "skillGraphRefs": [
     "ccss-math-1-8"
    ],
-   "activities": 20,
-   "assets": 6,
+   "activities": 62,
+   "assets": 32,
    "reviewer": "curriculum-review@aivolearning.com",
-   "reviewedAt": "2026-07-01T00:00:00Z",
+   "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "9ecb9be292dd7a1bf05998d2495126b2ad312b884f51e0948d7e9af16c0c62c1",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -10287,10 +10590,10 @@
     "voice"
    ],
    "levelActivityCounts": {
-    "STANDARD": 20,
-    "SUPPORTED": 20,
-    "LOW_VERBAL": 11,
-    "NON_VERBAL": 11,
+    "STANDARD": 62,
+    "SUPPORTED": 62,
+    "LOW_VERBAL": 53,
+    "NON_VERBAL": 53,
     "PRE_SYMBOLIC": 4
    },
    "responseModesByLevel": {
@@ -10306,6 +10609,7 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "manipulation",
      "pointing",
      "selection",
      "single_word"
@@ -10322,31 +10626,57 @@
     ]
    },
    "scorers": {
-    "choiceKeyed": 12,
+    "choiceKeyed": 48,
     "voiceKeyed": 2,
-    "rubrics": 4,
+    "rubrics": 8,
     "freeForm": 1
    },
    "skills": [
     {
-     "skillId": "ccss.math.2.g.a.1",
+     "skillId": "ccss.math.1.nbt.b.2",
      "phases": [
-      "independent_practice",
-      "transfer",
-      "summative"
+      "formative_check"
      ],
      "sevenPhases": false,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
     {
-     "skillId": "ccss.math.2.md.a.1",
+     "skillId": "ccss.math.1.oa.a.1",
      "phases": [
-      "guided_practice",
-      "reteach",
-      "transfer"
+      "formative_check"
      ],
      "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "legacy"
+    },
+    {
+     "skillId": "ccss.math.2.g.a.1",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "legacy"
+    },
+    {
+     "skillId": "ccss.math.2.md.a.1",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
@@ -10356,20 +10686,27 @@
       "instruction",
       "guided_practice",
       "independent_practice",
-      "formative_check"
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
     {
      "skillId": "ccss.math.2.nbt.b.5",
      "phases": [
+      "instruction",
+      "guided_practice",
       "independent_practice",
+      "formative_check",
       "reteach",
+      "transfer",
       "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     },
@@ -10379,14 +10716,17 @@
       "instruction",
       "guided_practice",
       "independent_practice",
-      "formative_check"
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
      ],
-     "sevenPhases": false,
+     "sevenPhases": true,
      "inCatalogue": true,
      "graphStatus": "legacy"
     }
    ],
-   "skillsWithSevenPhases": 0
+   "skillsWithSevenPhases": 5
   },
   {
    "id": "math-3-fall-2026",
@@ -10403,6 +10743,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "83ae7d5aa88b6602dd82c5dc07a1d304a905bac6b3674f2276beca4d953c9365",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -10523,6 +10868,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "11eb66548b0b0dd15bd26ea85df5596430c1e9e1494ce3bfe83efb9abf11bac8",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -10661,6 +11011,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "ec7e68a3ad4a9a4540478ea9debe48c97026981c7843056f6f9e7aae11860a93",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -10781,6 +11136,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "74c8a38641521e6a6dcf5a28c5b70e20bbdb93851c3a4f343d66ceaacf5cbeec",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -10906,6 +11266,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "5e10bf986cffba5ed4927d80c9d37ddc94725c244546421d3c18c0055df6b4ec",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -11012,6 +11377,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "bee51462db34f6ca73cf83dd5d8fc20ef15daed38ef85d82b13c2dffd8cc8fcb",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -11123,6 +11493,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "2a8d9b8325aae16e00548df53f9094417e8498e4dee73cb8e0215e8fbc38093a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -11243,6 +11618,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "45c45d49fb35b979988fe6194fba1d8c776af5f2c37f2a050362c427f834151f",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -11349,6 +11729,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "28f1870bd95b0f6351d85ec09d45578bf963545c8c9dafd6490ee343585208df",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -11454,6 +11839,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "ffbe5f4e93bc134cab35b64293dee17f3c8c388791baac5af1e68b5dc13f1f49",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -11565,6 +11955,472 @@
    "skillsWithSevenPhases": 0
   },
   {
+   "id": "coding-1-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "coding",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "coding-k12-depth"
+   ],
+   "activities": 30,
+   "assets": 9,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "drag_drop",
+    "match",
+    "multiple_choice",
+    "narration"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 12,
+    "PRE_SYMBOLIC": 6
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "selection"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "NON_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 14,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "csta.depth.1.ap.11",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "csta.depth.1.ap.12",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "csta.depth.1.da.05",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "coding-2-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "coding",
+   "gradeBand": "2",
+   "skillGraphRefs": [
+    "coding-k12-depth"
+   ],
+   "activities": 34,
+   "assets": 9,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "drag_drop",
+    "match",
+    "multiple_choice",
+    "narration"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 34,
+    "SUPPORTED": 34,
+    "LOW_VERBAL": 34,
+    "NON_VERBAL": 12,
+    "PRE_SYMBOLIC": 6
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "selection"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "NON_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 18,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "csta.depth.1.ap.12",
+     "phases": [
+      "formative_check"
+     ],
+     "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "csta.depth.1.da.05",
+     "phases": [
+      "formative_check"
+     ],
+     "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "csta.depth.2.ap.13",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "csta.depth.2.ap.15",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "csta.depth.2.ni.04",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "social-studies-1-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "social_studies",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "social-studies-k12-depth"
+   ],
+   "activities": 31,
+   "assets": 26,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "drag_drop",
+    "draw",
+    "multiple_choice",
+    "narration"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 31,
+    "SUPPORTED": 31,
+    "LOW_VERBAL": 31,
+    "NON_VERBAL": 31,
+    "PRE_SYMBOLIC": 4
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "drawing",
+     "manipulation",
+     "selection"
+    ],
+    "SUPPORTED": [
+     "drawing",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "LOW_VERBAL": [
+     "drawing",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "NON_VERBAL": [
+     "drawing",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 22,
+    "voiceKeyed": 0,
+    "rubrics": 7,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "c3.depth.1.eco.1",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "c3.depth.1.geo.1",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "c3.depth.1.his.1",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "social-studies-2-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "social_studies",
+   "gradeBand": "2",
+   "skillGraphRefs": [
+    "social-studies-k12-depth"
+   ],
+   "activities": 26,
+   "assets": 14,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "drag_drop",
+    "match",
+    "multiple_choice",
+    "narration"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 26,
+    "SUPPORTED": 26,
+    "LOW_VERBAL": 26,
+    "NON_VERBAL": 26,
+    "PRE_SYMBOLIC": 4
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "selection"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "NON_VERBAL": [
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 20,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "c3.depth.1.his.1",
+     "phases": [
+      "formative_check"
+     ],
+     "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "c3.depth.2.civ.1",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "c3.depth.2.his.2",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
    "id": "writing-k-fall-2026",
    "kind": "seeded",
    "version": "2.0.0",
@@ -11578,6 +12434,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "7aa2c54a470a8a263f8d12577c9ed7d4b8d41f83904059b05bd0e0fbaf3360ab",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -11680,6 +12541,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "783d8f0513a1c2c333e73f53d7baa72ebc8cac25fa36e21c0cb0586d5c138a47",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -11788,6 +12654,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "3e2b8a0dcf484c22ba9bd1b05d28efeb9455dd7d610b1a61389f43a17d016f3b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -11918,6 +12789,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "99b71fdb57d5af25cbc1a013fed7eb6bb970356e4b6ff42d7872cd06690a8627",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -12051,6 +12927,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "6eaa64a9df3241106f4ec41dbe6a721a34bd3cbb097759865ea6edd817136d3c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -12194,6 +13075,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "e9c0a9870365863f282da6c81178b0633439c974117fad3c58854f24e92db1c3",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -12312,6 +13198,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "42a22649b2bcdab12eebc779f439f415eb8aaa2bbc715e0bb825efc8c9baeb01",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -12428,6 +13319,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "2d5a3875021bcb709c6e8e9d2b40aeb4980977cb5663a9778d40dba2c397b711",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -12555,6 +13451,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "dcf1e7f47127fa5b18987fe9be8d8ff788d2cbdb9b3fade288da67ecd94f332a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -12651,6 +13552,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "4c63b3c3a504497f01cac664d24e469dda20ca701d95614e746d281d9070d968",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -12759,6 +13665,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "dd00c7641324c395e5e55af41393a6b0393638c634615c1f6b766f94022cbdde",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -12887,6 +13798,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "d53c1b8dcd71e44d345e45fcae452bb6323c395e1fbbab5c47965c2b0a0aad47",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -13014,6 +13930,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "05aa6d02c72ee419cb404c6d810e41cffd5ef603545da0b5d733967384dfab7f",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -13131,6 +14052,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "9bb20429e008ff15d416d1ebabdbc88d9522a3d7b89636070829923f05a16a71",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -13239,6 +14165,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "f68e4c2a1239e22c6c90e3fa95c5dba9914818f12a300ecd3ab3941f8206d67a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -13351,6 +14282,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "97e311582a5a9dcf78c0188bdda705138144b2bbe6479ca849a4d5beb1700d17",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -13502,6 +14438,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "d336ab705009f46de38cd863b7c1bf731551a90395a6c0052f710f2e52920af0",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -13608,6 +14549,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "837dbc242d1720ef6e248b62582e1b82746f26e09f8e15729bef71a6b3ad9ace",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -13750,6 +14696,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "6462e2f753852b02d4d966fe8d0f67341c57b1cdcabb66210323b9553650c6cb",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -13876,6 +14827,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "bb2ba06b9a35112fd381acd7813c64e0c8df4124b6e86a0c23df05152d4ae7f6",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -13986,6 +14942,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "c7c3ead588f41f74b2ebe5920eac38250dd6e4ba935959fbad8ae2ab5719344b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -14092,6 +15053,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "20989fe1a5a235efa7cbe2ed69c0a72c40047c5690d0cb5cd8910c458cb0cec8",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -14217,6 +15183,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "6714727e933cc088feda477f26612b5ecad8eaf6c5461bb91a6385053060caef",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -14333,6 +15304,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "5293be1298bd2f59b464844dad891710979cc3200d5cc36c54c35c0d12cc99cd",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "match",
@@ -14459,6 +15435,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "50d982aa826ff3fb65d90d3564b65e06d68d90e198175cb9ebc0153790196a92",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -14584,6 +15565,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "45f28fcc284a101809e55f389ac014e2c64b588a3ded6d2ee923d67162f1030a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -14710,6 +15696,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "490b28761b626774d57a045789aef9d5aea36aa3e903f1e5d77e002bff62b83b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -14831,6 +15822,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "344fd87cbc23ab7fc256c63452ad36a5ee8870b4fef58d10cd21bbadfde9aec0",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -14937,6 +15933,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "fd8a4931aca96a9c7fc4d139d8fe36548879489f4e802fa70dc3cff5a342fa6f",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -15043,6 +16044,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "7194901c1279b023113d0d474f38508e016de348ea6799cca552a61776d0843e",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -15148,6 +16154,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "d87dc9063162643087ba5f92ad01e2c276901525c9410744b39b2e1ac0337480",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -15254,6 +16265,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "886d61322b0497634a6a7418fb502bc2058803405073259741bd585019577be4",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -15374,6 +16390,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "5807820fd2eea49204d5a3b206f418a369eb0abb46a4ad8f3ef0374589a14220",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -15480,6 +16501,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "02b3f6f2b19bbe02fa7cbb33e984ab54326e03bc5b6c1b975b54afca9ffde34d",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -15582,6 +16608,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "79cd66db3d39ba59fe3586f6e4c7a4e79f33d502a80cc39c67b13c1f5779ed87",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -15683,6 +16714,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "855b01163d317832eb043e513d5ea231c278e009f1b0293a87c24036c739f0a2",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -15789,6 +16825,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "c98cbd49395efcde99c1d9f183bb98e38d4f6a7d7c7ef90ee2521dae20e0015b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -15925,6 +16966,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "6acf885c29af149083761e1a6a062af657b55f088989b5faefcd0d49862d521e",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -16026,6 +17072,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "f3eeab1d1a0f7d2fb60a211fd3a36cb078394965cae17cd96cb8a5b1c6949fff",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -16175,6 +17226,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "8aff2e2f31b37555dc759ed749fa647427c7585f4351f127f3a25f66afb151b8",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -16327,6 +17383,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "b350528da6e62130a2f5f5992514992b4262ba62f032f6c33b06966cbc03af1c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -16482,6 +17543,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "3c95ed925913acb13b6f1c7373fc4e2d458ecd4007c28e1ce037e16cd0c930f4",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -16648,6 +17714,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "f5a48bb12e4eb294b159bf737f8beed1f232c54e225e0340858334e8ae3b15e1",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -16811,6 +17882,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "f6aaba474914f6bbf75361e3f1532e3ca0b15467d244973ac634f94cf87e08f0",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -16978,6 +18054,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "5f34d7e7b5d42fd013392518ba9af58bd79d768aeef359240cd9fb298e0b12ec",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -17143,6 +18224,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "4fdc124c88a82f15bf4a11286ca501cdeb65df1f0bf0991c4ab322d5fcc4023a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -17301,6 +18387,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "c92354452434707a148088ccb126de0374ae56f59807f30a4023c298bbd22829",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -17466,6 +18557,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "56fef17d560905bade06a5875062876b0ba171df60bebb52111696e8f507248a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -17636,6 +18732,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "7f8fab50ccf303ec96dab022383769bde6f2ed840667c8c73ebbba602ecddb92",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -17815,6 +18916,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "a540f0323f2af6ad5093ef9e25238ae5c3218cf3cd1d533530fc0ff5d69a11e1",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -17976,6 +19082,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "ec5b032aebd5ff1712b80144aadd444c30aa39c62d0dbc9583cdaa85abf5134e",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -18096,6 +19207,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "d924c4bcaa47525dd76f9dce83c2b48ed0f767fe97ae742b12d7ffd5e06919f4",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -18216,6 +19332,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "4a7e27e17d75de60d964d1f9818e29bb37a65b4906fa27f936e03a4577263389",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -18336,6 +19457,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "aeeb27c311cd3abc676eed621c51d488eb5e3db3553911dc68c0c8ae772c8408",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -18456,6 +19582,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "52d4bd53d51fb7d8d60f0e8ab5fe56296b4d54ab515e35630a8823b27ded517f",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -18577,6 +19708,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "f2d29a1842499cda95d1d2f0549930ee1e1a92f48ef461dc1a46b285f69b2e5b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -18693,6 +19829,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "24f92bc3e3c35562c6ecee1c8e22a8c922ab862220a8b66aec88fcb2b392f2f2",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -18813,6 +19954,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "caff7d04b0766e48438e009a96f34d57bc59370df7892a3e0be0e0e3783268f3",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -18934,6 +20080,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "f4242db02bcd3005d77fd826bbebc8c879d540129c1eccbb21d42e6c0fb4da62",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -19054,6 +20205,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "426dde6adba044b06c8ba3a80052efc37f43075f888a3ededac8b4bb0f33291e",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -19174,6 +20330,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "536ce527ab7b6e5ee0fb2db1bf96ce75e776b38b81a6777df6cfaae5092636b0",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -19294,6 +20455,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-07T00:00:00Z",
    "publishedAt": "2026-11-07T00:00:00Z",
+   "contentDigest": "649844f019d8814351c33dedd02f681d45b1bd2add9616eacc17a453c0d83a40",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-07"
+   },
    "activityTypes": [
     "draw",
     "match",
@@ -19414,6 +20580,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "0115b836edc73192fa074c2aeffbacbcf4a2ebfa02d2aad8e9585ff5f41e3764",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "multiple_choice",
     "narration",
@@ -19534,6 +20705,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "280dcd76819f6634746dc5c0c15adcaa8b0c7588e698a7d0c4e06230e8ac8ffa",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -19665,6 +20841,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-06T00:00:00Z",
    "publishedAt": "2026-11-06T00:00:00Z",
+   "contentDigest": "3018423cf564d8721960b16fa430853227478983af1a30364f6226f42ac69d0f",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-06"
+   },
    "activityTypes": [
     "draw",
     "multiple_choice",
@@ -19781,6 +20962,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "384e324164d35c58072c461118dfc7c2d612d44417080c9faa7d541fe43232cd",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -19915,6 +21101,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "1b1c61dbbdc3aed39dae38bc60a74097384463d45a0951a76c788ce7d002720d",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "drag_drop",
     "match",
@@ -20031,6 +21222,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "3a6a4706e1205ed66dc09ebdac183283053979dc1821bb8f408e3615ca6908cc",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -20146,6 +21342,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "6f9d8d91eea490f503503b1c50d0935949b5d17694aa0552f24882f678c6763f",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "drag_drop",
     "match",
@@ -20262,6 +21463,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "3582663e9f38ba98a69a0c2a3c934560133b45a69fae602ecb73aeff0d66fda7",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "drag_drop",
     "match",
@@ -20378,6 +21584,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "7dc0031f5ade58d04a4a6c276ed1e165dddf1cb8168bd63d4291bf6f72fc13fd",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "drag_drop",
     "match",
@@ -20494,6 +21705,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "c014c1a83184b5587d56730a8f520ac17fae2a64acd21d2494d98f2e3f44c543",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -20609,6 +21825,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "0c7b328b9fe814c1a306ab19521fa8db74494019158c30f1aa6e52a98647c5ca",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -20724,6 +21945,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "0aef80ce94c25819566caede852b0d16bcac9bd5f550bd2aa70cb38c4d9fa136",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -20839,6 +22065,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "a3614e2b7a301751efdf38eeee9e654f44b155789b4dee22b164e55dd11802c5",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -20954,6 +22185,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "292f9d82d53eb341e55d1b10a8a6ab87e2fce2295f559d6fdf2ca8b225585ab3",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -21069,6 +22305,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "d99b731ca19c54b3a2c821e9873fc4ca374ffa17f5417600c77405ad6a5a5f81",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -21184,6 +22425,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "368a4b10139e9d22c855e2a18c2908ae53e60abbed5807a88f0513151789ae3c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -21299,6 +22545,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "ebe25806a987dab9d1ac79521a4d57a5895af32ecaa4035381670bf90650c79b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -21414,6 +22665,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "2d676b02695ada2fb0cba6f572af6163fb182e7f77ec155b529f09b8672786b0",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -21529,6 +22785,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "ed5934453a3dc7008525cea5f83336ff23cd99465fb5c6492de6d71ccc55e7c7",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -21644,6 +22905,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "26a6f51acc9adb9025d44189c510d6669bc5c84bb12f94547b44464d3ce0a7ff",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -21759,6 +23025,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "1511816e6cb091ff484a294646bf7b822eb11f49402bd395e208becfce7de583",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -22024,6 +23295,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "95b3324899397013519e175710487e17ff89bedcc6a8581c3956423c4a093739",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -22274,6 +23550,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "2592dcef313be33e07f3d47cd31ff17ec57112c1959ca0735fec90276495afa2",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -22404,6 +23685,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "234192a465c794debf9fdf2bd97334ca033d3ea79e2f943218f4eadd342afc56",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -22624,6 +23910,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "91ddd8800d51994ad11fc7a4fb5841b37354158d6d52bb41a2ff6c4ca7cfe49b",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -22844,6 +24135,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "edf6d29c91a454134cd6ef8acb4a1c4610f5771b91f26af689ddea9834c21ee6",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -23094,6 +24390,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "9a1d5e3d1af6374e9f8971f0b598fdd47479f70e71a5171e91f39f72ad768998",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -23299,6 +24600,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "0b0358b0327d5e47f03a0e952622e64e7cdff9ba5d7466204aa143640574b948",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -23639,6 +24945,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "3a69ab06c4cb89ed6438a6db5beb3185fe4d211ddcba1309603137405debb44d",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -23934,6 +25245,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "592c5db2beb22556afe978ed1ff06a6b556de87bf4ad1dfa304acf5639b5164e",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -24139,6 +25455,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "6fc8b97b34c4a355fdbfc5a5d37520dde8447928a4b39355bd08600a4b1e4f6b",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -24299,6 +25620,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "9fcf8045c900f6056c2ee0b89cb6fb57c55eae5bc71b63c49e1989bbcb9be125",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -24429,6 +25755,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "a2741473575c14606c9767668062cc65b600c43f9718e9b7b9b7b669aa6f2b1b",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -24589,6 +25920,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "5411d6e5185cdf30ab90b12640e9292e0f85dbbdce040117de30738842c2734b",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -24703,6 +26039,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "5dd0247ac7418088d4d1d4938c6b097ca0b7ce3c7a10a9e63acdaaef991db5e9",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -24938,6 +26279,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "9d066d0c778410798f49d5e252eb683eb2e76f1fa6fa5c8cc7339cd53e15a9c2",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -25158,6 +26504,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "40ebab900e715fe4111cd722eec160e270c9b18b2ebe395345b8fb55d3134115",
+   "reviewOfRecord": {
+    "kind": "owner_approved",
+    "date": "2026-11-08"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -25363,6 +26714,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "d342a3684d6c002f574d3f7a0c8270d2d751c8c2806c2fb30ce50a5fe4ba3a0b",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -25582,6 +26938,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "c5960006f751fdf049826b8e0bce774b9214da086f20befcadd7c847b93c361b",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -25801,6 +27162,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "b86ffeb36eda3d7ffa8be761adbcde47ef1426e548357cbf61c241977ab8b02e",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -26080,6 +27446,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "e724dce7fdab98e74e7299991b4fd2f9c1c6d9e56ec34c72f6b15303813e4705",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -26359,6 +27730,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "015d5c67fad1dffa8b940440203509bffab5de1c5a54b7121bc4db158c53e1a5",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -26698,6 +28074,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "7f7d6ccc5576cd9c61be8a92bb6e856013948a4c77c72d7eba58faba21b13ead",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -27053,6 +28434,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "6e87f54a856845be8cd5fb770c3e8bc4bc6ccf29a8eb0be74ad9438c9773bdaa",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -27767,6 +29153,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "22731443cdb79ced2b127e9c5dce63a141bf3be7bc8447b19eac3511727cd3b8",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -28076,6 +29467,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "584c8cbf0411784c54d0c4c89cadd39fa7001e73d66f76b607714f8f9985ae9e",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -28386,6 +29782,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "9eef0b842ed4b761a5313e9805ff6a85b1c58003368aaa4eeff6906624541419",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -28681,6 +30082,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "cc8d58e7ad7fb4e24d728ca38205ef05864c73ce23adc630502befcabb045ecc",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -28901,6 +30307,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "d4b5b63cbf2bd0b3b47a099b2830fdac9ad243d4a971c7f0d8217fd8b8f2c742",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -30110,6 +31521,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "e7581be464d29bf7f16607d970baee600cbf277b2cde33168353fd67875f6523",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -30481,6 +31897,263 @@
    "skillsWithSevenPhases": 21
   },
   {
+   "id": "writing-1-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "writing",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "k12w1-writing-k-8"
+   ],
+   "activities": 39,
+   "assets": 12,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "638d164cfca20683e8aad2eff09567497bf20a14f1c8fbc2de170b07a771e314",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "drag_drop",
+    "draw",
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 39,
+    "SUPPORTED": 39,
+    "LOW_VERBAL": 39,
+    "NON_VERBAL": 39,
+    "PRE_SYMBOLIC": 4
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "drawing",
+     "manipulation",
+     "selection",
+     "text",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "drawing",
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "NON_VERBAL": [
+     "gesture",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 17,
+    "voiceKeyed": 0,
+    "rubrics": 9,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "ccss.writing.1.l.2a",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.1.l.2b",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.1.w.1",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.1.w.5.topic-focus",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 4
+  },
+  {
+   "id": "writing-2-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "writing",
+   "gradeBand": "2",
+   "skillGraphRefs": [
+    "k12w1-writing-k-8"
+   ],
+   "activities": 26,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "82af7a22149f9d9962995630c05cf4d457a3d332cb9fdd5ee811fc4d7e794c8e",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "drag_drop",
+    "draw",
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 26,
+    "SUPPORTED": 26,
+    "LOW_VERBAL": 26,
+    "NON_VERBAL": 26,
+    "PRE_SYMBOLIC": 3
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "drawing",
+     "manipulation",
+     "selection",
+     "text",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "drawing",
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "NON_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 13,
+    "voiceKeyed": 0,
+    "rubrics": 5,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "ccss.writing.1.l.2a",
+     "phases": [
+      "formative_check"
+     ],
+     "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.1.w.1",
+     "phases": [
+      "formative_check"
+     ],
+     "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.2.l.2a",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.2.w.1.reasons-closure",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
    "id": "math-k-lessons-fall-2026",
    "kind": "seeded",
    "version": "1.0.0",
@@ -30495,6 +32168,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "c0e4eaec6cbe7be917f091908612ad3928928b9a025b2945ced60bee05ec526b",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -30909,6 +32587,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-08T00:00:00Z",
    "publishedAt": "2026-11-08T00:00:00Z",
+   "contentDigest": "7924790cbd1eb066e376a3e03e5652f681cb5f0ee069340c566e8df9cb112983",
+   "reviewOfRecord": {
+    "kind": "owner_attested",
+    "date": "2026-11-14"
+   },
    "activityTypes": [
     "match",
     "multiple_choice",
@@ -31278,6 +32961,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "23b52f862d0db23d9f67396df9099927e20627a573224ac00c9da917183bf5e6",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -31478,6 +33166,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "87bfad483d9e62ed5d6e3e63766a26c6f6caec776de2c82e1590ea7463fe24a6",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -31603,6 +33296,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "c2a374ee5313aa7f69900967707fa563a9668ec9edf0755ce59f6c86356ab836",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -31738,6 +33436,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "d907bfda2592f59e1f205d1aec1a2dd3eb6b967146a67584a7b583bb7d2efda3",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -31863,6 +33566,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "4822d4e98869f436829b55e7e6e28682b6dbf66046cde1c68c38f9850b3104dd",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -31987,6 +33695,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "9e3127195bcc16827b0fc7a8ad47d3f3ca1b86479fbbb442a2f91ac768201fcf",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -32116,6 +33829,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "69bca714906c24445fbe608d617e0b2c53b6c65c4571d6ce5a1917e39bb77c6a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -32245,6 +33963,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "c808355872df7bf871ab0bfefcbce87b713ebf452cffafdf5909bf8a7ee4f9ae",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -32373,6 +34096,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "2688c1ab1fee35355133fed403fef76579c529e6a2ecdaf02bdb4e8d8ffc9f0d",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -32501,6 +34229,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "bc51d5c935658c16c17da1a3a73984b7131d9351b0df12ab0e87bb198e40964b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -32625,6 +34358,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "ad5e27d8e7a19b5e4415c7816f13b10ea01b3e60b302c73265f339e2b7395e73",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "match",
@@ -32752,6 +34490,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "9046a9a053f99da83bebff1e31ca06f2b273ad09c05f56e21e3e0a64a3d4fbb8",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -32879,6 +34622,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "d16aef58474d174e25409ec5aaa4d7bf8b8360735363913810b7ac99973f25e7",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "multiple_choice",
@@ -33008,6 +34756,11 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-07-01T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
+   "contentDigest": "716d2d4a1feb058cc0c3113ec91105571cc741aff0001a3eb6e7a37b110c0b01",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-07-01"
+   },
    "activityTypes": [
     "drag_drop",
     "draw",
@@ -33220,7 +34973,9 @@
    }
   },
   "contentPackSeeds": {
+   "packages/content-pack/src/seeds/coding-1-depth-fall-2026.ts": "1f4121adbcd07a8eba6035883c40378825762de996acde72c123416810169c66",
    "packages/content-pack/src/seeds/coding-1-fall-2026.ts": "46e84afc5de15417bad7230526d921dfe6d3a79276c34b0e5b05d3c93cf4a3e7",
+   "packages/content-pack/src/seeds/coding-2-depth-fall-2026.ts": "ea46b6cc7d1db5b117d59f27b433ae06229557c52aa02957783be485f80c27eb",
    "packages/content-pack/src/seeds/coding-2-fall-2026.ts": "1be8cbf1e02f765227ed96cd8c7368e6388d8ff64afe078d453dba51884dd39b",
    "packages/content-pack/src/seeds/coding-3-5-fall-2026.ts": "d36aae31ca094d3452c9b76b68263cfd63ef30e95b47f18d558759949a3628b6",
    "packages/content-pack/src/seeds/coding-6-8-fall-2026.ts": "f25a77b5f53500d706a9e8eb935a300333327ce55a1efdae3f494063b066ef90",
@@ -33238,6 +34993,7 @@
    "packages/content-pack/src/seeds/creative-arts-prek-fall-2026.ts": "74a5b618cfa181f9a1ab5a38bf06f46e9620bebf0a2c211da994956af7be912f",
    "packages/content-pack/src/seeds/creative-arts-prek-protocols-fall-2026.ts": "e0c6aaf9f4e8e5b6e1ed67b9a0b3d1f4885b3cdd0816af851091ce013a619adc",
    "packages/content-pack/src/seeds/ela-1-fall-2026.ts": "2c442ab00e7fb231eb2db1946c19c9c721e509fb8e1118224b92ff3da498ccf6",
+   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "df8a827dbb0aa60ea6ef9551331c8254babe561f7843a017527318c98e705b1d",
    "packages/content-pack/src/seeds/ela-2-fall-2026.ts": "3a95d3483090490dee67dec8c5a0a0b2de4480ac0b6559afa6c49adfd572843c",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "44ba9fda01c3c1c013917a6b256fb0c7ecdfcaf649e6bd1a33b351daf14779ef",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "f819b521edde2d0a96722605cc631ed4eb9494122efa660da17ef1f0100e63d7",
@@ -33262,7 +35018,7 @@
    "packages/content-pack/src/seeds/geography-prek-fall-2026.ts": "519b117dcda47945209cf3c54ebdaa11348e4aa4c58b1a9177b98b67826d62df",
    "packages/content-pack/src/seeds/geography-prek-protocols-fall-2026.ts": "bcd91e7f6a4c5535ca71d3eaf3b202e392221850307cfa8a386edc6479c28cf4",
    "packages/content-pack/src/seeds/history-3-5-fall-2026.ts": "b54e9a71dd40e48d7975ccf5de9b989fd6a5bd108ac580b778dd418aec8078bc",
-   "packages/content-pack/src/seeds/index.ts": "3a5810afb5d714728127746e0ccc2ab512fadb10f5b0e35a69538b515980e324",
+   "packages/content-pack/src/seeds/index.ts": "125796b92ede2fd28842aac355af6da7a19f4faf22edb7c38a108ba6d1166dd6",
    "packages/content-pack/src/seeds/k-shared.ts": "e52d1efa4fbb416075660f96fbd073faa31342f823bd31a66c349ef3a8981d82",
    "packages/content-pack/src/seeds/life-skills-3-5-fall-2026.ts": "6b079091747288c3e012f5e2e6561798dec15e35f4b3026093b70af2ec17161e",
    "packages/content-pack/src/seeds/life-skills-6-plus-fall-2026.ts": "cb48384923cf4ba771af57f31c4247563acec2f50607674094beb2954db12960",
@@ -33271,8 +35027,8 @@
    "packages/content-pack/src/seeds/life-skills-k-lessons-fall-2026.ts": "39cc7ae9e35fb1cbdd92084e79221739b06052800c4a796c72797b95368654a8",
    "packages/content-pack/src/seeds/life-skills-prek-fall-2026.ts": "e126a55ac10f9eea6f7520d2da5ab12db757dfa3dd3c9656b01304c3a3050fda",
    "packages/content-pack/src/seeds/life-skills-prek-protocols-fall-2026.ts": "b2cad0cea716e5bf3bb6c79c93b9b356ec5f2ea15534846156f03a5854d140fb",
-   "packages/content-pack/src/seeds/math-1-fall-2026.ts": "fb98d98c3708724f24fbb097761717646cd531ddac80e61aefcd34ad8bcd51a6",
-   "packages/content-pack/src/seeds/math-2-fall-2026.ts": "f07beb385139f075c5fe1aebda04def75a08aded6b01c305322b502aeab1d38d",
+   "packages/content-pack/src/seeds/math-1-fall-2026.ts": "ed6549321bb2f731ca25cdd549f9d1e3659070fc5948797edc6f91573906d7f7",
+   "packages/content-pack/src/seeds/math-2-fall-2026.ts": "26cbbd84558135bb28b49d7eb0d0b7ab62012e13e3d8dd88b708a62b65a70eae",
    "packages/content-pack/src/seeds/math-3-fall-2026.ts": "7879f9a9a704a845e48f6d33e72a109d26ac138bdcf2b370d52ddd082fc877b2",
    "packages/content-pack/src/seeds/math-4-fall-2026.ts": "be4149d85890a94c05443e08872df38ff7e3f967eb2454cf9005464b1de50fce",
    "packages/content-pack/src/seeds/math-5-fall-2026.ts": "1b7246167c025a48e50d867f95f814232c345d217e6e454abd65d84d93cfd59f",
@@ -33315,6 +35071,8 @@
    "packages/content-pack/src/seeds/sel-k2-fall-2026.ts": "e6d706e5d5e5bd1a8a50257206b0d2a13c82bdc05c4a4e6c5e902c291169223f",
    "packages/content-pack/src/seeds/sel-prek-fall-2026.ts": "1b9f33c86296e105c25f77a1e48d18784f7ab424f5bd4a5830710d950c58e037",
    "packages/content-pack/src/seeds/sel-prek-protocols-fall-2026.ts": "9a6f539874ed33130865a9c849db1c811f6f3d90679652f96bf946a5a5b9fef1",
+   "packages/content-pack/src/seeds/social-studies-1-fall-2026.ts": "e9692cbbf9a9c983c5fdbe92867a60486bf075a03373a97d425c3b62284d939b",
+   "packages/content-pack/src/seeds/social-studies-2-fall-2026.ts": "c69e9b7d870609e69d26e54f8140f739c14e93113cf312560aa10cf7e9c0e0ac",
    "packages/content-pack/src/seeds/social-studies-6-8-fall-2026.ts": "e2ed86f6e7a2f104c66c1e0e21cf0893b024b35d77b4a9151e94673f07d7ca7b",
    "packages/content-pack/src/seeds/social-studies-9-12-fall-2026.ts": "d96cddf75a5270fde285d45dd2b175c0b17c6372650a4dc730ba7ff6d4b6c47d",
    "packages/content-pack/src/seeds/social-studies-k-fall-2026.ts": "d857ac9fc3787888f6ecf5346de2ec646a130aec5ec5ba1d2d0c73cb9122ddb1",
@@ -33336,6 +35094,9 @@
    "packages/content-pack/src/seeds/stem-engineering-k-lessons-fall-2026.ts": "2bb1b7f238df078b6119f48d87c57f5f34ffdc11f9dcab342f677932e54c3a52",
    "packages/content-pack/src/seeds/stem-engineering-prek-fall-2026.ts": "5a00cdf1e0ec0c3ab08ffa6c2d323ddc838a3b18f452024e833727ce6f371f2b",
    "packages/content-pack/src/seeds/stem-engineering-prek-protocols-fall-2026.ts": "562b33c5b799b0c3550208801fe428b64c9ea63ff25f519faed661cf64e1d8d1",
+   "packages/content-pack/src/seeds/superseded/index.ts": "8e0be7e8e5797b450bd407e088a3ef8b929e0658c435906ef9aff71b133878a3",
+   "packages/content-pack/src/seeds/superseded/math-1-fall-2026.v2.0.0.ts": "1c6f02aeac59dca3a68d8185ca5b9a849c4b18a6caf7705cd9310c02ea53f548",
+   "packages/content-pack/src/seeds/superseded/math-2-fall-2026.v2.0.0.ts": "4c50ef1843d1300bf2fad46c0a8e3ebc083bcef4dcbc016a68ae1063797977e5",
    "packages/content-pack/src/seeds/world-languages-3-5-fall-2026.ts": "42f774a2f92c597880be146dfbba6d94e72878a5fa82f662fcb57191de7cd448",
    "packages/content-pack/src/seeds/world-languages-9-12-fall-2026.ts": "0a220b768373925d5f0a08cbdb31e83d182313f14bbe7ebf4e29e14ef716885f",
    "packages/content-pack/src/seeds/world-languages-k-fall-2026.ts": "0ce198ede84d4ae332b69d5a8793f7618fe5c62939695e5a3ffb3e95d99433d8",
@@ -33343,6 +35104,8 @@
    "packages/content-pack/src/seeds/world-languages-novice-low-fall-2026.ts": "5488c7a587528420fc273cee57fe56df2a124c41ab604772cc2c84e92a3eafd3",
    "packages/content-pack/src/seeds/world-languages-prek-fall-2026.ts": "4ff1ef81869e6eadc5b5f7ab2b40e75f51442d7ca03bf635481681fc999e3751",
    "packages/content-pack/src/seeds/world-languages-prek-protocols-fall-2026.ts": "6096a8b385f3935db2292d9a2e1e163f7d1320802733e8064daf319e0fff5493",
+   "packages/content-pack/src/seeds/writing-1-fall-2026.ts": "1d65736a1347eeed4fbf4271fa76ac19cfa0029891e5ccd3b0667957eb6d0cd9",
+   "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "a0e82cf2f70eb3614d960e0d60416d7f1c4b8bc20e6b2d9129d7392e45d07505",
    "packages/content-pack/src/seeds/writing-3-5-fall-2026.ts": "86b356455fb1005ffec3dcd97f59eaf09dbcef32b889f336f1d368434bd3ef8e",
    "packages/content-pack/src/seeds/writing-6-8-fall-2026.ts": "242a50dc5b76a77019f08a4626352df00bb0436bcf610f78f21a534197ed1df8",
    "packages/content-pack/src/seeds/writing-9-12-fall-2026.ts": "f40fe856903dd21e429cda715b6bd903e4d7ffee45fd5365a6b6a5f467347d94",
@@ -33369,7 +35132,7 @@
    "services/tutor-svc/src/content-packs/drafts/helpers.ts": "ef537da11abc0f8dfcd91a535295d5f1ce414057e00ef32376cd657764ef96b0",
    "services/tutor-svc/src/content-packs/drafts/lingua.draft.ts": "67b49b96942e5b231ea00ec95bb62b305992f851400cb65d850b593317a3198d",
    "services/tutor-svc/src/content-packs/drafts/muse.draft.ts": "bf3a68ae35f970dd0cc989713c2021baad1c0f0ff178f463355030be94fb0346",
-   "services/tutor-svc/src/content-packs/drafts/nova.draft.ts": "b2fadd0926debeaa4dd61e6f19b687a6caf5ee96c9bc81848014fbec7a1c650f",
+   "services/tutor-svc/src/content-packs/drafts/nova.draft.ts": "8de5c50f024c0ebea3ed1d283537eb806fbf511e7633e6a78404e353126dd8e9",
    "services/tutor-svc/src/content-packs/drafts/pixel.draft.ts": "4e31181be77b1709301fb9a963b910650d52a931b6d3848dd81c10098397ea49",
    "services/tutor-svc/src/content-packs/drafts/sage.draft.ts": "fff13f5474c050f871380760427a550e78913a9f41b3d6c1883e5162c4ffae54",
    "services/tutor-svc/src/content-packs/drafts/spark.draft.ts": "c1a7f850e9348e8dd15d856e2de44aa7daf10298994914534a7fb40e3e93421c",

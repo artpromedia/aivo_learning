@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-14T20:47:47.555Z",
+  "generatedAt": "2026-11-16T17:58:20.656Z",
   "baseline": "0d6c415fefcb36e942820a3bead9b417a45dda72",
   "layer": "tutor-svc runtime content binding only: coverageMatrix status + the seeded/starter pack the band-tier resolver (exact -> band group -> starter) serves. Not item-bank, scoring, renderer or qualification coverage.",
   "rows": [
@@ -42,10 +42,10 @@
       "coverageStatus": "authored",
       "runtimeServable": true,
       "contentBinding": "exact_pack",
-      "servingPackId": "math-1-fall-2026@2.0.0",
+      "servingPackId": "math-1-fall-2026@2.1.0",
       "servingPackBand": "1",
       "servingPackSubject": "math",
-      "activities": 20,
+      "activities": 50,
       "agentPedagogyPack": true
     },
     {
@@ -57,10 +57,10 @@
       "coverageStatus": "authored",
       "runtimeServable": true,
       "contentBinding": "exact_pack",
-      "servingPackId": "math-2-fall-2026@2.0.0",
+      "servingPackId": "math-2-fall-2026@2.1.0",
       "servingPackBand": "2",
       "servingPackSubject": "math",
-      "activities": 20,
+      "activities": 62,
       "agentPedagogyPack": true
     },
     {
@@ -685,11 +685,11 @@
       "grade": "1",
       "coverageStatus": "authored",
       "runtimeServable": true,
-      "contentBinding": "band_group_pack",
-      "servingPackId": "social-studies-prek-fall-2026@1.0.0",
-      "servingPackBand": "PRE_K",
+      "contentBinding": "exact_pack",
+      "servingPackId": "social-studies-1-fall-2026@1.0.0",
+      "servingPackBand": "1",
       "servingPackSubject": "social_studies",
-      "activities": 25,
+      "activities": 31,
       "agentPedagogyPack": true
     },
     {
@@ -700,11 +700,11 @@
       "grade": "2",
       "coverageStatus": "authored",
       "runtimeServable": true,
-      "contentBinding": "band_group_pack",
-      "servingPackId": "social-studies-prek-fall-2026@1.0.0",
-      "servingPackBand": "PRE_K",
+      "contentBinding": "exact_pack",
+      "servingPackId": "social-studies-2-fall-2026@1.0.0",
+      "servingPackBand": "2",
       "servingPackSubject": "social_studies",
-      "activities": 25,
+      "activities": 26,
       "agentPedagogyPack": true
     },
     {

@@ -26,7 +26,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -132,7 +134,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -238,7 +242,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -342,7 +348,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -447,7 +455,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -553,7 +563,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -657,7 +669,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -763,7 +777,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -869,7 +885,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -973,7 +991,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1079,7 +1099,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1185,7 +1207,9 @@
     "coding-k2-fall-2026",
     "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1301,7 +1325,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1540,7 +1566,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1648,7 +1676,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1834,7 +1864,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1844,16 +1876,71 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-1-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-1-depth-fall-2026",
+      "source": "default:coding-1-depth-fall-2026",
+      "skillId": "csta.depth.1.ap.11",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "match",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.csta.1a-ap-12",
@@ -1881,7 +1968,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1891,16 +1980,104 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-1-depth-fall-2026",
+     "coding-2-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-1-depth-fall-2026",
+      "source": "default:coding-1-depth-fall-2026",
+      "skillId": "csta.depth.1.ap.12",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "match",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 4,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     },
+     {
+      "packId": "coding-2-depth-fall-2026",
+      "source": "default:coding-2-depth-fall-2026",
+      "skillId": "csta.depth.1.ap.12",
+      "phases": [
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.csta.1a-ap-13",
@@ -1926,7 +2103,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1936,16 +2115,71 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-2-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-2-depth-fall-2026",
+      "source": "default:coding-2-depth-fall-2026",
+      "skillId": "csta.depth.2.ap.13",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "match",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 4,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.csta.1a-ap-14",
@@ -1973,7 +2207,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2156,7 +2392,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2166,16 +2404,71 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-2-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-2-depth-fall-2026",
+      "source": "default:coding-2-depth-fall-2026",
+      "skillId": "csta.depth.2.ap.15",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "match",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.csta.1a-cs-01",
@@ -2203,7 +2496,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2307,7 +2602,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2414,7 +2711,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2527,7 +2826,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2547,6 +2848,8 @@
      "summative"
     ],
     "reviewedPacksAnywhere": [
+     "coding-1-depth-fall-2026",
+     "coding-2-depth-fall-2026",
      "coding-k-lessons-fall-2026"
     ],
     "draftPhases": [],
@@ -2600,6 +2903,83 @@
        "freeForm": 0,
        "activities": 8
       }
+     },
+     {
+      "packId": "coding-1-depth-fall-2026",
+      "source": "default:coding-1-depth-fall-2026",
+      "skillId": "csta.depth.1.da.05",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     },
+     {
+      "packId": "coding-2-depth-fall-2026",
+      "source": "default:coding-2-depth-fall-2026",
+      "skillId": "csta.depth.1.da.05",
+      "phases": [
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },
@@ -2633,7 +3013,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2739,7 +3121,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2845,7 +3229,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -2951,7 +3337,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3057,7 +3445,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3163,7 +3553,9 @@
     "coding-prek-fall-2026",
     "coding-prek-protocols-fall-2026",
     "coding-1-fall-2026",
+    "coding-1-depth-fall-2026",
     "coding-2-fall-2026",
+    "coding-2-depth-fall-2026",
     "pixel-coding-k2-starter"
    ],
    "boundExactGrade": true,
@@ -3173,16 +3565,70 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "coding-2-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "coding-2-depth-fall-2026",
+      "source": "default:coding-2-depth-fall-2026",
+      "skillId": "csta.depth.2.ni.04",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.coding.csta.1b-ap-08",

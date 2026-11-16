@@ -9,7 +9,7 @@ Cell = coverage/binding. Coverage: A = authored, s = scaffold (never served in p
 | nova (math) | A/E | A/E | A/E | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
 | sage (ela, writing) | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
 | spark (science) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
-| chrono (social_studies) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
+| chrono (social_studies) | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
 | pixel (coding) | A/E | A/E | A/E | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
 | echo (speech) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
 | harmony (sel) | A/E | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/E | A/G | A/G | A/G |
@@ -28,7 +28,7 @@ Cell = coverage/binding. Coverage: A = authored, s = scaffold (never served in p
 | nova | PRE_K K 1 2 3 4 5 6 9 | 7 8 10 11 12 | – | – |
 | sage | PRE_K K 1 2 3 6 9 | 4 5 7 8 10 11 12 | – | – |
 | spark | PRE_K K 3 6 9 | 1 2 4 5 7 8 10 11 12 | – | – |
-| chrono | PRE_K K 3 6 9 | 1 2 4 5 7 8 10 11 12 | – | – |
+| chrono | PRE_K K 1 2 3 6 9 | 4 5 7 8 10 11 12 | – | – |
 | pixel | PRE_K K 1 2 3 6 9 | 4 5 7 8 10 11 12 | – | – |
 | echo | PRE_K K 3 6 9 | 1 2 4 5 7 8 10 11 12 | – | – |
 | harmony | PRE_K K 3 6 9 | 1 2 4 5 7 8 10 11 12 | – | – |

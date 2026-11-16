@@ -14257,43 +14257,6 @@
      "subject": "math",
      "level": "1",
      "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.1-g-a-2",
-     "skillId": "ccss.math.1.g.a.2",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Combines flat shapes or solid shapes to build a named composite shape, such as filling a hexagon with a trapezoid and triangles",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Uses a composite shape just built as one piece of a new, larger shape",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-1-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-1-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "1",
-     "subDomain": "geometry-k5",
      "universeEntry": "u.math.ccss.1-g-a-3",
      "skillId": "ccss.math.1.g.a.3",
      "graphStatus": "reviewed",
@@ -14399,43 +14362,6 @@
      "subject": "math",
      "level": "1",
      "subDomain": "measurement-data",
-     "universeEntry": "u.math.ccss.1-md-b-3",
-     "skillId": "ccss.math.1.md.b.3",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Reads an analog or digital clock showing an hour or half-hour time and says, signs, or selects the matching time",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Writes a shown clock time to the hour or half-hour, or sets a clock to a named time",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-1-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-1-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "1",
-     "subDomain": "measurement-data",
      "universeEntry": "u.math.ccss.1-md-c-4",
      "skillId": "ccss.math.1.md.c.4",
      "graphStatus": "reviewed",
@@ -14456,43 +14382,6 @@
       "reviewed teaching activities for the covering skill (no pack, no template)"
      ],
      "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-1-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "1",
-     "subDomain": "operations-algebraic-thinking",
-     "universeEntry": "u.math.ccss.1-oa-a-1",
-     "skillId": "ccss.math.1.oa.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds or draws a model for an add-to, take-from, put-together, take-apart, or compare story within 20 and shows the answer",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Writes or selects an equation with a symbol for the unknown that matches a story problem, wherever the unknown sits",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-1-fall-2026"
-     ],
      "boundPackIds": [
       "math-1-fall-2026",
       "math-prek-fall-2026",
@@ -14778,90 +14667,6 @@
      "subject": "math",
      "level": "1",
      "subDomain": "place-value-base-ten",
-     "universeEntry": "u.math.ccss.1-nbt-b-2",
-     "skillId": "ccss.math.1.nbt.b.2",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds a two-digit number with base-ten materials and points to or states how many tens and how many ones it holds",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Bundles ten loose ones into one ten and shows that the bundle and the ten loose ones are the same amount",
-       "slotsMissing": []
-      },
-      {
-       "index": 2,
-       "text": "Matches a two-digit numeral to the base-ten model that shows its tens and ones",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-1-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-1-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "1",
-     "subDomain": "place-value-base-ten",
-     "universeEntry": "u.math.ccss.1-nbt-b-2a",
-     "skillId": "ccss.math.1.nbt.b.2",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds a two-digit number with base-ten materials and points to or states how many tens and how many ones it holds",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Bundles ten loose ones into one ten and shows that the bundle and the ten loose ones are the same amount",
-       "slotsMissing": []
-      },
-      {
-       "index": 2,
-       "text": "Matches a two-digit numeral to the base-ten model that shows its tens and ones",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-1-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-1-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "1",
-     "subDomain": "place-value-base-ten",
      "universeEntry": "u.math.ccss.1-nbt-b-2b",
      "skillId": "ccss.math.1.nbt.b.2b",
      "graphStatus": "reviewed",
@@ -14967,80 +14772,6 @@
      "subject": "math",
      "level": "1",
      "subDomain": "place-value-base-ten",
-     "universeEntry": "u.math.ccss.1-nbt-c-4",
-     "skillId": "ccss.math.1.nbt.c.4",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds a two-digit number and a multiple of ten with base-ten materials, joins the tens, and names the sum",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Adds a two-digit number and a multiple of ten, then shows or tells which place changed and why",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-1-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-1-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "1",
-     "subDomain": "place-value-base-ten",
-     "universeEntry": "u.math.ccss.1-nbt-c-4",
-     "skillId": "ccss.math.1.nbt.c.4.regrouping",
-     "graphStatus": "reviewed",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Adds a two-digit and a one-digit number within 100 with base-ten models or drawings, trading ten ones for one ten when needed",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows or explains why the tens digit changes when the ones add past ten",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-1-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-1-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-1-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-2-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "1",
-     "subDomain": "place-value-base-ten",
      "universeEntry": "u.math.ccss.1-nbt-c-5",
      "skillId": "ccss.math.1.nbt.c.5",
      "graphStatus": "reviewed",
@@ -15111,80 +14842,6 @@
      "subject": "math",
      "level": "2",
      "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.2-g-a-1",
-     "skillId": "ccss.math.2.g.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Names a shown shape as a triangle, quadrilateral, pentagon, hexagon, or cube by counting its sides, angles, or faces",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Picks out, from a mixed set, every shape that matches a stated attribute, such as all the shapes with five angles",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-2-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-2-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-1-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "2",
-     "subDomain": "geometry-k5",
-     "universeEntry": "u.math.ccss.2-g-a-1",
-     "skillId": "ccss.math.2.g.a.1.draw",
-     "graphStatus": "reviewed",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Draws or builds a closed shape with a stated number of sides or angles, such as a five-angle shape, and checks it against the request",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Fixes a drawn shape that misses one requested attribute, such as adding a side to turn a pentagon request from a four-sided attempt",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-2-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-2-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-1-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "2",
-     "subDomain": "geometry-k5",
      "universeEntry": "u.math.ccss.2-g-a-2",
      "skillId": "ccss.math.2.g.a.2",
      "graphStatus": "reviewed",
@@ -15240,80 +14897,6 @@
       "reviewed teaching activities for the covering skill (no pack, no template)"
      ],
      "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-2-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-1-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "2",
-     "subDomain": "measurement-data",
-     "universeEntry": "u.math.ccss.2-md-a-1",
-     "skillId": "ccss.math.2.md.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Measures the length of several everyday objects with the ruler or measuring tape provided, naming the unit used",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Measures an object's length to the nearest whole unit, starting from the zero mark and reading the scale",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-2-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-2-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-1-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "2",
-     "subDomain": "measurement-data",
-     "universeEntry": "u.math.ccss.2-md-a-1",
-     "skillId": "ccss.math.2.md.a.1.tools",
-     "graphStatus": "reviewed",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Chooses between a ruler, yardstick, meter stick, and measuring tape for a given object and tells or shows why that tool fits",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Rejects a mismatched tool, such as a short ruler for the length of a hallway, and names a better one",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-2-fall-2026"
-     ],
      "boundPackIds": [
       "math-2-fall-2026",
       "math-prek-fall-2026",
@@ -15679,43 +15262,6 @@
      "subject": "math",
      "level": "2",
      "subDomain": "operations-algebraic-thinking",
-     "universeEntry": "u.math.ccss.2-oa-b-2",
-     "skillId": "ccss.math.2.oa.b.2",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Gives, shows, or selects any sum or difference within 20 using mental strategies, at the learner's own pace",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Produces all sums of two one-digit numbers from memory or an efficient derived-fact strategy, at the learner's own pace",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-2-fall-2026"
-     ],
-     "boundPackIds": [
-      "math-2-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-1-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "2",
-     "subDomain": "operations-algebraic-thinking",
      "universeEntry": "u.math.ccss.2-oa-c-3",
      "skillId": "ccss.math.2.oa.c.3",
      "graphStatus": "reviewed",
@@ -15771,43 +15317,6 @@
       "reviewed teaching activities for the covering skill (no pack, no template)"
      ],
      "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-2-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-1-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "2",
-     "subDomain": "place-value-base-ten",
-     "universeEntry": "u.math.ccss.2-nbt-a-1",
-     "skillId": "ccss.math.2.nbt.a.1",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds a three-digit number with hundreds, tens, and ones materials and points to or states what each digit stands for",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows that a 0 digit holds a place, such as modeling 460 with hundreds, tens, and no loose ones",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-2-fall-2026"
-     ],
      "boundPackIds": [
       "math-2-fall-2026",
       "math-prek-fall-2026",
@@ -15983,43 +15492,6 @@
       "reviewed teaching activities for the covering skill (no pack, no template)"
      ],
      "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "math-2-fall-2026",
-      "math-prek-fall-2026",
-      "math-prek-protocols-fall-2026",
-      "math-k-fall-2026",
-      "math-k-lessons-fall-2026",
-      "math-1-fall-2026",
-      "nova-math-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "math",
-     "level": "2",
-     "subDomain": "place-value-base-ten",
-     "universeEntry": "u.math.ccss.2-nbt-b-5",
-     "skillId": "ccss.math.2.nbt.b.5",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Adds or subtracts any pair of numbers within 100 by working with tens and ones and regrouping when needed, at the learner's own pace",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows one solution path with a model or jotting, such as adding the tens and then the ones",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: math-2-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "math-2-fall-2026"
-     ],
      "boundPackIds": [
       "math-2-fall-2026",
       "math-prek-fall-2026",

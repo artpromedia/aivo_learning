@@ -10289,171 +10289,6 @@
    "rows": [
     {
      "subject": "social-studies",
-     "level": "K",
-     "subDomain": "civics",
-     "universeEntry": "u.social-studies.c3.d2-civ-1-k-2",
-     "skillId": "c3.depth.2.civ.1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches people in authority, like teacher, principal, and crossing guard, to the job each is responsible for",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Tells or shows which person to go to for a named problem at school, and why that person",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "social-studies-k-fall-2026",
-      "social-studies-k-lessons-fall-2026",
-      "social-studies-prek-fall-2026",
-      "social-studies-prek-protocols-fall-2026",
-      "chrono-history-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social-studies",
-     "level": "K",
-     "subDomain": "economics",
-     "universeEntry": "u.social-studies.c3.d2-eco-1-k-2",
-     "skillId": "c3.depth.1.eco.1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shows what to do when there are fewer items than people, such as sharing or taking turns, in an acted-out scenario",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Tells or selects why a choice was needed when not everyone could have one",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "social-studies-k-fall-2026",
-      "social-studies-k-lessons-fall-2026",
-      "social-studies-prek-fall-2026",
-      "social-studies-prek-protocols-fall-2026",
-      "chrono-history-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social-studies",
-     "level": "K",
-     "subDomain": "geography-in-social-studies",
-     "universeEntry": "u.social-studies.c3.d2-geo-1-k-2",
-     "skillId": "c3.depth.1.geo.1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Draws or builds a simple map of a familiar place with at least three labeled or pictured features",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Places picture labels on the map spots that match where the real things are",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "social-studies-k-fall-2026",
-      "social-studies-k-lessons-fall-2026",
-      "social-studies-prek-fall-2026",
-      "social-studies-prek-protocols-fall-2026",
-      "chrono-history-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social-studies",
-     "level": "K",
-     "subDomain": "history",
-     "universeEntry": "u.social-studies.c3.d2-his-1-k-2",
-     "skillId": "c3.depth.1.his.1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Places three or more event cards on a timeline strip in the order the events happened",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Tells or shows which event came first and which came last after sequencing",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "social-studies-k-fall-2026",
-      "social-studies-k-lessons-fall-2026",
-      "social-studies-prek-fall-2026",
-      "social-studies-prek-protocols-fall-2026",
-      "chrono-history-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social-studies",
-     "level": "K",
-     "subDomain": "history",
-     "universeEntry": "u.social-studies.c3.d2-his-2-k-2",
-     "skillId": "c3.depth.2.his.2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sorts then-and-now picture pairs for school, travel, and communication and names one difference",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Tells or shows one thing from daily life that has stayed the same from long ago to today",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "social-studies-k-fall-2026",
-      "social-studies-k-lessons-fall-2026",
-      "social-studies-prek-fall-2026",
-      "social-studies-prek-protocols-fall-2026",
-      "chrono-history-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social-studies",
      "level": "1",
      "subDomain": "civics",
      "universeEntry": "u.social-studies.aivo.civics.1.helpers-solve-problems",
@@ -10477,10 +10312,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10510,10 +10347,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10543,10 +10382,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10576,10 +10417,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10609,10 +10452,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10642,10 +10487,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10675,10 +10522,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10708,10 +10557,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10741,10 +10592,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10774,10 +10627,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10807,10 +10662,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10840,10 +10697,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10873,10 +10732,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10906,10 +10767,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-1-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-2-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10939,10 +10802,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -10972,10 +10837,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11005,10 +10872,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11038,10 +10907,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11071,10 +10942,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11104,10 +10977,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11137,10 +11012,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11170,10 +11047,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11203,10 +11082,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11236,10 +11117,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11269,10 +11152,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11302,10 +11187,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11335,10 +11222,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
@@ -11368,10 +11257,12 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
+      "social-studies-2-fall-2026",
       "social-studies-prek-fall-2026",
       "social-studies-prek-protocols-fall-2026",
       "social-studies-k-fall-2026",
       "social-studies-k-lessons-fall-2026",
+      "social-studies-1-fall-2026",
       "chrono-history-k2-starter"
      ],
      "templates": []
