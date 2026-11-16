@@ -139,6 +139,7 @@ test("case 1: same grade, same pinned objective, different prerequisite evidence
 
     observed[label] = {
       frontier: { status: frontier.status, items: (frontier.frontier as any[]).map((f) => ({ skillId: f.skillId, action: f.action, returnPath: f.returnPath })) },
+      prerequisiteState: prep.body.prerequisiteState ?? null,
       bridge: (plan.prerequisiteBridge as any[]).map((b) => ({ skillId: b.skillId, gradeBand: b.gradeBand, reason: b.reason })),
       lessonGoal: prep.body.lessonGoal,
       contractBridgeSkills: (plan.instructionContract.skills.bridgeSkills as any[]).map((b) => b.id),
@@ -156,6 +157,8 @@ test("case 1: same grade, same pinned objective, different prerequisite evidence
   // Different evidence → different recorded pathway.
   assert.equal(observed.gap.frontier.status, "teach_prerequisite");
   assert.ok(observed.gap.frontier.items.some((f: any) => f.skillId === PREREQUISITE && f.action === "teach" && f.returnPath.at(-1) === OBJECTIVE), "the gap is a teach item that returns to the objective");
+  assert.equal(observed.gap.prerequisiteState?.status, "gap_known_unserved", "D-5: no reviewed prerequisite lesson exists, so the unserved gap is surfaced explicitly");
+  assert.deepEqual(observed.gap.prerequisiteState?.unservedSkillIds, [PREREQUISITE]);
   assert.equal(observed.none.frontier.status, "diagnose");
   assert.ok(observed.none.frontier.items.some((f: any) => f.skillId === PREREQUISITE && f.action === "probe"), "no evidence: the prerequisite is checked, not assumed");
   assert.equal(observed.met.frontier.status, "clear");
@@ -164,8 +167,8 @@ test("case 1: same grade, same pinned objective, different prerequisite evidence
   assert.ok(observed.gap.lessonGoal.warmUp && observed.none.lessonGoal.warmUp, "a learner with an open prerequisite is told a warm-up comes first");
   assert.notEqual(observed.gap.contractDigest, observed.met.contractDigest, "the signed contract differs with the bridge");
   assert.ok(observed.gap.contractBridgeSkills.includes(PREREQUISITE));
-  // OBSERVED LIMIT (D-5): the served steps do not differ.
-  assert.deepEqual(observed.gap.stepIds, observed.met.stepIds, "D-5: the same lesson steps are served whatever the frontier says");
+  // Content limit: no reviewed lesson teaches HSF.IF.B.4, so steps match while prerequisiteState flags gap_known_unserved.
+  assert.deepEqual(observed.gap.stepIds, observed.met.stepIds, "no reviewed lesson teaches the prerequisite; gap is surfaced in prerequisiteState");
 
   // Without a pinned objective, the same gap evidence changes the WORKING path:
   // the dependent skill is excluded and the walk selects another target.
@@ -189,7 +192,7 @@ test("case 1: same grade, same pinned objective, different prerequisite evidence
       noEvidence: { selectedSkillId: noneDecision.selectedSkillId, reasonCodes: noneDecision.selectionReasonCodes },
       gapOnPrerequisite: { selectedSkillId: gapDecision.selectedSkillId, reasonCodes: gapDecision.selectionReasonCodes, excludedCounts: gapDecision.excludedCounts, lessonGoal: gapPrep.body.lessonGoal },
     },
-    observedLimit: "D-5: frontier, bridge, goal-card warm-up and contract differ; the served steps do not (no reviewed lesson teaches the prerequisite)",
+    observedLimit: "no reviewed lesson teaches HSF.IF.B.4; prepare surfaces prerequisiteState.status = gap_known_unserved",
   });
 });
 
@@ -264,10 +267,11 @@ test("case 3b: a failed check → hint, then solve-together and a recorded retea
   assert.equal(recheckOutcome.result, "correct");
   const after = await storedShell(h, sessionId);
   assert.equal(after.state.reteach.entries[0].passed, true, "the re-check verdict closes the ledger entry");
-  // OBSERVED LIMIT (D-6) — recorded, not endorsed: the re-check is the same
-  // item and its pass is not labelled guided although the key was revealed.
+  // D-6 fixed: no other form exists for this lesson, so the re-check re-asks
+  // the same item whose key solve-together revealed — and its pass is now
+  // honestly classified as guided practice (never independent).
   assert.equal(recheckIsSameItem, true, "D-6: the re-check re-asks the same item (no other form exists for this lesson)");
-  assert.equal(recheckOutcome.practice, null, "D-6: the re-check pass is recorded as independent");
+  assert.equal(recheckOutcome.practice, "guided", "D-6: verbatim re-check after a revealed key is recorded as guided practice");
   writeReceipt("case3b-failed-check-reteach", "learning-svc", TEST_FILE, {
     lesson: { templateId: shell.templateId, lessonVersion: shell.lessonVersion, checkStepId: "ba6" },
     firstMiss: { result: miss1.body.result, advance: miss1.body.advance, hintRevealed: true },
@@ -275,11 +279,11 @@ test("case 3b: a failed check → hint, then solve-together and a recorded retea
     reteachLedger: after.state.reteach.entries,
     adjustEvent: adjust[0].payload,
     recheck: { sameItemAsFailedCheck: recheckIsSameItem, result: recheckOutcome.result, practice: recheckOutcome.practice, masteryDelta: recheckOutcome.masteryDelta },
-    observedLimit: "D-6: verbatim re-check after a revealed key is recorded as independent evidence",
+    observedLimit: "D-6: no alternate form exists for nova.balance-equations.v1; verbatim re-check after reveal is classified guided",
   });
 });
 
-test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'm ready” serves a FRESH item in another form (its evidence label is open defect D-8)", { skip: SKIP }, async () => {
+test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'm ready” serves a FRESH item in another form with independent evidence", { skip: SKIP }, async () => {
   const fam = await seedFamily(h, { grade: "7", deliveryLevel: "5", label: "k127-path" });
   const prep = await prepare(h, fam, { tutorSlug: "spark", conceptId: "science.cells.plant-animal" });
   assert.equal(prep.body.status, "ready", prep.raw.slice(0, 300));
@@ -309,14 +313,9 @@ test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'
   assert.equal(freshStored.purpose, "independent_check");
   const freshAnswer = await answerStep(h, fam, sessionId, freshStored, correctAnswerFor(freshStored));
   assert.equal(freshAnswer.body.result, "correct");
-  // DEFECT PIN (trace D-8) — recorded, not endorsed. The requirement is that
-  // the fresh item's pass is INDEPENDENT evidence (that is why it is served).
-  // Today it is labelled guided: the inserted step's id is rooted at the
-  // exposed item (`cl10~aN-fresh-check`), and exposure is tested by root id
-  // (@aivo/lesson-shell adaptive-insertion.ts `idFor` / `isItemExposed`).
-  // When that is fixed this assertion fails on purpose and must become
-  // `=== null`.
-  assert.equal(freshAnswer.body.practice, "guided", "D-8 (open defect): the fresh independent item is mis-labelled guided");
+  // D-8 fixed: the fresh independent check carries its own item root (`fresh.id`),
+  // so exposure on `cl10` does not mis-label it as guided.
+  assert.equal(freshAnswer.body.practice ?? null, null, "D-8: the fresh independent item is recorded as independent evidence");
   const exposedAnswer = await answerStep(h, fam, sessionId, original, correctAnswerFor(original));
   assert.equal(exposedAnswer.body.result, "correct");
   assert.equal(exposedAnswer.body.practice, "guided", "the exposed item's pass is guided practice, never independent");
@@ -326,7 +325,6 @@ test("case 3b′ (draft cells bundle): an item worked together is exposed; “I'
     readyToTry: { action: ready.body.revision.action, reasonCodes: ready.body.revision.reasonCodes, insertedStepId: fresh.id },
     freshItem: { differentPromptFromExposedItem: true, purpose: freshStored.purpose, result: freshAnswer.body.result, practice: freshAnswer.body.practice ?? null },
     exposedItem: { stepId: "cl10", result: exposedAnswer.body.result, practice: exposedAnswer.body.practice },
-    openDefect: "D-8: the fresh item's pass should be independent (practice null); it is labelled guided because its step id is rooted at the exposed item",
   });
 });
 
@@ -377,7 +375,8 @@ test("case 3c: stale mastery is no longer current — the skill is re-selected a
   });
 });
 
-test("observation D-7 (not an acceptance): a teacher-assigned lesson start records the assigned objective but the planner does not consume it", { skip: SKIP }, async () => {
+test("D-7 acceptance: a teacher-assigned lesson steers to the assigned objective when mapped & alignment is on, respects alignment off, and falls back when unmapped", { skip: SKIP }, async () => {
+  // 1. Mapped objective + alignment on -> steers to assigned skill & sets binding state "bound".
   const fam = await seedFamily(h, { grade: "6", label: "k127-path" });
   const teacher = await seedTeacher(h, fam);
   const assigned = { standardCode: "5.G.A.1", skillIds: ["ccss-math.5.G.A.1"], objectiveText: "Graph points on the coordinate plane", targetGrade: "6" };
@@ -385,19 +384,54 @@ test("observation D-7 (not an acceptance): a teacher-assigned lesson start recor
   assert.equal(created.status, 201, created.raw.slice(0, 300));
   const prep = await prepare(h, fam, { tutorSlug: "nova", entrySource: "teacher_assigned", assignmentId: created.body.id, assignmentVersion: created.body.version });
   assert.equal(prep.body.status, "ready", prep.raw.slice(0, 300));
-  // What holds today: the session is bound to the assignment and echoes its objective.
   assert.equal(prep.body.entry.assignmentId, created.body.id);
   assert.deepEqual(prep.body.entry.objective.skillIds, assigned.skillIds);
+  assert.equal(prep.body.entry.objectiveBinding?.state, "bound");
+  assert.equal(prep.body.entry.objectiveBinding?.classClaimAllowed, true);
+  assert.deepEqual(prep.body.entry.objectiveBinding?.matchedSkillIds, ["ccss-math.5.G.A.1"]);
   const shell = await storedShell(h, prep.body.sessionId);
   assert.equal(shell.entry.assignmentVersion, 1);
+  assert.equal(shell.templateId, "nova.coordinate-plane.v1");
+  assert.equal(shell.servedRole, "target");
+  assert.ok((shell.graphSkillIds as string[]).includes("ccss-math.5.G.A.1"));
   const decision = await decisionRow(h, prep.body.sessionId);
-  // Recorded, not asserted either way: whether the served lesson teaches the assigned objective.
-  writeReceipt("observation-teacher-assigned-objective-not-steering", "learning-svc", TEST_FILE, {
+
+  // 2. teacherAlignment "off" -> disabled_by_policy; generic walk runs instead.
+  const famOff = await seedFamily(h, { grade: "6", label: "k127-path-off" });
+  const teacherOff = await seedTeacher(h, famOff);
+  await h.db.insert(h.dbm.learnerSettings).values({
+    learnerId: famOff.learnerId,
+    alignmentPreferences: { teacherAlignment: "off" },
+    updatedBy: famOff.parentId,
+  });
+  const createdOff = await call(h, teacherOff.teacherToken, "POST", "/api/learning/assignments", { title: "Coordinate plane", subject: "Math", learnerIds: [famOff.learnerId], objectiveSnapshot: assigned });
+  assert.equal(createdOff.status, 201, createdOff.raw.slice(0, 300));
+  const prepOff = await prepare(h, famOff, { tutorSlug: "nova", entrySource: "teacher_assigned", assignmentId: createdOff.body.id, assignmentVersion: createdOff.body.version });
+  assert.equal(prepOff.body.status, "ready", prepOff.raw.slice(0, 300));
+  assert.equal(prepOff.body.entry.objectiveBinding?.state, "disabled_by_policy");
+  assert.equal(prepOff.body.entry.objectiveBinding?.teacherAlignment, "off");
+  assert.equal(prepOff.body.entry.objectiveBinding?.classClaimAllowed, false);
+  const decisionOff = await decisionRow(h, prepOff.body.sessionId);
+  assert.notEqual(decisionOff.selectedSkillId, "ccss-math.5.G.A.1");
+
+  // 3. Unmapped skillId -> unbound; generic walk runs instead.
+  const famUnmapped = await seedFamily(h, { grade: "6", label: "k127-path-unmapped" });
+  const teacherUnmapped = await seedTeacher(h, famUnmapped);
+  const unmappedObj = { standardCode: "99.X.1", skillIds: ["ccss-math.not-in-graph"], objectiveText: "Unmapped topic", targetGrade: "6" };
+  const createdUnmapped = await call(h, teacherUnmapped.teacherToken, "POST", "/api/learning/assignments", { title: "Unmapped", subject: "Math", learnerIds: [famUnmapped.learnerId], objectiveSnapshot: unmappedObj });
+  assert.equal(createdUnmapped.status, 201, createdUnmapped.raw.slice(0, 300));
+  const prepUnmapped = await prepare(h, famUnmapped, { tutorSlug: "nova", entrySource: "teacher_assigned", assignmentId: createdUnmapped.body.id, assignmentVersion: createdUnmapped.body.version });
+  assert.equal(prepUnmapped.body.status, "ready", prepUnmapped.raw.slice(0, 300));
+  assert.equal(prepUnmapped.body.entry.objectiveBinding?.state, "unbound");
+  assert.deepEqual(prepUnmapped.body.entry.objectiveBinding?.matchedSkillIds, []);
+  const decisionUnmapped = await decisionRow(h, prepUnmapped.body.sessionId);
+  assert.notEqual(decisionUnmapped.selectedSkillId, "ccss-math.not-in-graph");
+
+  writeReceipt("acceptance-teacher-assigned-objective-steering", "learning-svc", TEST_FILE, {
     assignedObjective: assigned,
-    aReviewedLessonForItExists: "nova.coordinate-plane.v1 declares ccss-math.5.G.A.1",
-    served: { templateId: shell.templateId, graphSkillIds: shell.graphSkillIds, servedRole: shell.servedRole, lessonGoal: prep.body.lessonGoal },
+    served: { templateId: shell.templateId, graphSkillIds: shell.graphSkillIds, servedRole: shell.servedRole, objectiveBinding: prep.body.entry.objectiveBinding, lessonGoal: prep.body.lessonGoal },
     decision: { selectedSkillId: decision.selectedSkillId, reasonCodes: decision.selectionReasonCodes },
-    servedLessonTeachesAssignedObjective: (shell.graphSkillIds as string[]).includes(assigned.skillIds[0]!),
-    responseStateThatSaysSo: null,
+    alignmentOff: { objectiveBinding: prepOff.body.entry.objectiveBinding, selectedSkillId: decisionOff.selectedSkillId },
+    unmappedSkill: { objectiveBinding: prepUnmapped.body.entry.objectiveBinding, selectedSkillId: decisionUnmapped.selectedSkillId },
   });
 });

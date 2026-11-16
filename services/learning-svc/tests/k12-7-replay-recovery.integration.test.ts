@@ -40,6 +40,7 @@ import {
   approveRevision,
   bootHarness,
   call,
+  complete,
   prepare,
   runCorrect,
   seedFamily,
@@ -226,6 +227,7 @@ test("a newer assignment revision: the stale version is a typed 409; the in-flig
   const current = await start(2);
   assert.equal(current.body.status, "resume", "the in-flight session is offered, not silently replaced");
   assert.equal(current.body.resume.sessionId, v1.body.sessionId);
+  assert.equal(current.body.resume.assignmentVersion, 1, "D-14: resume offer reports the saved session's assignment revision");
   const inFlight = await storedShell(h, v1.body.sessionId);
   assert.equal(inFlight.entry.assignmentVersion, 1, "the saved session stays bound to the revision it was started under");
   assert.equal(inFlight.state.stepIndex, inFlight.lesson.steps.findIndex((s: any) => s.id === "ba4"), "its progress is intact");
@@ -245,14 +247,13 @@ test("a newer assignment revision: the stale version is a typed 409; the in-flig
   writeReceipt("case6-assignment-revision-recovery", "learning-svc", TEST_FILE, {
     startUnderRevision1: { status: v1.body.status, entryVersion: v1.body.entry.assignmentVersion },
     staleStartAfterRevision2: { http: stale.status, code: stale.body.code, currentVersion: stale.body.currentVersion },
-    startUnderRevision2: { status: current.body.status, offersSessionBoundToRevision: inFlight.entry.assignmentVersion, resumeCarriesAssignmentVersion: "assignmentVersion" in (current.body.resume ?? {}) },
+    startUnderRevision2: { status: current.body.status, offersSessionBoundToRevision: inFlight.entry.assignmentVersion, resumeAssignmentVersion: current.body.resume?.assignmentVersion ?? null },
     freshStartUnderRevision2: { status: fresh.body.status, entryVersion: fresh.body.entry.assignmentVersion, olderSessionStatus: "ABANDONED" },
     afterWithdraw: { http: afterWithdraw.status, code: afterWithdraw.body.code },
-    observation: "the resume offer does not say the saved session belongs to the older assignment revision",
   });
 });
 
-test("a permission change mid-session: withdrawn consent blocks resume (typed, work kept); restored consent resumes the same step; an unrelated adult gets 404", { skip: SKIP }, async () => {
+test("a permission change mid-session: withdrawn consent blocks resume, /answer, and /complete (work kept); restored consent resumes the same step; an unrelated adult gets 404", { skip: SKIP }, async () => {
   const fam = await seedFamily(h, { grade: "6", label: "k127-replay" });
   await approveRevision(h, fam);
   const prep = await prepare(h, fam, { tutorSlug: "nova" });
@@ -275,11 +276,17 @@ test("a permission change mid-session: withdrawn consent blocks resume (typed, w
   assert.deepEqual(whileBlocked.state.outcomes, saved.state.outcomes, "the saved work is untouched");
   assert.equal(whileBlocked.state.stepIndex, saved.state.stepIndex);
 
-  // OPEN GAP PIN (trace D-9) — recorded, not endorsed: the answer route does
-  // not re-check authority, so the open session still scores an answer.
+  // D-9 fixed: both /answer and /complete re-check authority and refuse with 409 authority_withdrawn while consent is withdrawn.
   const cur = whileBlocked.lesson.steps[whileBlocked.state.stepIndex];
   const answeredWhileWithdrawn = await answerStep(h, fam, sessionId, cur, correctAnswerFor(cur));
-  assert.equal(answeredWhileWithdrawn.status, 200, "D-9 (open gap): /answer is not gated on withdrawn authority");
+  assert.equal(answeredWhileWithdrawn.status, 409, "D-9: /answer is gated on withdrawn authority");
+  assert.equal(answeredWhileWithdrawn.body.code, "authority_withdrawn");
+  const completedWhileWithdrawn = await complete(h, fam, sessionId);
+  assert.equal(completedWhileWithdrawn.status, 409, "D-9: /complete is gated on withdrawn authority");
+  assert.equal(completedWhileWithdrawn.body.code, "authority_withdrawn");
+  const afterBlockedCalls = await storedShell(h, sessionId);
+  assert.deepEqual(afterBlockedCalls.state.outcomes, saved.state.outcomes, "the saved outcomes stay untouched after blocked /answer and /complete");
+  assert.equal(afterBlockedCalls.state.stepIndex, saved.state.stepIndex, "stepIndex stays untouched after blocked /answer and /complete");
 
   await h.db.delete(h.dbm.consents).where(h.orm.eq(h.dbm.consents.id, consent.id));
   const resumed = await prepare(h, fam, { tutorSlug: "nova", resumeSessionId: sessionId });
@@ -297,7 +304,8 @@ test("a permission change mid-session: withdrawn consent blocks resume (typed, w
     consentWithdrawn: {
       resume: { status: blocked.body.status, stateContext: blocked.body.stateContext, newSessions: 0 },
       savedWorkUntouched: true,
-      answerOnOpenSession: { http: answeredWhileWithdrawn.status, result: answeredWhileWithdrawn.body.result, openGap: "D-9" },
+      answerOnOpenSession: { http: answeredWhileWithdrawn.status, code: answeredWhileWithdrawn.body.code },
+      completeOnOpenSession: { http: completedWhileWithdrawn.status, code: completedWhileWithdrawn.body.code },
     },
     consentRestored: { status: resumed.body.status, sameSession: true, reconciliation: resumed.body.reconciliation },
     unrelatedAdult: { prepare: foreign.status, answer: foreignAnswer.status },

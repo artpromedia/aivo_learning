@@ -251,3 +251,53 @@ describe("challenge trim (unchanged behaviour, canonical home)", () => {
     }
   });
 });
+
+describe("D-6 & D-8 — fresh re-check and independent check isolation", () => {
+  const check = firstCheck(lesson);
+
+  it("uses an eligible freshRecheck item with its own root id when supplied (D-6)", () => {
+    const fresh: Step = {
+      ...check.step,
+      id: "fresh-alt-1",
+      prompt: "Brand new puzzle that checks the exact same objective",
+      simplePrompt: "New puzzle: pick the right answer",
+      choices: [{ t: "Forty-two", correct: true }, { t: "Fourteen" }, { t: "Twenty-four" }],
+    };
+    const state = stateAfterFailedCheck(check);
+    const plan = planContinuation({ lesson, state, step: check.step, result: "support", freshRecheck: fresh, now: T0 });
+    expect(plan?.kind).toBe("reteach");
+    const recheck = plan!.steps[2];
+    expect(recheck.id).toBe("fresh-alt-1~recheck");
+    expect(recheck.choices).toEqual(fresh.choices);
+    expect(plan!.state.reteach!.entries[0].recheckStepId).toBe("fresh-alt-1~recheck");
+  });
+
+  it("falls back to the same-item guided re-check when freshRecheck is already present or exposed (D-6)", () => {
+    const state = stateAfterFailedCheck(check);
+    const alreadyInLesson = lesson.steps.find((s) => s.id !== check.step.id && (s.choices?.length ?? 0) > 0)!;
+    const plan = planContinuation({ lesson, state, step: check.step, result: "support", freshRecheck: alreadyInLesson, now: T0 });
+    expect(plan!.steps[2].id).toBe(`${check.step.id}~recheck`);
+    expect(plan!.state.reteach!.entries[0].recheckStepId).toBe(`${check.step.id}~recheck`);
+  });
+
+  it("gives an adaptive independent_check fresh item its own root so prior exposure on the failed item does not stick (D-8)", async () => {
+    const { composeAdaptation, isItemExposed, markItemExposed } = await import("../src/adaptive-insertion.js");
+    const exposedState = markItemExposed(freshState(), check.step.id);
+    expect(isItemExposed(exposedState, check.step.id)).toBe(true);
+    expect(isItemExposed(exposedState, `${check.step.id}~recheck`)).toBe(true);
+    const fresh: Step = {
+      ...check.step,
+      id: "cl-fresh-1",
+      prompt: "Fresh independent item with distinct root",
+      choices: [{ t: "Correct fresh", correct: true }, { t: "Other" }],
+    };
+    const adapted = composeAdaptation(
+      { lesson, state: exposedState, step: check.step, freshCheck: fresh, canReadAloud: true },
+      { action: "independent_check", disposition: "apply", reasonCodes: ["item-answer-exposed"], exposesAnswer: false, strategyKey: null, detail: "" },
+      { nextPlanVersion: 1 },
+    );
+    expect(adapted).not.toBeNull();
+    expect(adapted!.insertedSteps[0].id).toBe("cl-fresh-1~a1-fresh-check");
+    expect(isItemExposed(exposedState, adapted!.insertedSteps[0].id)).toBe(false);
+  });
+});

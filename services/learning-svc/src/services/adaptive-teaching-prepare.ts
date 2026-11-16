@@ -36,13 +36,13 @@ type DbLike = any;
  * A met construct older than the freshness horizon reads as stale; a skipped
  * check contributes only unknowns (nothing is inferred from skipping).
  */
-export async function loadEntryCheckPrerequisiteEvidence(
+export async function loadEntryCheckPrerequisiteEvidenceWithMeta(
   db: DbLike,
   scope: { tenantId: string; learnerId: string; domain: string; conceptId: string; now: Date },
-): Promise<Map<string, PrerequisiteEvidenceStatus>> {
+): Promise<{ evidence: Map<string, PrerequisiteEvidenceStatus>; completedAt: Date | null }> {
   const out = new Map<string, PrerequisiteEvidenceStatus>();
   const policy = entryCheckPolicyFor(scope.domain, scope.conceptId);
-  if (!policy) return out;
+  if (!policy) return { evidence: out, completedAt: null };
   const [session] = await db
     .select({ id: entryCheckSessions.id, completedAt: entryCheckSessions.completedAt })
     .from(entryCheckSessions)
@@ -57,10 +57,11 @@ export async function loadEntryCheckPrerequisiteEvidence(
     )
     .orderBy(desc(entryCheckSessions.completedAt))
     .limit(1);
-  if (!session) return out;
+  if (!session) return { evidence: out, completedAt: null };
   const rows = await db.select().from(entryCheckEvidence).where(eq(entryCheckEvidence.sessionId, session.id));
-  const ageDays = session.completedAt
-    ? Math.floor((scope.now.getTime() - new Date(session.completedAt).getTime()) / 86_400_000)
+  const completedAt = session.completedAt ? new Date(session.completedAt) : null;
+  const ageDays = completedAt
+    ? Math.floor((scope.now.getTime() - completedAt.getTime()) / 86_400_000)
     : null;
   const stale = ageDays !== null && ageDays > PROGRESSION_POLICY.masteryFreshnessDays;
   for (const r of rows as Array<{ constructId: string; evidenceClass: string; validCount: number; correctCount: number }>) {
@@ -71,7 +72,14 @@ export async function loadEntryCheckPrerequisiteEvidence(
       : "unknown";
     out.set(skillId, st === "met" && stale ? "stale" : st);
   }
-  return out;
+  return { evidence: out, completedAt };
+}
+
+export async function loadEntryCheckPrerequisiteEvidence(
+  db: DbLike,
+  scope: { tenantId: string; learnerId: string; domain: string; conceptId: string; now: Date },
+): Promise<Map<string, PrerequisiteEvidenceStatus>> {
+  return (await loadEntryCheckPrerequisiteEvidenceWithMeta(db, scope)).evidence;
 }
 
 export interface PriorFrontierRow {

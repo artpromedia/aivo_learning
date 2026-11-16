@@ -1107,6 +1107,19 @@ export interface PrepareLessonResponse {
     assignmentVersion: number | null;
     intakeId: string | null;
     objective: Record<string, unknown> | null;
+    objectiveBinding?: {
+      state: "bound" | "bridge" | "unbound" | "disabled_by_policy";
+      reason: string | null;
+      teacherAlignment: "on" | "off";
+      matchedSkillIds: string[];
+      classClaimAllowed?: boolean;
+    } | null;
+  } | null;
+  /** D-5: whether a known prerequisite gap was served as prereq steps or left unserved. */
+  prerequisiteState?: {
+    status: "gap_known_unserved" | "served_bridge";
+    unservedSkillIds: string[];
+    servedSkillIds: string[];
   } | null;
   /** D05 progress rows (§16): warm-up + assignment n of m (target-role steps
    * only — bridge/warm-up work never increments it). */
@@ -1136,7 +1149,7 @@ export interface PrepareLessonResponse {
     resetsAt: string | null;
   } | null;
   /** Resume candidate offered alongside `status: "resume"`. */
-  resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
+  resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string; assignmentVersion?: number | null } | null;
   /**
    * Child-Profile Adaptive Teaching pack (A01/R6): whether this serve is
    * qualified target instruction or labelled unqualified practice, and which

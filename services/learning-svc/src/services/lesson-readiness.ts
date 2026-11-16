@@ -28,6 +28,8 @@ import {
   templateBindsSkill,
   type LessonTemplate,
 } from "@aivo/lesson-shell";
+import { walkPrerequisites } from "@aivo/pedagogy";
+import { bandIndexForWalk, walkGraphFor } from "./adaptive-lesson-planner.js";
 import { resolveGradeTargets } from "./grade-target.js";
 import { probeDeliveryLevel, type PlacementProbeContext } from "./placement-probe.js";
 import { authoredLessonPreference, decideNextSkill } from "./skill-sequencer.js";
@@ -142,6 +144,12 @@ export interface LessonReadinessInput {
    * (selectStudioPracticeForEmptyGrade reads the same grade rule).
    */
   studioPracticeLessons?: boolean;
+  /**
+   * K12-7 D-11: true when support readiness evaluated to blocked_recoverable
+   * (for example, TTS required by the learner's accessibility profile while
+   * clientCapabilities declares tts: false).
+   */
+  supportNotReady?: boolean;
   now: Date;
 }
 
@@ -226,14 +234,45 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
       ) ?? null
     : null;
 
+  // D-12: when the target itself has no authored in-band template, /prepare
+  // checks whether an inLessonBridge prerequisite binds an authored template
+  // for this tutor. Mirror that check here so the hub and /prepare agree.
+  const boundBridgeTemplate =
+    !boundTemplate && target && gradeTarget && deliveryBand
+      ? (() => {
+          const walk = walkPrerequisites({
+            targetSkillId: target.skillId,
+            graph: walkGraphFor(input.subject),
+            evidence: new Map([...input.masteredSkillIds].map((id) => [id, "met" as const])),
+            reportedFloorIndex: bandIndexForWalk(deliveryBand),
+            bandIndexOf: bandIndexForWalk,
+            targetNeedsDiagnosis: !input.masteredSkillIds.has(target.skillId),
+          });
+          const tutorTemplates = getTemplatesForTutor(input.tutorSlug).filter((t) => !t.studioPractice);
+          for (const item of walk.inLessonBridge) {
+            const match = tutorTemplates.find((t) =>
+              templateBindsSkill(t, {
+                id: item.skillId,
+                title: item.title,
+                gradeBand: item.gradeBand || "",
+                standardCode: item.standardCode,
+              } as never),
+            );
+            if (match) return match;
+          }
+          return null;
+        })()
+      : null;
+
   const generationOn = input.scriptMode !== "authored_only";
-  const inventory: ReadinessV2["inventory"] = boundTemplate
-    ? "authored"
-    : input.certifiedAvailable
-      ? "certified"
-      : generationOn
-        ? "generated_eligible"
-        : "none";
+  const inventory: ReadinessV2["inventory"] =
+    boundTemplate || boundBridgeTemplate
+      ? "authored"
+      : input.certifiedAvailable
+        ? "certified"
+        : generationOn
+          ? "generated_eligible"
+          : "none";
 
   // "preparing" means a REAL durable job, never an env flag (F02 defect 2).
   const activePreparation =
@@ -283,12 +322,15 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
   } else if (!input.baselineCompleted && !input.placementDeferred) {
     state = "unavailable";
     reasons.push("baseline_required");
+  } else if (input.supportNotReady) {
+    state = "unavailable";
+    reasons.push("support_not_ready");
   } else if (probeLevel) {
     // The serve authority would serve a placement probe for this cell right
     // now, so the hub may not claim anything less than ready (F02: the hub
     // and the serve can never disagree about the same cell).
     state = "ready";
-  } else if (boundTemplate) {
+  } else if (boundTemplate || boundBridgeTemplate) {
     state = "ready";
   } else if (inventory === "certified") {
     // A certified script promoted for this exact cell serves without a
@@ -336,6 +378,8 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
         baselineCompleted: input.baselineCompleted,
         // Only when true, so every existing cell keeps its etag.
         ...(placementDeferred ? { placementDeferred } : {}),
+        ...(input.supportNotReady ? { supportNotReady: true } : {}),
+        ...(boundBridgeTemplate ? { bridgeTemplateId: boundBridgeTemplate.id } : {}),
         consentReady: input.consentReady,
         certifiedAvailable: input.certifiedAvailable ?? null,
         servingCellState: input.servingDecision?.cellState ?? null,
@@ -377,7 +421,7 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
           : "none";
   const nextLessonTitle =
     state === "ready"
-      ? boundTemplate?.lesson.title ?? target?.title ?? null
+      ? (boundTemplate ?? boundBridgeTemplate)?.lesson.title ?? target?.title ?? null
       : state === "practice_only"
         ? inBand[0]?.lesson.title ?? (practiceForTarget ?? practiceInGrade[0])?.lesson.title ?? null
         : state === "preparing"

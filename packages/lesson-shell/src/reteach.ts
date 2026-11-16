@@ -27,6 +27,8 @@
  */
 import type { AnswerResult, Lesson, LessonShellState, Step } from "./types.js";
 import { isChallengeStep } from "./compose.js";
+import { isItemExposed, rootItemId } from "./adaptive-insertion.js";
+import { scoredAnswersOfSteps, teachingShowsAnswer } from "./teaching-isolation.js";
 
 /** Why the check failed, derived from evidence already in the session state. */
 export const CHECK_FAILURE_TYPES = [
@@ -155,8 +157,10 @@ export function composeReteachSteps(input: {
   lesson: Lesson;
   failedStep: Step;
   diagnosis: CheckFailureDiagnosis;
+  freshRecheck?: Step | null;
+  state?: LessonShellState;
 }): Step[] | null {
-  const { lesson, failedStep, diagnosis } = input;
+  const { lesson, failedStep, diagnosis, freshRecheck, state } = input;
   const teachSource = findTeachStep(lesson, failedStep.id);
   const anotherWay = failedStep.anotherWay ?? teachSource?.anotherWay ?? null;
   const deepestHint = failedStep.hints.length > 0 ? failedStep.hints[failedStep.hints.length - 1] : null;
@@ -200,14 +204,24 @@ export function composeReteachSteps(input: {
       }
     : null;
 
-  // Reassess the SAME objective: same content, same mastery weight, fresh id.
+  // Reassess the SAME objective: use a fresh, unexposed, non-leaked item
+  // when one is available (D-6), otherwise fall back to re-checking the
+  // same root item (which stays marked exposed / guided).
   // The first hint is penalty-free — a fair second look, not a lowered bar.
+  const canUseFreshRecheck =
+    Boolean(freshRecheck) &&
+    (!state || !isItemExposed(state, freshRecheck!.id)) &&
+    !lesson.steps.some((s) => rootItemId(s.id) === rootItemId(freshRecheck!.id)) &&
+    !teachingShowsAnswer(lesson, scoredAnswersOfSteps(lesson, [freshRecheck!]));
+  const recheckSource = canUseFreshRecheck ? freshRecheck! : failedStep;
   const recheck: Step = {
-    ...failedStep,
-    id: `${failedStep.id}~recheck`,
-    prompt: failedStep.simplePrompt ?? failedStep.prompt,
+    ...recheckSource,
+    id: `${rootItemId(recheckSource.id)}~recheck`,
+    prompt: recheckSource.simplePrompt ?? recheckSource.prompt,
     noHintPenalty: true,
     isCheck: true,
+    ...(failedStep.objectiveRole ? { objectiveRole: failedStep.objectiveRole } : {}),
+    ...(failedStep.constructId ? { constructId: failedStep.constructId } : {}),
     brainWhy: "Same skill, fresh try — you've got a new way to see it now.",
   };
 
@@ -265,9 +279,10 @@ export function planContinuation(input: {
   state: LessonShellState;
   step: Step;
   result: AnswerResult;
+  freshRecheck?: Step | null;
   now: Date;
 }): ContinuationPlan | null {
-  const { lesson, state, step, result, now } = input;
+  const { lesson, state, step, result, freshRecheck, now } = input;
 
   // teaching-program/v1 contingent reteach: a guided task with an authored
   // misconception branch that the learner did not get on the first try
@@ -305,9 +320,10 @@ export function planContinuation(input: {
     !step.id.endsWith("~recheck")
   ) {
     const diagnosis = diagnoseCheckFailure(state, step);
-    const reteachSteps = composeReteachSteps({ lesson, failedStep: step, diagnosis });
+    const reteachSteps = composeReteachSteps({ lesson, failedStep: step, diagnosis, freshRecheck, state });
     if (reteachSteps) {
       const remaining = lesson.steps.slice(state.stepIndex);
+      const recheckStep = reteachSteps[reteachSteps.length - 1]!;
       return {
         kind: "reteach",
         steps: [...reteachSteps, ...remaining],
@@ -317,7 +333,7 @@ export function planContinuation(input: {
           skillCode: lesson.skillCode,
           diagnosis: diagnosis.type,
           at: now.toISOString(),
-          recheckStepId: `${step.id}~recheck`,
+          recheckStepId: recheckStep.id,
         }),
       };
     }

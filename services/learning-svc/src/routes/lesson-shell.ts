@@ -105,6 +105,8 @@ import {
   adaptiveLedgerOf,
   applyAdaptation,
   isItemExposed,
+  markItemExposed,
+  rootItemId,
   applyTeachingEvent,
   isTeachingShellEventType,
   teachingLedgerOf,
@@ -119,6 +121,8 @@ import {
   RESPONSE_METHODS,
   resumeShell,
   scoreAnswer,
+  scoredAnswersOfSteps,
+  standardRenderProfile,
   getTemplateById,
   getTemplatesForTutor,
   allowedGradeRange,
@@ -317,6 +321,7 @@ import {
 import {
   conceptTargetFrom,
   loadEntryCheckPrerequisiteEvidence,
+  loadEntryCheckPrerequisiteEvidenceWithMeta,
   loadPriorWalk,
   persistPrerequisiteFrontier,
   servedCurriculumFromContext,
@@ -324,7 +329,8 @@ import {
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
 import { learnerMayNameClassGoal, learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
-import { conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
+import { conceptBundleById, conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
+import { readTeacherAlignmentPolicy } from "../services/objective-skill-mapping.js";
 import {
   adaptiveContextFor,
   CLIENT_ADAPT_SIGNALS,
@@ -508,6 +514,13 @@ export interface ShellSessionData {
       assignmentVersion: number | null;
       intakeId: string | null;
       objective: Record<string, unknown> | null;
+      objectiveBinding?: {
+        state: "bound" | "bridge" | "unbound" | "disabled_by_policy";
+        reason: string | null;
+        teacherAlignment: "on" | "off";
+        matchedSkillIds: string[];
+        classClaimAllowed?: boolean;
+      } | null;
     } | null;
   };
   [key: string]: unknown;
@@ -853,14 +866,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         "List the 14 tutor shell definitions (+ homework mode); with ?learnerId= each tutor carries its per-learner readiness",
       querystring: {
         type: "object",
-        properties: { learnerId: { type: "string" } },
+        properties: { learnerId: { type: "string" }, clientCapabilities: { type: "string" } },
       },
-      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE },
     },
   }, async (request, reply) => {
-    const { learnerId } = (request.query ?? {}) as { learnerId?: string };
+    const { learnerId, clientCapabilities: clientCapabilitiesRaw } = (request.query ?? {}) as {
+      learnerId?: string;
+      clientCapabilities?: string;
+    };
     const base = { tutors: listTutorShells(), homework: HOMEWORK_SHELL };
     if (!learnerId) return base;
+
+    let tutorsClientCapabilities: ReturnType<typeof capabilitiesOrNull> = null;
+    if (typeof clientCapabilitiesRaw === "string" && clientCapabilitiesRaw.trim().length > 0) {
+      let decoded: unknown;
+      try {
+        decoded = JSON.parse(clientCapabilitiesRaw);
+      } catch {
+        return reply.code(400).send({ error: "invalid_client_capabilities", code: "invalid_client_capabilities" });
+      }
+      const capParse = clientCapabilitiesSchema.safeParse(decoded);
+      if (!capParse.success) {
+        return reply.code(400).send({ error: "invalid_client_capabilities", code: "invalid_client_capabilities", issues: capParse.error.issues });
+      }
+      tutorsClientCapabilities = capabilitiesOrNull(capParse.data);
+    }
 
     // IX01 item 5 (BX03/BX05): per-tutor readiness for the hub. A PROJECTION
     // from the learner's placement bands, the authored catalogue and the
@@ -896,7 +927,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // (decideLessonReadiness) turns them into the per-tutor verdict for BOTH
     // this projection and /prepare's empty-cell ordering.
     const [tutorsBrainRow] = await db
-      .select({ approvalStatus: brainStates.approvalStatus })
+      .select({ approvalStatus: brainStates.approvalStatus, activeAccommodations: brainStates.activeAccommodations })
       .from(brainStates)
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(desc(brainStates.version))
@@ -927,6 +958,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             tutorsBrainRow.approvalStatus === "approved" ||
             tutorsBrainRow.approvalStatus === "amended"),
       );
+    const tutorsAccessibilityPrefs = tutorsClientCapabilities
+      ? await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger)
+      : null;
+    const tutorsExplainerPlanned = tutorsClientCapabilities
+      ? await lessonExplainersEnabledForTenant(db, access.tenantId)
+      : false;
+    const governedLookupForTutors = (
+      tutorsProfileLookup.status === "approved" ? tutorsProfileLookup : { status: "none_on_file" }
+    ) as Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
+    const tutorsBrainAccommodations = ((tutorsBrainRow?.activeAccommodations as string[] | undefined) ?? []);
     const [tutorsProfileRow] = await db
       .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
       .from(learnerProfiles)
@@ -1049,14 +1090,39 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // the decision itself computes — resolve the objective first, then
         // decide again with the matching durable record.
         const firstPass = decideLessonReadiness(baseInput);
+        let supportNotReady = false;
+        if (tutorsClientCapabilities && tutorsProfileLookup.status !== "authority_withdrawn" && tutorsBrainRow) {
+          const tutorSupports = resolveSessionSupports({
+            lookup: governedLookupForTutors,
+            tutorSlug: slug,
+            skillCode: firstPass.readinessV2.objective?.id ?? null,
+            activeAccommodations: tutorsBrainAccommodations,
+            accessPlan: null,
+            prefs: tutorsAccessibilityPrefs,
+          });
+          const tutorRenderProf = enforceRequiredRenderFlags(standardRenderProfile(), tutorSupports.supports);
+          const tutorDescribedVariant =
+            Boolean((tutorsAccessibilityPrefs as { audioFirst?: unknown } | null)?.audioFirst) ||
+            requiredKeysOf(tutorSupports).includes("audio_description");
+          const supportReadiness = reevaluateReadiness({
+            supports: tutorSupports.supports,
+            renderProfile: tutorRenderProf,
+            explainerServed: tutorsExplainerPlanned,
+            describedVariant: tutorDescribedVariant,
+            clientCapabilities: tutorsClientCapabilities,
+            adultAttestations: [],
+          });
+          supportNotReady = supportReadiness.status === "blocked_recoverable";
+        }
         const preparation = preparationFor(
           preparationRows,
           slug,
           firstPass.readinessV2.objective?.id ?? null,
         );
-        const decision = preparation
-          ? decideLessonReadiness({ ...baseInput, preparation })
-          : firstPass;
+        const decision =
+          preparation || supportNotReady
+            ? decideLessonReadiness({ ...baseInput, preparation, supportNotReady })
+            : firstPass;
         // IX03: the child's own read carries no band (the frozen field is
         // nullable); the parent's hub keeps the child's delivery level.
         readinessByTutor[slug] = {
@@ -1694,6 +1760,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       intakeId: string | null;
       objective: Record<string, unknown> | null;
       homeworkItem?: HomeworkSourceItemSnapshot | null;
+      objectiveBinding?: NonNullable<PrepareLessonResponse["entry"]>["objectiveBinding"];
     } | null = null;
     if (body.entrySource === "teacher_assigned" || body.entrySource === "homework_upload") {
       const resolution = await resolveAssignmentEntry(db, {
@@ -2262,6 +2329,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stepIndex: resumed.state.stepIndex,
             lessonTitle: resumed.lesson.title,
             savedAt: resumed.state.pausedAt ?? resumed.state.clockAt,
+            assignmentVersion: resumed.entry?.assignmentVersion ?? null,
           },
           supports: projectSupportsForClient(resumed.supportLedger!),
           profileStatus: profileLookup.status,
@@ -2350,6 +2418,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           stepIndex: s.state.stepIndex,
           lessonTitle: s.lesson.title,
           savedAt: s.state.pausedAt ?? s.state.clockAt,
+          assignmentVersion: s.entry?.assignmentVersion ?? null,
         },
       });
     } else if (resumable && body.startFresh) {
@@ -2586,6 +2655,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let priorFrontier: PriorFrontierRow | null = null;
     /** Profile Visibility & Recap pack: the task's support plan (resolved after planning). */
     let taskSupports = { supports: earlySupports, subjectSlug: null as string | null };
+    let prerequisiteState: PrepareLessonResponse["prerequisiteState"] = null;
+    let assignmentSteeringMeta: {
+      teacherAlignment: "on" | "off";
+      matchedSkillIds: string[];
+    } | null = null;
     try {
       const recent = await db
         .select({
@@ -2660,15 +2734,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         for (const [id, st] of skillEvidence) prerequisiteEvidence.set(id, prerequisiteEvidenceFromSkillState(st.status));
         if (conceptTarget) {
           try {
-            const fromEntryCheck = await loadEntryCheckPrerequisiteEvidence(db, {
+            const fromEntryCheckMeta = await loadEntryCheckPrerequisiteEvidenceWithMeta(db, {
               tenantId,
               learnerId,
               domain: canonicalSubjectKey(identity.subject) ?? identity.subject,
               conceptId: conceptTarget.conceptId,
               now,
             });
-            for (const [id, st] of fromEntryCheck) {
-              if (!prerequisiteEvidence.has(id) || prerequisiteEvidence.get(id) === "unknown") prerequisiteEvidence.set(id, st);
+            for (const [id, st] of fromEntryCheckMeta.evidence) {
+              const sessionEv = skillEvidence.get(id);
+              const sessionLatestMs = sessionEv?.latestAt ? Date.parse(sessionEv.latestAt) : NaN;
+              const entryCompletedMs = fromEntryCheckMeta.completedAt?.getTime() ?? NaN;
+              if (
+                !skillEvidence.has(id) ||
+                (!Number.isNaN(entryCompletedMs) && !Number.isNaN(sessionLatestMs) && sessionLatestMs < entryCompletedMs)
+              ) {
+                prerequisiteEvidence.set(id, st);
+              }
             }
           } catch (err) {
             learningRouteLog.logger.warn({ event: "lesson_shell.entry_check_evidence_read_failed", err }, "entry-check evidence unreadable; those prerequisites stay unknown (never assumed met)");
@@ -2697,6 +2779,46 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           );
         }
         const gapSkillIds = new Set([...prerequisiteEvidence].filter(([, st]) => st === "gap").map(([id]) => id));
+        // D-7: when a teacher-assigned start names verified graph skill ids and
+        // no higher-precedence target (holiday, published canonical, concept,
+        // intake, open-topic) is set, steer the planner when teacherAlignment is on.
+        let assignmentCanonicalTarget: Parameters<typeof planAdaptiveLesson>[0]["canonicalCurriculumTarget"] = null;
+        if (
+          assignmentEntry?.entrySource === "teacher_assigned" &&
+          !holidayLaunch &&
+          !targetBundle.canonicalForPlanner &&
+          !conceptTarget &&
+          !intakeObjectiveSkillId &&
+          !openTopicText
+        ) {
+          const teacherPolicy = await readTeacherAlignmentPolicy(db, { tenantId, learnerId });
+          const obj = (assignmentEntry.objective ?? {}) as Record<string, unknown>;
+          const rawSkillIds = Array.isArray(obj.skillIds)
+            ? (obj.skillIds as unknown[]).filter((s): s is string => typeof s === "string" && s.length > 0)
+            : [];
+          const subjectGraph = walkGraphFor(identity.subject);
+          const matchedSkillIds = rawSkillIds.filter((id) => subjectGraph.has(id));
+          assignmentSteeringMeta = {
+            teacherAlignment: teacherPolicy.teacherAlignment,
+            matchedSkillIds,
+          };
+          if (teacherPolicy.teacherAlignment !== "off" && matchedSkillIds.length > 0) {
+            assignmentCanonicalTarget = {
+              curriculumVersionId: assignmentEntry.assignmentId ?? "teacher_assignment",
+              unitId: null,
+              unitTitle: null,
+              objectiveId: assignmentEntry.assignmentId,
+              objectiveText: typeof obj.objectiveText === "string" ? obj.objectiveText : null,
+              standardCodes: typeof obj.standardCode === "string" && obj.standardCode ? [obj.standardCode] : [],
+              framework: null,
+              gradeTarget: typeof obj.targetGrade === "string" && obj.targetGrade ? obj.targetGrade : (learnerRow.gradeLevel ?? null),
+              sourceType: "teacher_uploaded_plan",
+              skillRefs: matchedSkillIds,
+              mappingStatus: "confirmed",
+              unboundReason: null,
+            };
+          }
+        }
         const planInput: Parameters<typeof planAdaptiveLesson>[0] = {
           learnerId,
           tenantId,
@@ -2728,7 +2850,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 sourceType: targetBundle.canonicalForPlanner?.sourceType ?? "teacher_uploaded_plan",
                 skillRefs: [],
               }
-            : targetBundle.canonicalForPlanner,
+            : (assignmentCanonicalTarget ?? targetBundle.canonicalForPlanner),
           // BX08: a break-mode target walks its preview band (one step ahead
           // of the child's own level); BX10: the state's order sets the focus
           // when the ZIP tier won and nothing published shaped the target.
@@ -3888,6 +4010,79 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ...provenance,
         qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingAttachment: composed.teachingAttachment }),
       };
+      // D-5: when the prerequisite frontier identifies a known gap (`action === "teach"`),
+      // enact it by injecting reviewed prerequisite teaching + check steps into the
+      // lesson when the bundle carries them, or truthfully record `gap_known_unserved`.
+      const teachFrontier = (adaptivePlan?.prerequisiteWalk?.frontier ?? []).filter((f) => f.action === "teach");
+      if (teachFrontier.length > 0) {
+        const prereqTeachingMap = new Map((conceptBundle?.prerequisiteTeaching ?? []).map((p) => [p.skillId, p]));
+        const injectedSteps: Step[] = [];
+        const servedSkillIds: string[] = [];
+        const unservedSkillIds: string[] = [];
+        const alreadyCheckedSkills = new Set(
+          composed.lesson.steps.map((s) => s.constructId).filter((id): id is string => typeof id === "string"),
+        );
+        for (const f of teachFrontier) {
+          const p = prereqTeachingMap.get(f.skillId);
+          if (!p) {
+            if (servedGraphSkillIds.includes(f.skillId)) {
+              servedSkillIds.push(f.skillId);
+            } else {
+              unservedSkillIds.push(f.skillId);
+            }
+            continue;
+          }
+          if (alreadyCheckedSkills.has(p.skillId)) {
+            servedSkillIds.push(p.skillId);
+            continue;
+          }
+          const checkStep: Step = {
+            ...p.check,
+            id: `${p.check.id}~prereq-check`,
+            objectiveRole: "bridge",
+            constructId: p.skillId,
+            isCheck: true,
+            purpose: "independent_check",
+          };
+          if (teachingShowsAnswer(composed.lesson, scoredAnswersOfSteps(composed.lesson, [checkStep]))) {
+            unservedSkillIds.push(f.skillId);
+            continue;
+          }
+          const teachStep: Step = {
+            id: `${p.check.id}~prereq-teach`,
+            stage: "learn",
+            kind: "teach",
+            title: "Let's build one idea that will help with this",
+            prompt: p.title,
+            chunks: p.chunks,
+            hints: [],
+            objectiveRole: "bridge",
+            brainWhy: "This idea is a building block for the question you were on.",
+          };
+          injectedSteps.push(teachStep, checkStep);
+          servedSkillIds.push(p.skillId);
+        }
+        if (injectedSteps.length > 0) {
+          const insertIdx = composed.lesson.steps.findIndex((s) => s.stage !== "ready");
+          const at = insertIdx >= 0 ? insertIdx : Math.max(0, composed.lesson.steps.length - 1);
+          composed = {
+            ...composed,
+            lesson: {
+              ...composed.lesson,
+              steps: [
+                ...composed.lesson.steps.slice(0, at),
+                ...injectedSteps,
+                ...composed.lesson.steps.slice(at),
+              ],
+            },
+          };
+        }
+        prerequisiteState = {
+          status: servedSkillIds.length > 0 ? "served_bridge" : "gap_known_unserved",
+          unservedSkillIds,
+          servedSkillIds,
+        };
+      }
       // Generated serves reuse the cache row's hash; authored serves hash
       // the authored template — provenance is never blank.
       servedContentHash = provenance.contentHash ?? lessonContentHash(template);
@@ -4145,6 +4340,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // D-7: record whether a teacher-assigned objective steered this session, was
+    // left unbound, or was disabled by the learner/tenant alignment policy.
+    if (assignmentEntry?.entrySource === "teacher_assigned" && assignmentSteeringMeta) {
+      const { teacherAlignment, matchedSkillIds } = assignmentSteeringMeta;
+      if (teacherAlignment === "off") {
+        assignmentEntry.objectiveBinding = {
+          state: "disabled_by_policy",
+          reason: "teacher_alignment_off",
+          teacherAlignment,
+          matchedSkillIds,
+          classClaimAllowed: false,
+        };
+      } else if (matchedSkillIds.length === 0 || contractConformance?.servedRole === "unbound") {
+        assignmentEntry.objectiveBinding = {
+          state: "unbound",
+          reason: matchedSkillIds.length === 0 ? "no_graph_skill_match" : "no_lesson_for_objective",
+          teacherAlignment,
+          matchedSkillIds,
+          classClaimAllowed: false,
+        };
+      } else {
+        const bindingState =
+          adaptivePlan?.objectiveBinding?.state ??
+          (contractConformance?.servedRole === "bridge"
+            ? "bridge"
+            : contractConformance?.servedRole === "target"
+              ? "bound"
+              : "unbound");
+        assignmentEntry.objectiveBinding = {
+          state: bindingState,
+          reason: null,
+          teacherAlignment,
+          matchedSkillIds,
+          classClaimAllowed: bindingState !== "unbound" && Boolean(adaptivePlan?.objectiveBinding?.classClaimAllowed),
+        };
+      }
+    }
+
     // WS8 E — the learner-safe goal card: the objective in learner words and
     // the ONE learner-visible trace of a bridge ("quick warm-up first").
     // Never a grade label, never "below level". Absent when no plan exists.
@@ -4171,6 +4404,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // practice — never "Find and verify inverse functions" above a
       // comparing-fractions lesson. Adult surfaces keep the full contract
       // (it rides quality_gate_result).
+      // D-13: an unbound serve must also suppress bridge/warmUp fields so
+      // practice lessons never leak the unserved target's bridge metadata.
       const servedRole = contractConformance?.servedRole ?? null;
       const boundServe = servedRole === "target" || servedRole === "bridge";
       lessonGoal = {
@@ -4187,15 +4422,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // title is then the trace, so the card never claims an objective the
         // lesson doesn't teach without saying a warm-up comes first
         // (launch red-team review, confirmed P2).
-        warmUp: warmUps.length
-          ? warmUps.join(" · ")
-          : servedRole === "bridge"
-            ? composed.lesson.title
-            : null,
+        warmUp: boundServe
+          ? (warmUps.length
+              ? warmUps.join(" · ")
+              : servedRole === "bridge"
+                ? composed.lesson.title
+                : null)
+          : null,
         role: servedRole,
         supports,
-        bridgeKind: bridgeDesc?.kind ?? null,
-        plannedSessions: bridgeDesc?.plannedSessions ?? null,
+        bridgeKind: boundServe ? (bridgeDesc?.kind ?? null) : null,
+        plannedSessions: boundServe ? (bridgeDesc?.plannedSessions ?? null) : null,
       };
     }
     if (openTopicServe && adaptivePlan) {
@@ -4499,6 +4736,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         teachingSegmentText: teachingSegmentTextOf(composed.lesson),
       },
     };
+
+    if (prerequisiteState) curriculumProvenanceBlob.prerequisiteState = prerequisiteState;
+    if (assignmentEntry?.objectiveBinding) curriculumProvenanceBlob.assignmentObjectiveBinding = assignmentEntry.objectiveBinding;
 
     // Session insert + the mandatory lesson.source_served outbox event share
     // ONE transaction (ADR 0011 §6): the source event exists iff the session
@@ -4965,6 +5205,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // D05: entry provenance + progress rows (warm-up / assignment n of m;
       // target-role steps only — bridge work never increments it).
       entry: assignmentEntry,
+      prerequisiteState,
       progress: progressFor(sessionData.lessonShell),
       // WS8 E: learner-safe goal + warm-up chip (null when no plan was built).
       lessonGoal,
@@ -5036,6 +5277,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
     if (!shellData.lesson.steps.some((s) => s.id === body.stepId)) {
       return reply.code(404).send({ error: "unknown_step", stepId: body.stepId });
+    }
+    const authLookup = await lookupGoverningProfile(db, { tenantId: access.tenantId, learnerId: row.learnerId });
+    if (authLookup.status === "authority_withdrawn") {
+      return reply.code(409).send({
+        error: "authority_withdrawn",
+        code: "authority_withdrawn",
+        reason: authLookup.reason,
+      });
+    }
+    if (authLookup.status === "temporarily_unavailable") {
+      return reply.code(503).send({
+        error: "profile_temporarily_unavailable",
+        code: "profile_temporarily_unavailable",
+        retryable: true,
+      });
     }
 
     // C04: ONE durable commit per attempt. The session row is locked for the
@@ -5429,12 +5685,28 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // to the deterministic ADAPT/RETEACH sequence (reteach through another
         // modality, then reassess the same objective); repeated struggle trims
         // challenge steps. One decision, shared with the web runtime.
+        // D-6: a solve-together reveal exposes this item's answer key, so any
+        // verbatim re-check (when no fresh unexposed item is available) stays
+        // marked exposed / guided rather than masquerading as independent.
+        const stateWithExposure =
+          outcome.result === "support" && revealFor(step) !== null
+            ? markItemExposed(applied.state, step.id)
+            : applied.state;
+        const freshRecheckCandidates = current.concept?.bundleId
+          ? conceptBundleById(current.concept.bundleId)?.freshChecks ?? []
+          : [];
+        const freshRecheck =
+          freshRecheckCandidates.find(
+            (c) =>
+              !lesson.steps.some((s) => rootItemId(s.id) === rootItemId(c.id)) &&
+              !isItemExposed(stateWithExposure, c.id),
+          ) ?? null;
         let replacementSteps: Step[] | null = null;
         let nextLesson = lesson;
-        let finalState = applied.state;
+        let finalState = stateWithExposure;
         let contPlan: ReturnType<typeof planContinuation> = null;
         if (!applied.completedLesson && outcome.advance) {
-          contPlan = planContinuation({ lesson, state: applied.state, step, result: outcome.result, now: new Date() });
+          contPlan = planContinuation({ lesson, state: stateWithExposure, step, result: outcome.result, freshRecheck, now: new Date() });
           if (contPlan) {
             replacementSteps = contPlan.steps;
             finalState = contPlan.state;
@@ -5744,10 +6016,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // Request 4: the example was shown, so an answer to this speak step
           // is modelled practice from now on (¼ "shown" credit, guided,
           // `answer_exposed_by_support`), across resumes, never independent.
-          const ledger = adaptiveLedgerOf(state);
-          if (!ledger.exposedItemIds.includes(step.id)) {
-            state = { ...state, adaptive: { ...ledger, exposedItemIds: [...ledger.exposedItemIds, step.id] } };
-          }
+          state = markItemExposed(state, step.id);
         }
         state = tickClock(state, now);
         await saveShell(tx, sessionId, locked, { ...shellData, state });
@@ -5775,8 +6044,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // (`answer_exposed_by_support`) and credited as supported, never
             // as independent work — across resumes and representations.
             if (support.kind === "show_me") {
-              const ledger = adaptiveLedgerOf(state);
-              state = { ...state, adaptive: { ...ledger, exposedItemIds: [...new Set([...ledger.exposedItemIds, step.id])] } };
+              state = markItemExposed(state, step.id);
             }
           }
           break;
@@ -6181,8 +6449,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // the adaptive ledger too, so no later policy treats it as fresh.
         next = support.assistanceKind === "accommodation" ? tickClock(next, now) : recordHint(next, now, next.hintLevel + 1);
         if (effect.exposesAnswer) {
-          const ledger = adaptiveLedgerOf(next);
-          next = { ...next, adaptive: { ...ledger, exposedItemIds: [...new Set([...ledger.exposedItemIds, step.id])] } };
+          next = markItemExposed(next, step.id);
         }
         await saveShell(tx, sessionId, locked, { ...shellData, state: next });
         await recordShellEventStrict(tx, {
@@ -6466,7 +6733,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "completeLessonShellSession",
       summary: "Close the lesson: reconcile usage, roll mastery into brain/gradebook/BKT, persist the session summary",
       body: LOOSE,
-      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE, 503: LOOSE },
     },
     // P04: ANY exception the handler throws outside the claim's own catch
     // (a read, the summary build, a post-claim step) answers the same typed,
@@ -6503,6 +6770,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    const authLookup = await lookupGoverningProfile(db, { tenantId: access.tenantId, learnerId: row.learnerId });
+    if (authLookup.status === "authority_withdrawn") {
+      return reply.code(409).send({
+        error: "authority_withdrawn",
+        code: "authority_withdrawn",
+        reason: authLookup.reason,
+      });
+    }
+    if (authLookup.status === "temporarily_unavailable") {
+      return reply.code(503).send({
+        error: "profile_temporarily_unavailable",
+        code: "profile_temporarily_unavailable",
+        retryable: true,
+      });
+    }
 
     at("build_summary");
     const alreadyCompleted = row.status === "COMPLETED";
@@ -6958,9 +7241,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // sequencer's mastered/recent evidence and the upward rule's
             // snapshots read the same ids the planner walks. Sessions with
             // no graph annotation keep the legacy display key.
-            masteryAfter: Object.fromEntries(
-              evidenceKeying.masteryAfterKeys.map((k) => [k, independentMasteryEstimate(shellData.lesson, state)]),
-            ),
+            masteryAfter: {
+              ...Object.fromEntries(
+                evidenceKeying.masteryAfterKeys.map((k) => [k, independentMasteryEstimate(shellData.lesson, state)]),
+              ),
+              ...(!evidenceKeying.practiceOnly
+                ? Object.fromEntries(
+                    [...perSkill.entries()]
+                      .filter(([skillId, s]) => s.n > 0 && !evidenceKeying.masteryAfterKeys.includes(skillId))
+                      .map(([skillId, s]) => [skillId, Math.round((s.correct / s.n) * 100)]),
+                  )
+                : {}),
+            },
             // A quarantined completion is SAVED WORK: its lesson-completed
             // event is suppressed below, so no XP is ever awarded for it —
             // advertising stars×10 here showed learners XP that nothing

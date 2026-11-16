@@ -169,16 +169,12 @@ test("a required support the client cannot deliver: prepare refuses with support
   assert.equal(prep.body.status, "support_unavailable", prep.raw.slice(0, 300));
   assert.equal(prep.body.stateContext.reason, "required_support_unavailable");
   assert.equal(await sessionCount(h, fam.learnerId), before, "no session was created");
-  const hub = await readiness(h, fam, "nova");
-  // NAMED LIMIT, not agreement: the projection takes no client capabilities,
-  // and `support_not_ready` (declared in READINESS_V2_REASONS) is never
-  // emitted by decideLessonReadiness. The hub therefore still says ready.
-  assert.equal(hub.readinessV2.state, "ready");
-  assert.ok(!hub.readinessV2.reasons.includes("support_not_ready"));
+  const hub = await readiness(h, fam, "nova", { tts: false });
+  assert.equal(hub.readinessV2.state, "unavailable", "D-11: hub reflects undeliverable required support when clientCapabilities declares tts: false");
+  assert.ok(hub.readinessV2.reasons.includes("support_not_ready"));
   writeReceipt("case7-required-support-unavailable", "learning-svc", TEST_FILE, {
     prepare: { status: prep.body.status, stateContext: prep.body.stateContext, supports: prep.body.supports },
     hub: { state: hub.readinessV2.state, reasons: hub.readinessV2.reasons },
-    namedLimit: "the hub projection has no client-capability input; support_not_ready is declared but never emitted",
   });
 });
 

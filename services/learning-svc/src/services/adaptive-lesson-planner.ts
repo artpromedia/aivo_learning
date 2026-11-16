@@ -247,7 +247,7 @@ export function canonicalFocusSets(
   return canonical.standardCodes?.length ? { focusStandardCodes: new Set(canonical.standardCodes) } : {};
 }
 
-function bandIndexForWalk(band: string): number | null {
+export function bandIndexForWalk(band: string): number | null {
   const n = normalizeGradeBand(band === "PRE_K" ? "K" : band);
   return n ? gradeBandIndex(n) : null;
 }

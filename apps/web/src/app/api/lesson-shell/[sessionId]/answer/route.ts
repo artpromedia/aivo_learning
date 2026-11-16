@@ -26,6 +26,7 @@ import {
   classifyPracticeEvidence,
   getTutorShell,
   isItemExposed,
+  markItemExposed,
   narratedWorkedExample,
   planContinuation,
   projectStepsForClient,
@@ -259,16 +260,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
         });
         if (applied.duplicate) return replayCommittedAttempt(tx, scope, current, step, attemptKey, inputDigest);
 
+        // D-6: solve-together reveal exposes the item's answer in the durable
+        // adaptive ledger so any verbatim re-check or retry is guided practice.
+        const stateWithExposure =
+          outcome.result === "support" && revealFor(step) !== null
+            ? markItemExposed(applied.state, step.id)
+            : applied.state;
+
         // Adaptive continuation after the answer lands: a failed check branches
         // to the deterministic ADAPT/RETEACH sequence (reteach through another
         // modality, then reassess the same objective); repeated struggle trims
         // challenge steps. One decision, shared with learning-svc.
         let replacementSteps: Step[] | null = null;
         let nextLesson = lesson;
-        let finalState = applied.state;
+        let finalState = stateWithExposure;
         let contPlan: ReturnType<typeof planContinuation> = null;
         if (!applied.completedLesson && outcome.advance) {
-          contPlan = planContinuation({ lesson, state: applied.state, step, result: outcome.result, now: new Date() });
+          contPlan = planContinuation({ lesson, state: stateWithExposure, step, result: outcome.result, now: new Date() });
           if (contPlan) {
             replacementSteps = contPlan.steps;
             finalState = contPlan.state;

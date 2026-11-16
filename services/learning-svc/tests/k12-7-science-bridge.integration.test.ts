@@ -183,6 +183,10 @@ test("closest REVIEWED slice: grade-7 target kept → reviewed edge selected →
     const shell = await storedShell(h, sessionId);
     const plan = await planRow(h, sessionId);
     const [frontier] = await frontierRows(h, fam.learnerId);
+    if (shell.servedRole === "bridge") {
+      const bridgeHub = await readiness(h, fam, "spark");
+      assert.equal(bridgeHub.readinessV2.state, "ready", `session ${n}: D-12 hub says ready during bridge session before prerequisite is mastered`);
+    }
 
     // Invariants of EVERY session on this journey.
     assert.equal(plan.targetStandard.targetGrade, "7", `session ${n}: the grade-7 target is never lowered`);
@@ -267,6 +271,7 @@ test("closest slice with in-lesson prerequisite content (DRAFT cells bundle): sa
       fam,
       sessionId,
       entryEvidence,
+      prerequisiteState: prep.body.prerequisiteState ?? null,
       lessonGoal: prep.body.lessonGoal,
       frontier: { status: frontier.status, version: frontier.version, items: (frontier.frontier as any[]).map((f) => ({ skillId: f.skillId, action: f.action, returnPath: f.returnPath })) },
       bridge: (plan.prerequisiteBridge as any[]).map((b) => ({ skillId: b.skillId, gradeBand: b.gradeBand })),
@@ -282,6 +287,7 @@ test("closest slice with in-lesson prerequisite content (DRAFT cells bundle): sa
   assert.equal(met.frontier.status, "clear");
   assert.deepEqual(met.bridge, []);
   assert.equal(met.lessonGoal.warmUp, null);
+  assert.equal(met.prerequisiteState, null);
   assert.equal(gaps.frontier.status, "teach_prerequisite");
   assert.deepEqual(gaps.frontier.items.map((f: any) => [f.skillId, f.action]), [["aivo.sci.structure-function", "teach"], ["aivo.sci.boundary-idea", "teach"]]);
   for (const f of gaps.frontier.items) assert.equal(f.returnPath.at(-1), CELLS_TARGET, "every frontier item returns to the goal skill");
@@ -290,41 +296,18 @@ test("closest slice with in-lesson prerequisite content (DRAFT cells bundle): sa
   assert.equal(gaps.lessonGoal.goal, met.lessonGoal.goal);
   assert.deepEqual(gaps.concept, met.concept);
 
-  // GAP PIN (trace D-5): the served step list is identical for both learners —
-  // the `teach` decision is not turned into taught content at prepare time…
-  assert.deepEqual(gaps.stepIds, met.stepIds, "D-5: the prerequisite frontier does not change the served steps");
-
-  // …and the in-lesson prerequisite branch is not reachable either: asking
-  // for help on the item that rests on the boundary idea runs through the
-  // reviewed representations and stops at the bounded-work limit.
-  const famGaps: Family = gaps.fam;
-  await runCorrect(h, famGaps, gaps.sessionId, "cl7");
-  const trail: Array<{ action: string; reasonCodes: string[]; disposition: string }> = [];
-  let planVersion = 0;
-  for (let i = 1; i <= 8; i++) {
-    const shell = await storedShell(h, gaps.sessionId);
-    const cur = shell.lesson.steps[shell.state.stepIndex];
-    const r = await call(h, famGaps.parentToken, "POST", `/api/learning/lesson-shell/${gaps.sessionId}/adapt`, {
-      signal: "explain_another_way",
-      stepId: cur.id,
-      requestId: `k127-help-${i}`,
-      basePlanVersion: planVersion,
-    });
-    assert.equal(r.status, 200, r.raw.slice(0, 300));
-    trail.push({ action: r.body.revision.action, reasonCodes: r.body.revision.reasonCodes, disposition: r.body.revision.disposition });
-    planVersion = r.body.planVersion ?? planVersion;
-    if (r.body.revision.action === "adult_help" || r.body.revision.action === "targeted_prerequisite") break;
-    await runCorrect(h, famGaps, gaps.sessionId, "cl7"); // step through any inserted teaching card, back to the item
-  }
-  const last = trail.at(-1)!;
-  assert.equal(last.action, "adult_help", "D-5: the bounded-work policy stops before the prerequisite branch");
-  assert.ok(last.reasonCodes.includes("item-reteach-bound"), `typed stop reason, got ${last.reasonCodes.join(",")}`);
-  assert.ok(!trail.some((t) => t.action === "targeted_prerequisite"), "D-5: prerequisite teaching was never served");
-  assert.ok(new Set(trail.slice(0, -1).map((t) => t.action)).size === trail.length - 1, "no representation was repeated");
-  const afterHelp = await storedShell(h, gaps.sessionId);
-  assert.ok(!(afterHelp.lesson.steps as any[]).some((s) => String(s.id).includes("prereq-")), "no prerequisite teach/check step exists in the session");
+  // D-5 fixed: the served step list differs — prepare injected reviewed
+  // `~prereq-teach` + `~prereq-check` steps before the learn stage and set prerequisiteState.
+  assert.equal(gaps.prerequisiteState?.status, "served_bridge");
+  assert.deepEqual(gaps.prerequisiteState?.servedSkillIds, ["aivo.sci.structure-function", "aivo.sci.boundary-idea"]);
+  assert.notDeepEqual(gaps.stepIds, met.stepIds, "D-5: gaps learner receives injected prerequisite teach/check steps");
+  const injectedTeach = (gaps.stepIds as string[]).filter((id) => id.endsWith("~prereq-teach"));
+  const injectedChecks = (gaps.stepIds as string[]).filter((id) => id.endsWith("~prereq-check"));
+  assert.equal(injectedTeach.length, 2, "two prerequisite teach steps injected");
+  assert.equal(injectedChecks.length, 2, "two prerequisite check steps injected");
 
   // Both learners reach independent checks on the goal skill.
+  const famGaps: Family = gaps.fam;
   const results: Record<string, any> = {};
   for (const label of ["met", "gaps"] as const) {
     const o = observed[label];
@@ -341,23 +324,26 @@ test("closest slice with in-lesson prerequisite content (DRAFT cells bundle): sa
     assert.ok(evidence.some((e) => e.skillId === CELLS_TARGET), `${label}: an evidence row for the goal skill`);
     results[label] = { independentChecks: checks.map((c) => ({ stepId: c.stepId, result: c.result, practice: c.practice })), masteryAfter: row.masteryAfter, evidence };
   }
+  // D-5: the injected prerequisite checks credit both bridge skills in masteryAfter.
+  assert.ok("aivo.sci.structure-function" in results.gaps.masteryAfter, "D-5: bridge skill structure-function credited in masteryAfter");
+  assert.ok("aivo.sci.boundary-idea" in results.gaps.masteryAfter, "D-5: bridge skill boundary-idea credited in masteryAfter");
 
   // The gaps learner's NEXT session: the frontier is continued (version 2) and
-  // still says teach — nothing taught the prerequisites, so no evidence moved.
+  // moves off `teach_prerequisite` because the prerequisite checks passed.
   const next = await prepare(h, famGaps, { tutorSlug: "spark", conceptId: CONCEPT, startFresh: true });
   assert.equal(next.body.status, "ready");
   const [nextFrontier] = await frontierRows(h, famGaps.learnerId);
   assert.equal(nextFrontier.version, 2, "the persisted frontier is continued, not restarted");
-  assert.equal(nextFrontier.status, "teach_prerequisite", "D-5: with nothing teaching them, the prerequisites stay on the frontier");
+  assert.notEqual(nextFrontier.status, "teach_prerequisite", "D-5: passing injected prerequisite checks advances the frontier off teach_prerequisite");
 
-  const strip = (o: any) => ({ entryEvidence: o.entryEvidence, lessonGoal: o.lessonGoal, frontier: o.frontier, bridge: o.bridge, concept: o.concept, pinnedSources: o.pinnedSources, stepIds: o.stepIds });
+  const strip = (o: any) => ({ entryEvidence: o.entryEvidence, prerequisiteState: o.prerequisiteState, lessonGoal: o.lessonGoal, frontier: o.frontier, bridge: o.bridge, concept: o.concept, pinnedSources: o.pinnedSources, stepIds: o.stepIds });
   writeReceipt("case1-case2-cells-concept-draft-pathways", "learning-svc", TEST_FILE, {
     contentClass: "draft_pending_review (served because AIVO_DRAFT_CONCEPT_CONTENT is unset outside NODE_ENV=production; denied in production)",
     sameGradeSameObjective: { enrolledGrade: "7", deliveryLevel: "5", conceptId: CONCEPT, goalSkill: CELLS_TARGET },
     learnerAllMet: { ...strip(met), ...results.met },
-    learnerTwoGaps: { ...strip(gaps), ...results.gaps, helpTrailOnCl7: trail, nextSessionFrontier: { version: nextFrontier.version, status: nextFrontier.status } },
+    learnerTwoGaps: { ...strip(gaps), ...results.gaps, nextSessionFrontier: { version: nextFrontier.version, status: nextFrontier.status } },
     findings: {
-      "D-5 (open)": "the frontier's teach decision is persisted and labelled (goal-card warm-up) but the served steps are identical and the prerequisite branch is unreachable through /adapt",
+      "D-5 (fixed in this change)": "prepare injects bundle prerequisite teach/check steps before the learn stage, credits bridge skills on completion, and advances Session 2 off teach_prerequisite",
       "D-2 (fixed in this change)": `durable evidence is keyed by ${CELLS_TARGET}`,
     },
   });

@@ -106,4 +106,69 @@ describe("teaching-runtime/v1 (web-local)", () => {
     expect(after.adaptive?.exposedItemIds).toContain(speak!.id);
     expect(after.teaching?.assistance[speak!.id]?.speakModelRevealed).toBe(true);
   }, 120_000);
+
+  it("D-6: a solve-together reveal on a check marks the item exposed and classifies the verbatim recheck pass as guided", async () => {
+    const { getDb } = await import("../db/client");
+    const { prepareShellSession } = await import("../services/lesson-shell/store");
+    const prepared = await prepareShellSession(await getDb(), actor, { learnerId: LEARNER, tutorSlug: "nova", mode: "lesson", startFresh: true });
+    expect(prepared.status).toBe("ready");
+    const sessionId = prepared.sessionId!;
+    const { lesson } = await storedShell(sessionId);
+    const { correctAnswerFor, rootItemId } = await import("@aivo/lesson-shell");
+    const checkIdx = lesson.steps.findIndex((s) => s.isCheck && (s.choices?.length ?? 0) > 1);
+    expect(checkIdx).toBeGreaterThanOrEqual(0);
+
+    for (let i = 0; i < checkIdx; i += 1) {
+      const st = lesson.steps[i]!;
+      const ans = st.choices?.length
+        ? correctAnswerFor(st)
+        : st.kind === "speak"
+          ? { spoken: true }
+          : st.kind === "type"
+            ? { text: "answer" }
+            : {};
+      const r = await postAnswer(sessionId, { stepId: st.id, response: ans, hintsUsed: 0, inputMode: "tap", clientEventId: `d6-pre-${i}` });
+      expect(r.status).toBe(200);
+    }
+
+    const checkStep = lesson.steps[checkIdx]!;
+    const right = correctAnswerFor(checkStep) as { choiceIndex?: number };
+    const wrongIdx = checkStep.choices!.findIndex((_, idx) => idx !== right.choiceIndex);
+    expect(wrongIdx).toBeGreaterThanOrEqual(0);
+
+    const miss1Res = await postAnswer(sessionId, { stepId: checkStep.id, response: { choiceIndex: wrongIdx }, hintsUsed: 0, inputMode: "tap", clientEventId: "d6-miss1" });
+    expect(miss1Res.status).toBe(200);
+    expect((await json(miss1Res)).data!.result).toBe("incorrect");
+
+    const miss2Res = await postAnswer(sessionId, { stepId: checkStep.id, response: { choiceIndex: wrongIdx }, hintsUsed: 1, inputMode: "tap", clientEventId: "d6-miss2" });
+    expect(miss2Res.status).toBe(200);
+    const miss2 = (await json(miss2Res)).data!;
+    expect(miss2.result).toBe("support");
+    expect(miss2.reveal).toBeTruthy();
+
+    const mid = await storedShell(sessionId);
+    expect((mid.state as LessonShellState & { adaptive?: { exposedItemIds: string[] } }).adaptive?.exposedItemIds).toContain(rootItemId(checkStep.id));
+
+    for (let guard = 0; guard < 5; guard += 1) {
+      const cur = await storedShell(sessionId);
+      const curStep = cur.lesson.steps[cur.state.stepIndex]!;
+      if (curStep.id === `${checkStep.id}~recheck`) break;
+      expect(curStep.id.startsWith(`${checkStep.id}~reteach-`)).toBe(true);
+      const ans = curStep.choices?.length ? right : {};
+      const r = await postAnswer(sessionId, { stepId: curStep.id, response: ans, hintsUsed: 0, inputMode: "tap", clientEventId: `d6-rt-${guard}` });
+      expect(r.status).toBe(200);
+    }
+
+    const recheckState = await storedShell(sessionId);
+    const recheckStep = recheckState.lesson.steps[recheckState.state.stepIndex]!;
+    expect(recheckStep.id).toBe(`${checkStep.id}~recheck`);
+    const recheckRes = await postAnswer(sessionId, { stepId: recheckStep.id, response: right, hintsUsed: 0, inputMode: "tap", clientEventId: "d6-recheck" });
+    expect(recheckRes.status).toBe(200);
+    const recheckBody = (await json(recheckRes)).data!;
+    expect(recheckBody.result).toBe("correct");
+    expect(recheckBody.practice).toBe("guided");
+
+    const done = await storedShell(sessionId);
+    expect(done.state.reteach?.entries[0]?.practice).toBe("guided");
+  }, 120_000);
 });

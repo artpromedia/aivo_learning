@@ -97,6 +97,24 @@ export function isItemExposed(state: LessonShellState, stepId: string): boolean 
   return exposed.includes(stepId) || exposed.includes(rootItemId(stepId));
 }
 
+/**
+ * Mark an item's root id as exposed in the durable adaptive ledger (D-6).
+ * Used when the server reveals the answer (solve-together or adaptive show-me)
+ * so any later attempt or verbatim re-check on this item is guided practice.
+ */
+export function markItemExposed(state: LessonShellState, stepId: string): LessonShellState {
+  const ledger = adaptiveLedgerOf(state);
+  const root = rootItemId(stepId);
+  if (ledger.exposedItemIds.includes(root)) return state;
+  return {
+    ...state,
+    adaptive: {
+      ...ledger,
+      exposedItemIds: [...ledger.exposedItemIds, root],
+    },
+  };
+}
+
 function correctChoiceText(step: Step): string | null {
   return step.choices?.find((c) => c.correct)?.t ?? null;
 }
@@ -317,7 +335,10 @@ export function composeAdaptation(ctx: AdaptiveContext, decision: AdaptiveAction
       // a fresh item whose answer the lesson's teaching models showed is
       // not offered as one.
       if (teachingShowsAnswer(ctx.lesson, scoredAnswersOfSteps(ctx.lesson, [fresh]))) return null;
-      return insert([{ ...fresh, id: idFor("fresh-check"), isCheck: true, purpose: "independent_check" }]);
+      // D-8: root the fresh independent check at its own item id (`fresh.id`)
+      // rather than the exposed step's id so `isItemExposed` only treats it
+      // as exposed if this fresh item itself is later revealed/modelled.
+      return insert([{ ...fresh, id: `${rootItemId(fresh.id)}~a${v}-fresh-check`, isCheck: true, purpose: "independent_check" }]);
     }
     case "response_mode_change":
     case "pause":

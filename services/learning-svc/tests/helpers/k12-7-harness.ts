@@ -152,8 +152,16 @@ export function prepare(h: Harness, fam: Family, body: Record<string, unknown>, 
 }
 
 /** The `/tutors?learnerId=` readiness projection for one tutor. */
-export async function readiness(h: Harness, fam: Family, tutorSlug: string): Promise<any> {
-  const r = await call(h, fam.parentToken, "GET", `/api/learning/lesson-shell/tutors?learnerId=${fam.learnerId}`);
+export async function readiness(
+  h: Harness,
+  fam: Family,
+  tutorSlug: string,
+  clientCapabilities?: Record<string, unknown>,
+): Promise<any> {
+  const qs = clientCapabilities
+    ? `&clientCapabilities=${encodeURIComponent(JSON.stringify(clientCapabilities))}`
+    : "";
+  const r = await call(h, fam.parentToken, "GET", `/api/learning/lesson-shell/tutors?learnerId=${fam.learnerId}${qs}`);
   assert.equal(r.status, 200, r.raw.slice(0, 300));
   return r.body.readiness[tutorSlug];
 }
