@@ -1,0 +1,239 @@
+{
+  "schema": "aivo.adaptive-learning-scope.source/v1",
+  "version": "2026-11-16.1",
+  "$comment": "K12-7 adaptive learning release scope: the DECLARED rows. This file names what a release row covers (objectives, enrolled grade or course, entrypoint and role, profiles, platforms, measurement, links) and who owns it. It never states a status: scripts/release/adaptive-learning-scope-core.mjs computes mapped / authored / provisionally_usable / qualified / blocked from repository evidence, and there is no waiver field. Inventory rows (one per subject x grade anchor) are generated and need no declaration, so the Pre-K-12 denominator cannot shrink by omission. A row is added here when a coherent sequence is proposed for qualification; it is never removed to improve a number.",
+  "launchScope": {
+    "jurisdiction": "US",
+    "curricula": ["us-ccss", "aivo-authored"],
+    "contentLanguage": "en",
+    "assessmentLanguage": "en",
+    "deliveryMode": "authored_only",
+    "deliveryModeSource": "infra/helm/aivo-service/values-production-learning-svc.yaml (AIVO_LESSON_SCRIPT_MODE)",
+    "platforms": ["web", "ios-phone", "ios-tablet", "android-phone", "android-tablet"],
+    "connectivity": ["online"],
+    "note": "Every row below is English content and English assessment for US frameworks or AIVO first-party scope. Interface localization is not learning coverage. Generated instruction is not a delivery mode of this candidate (see oos.generated-instruction)."
+  },
+  "sequences": [
+    {
+      "id": "seq.prek.observation.all-subjects",
+      "title": "Pre-K play and observation across all 16 subjects: 206 observation objectives on the four-state ladder (independent / prompted / partner-assisted / not observed)",
+      "owner": "early-childhood curriculum owner with the assessment owner (observation protocols)",
+      "enrolled": { "grades": ["PreK"] },
+      "objectives": { "grades": ["PreK"] },
+      "entrypoints": [
+        { "product": "family", "role": "parent or caregiver (authorized adult observer)", "route": "prek_observation" },
+        { "product": "school", "role": "teacher or therapist (authorized adult observer)", "route": "prek_observation" },
+        { "product": "family", "role": "learner with an adult alongside", "route": "tutor_agent_plan" }
+      ],
+      "profiles": ["functioning:standard", "functioning:supported", "functioning:low-verbal"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "environments": [
+        "adult_observation: an authorized adult records what the child did in a play routine, with consent, observer, occasion and protocol revision",
+        "play_discovery: the adult-run play Discovery routine mirrored on screen",
+        "first_lesson_probe: the learner's own graded performance in a lesson, kept distinct from adult-reported evidence"
+      ],
+      "measurement": { "kind": "observation_protocol", "contract": "docs/backend-prek12-adaptive-2026-11-08/contracts-b07-prek-observation.md", "bank": "assessment-bank-prek" },
+      "links": { "rights": ["rights:aivo-packs-k2-core", "rights:aivo-packs-other-subjects"], "journey": "journey.family-learning" },
+      "notes": "Profiles are the three functioning levels every tutor declares. NON_VERBAL and PRE_SYMBOLIC reach is reported per objective under workingLevelReach and is not claimed for the whole row: the coding tutor does not declare NON_VERBAL, and the coding, math, social-studies and world-languages tutors do not declare PRE_SYMBOLIC. The K transition uses its own typed evidence (progression-policy/2, classifyPreKEvidence) and never rewrites the enrolled grade."
+    },
+    {
+      "id": "seq.k.coding.csta-1a",
+      "title": "Kindergarten-anchored coding: all 18 CSTA Level 1A (K-2 band) standards, including the five that AIVO's sequence teaches at grade 1 or 2 (1A-AP-11, 1A-AP-12, 1A-AP-13, 1A-AP-15, 1A-NI-04)",
+      "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
+      "enrolled": { "grades": ["K", "1", "2"] },
+      "objectives": { "subject": "coding", "grades": ["K"] },
+      "entrypoints": [{ "product": "family or school", "role": "learner", "route": "tutor_agent_plan" }],
+      "profiles": ["functioning:standard", "functioning:supported", "functioning:low-verbal"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "measurement": { "kind": "frozen_bank" },
+      "links": { "rights": "rights:aivo-packs-other-subjects", "journey": "journey.family-learning" },
+      "notes": "Band standards are anchored at K for inventory; docs/curriculum/k12-7/band-sequence.md gives the grade each is taught at. A grade-1 or grade-2 skill is taught by a pack labelled for that grade, served to any K-2 learner assigned the objective through the K-2 band group. Coding has no Discovery v1 estimate: the first lesson starts on grade and the prerequisite probe inside the plan decides the working path."
+    },
+    {
+      "id": "seq.k.social-studies.c3-k2",
+      "title": "Kindergarten-anchored social studies: all 80 objectives, including the five C3 K-2 band indicators taught at grade 1 or 2 (D2.Civ.1, D2.Eco.1, D2.Geo.1, D2.His.1, D2.His.2)",
+      "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner",
+      "enrolled": { "grades": ["K", "1", "2"] },
+      "objectives": { "subject": "social-studies", "grades": ["K"] },
+      "entrypoints": [{ "product": "family or school", "role": "learner", "route": "tutor_agent_plan" }],
+      "profiles": ["functioning:standard", "functioning:supported", "functioning:low-verbal", "functioning:non-verbal"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "measurement": { "kind": "frozen_bank" },
+      "links": { "rights": "rights:aivo-packs-other-subjects", "journey": "journey.family-learning" },
+      "notes": "Social studies is outside Discovery v1: there is no placement estimate and none is inferred from another subject. See docs/curriculum/k12-7/band-sequence.md for the K-2 sequence."
+    },
+    {
+      "id": "seq.g1-2.math.numeracy-ladder",
+      "title": "Grades 1-2 numeracy ladder: add and subtract within 20 (1.OA.A.1) → tens and ones (1.NBT.B.2) → add within 100 (1.NBT.C.4) → fluency within 20 (2.OA.B.2) → hundreds, tens and ones (2.NBT.A.1) → add and subtract within 100 (2.NBT.B.5)",
+      "owner": "curriculum-math (subject specialist) with nova renderer owner",
+      "enrolled": { "grades": ["1", "2"] },
+      "objectives": [
+        "u.math.ccss.1-oa-a-1",
+        "u.math.ccss.1-nbt-b-2",
+        "u.math.ccss.1-nbt-b-2a",
+        "u.math.ccss.1-nbt-c-4",
+        "u.math.ccss.2-oa-b-2",
+        "u.math.ccss.2-nbt-a-1",
+        "u.math.ccss.2-nbt-b-5"
+      ],
+      "entrypoints": [{ "product": "family or school", "role": "learner", "route": "tutor_agent_plan" }],
+      "profiles": ["functioning:standard", "functioning:supported", "functioning:low-verbal", "functioning:non-verbal"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "measurement": { "kind": "frozen_bank" },
+      "links": { "rights": "rights:aivo-packs-k2-core", "journey": "journey.family-learning" },
+      "notes": "A connected unit, not the grade: grades 1-2 math holds 52 objectives and the other 41 stay in the backlog (inv.math.1, inv.math.2). Each rung's formative check doubles as the prerequisite probe for the next."
+    },
+    {
+      "id": "seq.g1-2.math.measurement-geometry",
+      "title": "Grades 1-2 measurement and geometry loops completed alongside the ladder: tell time (1.MD.B.3), compose shapes (1.G.A.2), measure length with tools (2.MD.A.1), recognise and draw shapes (2.G.A.1)",
+      "owner": "curriculum-math (subject specialist) with nova renderer owner",
+      "enrolled": { "grades": ["1", "2"] },
+      "objectives": ["u.math.ccss.1-md-b-3", "u.math.ccss.1-g-a-2", "u.math.ccss.2-md-a-1", "u.math.ccss.2-g-a-1"],
+      "entrypoints": [{ "product": "family or school", "role": "learner", "route": "tutor_agent_plan" }],
+      "profiles": ["functioning:standard", "functioning:supported", "functioning:low-verbal", "functioning:non-verbal"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "measurement": { "kind": "frozen_bank" },
+      "links": { "rights": "rights:aivo-packs-k2-core", "journey": "journey.family-learning" },
+      "notes": "Four separate objectives, not one sequence; listed so their completion is visible against the grade's remaining objectives."
+    },
+    {
+      "id": "seq.g1-2.reading.first-unit",
+      "title": "Grades 1-2 reading objectives that already carry a reviewed loop: retell and central message (RL.1.2), phonics and decoding (RF.1.3), fluency (RF.2.4), main topic of paragraphs (RI.2.2), word-meaning strategies (L.2.4)",
+      "owner": "curriculum-reading (subject specialist) with sage renderer owner",
+      "enrolled": { "grades": ["1", "2"] },
+      "objectives": [
+        "u.reading.ccss.rl-1-2",
+        "u.reading.ccss.rf-1-3",
+        "u.reading.ccss.rf-2-4",
+        "u.reading.ccss.rf-2-4b",
+        "u.reading.ccss.ri-2-2",
+        "u.reading.ccss.l-2-4",
+        "u.reading.ccss.l-2-4a"
+      ],
+      "entrypoints": [{ "product": "family or school", "role": "learner", "route": "tutor_agent_plan" }],
+      "profiles": ["functioning:standard", "functioning:supported"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "measurement": { "kind": "frozen_bank" },
+      "links": { "rights": "rights:aivo-packs-k2-core", "journey": "journey.family-learning" },
+      "notes": "Unchanged by this candidate; declared so the early-literacy state is on the same matrix. These seven are isolated objectives of 88: the decoding-to-fluency path between RF.1.3 and RF.2.4 and the writing strand (0 of 53) are not authored, so this is not yet a connected reading or writing sequence. Read-aloud is a permitted support for comprehension objectives and changes the construct for the decoding and fluency objectives (RF.1.3, RF.2.4): practice only there."
+    },
+    {
+      "id": "seq.g3-5.math.ccss",
+      "title": "Grades 3-5 mathematics, every catalogued objective",
+      "owner": "curriculum-math (subject specialist) with nova renderer owner",
+      "enrolled": { "grades": ["3", "4", "5"] },
+      "objectives": { "subject": "math", "grades": ["3", "4", "5"] },
+      "entrypoints": [
+        { "product": "family or school", "role": "learner", "route": "tutor_agent_plan" },
+        { "product": "family or school", "role": "learner", "route": "lesson_shell_prepare" }
+      ],
+      "profiles": ["functioning:standard"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "measurement": { "kind": "frozen_bank" },
+      "links": { "rights": "rights:us-ccss-k8-standards", "journey": "journey.family-learning" },
+      "notes": "The only band with a measured serving evaluation (evaluated-limited). Declared to track the full teaching cycle journey (misconception → reteach → new form → retention) once the unit sequences are authored."
+    },
+    {
+      "id": "seq.g6-8.science.grade7-with-grade5-prerequisite",
+      "title": "Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach the prerequisite, check it independently, return and transfer",
+      "owner": "curriculum-science (subject specialist) with spark renderer owner",
+      "enrolled": { "grades": ["7"] },
+      "objectives": { "subject": "science", "grades": ["6", "7", "8"] },
+      "entrypoints": [
+        { "product": "school", "role": "learner on a teacher-assigned goal", "route": "lesson_shell_prepare" },
+        { "product": "family", "role": "learner on a family goal", "route": "tutor_agent_plan" }
+      ],
+      "profiles": ["functioning:standard"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "measurement": { "kind": "entry_check", "contract": "services/learning-svc/src/services/entry-check/policy.ts", "reviewStatus": "draft_pending_review" },
+      "links": { "rights": "rights:aivo-packs-other-subjects", "journey": "journey.family-learning" },
+      "blocked": {
+        "owner": "curriculum-science (unit and bridge authoring) with the assessment owner (science entry probe review)",
+        "missingDependency": "no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate",
+        "learnerFacingResponse": "a typed 'not available yet' state for the Grade 7 science goal with the enrolled grade unchanged and no estimate borrowed from another subject; no generic or off-objective lesson is served in its place"
+      },
+      "notes": "NGSS middle-school performance expectations are a 6-8 band anchored at grade 6; the row therefore names all 71 objectives of the band, and the grade-7 course sequence within it is a scope-and-sequence decision still owed (docs/curriculum/k12-7/band-sequence.md)."
+    },
+    {
+      "id": "seq.hs.math.course-spine",
+      "title": "High-school mathematics by course: Algebra I, Geometry, Algebra II and declared electives (precalculus, calculus, probability and statistics)",
+      "owner": "curriculum-math (high-school course owner)",
+      "enrolled": { "course": "Algebra I | Geometry | Algebra II | declared electives" },
+      "objectives": { "subject": "math", "grades": ["9", "10", "11", "12"] },
+      "entrypoints": [{ "product": "school", "role": "learner on a scheduled course assignment", "route": "tutor_agent_plan" }],
+      "profiles": ["functioning:standard"],
+      "platforms": ["web"],
+      "connectivity": ["online"],
+      "courseSequence": {
+        "state": "not_defined",
+        "note": "192 of the 216 objectives are CCSS high-school standards anchored at grade 9 for inventory (hs_band_scope_sequence_pending). No approved course inventory assigns them to Algebra I, Geometry or Algebra II, and no crosswalk to a local schedule exists. The six objectives with a reviewed loop are isolated grade-9 anchors, not a course.",
+        "historicalScope": "docs/curriculum/k12-2/manifest-math-9-12.json"
+      },
+      "measurement": { "kind": "frozen_bank" },
+      "links": { "rights": "rights:aivo-packs-other-subjects", "journey": "journey.family-learning" },
+      "blocked": {
+        "owner": "curriculum-math (high-school course owner)",
+        "missingDependency": "an approved Grade 9-12 course inventory (units, objectives, entry and exit evidence, prerequisite routes) and crosswalks to local course order; then unit authoring",
+        "learnerFacingResponse": "a typed 'not available yet' state for a scheduled high-school math course; the six isolated objectives are reachable only as individual objectives, never presented as a course"
+      },
+      "notes": "Calculus and AP Statistics contribute 12 AIVO-scope entries each across grades 11-12 at the owner's direction (docs/curriculum/k12-3/README.md)."
+    }
+  ],
+  "outOfScope": [
+    {
+      "id": "oos.generated-instruction",
+      "title": "Generated (model-authored at serving time) instruction, any subject and grade",
+      "owner": "model program owner with the release owner",
+      "objectives": [],
+      "scopeDecision": { "state": "recorded", "reference": "infra/helm/aivo-service/values-production-learning-svc.yaml sets AIVO_LESSON_SCRIPT_MODE=authored_only; ml/evals/coverage/supported-matrix.json records no supported serving cell" },
+      "learnerFacingResponse": "only reviewed authored content is served; where none exists for the objective the learner sees the typed unavailable state"
+    },
+    {
+      "id": "oos.non-english-learning-content",
+      "title": "Learning content and assessment in any language other than English (nine localized interface locales carry no reviewed learning variants)",
+      "owner": "curriculum-languages with the release owner",
+      "objectives": [],
+      "scopeDecision": { "state": "required" },
+      "learnerFacingResponse": "lessons and assessments are presented in English; a missing translation is stated, never machine-substituted as reviewed content"
+    },
+    {
+      "id": "oos.non-us-curriculum-authorities",
+      "title": "Curriculum authorities outside the US frameworks in the universe (the authority registry lists 135 authorities, 130 registered-only, none production-qualified)",
+      "owner": "curriculum owner with the release owner",
+      "objectives": [],
+      "scopeDecision": { "state": "required" },
+      "learnerFacingResponse": "an unsupported authority is named as unsupported at curriculum selection; the learner is not silently mapped onto a US framework"
+    },
+    {
+      "id": "oos.adult-life-transition",
+      "title": "ADULT life-transition entries (24), outside the Pre-K-12 denominator",
+      "owner": "Compass / transition owners",
+      "objectives": [],
+      "scopeDecision": { "state": "recorded", "reference": "docs/curriculum/k12-5/README.md blocker B13: preserved and reported separately, its own program" },
+      "learnerFacingResponse": "the ADULT band is not offered as a learning path"
+    },
+    {
+      "id": "oos.offline-and-mobile-learning",
+      "title": "Offline lesson completion and the native mobile apps as learning surfaces for the rows above",
+      "owner": "mobile and QA owners with the release owner",
+      "objectives": [],
+      "scopeDecision": { "state": "required" },
+      "learnerFacingResponse": "the rows above name web and online only; no store listing or app copy may describe them as available on a device until a device journey for the candidate exists"
+    }
+  ],
+  "pendingClaimChanges": [
+    { "claim": "audience-k12", "change": "withdrawn", "reference": "PR #449 commit 5c3c093e4 (narrows public copy in ten locales and withdraws the claim); lands with #449, not cherry-picked here because it depends on #449's earlier commits" },
+    { "claim": "subject-count-16", "change": "withdrawn", "reference": "PR #449 commit 5c3c093e4" },
+    { "claim": "assistive-technology-tested-combos", "change": "withdrawn", "reference": "PR #449 commit 5c3c093e4" },
+    { "claim": "audience-neurodivergent", "change": "withdrawn", "reference": "PR #449 commit 5c3c093e4" }
+  ],
+  "journeyEvidence": []
+}

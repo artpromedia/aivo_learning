@@ -44,7 +44,7 @@ function sequence(over = {}) {
     platforms: ["web"], connectivity: ["online"],
     measurement: { kind: "frozen_bank" },
     links: { rights: "rights:ok", journey: "journey.family-learning" },
-    provisionalMode: { mode: "supported_practice", evidence: [{ class: "ci-in-process", path: "tests/ok.test.ts" }], deferred: ["placement interpretation: on-grade start, no frozen-bank evidence"] },
+    provisionalMode: { mode: "supported_practice", evidence: [{ class: "ci-real-db", path: "tests/ok.test.ts" }], deferred: ["placement interpretation: on-grade start, no frozen-bank evidence"] },
     ...over,
   };
 }
@@ -115,6 +115,19 @@ describe("status is computed from evidence", () => {
     const row = computeRow({ ...sequence(), kind: "sequence" }, [objective("o1"), objective("o2")], ctx({ routeState: () => ({ enabled: false, detail: "AIVO_TUTOR_AGENT is off in production" }) }));
     assert.equal(row.status, ROW_STATUS.AUTHORED);
     assert.ok(row.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_ENABLED));
+  });
+
+  test("the kindergarten lesson route serves the K band only and cannot be assigned an objective taught by another grade's pack", () => {
+    const decl = sequence({ enrolled: { grades: ["K"] }, entrypoints: [{ product: "family", role: "learner", route: "k_lesson_session" }] });
+    const kPack = (id) => objective(id, { grade: "K", serving: { packs: [{ id: "math-k-lessons-fall-2026", version: "1.0.0", contentDigest: "d".repeat(64), gradeLabel: "K", exactGrade: true, skillId: `skill.${id}`, levels: ["STANDARD", "SUPPORTED"] }], templates: [] }, review: { graphServable: true, packs: [{ id: "math-k-lessons-fall-2026", reviewOfRecord: { kind: "owner_attested", date: "2026-11-14" } }], draftPhases: [] } });
+    const usable = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), kPack("o2")], ctx());
+    assert.equal(usable.status, ROW_STATUS.PROVISIONALLY_USABLE, JSON.stringify(usable.reasons));
+    // objective("o2") is bound only by a grade-1 pack: unreachable through a planner-derived K objective.
+    const mixed = computeRow({ ...decl, kind: "sequence" }, [kPack("o1"), objective("o2")], ctx());
+    assert.equal(mixed.status, ROW_STATUS.AUTHORED);
+    assert.ok(mixed.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /takes no assigned objective/.test(r.detail)));
+    const otherBand = computeRow({ ...decl, enrolled: { grades: ["K", "1"] }, kind: "sequence" }, [kPack("o1")], ctx());
+    assert.ok(otherBand.reasons.toProvisionallyUsable.some((r) => r.code === REASON.ROUTE_NOT_BOUND && /K planning band only/.test(r.detail)));
   });
 
   test("an inventory row is never more than authored", () => {
@@ -208,8 +221,10 @@ describe("the source cannot declare what must be computed", () => {
   test("a provisional mode must spell out what it defers and cite an executable evidence class", () => {
     const a = base(); a.sequences[0].provisionalMode.deferred = [];
     assert.ok(validate(a).some((p) => /spell out/.test(p)));
-    const b = base(); b.sequences[0].provisionalMode.evidence[0].class = "static-audit";
-    assert.ok(validate(b).some((p) => /evidence class/.test(p)));
+    for (const cls of ["static-audit", "ci-in-process", "record", "rehearsal"]) {
+      const b = base(); b.sequences[0].provisionalMode.evidence[0].class = cls;
+      assert.ok(validate(b).some((p) => /evidence class/.test(p)), cls);
+    }
   });
 
   test("journey evidence must be a real candidate journey: CI, simulator, device lab and staging do not qualify", () => {

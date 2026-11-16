@@ -64,16 +64,28 @@ export const ROW_STATUS = Object.freeze({
 });
 export const STATUS_ORDER = Object.freeze(["out_of_scope", "blocked", "mapped", "authored", "provisionally_usable", "qualified"]);
 
-export const ROUTES = Object.freeze(["tutor_agent_plan", "lesson_shell_prepare", "prek_observation"]);
+/**
+ * The learner routes a row can name:
+ *   lesson_shell_prepare  learning-svc lesson shell: authored templates
+ *   k_lesson_session      tutor-svc `k-lesson/1`: pack plans for the K planning
+ *                         band only, objective derived by the planner
+ *   tutor_agent_plan      tutor-svc agentic session: pack plans for an
+ *                         assigned objective; flag- and certification-gated
+ *   prek_observation      adult-recorded Pre-K observation
+ */
+export const ROUTES = Object.freeze(["tutor_agent_plan", "k_lesson_session", "lesson_shell_prepare", "prek_observation"]);
 export const PROVISIONAL_MODES = Object.freeze(["supported_practice", "entry_check", "on_grade_start"]);
 export const MEASUREMENT_KINDS = Object.freeze(["frozen_bank", "observation_protocol", "entry_check", "adult_evidence", "none"]);
 /**
  * The production certificate's evidence classes
  * (docs/release/production-certificate-requirements.json#evidenceClasses) that
- * can stand behind a PROVISIONAL mode: a test of the row's route that CI
- * executes for the candidate. A static audit, a record or a rehearsal cannot.
+ * can stand behind a PROVISIONAL mode: the row's route EXECUTED against real
+ * service processes or a real migrated Postgres. A planner-binding test over
+ * committed packs is a static audit — it shows the row is authored, not that a
+ * practice mode can run — and in-process, record and rehearsal evidence are
+ * supplementary there, so none of them is accepted here.
  */
-export const EVIDENCE_CLASSES = Object.freeze(["deployed", "deployed-device", "ci-real-service", "ci-real-db", "ci-in-process"]);
+export const EVIDENCE_CLASSES = Object.freeze(["deployed", "deployed-device", "ci-real-service", "ci-real-db"]);
 /** Evidence classes that can stand behind a QUALIFIED row (a real candidate journey). */
 export const QUALIFYING_JOURNEY_CLASSES = Object.freeze(["deployed", "deployed-device"]);
 export const SCOPE_DECISION_STATES = Object.freeze(["recorded", "required"]);
@@ -317,11 +329,21 @@ export function computeRow(decl, objectives, context = {}) {
     // route can run at all; a route that is switched off is not usable.
     const state = context.routeState ? context.routeState(route) : null;
     if (state && state.enabled === false) pp(REASON.ROUTE_NOT_ENABLED, `${route}: ${state.detail}`, "runtime owner");
-    if (route === "tutor_agent_plan" || route === "prek_observation") {
+    if (route === "tutor_agent_plan" || route === "prek_observation" || route === "k_lesson_session") {
       for (const level of wantedLevels) {
         const unbound = objectives.filter((o) => !o.loop.levelsBound.includes(level));
         if (unbound.length) pp(REASON.LEVEL_NOT_BOUND, `${route}: ${unbound.length} objective(s) do not bind a loop at ${level} (first: ${unbound[0].id})`);
       }
+    }
+    if (route === "k_lesson_session") {
+      // tutor-svc routes/kLessons.ts refuses every planning band but K and
+      // opens with an empty body: the planner derives the objective from the
+      // kindergarten candidates, so an objective whose only reviewed loop is
+      // in a pack labelled for another grade cannot be assigned through it.
+      const otherGrades = asList(decl.enrolled?.grades).filter((g) => String(g) !== "K");
+      if (otherGrades.length) pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session serves the K planning band only; the row also enrols grade(s) ${otherGrades.join(", ")}`, "runtime owner (tutor-svc)");
+      const unreachable = objectives.filter((o) => o.serving.packs.length > 0 && o.serving.packs.every((pk) => pk.gradeLabel !== "K"));
+      if (unreachable.length) pp(REASON.ROUTE_NOT_BOUND, `k_lesson_session derives its objective from the kindergarten packs and takes no assigned objective: ${unreachable.length} objective(s) are taught only by a pack labelled for another grade (first: ${unreachable[0].id} in ${unreachable[0].serving.packs[0].id})`, "runtime owner (tutor-svc)");
     }
     if (route === "lesson_shell_prepare") {
       const measured = context.measuredEnforce ?? (() => null);
