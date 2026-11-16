@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { Permission, hasPermission } from "@aivo/security/permissions";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import {
-  getActiveSessions, getApiKeys, getWebhooks, getIntegrationsFleet, getNotificationPrefs,
+  getActiveSessions, getApiKeys, getWebhooksWithMeta, getIntegrationsFleet, getNotificationPrefs,
 } from "@/lib/platform-api/server";
 import { languageAnnouncements } from "@/i18n/announcements";
 import { LanguageSettingsCard } from "./LanguageSettingsCard";
@@ -19,15 +20,25 @@ import { SettingsClient } from "./SettingsClient";
 export default async function SettingsPage() {
   const session = await requireConsole("settings");
   const [sessions, keys, webhooks, integrations, prefs, announcements, t] = await Promise.all([
-    getActiveSessions(), getApiKeys(), getWebhooks(), getIntegrationsFleet(), getNotificationPrefs(),
+    getActiveSessions(), getApiKeys(), getWebhooksWithMeta(), getIntegrationsFleet(), getNotificationPrefs(),
     languageAnnouncements(), getTranslations("settings"),
   ]);
   const integrationRows = (integrations.data ?? []).map((row) => ({
     provider: row.provider,
     kind: row.kind,
-    status: row.health === "error" ? "error" as const : row.health === "disconnected" || row.health === "unknown" ? "disconnected" as const : "connected" as const,
+    status:
+      row.health === "error"
+        ? "error" as const
+        : row.health === "disconnected"
+          ? "disconnected" as const
+          : row.health === "unknown"
+            ? "unknown" as const
+            : "connected" as const,
     lastSync: row.lastSuccessfulSync,
   }));
+  const canManageWebhooks =
+    hasPermission(session.permissions, Permission.SecurityWrite) &&
+    (webhooks.status === "ok" ? webhooks.manageWebhooks : false);
 
   return (
     <>
@@ -41,6 +52,8 @@ export default async function SettingsPage() {
         keysUnavailable={keys.status === "unavailable"}
         webhooks={webhooks.status === "ok" ? webhooks.items : []}
         webhooksUnavailable={webhooks.status === "unavailable"}
+        webhookDeliveries={webhooks.status === "ok" ? webhooks.deliveries : []}
+        canManageWebhooks={canManageWebhooks}
         integrations={integrationRows}
         integrationsUnavailable={integrations.data == null}
         prefs={prefs.status === "ok" ? prefs.items : []}

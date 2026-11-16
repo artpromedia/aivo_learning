@@ -99,7 +99,19 @@ async function authHeaders(): Promise<Record<string, string> | null> {
   };
 }
 
-export type SvcName = "admin" | "audit" | "billing" | "family" | "identity" | "learning" | "model-serving" | "tutor" | "status";
+export type SvcName =
+  | "admin"
+  | "assessment"
+  | "audit"
+  | "billing"
+  | "family"
+  | "governance"
+  | "identity"
+  | "integration"
+  | "learning"
+  | "model-serving"
+  | "status"
+  | "tutor";
 
 /**
  * Outcome-preserving fetch: the overview needs to tell a refused read (403),
@@ -1039,16 +1051,60 @@ export const getApiKeys = (): Promise<ListReadResult<ApiKeyRow>> =>
     }),
     () => [{ id: "ak_1", label: "CI read-only", prefix: "aivo_pk_8f3", scope: "read-only", createdAt: "2026-05-01", lastUsed: "2026-06-27" }]);
 
+function adaptWebhookRows(w: any): WebhookRow[] {
+  return A(w, "webhooks", "items").map((r: any) => ({
+    id: str(r.id),
+    url: str(r.url),
+    events: Array.isArray(r.events) ? r.events.join(", ") : str(r.events ?? r.eventGlob, "*"),
+    status: (typeof r.active === "boolean"
+      ? (r.active ? "active" : "paused")
+      : str(r.status).includes("paus")
+        ? "paused"
+        : "active") as WebhookRow["status"],
+    lastDelivery: r.lastDeliveryAt ? iso(r.lastDeliveryAt) : null,
+  }));
+}
+
 export const getWebhooks = (): Promise<ListReadResult<WebhookRow>> =>
   readList("admin", "/api/admin-svc/settings/webhooks",
-    (w) => A(w, "webhooks", "items").map((r: any) => ({
-      id: str(r.id),
-      url: str(r.url),
-      events: Array.isArray(r.events) ? r.events.join(", ") : str(r.events ?? r.eventGlob, "*"),
-      status: (str(r.status).includes("paus") ? "paused" : "active") as WebhookRow["status"],
-      lastDelivery: r.lastDeliveryAt ? iso(r.lastDeliveryAt) : null,
-    })),
+    adaptWebhookRows,
     () => [{ id: "wh_1", url: "https://hooks.aivolearning.com/audit", events: "audit.*", status: "active", lastDelivery: "2026-06-28T06:00:00Z" }]);
+
+export interface WebhooksMetaResult {
+  status: "ok" | "unavailable";
+  items: WebhookRow[];
+  deliveries: Array<{ id: string; webhookId: string; event: string; responseStatus: number | null; deliveredAt: string }>;
+  manageWebhooks: boolean;
+}
+
+export const getWebhooksWithMeta = async (): Promise<WebhooksMetaResult> => {
+  const meta = await svcJsonMeta("admin", "/api/admin-svc/settings/webhooks");
+  if (!meta.ok) {
+    if (FIXTURES && meta.reason !== "forbidden") {
+      return {
+        status: "ok",
+        items: [{ id: "wh_1", url: "https://hooks.aivolearning.com/audit", events: "audit.*", status: "active", lastDelivery: "2026-06-28T06:00:00Z" }],
+        deliveries: [],
+        manageWebhooks: true,
+      };
+    }
+    return { status: "unavailable", items: [], deliveries: [], manageWebhooks: false };
+  }
+  const w = meta.body as any;
+  const deliveries = A(w, "deliveries").map((d: any) => ({
+    id: str(d.id),
+    webhookId: str(d.webhookId),
+    event: str(d.event, "—"),
+    responseStatus: typeof d.responseStatus === "number" ? d.responseStatus : null,
+    deliveredAt: d.deliveredAt ? iso(d.deliveredAt) : "",
+  }));
+  return {
+    status: "ok",
+    items: adaptWebhookRows(w),
+    deliveries,
+    manageWebhooks: Boolean(w?.capabilities?.manageWebhooks),
+  };
+};
 
 /**
  * Canonical fleet read (CC-01, fixes R10). The adapt is EXACT: server
@@ -1065,7 +1121,14 @@ export const getIntegrations = async (): Promise<IntegrationRow[]> => {
   return (fleet.data ?? []).map((r) => ({
     provider: r.provider,
     kind: r.kind,
-    status: r.health === "error" ? "error" : r.health === "disconnected" || r.health === "unknown" ? "disconnected" : "connected",
+    status:
+      r.health === "error"
+        ? "error"
+        : r.health === "disconnected"
+          ? "disconnected"
+          : r.health === "unknown"
+            ? "unknown"
+            : "connected",
     lastSync: r.lastSuccessfulSync,
   }));
 };

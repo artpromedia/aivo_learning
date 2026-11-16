@@ -573,7 +573,8 @@
         "settings": "设置与集成",
         "corrections": "纠正",
         "item-bank": "题库",
-        "learning-evidence": "学习证据"
+        "learning-evidence": "学习证据",
+        "campaigns": "价格活动"
       },
       "pills": {
         "commandCenter": "指挥",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhook",
       "url": "网址",
-      "empty": "未配置 Webhook。"
+      "empty": "未配置 Webhook。",
+      "resumedNotice": "Webhook 已恢复。",
+      "pausedNotice": "Webhook 已暂停。",
+      "readOnlyIntro": "Webhook 端点与投递遥测对您的角色为只读。",
+      "updating": "更新中…",
+      "pauseAction": "暂停",
+      "resumeAction": "恢复",
+      "deliveriesTitle": "最近投递记录",
+      "deliveriesTableLabel": "最近 Webhook 投递记录",
+      "deliveryEvent": "事件",
+      "deliveryStatus": "HTTP 状态",
+      "deliveryWebhook": "Webhook 端点",
+      "deliveryTime": "投递时间"
     },
     "integrations": {
       "empty": "尚未配置集成。",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "已连接",
         "disconnected": "已断开",
-        "error": "错误"
+        "error": "错误",
+        "unknown": "未知"
       },
       "tableLabel": "集成",
-      "type": "类型"
+      "type": "类型",
+      "openConsole": "打开集成运维"
     },
     "notifications": {
       "categories": {
@@ -2091,7 +2106,19 @@
     "unavailable": "来源不可用。请重试以读取当前证据。",
     "forbidden": "您无权读取此来源。",
     "not_found": "未找到请求的记录。",
-    "retry": "重新读取"
+    "retry": "重新读取",
+    "connectionLogs": "连接运行日志",
+    "tenantDrilldownRestricted": "租户级连接检查需要租户读取权限。",
+    "nextPage": "加载下一页",
+    "firstPage": "第一页",
+    "reauthorizationRequiredRetry": "需要重新授权 — 重试前需学区管理员操作。",
+    "retryUnsupportedSis": "SIS 文件导入不支持自动重试；请联系学区管理员。",
+    "selectConnection": "选择连接…",
+    "syncTypeLabel": "同步模式",
+    "retryReasonLabel": "重试原因",
+    "retryReasonPlaceholder": "手动重试原因",
+    "retryingConnection": "正在排队…",
+    "retryConnection": "重试同步"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "金额",
       "status": "状态",
       "window": "窗户",
-      "selectCampaign": "选择一个活动来检查结果和可用的操作。"
+      "selectCampaign": "选择一个活动来检查结果和可用的操作。",
+      "financeHandoffNote": "仅草稿权限：已保存的活动保持草稿状态，需由财务运营或平台超级管理员审核并通过二次验证后发布。",
+      "awaitingFinancePublish": "等待财务运营发布审批"
     },
     "recovery": {
       "title": "支付处理恢复",
@@ -3483,7 +3512,28 @@
       "title": "标题",
       "freshCountUnavailable": "不可用 — 未报告最新连接数。",
       "staleCountUnavailable": "不可用 — 未报告过期连接数。",
-      "neverSyncedUnavailable": "不可用 — 未报告从未同步的连接数。"
+      "neverSyncedUnavailable": "不可用 — 未报告从未同步的连接数。",
+      "postureTitle": "多权威源集成态势",
+      "postureSubtitle": "由 integration-svc、identity-svc 和 admin-svc 提供的实时摘要。",
+      "postureLti": "LTI 1.3 教学平台",
+      "postureSsoScim": "SSO 与 SCIM 开通",
+      "postureSisImport": "SIS 与 CSV 导入",
+      "postureEdfi": "Ed-Fi / SEDM 导出",
+      "ltiSetupTitle": "租户 LTI 1.3 配置与动态注册",
+      "ltiSetupSubtitle": "查看已注册的 LTI 平台、配置手动注册，或为租户管理员生成短期动态注册链接。",
+      "ltiTenantIdLabel": "租户 UUID",
+      "ltiLoadButton": "加载租户 LTI 配置",
+      "ltiMintDynReg": "生成动态注册链接",
+      "ltiDynRegCreated": "已生成短期注册链接：",
+      "ltiToolConfigLabel": "工具配置端点",
+      "ltiRegisteredPlatforms": "已注册平台",
+      "ltiNoPlatforms": "此租户尚未注册 LTI 1.3 平台。",
+      "ltiRemove": "移除",
+      "ltiRegisterButton": "注册 LTI 平台",
+      "ltiLoadFailed": "无法加载该租户 ID 的 LTI 平台。",
+      "ltiCreateFailed": "无法注册 LTI 平台。",
+      "ltiDynRegFailed": "无法生成动态注册链接。",
+      "ltiDeleteFailed": "无法移除 LTI 平台。"
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "规范ID",
         "lifecycle": "生命周期",
         "provider": "提供商",
-        "version": "版本"
+        "version": "版本",
+        "authMode": "认证方式",
+        "availability": "可用范围"
       },
       "configureAnother": "配置另一个",
       "configureDescription": "配置说明",
@@ -3607,7 +3659,11 @@
       "open": "打开",
       "readFailure": "读取失败",
       "subtitle": "副标题",
-      "title": "标题"
+      "title": "标题",
+      "staticValidated": "定义已验证",
+      "publishedVersion": "已发布 v{version}",
+      "selectedDistrictsCount": "{count} 个学区",
+      "allDistricts": "所有学区"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "过渡被拒绝",
       "secretReferencesHelp": "仅供写入：不会显示已保存的引用。仅在替换时输入新引用。",
       "adapterFamily": "适配器系列 {family}",
-      "correlationReference": "关联 ID {id}"
+      "correlationReference": "关联 ID {id}",
+      "versionConflict": "您在编辑期间他人已保存了更新版本。已刷新服务器状态并保留您的本地草稿。",
+      "rollback": "回滚快照",
+      "rolledBack": "已将活动快照回滚至 v{version}。",
+      "draftValidatedYes": "定义已验证",
+      "draftValidatedNo": "草稿未验证",
+      "activeVersionBadge": "已发布 v{version}",
+      "unpublishedChanges": "草稿领先于已发布快照",
+      "policyEffectNote": "发布会将已验证的快照应用到租户连接。暂停将停止新连接及定时同步；停用将永久锁定此定义。",
+      "publishReasonLabel": "变更原因（可选）",
+      "publishReasonPlaceholder": "发布或变更原因",
+      "publishReferenceLabel": "变更单号（可选）",
+      "publishReferencePlaceholder": "工单或 RFC 参考号",
+      "checkingPreflight": "正在检查影响…",
+      "checkPreflight": "预览发布影响",
+      "staticTestNotice": "静态验证检查：仅验证定义格式与适配器能力，不探测外部供应商端点。",
+      "preflightTitle": "发布前影响评估",
+      "preflightSummary": "草稿 v{version} → 影响 {connections} 个连接，{pendingJobs} 个待处理同步任务。",
+      "reauthorizationWarning": "新增的 OAuth 权限范围将需要学区管理员重新授权活动连接。",
+      "activeSnapshotTitle": "已发布快照 v{version}",
+      "secretRefsConfiguredCount": "已配置 {count} 项",
+      "rollbackTitle": "版本历史与回滚",
+      "rollbackHelp": "干净地恢复以前发布的快照。密钥引用保持不变。",
+      "rollbackTargetLabel": "目标快照版本",
+      "rollbackReasonLabel": "回滚原因",
+      "rollbackReasonPlaceholder": "回滚的原因"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "未经服务器验证。",
       "actions": {
         "openDeal": "开放交易",
-        "retry": "重试 {step}"
+        "retry": "重试 {step}",
+        "authorizeOrder": "授权订单",
+        "requestFulfillment": "请求履约交付"
       },
       "common": {
-        "retry": "重试"
+        "retry": "重试",
+        "cancel": "取消"
       },
       "empty": {
         "noDeal": "尚未针对此线索达成任何交易。"
@@ -4020,7 +4104,9 @@
       "loading": "正在加载交易...",
       "notices": {
         "requestAccepted": "{action} 请求已接受。",
-        "wonNotAuthorized": "赢得的潜在客户并不是激活订单的商业授权。"
+        "wonNotAuthorized": "赢得的潜在客户并不是激活订单的商业授权。",
+        "replayed": "已重放幂等响应",
+        "financeHandoff": "商业订单授权需要财务运营或平台超级管理员操作员执行。"
       },
       "orders": {
         "active": "积极的",
@@ -4036,7 +4122,26 @@
         "pending": "待办的",
         "provisioning": "配置",
         "suspended": "暂停",
-        "title": "订购 {reference}"
+        "title": "订购 {reference}",
+        "fields": {
+          "authorizationKind": "授权方式",
+          "authorizationReference": "Stripe 发票 ID 或采购单/电汇参考号",
+          "authorizationNote": "授权备注（可选）",
+          "fulfillmentTarget": "目标租户",
+          "existingTenant": "现有租户",
+          "newTenant": "创建新租户",
+          "tenantId": "现有租户 ID",
+          "tenantName": "租户组织名称",
+          "tenantType": "租户类型",
+          "firstAdminName": "首位管理员姓名",
+          "firstAdminEmail": "首位管理员邮箱"
+        },
+        "errors": {
+          "referenceRequired": "请输入付款或审批参考号。",
+          "tenantIdRequired": "请输入现有租户 ID。",
+          "tenantWriteRequired": "创建新租户需要租户开通权限。",
+          "firstAdminRequired": "请输入租户名称及首位管理员信息。"
+        }
       },
       "pipeline": {
         "closedLost": "关闭丢失",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "选择一个报价。",
           "invalidTerm": "输入有效的术语范围。",
-          "minimumSeats": "此优惠至少需要 {minimum} 席位。"
+          "minimumSeats": "此优惠至少需要 {minimum} 席位。",
+          "signatoryRequired": "请输入接受报价的客户签署人。"
         },
         "fields": {
           "billing": "计费方式",
@@ -4070,7 +4176,9 @@
           "poReference": "采购订单参考",
           "seats": "座位数",
           "termEnd": "学期结束",
-          "termStart": "学期开始"
+          "termStart": "学期开始",
+          "customerSignatory": "客户签署人",
+          "acceptanceReference": "已签署订单或邮件参考号（可选）"
         },
         "heading": "引号",
         "issueRevision": "问题修订版 {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "草稿",
         "statusIssued": "发布",
         "statusSuperseded": "取代",
-        "priceOption": "{label} — {price}/座 ({version})"
+        "priceOption": "{label} — {price}/座 ({version})",
+        "acceptQuote": "接受报价",
+        "confirmAcceptance": "确认接受"
       },
       "recipientKinds": {
         "district": "区",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "无法读取交易来源。再次尝试检查。",
         "title": "交易不可用"
+      },
+      "refusals": {
+        "version_conflict": "自您加载以来该交易已发生变更。正在刷新至最新版本。",
+        "quote_not_valid": "此报价版本未通过服务器验证。",
+        "quote_requires_approval": "签发此报价前需要商业审批。",
+        "quote_validation_stale": "自此草稿保存以来，定价或目录条款已变更。请保存新版本。",
+        "quote_expired": "此报价已过期，无法再接受。",
+        "quote_superseded": "此报价已被更新版本替代。",
+        "quote_not_issued": "只有已签发的报价才能被接受。",
+        "quote_not_draft": "只有草稿状态的报价才能签发。",
+        "payment_not_verified": "针对此订单镜像 Stripe 发票的付款验证失败。",
+        "order_not_authorized": "此订单需要商业授权后才能请求履约交付。",
+        "order_not_pending": "此订单不再处于待商业授权状态。",
+        "authorization_kind_mismatch": "净账期授权仅适用于按发票净账期计费的报价。",
+        "tenant_already_contracted": "该租户已有企业合同或席位容量；请改为发起扩容或续约报价。",
+        "tenant_required": "请指定现有租户 ID 或输入详细信息以创建新客户租户。",
+        "unknown_tenant": "不存在具有该 ID 的客户租户。",
+        "idempotency_key_reused": "此请求密钥已用于其他操作。请重新提交。",
+        "step_up_required": "完成此操作前需要进行二次身份验证。"
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "每月经常性收入总额",
       "accounts": "账户",
       "pastDue": "已逾期",
-      "canceled": "已取消"
+      "canceled": "已取消",
+      "ordersQueue": {
+        "title": "企业销售订单",
+        "subtitle": "商业订单授权队列 — 验证 Stripe 付款或批准净账期后即可解锁开通。",
+        "filterLabel": "订单状态",
+        "loadFailed": "无法加载销售订单队列。",
+        "referenceRequired": "请输入付款或审批参考号。",
+        "authorizeAction": "授权订单 {reference}",
+        "authorizedNotice": "订单 {reference} 已完成商业授权。",
+        "authorizeFailed": "无法授权订单。",
+        "replayed": "已重放幂等响应",
+        "loading": "正在加载订单队列…",
+        "unavailable": "销售订单队列暂时不可用。",
+        "retry": "重试",
+        "empty": "没有符合此状态的销售订单。",
+        "openDeal": "打开交易",
+        "cancel": "取消",
+        "authorize": "授权",
+        "methodLabel": "授权方式",
+        "paymentMethod": "已确认付款",
+        "netTermsMethod": "已批准净账期",
+        "referenceLabel": "Stripe 发票 ID 或采购单/电汇参考号",
+        "noteLabel": "备注（可选）",
+        "confirmAuthorize": "确认授权",
+        "loadingMore": "正在加载更多…",
+        "loadMore": "加载更多",
+        "statuses": {
+          "pending": "待授权",
+          "commercially_authorized": "已商业授权",
+          "provisioning": "开通中",
+          "partially_failed": "部分失败",
+          "active": "已激活",
+          "suspended": "已暂停",
+          "expired": "已过期",
+          "cancelled": "已取消",
+          "all": "所有订单"
+        }
+      }
     },
     "systemHealth": {
       "title": "系统状态",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "解除重新认证暂缓（需另一位审批人）…",
         "requireRecertification": "需要重新认证...",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "变暗的操作在悬停时命名其阻止规则 - 与 tutor-svc 强制执行的启用映射相同（变暗的按钮是一条规则，而不是缺失的功能）。终止/恢复、阶段和工具操作均受到加强保护； rollback_model / retire_adapter 保持缺席，因为尚未提供每个导师模型工件。",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "只读席位 - 控制需要管理席位（平台超级管理员、安全和信任），并且 tutor-svc 重新授权每个呼叫。",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "只读席位 — 控制需要平台超级管理员（PLATFORM_ADMIN），且 tutor-svc 会重新授权每次调用。",
         "auditTrail": "审计追踪",
         "everyMutationHereLandsAHashChainedAuditEvent": "这里的每个突变都会在 tutor-svc 中产生一个哈希链式审计事件（开关翻转、阶段更改、工具杀死、事件、重新认证保留）以及操作员、原因和结果状态。还没有操作读取端点公开这些行 - 该面板不链接任何内容，而不是渲染发明的时间线。",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "行本身（控制、生命周期、工具、事件）是当前的真实记录——从本页上的 tutor-svc 实时读取。",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "事件已保存 — tutor-svc 已确认",
         "failed": "失败 — {action}：{error}。状态没有改变。",
         "updatedAtLabel": "更新于",
-        "markIncidentEllipsis": "标记事件…"
+        "markIncidentEllipsis": "标记事件…",
+        "readOnlyEscalation": "安全与信任团队在此控制台仅拥有只读 AI 监督权限。导师控制、工具禁用和发布操作在 tutor-svc 中仅限平台超级管理员（PLATFORM_ADMIN）执行。"
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "允许从 {stages} — 当前阶段是 {stage}",
         "blockedRecert": "已设置重新认证暂缓：在另一位审批人解除前无法推进阶段"
-      }
+      },
+      "escalationBanner": "只读监控视图（AI 读取）：tutor-svc 将控制、工具和生命周期写入限制为平台超级管理员（PLATFORM_ADMIN）。请将终止、暂停或回滚请求升级给平台超级管理员。",
+      "escalationLink": "查看审计日志 →"
     },
     "tutorDetail": {
       "title": "导师代理运营",

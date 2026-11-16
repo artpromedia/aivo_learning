@@ -52,8 +52,8 @@ import {
   type LmsActivityType,
   type LmsGradingMode,
 } from "@aivo/db";
-import { ENTERPRISE_FLAG_ENV_VARS } from "@aivo/feature-flags";
-import { isFeatureEnabled } from "../lib/feature-gate.js";
+import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
+import { providerPolicyRejection, resolvePublishedProviderPolicy } from "../lib/provider-policy.js";
 import { buildCtx } from "../instructional/sync-runner.js";
 import {
   apiProviderIssuer,
@@ -76,7 +76,7 @@ const CREATOR_ROLES = ["TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN"];
 const ADMIN_ROLES = ["SCHOOL_ADMIN", "DISTRICT_ADMIN"];
 const READ_ROLES = [...CREATOR_ROLES, "PLATFORM_ADMIN", "LEARNER"];
 
-/** integration_connections.connector_id → lms provider. */
+/** integration_connections.connector_id (or adapterFamily) → lms provider. */
 const CONNECTOR_PROVIDER: Record<string, "google_classroom" | "canvas" | "schoology"> = {
   google_classroom: "google_classroom",
   canvas_lms: "canvas",
@@ -115,20 +115,6 @@ async function authenticate(req: any, reply: any, roles: string[]): Promise<any 
   // The audit hook (installAuditing) reads the actor and tenant from here.
   req.user = user;
   return user;
-}
-
-/** classroomSync AND classroomSyncSubmissions, one uniform envelope. */
-async function requireSubmissionWrites(_req: any, reply: any): Promise<void> {
-  for (const feature of ["classroomSync", "classroomSyncSubmissions"] as const) {
-    if (!isFeatureEnabled(feature)) {
-      reply.code(409).send({
-        error: "feature_disabled",
-        feature,
-        detail: `Set ${ENTERPRISE_FLAG_ENV_VARS[feature]}=true to enable this capability.`,
-      });
-      return;
-    }
-  }
 }
 
 function serialize(row: any) {
@@ -260,6 +246,13 @@ export function registerLmsAssignmentRoutes(
   db: any,
   opts: LmsAssignmentRouteOptions = {},
 ): void {
+  const featureGate = createTenantFeatureGate(db);
+  const requireSubmissionWrites = async (req: any, reply: any): Promise<void> => {
+    await featureGate.require("classroomSync")(req, reply);
+    if (reply.sent) return;
+    await featureGate.require("classroomSyncSubmissions")(req, reply);
+  };
+
   app.post(
     "/api/lms/assignments",
     {
@@ -292,8 +285,15 @@ export function registerLmsAssignmentRoutes(
         .from(integrationConnections)
         .where(and(eq(integrationConnections.id, input.connectionId), eq(integrationConnections.tenantId, tenantId)))
         .limit(1);
-      const provider = connection ? CONNECTOR_PROVIDER[String(connection.connectorId)] : undefined;
-      if (!connection || !provider) return reply.code(404).send({ error: "connection_not_found" });
+      if (!connection) return reply.code(404).send({ error: "connection_not_found" });
+      const policy = await resolvePublishedProviderPolicy(db, String(connection.connectorId), tenantId);
+      if (policy && !policy.allowed) {
+        const rej = providerPolicyRejection(policy);
+        return reply.code(rej.status).send(rej.body);
+      }
+      const adapterFamily = policy?.adapterFamily ?? String(connection.connectorId);
+      const provider = CONNECTOR_PROVIDER[adapterFamily];
+      if (!provider) return reply.code(404).send({ error: "connection_not_found" });
       if (connection.status !== "active" && connection.status !== "authorized") {
         return reply.code(409).send({ error: "connection_inactive" });
       }

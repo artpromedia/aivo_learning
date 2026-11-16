@@ -43,16 +43,15 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   billing: { super: "M", finance: "M", sales: "R" },
   subscriptions: { super: "M", finance: "M", sales: "R" },
   coupons: { super: "M", finance: "M", sales: "R" },
+  campaigns: { super: "M", finance: "M", sales: "R", marketing: "M" },
   seats: { super: "M", finance: "M", sales: "R" },
   padwaitlist: { super: "M", finance: "M", sales: "R" },
   "collaboration-limits": { super: "M", finance: "M", sales: "R" },
   security: { super: "M", security: "M" },
   "ai-governance": { super: "M", devops: "R", marketing: "R", security: "M", engineering: "R" },
-  // Tutor Agent Operations (design program Phase 5): the 14-tutor agent
-  // readiness/control matrix over tutor-svc's real ops API. Same seats as
-  // ai-governance by design — pause/kill are trust-and-governance controls,
-  // and tutor-svc re-authorizes every mutation (PLATFORM_ADMIN/service only).
-  "tutor-ops": { super: "M", devops: "R", marketing: "R", security: "M", engineering: "R" },
+  // Tutor Agent Operations (design program Phase 5): control mutations
+  // require PLATFORM_ADMIN + SecurityWrite; Security holds read-only monitoring.
+  "tutor-ops": { super: "M", devops: "R", marketing: "R", security: "R", engineering: "R" },
   // C2C-003: the AIVO model-family readiness matrix (deployment stages,
   // serve posture, rollback targets). Read-only by contract — the registry
   // is mutated through model-serving's own gated APIs, so MANAGE exists

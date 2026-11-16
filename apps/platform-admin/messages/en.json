@@ -573,7 +573,8 @@
         "settings": "Settings & integrations",
         "corrections": "Corrections",
         "item-bank": "Item bank",
-        "learning-evidence": "Learning evidence"
+        "learning-evidence": "Learning evidence",
+        "campaigns": "Price campaigns"
       },
       "pills": {
         "commandCenter": "Command",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhooks",
       "url": "URL",
-      "empty": "No webhooks configured."
+      "empty": "No webhooks configured.",
+      "resumedNotice": "Webhook resumed.",
+      "pausedNotice": "Webhook paused.",
+      "readOnlyIntro": "Webhook endpoints and delivery telemetry are read-only for your role.",
+      "updating": "Updating…",
+      "pauseAction": "Pause",
+      "resumeAction": "Resume",
+      "deliveriesTitle": "Recent deliveries",
+      "deliveriesTableLabel": "Recent webhook deliveries",
+      "deliveryEvent": "Event",
+      "deliveryStatus": "HTTP status",
+      "deliveryWebhook": "Webhook",
+      "deliveryTime": "Delivered"
     },
     "integrations": {
       "empty": "No integrations are configured.",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "Connected",
         "disconnected": "Disconnected",
-        "error": "Error"
+        "error": "Error",
+        "unknown": "Unknown"
       },
       "tableLabel": "Integrations",
-      "type": "Type"
+      "type": "Type",
+      "openConsole": "Open Integration Operations"
     },
     "notifications": {
       "categories": {
@@ -2091,7 +2106,19 @@
     "unavailable": "Source unavailable. Retry to read current evidence.",
     "forbidden": "You do not have permission to read this source.",
     "not_found": "The requested record was not found.",
-    "retry": "Retry read"
+    "retry": "Retry read",
+    "connectionLogs": "Connection run logs",
+    "tenantDrilldownRestricted": "Tenant-level connection inspection requires tenant read permission.",
+    "nextPage": "Load next page",
+    "firstPage": "First page",
+    "reauthorizationRequiredRetry": "Reauthorization required — district administrator action needed before retrying.",
+    "retryUnsupportedSis": "Automated retry is unsupported for SIS file imports; contact district admin.",
+    "selectConnection": "Select a connection…",
+    "syncTypeLabel": "Sync mode",
+    "retryReasonLabel": "Retry reason",
+    "retryReasonPlaceholder": "Reason for manual retry",
+    "retryingConnection": "Queuing…",
+    "retryConnection": "Retry sync"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "Amount",
       "status": "Status",
       "window": "Window",
-      "selectCampaign": "Select a campaign to inspect outcomes and available actions."
+      "selectCampaign": "Select a campaign to inspect outcomes and available actions.",
+      "financeHandoffNote": "Draft authority only: saved campaigns remain in draft until a Finance Operations or Platform Super Admin operator reviews and publishes them with step-up verification.",
+      "awaitingFinancePublish": "Awaiting Finance Operations publish approval"
     },
     "recovery": {
       "title": "Payment recovery",
@@ -3483,7 +3512,28 @@
       "title": "Integration fleet",
       "freshCountUnavailable": "Unavailable — fresh connection count was not reported.",
       "neverSyncedUnavailable": "Unavailable — never-synced count was not reported.",
-      "staleCountUnavailable": "Unavailable — stale connection count was not reported."
+      "staleCountUnavailable": "Unavailable — stale connection count was not reported.",
+      "postureTitle": "Multi-authority integration posture",
+      "postureSubtitle": "Live summaries owned by integration-svc, identity-svc, and admin-svc.",
+      "postureLti": "LTI 1.3 LMS",
+      "postureSsoScim": "SSO & SCIM provisioning",
+      "postureSisImport": "SIS & CSV Imports",
+      "postureEdfi": "Ed-Fi / SEDM export",
+      "ltiSetupTitle": "Tenant LTI 1.3 setup & dynamic registration",
+      "ltiSetupSubtitle": "Inspect registered LTI platforms, configure manual registrations, or mint a short-lived dynamic registration link for a tenant administrator.",
+      "ltiTenantIdLabel": "Tenant UUID",
+      "ltiLoadButton": "Load tenant LTI setup",
+      "ltiMintDynReg": "Mint dynamic registration link",
+      "ltiDynRegCreated": "Short-lived registration URL generated:",
+      "ltiToolConfigLabel": "Tool configuration endpoints",
+      "ltiRegisteredPlatforms": "Registered platforms",
+      "ltiNoPlatforms": "No LTI 1.3 platforms registered for this tenant.",
+      "ltiRemove": "Remove",
+      "ltiRegisterButton": "Register LTI platform",
+      "ltiLoadFailed": "Could not load LTI platforms for that tenant ID.",
+      "ltiCreateFailed": "Could not register LTI platform.",
+      "ltiDynRegFailed": "Could not mint dynamic registration link.",
+      "ltiDeleteFailed": "Could not remove LTI platform."
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "Canonical provider ID",
         "lifecycle": "Lifecycle",
         "provider": "Provider",
-        "version": "Version"
+        "version": "Version",
+        "authMode": "Auth",
+        "availability": "Availability"
       },
       "configureAnother": "Configure another provider",
       "configureDescription": "Create a draft to configure scopes, capabilities, approved origins and availability.",
@@ -3607,7 +3659,11 @@
       "open": "Open provider",
       "readFailure": "The provider registry could not be read.",
       "subtitle": "Versioned LMS, SSO and rostering adapters. Secret references are write-only.",
-      "title": "Provider registry"
+      "title": "Provider registry",
+      "staticValidated": "Definition validated",
+      "publishedVersion": "Published v{version}",
+      "selectedDistrictsCount": "{count} district(s)",
+      "allDistricts": "All districts"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "The provider lifecycle transition was refused.",
       "secretReferencesHelp": "Write-only: stored references are never shown. Enter new references only when replacing them.",
       "adapterFamily": "adapter {family}",
-      "correlationReference": "corr {id}"
+      "correlationReference": "corr {id}",
+      "versionConflict": "Someone saved a newer revision while you were editing. Server facts were refreshed and your local draft was kept.",
+      "rollback": "Roll back snapshot",
+      "rolledBack": "Rolled back active snapshot to v{version}.",
+      "draftValidatedYes": "Definition validated",
+      "draftValidatedNo": "Draft unvalidated",
+      "activeVersionBadge": "Published v{version}",
+      "unpublishedChanges": "Draft ahead of published snapshot",
+      "policyEffectNote": "Publishing rolls the validated snapshot to tenant connections. Pausing stops new enrollments and scheduled syncs; retiring locks the definition permanently.",
+      "publishReasonLabel": "Change reason (optional)",
+      "publishReasonPlaceholder": "Reason for publish or change",
+      "publishReferenceLabel": "Change reference (optional)",
+      "publishReferencePlaceholder": "Ticket or RFC reference",
+      "checkingPreflight": "Checking impact…",
+      "checkPreflight": "Preview publish impact",
+      "staticTestNotice": "Static validation check: verifies definition shape and adapter capabilities only without probing external vendor endpoints.",
+      "preflightTitle": "Publish preflight impact",
+      "preflightSummary": "Draft v{version} → {connections} connection(s) affected, {pendingJobs} pending sync job(s).",
+      "reauthorizationWarning": "Added OAuth scopes will require district admins to reauthorize active connections.",
+      "activeSnapshotTitle": "Published snapshot v{version}",
+      "secretRefsConfiguredCount": "{count} configured",
+      "rollbackTitle": "Version history & rollback",
+      "rollbackHelp": "Restore a previously published snapshot cleanly. Secret references remain untouched.",
+      "rollbackTargetLabel": "Target snapshot version",
+      "rollbackReasonLabel": "Rollback reason",
+      "rollbackReasonPlaceholder": "Reason for rollback"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "Not validated by the server.",
       "actions": {
         "openDeal": "Open deal",
-        "retry": "Retry {step}"
+        "retry": "Retry {step}",
+        "authorizeOrder": "Authorize order",
+        "requestFulfillment": "Request fulfillment"
       },
       "common": {
-        "retry": "Retry"
+        "retry": "Retry",
+        "cancel": "Cancel"
       },
       "empty": {
         "noDeal": "No deal has been created for this lead."
@@ -4020,7 +4104,9 @@
       "loading": "Loading deal…",
       "notices": {
         "requestAccepted": "{action} request accepted.",
-        "wonNotAuthorized": "A won lead is not commercial authorization to activate an order."
+        "wonNotAuthorized": "A won lead is not commercial authorization to activate an order.",
+        "replayed": "Replayed idempotent response",
+        "financeHandoff": "Commercial order authorization requires a Finance Operations or Platform Super Admin operator."
       },
       "orders": {
         "active": "Active",
@@ -4036,7 +4122,26 @@
         "pending": "Pending",
         "provisioning": "Provisioning",
         "suspended": "Suspended",
-        "title": "Order {reference}"
+        "title": "Order {reference}",
+        "fields": {
+          "authorizationKind": "Authorization method",
+          "authorizationReference": "Stripe invoice ID or PO / wire reference",
+          "authorizationNote": "Authorization note (optional)",
+          "fulfillmentTarget": "Tenant target",
+          "existingTenant": "Existing tenant",
+          "newTenant": "Create new tenant",
+          "tenantId": "Existing tenant ID",
+          "tenantName": "Tenant organization name",
+          "tenantType": "Tenant type",
+          "firstAdminName": "First administrator name",
+          "firstAdminEmail": "First administrator email"
+        },
+        "errors": {
+          "referenceRequired": "Enter a payment or approval reference.",
+          "tenantIdRequired": "Enter the existing tenant ID.",
+          "tenantWriteRequired": "Creating a new tenant requires tenant provisioning permission.",
+          "firstAdminRequired": "Enter the tenant name and first administrator details."
+        }
       },
       "pipeline": {
         "closedLost": "Closed lost",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "Choose an offer.",
           "invalidTerm": "Enter a valid term range.",
-          "minimumSeats": "This offer requires at least {minimum} seats."
+          "minimumSeats": "This offer requires at least {minimum} seats.",
+          "signatoryRequired": "Enter the customer signatory who accepted the quote."
         },
         "fields": {
           "billing": "Billing method",
@@ -4070,7 +4176,9 @@
           "poReference": "Purchase order reference",
           "seats": "Seats",
           "termEnd": "Term ends",
-          "termStart": "Term starts"
+          "termStart": "Term starts",
+          "customerSignatory": "Customer signatory",
+          "acceptanceReference": "Signed order or email reference (optional)"
         },
         "heading": "Quotes",
         "issueRevision": "Issue revision {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "Draft",
         "statusIssued": "Issued",
         "statusSuperseded": "Superseded",
-        "priceOption": "{label} — {price}/seat ({version})"
+        "priceOption": "{label} — {price}/seat ({version})",
+        "acceptQuote": "Accept quote",
+        "confirmAcceptance": "Confirm acceptance"
       },
       "recipientKinds": {
         "district": "District",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "The deal source could not be read. Retry to check again.",
         "title": "Deal unavailable"
+      },
+      "refusals": {
+        "version_conflict": "The deal changed since you loaded it. Refreshing to the latest revision.",
+        "quote_not_valid": "This quote revision did not pass server validation.",
+        "quote_requires_approval": "Commercial approval is required before this quote can be issued.",
+        "quote_validation_stale": "Pricing or catalog terms changed since this draft was saved. Save a new revision.",
+        "quote_expired": "This quote has expired and can no longer be accepted.",
+        "quote_superseded": "This quote has been superseded by a newer revision.",
+        "quote_not_issued": "Only an issued quote can be accepted.",
+        "quote_not_draft": "Only a draft quote can be issued.",
+        "payment_not_verified": "Payment verification failed against mirrored Stripe invoices for this order.",
+        "order_not_authorized": "This order requires commercial authorization before fulfillment can be requested.",
+        "order_not_pending": "This order is no longer pending commercial authorization.",
+        "authorization_kind_mismatch": "Net terms authorization is only valid for quotes billed on invoice net terms.",
+        "tenant_already_contracted": "This tenant already has an enterprise contract or seat capacity; quote an expansion or renewal instead.",
+        "tenant_required": "Specify an existing tenant ID or enter details to create a new customer tenant.",
+        "unknown_tenant": "No customer tenant exists with that ID.",
+        "idempotency_key_reused": "This request key was already used for a different action. Submit again.",
+        "step_up_required": "Step-up verification is required before completing this action."
       }
     },
     "seats": {
@@ -4509,7 +4638,44 @@
       "totalMrr": "Total MRR",
       "accounts": "Accounts",
       "pastDue": "Past due",
-      "canceled": "Canceled"
+      "canceled": "Canceled",
+      "ordersQueue": {
+        "title": "Enterprise sales orders",
+        "subtitle": "Commercial order authorization queue — verified Stripe payment or approved net terms unlocks provisioning.",
+        "filterLabel": "Order status",
+        "loadFailed": "Could not load the sales orders queue.",
+        "referenceRequired": "Enter a payment or approval reference.",
+        "authorizeAction": "Authorize order {reference}",
+        "authorizedNotice": "Order {reference} commercially authorized.",
+        "authorizeFailed": "Could not authorize order.",
+        "replayed": "Replayed idempotent response",
+        "loading": "Loading orders queue…",
+        "unavailable": "Sales orders queue is temporarily unavailable.",
+        "retry": "Retry",
+        "empty": "No sales orders match this status.",
+        "openDeal": "Open deal",
+        "cancel": "Cancel",
+        "authorize": "Authorize",
+        "methodLabel": "Authorization method",
+        "paymentMethod": "Payment confirmed",
+        "netTermsMethod": "Approved net terms",
+        "referenceLabel": "Stripe invoice ID or PO / wire reference",
+        "noteLabel": "Note (optional)",
+        "confirmAuthorize": "Confirm authorization",
+        "loadingMore": "Loading more…",
+        "loadMore": "Load more",
+        "statuses": {
+          "pending": "Pending authorization",
+          "commercially_authorized": "Commercially authorized",
+          "provisioning": "Provisioning",
+          "partially_failed": "Partially failed",
+          "active": "Active",
+          "suspended": "Suspended",
+          "expired": "Expired",
+          "cancelled": "Canceled",
+          "all": "All orders"
+        }
+      }
     },
     "systemHealth": {
       "title": "System health",
@@ -4997,7 +5163,7 @@
         "clearRecertHoldSecondApprover": "Clear recert hold (second approver)…",
         "requireRecertification": "Require recertification…",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "Dimmed actions name their blocking rule on hover — the same enablement map tutor-svc enforces (a dimmed button is a rule, not a missing feature). Kill/restore, stage and tool actions are step-up guarded; rollback_model / retire_adapter stay absent because no per-tutor model artifact is served yet.",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "Read-only seat — controls require a manage seat (Platform Super Admin, Security & Trust), and tutor-svc re-authorizes every call.",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "Read-only seat — controls require Platform Super Admin (PLATFORM_ADMIN), and tutor-svc re-authorizes every call.",
         "auditTrail": "Audit trail",
         "everyMutationHereLandsAHashChainedAuditEvent": "Every mutation here lands a hash-chained audit event in tutor-svc (switch flips, stage changes, tool kills, incidents, recert holds) with the operator, reason, and resulting state. No ops read endpoint exposes those rows yet — this panel links nothing rather than rendering an invented timeline.",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "The rows themselves (control, lifecycle, tools, incidents) are the current, real records — read live from tutor-svc on this page.",
@@ -5060,7 +5226,8 @@
         "incidentLanded": "incident write landed — echoed by tutor-svc",
         "failed": "FAILED — {action}: {error}. No state changed.",
         "updatedAtLabel": "Updated at",
-        "markIncidentEllipsis": "Mark incident…"
+        "markIncidentEllipsis": "Mark incident…",
+        "readOnlyEscalation": "Security & Trust holds read-only AI oversight on this console. Tutor control, tool kill, and rollout actions are restricted to Platform Super Admin (PLATFORM_ADMIN) in tutor-svc."
       },
       "shared": {
         "subjects": {
@@ -5145,7 +5312,9 @@
         },
         "blockedStage": "allowed from {stages} — current stage is {stage}",
         "blockedRecert": "recertification hold set — advances are blocked until a second approver clears it"
-      }
+      },
+      "escalationBanner": "Read-only monitoring view (AI read): tutor-svc restricts control, tool, and lifecycle writes to Platform Super Admin (PLATFORM_ADMIN). Escalate kill, pause, or rollback requests to Platform Super Admin.",
+      "escalationLink": "Review audit log →"
     },
     "tutorDetail": {
       "title": "Tutor agent operations",

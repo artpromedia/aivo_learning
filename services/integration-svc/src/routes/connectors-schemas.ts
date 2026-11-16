@@ -164,6 +164,8 @@ export const oauthAuthorizeSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
     500: errorResponse,
     503: errorResponse,
   },
@@ -318,6 +320,7 @@ export const triggerSyncSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    409: errorResponse,
     503: errorResponse,
   },
 } as const;

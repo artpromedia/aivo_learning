@@ -6,9 +6,12 @@ import english from "../../../../../messages/en.json";
 import { SnapshotGrid } from "@/components/platform-admin-a/SnapshotGrid";
 import { useSectionSource } from "@/components/ui/SectionState";
 import { BILLING_SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { parseMutationReceipt } from "@/lib/platform-api/mutation-receipt";
 import type { Result } from "@/lib/platform-api/types";
 import { Badge, Button, Card } from "@/components/primitives";
-import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { ConfirmDialog, outcomeFromResult, type ConfirmConfig, type ConfirmOutcome } from "@/components/ui/ConfirmDialog";
+import { MutationReceiptPanel } from "@/components/ui/OperationReceipt";
+import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import {
   CAMPAIGN_CHANNELS,
   createCampaignDraft,
@@ -41,7 +44,16 @@ const defaultT: Translate = (key, values) => fallback(key as never, values);
 const CAMPAIGN_SOURCE = BILLING_SOURCE_IDS.campaigns;
 function errorText(result: Result<unknown>, t: Translate) {
   const code = result.status === "error" ? result.code ?? result.error : "";
-  const keys: Record<string, string> = { NETWORK: "networkError", SESSION_EXPIRED: "sessionExpired", HTTP_401: "sessionExpired", HTTP_403: "forbidden", VERSION_CONFLICT: "versionConflict", HTTP_409: "versionConflict", APPROVAL_REQUIRED: "approvalRequired", step_up_required: "stepUpRequired" };
+  const keys: Record<string, string> = {
+    NETWORK: "networkError",
+    SESSION_EXPIRED: "sessionExpired",
+    HTTP_401: "sessionExpired",
+    HTTP_403: "forbidden",
+    VERSION_CONFLICT: "versionConflict",
+    HTTP_409: "versionConflict",
+    APPROVAL_REQUIRED: "approvalRequired",
+    step_up_required: "stepUpRequired",
+  };
   return t(keys[code] ?? "mutationFailed");
 }
 
@@ -65,10 +77,23 @@ type Load =
   | { kind: "error"; message: string }
   | { kind: "ready"; campaigns: Campaign[] };
 
-export function CampaignsClient({ canManage }: { canManage: boolean }) {
+export function CampaignsClient({
+  canManage,
+  canDraft,
+  canPublish,
+  operator,
+}: {
+  canManage?: boolean;
+  canDraft?: boolean;
+  canPublish?: boolean;
+  operator?: Operator;
+}) {
   const tc = useTranslations("confirmDialog");
   const t = useTranslations("paA.campaigns");
   const locale = useLocale();
+  const effectiveDraft = canDraft ?? Boolean(canManage);
+  const effectivePublish = canPublish ?? Boolean(canManage);
+  const stepUp = useStepUp(operator ?? { name: "Operator", email: "operator@aivo.local", initials: "OP" });
   const [selected, setSelected] = useState<string | null>(null);
   const [readAt, setReadAt] = useState("");
   const [load, setLoad] = useState<Load>({ kind: "loading" });
@@ -76,6 +101,7 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
   const [creating, setCreating] = useState<CampaignTemplate | "blank" | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [notice, setNotice] = useState<{ tone: "ok" | "danger"; text: string } | null>(null);
+  const [mutationReceipt, setMutationReceipt] = useState<{ value: ReturnType<typeof parseMutationReceipt> } | null>(null);
 
   const refresh = useCallback(async () => {
     const r = await listCampaigns();
@@ -91,20 +117,58 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
     void listCampaignTemplates().then((r) => setTemplates(r.status === "success" ? r.data : []));
   }, [refresh]);
 
-  async function act(c: Campaign, verb: "Publish" | "Revoke" | "Retry sync") {
-    const r =
-      verb === "Publish"
-        ? await publishCampaign(c.id, c.version)
-        : verb === "Revoke"
-          ? await revokeCampaign(c.id, c.version)
-          : await retryCampaignSync(c.id);
-    setNotice(
-      r.status !== "success"
-        ? { tone: "danger", text: errorText(r, t) }
-        : { tone: "ok", text: t("actionRequested", { action: t(verb === "Publish" ? "publish" : verb === "Revoke" ? "revoke" : "retryProviderSync"), name: c.name }) },
-    );
-    await refresh();
-    return outcomeFromResult(r, tc("failedFallback"), (requestId) => tc("supportReference", { requestId }));
+  function captureReceipt(payload: unknown) {
+    const raw = payload && typeof payload === "object" ? (payload as Record<string, unknown>).receipt : null;
+    if (raw) {
+      setMutationReceipt({ value: parseMutationReceipt(raw) });
+    }
+  }
+
+  async function act(c: Campaign, verb: "Publish" | "Revoke" | "Retry sync", reason?: string): Promise<ConfirmOutcome> {
+    const idempotencyKey = crypto.randomUUID();
+    if (verb === "Retry sync") {
+      const r = await retryCampaignSync(c.id, idempotencyKey);
+      if (r.status === "success") captureReceipt(r.data);
+      setNotice(
+        r.status !== "success"
+          ? { tone: "danger", text: errorText(r, t) }
+          : { tone: "ok", text: t("actionRequested", { action: t("retryProviderSync"), name: c.name }) },
+      );
+      await refresh();
+      return outcomeFromResult(r, tc("failedFallback"), (requestId) => tc("supportReference", { requestId }));
+    }
+
+    const operation = verb === "Publish" ? "price_campaigns.publish" : "price_campaigns.revoke";
+    const actionLabel = verb === "Publish" ? t("publishTitle", { name: c.name }) : t("revokeTitle", { name: c.name });
+    let lastResult: Result<unknown> | null = null;
+
+    const outcome = await stepUp.run(operation, actionLabel, async (stepUpToken) => {
+      const r =
+        verb === "Publish"
+          ? await publishCampaign(c.id, c.version, stepUpToken, idempotencyKey)
+          : await revokeCampaign(c.id, c.version, stepUpToken, idempotencyKey, reason);
+      lastResult = r;
+      if (r.status === "success") {
+        captureReceipt(r.data);
+      }
+      return r;
+    });
+
+    if (outcome.status === "succeeded") {
+      setNotice({
+        tone: "ok",
+        text: t("actionRequested", { action: t(verb === "Publish" ? "publish" : "revoke"), name: c.name }),
+      });
+      await refresh();
+    } else if (outcome.status === "failed") {
+      setNotice({
+        tone: "danger",
+        text: lastResult ? errorText(lastResult, t) : outcome.message,
+      });
+      await refresh();
+    }
+
+    return outcome;
   }
 
   useSectionSource(CAMPAIGN_SOURCE, { kind: "list", status: load.kind === "loading" ? "loading" : load.kind === "ready" ? "ready" : "failed", freshness: load.kind === "ready" ? "live" : "unavailable" }, refresh);
@@ -140,7 +204,20 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
         </p>
       ) : null}
 
-      {canManage ? (
+      {mutationReceipt ? <MutationReceiptPanel receipt={mutationReceipt.value} /> : null}
+
+      {effectiveDraft && !effectivePublish ? (
+        <div
+          data-testid="campaigns-finance-handoff"
+          className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs font-semibold text-sky-900"
+        >
+          {t.has("financeHandoffNote")
+            ? t("financeHandoffNote")
+            : "Draft authority only: saved campaigns remain in draft until a Finance Operations or Platform Super Admin operator reviews and publishes them with step-up verification."}
+        </div>
+      ) : null}
+
+      {effectiveDraft ? (
         <section aria-labelledby="campaign-templates" className="space-y-2">
           <h2 id="campaign-templates" className="text-sm font-semibold text-ink">{t("startADraft")}</h2>
           <div className="flex flex-wrap gap-2">
@@ -159,9 +236,10 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
         <CampaignDraftForm
           template={creating === "blank" ? null : creating}
           onCancel={() => setCreating(null)}
-          onSaved={async (msg) => {
+          onSaved={async (msg, receiptPayload) => {
             setCreating(null);
             setNotice({ tone: "ok", text: msg });
+            if (receiptPayload) captureReceipt(receiptPayload);
             await refresh();
           }}
         />
@@ -212,8 +290,8 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
                 <p className="mt-1 text-xs text-slate-500">
                   {t("eligibility", { channels: c.eligibility.channels.map((ch) => t("channels." + ch)).join(", ") || t("none"), plans: c.eligibility.planIds.join(", ") || t("none"), total: c.limits.maxRedemptions ?? t("noCap"), customer: c.limits.maxPerCustomer ?? t("noCap") })}
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {c.capabilities.includes("campaign.publish") && c.status === "draft" ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {effectivePublish && c.capabilities.includes("campaign.publish") && c.status === "draft" ? (
                     <Button
                       onClick={() =>
                         setConfirm({
@@ -227,10 +305,17 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
                       }
                     >{t("publish")}</Button>
                   ) : null}
-                  {c.capabilities.includes("campaign.publish") && c.providerSync.state === "failed" ? (
+                  {effectiveDraft && !effectivePublish && c.status === "draft" ? (
+                    <span className="text-xs font-semibold text-slate-600">
+                      {t.has("awaitingFinancePublish")
+                        ? t("awaitingFinancePublish")
+                        : "Awaiting Finance Operations publish approval"}
+                    </span>
+                  ) : null}
+                  {effectivePublish && c.capabilities.includes("campaign.publish") && c.providerSync.state === "failed" ? (
                     <Button variant="secondary" onClick={() => void act(c, "Retry sync")}>{t("retryProviderSync")}</Button>
                   ) : null}
-                  {c.capabilities.includes("campaign.revoke") && (c.status === "active" || c.status === "scheduled") ? (
+                  {effectivePublish && c.capabilities.includes("campaign.revoke") && (c.status === "active" || c.status === "scheduled") ? (
                     <Button
                       variant="danger"
                       onClick={() =>
@@ -239,7 +324,8 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
                           title: t("revokeTitle", { name: c.name }),
                           body: t("revokeBody"),
                           confirmLabel: t("revoke"),
-                          onConfirm: () => act(c, "Revoke"),
+                          needReason: true,
+                          onConfirm: (reason) => act(c, "Revoke", reason),
                         })
                       }
                     >{t("revoke")}</Button>
@@ -250,6 +336,7 @@ export function CampaignsClient({ canManage }: { canManage: boolean }) {
           ))}
         </ul>
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
+      {stepUp.node}
     </div>
   );
 }
@@ -286,7 +373,7 @@ function CampaignDraftForm({
 }: {
   template: CampaignTemplate | null;
   onCancel: () => void;
-  onSaved: (msg: string) => void | Promise<void>;
+  onSaved: (msg: string, receiptPayload?: unknown) => void | Promise<void>;
 }) {
   const t = useTranslations("paA.campaigns");
   const [name, setName] = useState(template?.name ?? "");
@@ -326,10 +413,10 @@ function CampaignDraftForm({
     };
     setBusy(true);
     setError(null);
-    const r = await createCampaignDraft(input);
+    const r = await createCampaignDraft(input, crypto.randomUUID());
     setBusy(false);
     if (r.status !== "success") return setError(errorText(r, t));
-    await onSaved(t("draftSaved", { name: input.name }));
+    await onSaved(t("draftSaved", { name: input.name }), r.data);
   }
 
   return (

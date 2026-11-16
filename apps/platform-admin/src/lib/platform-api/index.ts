@@ -519,6 +519,12 @@ export const createWebhook = (input: { url: string; events: string }) =>
     "admin/api/admin-svc/settings/webhooks",
     input,
   );
+export const updateWebhookStatus = (id: string, active: boolean) =>
+  bffMutate<{ webhook?: WebhookRow }>(
+    "PATCH",
+    `admin/api/admin-svc/settings/webhooks/${encodeURIComponent(id)}`,
+    { active },
+  );
 export const updateNotificationPrefs = (prefs: { key: string; email: boolean; inApp: boolean }[]) =>
   bffMutate("PUT", "admin/api/admin-svc/me/notification-prefs", { prefs });
 

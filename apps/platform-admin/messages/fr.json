@@ -573,7 +573,8 @@
         "settings": "Réglages et intégrations",
         "corrections": "Corrections pédagogiques",
         "item-bank": "Banque d'items",
-        "learning-evidence": "Preuves d’apprentissage"
+        "learning-evidence": "Preuves d’apprentissage",
+        "campaigns": "Campagnes de prix"
       },
       "pills": {
         "commandCenter": "Pilotage",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhooks",
       "url": "Adresse URL",
-      "empty": "Aucun webhook configuré."
+      "empty": "Aucun webhook configuré.",
+      "resumedNotice": "Webhook repris.",
+      "pausedNotice": "Webhook mis en pause.",
+      "readOnlyIntro": "Les points de terminaison webhook et la télémétrie de livraison sont en lecture seule pour votre rôle.",
+      "updating": "Mise à jour…",
+      "pauseAction": "Mettre en pause",
+      "resumeAction": "Reprendre",
+      "deliveriesTitle": "Livraisons récentes",
+      "deliveriesTableLabel": "Livraisons récentes de webhooks",
+      "deliveryEvent": "Événement",
+      "deliveryStatus": "Statut HTTP",
+      "deliveryWebhook": "Point webhook",
+      "deliveryTime": "Livré"
     },
     "integrations": {
       "empty": "Aucune intégration n’est configurée.",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "Connecté",
         "disconnected": "Déconnecté",
-        "error": "Erreur"
+        "error": "Erreur",
+        "unknown": "Inconnu"
       },
       "tableLabel": "Intégrations",
-      "type": "Catégorie"
+      "type": "Catégorie",
+      "openConsole": "Ouvrir les opérations d'intégration"
     },
     "notifications": {
       "categories": {
@@ -2091,7 +2106,19 @@
     "unavailable": "Source indisponible. Réessayez pour consulter les preuves actuelles.",
     "forbidden": "Vous ne pouvez pas consulter cette source.",
     "not_found": "Le dossier demandé est introuvable.",
-    "retry": "Réessayer la lecture"
+    "retry": "Réessayer la lecture",
+    "connectionLogs": "Journaux d'exécution de connexion",
+    "tenantDrilldownRestricted": "L'inspection des connexions par locataire nécessite l'autorisation de lecture des locataires.",
+    "nextPage": "Charger la page suivante",
+    "firstPage": "Première page",
+    "reauthorizationRequiredRetry": "Réautorisation requise : une action de l'administrateur de district est nécessaire avant de réessayer.",
+    "retryUnsupportedSis": "La nouvelle tentative automatique n'est pas prise en charge pour les imports de fichiers SIS ; contactez l'administrateur de district.",
+    "selectConnection": "Sélectionner une connexion…",
+    "syncTypeLabel": "Mode de synchronisation",
+    "retryReasonLabel": "Motif de la nouvelle tentative",
+    "retryReasonPlaceholder": "Motif de la relance manuelle",
+    "retryingConnection": "Mise en file…",
+    "retryConnection": "Relancer la synchronisation"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "Montant",
       "status": "Statut",
       "window": "Fenêtre",
-      "selectCampaign": "Sélectionnez une campagne pour inspecter les résultats et les actions disponibles."
+      "selectCampaign": "Sélectionnez une campagne pour inspecter les résultats et les actions disponibles.",
+      "financeHandoffNote": "Droit de brouillon uniquement : les campagnes enregistrées restent à l'état de brouillon jusqu'à ce qu'un opérateur Finance ou Superadministrateur les examine et les publie avec vérification renforcée.",
+      "awaitingFinancePublish": "En attente d'approbation de publication par la finance"
     },
     "recovery": {
       "title": "Reprise des paiements",
@@ -3483,7 +3512,28 @@
       "title": "Titre",
       "freshCountUnavailable": "Indisponible — le nombre de connexions récentes n’a pas été communiqué.",
       "staleCountUnavailable": "Indisponible — le nombre de connexions obsolètes n’a pas été communiqué.",
-      "neverSyncedUnavailable": "Indisponible — le nombre de connexions jamais synchronisées n’a pas été communiqué."
+      "neverSyncedUnavailable": "Indisponible — le nombre de connexions jamais synchronisées n’a pas été communiqué.",
+      "postureTitle": "État des intégrations multi-autorités",
+      "postureSubtitle": "Synthèses en direct gérées par integration-svc, identity-svc et admin-svc.",
+      "postureLti": "LMS LTI 1.3",
+      "postureSsoScim": "SSO et provisionnement SCIM",
+      "postureSisImport": "Imports SIS et CSV",
+      "postureEdfi": "Export Ed-Fi / SEDM",
+      "ltiSetupTitle": "Configuration LTI 1.3 du locataire et enregistrement dynamique",
+      "ltiSetupSubtitle": "Inspectez les plateformes LTI enregistrées, configurez des enregistrements manuels ou générez un lien d'enregistrement dynamique éphémère pour un administrateur de locataire.",
+      "ltiTenantIdLabel": "UUID du locataire",
+      "ltiLoadButton": "Charger la configuration LTI",
+      "ltiMintDynReg": "Générer un lien d'enregistrement dynamique",
+      "ltiDynRegCreated": "URL d'enregistrement éphémère générée :",
+      "ltiToolConfigLabel": "Points de terminaison de configuration de l'outil",
+      "ltiRegisteredPlatforms": "Plateformes enregistrées",
+      "ltiNoPlatforms": "Aucune plateforme LTI 1.3 enregistrée pour ce locataire.",
+      "ltiRemove": "Supprimer",
+      "ltiRegisterButton": "Enregistrer la plateforme LTI",
+      "ltiLoadFailed": "Impossible de charger les plateformes LTI pour cet ID de locataire.",
+      "ltiCreateFailed": "Impossible d'enregistrer la plateforme LTI.",
+      "ltiDynRegFailed": "Impossible de générer le lien d'enregistrement dynamique.",
+      "ltiDeleteFailed": "Impossible de supprimer la plateforme LTI."
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "Identifiant canonique",
         "lifecycle": "Cycle de vie",
         "provider": "Fournisseur",
-        "version": "Version du connecteur"
+        "version": "Version du connecteur",
+        "authMode": "Authentification",
+        "availability": "Disponibilité"
       },
       "configureAnother": "Configurer un autre",
       "configureDescription": "Configurer Description",
@@ -3607,7 +3659,11 @@
       "open": "Ouvert",
       "readFailure": "Échec de lecture",
       "subtitle": "Sous-titre",
-      "title": "Titre"
+      "title": "Titre",
+      "staticValidated": "Définition validée",
+      "publishedVersion": "Publié v{version}",
+      "selectedDistrictsCount": "{count} secteur(s) scolaire(s)",
+      "allDistricts": "Tous les districts"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "Transition refusée",
       "secretReferencesHelp": "Écriture seule : les références enregistrées ne sont jamais affichées. Saisissez de nouvelles références uniquement pour les remplacer.",
       "adapterFamily": "famille d’adaptateurs {family}",
-      "correlationReference": "corrélation {id}"
+      "correlationReference": "corrélation {id}",
+      "versionConflict": "Une révision plus récente a été enregistrée pendant votre édition. Les données du serveur ont été actualisées et votre brouillon local a été conservé.",
+      "rollback": "Restaurer l'instantané",
+      "rolledBack": "Instantané actif restauré à la v{version}.",
+      "draftValidatedYes": "Définition validée",
+      "draftValidatedNo": "Brouillon non validé",
+      "activeVersionBadge": "Publié v{version}",
+      "unpublishedChanges": "Brouillon en avance sur l'instantané publié",
+      "policyEffectNote": "La publication déploie l'instantané validé sur les connexions des locataires. La mise en pause arrête les nouvelles inscriptions et synchronisations planifiées ; le retrait verrouille définitivement la définition.",
+      "publishReasonLabel": "Motif du changement (facultatif)",
+      "publishReasonPlaceholder": "Motif de publication ou de modification",
+      "publishReferenceLabel": "Référence du changement (facultatif)",
+      "publishReferencePlaceholder": "Référence de ticket ou RFC",
+      "checkingPreflight": "Vérification de l'impact…",
+      "checkPreflight": "Aperçu de l'impact",
+      "staticTestNotice": "Validation statique : vérifie uniquement le format de définition et les capacités de l'adaptateur sans sonder les points d'accès externes.",
+      "preflightTitle": "Impact préalable à la publication",
+      "preflightSummary": "Brouillon v{version} → {connections} connexion(s) affectée(s), {pendingJobs} tâche(s) de synchronisation en attente.",
+      "reauthorizationWarning": "Les portées OAuth ajoutées obligeront les administrateurs de district à réautoriser les connexions actives.",
+      "activeSnapshotTitle": "Instantané publié v{version}",
+      "secretRefsConfiguredCount": "{count} configurée(s)",
+      "rollbackTitle": "Historique des versions et retour arrière",
+      "rollbackHelp": "Restaurez proprement un instantané publié précédemment. Les références de secrets restent intactes.",
+      "rollbackTargetLabel": "Version d'instantané cible",
+      "rollbackReasonLabel": "Motif du retour arrière",
+      "rollbackReasonPlaceholder": "Motif de la restauration"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "Non validé par le serveur.",
       "actions": {
         "openDeal": "Accord ouvert",
-        "retry": "Réessayez {step}"
+        "retry": "Réessayez {step}",
+        "authorizeOrder": "Autoriser la commande",
+        "requestFulfillment": "Demander le déploiement"
       },
       "common": {
-        "retry": "Réessayer"
+        "retry": "Réessayer",
+        "cancel": "Annuler"
       },
       "empty": {
         "noDeal": "Aucun accord n'a été conclu pour cette piste."
@@ -4020,7 +4104,9 @@
       "loading": "Chargement de l'offre…",
       "notices": {
         "requestAccepted": "Demande {action} acceptée.",
-        "wonNotAuthorized": "Un prospect gagné ne constitue pas une autorisation commerciale pour activer une commande."
+        "wonNotAuthorized": "Un prospect gagné ne constitue pas une autorisation commerciale pour activer une commande.",
+        "replayed": "Réponse idempotente rejouée",
+        "financeHandoff": "L'autorisation commerciale de la commande nécessite un opérateur Finance ou Superadministrateur."
       },
       "orders": {
         "active": "Actif",
@@ -4036,7 +4122,26 @@
         "pending": "En attente",
         "provisioning": "Approvisionnement",
         "suspended": "Suspendu",
-        "title": "Commande {reference}"
+        "title": "Commande {reference}",
+        "fields": {
+          "authorizationKind": "Méthode d'autorisation",
+          "authorizationReference": "ID facture Stripe ou référence BC / virement",
+          "authorizationNote": "Note d'autorisation (facultative)",
+          "fulfillmentTarget": "Locataire cible",
+          "existingTenant": "Locataire existant",
+          "newTenant": "Créer un nouveau locataire",
+          "tenantId": "ID du locataire existant",
+          "tenantName": "Nom de l'organisation du locataire",
+          "tenantType": "Type de locataire",
+          "firstAdminName": "Nom du premier administrateur",
+          "firstAdminEmail": "E-mail du premier administrateur"
+        },
+        "errors": {
+          "referenceRequired": "Saisissez une référence de paiement ou d'approbation.",
+          "tenantIdRequired": "Saisissez l'ID du locataire existant.",
+          "tenantWriteRequired": "La création d'un nouveau locataire nécessite l'autorisation de provisionnement des locataires.",
+          "firstAdminRequired": "Saisissez le nom du locataire et les coordonnées du premier administrateur."
+        }
       },
       "pipeline": {
         "closedLost": "Fermé perdu",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "Choisissez une offre.",
           "invalidTerm": "Entrez une plage de termes valide.",
-          "minimumSeats": "Cette offre nécessite au moins des sièges {minimum}."
+          "minimumSeats": "Cette offre nécessite au moins des sièges {minimum}.",
+          "signatoryRequired": "Indiquez le signataire client ayant accepté le devis."
         },
         "fields": {
           "billing": "Mode de facturation",
@@ -4070,7 +4176,9 @@
           "poReference": "Référence du bon de commande",
           "seats": "Sièges",
           "termEnd": "Fin du mandat",
-          "termStart": "Début du mandat"
+          "termStart": "Début du mandat",
+          "customerSignatory": "Signataire client",
+          "acceptanceReference": "Référence de bon signé ou d'e-mail (facultatif)"
         },
         "heading": "Citations",
         "issueRevision": "Révision du problème {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "Brouillon",
         "statusIssued": "Émis",
         "statusSuperseded": "Remplacé",
-        "priceOption": "{label} — {price}/siège ({version})"
+        "priceOption": "{label} — {price}/siège ({version})",
+        "acceptQuote": "Accepter le devis",
+        "confirmAcceptance": "Confirmer l'acceptation"
       },
       "recipientKinds": {
         "district": "Collectivité",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "La source de la transaction n'a pas pu être lue. Réessayez de vérifier à nouveau.",
         "title": "Offre indisponible"
+      },
+      "refusals": {
+        "version_conflict": "L'affaire a changé depuis son chargement. Actualisation vers la dernière révision.",
+        "quote_not_valid": "Cette révision de devis n'a pas passé la validation du serveur.",
+        "quote_requires_approval": "Une approbation commerciale est requise avant de pouvoir émettre ce devis.",
+        "quote_validation_stale": "Les tarifs ou conditions du catalogue ont changé depuis l'enregistrement de ce brouillon. Enregistrez une nouvelle révision.",
+        "quote_expired": "Ce devis a expiré et ne peut plus être accepté.",
+        "quote_superseded": "Ce devis a été remplacé par une révision plus récente.",
+        "quote_not_issued": "Seul un devis émis peut être accepté.",
+        "quote_not_draft": "Seul un devis à l'état de brouillon peut être émis.",
+        "payment_not_verified": "La vérification du paiement sur les factures Stripe répliquées a échoué pour cette commande.",
+        "order_not_authorized": "Cette commande nécessite une autorisation commerciale avant de pouvoir demander le déploiement.",
+        "order_not_pending": "Cette commande n'est plus en attente d'autorisation commerciale.",
+        "authorization_kind_mismatch": "L'autorisation à échéance nette n'est valable que pour les devis facturés à terme.",
+        "tenant_already_contracted": "Ce locataire dispose déjà d'un contrat entreprise ou d'une capacité de sièges ; créez plutôt un devis d'extension ou de renouvellement.",
+        "tenant_required": "Indiquez un ID de locataire existant ou saisissez les informations pour créer un nouveau locataire client.",
+        "unknown_tenant": "Aucun locataire client n'existe avec cet ID.",
+        "idempotency_key_reused": "Cette clé de requête a déjà été utilisée pour une autre action. Veuillez soumettre à nouveau.",
+        "step_up_required": "Une vérification renforcée est requise avant d'effectuer cette action."
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "Revenus mensuels récurrents totaux",
       "accounts": "Comptes",
       "pastDue": "En retard",
-      "canceled": "Annulé"
+      "canceled": "Annulé",
+      "ordersQueue": {
+        "title": "Commandes commerciales entreprise",
+        "subtitle": "File d'autorisation commerciale des commandes : un paiement Stripe vérifié ou des conditions nettes approuvées débloquent le déploiement.",
+        "filterLabel": "Statut de la commande",
+        "loadFailed": "Impossible de charger la file des commandes commerciales.",
+        "referenceRequired": "Saisissez une référence de paiement ou d'approbation.",
+        "authorizeAction": "Autoriser la commande {reference}",
+        "authorizedNotice": "Commande {reference} autorisée commercialement.",
+        "authorizeFailed": "Impossible d'autoriser la commande.",
+        "replayed": "Réponse idempotente rejouée",
+        "loading": "Chargement de la file des commandes…",
+        "unavailable": "La file des commandes commerciales est temporairement indisponible.",
+        "retry": "Réessayer",
+        "empty": "Aucune commande commerciale ne correspond à ce statut.",
+        "openDeal": "Ouvrir l'affaire",
+        "cancel": "Annuler",
+        "authorize": "Autoriser",
+        "methodLabel": "Méthode d'autorisation",
+        "paymentMethod": "Paiement confirmé",
+        "netTermsMethod": "Conditions nettes approuvées",
+        "referenceLabel": "ID facture Stripe ou référence BC / virement",
+        "noteLabel": "Note (facultative)",
+        "confirmAuthorize": "Confirmer l'autorisation",
+        "loadingMore": "Chargement supplémentaire…",
+        "loadMore": "Charger plus",
+        "statuses": {
+          "pending": "En attente d'autorisation",
+          "commercially_authorized": "Commercialement autorisé",
+          "provisioning": "Déploiement en cours",
+          "partially_failed": "Échec partiel",
+          "active": "Actif",
+          "suspended": "Suspendu",
+          "expired": "Expiré",
+          "cancelled": "Annulé",
+          "all": "Toutes les commandes"
+        }
+      }
     },
     "systemHealth": {
       "title": "État du système",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "Lever le blocage de recertification (second approbateur)…",
         "requireRecertification": "Exiger une recertification…",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "Les actions grisées nomment leur règle de blocage au survol - la même carte d'activation que tutor-svc applique (un bouton grisé est une règle, pas une fonctionnalité manquante). Les actions de mise à mort/restauration, de scène et d'outil sont renforcées ; rollback_model / retire_adapter restent absents car aucun artefact de modèle par tuteur n'est encore servi.",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "Siège en lecture seule : les commandes nécessitent un siège de gestion (Platform Super Admin, Security & Trust) et tutor-svc réautorise chaque appel.",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "Siège en lecture seule : les commandes nécessitent le rôle Superadministrateur de plateforme (PLATFORM_ADMIN) et tutor-svc réautorise chaque appel.",
         "auditTrail": "Piste d'audit",
         "everyMutationHereLandsAHashChainedAuditEvent": "Chaque mutation ici génère un événement d'audit chaîné par hachage dans tutor-svc (retournements de commutateur, changements d'étape, suppressions d'outils, incidents, maintiens de recertification) avec l'opérateur, la raison et l'état résultant. Aucun point final de lecture d'opérations n'expose encore ces lignes - ce panneau ne relie rien plutôt que de restituer une chronologie inventée.",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "Les lignes elles-mêmes (contrôle, cycle de vie, outils, incidents) sont les enregistrements actuels et réels — lus en direct depuis tutor-svc sur cette page.",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "Incident enregistré — confirmé par tutor-svc",
         "failed": "ÉCHEC — {action} : {error}. Aucun état n'a changé.",
         "updatedAtLabel": "Mis à jour à",
-        "markIncidentEllipsis": "Signaler un incident…"
+        "markIncidentEllipsis": "Signaler un incident…",
+        "readOnlyEscalation": "Sécurité et Confiance dispose uniquement d'une supervision IA en lecture seule sur cette console. Le contrôle des tuteurs, l'arrêt des outils et les déploiements sont réservés au Superadministrateur de plateforme (PLATFORM_ADMIN) dans tutor-svc."
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "autorisé à partir de {stages} — l'étape actuelle est {stage}",
         "blockedRecert": "Blocage de recertification actif : aucune progression avant sa levée par un second approbateur"
-      }
+      },
+      "escalationBanner": "Vue de surveillance en lecture seule (lecture IA) : tutor-svc réserve les écritures de contrôle, d'outils et de cycle de vie au Superadministrateur de plateforme (PLATFORM_ADMIN). Transférez les demandes d'arrêt, de pause ou de retour arrière au Superadministrateur de plateforme.",
+      "escalationLink": "Consulter le journal d'audit →"
     },
     "tutorDetail": {
       "title": "Opérations de l’agent tuteur",
