@@ -11,9 +11,12 @@
 # bank = v1-v2 (the default, unchanged). Two banks are imported: v1 (12
 # field-calibrated items, the original production bank) and v2 (321 items,
 # full K-12 coverage — human curriculum review completed and signed off by
-# Ofem E. Ofem (Director), 2026-08-14). The serving layer picks the LATEST
-# frozen review-approved version, so once v2 lands, grades 6-12 baselines
-# start serving; re-importing a version whose content is unchanged but whose
+# Ofem E. Ofem (Director), 2026-08-14). The serving layer's default is
+# coverage-monotonic over the frozen review-approved versions: a newer version
+# takes over only when it keeps every scope the serving default has
+# (docs/assessment/k12-7-placement-bank-selection.md). v2 keeps every scope v1
+# serves, so once v2 lands, grades 6-12 baselines start serving; re-importing
+# a version whose content is unchanged but whose
 # review claim changed syncs review_state (recomputed from the per-item review
 # blocks — the claim can never exceed the items).
 #
