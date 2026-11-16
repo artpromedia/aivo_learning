@@ -8,6 +8,7 @@
  */
 import * as React from "react";
 import { clearAvailabilityCache } from "@/lib/api/effective-availability";
+import { clearSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
 import { useClerk } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
@@ -23,6 +24,8 @@ export function SignOutScreen() {
     if (startedRef.current) return;
     startedRef.current = true;
     clearAvailabilityCache();
+    // An unsaved child from this account must not stay in the tab for the next one.
+    clearSessionPendingLearnerCreate();
     void purgeLessonShellClientStores();
     void clerk
       .signOut()

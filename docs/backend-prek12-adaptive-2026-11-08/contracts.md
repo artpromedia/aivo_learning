@@ -17,12 +17,26 @@ Conventions
 ## family-svc — learner-facing teacher quizzes (B01/B02)
 
 ### GET `/api/family/quizzes/:id[?learnerId=]`
-Authorization: tenant of the caller must own the quiz; quiz must be `published`; the acting
-learner is the authenticated LEARNER (a `learnerId` naming anyone else → 403), or, for
-PARENT/CAREGIVER/TEACHER/SCHOOL_ADMIN/DISTRICT_ADMIN, the named learner they hold a live
-relationship to (ACCEPTED teacher link honouring grant tombstones, or parent ownership);
-the quiz author must be ASSIGNED to the learner (ACCEPTED teacher link or active classroom
-enrollment). PLATFORM_ADMIN / tenant membership alone never authorizes.
+Authorization: the quiz must be `published` and its author must be ASSIGNED to the acting
+learner. Assigned means, and only means: the author holds an ACCEPTED `learner_teachers` link
+to the learner, or runs a classroom, in the learner's tenant, that the learner is actively
+enrolled in. That relationship is the whole authorization (owner decision 2026-11-15, "through
+the accepted link"): the quiz may be in ANY tenant. A teacher who registered themself has
+their own tenant, the quiz builder stamps that tenant on the quiz, and a family parent may
+invite such a teacher; the learner takes that teacher's quiz. A link that is PENDING, REVOKED,
+DECLINED, EXPIRED or SUSPENDED assigns nothing, and neither does an enrollment row in a
+classroom of another tenant.
+
+The acting learner is the authenticated LEARNER (a `learnerId` naming anyone else → 403), or,
+for PARENT/CAREGIVER/TEACHER/SCHOOL_ADMIN/DISTRICT_ADMIN, the named learner they hold a live
+relationship to (ACCEPTED teacher link honouring grant tombstones, or parent ownership). The
+caller's tenant must be the learner's tenant. The owning parent is admitted to exactly the
+quizzes the learner is. An adult admitted through their own teacher link is admitted only to a
+quiz of their own tenant, as before the decision: one teacher does not take, or read the
+learner's result of, a quiz another teacher wrote in another tenant. PLATFORM_ADMIN / tenant
+membership alone never authorizes.
+
+The questions are read under the quiz's own tenant.
 
 200
 ```json
@@ -36,12 +50,25 @@ Non-success: `400 learnerId_invalid`, `400 learnerId required` (adult without le
 `403 tenant_scoped_user_required`, `403 learner_or_linked_adult_required`,
 `403 learner_identity_unresolved`, `403 learner_identity_mismatch`,
 `403 Learner access denied` (`code: no_relationship`),
-`404 Quiz not available` (malformed id, unknown, unpublished, other tenant, not
-assigned to the learner, learner not in tenant — one byte-identical body).
+`404 Quiz not available` (malformed id, unknown, unpublished, not assigned to the
+learner, learner not in the caller's tenant — one byte-identical body). Another
+tenant alone is not a refusal; another tenant's quiz whose author is not assigned
+is this same 404.
 Every actor check (tenant, role, learner identity, body learnerId echo, adult
 relationship, learner in tenant) answers before the quiz is read, so a refused
 actor gets the same refusal whether or not the quiz exists (owner decision
 2026-11-14: an unassigned quiz answers 404, not 403).
+
+### GET `/api/family/learner/quizzes`
+LEARNER tokens only (403 otherwise). 200 `{ quizzes: [{ id, title, subject, description,
+questionCount, submitted, score, maxScore, pctCorrect, submittedAt }] }`: exactly the quizzes
+the GET above opens for this learner, selected by the one condition both routes share
+(`learnerAvailableQuiz`: `published`, author ASSIGNED to the learner, in whatever tenant). A
+quiz is listed if and only if the take answers 200 for it: a linked teacher's quiz that lives
+in another tenant (a family-invited teacher who registered in their own tenant authors quizzes
+there) is listed and opens, and a quiz the take answers 404 for is never listed, so the list
+is not an existence oracle either. A token without a tenant, an unresolvable learner and a
+learner outside the token's tenant get an empty list.
 
 ### POST `/api/family/quizzes/:id/submit`
 Headers: optional `Idempotency-Key`. Body:
@@ -52,7 +79,12 @@ Authorization: as GET. Validation before any write: `answers` array (≤1000), u
 belonging to this quiz, no duplicates, string|null responses (≤4000 chars), true_false ∈
 {true,false}, multiple_choice ∈ options. Every authored question is graded exactly once
 (unanswered = 0); submission + responses + audit + receipt commit in one transaction.
-Idempotency: scoped to (tenant, quiz, learner, key); DB unique
+The quiz row is locked and its questions are read under the QUIZ's tenant. Everything written
+for the learner (`quiz_submissions`, `quiz_responses`, the `QUIZ_SUBMITTED` audit event, the
+`idempotency_keys` receipt) carries the LEARNER's tenant, never the quiz's, also when the two
+differ; that is the tenant the family's erasure and access requests run in and the erasure
+fence on `quiz_submissions` matches on.
+Idempotency: scoped to (the learner's tenant, quiz, learner, key); DB unique
 `uq_quiz_submissions_submission_key` plus `idempotency_keys` receipt.
 
 201 (200 on replay)
@@ -69,7 +101,25 @@ Authorization: as GET take; the submission must belong to the acting learner.
 Non-success: take denials, `404 Submission not found`.
 
 ### GET `/api/family/teacher/quizzes/:id/results`
-Now requires a teacher role and tenant scope; author + tenant scoped (`404` otherwise).
+Now requires a teacher role and tenant scope; the QUIZ is author + tenant scoped (`404`
+otherwise). Submissions stored under the author's own tenant are listed as before. A
+submission stored under another tenant (a learner linked across tenants) is listed only while
+the author holds a live teacher relationship to that learner (ACCEPTED link honouring grant
+tombstones), decided at read time; after a revoke it is not listed.
+
+### GET `/api/family/teacher/quizzes/:id/submissions/:submissionId` and POST `…/review`
+The quiz must be the caller's own (author + tenant, `404 Quiz submission not found`
+otherwise). The submission is found by quiz and id, whatever tenant it is stored under, and
+is readable or reviewable only while the author holds a live teacher relationship to its
+learner, decided on every call (the review re-checks it before replaying a receipt). Without
+one: `403 Learner access denied` (`code: no_relationship`) for a submission stored under the
+author's own tenant, as before; `404 Quiz submission not found`, the answer of an unknown
+submission id, for one stored under another tenant. A review never moves the rows: the
+submission and its responses keep the learner's tenant, and the `GRADE_RECORDED` audit event
+is written under that tenant. The teacher's retry receipt stays under the teacher's tenant.
+The teacher grading queues (role tasks `grading_due`, teacher today `review`) list a pending
+submission by authorship of the quiz and the same live relationship, whatever tenant the
+submission is stored under.
 
 ---
 

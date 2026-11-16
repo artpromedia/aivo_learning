@@ -156,6 +156,7 @@ import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contra
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
 import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, adaptContributions, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire, type ContributionsWire, type ContributionMemberWire } from "./wire/family";
 import { isAuthoritativePolicyDenial } from "./policy-denial";
+import { reminderWentOut, type InviteEmailDeliveryStatus } from "../invites/send-outcome";
 import { learnerReadBackPath } from "@/lib/family/learner-read-back";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
@@ -2011,12 +2012,30 @@ export const sendInvite = (i: Partial<Invite>) => {
     () => unavailable<SendInviteResult>("FAMILY_SERVICE_UNAVAILABLE", "Care-team invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 };
-// Flipped → family-svc collaboration (widened signatures carry learnerId + kind).
+// Flipped → family-svc collaboration (widened signature carries learnerId +
+// kind). Remind stays on the collaboration resend route: the page offers it on
+// an expired row, which that route reopens and the per-learner resend refuses.
+export interface RemindResult {
+  /** False when family-svc reissued the link but the reminder email did NOT
+   * go out (comms-svc down/misconfigured): the UI must not claim "Reminded". */
+  reminded: boolean;
+  emailDelivery: { status: InviteEmailDeliveryStatus; reason?: string };
+}
 export const remindTeamMember = (_learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
-  viaServiceWrite<unknown, { reminded: true }>("family", `/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend`, { method: "POST", body: {} }, () => ({ reminded: true }),
-    () => unavailable<{ reminded: true }>("FAMILY_SERVICE_UNAVAILABLE", "Care-team reminders are unavailable right now.", "AIVO-FAMILY-503"));
-export const revokeTeamMember = (learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
-  viaServiceWrite<unknown, { revoked: true }>("family", `/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}`, { method: "DELETE" }, () => ({ revoked: true }),
+  viaServiceWrite<{ emailDelivery?: RemindResult["emailDelivery"] } | null, RemindResult>("family", `/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend`, { method: "POST", body: {} },
+    // Preserve the real delivery outcome, as sendInvite does.
+    (w) => {
+      const emailDelivery = w?.emailDelivery ?? { status: "pending" as const };
+      return { reminded: reminderWentOut(emailDelivery.status), emailDelivery };
+    },
+    () => unavailable<RemindResult>("FAMILY_SERVICE_UNAVAILABLE", "Care-team reminders are unavailable right now.", "AIVO-FAMILY-503"));
+// Flipped → the current per-learner removal route. It finds the member by id
+// in any of the four role tables, so a co-parent row is removed like the
+// others. The older collaboration route this used to call took the row's role
+// as `memberType` and refused "parent" (400), so Remove on a co-parent row
+// always failed; installed apps still call that route, which now accepts it.
+export const revokeTeamMember = (learnerId: ID, memberId: ID) =>
+  viaServiceWrite<unknown, { revoked: true }>("family", `/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}`, { method: "DELETE" }, () => ({ revoked: true }),
     () => unavailable<{ revoked: true }>("FAMILY_SERVICE_UNAVAILABLE", "Care-team changes are unavailable right now.", "AIVO-FAMILY-503"));
 // Flipped → family-svc invite-by-token.
 export const getInvite = (token: ID) =>

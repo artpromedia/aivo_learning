@@ -162,6 +162,51 @@ test("teacher/therapist today queue over real rows", { skip: dbSuiteSkip() }, as
       assert.equal(parent.json<any>().code, "teacher_today.role_forbidden");
     });
 
+    await t.test("a linked learner of another tenant: their pending submission, stored under the learner's tenant, is a review until the link is revoked", async () => {
+      // Owner decision 2026-11-15: the accepted link is the authorization,
+      // whatever tenant the teacher is in; the submission is stored under
+      // the LEARNER's tenant, which this queue used to exclude.
+      const { eq } = await import("drizzle-orm");
+      const familyTenantId = randomUUID(), familyParentId = randomUUID(), kidId = randomUUID(), kidUserId = randomUUID();
+      const strangerId = randomUUID(), strangerUserId = randomUUID(), linkId = randomUUID();
+      const linkedSubmission = randomUUID(), strangerSubmission = randomUUID();
+      await db.insert(tenants).values({ id: familyTenantId, name: "Family", slug: `family-${familyTenantId}` });
+      await db.insert(users).values([
+        { id: familyParentId, tenantId: familyTenantId, name: "Family Parent", email: `${familyParentId}@example.test`, role: "PARENT" },
+        { id: kidUserId, tenantId: familyTenantId, name: "Kid", role: "LEARNER" },
+        { id: strangerUserId, tenantId: familyTenantId, name: "Stranger", role: "LEARNER" },
+      ] as any);
+      await db.insert(learners).values([
+        { id: kidId, tenantId: familyTenantId, userId: kidUserId, name: "Family Kid", parentId: familyParentId },
+        { id: strangerId, tenantId: familyTenantId, userId: strangerUserId, name: "Family Stranger", parentId: familyParentId },
+      ] as any);
+      await db.insert(learnerTeachers).values({
+        id: linkId, tenantId: familyTenantId, learnerId: kidId, teacherUserId: teacherId, teacherEmail: `${teacherId}@example.test`, invitedBy: familyParentId, status: "ACCEPTED",
+      } as any);
+      await db.insert(quizSubmissions).values([
+        { id: linkedSubmission, tenantId: familyTenantId, quizId, learnerId: kidId, status: "submitted", submittedAt: new Date(now - 2 * H) },
+        { id: strangerSubmission, tenantId: familyTenantId, quizId, learnerId: strangerId, status: "submitted", submittedAt: new Date(now - 2 * H) },
+      ] as any);
+      try {
+        const reviewIds = async () => ((await read(await bearer(teacherId, "TEACHER"))).json<any>().items as any[]).filter((i) => i.kind === "review").map((i) => i.id);
+        const linked = await reviewIds();
+        assert.ok(linked.includes(`quiz_submission:${linkedSubmission}`), `the linked learner's submission is a review: ${JSON.stringify(linked)}`);
+        assert.ok(linked.includes(`quiz_submission:${ids.oldSubmission}`), "the own-tenant submission is still a review");
+        assert.ok(!linked.includes(`quiz_submission:${strangerSubmission}`), "a learner without a link never appears");
+        assert.ok(!((await read(await bearer(otherTeacherId, "TEACHER"))).body.includes(linkedSubmission)), "another teacher never sees it");
+
+        await db.update(learnerTeachers).set({ status: "REVOKED", revokedAt: new Date() } as any).where(eq(learnerTeachers.id, linkId));
+        const revoked = await reviewIds();
+        assert.ok(!revoked.includes(`quiz_submission:${linkedSubmission}`), "a revoked link removes the submission from the queue");
+        const [row] = await db.select().from(quizSubmissions).where(eq(quizSubmissions.id, linkedSubmission));
+        assert.equal(row.tenantId, familyTenantId, "the submission stays under the learner's tenant");
+      } finally {
+        // Leave the rows of the surrounding cases as they were.
+        await db.delete(quizSubmissions).where(eq(quizSubmissions.tenantId, familyTenantId));
+        await db.delete(learnerTeachers).where(eq(learnerTeachers.id, linkId));
+      }
+    });
+
     await t.test("a source that cannot be read fails the whole read with 503", async () => {
       const broken = Fastify({ logger: false });
       (broken as any).db = new Proxy({}, { get: () => () => { throw new Error("db down"); } });

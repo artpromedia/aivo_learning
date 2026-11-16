@@ -22,6 +22,7 @@
 import type { Result } from "@/lib/contracts/types";
 import type { IepDocumentUploadResult } from "@/lib/api";
 import type { AdaptiveOnboardingProjectionV1 } from "@/lib/api/onboarding-projection";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 // ---------------------------------------------------------------------------
 // Typed upload-rejection copy (assessment-svc iep-documents route codes)
@@ -109,5 +110,5 @@ export function stationStateFromProjection(
 /** The station's next stop: the topology-aware baseline hand-off owns the
  *  final URL; this only centralizes the station's own address. */
 export function officialRecordStationUrl(learnerId: string, name: string): string {
-  return `/onboarding/official-record?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
+  return `/onboarding/official-record?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(name)}`;
 }

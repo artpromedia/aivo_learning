@@ -173,14 +173,18 @@ export default function TeamHubPage() {
   // Both actions confirm against the server before the UI claims anything —
   // a failed remind/revoke previously flipped the row anyway (fake success).
   const remind = async (m: TeamMember) => {
+    setSendErr(null);
     const res = await api.remindTeamMember(learnerId, m.teamRole, m.id);
-    if (res.status === "success") setReminded((r) => ({ ...r, [m.id]: true }));
+    // A 2xx only says the link was reissued. "Reminded" needs the email to
+    // have gone out too: family-svc reports that separately, and a reminder
+    // it could not send gets the delivery warning, with Remind still offered.
+    if (res.status === "success" && res.data?.reminded) setReminded((r) => ({ ...r, [m.id]: true }));
     else setSendErr(t("deliveryWarnMsg", { email: m.email }));
   };
   const confirmRemove = async () => {
     if (!removing) return;
     const target = removing;
-    const res = await api.revokeTeamMember(learnerId, target.teamRole, target.id);
+    const res = await api.revokeTeamMember(learnerId, target.id);
     if (res.status === "success") {
       // Mark revoked (don't drop the row) so the parent sees a definitive state
       // and it stays consistent with what the server returns on reload.
@@ -433,7 +437,9 @@ export default function TeamHubPage() {
                       <Bell className="size-3.5" aria-hidden /> {reminded[m.id] ? t("reminded") : t("remind")}
                     </button>
                   )}
-                  {isActiveStatus(m.status) && (
+                  {/* The list includes the primary parent's own seat, which the
+                      service never removes: no Remove there. */}
+                  {isActiveStatus(m.status) && !m.isPrimary && (
                     <button
                       type="button"
                       onClick={() => setRemoving(m)}

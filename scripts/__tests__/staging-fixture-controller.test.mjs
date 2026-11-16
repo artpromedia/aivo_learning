@@ -1835,6 +1835,92 @@ test("reset without the fixtures capability yields the honest fixture-auth failu
   );
 });
 
+test("reset FAILS quiz.assigned_unsubmitted when the fixture route reports the learner cannot open the quiz", async () => {
+  // Mobile E2E run 43769604940: the fixture teacher's account is in another
+  // tenant than learner.alpha. The route converged link + quiz and the
+  // controller reported READY 27/27; the learner's take then answered 404 at
+  // the health gate. The route now reports availableToLearner=false and the
+  // alias is a blocking failure naming the cause, never a verified entry.
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  await api.family.register(PARENT_EMAIL, PARENT_PW, "E2E Parent", "PARENT");
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alpha = await api.family.createLearner(session, { firstName: "Alpha E2E", gradeBand: "g35" });
+  await api.family.createLearner(session, { firstName: "Beta E2E", gradeBand: "k2" });
+  api.fixtures.quizFixture = async (input) => {
+    calls.quizFixture.push({ ...input });
+    return { quizId: "quiz-other-tenant", linked: true, published: true, questionCount: 2, submissionsCleared: true, availableToLearner: false, unavailableReason: "quiz_in_another_tenant" };
+  };
+
+  const result = await runController(...opts("reset", api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN }) }));
+  assert.deepEqual(calls.quizFixture, [{ teacherEmail: TEACHER_EMAIL, learnerId: alpha.id }]);
+  const entry = entryOf(result.manifest, "quiz.assigned_unsubmitted");
+  assert.equal(entry.verification.status, "failed", "a quiz the learner cannot open is never a verified fixture");
+  assert.match(entry.verification.detail, /learner\.alpha cannot open the quiz \(quiz_in_another_tenant\)/);
+  assert.match(entry.verification.detail, /take answers 404/);
+  assert.equal(entry.resolvedIds.quizId, "quiz-other-tenant", "the converged quiz id is still recorded for diagnosis");
+  assert.ok(
+    result.blockingFailures.some((f) => f.alias === "quiz.assigned_unsubmitted"),
+    "the unavailable quiz FAILS the verb before a device boots",
+  );
+  assert.equal(result.manifest.resolvedEnv?.MAESTRO_QUIZ_ID, undefined, "an unverified quiz id is never bridged to the device flows");
+  // The other content fixture is unaffected.
+  assert.equal(entryOf(result.manifest, "homework.ready").verification.status, "verified");
+});
+
+test("a quiz fixture route that reports availableToLearner=true, or does not report it, verifies as before", async () => {
+  for (const reported of [{ availableToLearner: true }, { availableToLearner: null }]) {
+    const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+    await api.family.register(PARENT_EMAIL, PARENT_PW, "E2E Parent", "PARENT");
+    const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+    await api.family.createLearner(session, { firstName: "Alpha E2E", gradeBand: "g35" });
+    await api.family.createLearner(session, { firstName: "Beta E2E", gradeBand: "k2" });
+    api.fixtures.quizFixture = async () => ({ quizId: "quiz-ok", linked: true, published: true, questionCount: 2, submissionsCleared: true, ...reported });
+    const result = await runController(...opts("reset", api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN }) }));
+    const entry = entryOf(result.manifest, "quiz.assigned_unsubmitted");
+    assert.equal(entry.verification.status, "verified", JSON.stringify(reported));
+    assert.equal(entry.resolvedIds.quizId, "quiz-ok");
+  }
+});
+
+test("the staging shape after the 2026-11-15 decision: a linked fixture teacher of another tenant reports availableToLearner=true, the alias verifies and the quiz id is bridged", async () => {
+  // The fixture teacher registered themself, so their account and the quiz
+  // are in another tenant than learner.alpha. The accepted link is the
+  // authorization, so family-svc reports the quiz as available and the
+  // controller must hand it to the device flows. The unavailable answer of
+  // the same route, for the same learner, still fails the alias.
+  const run = async (reported) => {
+    const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+    await api.family.register(PARENT_EMAIL, PARENT_PW, "E2E Parent", "PARENT");
+    const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+    const alpha = await api.family.createLearner(session, { firstName: "Alpha E2E", gradeBand: "g35" });
+    await api.family.createLearner(session, { firstName: "Beta E2E", gradeBand: "k2" });
+    api.fixtures.quizFixture = async (input) => {
+      calls.quizFixture.push({ ...input });
+      return { quizId: "quiz-of-a-linked-teacher-in-another-tenant", linked: true, published: true, questionCount: 2, submissionsCleared: true, ...reported };
+    };
+    const result = await runController(...opts("reset", api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN }) }));
+    assert.deepEqual(calls.quizFixture, [{ teacherEmail: TEACHER_EMAIL, learnerId: alpha.id }]);
+    return result;
+  };
+
+  const available = await run({ availableToLearner: true });
+  const entry = entryOf(available.manifest, "quiz.assigned_unsubmitted");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.resolvedIds.quizId, "quiz-of-a-linked-teacher-in-another-tenant");
+  assert.equal(available.manifest.resolvedEnv?.MAESTRO_QUIZ_ID, "quiz-of-a-linked-teacher-in-another-tenant", "the verified quiz id reaches the device flows");
+  assert.ok(!available.blockingFailures.some((f) => f.alias === "quiz.assigned_unsubmitted"), "nothing blocks the verb");
+
+  // Fail closed for a quiz the learner genuinely cannot open, with the
+  // reason the current route reports.
+  const unavailable = await run({ availableToLearner: false, unavailableReason: "not_available_to_learner" });
+  const failed = entryOf(unavailable.manifest, "quiz.assigned_unsubmitted");
+  assert.equal(failed.verification.status, "failed");
+  assert.match(failed.verification.detail, /learner\.alpha cannot open the quiz \(not_available_to_learner\)/);
+  assert.doesNotMatch(failed.verification.detail, /another tenant/, "the tenant explanation belongs to the older build's reason only");
+  assert.ok(unavailable.blockingFailures.some((f) => f.alias === "quiz.assigned_unsubmitted"));
+  assert.equal(unavailable.manifest.resolvedEnv?.MAESTRO_QUIZ_ID, undefined, "an unverified quiz id is never bridged");
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Production rejection — both axes, before any API call
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2290,6 +2376,25 @@ test("writeSecretsOut writes an env-format file with mode 600 and refuses newlin
 // Live fixture-route wiring — exact routes, bodies, and the shared-secret header
 // ─────────────────────────────────────────────────────────────────────────────
 
+test("buildFixturesApi carries the quiz fixture's availability report and its reason", async () => {
+  const body = { quizId: "q-1", linked: true, published: true, questionCount: 2, submissionsCleared: 0 };
+  const answer = (extra) => async () => new Response(JSON.stringify({ ...body, ...extra }), { status: 200 });
+  const input = { teacherEmail: "t@example.com", learnerId: "l-1" };
+
+  const unavailable = await buildFixturesApi(BASE, FIXTURE_TOKEN, answer({ availableToLearner: false, unavailableReason: "quiz_in_another_tenant" })).quizFixture(input);
+  assert.equal(unavailable.availableToLearner, false);
+  assert.equal(unavailable.unavailableReason, "quiz_in_another_tenant");
+  assert.equal(unavailable.linked, true, "the rows did converge; only the availability is refused");
+
+  const available = await buildFixturesApi(BASE, FIXTURE_TOKEN, answer({ availableToLearner: true })).quizFixture(input);
+  assert.equal(available.availableToLearner, true);
+  assert.equal("unavailableReason" in available, false);
+
+  // Anything but a literal boolean is "not reported".
+  const garbled = await buildFixturesApi(BASE, FIXTURE_TOKEN, answer({ availableToLearner: "false" })).quizFixture(input);
+  assert.equal(garbled.availableToLearner, null);
+});
+
 test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-auth and maps 404 to staging-test-mode", async () => {
   const seen = [];
   const answers = {
@@ -2315,6 +2420,7 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
   await fx.seedAccount({ email: "c@example.com", password: "pw-secret-1", role: "CAREGIVER", name: "E2E Caregiver" });
   const quiz = await fx.quizFixture({ teacherEmail: "t@example.com", learnerId: "l-1" });
   assert.equal(quiz.submissionsCleared, true, "the live route reports a CLEARED COUNT — a number is a converged state, not a failure");
+  assert.equal(quiz.availableToLearner, null, "a family-svc build that does not report availability is unknown, never false");
   await fx.homeworkAssignment({ learnerId: "l-1", replaceExisting: true });
   await fx.lessonSession({ learnerId: "l-2", tenantId: "t-1" });
   const readiness = await fx.learnerReadiness({ learnerId: "l-1", direction: "ready" });

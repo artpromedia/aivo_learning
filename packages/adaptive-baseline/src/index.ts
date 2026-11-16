@@ -118,6 +118,28 @@ export function itemInformation(theta: number, item: BaselineItem): number {
   return a * a * ratio * ratio * ((1 - p) / p);
 }
 
+/**
+ * The longest time a single answer can take and still be read as a timing.
+ * A client sends the time between showing an item and the answer; a value
+ * past a day is a clock fault (Date.now() minus a "shown at" that was never
+ * set), not a slow answer. The bound also keeps every stored time, and the
+ * median taken from them, inside the 32-bit integer column the profile's
+ * processing speed is written to.
+ */
+export const MAX_RESPONSE_TIME_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A client-reported response time as a whole number of milliseconds, or null
+ * when the value is not a usable timing: not a finite number, negative, or
+ * beyond MAX_RESPONSE_TIME_MS. Null means "no timing was observed", the same
+ * as an answer sent without one; it is never a reason to refuse the answer.
+ */
+export function normalizeResponseTimeMs(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
+  const whole = Math.round(value);
+  return whole > MAX_RESPONSE_TIME_MS ? null : whole;
+}
+
 export interface ItemResponse {
   itemId: string;
   /** True if the response was scored correct. */
@@ -903,15 +925,14 @@ export function buildLearningProfile(
   });
 
   // ---- processing speed (median over correct items with valid >0 timing) --
+  // Each stored time goes through the same rule an incoming answer does. A
+  // run answered before that rule existed can hold a fractional time or one
+  // far beyond a 32-bit integer; taken as is, the median reached an integer
+  // column unchanged and that run's finalize failed on every attempt.
   const correctTimes = scored
-    .filter(
-      (r) =>
-        r.correct &&
-        typeof r.responseTimeMs === "number" &&
-        Number.isFinite(r.responseTimeMs) &&
-        r.responseTimeMs > 0,
-    )
-    .map((r) => r.responseTimeMs)
+    .filter((r) => r.correct)
+    .map((r) => normalizeResponseTimeMs(r.responseTimeMs))
+    .filter((ms): ms is number => ms !== null && ms > 0)
     .sort((a, b) => a - b);
   const processingSpeedMs =
     correctTimes.length === 0

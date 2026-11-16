@@ -49,6 +49,7 @@ import {
   requiresParentConsentFor,
   safeErrorForLog,
 } from "../lib/learner-grade.js";
+import { nameTooLongRefusal } from "../lib/learner-name.js";
 import { registerOnboardingConfirmationRoutes } from "./onboarding-confirmations.js";
 import { identityRouteLog } from "../lib/route-log.js";
 
@@ -496,6 +497,11 @@ export async function registerUserRoutes(app: FastifyInstance) {
         if (user.role !== "PARENT" && !isAdminActor) {
           return reply.status(403).send({ error: "You are not allowed to create learners" });
         }
+
+        // A name the column cannot hold is refused here, not at the insert
+        // (see ../lib/learner-name.ts).
+        const longName = nameTooLongRefusal(body.name, "name") ?? nameTooLongRefusal(body.guardianName, "guardianName");
+        if (longName) return reply.status(longName.status).send(longName.body);
 
         // Grade placement first: bad input is a typed 400 before anything is
         // written (and the whole operation rolls back on any 4xx anyway).
@@ -1087,8 +1093,10 @@ export async function registerUserRoutes(app: FastifyInstance) {
         return reply.status(403).send({ error: "Not authorized" });
       }
 
-      // Validate the placement before anything is written (a refused grade
-      // or date must not leave a half-applied PIN or name change behind).
+      // Validate before anything is written (a refused name, grade or date
+      // must not leave a half-applied PIN or name change behind).
+      const longName = nameTooLongRefusal(body.name, "name");
+      if (longName) return reply.status(longName.status).send(longName.body);
       const placement = placementForUpdate(learner, body);
       if (!placement.ok) return reply.status(placement.refusal.status).send(placement.refusal.body);
       const placed = placement.columns;

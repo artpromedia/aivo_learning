@@ -18,6 +18,7 @@ import {
   ASSESSMENT_TOTAL as TOTAL,
 } from "@/lib/assessment/instrument";
 import { decideAfterSubmit, isLegacyDraft } from "./submit-gate";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 /**
  * Parent onboarding assessment.
@@ -61,7 +62,10 @@ export default function AssessmentPage() {
   const firstOwned = owned.data?.[0];
 
   const learnerId = qpLearnerId || firstOwned?.id || "";
-  const name = params.get("name") || firstOwned?.firstName || "your child";
+  const tOnboarding = useTranslations("onboarding");
+  // The translated stand-in is copy for this page; links carry only a real name.
+  const givenName = params.get("name") || firstOwned?.firstName || "";
+  const name = givenName || tOnboarding("yourChild");
   // Optional post-submit destination for callers whose baseline is already
   // complete (first-run checklist, learner brain watch) — chaining those into
   // the baseline runner would mint a duplicate session. Same-origin paths
@@ -102,9 +106,9 @@ export default function AssessmentPage() {
       return;
     }
     router.push(
-      `/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`,
+      `/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`,
     );
-  }, [returnTo, router, learnerId, name]);
+  }, [returnTo, router, learnerId, givenName]);
 
   /**
    * BLOCKING submit (W-01, legacy-instrument path): the flow advances only on

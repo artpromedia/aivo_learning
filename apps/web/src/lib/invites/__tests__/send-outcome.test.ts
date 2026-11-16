@@ -10,6 +10,7 @@ import {
   denialUpgradePrompt,
   inviteSendDenialKey,
   inviteUpgradePrompt,
+  reminderWentOut,
   sagaOutcome,
   type InviteUpgradeMessageKey,
 } from "../send-outcome";
@@ -153,5 +154,20 @@ describe("plan denial → upgrade prompt (never an error)", () => {
         expect(typeof value, `${file} team.seats.${key}`).toBe("string");
       }
     }
+  });
+});
+
+describe("reminder delivery → may the page say it was sent", () => {
+  it("a reminder family-svc could not send is not a sent reminder", () => {
+    expect(reminderWentOut("failed")).toBe(false);
+    expect(reminderWentOut("not_sent")).toBe(false);
+  });
+
+  it("sent, queued for the provider, or held in the outbox counts as sent", () => {
+    for (const status of ["sent", "queued", "pending"]) expect(reminderWentOut(status)).toBe(true);
+  });
+
+  it("an answer with no delivery status keeps the meaning it had before one was reported", () => {
+    expect(reminderWentOut(undefined)).toBe(true);
   });
 });

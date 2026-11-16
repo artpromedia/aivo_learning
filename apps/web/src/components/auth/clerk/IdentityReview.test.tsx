@@ -167,4 +167,22 @@ describe("IdentityReview", () => {
       Object.defineProperty(window, "location", { value: original, writable: true });
     }
   });
+
+  it("switch-method forgets the unsaved child this account left in the tab", async () => {
+    const stored = JSON.stringify({ v: 1, key: "learner-create.3f0c7d52-9f1e-4c55-9d0a-1f6f3d1f2a10", body: { firstName: "Mila", dateOfBirth: "2020-01-15" }, savedAt: Date.now() });
+    window.sessionStorage.setItem("aivo.onboarding.pending-learner-create", stored);
+    await render("adopt");
+    const btn = container.querySelector<HTMLButtonElement>('[data-testid="auth-identity-review-switch"]')!;
+    const original = window.location;
+    Object.defineProperty(window, "location", { value: { ...original, assign: vi.fn() }, writable: true });
+    try {
+      await act(async () => {
+        btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      });
+      expect(window.sessionStorage.getItem("aivo.onboarding.pending-learner-create")).toBeNull();
+    } finally {
+      Object.defineProperty(window, "location", { value: original, writable: true });
+      window.sessionStorage.clear();
+    }
+  });
 });

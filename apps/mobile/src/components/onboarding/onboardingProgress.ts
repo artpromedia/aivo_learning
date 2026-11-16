@@ -175,6 +175,49 @@ export async function clearStoredProgress(store: ProgressStore, userId: string, 
 }
 
 /**
+ * The add-learner save whose outcome is unknown: one record per signed-in
+ * guardian, beside the progress records above.
+ *
+ * The station creates the learner with an operation key identity-svc dedupes
+ * on. When the answer is lost the key and the exact body must outlive the
+ * app being closed, or the next save carries a new key and creates the same
+ * child twice. No learner id exists yet, so the record is keyed by the
+ * guardian alone. The value is opaque here (the shared module
+ * apps/web/src/lib/api/pending-learner-create.ts writes and reads it, and
+ * decides whether a restored record may be reused); this module only stores
+ * it, so it stays free of imports.
+ */
+export function pendingLearnerCreateKeyFor(userId: string): string {
+  return `aivo.onboarding.${safeId(userId)}.pending-learner-create`;
+}
+
+/** Best-effort read of the stored record. Failures → null (a new key is minted, as before). */
+export async function loadPendingLearnerCreate(store: ProgressStore, userId: string): Promise<string | null> {
+  if (!userId) return null;
+  try {
+    return await store.getItem(pendingLearnerCreateKeyFor(userId));
+  } catch {
+    return null;
+  }
+}
+
+/** Keep the serialized pending save, or remove it when `raw` is null. Never blocks the flow. */
+export async function savePendingLearnerCreate(store: ProgressStore, userId: string, raw: string | null): Promise<void> {
+  if (!userId) return;
+  try {
+    if (raw) await store.setItem(pendingLearnerCreateKeyFor(userId), raw);
+    else await store.removeItem(pendingLearnerCreateKeyFor(userId));
+  } catch {
+    /* device persistence is an optimization — never fail the flow over it */
+  }
+}
+
+/** Remove the record: the save was confirmed or refused, or the draft was abandoned. */
+export async function clearPendingLearnerCreate(store: ProgressStore, userId: string): Promise<void> {
+  await savePendingLearnerCreate(store, userId, null);
+}
+
+/**
  * Minimal structural view of the canonical onboarding projection
  * (assessment-svc `adaptive-onboarding-1.0`). Declared locally so this module
  * stays alias-free at runtime; the full wire twin lives in

@@ -2899,6 +2899,13 @@
       "when": 1794779106857,
       "tag": "0413_mastery_tables_restore_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 414,
+      "version": "7",
+      "when": 1794805195078,
+      "tag": "0414_team_seat_unique_live_only",
+      "breakpoints": true
     }
   ]
 }

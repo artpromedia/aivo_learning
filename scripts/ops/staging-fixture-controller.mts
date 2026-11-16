@@ -592,7 +592,7 @@ export function buildFixturesApi(
       return { userId: j.userId, created: j.created === true };
     },
     async quizFixture(input) {
-      const j = await testRoute<{ quizId?: string; linked?: boolean; published?: boolean; questionCount?: number; submissionsCleared?: boolean | number }>(
+      const j = await testRoute<{ quizId?: string; linked?: boolean; published?: boolean; questionCount?: number; submissionsCleared?: boolean | number; availableToLearner?: unknown; unavailableReason?: unknown }>(
         "family-svc",
         "quiz-fixture",
         input,
@@ -607,6 +607,11 @@ export function buildFixturesApi(
         // The live route reports the NUMBER of submissions it cleared (0 =
         // nothing to clear — still a converged, unsubmitted state).
         submissionsCleared: j.submissionsCleared === true || typeof j.submissionsCleared === "number",
+        // The route's own report of whether the learner can be shown and open
+        // this quiz. Only a literal boolean counts; a family-svc build that
+        // does not report it is unknown (null), never "unavailable".
+        availableToLearner: typeof j.availableToLearner === "boolean" ? j.availableToLearner : null,
+        ...(typeof j.unavailableReason === "string" && j.unavailableReason ? { unavailableReason: j.unavailableReason } : {}),
       };
     },
     async teacherClassroom(input) {

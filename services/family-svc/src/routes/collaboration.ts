@@ -64,6 +64,15 @@ import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
 import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { acceptAccessInvitation } from "./access-grants.js";
+import {
+  handleSeatDenial,
+  isLiveSeatConflict,
+  liveSeatFirst,
+  loadTeamLearnerContext,
+  removeTeamMember,
+  resendTeamInvitation,
+  type TeamInvitationResend,
+} from "./learner-team.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
   withSeatReservation,
@@ -71,7 +80,11 @@ import {
   ensurePrimaryParentSeat,
   SeatLimitError,
 } from "../lib/collaboration-seats.js";
-import { toCollaborationLimitError, type CollaborationRole } from "@aivo/billing-entitlements";
+import {
+  isCollaborationRole,
+  toCollaborationLimitError,
+  type CollaborationRole,
+} from "@aivo/billing-entitlements";
 import {
   getCollaborationByLearnerIdContributionsSchema,
   collaborationContributionOptOutSchema,
@@ -99,6 +112,13 @@ import {
 } from "./schemas.js";
 
 const INVITE_TTL_HOURS = 72;
+
+/**
+ * The typed refusal for a caller whose account email is not verified. Same
+ * code as the access-invitation accept (access-grants.ts), which web and
+ * native already map to their "Verify your email first" state.
+ */
+const EMAIL_UNVERIFIED_CODE = "policy.denied_email_unverified";
 
 function hashInviteToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
@@ -905,6 +925,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             entitlement: e.entitlement,
           });
         }
+        // The live-seat index refused the row the read above did not see
+        // (a concurrent invite, or a seat this route's read does not count):
+        // the same answer as the read gives.
+        if (isLiveSeatConflict(e)) return reply.code(409).send({ error: "Teacher already invited" });
         throw e;
       }
 
@@ -1029,6 +1053,8 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             entitlement: e.entitlement,
           });
         }
+        // As for the teacher invite above.
+        if (isLiveSeatConflict(e)) return reply.code(409).send({ error: "Caregiver already invited" });
         throw e;
       }
 
@@ -1191,37 +1217,35 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { memberType } = request.query as MemberTypeQuery;
 
-      if (memberType === "teacher") {
-        await db
-          .delete(learnerTeachers)
-          .where(and(eq(learnerTeachers.id, memberId), eq(learnerTeachers.learnerId, learnerId)));
-      } else if (memberType === "caregiver") {
-        await db
-          .delete(learnerCaregivers)
-          .where(
-            and(eq(learnerCaregivers.id, memberId), eq(learnerCaregivers.learnerId, learnerId)),
-          );
-      } else if (memberType === "therapist") {
-        await db
-          .delete(learnerTherapists)
-          .where(
-            and(eq(learnerTherapists.id, memberId), eq(learnerTherapists.learnerId, learnerId)),
-          );
-      } else {
+      // Every role the Team page lists. It sends the row's role as memberType,
+      // and "parent" (an invited co-parent or guardian) used to be refused
+      // here, so Remove on that row could never succeed.
+      if (!memberType || !isCollaborationRole(memberType)) {
         return reply
           .code(400)
-          .send({ error: "memberType query param required (teacher|caregiver|therapist)" });
+          .send({ error: "memberType query param required (teacher|caregiver|therapist|parent)" });
       }
-
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "TEAM_MEMBER_REMOVED",
-        tenantId: claims.tenantId || null,
-        learnerId,
-        resourceId: memberId,
-        details: { memberType },
-      });
+      // One removal for both routes: this one calls the function behind the
+      // current DELETE /api/learners/:learnerId/team/members/:memberId, so the
+      // row is revoked (not deleted), baseline readiness receives the revoke
+      // event, and the audit row and realtime event are the same. This route
+      // once deleted the row and did none of that. A member id that matches no
+      // row of this type still answers "removed", as the delete did.
+      const lctx = await loadTeamLearnerContext(db, claims, learnerId);
+      if (lctx && isUuid(memberId)) {
+        const outcome = await removeTeamMember(db, request, claims, {
+          tenantId: lctx.tenantId,
+          learnerId,
+          memberId,
+          role: memberType,
+        });
+        // The members list includes the primary parent's own seat.
+        if (outcome.code === 403) {
+          return reply
+            .code(403)
+            .send({ error: "The primary parent cannot be removed via team management" });
+        }
+      }
       return { status: "removed" };
     },
   );
@@ -1550,11 +1574,16 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!userEmail) return reply.code(400).send({ error: "User email not found in token" });
 
       // SEC: only a caller who has VERIFIED control of this email may accept
-      // invitations addressed to it (see callerEmailVerified).
+      // invitations addressed to it (see callerEmailVerified). The code is the
+      // one the access-invitation accept sends for the same condition: without
+      // it a client can only read this 403 as a revoked invitation, and the
+      // web told an invitee who just had to verify their email that the
+      // invitation was no longer available.
       if (!(await callerEmailVerified(claims))) {
-        return reply
-          .code(403)
-          .send({ error: "Verify your email address before accepting invitations." });
+        return reply.code(403).send({
+          error: "Verify your email address before accepting invitations.",
+          code: EMAIL_UNVERIFIED_CODE,
+        });
       }
 
       // Optional single-use token from the emailed accept link. When present we
@@ -1576,6 +1605,22 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const now = new Date();
       // A null expiry means a legacy invite (pre-TTL) — treat as non-expiring.
       const notExpired = (expiresAt: Date | null) => !expiresAt || expiresAt > now;
+
+      // The PENDING reads below take no lock, so the inviting parent can
+      // cancel or remove an invitation (or a second accept can claim it)
+      // between a read and the write that follows. Every write here therefore
+      // names PENDING again and reports whether it changed the row; when it
+      // did not, nothing else is done for that invitation. It is not mirrored
+      // to readiness and not reported as accepted: the caller gets the answer
+      // an accept gets when no invitation is pending. The writes used to match
+      // on the id alone, which put ACCEPTED (or EXPIRED) over a cancel or a
+      // removal that had already committed.
+      const noLongerPending = (role: string, relationshipId: string) => {
+        familyRouteLog.logger.info(
+          { relationshipId, role },
+          "collaboration accept-invite: invitation no longer pending, left as it is",
+        );
+      };
 
       // The account must hold the role the invitation is for. Every access
       // rule downstream is keyed on the account role AND the relationship, so
@@ -1619,10 +1664,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (!notExpired(row.expiresAt)) {
           // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
           await db.transaction(async (tx) => {
-            await tx
+            const swept = await tx
               .update(learnerTeachers)
               .set({ status: "EXPIRED", updatedAt: now })
-              .where(eq(learnerTeachers.id, row.id));
+              .where(and(eq(learnerTeachers.id, row.id), eq(learnerTeachers.status, "PENDING")))
+              .returning({ id: learnerTeachers.id });
+            if (swept.length === 0) return noLongerPending("teacher", row.id);
             await mirrorRelationshipLifecycle(tx, {
               tenantId: row.tenantId,
               learnerId: row.learnerId,
@@ -1636,15 +1683,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           continue;
         }
         if (!holdsInvitedRole("teacher", row.learnerId)) continue;
-        await db.transaction(async (tx) => {
-          await tx
+        const claimed = await db.transaction(async (tx) => {
+          const won = await tx
             .update(learnerTeachers)
             .set({
               teacherUserId: claims.sub,
               status: "ACCEPTED",
               acceptedAt: now,
             })
-            .where(eq(learnerTeachers.id, row.id));
+            .where(and(eq(learnerTeachers.id, row.id), eq(learnerTeachers.status, "PENDING")))
+            .returning({ id: learnerTeachers.id });
+          if (won.length === 0) return false;
           await mirrorRelationshipLifecycle(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
@@ -1653,7 +1702,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             userId: claims.sub,
             kind: "accepted",
           });
+          return true;
         });
+        if (!claimed) {
+          noLongerPending("teacher", row.id);
+          continue;
+        }
         accepted.push({ role: "teacher", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1677,10 +1731,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (!inScope("caregiver", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
           await db.transaction(async (tx) => {
-            await tx
+            const swept = await tx
               .update(learnerCaregivers)
               .set({ status: "EXPIRED", updatedAt: now })
-              .where(eq(learnerCaregivers.id, row.id));
+              .where(and(eq(learnerCaregivers.id, row.id), eq(learnerCaregivers.status, "PENDING")))
+              .returning({ id: learnerCaregivers.id });
+            if (swept.length === 0) return noLongerPending("caregiver", row.id);
             await mirrorRelationshipLifecycle(tx, {
               tenantId: row.tenantId,
               learnerId: row.learnerId,
@@ -1694,15 +1750,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           continue;
         }
         if (!holdsInvitedRole("caregiver", row.learnerId)) continue;
-        await db.transaction(async (tx) => {
-          await tx
+        const claimed = await db.transaction(async (tx) => {
+          const won = await tx
             .update(learnerCaregivers)
             .set({
               caregiverUserId: claims.sub,
               status: "ACCEPTED",
               acceptedAt: now,
             })
-            .where(eq(learnerCaregivers.id, row.id));
+            .where(and(eq(learnerCaregivers.id, row.id), eq(learnerCaregivers.status, "PENDING")))
+            .returning({ id: learnerCaregivers.id });
+          if (won.length === 0) return false;
           await mirrorRelationshipLifecycle(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
@@ -1711,7 +1769,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             userId: claims.sub,
             kind: "accepted",
           });
+          return true;
         });
+        if (!claimed) {
+          noLongerPending("caregiver", row.id);
+          continue;
+        }
         accepted.push({ role: "caregiver", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1735,10 +1798,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (!inScope("therapist", row.learnerId)) continue;
         if (!notExpired(row.expiresAt)) {
           await db.transaction(async (tx) => {
-            await tx
+            const swept = await tx
               .update(learnerTherapists)
               .set({ status: "EXPIRED", updatedAt: now })
-              .where(eq(learnerTherapists.id, row.id));
+              .where(and(eq(learnerTherapists.id, row.id), eq(learnerTherapists.status, "PENDING")))
+              .returning({ id: learnerTherapists.id });
+            if (swept.length === 0) return noLongerPending("therapist", row.id);
             await mirrorRelationshipLifecycle(tx, {
               tenantId: row.tenantId,
               learnerId: row.learnerId,
@@ -1752,15 +1817,17 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           continue;
         }
         if (!holdsInvitedRole("therapist", row.learnerId)) continue;
-        await db.transaction(async (tx) => {
-          await tx
+        const claimed = await db.transaction(async (tx) => {
+          const won = await tx
             .update(learnerTherapists)
             .set({
               therapistUserId: claims.sub,
               status: "ACCEPTED",
               acceptedAt: now,
             })
-            .where(eq(learnerTherapists.id, row.id));
+            .where(and(eq(learnerTherapists.id, row.id), eq(learnerTherapists.status, "PENDING")))
+            .returning({ id: learnerTherapists.id });
+          if (won.length === 0) return false;
           await mirrorRelationshipLifecycle(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
@@ -1769,7 +1836,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             userId: claims.sub,
             kind: "accepted",
           });
+          return true;
         });
+        if (!claimed) {
+          noLongerPending("therapist", row.id);
+          continue;
+        }
         accepted.push({ role: "therapist", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
           parentId: row.invitedBy,
@@ -1798,10 +1870,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (!notExpired(row.expiresAt)) {
           // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
           await db.transaction(async (tx) => {
-            await tx
+            const swept = await tx
               .update(learnerParents)
               .set({ status: "EXPIRED", updatedAt: now })
-              .where(eq(learnerParents.id, row.id));
+              .where(and(eq(learnerParents.id, row.id), eq(learnerParents.status, "PENDING")))
+              .returning({ id: learnerParents.id });
+            if (swept.length === 0) return noLongerPending("parent", row.id);
             await mirrorRelationshipLifecycle(tx, {
               tenantId: row.tenantId,
               learnerId: row.learnerId,
@@ -1836,7 +1910,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             await tx
               .update(learnerParents)
               .set({ status: "CANCELLED", updatedAt: now })
-              .where(eq(learnerParents.id, row.id));
+              .where(and(eq(learnerParents.id, row.id), eq(learnerParents.status, "PENDING")));
             // Self-heal: a co-parent whose seat predates the membership grant
             // picks it up on any re-accept.
             await reconcileCoParentMembership(tx, {
@@ -1848,16 +1922,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           accepted.push({ role: "parent", learnerId: row.learnerId });
           continue;
         }
+        let claimed = false;
         try {
-          await db.transaction(async (tx) => {
-            await tx
+          claimed = await db.transaction(async (tx) => {
+            const won = await tx
               .update(learnerParents)
               .set({
                 userId: claims.sub,
                 status: "ACCEPTED",
                 acceptedAt: now,
               })
-              .where(eq(learnerParents.id, row.id));
+              .where(and(eq(learnerParents.id, row.id), eq(learnerParents.status, "PENDING")))
+              .returning({ id: learnerParents.id });
+            // No seat, so no membership either: a cancelled or removed
+            // co-parent invitation grants nothing in the family tenant.
+            if (won.length === 0) return false;
             await mirrorRelationshipLifecycle(tx, {
               tenantId: row.tenantId,
               learnerId: row.learnerId,
@@ -1873,6 +1952,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               tenantId: row.tenantId,
               actorId: row.invitedBy,
             });
+            return true;
           });
         } catch (err: any) {
           // A concurrent accept won the seat between the pre-check and this
@@ -1882,7 +1962,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               await tx
                 .update(learnerParents)
                 .set({ status: "CANCELLED", updatedAt: now })
-                .where(eq(learnerParents.id, row.id));
+                .where(and(eq(learnerParents.id, row.id), eq(learnerParents.status, "PENDING")));
               await reconcileCoParentMembership(tx, {
                 userId: claims.sub,
                 tenantId: row.tenantId,
@@ -1893,6 +1973,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             continue;
           }
           throw err;
+        }
+        if (!claimed) {
+          noLongerPending("parent", row.id);
+          continue;
         }
         accepted.push({ role: "parent", learnerId: row.learnerId });
         void notifyParentOfInviteResponse(db, app, {
@@ -1926,7 +2010,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           await db
             .update(teacherParentInvites)
             .set({ status: "EXPIRED" })
-            .where(eq(teacherParentInvites.id, row.id));
+            .where(and(eq(teacherParentInvites.id, row.id), eq(teacherParentInvites.status, "PENDING")));
           continue;
         }
         const [learnerRow] = await scoped(claims, (tx) =>
@@ -1987,6 +2071,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             tx.select({ email: users.email }).from(users).where(eq(users.id, row.teacherUserId)).limit(1),
         );
 
+        // A teacher who was removed and seated again has an ended row and a
+        // live one for this learner. Take the live one, else the newest:
+        // staging and production allowed one row per learner and account
+        // until migration 0414, so any row used to be the only one, and
+        // setting an ended row ACCEPTED beside a live one is refused by the
+        // live-seat index.
         const [existingLink] = await db
           .select({ id: learnerTeachers.id, status: learnerTeachers.status })
           .from(learnerTeachers)
@@ -1996,9 +2086,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               eq(learnerTeachers.teacherUserId, row.teacherUserId),
             ),
           )
+          .orderBy(liveSeatFirst(learnerTeachers.status), desc(learnerTeachers.invitedAt))
           .limit(1);
-        if (existingLink) {
-          await db.transaction(async (tx) => {
+        // Claim the invitation and link the teacher in ONE transaction, the
+        // claim first. The teacher can revoke after the PENDING read above;
+        // then there is nothing to claim and no link is written. The link
+        // used to be written first and the invitation marked ACCEPTED by id
+        // afterwards, over a revoke that had already committed.
+        const claimed = await db.transaction(async (tx) => {
+          const won = await tx
+            .update(teacherParentInvites)
+            .set({ status: "ACCEPTED", acceptedAt: now, acceptedUserId: claims.sub })
+            .where(and(eq(teacherParentInvites.id, row.id), eq(teacherParentInvites.status, "PENDING")))
+            .returning({ id: teacherParentInvites.id });
+          if (won.length === 0) return false;
+          if (existingLink) {
             await tx
               .update(learnerTeachers)
               .set({
@@ -2019,9 +2121,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               userId: row.teacherUserId,
               kind: "accepted",
             });
-          });
-        } else {
-          await db.transaction(async (tx) => {
+          } else {
             const [link] = await tx
               .insert(learnerTeachers)
               .values({
@@ -2044,13 +2144,13 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
               userId: row.teacherUserId,
               kind: "accepted",
             });
-          });
+          }
+          return true;
+        });
+        if (!claimed) {
+          noLongerPending("teacher_parent", row.id);
+          continue;
         }
-
-        await db
-          .update(teacherParentInvites)
-          .set({ status: "ACCEPTED", acceptedAt: now, acceptedUserId: claims.sub })
-          .where(eq(teacherParentInvites.id, row.id));
         accepted.push({ role: "teacher_parent", learnerId: row.learnerId });
       }
 
@@ -2075,10 +2175,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (row.recipientUserId && row.recipientUserId !== claims.sub) continue;
         if (!notExpired(row.expiresAt)) {
           await db.transaction(async (tx) => {
-            await tx
+            const swept = await tx
               .update(accessInvitations)
               .set({ status: "EXPIRED", updatedAt: now })
-              .where(eq(accessInvitations.id, row.id));
+              .where(and(eq(accessInvitations.id, row.id), eq(accessInvitations.status, "PENDING")))
+              .returning({ id: accessInvitations.id });
+            if (swept.length === 0) return noLongerPending(row.relationship, row.id);
             await mirrorRelationshipLifecycle(tx, {
               tenantId: row.tenantId,
               learnerId: row.learnerId,
@@ -2171,9 +2273,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const userEmail = (claims.email || "").trim().toLowerCase();
       if (!userEmail) return reply.code(400).send({ error: "User email not found in token" });
       if (!(await callerEmailVerified(claims))) {
-        return reply
-          .code(403)
-          .send({ error: "Verify your email address before responding to invitations." });
+        return reply.code(403).send({
+          error: "Verify your email address before responding to invitations.",
+          code: EMAIL_UNVERIFIED_CODE,
+        });
       }
 
       const declineBody = (request.body ?? {}) as { token?: string; role?: string; learnerId?: string };
@@ -2434,9 +2537,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // Same verified-email gate as accept-invite: don't reveal pending
       // invitations to an unverified caller.
       if (!(await callerEmailVerified(claims))) {
-        return reply
-          .code(403)
-          .send({ error: "Verify your email address before viewing invitations." });
+        return reply.code(403).send({
+          error: "Verify your email address before viewing invitations.",
+          code: EMAIL_UNVERIFIED_CODE,
+        });
       }
 
       const now = new Date();
@@ -2527,15 +2631,26 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           });
       }
 
-      if (kind === "teacher" || kind === "caregiver" || kind === "therapist") {
+      // Every role the Team page lists. It sends the row's role as the kind,
+      // and "parent" (an invited co-parent or guardian) used to be refused
+      // here, so Remind on that row could never succeed.
+      if (isCollaborationRole(kind)) {
         const table =
           kind === "teacher"
             ? learnerTeachers
             : kind === "caregiver"
               ? learnerCaregivers
-              : learnerTherapists;
+              : kind === "therapist"
+                ? learnerTherapists
+                : learnerParents;
 
-        const [row] = await db.select().from(table).where(eq(table.id, id)).limit(1);
+        const [row] = isUuid(id)
+          ? await db
+              .select({ learnerId: table.learnerId, status: table.status })
+              .from(table)
+              .where(eq(table.id, id))
+              .limit(1)
+          : [];
         if (!row) return reply.code(404).send({ error: "Invite not found" });
 
         const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, row.learnerId);
@@ -2546,35 +2661,48 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           return reply.code(400).send({ error: "Invite already accepted" });
         if (row.status === "REVOKED") return reply.code(400).send({ error: "Invite was revoked" });
 
-        // Rotate a fresh single-use token and reset the TTL on every resend so
-        // the new link is the only valid one and the clock restarts.
-        const rawToken = crypto.randomBytes(32).toString("base64url");
-        const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
-        await db
-          .update(table)
-          .set({
-            status: "PENDING",
-            invitedAt: new Date(),
-            updatedAt: new Date(),
-            tokenHash: hashInviteToken(rawToken),
-            expiresAt,
-          } as any)
-          .where(eq(table.id, id));
+        const lctx = await loadTeamLearnerContext(db, claims, row.learnerId);
+        if (!lctx) return reply.code(404).send({ error: "Invite not found" });
 
-        const inviteEmail =
-          kind === "teacher"
-            ? (row as any).teacherEmail
-            : kind === "caregiver"
-              ? (row as any).caregiverEmail
-              : (row as any).therapistEmail;
+        // The same resend as the current route (a fresh single-use token, the
+        // TTL restarted, the email sent and its outcome awaited), plus this
+        // route's own contract: an invitation whose link lapsed is reopened,
+        // under the seat limit.
         const ctx = await loadInviteContext(db, claims.tenantId, claims.sub, row.learnerId);
-        void sendTeamInviteEmail(app, {
-          to: inviteEmail,
-          role: kind,
-          token: rawToken,
-          ...ctx,
-        });
-        return { success: true };
+        let outcome: TeamInvitationResend;
+        try {
+          outcome = await resendTeamInvitation(db, app, request, claims, {
+            tenantId: lctx.tenantId,
+            learnerId: row.learnerId,
+            inviteId: id,
+            role: kind,
+            reopenLapsed: true,
+            ...ctx,
+          });
+        } catch (e) {
+          if (e instanceof SeatLimitError) {
+            return handleSeatDenial(reply, db, app, request, {
+              tenantId: lctx.tenantId,
+              learnerId: row.learnerId,
+              requestedBy: claims.sub,
+              parentId: lctx.parentId,
+              role: kind,
+              entitlement: e.entitlement,
+            });
+          }
+          throw e;
+        }
+        if (outcome.code === 404) return reply.code(404).send({ error: "Invite not found" });
+        // A member who holds a seat (the primary parent's own row included)
+        // is not an invitation and is never turned back into one.
+        if (outcome.code === 409) {
+          return reply.code(400).send({ error: "Only a pending or lapsed invitation can be resent" });
+        }
+        // `success` says the invitation was reissued, as it always has.
+        // `emailDelivery` says what happened to the email: this route used to
+        // send it without waiting and answered the same when nothing went out,
+        // so the page showed "Reminded" for a reminder that was never sent.
+        return { success: true, emailDelivery: outcome.emailDelivery };
       }
 
       if (kind === "teacher_parent") {
@@ -2637,7 +2765,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       return reply
         .code(400)
-        .send({ error: "kind must be teacher | caregiver | therapist | teacher_parent" });
+        .send({ error: "kind must be teacher | caregiver | therapist | parent | teacher_parent" });
     },
   );
 

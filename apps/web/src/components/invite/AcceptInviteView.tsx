@@ -28,7 +28,13 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
-type Screen = "landing" | "decline" | "accepted" | "declined";
+type Screen =
+  | "landing"
+  | "decline"
+  | "accepted"
+  | "declined"
+  /** The accept bound nothing: the invitation is not open for this account any more. */
+  | "unavailable";
 
 const ROLE_META: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
   teacher: { icon: GraduationCap, color: "#0D7E72", bg: "#E6F7F4" },
@@ -124,6 +130,17 @@ function InviteBody({
   const [busy, setBusy] = React.useState(false);
   const [actionErr, setActionErr] = React.useState<string | null>(null);
 
+  // edge: withdrawn by the inviter (cancelled or removed), or an accept that
+  // the service answered without binding anything. No Accept is offered: this
+  // state used to fall through to the landing card as if the invitation were
+  // open.
+  if (invite.status === "revoked" || screen === "unavailable") {
+    return (
+      <div data-testid="invite-unavailable-revoked" className="w-full max-w-md">
+        <ErrorState title={t("revokedTitle")} body={t("revokedBody")} onGetHelp={openHelp} helpLabel={tc("actions.getHelp")} />
+      </div>
+    );
+  }
   // edge: expired / already-used invite
   if (invite.status === "expired") {
     return (
@@ -166,12 +183,37 @@ function InviteBody({
     // Real path for a signed-in invitee: family-svc matches their PENDING teacher/
     // caregiver/therapist links by the authenticated email and flips them to ACCEPTED
     // (Track 2). The demo/preview path (no session) keeps the fixture respond-by-token.
-    // Token-scoped: accepting THIS invite must not sweep up every other pending
-    // invite for the same address.
-    const res = currentEmail ? await api.acceptInvite(token) : await api.respondToInvite(token, true);
+    // Scoped to THIS invitation by its role and learner, so accepting it never
+    // sweeps up the address's other pending invites. The URL token is the
+    // invitation's row id and is not sent as `token`: the service reads that
+    // field as the emailed single-use secret, a row id matches none, and the
+    // accept answered 200 with nothing accepted.
+    if (!currentEmail) {
+      const res = await api.respondToInvite(token, true);
+      setBusy(false);
+      if (res.status !== "success") {
+        setActionErr(errorText(res.error, t("actionError")));
+        return;
+      }
+      setScreen("accepted");
+      return;
+    }
+    const res = await api.acceptInvite(undefined, { role: invite.role, learnerId: invite.learnerId });
     setBusy(false);
     if (res.status !== "success") {
       setActionErr(errorText(res.error, t("actionError")));
+      return;
+    }
+    // "You're on the team" needs an invitation the service actually bound; a
+    // 200 alone used to be enough.
+    if ((res.data?.accepted ?? []).length === 0) {
+      if ((res.data?.notAccepted ?? []).length > 0) {
+        // This account does not hold the invited role. The invitation is
+        // still open for the right account.
+        setActionErr(t("wrongAccountTitle"));
+        return;
+      }
+      setScreen("unavailable");
       return;
     }
     setScreen("accepted");

@@ -10,6 +10,7 @@ import {
   learnerTeachers,
   classrooms,
   classroomEnrollments,
+  schools,
   idempotencyKeys,
   auditEvents,
   appendAudit,
@@ -127,8 +128,9 @@ const submissionReviewSchema = {
 
 /**
  * The ONE refusal for every learner-facing quiz outcome that depends on the
- * quiz itself (malformed id, unknown, another tenant's, unpublished, or not
- * assigned to the acting learner).
+ * quiz itself (malformed id, unknown, unpublished, or not assigned to the
+ * acting learner). Another tenant alone is not a refusal (owner decision
+ * 2026-11-15); another tenant's quiz that is not assigned still is.
  * Kept module-private and frozen; resolveQuizActor copies it per refusal.
  */
 const QUIZ_NOT_AVAILABLE = Object.freeze({ status: 404 as const, body: Object.freeze({ error: "Quiz not available" }) });
@@ -138,13 +140,25 @@ const QUIZ_NOT_AVAILABLE = Object.freeze({ status: 404 as const, body: Object.fr
  * learner_teachers link, or an active enrollment in a classroom they run.
  * The ONE scope for both the learner quiz list and quiz submission, so a
  * learner can never submit to a quiz the list would not have shown them.
+ * It is the whole authorization for a quiz (learnerAvailableQuiz carries no
+ * tenant term), so nothing may be added to it lightly.
+ *
+ * The link half is not tenant-bound: a family parent may invite a teacher
+ * whose account is in another tenant, the link row is written in the
+ * LEARNER's tenant, and that accepted link is what assigns the teacher's
+ * quizzes (owner decision 2026-11-15). Only ACCEPTED counts: a pending,
+ * revoked, declined, expired or suspended link assigns nothing.
  *
  * Read in the caller's tenant context (the seam every family route uses):
  * classroom_enrollments and classrooms are row-level-secured, so on the
  * non-bypassing runtime role an unscoped read returns none of them and the
  * classroom half of this scope would silently vanish — an enrolled learner
- * would be refused their own classroom teacher's quiz. Scoping never widens
- * the answer: a classroom of another tenant stays invisible there.
+ * would be refused their own classroom teacher's quiz. The classroom half
+ * stays bound to the caller's tenant: row-level security shows the runtime
+ * role only classrooms of schools of that tenant, and the same condition is
+ * written out here (schools.tenant_id) so a role that bypasses row-level
+ * security answers the same and an enrollment row in another tenant's
+ * classroom never assigns that teacher's quizzes.
  */
 async function learnerQuizTeacherIds(
   db: ReturnType<typeof import("@aivo/db").createDb>,
@@ -165,11 +179,79 @@ async function learnerQuizTeacherIds(
       .select({ teacherId: classrooms.teacherId })
       .from(classroomEnrollments)
       .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
-      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)))) {
+      .innerJoin(schools, eq(classrooms.schoolId, schools.id))
+      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt), eq(schools.tenantId, claims.tenantId)))) {
       if (r.teacherId) teacherIds.add(r.teacherId);
     }
     return teacherIds;
   });
+}
+
+/**
+ * Whether the acting learner's row exists in the caller's tenant. `learners`
+ * is row-level-secured, so the read runs in the caller's tenant context; a
+ * failed read is "no". resolveQuizActor refuses on it before it reads the
+ * quiz, and the learner quiz list returns nothing on it.
+ */
+async function learnerInCallerTenant(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: Pick<AuthUser, "tenantId" | "sub" | "role">,
+  learnerId: string,
+): Promise<boolean> {
+  const rows = await runScoped(db, claims, (tx) =>
+    tx
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, claims.tenantId)))
+      .limit(1),
+  ).catch(() => []);
+  return rows.length > 0;
+}
+
+/**
+ * The quizzes available to a learner whose teachers are `teacherIds`
+ * (learnerQuizTeacherIds): published and authored by one of those teachers.
+ * The ONE condition the learner quiz list selects by and resolveQuizActor
+ * (take, submit, own-submission read) admits by, so the list never shows a
+ * quiz the take refuses and the take never opens one the list would not
+ * show. The staging quiz fixture reports through it too
+ * (quizAvailableToLearner).
+ *
+ * There is no tenant term (owner decision 2026-11-15, "through the accepted
+ * link"). The quiz builder stamps the AUTHOR's tenant on a quiz and an
+ * ACCEPTED link can cross tenants, so the quiz of a linked teacher is often
+ * in another tenant than the learner; the accepted relationship is the
+ * authorization, and the tenant of the teacher's account is not part of it.
+ * A quiz of any tenant whose author is not in `teacherIds` is not selected.
+ * Callers must pass a non-empty set.
+ */
+export function learnerAvailableQuiz(teacherIds: ReadonlySet<string>) {
+  return and(eq(teacherQuizzes.status, "published"), inArray(teacherQuizzes.teacherUserId, [...teacherIds]));
+}
+
+/**
+ * Whether learner `learner` is listed quiz `quizId` and can open it: the
+ * list's and the take's own reads (the learner's row in their tenant, their
+ * teachers, learnerAvailableQuiz), for a learner session of the learner's
+ * own tenant. The staging quiz fixture reports this for the rows it
+ * converged; it grants nothing and no product route calls it.
+ */
+export async function quizAvailableToLearner(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  learner: { id: string; tenantId: string },
+  quizId: string,
+): Promise<boolean> {
+  if (!isUuid(learner.tenantId) || !isUuid(learner.id) || !isUuid(quizId)) return false;
+  const asLearner = { tenantId: learner.tenantId, sub: learner.id, role: "LEARNER" };
+  if (!(await learnerInCallerTenant(db, asLearner, learner.id))) return false;
+  const teacherIds = await learnerQuizTeacherIds(db, asLearner, learner.id);
+  if (teacherIds.size === 0) return false;
+  const [quiz] = await db
+    .select({ id: teacherQuizzes.id })
+    .from(teacherQuizzes)
+    .where(and(eq(teacherQuizzes.id, quizId), learnerAvailableQuiz(teacherIds)))
+    .limit(1);
+  return Boolean(quiz);
 }
 
 const quizIdParams = { type: "object", required: ["id"], properties: { id: { type: "string", format: "uuid" } }, additionalProperties: false } as const;
@@ -609,10 +691,27 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     // B01: author AND tenant scoped — a quiz id from another tenant 404s.
     const [quiz] = await db.select({ id: teacherQuizzes.id }).from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, claims.tenantId), eq(teacherQuizzes.teacherUserId, claims.sub))).limit(1);
     if (!quiz) return reply.code(404).send({ error: "Quiz not found" });
-    const subs = await db.select().from(quizSubmissions).where(and(eq(quizSubmissions.quizId, id), eq(quizSubmissions.tenantId, claims.tenantId))).orderBy(desc(quizSubmissions.submittedAt));
+    // A submission is stored under the LEARNER's tenant. Submissions of the
+    // author's own tenant are listed as before; one stored under another
+    // tenant (a learner linked across tenants) is listed only while the
+    // author holds a live link to that learner, decided now, per learner.
+    const allSubs = await db.select().from(quizSubmissions).where(eq(quizSubmissions.quizId, id)).orderBy(desc(quizSubmissions.submittedAt));
+    const linkedElsewhere = new Map<string, boolean>();
+    for (const s of allSubs) {
+      if (s.tenantId === claims.tenantId || linkedElsewhere.has(s.learnerId)) continue;
+      linkedElsewhere.set(s.learnerId, await verifyTeacherAccess(db, claims.tenantId, claims.sub, s.learnerId));
+    }
+    const subs = allSubs.filter((s) => s.tenantId === claims.tenantId || linkedElsewhere.get(s.learnerId) === true);
     const learnerIds = Array.from(new Set(subs.map((s) => s.learnerId)));
     const nameById = new Map<string, string>();
-    if (learnerIds.length) for (const l of await db.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, learnerIds))) nameById.set(l.id, (l.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim());
+    // `learners` is row-level-secured: read in the caller's context, where the
+    // tenant policy shows the author's own tenant and the collaboration policy
+    // shows a learner the author holds an ACCEPTED link to. A failed read
+    // leaves the neutral "Learner".
+    const named = learnerIds.length
+      ? await runScoped(db, claims, (tx) => tx.select({ id: learners.id, name: learners.name }).from(learners).where(inArray(learners.id, learnerIds))).catch(() => [])
+      : [];
+    for (const l of named) nameById.set(l.id, (l.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim());
     return {
       submissions: subs.map((s) => ({ id: s.id, learnerId: s.learnerId, name: nameById.get(s.learnerId) ?? "Learner", score: s.score, maxScore: s.maxScore, pctCorrect: s.pctCorrect, status: s.status, submittedAt: s.submittedAt })),
     };
@@ -632,18 +731,27 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
       eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, claims.tenantId), eq(teacherQuizzes.teacherUserId, claims.sub),
     )).limit(1);
     if (!quiz) return reply.code(404).send({ error: "Quiz submission not found" });
+    // The quiz is the caller's own (author and tenant, above). The submission
+    // is stored under the LEARNER's tenant, which for a learner linked across
+    // tenants is not the author's, so it is found by quiz and id.
     const [submission] = await db.select().from(quizSubmissions).where(and(
-      eq(quizSubmissions.id, submissionId), eq(quizSubmissions.quizId, id), eq(quizSubmissions.tenantId, claims.tenantId),
+      eq(quizSubmissions.id, submissionId), eq(quizSubmissions.quizId, id),
     )).limit(1);
     if (!submission) return reply.code(404).send({ error: "Quiz submission not found" });
-    if (!(await verifyTeacherAccess(db, claims.tenantId, claims.sub, submission.learnerId)))
+    // The live link to THIS learner, decided at read time, is what lets the
+    // author read it. Without one, a submission of the author's own tenant is
+    // refused as before (403); one stored under another tenant is the 404 of
+    // an unknown submission, so it is never confirmed to exist.
+    if (!(await verifyTeacherAccess(db, claims.tenantId, claims.sub, submission.learnerId))) {
+      if (submission.tenantId !== claims.tenantId) return reply.code(404).send({ error: "Quiz submission not found" });
       return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+    }
     const [learner] = await runScoped(db, claims, (tx) => tx.select({ id: learners.id, name: learners.name }).from(learners).where(and(
-      eq(learners.id, submission.learnerId), eq(learners.tenantId, claims.tenantId),
+      eq(learners.id, submission.learnerId), eq(learners.tenantId, submission.tenantId),
     )).limit(1));
     if (!learner) return reply.code(404).send({ error: "Quiz submission not found" });
-    const questions = await db.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
-    const responses = await db.select().from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, claims.tenantId))).orderBy(quizResponses.id);
+    const questions = await db.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, quiz.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
+    const responses = await db.select().from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, submission.tenantId))).orderBy(quizResponses.id);
     const version = quizSubmissionReviewVersion(submission, questions, responses);
     reply.header("etag", `"${version}"`).header("cache-control", "private, no-store");
     const pending = submission.status === "submitted" && submission.submittedAt !== null && submission.gradedAt === null;
@@ -674,14 +782,22 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
         eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, claims.tenantId), eq(teacherQuizzes.teacherUserId, claims.sub),
       )).limit(1).for("update");
       if (!quiz) return { status: 404, body: { error: "Quiz submission not found" } };
+      // Found by quiz and id: the submission is stored under the LEARNER's
+      // tenant (see the read above).
       const [submission] = await tx.select().from(quizSubmissions).where(and(
-        eq(quizSubmissions.id, submissionId), eq(quizSubmissions.quizId, id), eq(quizSubmissions.tenantId, claims.tenantId),
+        eq(quizSubmissions.id, submissionId), eq(quizSubmissions.quizId, id),
       )).limit(1).for("update");
       if (!submission) return { status: 404, body: { error: "Quiz submission not found" } };
       // Reauthorize BEFORE even replaying a cached receipt. Opening a task or
       // possessing its idempotency key does not preserve a revoked grant.
-      if (!(await verifyTeacherAccess(tx, claims.tenantId, claims.sub, submission.learnerId)))
+      // Without a live link: 403 inside the author's tenant as before, the
+      // 404 of an unknown submission for one stored under another tenant.
+      if (!(await verifyTeacherAccess(tx, claims.tenantId, claims.sub, submission.learnerId))) {
+        if (submission.tenantId !== claims.tenantId) return { status: 404, body: { error: "Quiz submission not found" } };
         return { status: 403, body: { error: "Learner access denied", code: "no_relationship" } };
+      }
+      // The learner's rows keep the tenant they were stored under.
+      const learnerTenantId = submission.tenantId as string;
       const [existing] = await tx.select().from(idempotencyKeys).where(and(
         eq(idempotencyKeys.tenantId, claims.tenantId), eq(idempotencyKeys.route, route), eq(idempotencyKeys.idempotencyKey, rawKey),
       )).limit(1);
@@ -691,8 +807,8 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
           return { status: 409, body: { error: "idempotency_key_conflict" } };
         return { status: 200, body: { ...saved.result, deduped: true } };
       }
-      const questions = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id).for("update");
-      const responses = await tx.select().from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, claims.tenantId))).orderBy(quizResponses.id).for("update");
+      const questions = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, quiz.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id).for("update");
+      const responses = await tx.select().from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, learnerTenantId))).orderBy(quizResponses.id).for("update");
       const version = quizSubmissionReviewVersion(submission, questions, responses);
       if (version !== presented) return { status: 412, body: { error: "version_conflict", serverVersion: version } };
       if (submission.status !== "submitted" || submission.submittedAt === null || submission.gradedAt !== null)
@@ -717,21 +833,24 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
       for (const response of responses) {
         const question = qById.get(response.questionId)!;
         const points = scoreByResponse.get(response.id)!;
-        await tx.update(quizResponses).set({ pointsEarned: points, isCorrect: points === question.points }).where(and(eq(quizResponses.id, response.id), eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, claims.tenantId)));
+        await tx.update(quizResponses).set({ pointsEarned: points, isCorrect: points === question.points }).where(and(eq(quizResponses.id, response.id), eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, learnerTenantId)));
       }
       const pctCorrect = Math.round((score / maxScore) * 100);
       const gradedAt = new Date();
-      const [graded] = await tx.update(quizSubmissions).set({ status: "graded", score, maxScore, pctCorrect, gradedAt }).where(and(eq(quizSubmissions.id, submissionId), eq(quizSubmissions.tenantId, claims.tenantId), isNull(quizSubmissions.gradedAt))).returning();
+      const [graded] = await tx.update(quizSubmissions).set({ status: "graded", score, maxScore, pctCorrect, gradedAt }).where(and(eq(quizSubmissions.id, submissionId), eq(quizSubmissions.tenantId, learnerTenantId), isNull(quizSubmissions.gradedAt))).returning();
       if (!graded) throw new Error("Quiz submission changed while recording review");
       // The grade, audit chain and retry receipt share the same transaction.
       // A failed audit/receipt rolls the grade back, rather than claiming saved.
+      // The audit event records a change to the learner's record, so it is
+      // written under the learner's tenant, like the submission's own event.
+      // The retry receipt is the teacher's and stays under the teacher's.
       await appendAudit(tx, "audit_events", auditEvents, {
-        tenantId: claims.tenantId, userId: claims.sub, onBehalfOfId: null,
+        tenantId: learnerTenantId, userId: claims.sub, onBehalfOfId: null,
         eventType: "GRADE_RECORDED", resourceType: "quiz_submission", resourceId: submissionId,
         details: { learnerId: submission.learnerId, callerRole: claims.role, quizId: id, score, maxScore, pctCorrect, scoredResponseCount: responses.length },
         ipAddress: request.ip ?? null, userAgent: request.headers["user-agent"] ?? null,
       });
-      const gradedResponses = await tx.select().from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, claims.tenantId))).orderBy(quizResponses.id);
+      const gradedResponses = await tx.select().from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, learnerTenantId))).orderBy(quizResponses.id);
       const result = { submission: graded, version: quizSubmissionReviewVersion(graded, questions, gradedResponses), deduped: false };
       await tx.insert(idempotencyKeys).values({ tenantId: claims.tenantId, route, idempotencyKey: rawKey, responseBody: { requestHash, result }, responseStatus: 200, expiresAt: new Date(gradedAt.getTime() + 24 * 60 * 60 * 1000) });
       return { status: 200, body: result };
@@ -744,18 +863,27 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   // Discovery scope mirrors the relationships the submit endpoint authorizes
   // (verifyTeacherAccess + the classroom-roster path): a quiz is "mine" when
   // its author holds an ACCEPTED learner_teachers link to this learner OR runs
-  // a classroom the learner is actively enrolled in. LEARNER tokens only — a
-  // learner always acts as themself (claims.sub IS the learner id, exactly as
-  // the submit route resolves it), so no client-supplied learnerId is trusted.
-  // Fail closed: any other role gets 403; no links → empty list; drafts and
-  // archived quizzes are never listed.
+  // a classroom the learner is actively enrolled in, whatever tenant the
+  // author's account is in (learnerAvailableQuiz, the condition the take
+  // admits by: a listed quiz always opens, and a quiz whose author has no
+  // such relationship is never shown, not even its title, in the learner's
+  // own tenant or any other). LEARNER tokens only — a learner always acts as themself
+  // (claims.sub IS the learner id, exactly as the submit route resolves it),
+  // so no client-supplied learnerId is trusted. Fail closed: any other role
+  // gets 403; no links → empty list; drafts and archived quizzes are never
+  // listed.
   app.get("/api/family/learner/quizzes", { schema: getLearnerQuizzesSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (claims.role !== "LEARNER") return reply.code(403).send({ error: "Learner access required" });
+    // Every refusal resolveQuizActor makes for a LEARNER is an empty list
+    // here: a token without a tenant, an unresolvable learner, a learner
+    // outside the token's tenant.
+    if (!isUuid(claims.tenantId)) return { quizzes: [] };
     // sub may be the learner's users.id (pin-login) — resolve the learners-row id.
     const learnerId = await resolveLearnerRowId(db, claims);
     if (!learnerId || !isUuid(learnerId)) return { quizzes: [] };
+    if (!(await learnerInCallerTenant(db, claims, learnerId))) return { quizzes: [] };
 
     const teacherIds = await learnerQuizTeacherIds(db, claims, learnerId);
     if (teacherIds.size === 0) return { quizzes: [] };
@@ -763,7 +891,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const quizzes = await db
       .select()
       .from(teacherQuizzes)
-      .where(and(inArray(teacherQuizzes.teacherUserId, [...teacherIds]), eq(teacherQuizzes.status, "published")))
+      .where(learnerAvailableQuiz(teacherIds))
       .orderBy(desc(teacherQuizzes.createdAt));
     const ids = quizzes.map((q) => q.id);
     const qCount = new Map<string, number>();
@@ -808,26 +936,51 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   //   - an adult (teacher / parent / caregiver) must NAME the learner and hold
   //     a live relationship to them (ACCEPTED teacher link honouring the
   //     canonical grant tombstones, or parent ownership);
-  //   - the quiz must be `published`, live in the caller's tenant, AND be
-  //     ASSIGNED to the learner: its author holds an ACCEPTED learner_teachers
-  //     link to the learner or runs a classroom the learner is actively
-  //     enrolled in — the exact scope the learner list route discovers by. A
-  //     tenant-scoped user alone is never authorization for a published quiz.
+  //   - the quiz must be `published` AND be ASSIGNED to the learner: its
+  //     author holds an ACCEPTED learner_teachers link to the learner or runs
+  //     a classroom the learner is actively enrolled in — the exact scope the
+  //     learner list route discovers by. That relationship is the whole
+  //     authorization (owner decision 2026-11-15, "through the accepted
+  //     link"): the quiz may live in another tenant than the learner, as the
+  //     quiz of a teacher the family invited does. A tenant-scoped user alone
+  //     is never authorization for a published quiz, and neither is a link
+  //     that is pending, revoked, declined, expired or suspended;
+  //   - a teacher acting FOR a learner (admitted through their own link, not
+  //     as the owning parent) is bound as before the decision: only a quiz of
+  //     their own tenant, which is the learner's. The decision opens a linked
+  //     teacher's quiz to the LEARNER; it does not let one teacher take, or
+  //     read the learner's result of, a quiz another teacher wrote in another
+  //     tenant.
+  //
+  // Which tenant a row belongs to:
+  //   - the quiz and its questions are read under the QUIZ's tenant;
+  //   - everything written for the learner (submission, responses, retry
+  //     receipt, audit event) is stored under the LEARNER's tenant, which is
+  //     the caller's: resolveQuizActor refuses a caller whose tenant is not
+  //     the learner's before it reads the quiz. The family's erasure and
+  //     access inventories and the erasure fence find those rows by that
+  //     tenant.
   //
   // Existence stays hidden (owner decision 2026-11-14, "return 404 for
   // both"). Two rules make that hold:
   //   1. every check about WHO is acting runs and answers BEFORE the quiz is
   //      read, so a refused actor gets the same refusal whether or not the
   //      quiz id exists;
-  //   2. every outcome that depends on the quiz — malformed id, unknown,
-  //      another tenant's, not published, not assigned to this learner —
-  //      answers the ONE `QUIZ_NOT_AVAILABLE` response, byte for byte.
+  //   2. every outcome that depends on the quiz — malformed id, unknown, not
+  //      published, not assigned to this learner (in the learner's tenant or
+  //      any other) — answers the ONE `QUIZ_NOT_AVAILABLE` response, byte
+  //      for byte.
   // The same resolver guards GET (take), POST (submit) and the learner's own
   // submission read, so the three can never disagree.
 
   const LEARNER_SUBMIT_ROLES = new Set(["LEARNER", "PARENT", "CAREGIVER", "TEACHER", "SCHOOL_ADMIN", "DISTRICT_ADMIN"]);
 
-  type QuizActor = { learnerId: string; quiz: typeof teacherQuizzes.$inferSelect };
+  /**
+   * `learnerTenantId` is the tenant the acting learner's row is in (proved by
+   * learnerInCallerTenant) and the tenant every row written for them carries;
+   * `quiz.tenantId` is the quiz's own and may differ.
+   */
+  type QuizActor = { learnerId: string; learnerTenantId: string; quiz: typeof teacherQuizzes.$inferSelect };
   type QuizActorDenied = { status: 400 | 403 | 404; body: Record<string, unknown> };
 
   /**
@@ -857,6 +1010,9 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     }
 
     let learnerId: string | null;
+    // True for an adult admitted through their own teacher link rather than
+    // as the learner's owning parent (see the rule above).
+    let actingTeacher = false;
     if (claims.role === "LEARNER") {
       learnerId = await resolveLearnerRowId(dbx, claims);
       if (!learnerId) return { ok: false, denied: { status: 403, body: { error: "learner_identity_unresolved" } } };
@@ -874,39 +1030,39 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     } else {
       if (typeof suppliedLearnerId !== "string") return { ok: false, denied: { status: 400, body: { error: "learnerId required" } } };
       learnerId = suppliedLearnerId;
-      const allowed =
-        (await verifyTeacherAccess(dbx, claims.tenantId, claims.sub, learnerId)) ||
-        (await verifyParentOwnership(dbx, claims.tenantId, claims.sub, learnerId));
+      const ownsLearner = await verifyParentOwnership(dbx, claims.tenantId, claims.sub, learnerId);
+      const allowed = ownsLearner || (await verifyTeacherAccess(dbx, claims.tenantId, claims.sub, learnerId));
       if (!allowed) return { ok: false, denied: { status: 403, body: { error: "Learner access denied", code: "no_relationship" } } };
+      actingTeacher = !ownsLearner;
     }
     // The learner must exist in the caller's tenant (RLS-scoped read). This
     // answers the same 404 as an unavailable quiz, but it is decided before
     // the quiz is read, so it says nothing about whether the quiz exists.
-    const actingLearnerId = learnerId;
-    const [learnerRow] = await runScoped(dbx, scopedClaims, (tx) =>
-      tx
-        .select({ id: learners.id })
-        .from(learners)
-        .where(and(eq(learners.id, actingLearnerId), eq(learners.tenantId, claims.tenantId)))
-        .limit(1),
-    ).catch(() => []);
-    if (!learnerRow) return notAvailable();
+    if (!(await learnerInCallerTenant(dbx, scopedClaims, learnerId))) return notAvailable();
+    // The ONE scope shared with the learner quiz list: the quiz author holds
+    // an ACCEPTED link to this learner or runs a classroom they are enrolled
+    // in. It is a fact about the learner, read before the quiz.
+    const assignedTeacherIds = await learnerQuizTeacherIds(dbx, scopedClaims, learnerId);
 
     // ── The QUIZ — every outcome from here on is the one 404. ──
-    if (!isUuid(quizId)) return notAvailable();
+    if (!isUuid(quizId) || assignedTeacherIds.size === 0) return notAvailable();
+    // Admitted by the very condition the list selects by (learnerAvailableQuiz):
+    // published, authored by one of those teachers, in whatever tenant. A
+    // published quiz id alone is never authorization to take it, and an
+    // unassigned quiz is indistinguishable from one that does not exist. A
+    // teacher acting for the learner keeps the bound they had before the
+    // decision: a quiz of their own tenant only.
     const [quiz] = await dbx
       .select()
       .from(teacherQuizzes)
-      .where(and(eq(teacherQuizzes.id, quizId), eq(teacherQuizzes.tenantId, claims.tenantId)))
+      .where(and(
+        eq(teacherQuizzes.id, quizId),
+        learnerAvailableQuiz(assignedTeacherIds),
+        actingTeacher ? eq(teacherQuizzes.tenantId, claims.tenantId) : undefined,
+      ))
       .limit(1);
-    if (!quiz || quiz.status !== "published") return notAvailable();
-    // The ONE scope shared with the learner quiz list: the quiz author holds
-    // an ACCEPTED link to this learner or runs a classroom they are enrolled
-    // in. A published quiz id alone is never authorization to take it, and an
-    // unassigned quiz is indistinguishable from one that does not exist.
-    const assignedTeacherIds = await learnerQuizTeacherIds(dbx, scopedClaims, learnerId);
-    if (!assignedTeacherIds.has(quiz.teacherUserId)) return notAvailable();
-    return { ok: true, actor: { learnerId, quiz } };
+    if (!quiz) return notAvailable();
+    return { ok: true, actor: { learnerId, learnerTenantId: claims.tenantId, quiz } };
   }
 
   /**
@@ -936,7 +1092,9 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const q = (request.query ?? {}) as { learnerId?: string };
     const resolved = await resolveQuizActor(db, claims, id, q.learnerId);
     if (!resolved.ok) return reply.code(resolved.denied.status).send(resolved.denied.body);
-    const questions = await db.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
+    // The questions belong to the quiz: read under the QUIZ's tenant, which
+    // is not the caller's when the linked author's account is in another one.
+    const questions = await db.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, resolved.actor.quiz.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
     reply.header("cache-control", "private, no-store");
     return takingProjection(resolved.actor.quiz, questions);
   });
@@ -954,12 +1112,14 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const resolved = await resolveQuizActor(db, claims, id, q.learnerId);
     if (!resolved.ok) return reply.code(resolved.denied.status).send(resolved.denied.body);
     if (!isUuid(submissionId)) return reply.code(404).send({ error: "Submission not found" });
+    // The learner's rows are stored under the LEARNER's tenant.
+    const { learnerTenantId } = resolved.actor;
     const [submission] = await db.select().from(quizSubmissions).where(and(
-      eq(quizSubmissions.id, submissionId), eq(quizSubmissions.quizId, id), eq(quizSubmissions.tenantId, claims.tenantId), eq(quizSubmissions.learnerId, resolved.actor.learnerId),
+      eq(quizSubmissions.id, submissionId), eq(quizSubmissions.quizId, id), eq(quizSubmissions.tenantId, learnerTenantId), eq(quizSubmissions.learnerId, resolved.actor.learnerId),
     )).limit(1);
     if (!submission) return reply.code(404).send({ error: "Submission not found" });
     const responses = await db.select({ questionId: quizResponses.questionId, response: quizResponses.response, isCorrect: quizResponses.isCorrect, pointsEarned: quizResponses.pointsEarned })
-      .from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, claims.tenantId))).orderBy(quizResponses.id);
+      .from(quizResponses).where(and(eq(quizResponses.submissionId, submissionId), eq(quizResponses.tenantId, learnerTenantId))).orderBy(quizResponses.id);
     reply.header("cache-control", "private, no-store");
     return {
       submission: { id: submission.id, quizId: submission.quizId, learnerId: submission.learnerId, status: submission.status, score: submission.score, maxScore: submission.maxScore, pctCorrect: submission.pctCorrect, submittedAt: submission.submittedAt, gradedAt: submission.gradedAt },
@@ -1023,11 +1183,11 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const body = (request.body || {}) as { learnerId?: unknown; answers?: unknown; quizVersion?: unknown };
     const resolved = await resolveQuizActor(db, claims, id, body.learnerId);
     if (!resolved.ok) return reply.code(resolved.denied.status).send(resolved.denied.body);
-    const { learnerId, quiz } = resolved.actor;
+    const { learnerId, learnerTenantId, quiz } = resolved.actor;
 
     // Idempotency: optional for legacy callers, enforced when present. The
-    // key is scoped to (tenant, quiz, learner) so one learner's retry can
-    // never replay another learner's receipt.
+    // key is scoped to (the learner's tenant, quiz, learner) so one learner's
+    // retry can never replay another learner's receipt.
     const rawKey = request.headers["idempotency-key"];
     if (rawKey !== undefined && (typeof rawKey !== "string" || !/^[A-Za-z0-9._:-]{1,200}$/.test(rawKey))) {
       return reply.code(400).send({ error: "idempotency_key_invalid" });
@@ -1044,9 +1204,12 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
       // published quiz, so they tell the caller nothing a successful GET
       // (take) would not. quiz_not_published here is only the race where the
       // author archives between the resolver's read and this lock.
-      const [lockedQuiz] = await tx.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, claims.tenantId))).limit(1).for("share");
+      // The quiz and its questions are locked and read under the QUIZ's
+      // tenant (the resolved row's), not the caller's: the two differ for a
+      // linked teacher whose account is in another tenant.
+      const [lockedQuiz] = await tx.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, quiz.tenantId))).limit(1).for("share");
       if (!lockedQuiz || lockedQuiz.status !== "published") return { status: 409, body: { error: "quiz_not_published" } };
-      const questions = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
+      const questions = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, lockedQuiz.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);
       if (questions.length === 0) return { status: 409, body: { error: "quiz_has_no_questions" } };
       const servedVersion = quizTakingVersion(lockedQuiz, questions as any);
       if (typeof body.quizVersion === "string" && body.quizVersion !== servedVersion) {
@@ -1060,7 +1223,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
       const route = `quiz-submit:${id}:${learnerId}`;
       if (submissionKey) {
         const [existing] = await tx.select().from(idempotencyKeys).where(and(
-          eq(idempotencyKeys.tenantId, claims.tenantId), eq(idempotencyKeys.route, route), eq(idempotencyKeys.idempotencyKey, submissionKey),
+          eq(idempotencyKeys.tenantId, learnerTenantId), eq(idempotencyKeys.route, route), eq(idempotencyKeys.idempotencyKey, submissionKey),
         )).limit(1);
         if (existing) {
           const saved = existing.responseBody as { requestHash?: string; result?: Record<string, unknown> };
@@ -1085,19 +1248,22 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
       if (score < 0 || score > maxScore) throw new Error("submission score outside [0, maxScore]");
       const pctCorrect = maxScore > 0 ? Math.min(100, Math.max(0, Math.round((score / maxScore) * 100))) : 0;
 
+      // The learner's rows: stored under the LEARNER's tenant, never the
+      // quiz's. That is the tenant the family's erasure and access requests
+      // run in and the erasure fence on quiz_submissions matches on.
       const [submission] = await tx
         .insert(quizSubmissions)
-        .values({ tenantId: claims.tenantId, quizId: id, learnerId, status: "graded", score, maxScore, pctCorrect, submittedAt: now, gradedAt: now, submissionKey } as any)
+        .values({ tenantId: learnerTenantId, quizId: id, learnerId, status: "graded", score, maxScore, pctCorrect, submittedAt: now, gradedAt: now, submissionKey } as any)
         .returning();
       if (gradedRows.length) {
         await tx.insert(quizResponses).values(gradedRows.map((g) => ({
-          tenantId: claims.tenantId, submissionId: submission.id, questionId: g.questionId, response: g.response, isCorrect: g.isCorrect, pointsEarned: g.pointsEarned,
+          tenantId: learnerTenantId, submissionId: submission.id, questionId: g.questionId, response: g.response, isCorrect: g.isCorrect, pointsEarned: g.pointsEarned,
         })) as any);
       }
       // Audit in the SAME transaction: a failed audit rolls the submission
       // back rather than leaving a graded row with no trail.
       await appendAudit(tx, "audit_events", auditEvents, {
-        tenantId: claims.tenantId, userId: claims.sub, onBehalfOfId: null,
+        tenantId: learnerTenantId, userId: claims.sub, onBehalfOfId: null,
         eventType: "QUIZ_SUBMITTED", resourceType: "family", resourceId: submission.id,
         details: { learnerId, callerRole: claims.role, quizId: id, quizVersion: servedVersion, score, maxScore, pctCorrect, answered: orderedAnswers.filter((a) => a.response !== null && normalize(a.response)).length, questionCount: questions.length, ...(submissionKey ? { idempotent: true } : {}) },
         ipAddress: (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() || request.ip || null,
@@ -1109,7 +1275,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
         deduped: false,
       };
       if (submissionKey) {
-        await tx.insert(idempotencyKeys).values({ tenantId: claims.tenantId, route, idempotencyKey: submissionKey, responseBody: { requestHash, result }, responseStatus: 201, expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000) });
+        await tx.insert(idempotencyKeys).values({ tenantId: learnerTenantId, route, idempotencyKey: submissionKey, responseBody: { requestHash, result }, responseStatus: 201, expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000) });
       }
       return { status: 201, body: result };
     }).catch((err: any) => {

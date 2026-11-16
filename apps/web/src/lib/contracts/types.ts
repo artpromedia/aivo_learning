@@ -437,7 +437,9 @@ export interface Invite {
   // existing team-invite call sites are unaffected.
   inviteeRole?: Role;
   permissions: string[];
-  status: "pending" | "accepted" | "declined" | "expired";
+  // "revoked": the inviter cancelled or removed it. `expiresAt` is "" for a
+  // legacy invitation stored without an expiry.
+  status: "pending" | "accepted" | "declined" | "expired" | "revoked";
   sentAt: ISODate; expiresAt: ISODate;
 }
 

@@ -459,7 +459,7 @@ journeys:
       - /api/learners/[learnerId]/team/entitlements
     backendWrites:
       - /api/family/collaboration/[learnerId]/invite/teacher
-      - /api/family/collaboration/[learnerId]/member/[memberId]
+      - /api/learners/[learnerId]/team/members/[memberId]
     expectedStates:
       success: the parent invites a professional and the granted seat appears with its scoped access listed
       empty: no team members shows the invite CTA and explains what a care team does

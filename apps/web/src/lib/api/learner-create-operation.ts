@@ -2,12 +2,20 @@ import type { Result, Learner } from "@/lib/contracts/types";
 import { resolveEnrolledGrade } from "@/lib/onboarding/exact-grade";
 import { createLearner, updateLearner, type LearnerProfileUpdate } from "./index";
 import { mintOperationKey } from "./operation-key";
+import { isSameUnsavedChild } from "./pending-learner-create";
 
 export type CreateLearnerBody = Omit<Parameters<typeof createLearner>[0], "idempotencyKey">;
 
 export interface PendingLearnerCreate {
   key: string;
   body: CreateLearnerBody;
+  /**
+   * Set on a record read back from storage after a reload
+   * (./pending-learner-create.ts). The form was empty again, so the draft now
+   * on it may be another child: a restored record is replayed only for the
+   * same child.
+   */
+  restored?: boolean;
 }
 
 export function isUncertainLearnerCreate(result: Result<unknown>): boolean {
@@ -86,13 +94,19 @@ export async function submitLearnerCreate(
   create: typeof createLearner = createLearner,
   update?: typeof updateLearner,
 ): Promise<LearnerCreateSubmission> {
+  // On an open page the pending save belongs to the draft on screen, and an
+  // edit is a correction to it. A record restored after a reload has no such
+  // tie: it is replayed for the same child only, and dropped for any other,
+  // so a second child is never deduplicated into the first.
+  if (pending?.restored && !isSameUnsavedChild(pending.body, body)) pending = null;
   if (pending) {
     const result = await create({ ...pending.body, idempotencyKey: pending.key });
     if (result.status === "success") {
       const unapplied = result.data?.id ? await applyCorrections(result.data.id, pending.body, body, update) : [];
       return unapplied.length ? { result, pending: null, unappliedCorrections: unapplied } : { result, pending: null };
     }
-    if (isUncertainLearnerCreate(result)) return { result, pending };
+    // Replayed from this page now: from here it is this page's own pending save.
+    if (isUncertainLearnerCreate(result)) return { result, pending: pending.restored ? { key: pending.key, body: pending.body } : pending };
     if (JSON.stringify(body) === JSON.stringify(pending.body)) return { result, pending: null };
   }
 

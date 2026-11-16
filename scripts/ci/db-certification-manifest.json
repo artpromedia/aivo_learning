@@ -95,6 +95,10 @@
           "minCases": 2
         },
         {
+          "file": "test/accept-invite-lost-race.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "test/access-invitation-accept-atomicity.test.ts",
           "minCases": 12
         },
@@ -209,6 +213,10 @@
         {
           "file": "test/co-parent-membership.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "test/collaboration-invite-unverified-email.test.ts",
+          "minCases": 2
         },
         {
           "file": "test/collaboration.test.ts",
@@ -363,6 +371,10 @@
           "minCases": 11
         },
         {
+          "file": "test/legacy-invite-preview.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "test/lx-e5-learner-voice.test.ts",
           "minCases": 7
         },
@@ -408,11 +420,19 @@
         },
         {
           "file": "test/quiz-fixture-helper.test.ts",
-          "minCases": 3
+          "minCases": 7
         },
         {
           "file": "test/quiz-submit-learner-binding.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "test/learner-quiz-list-take-agreement.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/learner-quiz-accepted-link.test.ts",
+          "minCases": 7
         },
         {
           "file": "test/x35-resolve-learner-row-id-rls.test.ts",
@@ -452,7 +472,7 @@
         },
         {
           "file": "test/role-tasks.test.ts",
-          "minCases": 21
+          "minCases": 22
         },
         {
           "file": "test/sca-ingestion-parse-jobs.test.ts",
@@ -508,7 +528,7 @@
         },
         {
           "file": "test/teacher-parent-invite.test.ts",
-          "minCases": 4
+          "minCases": 6
         },
         {
           "file": "test/teacher-parity-concurrency.test.ts",
@@ -536,11 +556,15 @@
         },
         {
           "file": "test/teacher-today.test.ts",
-          "minCases": 6
+          "minCases": 7
         },
         {
           "file": "test/team-invite-comms-fail-loud.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/team-page-older-routes.test.ts",
+          "minCases": 17
         },
         {
           "file": "test/therapist-scope.test.ts",
@@ -1790,7 +1814,8 @@
         ],
         "discovery-run-finalization-state-machine": [
           "test/baseline-finalization-state.test.ts",
-          "test/baseline-one-in-progress.test.ts"
+          "test/baseline-one-in-progress.test.ts",
+          "test/baseline-response-time.test.ts"
         ],
         "discovery-run-authority-attribution-and-consent-gate": [
           "test/baseline-run-authority.test.ts",
@@ -1919,6 +1944,10 @@
         {
           "file": "test/baseline-requirements-api.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/baseline-response-time.test.ts",
+          "minCases": 6
         },
         {
           "file": "test/baseline-run-authority.test.ts",

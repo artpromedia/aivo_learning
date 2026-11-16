@@ -452,3 +452,129 @@ test(
     }
   },
 );
+
+test(
+  "teacher → parent invite: a teacher who was removed and seated again keeps the live link when the parent accepts",
+  { skip: SKIP },
+  async () => {
+    // Remove keeps the seat as a REVOKED row, and since migration 0414 the
+    // same account can be seated again beside it. The accept then finds two
+    // rows for this learner and teacher. It used to take whichever came
+    // first: taking the removed one set it ACCEPTED beside the live seat,
+    // which the live-seat index refuses, and the accept answered 500.
+    const { app, db } = await bootstrap();
+    const f = await seed(db);
+    try {
+      const { learnerTeachers, users } = await import("@aivo/db");
+      const { eq, asc } = await import("drizzle-orm");
+      const [teacher] = await db.select({ email: users.email }).from(users).where(eq(users.id, f.teacherId));
+      const link = {
+        tenantId: f.tenantId,
+        learnerId: f.learnerId,
+        teacherEmail: teacher.email,
+        teacherUserId: f.teacherId,
+        invitedBy: f.parentId,
+        source: "parent_invited",
+      };
+      // The removed seat is the older row, the seat that replaced it the newer.
+      const [removed] = await db
+        .insert(learnerTeachers)
+        .values({ ...link, status: "REVOKED", invitedAt: new Date(Date.now() - 86_400_000), revokedAt: new Date() } as any)
+        .returning();
+      const [seated] = await db
+        .insert(learnerTeachers)
+        .values({ ...link, status: "ACCEPTED", acceptedAt: new Date() } as any)
+        .returning();
+
+      const teacherToken = await tokenFor({ sub: f.teacherId, role: "TEACHER", tenantId: f.tenantId, email: teacher.email });
+      const inviteRes = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/invite-parent",
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: { learnerId: f.learnerId, parentEmail: f.parentEmail },
+      });
+      assert.equal(inviteRes.statusCode, 201, inviteRes.body);
+
+      const parentToken = await tokenFor({ sub: f.parentId, role: "PARENT", tenantId: f.tenantId, email: f.parentEmail });
+      const acceptRes = await app.inject({
+        method: "POST",
+        url: "/api/family/collaboration/accept-invite",
+        headers: { authorization: `Bearer ${parentToken}` },
+      });
+      assert.equal(acceptRes.statusCode, 200, acceptRes.body);
+      assert.equal(
+        (acceptRes.json() as any).accepted.filter((a: any) => a.role === "teacher_parent").length,
+        1,
+        acceptRes.body,
+      );
+
+      const links = await db
+        .select()
+        .from(learnerTeachers)
+        .where(eq(learnerTeachers.learnerId, f.learnerId))
+        .orderBy(asc(learnerTeachers.invitedAt));
+      assert.deepEqual(
+        links.map((row: any) => [row.id, row.status]),
+        [
+          [removed.id, "REVOKED"],
+          [seated.id, "ACCEPTED"],
+        ],
+        "the removed row stays removed; the live seat is the one the accept confirmed",
+      );
+      assert.equal(links[1].classroomId, f.classroomId, "the classroom is recorded on the live seat");
+    } finally {
+      await cleanup(db, f);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "the live-seat ordering puts a live row before a row with no status",
+  { skip: SKIP },
+  async () => {
+    // The real `status` columns are nullable (a migration-built one is not).
+    // `status IN (...)` is NULL for a row with no status, and a descending
+    // sort puts NULL before TRUE, so the bare comparison picked such a row
+    // over the live seat; the accept then set it ACCEPTED beside the live
+    // one and the live-seat index refused it. The term the accept uses is
+    // run here over a table whose status column is nullable, as on staging
+    // and production. The table is temporary and dropped with the
+    // transaction, so no shared table is altered.
+    const { createDb } = await import("@aivo/db");
+    const { sql } = await import("drizzle-orm");
+    const { liveSeatFirst } = await import("../src/routes/learner-team.js");
+    const db = createDb(process.env.DATABASE_URL!);
+    const rowsOf = (result: any) => (Array.isArray(result) ? result : (result?.rows ?? []));
+    try {
+      await db.transaction(async (tx: any) => {
+        await tx.execute(sql`create temp table live_first_probe (id int, status varchar, invited_at timestamptz) on commit drop`);
+        await tx.execute(sql`
+          insert into live_first_probe (id, status, invited_at) values
+            (1, null, now()),
+            (2, 'ACCEPTED', now() - interval '2 days'),
+            (3, 'REVOKED', now() - interval '1 hour'),
+            (4, 'SUSPENDED', now() - interval '3 days')`);
+        const term = liveSeatFirst(sql`status`);
+        const ordered = rowsOf(await tx.execute(sql`select id from live_first_probe order by ${term}, invited_at desc`)).map((r: any) => Number(r.id));
+        // Live rows first (newest of them first), then the rest by time.
+        assert.deepEqual(ordered, [2, 4, 1, 3]);
+        // The bare comparison this replaces: the row with no status comes first.
+        const bare = rowsOf(
+          await tx.execute(sql`select id from live_first_probe order by (status in ('PENDING', 'ACCEPTED', 'ACTIVE', 'SUSPENDED')) desc, invited_at desc`),
+        ).map((r: any) => Number(r.id));
+        assert.equal(bare[0], 1);
+        // With only ended and status-less rows, the newest still comes first.
+        await tx.execute(sql`delete from live_first_probe where id in (2, 4)`);
+        const ended = rowsOf(await tx.execute(sql`select id from live_first_probe order by ${term}, invited_at desc`)).map((r: any) => Number(r.id));
+        assert.deepEqual(ended, [1, 3]);
+      });
+    } finally {
+      try {
+        await (db as any).$client?.end?.({ timeout: 2 });
+      } catch {
+        /* closing is best effort */
+      }
+    }
+  },
+);

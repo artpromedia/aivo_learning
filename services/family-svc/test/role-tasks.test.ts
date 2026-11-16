@@ -156,6 +156,52 @@ test("an ungraded submission becomes a REAL grading task", { skip: SKIP }, async
   await h.teardown();
 });
 
+test("a linked learner of ANOTHER tenant: their pending submission, stored under the learner's tenant, is a grading task until the link is revoked", { skip: SKIP }, async () => {
+  // Owner decision 2026-11-15: a learner takes the quiz of any teacher who
+  // holds an ACCEPTED link to them, whatever tenant the teacher is in, and
+  // the submission is stored under the LEARNER's tenant. The grading queue
+  // used to require the submission to be in the teacher's tenant.
+  const h = await seed();
+  const { tenants, users, learners, learnerTeachers, quizSubmissions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { randomUUID } = await import("node:crypto");
+  const familyTenantId = randomUUID(), familyParentId = randomUUID(), kidId = randomUUID(), kidUserId = randomUUID();
+  const strangerId = randomUUID(), strangerUserId = randomUUID();
+  const linkId = randomUUID(), linkedSubmission = randomUUID(), strangerSubmission = randomUUID();
+  await h.db.insert(tenants).values({ id: familyTenantId, name: "Family Tenant", slug: `fam-${familyTenantId.slice(0, 8)}` });
+  await h.db.insert(users).values([
+    { id: familyParentId, tenantId: familyTenantId, email: `fp-${familyParentId.slice(0, 8)}@example.test`, name: "F. Parent", role: "PARENT" },
+    { id: kidUserId, tenantId: familyTenantId, email: null, name: "F. Kid", role: "LEARNER" },
+    { id: strangerUserId, tenantId: familyTenantId, email: null, name: "F. Stranger", role: "LEARNER" },
+  ]);
+  await h.db.insert(learners).values([
+    { id: kidId, tenantId: familyTenantId, userId: kidUserId, name: "F. Kid", parentId: familyParentId },
+    { id: strangerId, tenantId: familyTenantId, userId: strangerUserId, name: "F. Stranger", parentId: familyParentId },
+  ]);
+  // The link as the product writes it: in the LEARNER's tenant.
+  await h.db.insert(learnerTeachers).values({
+    id: linkId, tenantId: familyTenantId, learnerId: kidId, teacherUserId: h.teacherId, invitedBy: familyParentId,
+    teacherEmail: `te-${h.teacherId.slice(0, 8)}@example.test`, status: "ACCEPTED",
+  });
+  await h.db.insert(quizSubmissions).values([
+    { id: linkedSubmission, tenantId: familyTenantId, quizId: h.quizId, learnerId: kidId, status: "submitted", submittedAt: new Date(Date.now() - HOUR), gradedAt: null },
+    // Same family tenant, same quiz, but NO link to this teacher.
+    { id: strangerSubmission, tenantId: familyTenantId, quizId: h.quizId, learnerId: strangerId, status: "submitted", submittedAt: new Date(Date.now() - HOUR), gradedAt: null },
+  ]);
+
+  const feed = await build(h, "teacher");
+  const tasks = ofKind(feed, "grading_due");
+  assert.deepEqual(tasks.map((t: any) => t.subjectId), [linkedSubmission], "exactly the linked learner's submission, never the unlinked learner's");
+  assert.equal(tasks[0].learnerId, kidId);
+
+  await h.db.update(learnerTeachers).set({ status: "REVOKED", revokedAt: new Date() } as any).where(eq(learnerTeachers.id, linkId));
+  const after = await build(h, "teacher");
+  assert.equal(ofKind(after, "grading_due").length, 0, "a revoked link removes the learner's submission from the queue");
+  const [row] = await h.db.select().from(quizSubmissions).where(eq(quizSubmissions.id, linkedSubmission));
+  assert.equal(row.tenantId, familyTenantId, "the submission stays under the learner's tenant");
+  await h.teardown();
+});
+
 test("a GRADED submission is not a task, and neither is an unsubmitted one", { skip: SKIP }, async () => {
   const h = await seed();
   const { quizSubmissions } = await import("@aivo/db");

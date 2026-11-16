@@ -1211,6 +1211,7 @@
     },
     "maybeLater": "Quizás más tarde",
     "back": "Atrás",
+    "yourChild": "tu hijo o hija",
     "addLearner": {
       "eyebrow": "Agregar un estudiante",
       "title": "¿A quién estamos apoyando?",
@@ -16986,7 +16987,21 @@
       "wrongAccountTitle": "Esta invitación es para otra cuenta",
       "revokedTitle": "La invitación ya no está disponible",
       "revokedBody": "Esta invitación fue revocada o ya no está activa. Pide un nuevo enlace a la persona que te invitó.",
-      "usedNote": "La invitación ya se usó."
+      "usedNote": "La invitación ya se usó.",
+      "confirmTitle": "Acepta tu invitación",
+      "confirmBody": "Has iniciado sesión como <b>{email}</b>. Al unirte al equipo de apoyo de un estudiante podrás aportar tus observaciones y seguir su progreso.",
+      "confirmWrongAccount": "Esta invitación se envió a <b>{invited}</b>, pero has iniciado sesión como <b>{current}</b>. Solo puedes aceptar invitaciones dirigidas a tu correo electrónico verificado.",
+      "accept": "Aceptar invitación",
+      "working": "Procesando…",
+      "declineShort": "Rechazar",
+      "singleUseNote": "Las invitaciones son de un solo uso y caducan automáticamente.",
+      "joinedTitle": "¡Ya estás en el equipo!",
+      "joinedBody": "Tu invitación ha sido aceptada. Ya puedes acceder a la información del estudiante desde tu panel.",
+      "goToDashboard": "Ir al panel",
+      "declinedNotice": "Hemos avisado a la persona que te invitó. Puedes cerrar esta página.",
+      "noneTitle": "No hay ninguna invitación pendiente",
+      "noneBody": "No encontramos ninguna invitación abierta para tu correo electrónico verificado. Es posible que ya haya sido aceptada o rechazada, o que haya caducado.",
+      "errorBody": "No pudimos procesar tu invitación. Si todavía no has verificado tu dirección de correo electrónico, hazlo primero y vuelve a intentarlo."
     },
     "hub": {
       "invalidEmail": "Ingresa una dirección de correo electrónico válida.",

@@ -15,6 +15,7 @@ import { useResult } from "@/lib/api/useResult";
 import { DobGradeFields, EMPTY_DOB, type SuggestionPlace } from "@/components/onboarding/DobGradeFields";
 import { readDob, type DobFields, type DobProblem } from "@/lib/onboarding/dob";
 import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 import { enrolledGradeLevel, exactGradeOf, type ExactGrade } from "@/lib/onboarding/exact-grade";
 
 export default function EditLearnerPage() {
@@ -125,6 +126,7 @@ export default function EditLearnerPage() {
           <input
             id="edit-name"
             value={name}
+            maxLength={LEARNER_NAME_MAX_LENGTH}
             onChange={(e) => setName(e.target.value)}
             onBlur={() => setTouched(true)}
             aria-invalid={nameError || undefined}

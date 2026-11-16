@@ -193,13 +193,15 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   const remind = async (m: TeamMember) => {
     setReminded((s) => new Set(s).add(m.id)); // optimistic
     const res = await api.remindTeamMember(id, m.teamRole, m.id);
-    if (res.status === "error") {
+    // A 2xx only says the link was reissued; family-svc reports separately
+    // whether the email went out. A reminder it could not send is a failure.
+    if (res.status === "error" || !res.data?.reminded) {
       setReminded((s) => { const n = new Set(s); n.delete(m.id); return n; });
       flash(t("remindFailed", { name: m.name }));
     } else flash(t("remindSent", { name: m.name }));
   };
   const remove = async (m: TeamMember) => {
-    const res = await api.revokeTeamMember(id, m.teamRole, m.id);
+    const res = await api.revokeTeamMember(id, m.id);
     if (res.status === "error") { flash(t("removeFailed", { name: m.name })); return; }
     setRemoved((s) => new Set(s).add(m.id));
     flash(t("removed", { name: m.name }));
@@ -353,7 +355,10 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
           <View>
             <View style={[s.onTeamHead, tablet && { marginTop: 0 }]}>
               <Text style={s.cardHead}>{t("onTeam")}</Text>
-              {r.status === "success" ? <Text style={s.count}>{t("peopleCount", { count: (r.data ?? []).filter((m) => !removed.has(m.id)).length })}</Text> : null}
+              {/* People on the team now, as the web Team page counts them. A
+                  removed, declined or lapsed seat stays listed below as
+                  history; it is not a person on the team. */}
+              {r.status === "success" ? <Text testID="care-team-people-count" style={s.count}>{t("peopleCount", { count: (r.data ?? []).filter((m) => !removed.has(m.id) && ACTIVE_STATUS.includes(m.status)).length })}</Text> : null}
             </View>
             <ParentResultBoundary<TeamMember[]> result={r} isEmpty={(d) => (d ?? []).filter((m) => !removed.has(m.id)).length === 0}>
               {(team) => (
@@ -424,7 +429,9 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
                               </Pressable>
                             )
                           ) : null}
-                          {ACTIVE_STATUS.includes(m.status) ? (
+                          {/* The roster includes the primary parent's own seat, which
+                              the service never removes: no Remove there. */}
+                          {ACTIVE_STATUS.includes(m.status) && !m.isPrimary ? (
                             <Pressable testID={`care-team-seat-${m.id}-remove`} onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
                               <Text style={s.remove}>{t("remove")}</Text>
                             </Pressable>

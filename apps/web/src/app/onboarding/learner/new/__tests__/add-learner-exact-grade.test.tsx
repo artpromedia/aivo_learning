@@ -29,6 +29,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import AddLearnerPage from "../page";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 
 const suggestion = (over: Record<string, unknown> = {}) => ({
   status: "success",
@@ -84,6 +85,8 @@ const chips = () =>
   Array.from(view!.container.querySelectorAll('[data-testid^="exact-grade-"]:not([data-testid="exact-grade-grid"])'));
 
 beforeEach(() => {
+  // The page keeps an uncertain save in the tab's storage; no test inherits one.
+  window.sessionStorage.clear();
   createLearner.mockReset();
   createLearner.mockResolvedValue({ status: "success", data: { id: "l-1" } });
   resolveAffiliation.mockReset();
@@ -94,6 +97,14 @@ beforeEach(() => {
 afterEach(() => {
   view?.unmount();
   view = null;
+});
+
+describe("add learner — first name", () => {
+  it("the field stops at the longest name that can be saved", async () => {
+    view = await renderWithIntl(<AddLearnerPage />);
+    expect((q("#ln-name") as HTMLInputElement).maxLength).toBe(LEARNER_NAME_MAX_LENGTH);
+    expect(LEARNER_NAME_MAX_LENGTH).toBe(255);
+  });
 });
 
 describe("add learner — date of birth and grade suggestion", () => {
@@ -267,5 +278,116 @@ describe("add learner — date of birth and grade suggestion", () => {
   it.each(WEB_LOCALES)("renders with no missing copy in %s", async (locale) => {
     view = await renderWithIntl(<AddLearnerPage />, { locale, messages: await messagesFor(locale) });
     expect(view.intlErrors).toEqual([]);
+  });
+});
+
+/**
+ * identity-svc commits the learner, the answer is lost (the BFF's retryable
+ * 503), and the parent reloads the page. The operation key used to live only
+ * in the page's memory, so the save after the reload carried a new key and
+ * created the same child a second time.
+ */
+describe("add learner — a lost answer and a reload", () => {
+  const lost = { status: "error", error: { code: "IDENTITY_UNAVAILABLE", message: "unknown outcome", retryable: true } };
+  const storedRecord = () => window.sessionStorage.getItem("aivo.onboarding.pending-learner-create");
+  const fillChild = async (name: string, year = "2018") => {
+    await fillBasics(name);
+    await typeDob("4", "6", year);
+    await click(q('[data-testid="grade-confirm"]'));
+  };
+  /** A reload: the page's memory is gone, the tab's storage is not. */
+  const reload = async () => {
+    view?.unmount();
+    view = await renderWithIntl(<AddLearnerPage />);
+  };
+  const keyOfCall = (n: number) => (createLearner.mock.calls[n]![0] as { idempotencyKey: string }).idempotencyKey;
+  const bodyOfCall = (n: number) => {
+    const { idempotencyKey: _key, ...body } = createLearner.mock.calls[n]![0] as Record<string, unknown>;
+    return body;
+  };
+
+  it("the same child saved again after a reload carries the same operation key and body", async () => {
+    createLearner.mockResolvedValueOnce(lost).mockResolvedValueOnce({ status: "success", data: { id: "l-1" } });
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillChild("Maya");
+    await click(cta());
+    expect(createLearner).toHaveBeenCalledTimes(1);
+    expect(storedRecord()).not.toBeNull();
+
+    await reload();
+    expect((q("#ln-name") as HTMLInputElement).value).toBe("");
+    await fillChild("Maya");
+    await click(cta());
+
+    expect(createLearner).toHaveBeenCalledTimes(2);
+    expect(keyOfCall(1)).toBe(keyOfCall(0));
+    expect(bodyOfCall(1)).toEqual(bodyOfCall(0));
+    expect(view.container.querySelector("h1")?.textContent).toContain("Maya is added");
+    // Confirmed: nothing is kept for a later, different save.
+    expect(storedRecord()).toBeNull();
+  });
+
+  it("a different child typed after the reload is a new save with a new key", async () => {
+    createLearner.mockResolvedValueOnce(lost).mockResolvedValueOnce({ status: "success", data: { id: "l-2" } });
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillChild("Maya");
+    await click(cta());
+
+    await reload();
+    await fillChild("Noah");
+    await click(cta());
+
+    expect(createLearner).toHaveBeenCalledTimes(2);
+    expect(keyOfCall(1)).not.toBe(keyOfCall(0));
+    expect(bodyOfCall(1)).toMatchObject({ firstName: "Noah" });
+    expect(storedRecord()).toBeNull();
+  });
+
+  it("a twin with the same date of birth is a new save with a new key", async () => {
+    createLearner.mockResolvedValueOnce(lost).mockResolvedValueOnce(lost);
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillChild("Maya");
+    await click(cta());
+
+    await reload();
+    await fillChild("Mara");
+    await click(cta());
+
+    expect(keyOfCall(1)).not.toBe(keyOfCall(0));
+    expect(bodyOfCall(1)).toMatchObject({ firstName: "Mara", dateOfBirth: "2018-06-04" });
+    // The twin's own unknown outcome is what is pending now.
+    expect(JSON.parse(storedRecord()!)).toMatchObject({ key: keyOfCall(1), body: { firstName: "Mara" } });
+  });
+
+  it("leaving the form abandons the draft: the key is not kept for a later save", async () => {
+    createLearner.mockResolvedValueOnce(lost).mockResolvedValueOnce({ status: "success", data: { id: "l-3" } });
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillChild("Maya");
+    await click(cta());
+    expect(storedRecord()).not.toBeNull();
+
+    await click(Array.from(view.container.querySelectorAll("a")).find((a) => a.textContent === "Maybe later") ?? null);
+    expect(storedRecord()).toBeNull();
+
+    await reload();
+    await fillChild("Maya");
+    await click(cta());
+    expect(keyOfCall(1)).not.toBe(keyOfCall(0));
+  });
+
+  it("a save that was confirmed leaves nothing behind", async () => {
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillChild("Maya");
+    await click(cta());
+    expect(createLearner).toHaveBeenCalledTimes(1);
+    expect(storedRecord()).toBeNull();
+  });
+
+  it("a save refused for certain leaves nothing behind", async () => {
+    createLearner.mockResolvedValueOnce({ status: "error", error: { code: "LEARNER_LIMIT", message: "limit", retryable: false } });
+    view = await renderWithIntl(<AddLearnerPage />);
+    await fillChild("Maya");
+    await click(cta());
+    expect(storedRecord()).toBeNull();
   });
 });

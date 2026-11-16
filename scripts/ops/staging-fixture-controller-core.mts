@@ -1294,7 +1294,18 @@ export interface ControllerApi {
     /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
     seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string }): Promise<{ userId: string; created: boolean }>;
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
-    quizFixture(input: { teacherEmail: string; learnerId: string; title?: string }): Promise<{ quizId: string; linked: boolean; published: boolean; questionCount: number; submissionsCleared: boolean }>;
+    /**
+     * `availableToLearner` is the route's own report of whether the learner
+     * can be shown and open the converged quiz, by family-svc's own list and
+     * take reads. Since the owner decision of 2026-11-15 the accepted link is
+     * the authorization whatever the teacher's tenant, so the staging shape
+     * (fixture teacher in another tenant than the learner) reports true.
+     * false means the learner's take answers 404, with `unavailableReason`
+     * ("not_available_to_learner"; a family-svc build from before that
+     * decision reports "quiz_in_another_tenant" for the staging shape). null
+     * when the deployed family-svc does not report it.
+     */
+    quizFixture(input: { teacherEmail: string; learnerId: string; title?: string }): Promise<{ quizId: string; linked: boolean; published: boolean; questionCount: number; submissionsCleared: boolean; availableToLearner?: boolean | null; unavailableReason?: string }>;
     teacherClassroom(input: { teacherEmail: string; learnerId?: string }): Promise<{ classroomId: string; schoolId: string; reused: boolean; enrolled: boolean }>;
     /** family-svc POST /api/__test__/therapy-session → one TODAY therapy_sessions row for (learner, accepted therapist link) so the note-write path has a session. */
     therapySession(input: { therapistEmail: string; learnerId: string; discipline?: string }): Promise<{ sessionId: string; learnerId: string; discipline: string; reused: boolean }>;
@@ -3618,7 +3629,27 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       const q = await api.fixtures.quizFixture({ teacherEmail, learnerId: alphaId });
-      if (q.published && q.linked && q.questionCount >= 1) {
+      if (q.published && q.linked && q.questionCount >= 1 && q.availableToLearner === false) {
+        // The rows converged, but the route says the learner's own quiz list
+        // does not show this quiz and the take answers 404 for it (Mobile E2E
+        // run 43769604940 was reported READY in exactly this state). Fail the
+        // alias here, with the cause, instead of at the health gate. A
+        // family-svc build that implements the 2026-11-15 decision reports
+        // true for a linked teacher of another tenant; "quiz_in_another_tenant"
+        // can only come from an older build, which really does refuse it.
+        const reason = q.unavailableReason ?? "not_available_to_learner";
+        put(
+          "quiz.assigned_unsubmitted",
+          "reused",
+          failedV(
+            `quiz fixture converged its rows (published, teacher-linked, ${q.questionCount} question(s)) but learner.alpha cannot open the quiz (${reason}): the learner quiz list does not show it and the take answers 404` +
+              (reason === "quiz_in_another_tenant"
+                ? " — the fixture teacher's account is in another tenant than learner.alpha, and this family-svc build serves a learner only quizzes of the learner's own tenant (a build with the accepted-link rule of 2026-11-15 opens it)"
+                : ""),
+          ),
+          { quizId: q.quizId },
+        );
+      } else if (q.published && q.linked && q.questionCount >= 1) {
         put(
           "quiz.assigned_unsubmitted",
           contentAction,

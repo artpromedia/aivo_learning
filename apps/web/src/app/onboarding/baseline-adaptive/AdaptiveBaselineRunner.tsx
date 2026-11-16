@@ -63,6 +63,7 @@ import { makeBaselineOperationId } from "@/lib/api/school-proctoring";
 import type { DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
 import { DiscoveryProgress } from "./DiscoveryProgress";
 import { classifyBaselineStartError } from "@/lib/onboarding/baseline-routing";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 import { getConsentStatus, grantConsent } from "@/lib/api";
 
 /** Break-offer cadence — mirrors @aivo/adaptive-baseline BASELINE_BREAK_EVERY. */
@@ -192,6 +193,7 @@ export default function AdaptiveBaselineRunner({
   const tm = useTranslations("mobile.pages.baseline");
   const [finalizeFailure, setFinalizeFailure] = React.useState<FinalizeFailure | null>(null);
   const tc = useTranslations("common");
+  const tOnboarding = useTranslations("onboarding");
   const tOffline = useTranslations("staffIep.case.header.saveChip");
   const isLearner = context === "learner";
   const isSchoolProctor = context === "school_proctor";
@@ -213,10 +215,10 @@ export default function AdaptiveBaselineRunner({
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = learnerIdOverride ?? params.get("learnerId") ?? "";
-  const name =
-    learnerNameOverride ??
-    params.get("name") ??
-    (isSchoolProctor ? tc("aLearner") : "your child");
+  // The translated stand-ins are copy for this screen; the links onwards
+  // carry only a real name (an override or the one in the link).
+  const givenName = learnerNameOverride || params.get("name") || "";
+  const name = givenName || (isSchoolProctor ? tc("aLearner") : tOnboarding("yourChild"));
   const homeHref = exitHref ?? "/parent/home";
   const staffDisplayName = facilitatorName?.trim() || params.get("staffName")?.trim() || "Staff";
 
@@ -576,7 +578,7 @@ export default function AdaptiveBaselineRunner({
         }
         if (allowLegacy) {
           router.replace(
-            `/onboarding/baseline?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`,
+            `/onboarding/baseline?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`,
           );
           return;
         }
@@ -1538,7 +1540,7 @@ export default function AdaptiveBaselineRunner({
           </p>
           <button
             type="button"
-            onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
+            onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`)}
             className="inline-flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-4 text-lg font-bold text-white "
           >
             {c("doneCta")} <ArrowRight className="size-5" aria-hidden />

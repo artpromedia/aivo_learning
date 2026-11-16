@@ -29,6 +29,25 @@ export function acceptFailureState(error: unknown): AcceptFailureState {
   return "failed";
 }
 
+/**
+ * The same taxonomy for a failed composite accept or decline
+ * (api.acceptInvite / api.declineInvite). Those go through the shared
+ * transport, which keeps the Result code as `SVC_<status>` and carries
+ * family-svc's response body, its denial `code` included, in `details`. An
+ * unverified invitee used to see the generic "We couldn't accept this
+ * invitation" there. `status` is the upstream HTTP status, when known: a 409
+ * means the single-use invitation was already used.
+ */
+export function compositeFailureState(
+  error: { details?: unknown } | null | undefined,
+  status: number | null,
+): AcceptFailureState {
+  const code = (error?.details as { code?: unknown } | null | undefined)?.code;
+  const typed = acceptFailureState({ code });
+  if (typed !== "failed") return typed;
+  return status === 409 ? "consumed" : "failed";
+}
+
 export function pendingInviteFromResolved(resolved: ResolvedInvitation): PendingInvite {
   const role =
     resolved.invitation.relationship === "caregiver"

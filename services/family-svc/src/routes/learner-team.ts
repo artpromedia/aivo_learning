@@ -26,7 +26,7 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { emailLogHash } from "@aivo/security";
 import { mayAutoAcceptInvite, type ExistingInvitee } from "../lib/invite-eligibility.js";
-import { FastifyInstance } from "fastify";
+import { FastifyInstance, type FastifyRequest } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
@@ -67,6 +67,48 @@ import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { familyRouteLog } from "../lib/route-log.js";
 
 const INVITE_TTL_HOURS = 72;
+
+/** The statuses of a live team seat: invited or seated, not ended. */
+const LIVE_SEAT_STATUSES = ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"];
+
+/**
+ * The unique indexes over live team seats: one live invitation per address
+ * while no account holds it, one live seat per account (migration 0414 for
+ * teachers and caregivers, 0135 for parents; therapists have none).
+ */
+const LIVE_SEAT_UNIQUE_INDEXES: ReadonlySet<string> = new Set([
+  "learner_teachers_live_pending_email_uq",
+  "learner_teachers_live_account_uq",
+  "learner_caregivers_live_pending_email_uq",
+  "learner_caregivers_live_account_uq",
+  "uniq_learner_parents_user_active",
+]);
+
+/**
+ * An ORDER BY term that puts a live seat before every other row. The real
+ * `status` columns are nullable, and `status IN (...)` is NULL for a row with
+ * no status; in a descending sort PostgreSQL puts NULL before TRUE, so the
+ * bare comparison would pick such a row over the live one. `IS TRUE` makes
+ * the term a plain boolean: live first, everything else (ended or no status)
+ * after.
+ */
+export function liveSeatFirst(statusColumn: unknown) {
+  return sql`((${statusColumn} in ('PENDING', 'ACCEPTED', 'ACTIVE', 'SUSPENDED')) is true) desc`;
+}
+
+/**
+ * Whether the database refused a write because the person already holds a
+ * live seat on this learner's team. Drizzle wraps the driver's error, so the
+ * cause chain is walked.
+ */
+export function isLiveSeatConflict(err: unknown): boolean {
+  let e = err as { code?: unknown; constraint_name?: unknown; cause?: unknown } | null | undefined;
+  for (let depth = 0; e && depth < 4; depth += 1) {
+    if (String(e.code) === "23505" && LIVE_SEAT_UNIQUE_INDEXES.has(String(e.constraint_name ?? ""))) return true;
+    e = e.cause as typeof e;
+  }
+  return false;
+}
 // Resolved at call time (not module load) so the fail-loud email path reflects
 // the CURRENT env — a test/runtime that toggles NODE_ENV or COMMS_SVC_URL is
 // honoured, and production genuinely fails loud when comms-svc is unset.
@@ -131,7 +173,7 @@ function userIdColumnFor(role: CollaborationRole): string {
   }
 }
 
-interface NormalizedMember {
+export interface NormalizedMember {
   id: string;
   role: CollaborationRole;
   email: string | null;
@@ -182,13 +224,18 @@ async function loadAllMembers(
   return out;
 }
 
-/** Find one member by id across the role tables (returns its role too). */
+/**
+ * Find one member by id across the role tables (returns its role too). With
+ * `onlyRole`, only that role's table is read: a caller that names the role
+ * never reaches a row of another role that happens to share the id.
+ */
 async function findMember(
   tx: TenantTransaction,
   learnerId: string,
   memberId: string,
+  onlyRole?: CollaborationRole,
 ): Promise<NormalizedMember | null> {
-  for (const role of COLLABORATION_ROLES) {
+  for (const role of onlyRole ? [onlyRole] : COLLABORATION_ROLES) {
     const table = tableForRole(role);
     const [row] = await tx
       .select()
@@ -465,6 +512,290 @@ export async function sendTeamInviteEmail(
   }
 }
 
+// ── member removal (one implementation for both removal routes) ─────────────
+
+/** The learner fields every team mutation needs, read in the caller's scope. */
+export async function loadTeamLearnerContext(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: AuthUser,
+  learnerId: string,
+) {
+  const rows = await runScoped(db, claims, (tx) =>
+    tx
+      .select({ tenantId: learners.tenantId, name: learners.name, parentId: learners.parentId })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1),
+  );
+  return rows[0] ?? null;
+}
+
+/** What a removal found; the calling route maps it to its own reply. */
+export type TeamMemberRemoval =
+  | { code: 404 }
+  | { code: 403 }
+  | { code: 200; member: NormalizedMember };
+
+/**
+ * Remove one team member. The caller has already authorized the request.
+ *
+ * Soft delete: REVOKED keeps the row (history, provenance, and the therapy
+ * sessions, goals and note entries that reference a therapist's row) and
+ * releases the seat. We never hard-delete user contributions.
+ *
+ * One implementation for both removal routes, the current one below and the
+ * older Team page route in collaboration.ts, so a removal has the same four
+ * effects whichever URL the client used: the status write, the readiness
+ * event in the same transaction, the audit row and the realtime event. The
+ * older route once did only a row delete: it answered 500 for any member
+ * another table referenced, and baseline readiness never heard of a removal.
+ */
+export async function removeTeamMember(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  request: FastifyRequest,
+  claims: AuthUser,
+  args: { tenantId: string; learnerId: string; memberId: string; role?: CollaborationRole },
+): Promise<TeamMemberRemoval> {
+  const { tenantId, learnerId, memberId } = args;
+  const outcome = await runScoped(db, claims, async (tx): Promise<TeamMemberRemoval> => {
+    const member = await findMember(tx, learnerId, memberId, args.role);
+    if (!member) return { code: 404 };
+    if (member.isPrimary) return { code: 403 };
+    const table = tableForRole(member.role);
+    await tx
+      .update(table as any)
+      .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
+      .where(eq((table as any).id, memberId));
+    // Durable readiness mirror — same tx as the status write.
+    await mirrorRelationshipLifecycle(tx, {
+      tenantId,
+      learnerId,
+      relationshipId: memberId,
+      role: member.role,
+      userId: member.userId,
+      kind: "revoked",
+      reason: "parent_removed",
+    });
+    if (member.role === "parent") {
+      await reconcileCoParentMembership(tx, {
+        userId: member.userId,
+        tenantId,
+        actorId: claims.sub,
+      });
+    }
+    return { code: 200, member };
+  });
+  if (outcome.code !== 200) return outcome;
+
+  await emitFamilyAudit({
+    db,
+    request,
+    eventType: "TEAM_MEMBER_REMOVED",
+    tenantId,
+    learnerId,
+    resourceId: memberId,
+    details: { role: outcome.member.role },
+    actor: { userId: claims.sub, role: "parent" },
+  });
+  // Fan out so other services invalidate the revoked member's access
+  // (live channels, caches). The per-request status gate already denies it.
+  void publishRelationshipEvent({
+    kind: "revoked",
+    learnerId,
+    memberId,
+    userId: outcome.member.userId,
+    role: outcome.member.role,
+    reason: "parent_removed",
+    tenantId,
+  });
+  return outcome;
+}
+
+// ── invitation reissue (one implementation for both resend routes) ──────────
+
+/** What reissuing an invitation found; the calling route maps it to its own reply. */
+type TeamInvitationReissue =
+  | { code: 404 }
+  | { code: 409; member: NormalizedMember }
+  | { code: 200; member: NormalizedMember; rawToken: string };
+
+/** Invitation states that ended without the invitee joining, and released the seat. */
+const LAPSED_INVITATION_STATUSES = new Set(["EXPIRED", "DECLINED", "CANCELLED"]);
+
+/**
+ * Give an invitation a new single-use link and restart its expiry clock.
+ *
+ * `reopenLapsed` is the older route's contract, because the Team page offers
+ * Remind on an expired row: an EXPIRED, DECLINED or CANCELLED invitation
+ * becomes PENDING again. Those states released the seat, so reopening takes it
+ * back under the same reservation as a new invitation and throws
+ * SeatLimitError when the plan has no room. The current route never reopens.
+ * A member who holds a seat (ACCEPTED, ACTIVE, SUSPENDED) or was removed is
+ * never turned back into an invitation; that includes the primary parent's
+ * own seat, which the Team page lists beside the invitations.
+ *
+ * Each write names the status it read, so an accept or a removal that commits
+ * in between is not overwritten: the reissue then answers 409.
+ */
+async function reissueTeamInvitation(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: AuthUser,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    inviteId: string;
+    role?: CollaborationRole;
+    reopenLapsed?: boolean;
+  },
+): Promise<TeamInvitationReissue> {
+  const { tenantId, learnerId, inviteId } = args;
+  const member = await runScoped(db, claims, (tx) => findMember(tx, learnerId, inviteId, args.role));
+  if (!member) return { code: 404 };
+
+  const table = tableForRole(member.role);
+  const rawToken = crypto.randomBytes(32).toString("base64url");
+  const link = () => ({
+    tokenHash: hashInviteToken(rawToken),
+    expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000),
+    updatedAt: new Date(),
+  });
+  const unchangedSinceRead = and(eq((table as any).id, inviteId), eq((table as any).status, member.status));
+
+  if (member.canonicalStatus === "PENDING") {
+    const written = await runScoped(db, claims, (tx) =>
+      tx
+        .update(table as any)
+        .set({ ...link(), ...(args.reopenLapsed ? { invitedAt: new Date() } : {}) } as any)
+        .where(unchangedSinceRead)
+        .returning({ id: (table as any).id }),
+    );
+    return written.length > 0 ? { code: 200, member, rawToken } : { code: 409, member };
+  }
+
+  if (!args.reopenLapsed || !LAPSED_INVITATION_STATUSES.has(member.canonicalStatus)) {
+    return { code: 409, member };
+  }
+  const reopened = await withSeatReservation(
+    db,
+    tenantId,
+    learnerId,
+    member.role,
+    async ({ tx }) => {
+      // The same rule as a new invitation: one live row per address and role.
+      // A parent who invited the address again after the first link lapsed
+      // reminds through that newer row, not by reviving the old one.
+      if (member.email) {
+        const live = await tx
+          .select({ id: (table as any).id })
+          .from(table as any)
+          .where(
+            and(
+              eq((table as any).learnerId, learnerId),
+              eq((table as any)[emailColumnFor(member.role)], member.email),
+              inArray((table as any).status, ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]),
+            ),
+          )
+          .limit(1);
+        if (live.length > 0) return false;
+      }
+      const written = await tx
+        .update(table as any)
+        .set({ ...link(), status: "PENDING", invitedAt: new Date() } as any)
+        .where(unchangedSinceRead)
+        .returning({ id: (table as any).id });
+      return written.length > 0;
+    },
+    { source: "family_invitation", action: "invite", userId: claims.sub },
+  );
+  return reopened ? { code: 200, member: { ...member, status: "PENDING", canonicalStatus: "PENDING" }, rawToken } : { code: 409, member };
+}
+
+/** What a resend did; the calling route maps it to its own reply. */
+export type TeamInvitationResend =
+  | { code: 404 }
+  | { code: 409; member: NormalizedMember }
+  | { code: 200; member: NormalizedMember; emailDelivery: TeamInviteEmailDelivery };
+
+/**
+ * Resend one invitation: reissue its link, send the email, record the audit
+ * row. The caller has already authorized the request.
+ *
+ * One implementation for both resend routes, the current one below and the
+ * older Team page route in collaboration.ts. That route knew three of the
+ * four role tables, so it refused every co-parent row, and it sent the email
+ * without waiting for the outcome, so it answered success when nothing went
+ * out. Both now return the same `emailDelivery`: what the messaging service
+ * said, or "failed" with the reason. A failed send never undoes the reissue;
+ * the parent can resend again.
+ *
+ * Throws SeatLimitError when `reopenLapsed` would reopen past the seat limit
+ * (see reissueTeamInvitation).
+ */
+export async function resendTeamInvitation(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  app: FastifyInstance,
+  request: FastifyRequest,
+  claims: AuthUser,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    inviteId: string;
+    role?: CollaborationRole;
+    reopenLapsed?: boolean;
+    learnerName: string;
+    inviterName: string;
+  },
+): Promise<TeamInvitationResend> {
+  const { tenantId, learnerId, inviteId } = args;
+  const outcome = await reissueTeamInvitation(db, claims, {
+    tenantId,
+    learnerId,
+    inviteId,
+    role: args.role,
+    reopenLapsed: args.reopenLapsed,
+  });
+  if (outcome.code !== 200) return outcome;
+
+  // Re-dispatch the invite email and surface the delivery outcome (F-20):
+  // a resend whose email is silently dropped is exactly the bug we are
+  // fixing, so a missing/broken comms-svc must be visible here too.
+  let emailDelivery: TeamInviteEmailDelivery = { status: "pending" };
+  if (outcome.member.email) {
+    try {
+      emailDelivery = await sendTeamInviteEmail(db, app, {
+        to: outcome.member.email,
+        role: outcome.member.role,
+        learnerName: args.learnerName,
+        inviterName: args.inviterName,
+        token: outcome.rawToken,
+        tenantId,
+        learnerId,
+      });
+    } catch (mailErr) {
+      emailDelivery = {
+        status: "failed",
+        reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
+      };
+      familyRouteLog.logger.error(
+        { err: mailErr instanceof Error ? mailErr.message : String(mailErr) },
+        "team-invite resend email dispatch failed",
+      );
+    }
+  }
+
+  await emitFamilyAudit({
+    db,
+    request,
+    eventType: "TEAM_INVITE_RESENT",
+    tenantId,
+    learnerId,
+    resourceId: inviteId,
+    details: { role: outcome.member.role, emailDelivery },
+    actor: { userId: claims.sub, role: "parent" },
+  });
+  return { code: 200, member: outcome.member, emailDelivery };
+}
+
 // ── durable upgrade request (integrates with learner_upgrade_requests) ───────
 
 async function openRelationshipUpgradeRequest(
@@ -513,7 +844,7 @@ async function openRelationshipUpgradeRequest(
 
 // ── shared denial handling ───────────────────────────────────────────────────
 
-async function handleSeatDenial(
+export async function handleSeatDenial(
   reply: any,
   db: ReturnType<typeof import("@aivo/db").createDb>,
   app: FastifyInstance,
@@ -647,16 +978,8 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
     return claims;
   }
 
-  async function loadLearnerContext(claims: AuthUser, learnerId: string) {
-    const rows = await runScoped(db, claims, (tx) =>
-      tx
-        .select({ tenantId: learners.tenantId, name: learners.name, parentId: learners.parentId })
-        .from(learners)
-        .where(eq(learners.id, learnerId))
-        .limit(1),
-    );
-    return rows[0] ?? null;
-  }
+  const loadLearnerContext = (claims: AuthUser, learnerId: string) =>
+    loadTeamLearnerContext(db, claims, learnerId);
 
   // ── GET entitlements (per-role seat snapshot) ──────────────────────────────
   app.get(
@@ -900,6 +1223,34 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               entitlement: e.entitlement,
             });
           }
+          if (isLiveSeatConflict(e)) {
+            // The read at the top saw no live seat and the insert was then
+            // refused by the live-seat index: another Send for the same
+            // person committed in between, the stored address differs only
+            // in letter case, or the account already holds a seat under
+            // another address. The insert and its seat reservation rolled
+            // back together. Answer what the read answers when it sees the
+            // row; with no live row for this address the seat belongs to the
+            // account, and that is a conflict the parent can be told about.
+            const live = await runScoped(db, claims, (tx) =>
+              tx
+                .select()
+                .from(table as any)
+                .where(
+                  and(
+                    eq((table as any).learnerId, learnerId),
+                    sql`lower(${(table as any)[emailCol]}) = ${email}`,
+                    inArray((table as any).status, LIVE_SEAT_STATUSES),
+                  ),
+                )
+                .limit(1),
+            );
+            if (live.length > 0) return reply.code(200).send({ ...live[0], idempotent: true });
+            return reply.code(409).send({
+              error: "This person already has a seat on this learner's team.",
+              code: "team_seat_exists",
+            });
+          }
           throw e;
         }
       },
@@ -923,64 +1274,17 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const lctx = await loadLearnerContext(claims, learnerId);
       if (!lctx) return reply.code(404).send({ error: "Learner not found" });
 
-      const outcome = await runScoped(db, claims, async (tx) => {
-        const member = await findMember(tx, learnerId, inviteId);
-        if (!member) return { code: 404 as const };
-        if (member.canonicalStatus !== "PENDING") return { code: 409 as const, member };
-        const rawToken = crypto.randomBytes(32).toString("base64url");
-        const table = tableForRole(member.role);
-        await tx
-          .update(table as any)
-          .set({
-            tokenHash: hashInviteToken(rawToken),
-            expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000),
-            updatedAt: new Date(),
-          } as any)
-          .where(eq((table as any).id, inviteId));
-        return { code: 200 as const, member, rawToken };
+      const outcome = await resendTeamInvitation(db, app, request, claims, {
+        tenantId: lctx.tenantId,
+        learnerId,
+        inviteId,
+        learnerName: lctx.name ?? "their learner",
+        inviterName: claims.name ?? "A parent",
       });
-
       if (outcome.code === 404) return reply.code(404).send({ error: "Invitation not found" });
       if (outcome.code === 409)
         return reply.code(409).send({ error: "Only pending invitations can be resent" });
-
-      // Re-dispatch the invite email and surface the delivery outcome (F-20):
-      // a resend whose email is silently dropped is exactly the bug we are
-      // fixing, so a missing/broken comms-svc must be visible here too.
-      let emailDelivery: TeamInviteEmailDelivery = { status: "pending" };
-      if (outcome.member.email) {
-        try {
-          emailDelivery = await sendTeamInviteEmail(db, app, {
-            to: outcome.member.email,
-            role: outcome.member.role,
-            learnerName: lctx.name ?? "their learner",
-            inviterName: claims.name ?? "A parent",
-            token: outcome.rawToken,
-            tenantId: lctx.tenantId,
-            learnerId,
-          });
-        } catch (mailErr) {
-          emailDelivery = {
-            status: "failed",
-            reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
-          };
-          familyRouteLog.logger.error(
-            { err: mailErr instanceof Error ? mailErr.message : String(mailErr) },
-            "team-invite resend email dispatch failed",
-          );
-        }
-      }
-
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "TEAM_INVITE_RESENT",
-        tenantId: lctx.tenantId,
-        learnerId,
-        resourceId: inviteId,
-        details: { role: outcome.member.role, emailDelivery },
-        actor: { userId: claims.sub, role: "parent" },
-      });
+      const { emailDelivery } = outcome;
       return { status: "resent", emailDelivery };
     },
   );
@@ -1194,63 +1498,16 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const lctx = await loadLearnerContext(claims, learnerId);
       if (!lctx) return reply.code(404).send({ error: "Learner not found" });
 
-      const outcome = await runScoped(db, claims, async (tx) => {
-        const member = await findMember(tx, learnerId, memberId);
-        if (!member) return { code: 404 as const };
-        if (member.isPrimary) return { code: 403 as const };
-        const table = tableForRole(member.role);
-        // Soft delete: REVOKED preserves the row (history, provenance) but
-        // releases the seat. We never hard-delete user contributions.
-        await tx
-          .update(table as any)
-          .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
-          .where(eq((table as any).id, memberId));
-        // Durable readiness mirror — same tx as the status write.
-        await mirrorRelationshipLifecycle(tx, {
-          tenantId: lctx.tenantId,
-          learnerId,
-          relationshipId: memberId,
-          role: member.role,
-          userId: member.userId,
-          kind: "revoked",
-          reason: "parent_removed",
-        });
-        if (member.role === "parent") {
-          await reconcileCoParentMembership(tx, {
-            userId: member.userId,
-            tenantId: lctx.tenantId,
-            actorId: claims.sub,
-          });
-        }
-        return { code: 200 as const, member };
+      const outcome = await removeTeamMember(db, request, claims, {
+        tenantId: lctx.tenantId,
+        learnerId,
+        memberId,
       });
       if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
       if (outcome.code === 403)
         return reply
           .code(403)
           .send({ error: "The primary parent cannot be removed via team management" });
-
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "TEAM_MEMBER_REMOVED",
-        tenantId: lctx.tenantId,
-        learnerId,
-        resourceId: memberId,
-        details: { role: outcome.member.role },
-        actor: { userId: claims.sub, role: "parent" },
-      });
-      // Fan out so other services invalidate the revoked member's access
-      // (live channels, caches). The per-request status gate already denies it.
-      void publishRelationshipEvent({
-        kind: "revoked",
-        learnerId,
-        memberId,
-        userId: outcome.member.userId,
-        role: outcome.member.role,
-        reason: "parent_removed",
-        tenantId: lctx.tenantId,
-      });
       return { status: "removed" };
     },
   );

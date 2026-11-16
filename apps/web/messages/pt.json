@@ -1211,6 +1211,7 @@
     },
     "maybeLater": "Talvez mais tarde",
     "back": "Voltar",
+    "yourChild": "seu filho ou filha",
     "addLearner": {
       "eyebrow": "Adicionar um aluno",
       "title": "Quem estamos apoiando?",
@@ -16986,7 +16987,21 @@
       "wrongAccountTitle": "Este convite é para uma conta diferente",
       "revokedTitle": "Convite não disponível",
       "revokedBody": "Este convite foi revogado ou não está mais ativo. Peça um novo link à pessoa que convidou você.",
-      "usedNote": "O convite já foi usado."
+      "usedNote": "O convite já foi usado.",
+      "confirmTitle": "Aceite seu convite",
+      "confirmBody": "Você está conectado como <b>{email}</b>. Ao entrar na equipe de apoio de um aluno, você pode contribuir com suas observações e acompanhar o progresso dele.",
+      "confirmWrongAccount": "Este convite foi enviado para <b>{invited}</b>, mas você está conectado como <b>{current}</b>. Só é possível aceitar convites endereçados ao seu e-mail verificado.",
+      "accept": "Aceitar convite",
+      "working": "Processando…",
+      "declineShort": "Recusar",
+      "singleUseNote": "Os convites são de uso único e expiram automaticamente.",
+      "joinedTitle": "Você está na equipe!",
+      "joinedBody": "Seu convite foi aceito. Agora você pode acessar as informações do aluno no seu painel.",
+      "goToDashboard": "Ir para o painel",
+      "declinedNotice": "Avisamos a pessoa que convidou você. Você pode fechar esta página.",
+      "noneTitle": "Nenhum convite pendente",
+      "noneBody": "Não encontramos nenhum convite em aberto para o seu e-mail verificado. Talvez ele já tenha sido aceito ou recusado, ou tenha expirado.",
+      "errorBody": "Não foi possível processar seu convite. Se você ainda não verificou seu endereço de e-mail, faça isso primeiro e tente novamente."
     },
     "hub": {
       "invalidEmail": "Insira um endereço de e-mail válido.",

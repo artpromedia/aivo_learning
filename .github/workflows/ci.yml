@@ -69,10 +69,18 @@ jobs:
   # again would only reset the coin flip; splitting bounds each half on its
   # own. Every job still needs its dependencies' `^build` outputs (turbo task
   # graph), which is why each keeps an install + turbo-cache prologue.
+  # Ceiling. A cold static leg needs about 33 minutes: when a change touches a
+  # package everything depends on (packages/db), the turbo cache restored from
+  # the nearest ancestor replays almost nothing, and the cache is saved only by
+  # a job that succeeds. Measured on run 43812383063 (pull request 445, head
+  # 1afeebd86): install 220 s, typecheck 501 s, lint 75 s against 173 s, 3 s
+  # and 1 s on the warm run before it, and the fixture controller self-tests
+  # take 578 s on either. At 30 minutes that run was cancelled inside the
+  # self-tests with every test so far passing, and a re-run would have been
+  # cold again. 45 leaves about a third in hand. The self-tests are the part
+  # to split out if this leg grows again.
   verify-static:
     runs-on: ubuntu-latest
-    # Cold typechecking plus the fixture-controller self-tests exceeded 30m
-    # in PR #448; keep the full guard set with room for its measured tail.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -574,8 +582,9 @@ jobs:
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside
       # mobile-e2e.yml, i.e. after a staging deploy; a regression surfaced as
-      # a failed device run. Pure Node + bash on fake clocks: seconds, no
-      # network, no credentials.
+      # a failed device run. Pure Node + bash, no network, no credentials.
+      # Not seconds: 578 s on run 43803931123, where 136 of the controller's
+      # cases take about 2 s each.
       - name: Fixture controller + Mobile E2E verdict self-tests
         run: |
           node --test \
