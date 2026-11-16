@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "tutor-svc",
   "producedBy": "services/tutor-svc/tests/k12-7-agent-plan-paths.test.ts",
-  "gitSha": "e9d8c000ec4224064cef9c6b701eb408432198c0",
-  "workingTree": "uncommitted changes present (shared multi-agent tree)",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "workingTree": "clean",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "AIVO_DRAFT_TUTOR_CONTENT": "deny",
     "AIVO_FEATURE_TUTOR_AGENTIC_MODE": null,
@@ -93,7 +93,7 @@
         }
       ],
       "pinned": {
-        "contractDigest": "sha256:f83482dc59531a319e0149cd1cf43bc4b5786be925427291fc8ecf91416e7452",
+        "contractDigest": "sha256:a7488fff05a9add36c229d86d81bd07a3449925f253d8cffff40b232d4cd10d8",
         "plannerVersion": "adaptive-planner/2",
         "profileRevisionId": null,
         "accessPlanVersion": "access-plan/56f9e91e39cc3d25",

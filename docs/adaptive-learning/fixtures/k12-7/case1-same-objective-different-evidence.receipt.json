@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "learning-svc",
   "producedBy": "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts",
-  "gitSha": "e9d8c000ec4224064cef9c6b701eb408432198c0",
-  "workingTree": "uncommitted changes present (shared multi-agent tree)",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "workingTree": "clean",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "NODE_ENV": null,
     "AIVO_LESSON_SCRIPT_MODE": null,
@@ -72,7 +72,7 @@
           "ccss-math.HSF.IF.B.4",
           "ccss-math.HSA.REI.C.6"
         ],
-        "contractDigest": "sha256:beee177e3e07c0f3caf14459a3770912896946187ece8c331bfbf23552013579",
+        "contractDigest": "sha256:52754b3916da4a92b30ee3f1e21265cd35fa0a88f0eab1323bef4858c2bde04c",
         "templateId": "nova.linear-functions.v1",
         "lessonVersion": 1,
         "stepIds": [
@@ -150,7 +150,7 @@
         "contractBridgeSkills": [
           "ccss-math.HSF.IF.B.4"
         ],
-        "contractDigest": "sha256:54bb74a2efde9859df39b35cb33c1cb33bff7297cc0b0b12dc81cf24174d1547",
+        "contractDigest": "sha256:2e1a412632dfde19a8a0a7aa9e770b1c81c3c9470fd28302c71f9b184876e50a",
         "templateId": "nova.linear-functions.v1",
         "lessonVersion": 1,
         "stepIds": [
@@ -208,7 +208,7 @@
           "plannedSessions": null
         },
         "contractBridgeSkills": [],
-        "contractDigest": "sha256:aec722ad6ae3892c36381c63a6a0685b94f2fe1d8cab874fa28a3c6760dbd7e3",
+        "contractDigest": "sha256:d0a631a0cab4778d12430f707cbab763f215045a34f344bc598e0ca61251ad2d",
         "templateId": "nova.linear-functions.v1",
         "lessonVersion": 1,
         "stepIds": [

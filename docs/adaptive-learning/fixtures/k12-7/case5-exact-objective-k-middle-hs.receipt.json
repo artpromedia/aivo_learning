@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "learning-svc",
   "producedBy": "services/learning-svc/tests/k12-7-readiness-prepare-parity.integration.test.ts",
-  "gitSha": "e9d8c000ec4224064cef9c6b701eb408432198c0",
-  "workingTree": "uncommitted changes present (shared multi-agent tree)",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_agent_runtime — local, migrated from the repository journal, synthetic rows only",
+  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "workingTree": "clean",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "NODE_ENV": null,
     "AIVO_LESSON_SCRIPT_MODE": null,
@@ -113,7 +113,7 @@
           "gradeTarget": "K"
         },
         "contract": {
-          "digest": "sha256:0622bbb48e709d36441ef931f33d262addb8d3d437cf71c35bad376460257de3",
+          "digest": "sha256:593721d98cf3cdc61edc367d7836f298fa41f1b3c3070feb35e5f3bdd1aa2f3d",
           "targetStatus": "validated",
           "checks": [
             [
@@ -245,7 +245,7 @@
           "gradeTarget": "6"
         },
         "contract": {
-          "digest": "sha256:642c9e867e50e16cf85619f5e01766359c46889c1b4c1e2c08edb189ebc30727",
+          "digest": "sha256:b879b2d5bd058a523094161844c35806e571f6685ff2df49c9ba591d48cbef3b",
           "targetStatus": "validated",
           "checks": [
             [
@@ -380,7 +380,7 @@
           "gradeTarget": "10"
         },
         "contract": {
-          "digest": "sha256:864f3cf836ead5f4738b9839251753e9007497ee96dae350b09bfb4224d23bcd",
+          "digest": "sha256:9fbca849c650d84a70f2bda311621a40039d45375ff82c55bbd79081d1a1e176",
           "targetStatus": "validated",
           "checks": [
             [

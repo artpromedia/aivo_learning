@@ -1,0 +1,203 @@
+{
+  "receipt": "case5-k-anchored-band-objectives-service-assigned",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "tutor-svc",
+  "producedBy": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
+  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "workingTree": "clean",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "AIVO_DRAFT_TUTOR_CONTENT": "deny",
+    "NODE_ENV": null
+  },
+  "observed": {
+    "learner": {
+      "enrolledGrade": "K",
+      "planningBand": "K"
+    },
+    "note": "Route proof only: a service caller assigns the objective. No committed caller does (gap G-K1), so no kindergarten learner is served these lessons today.",
+    "observed": [
+      {
+        "tutor": "pixel",
+        "assigned": "csta.depth.1.AP.11",
+        "pack": "coding-1-depth-fall-2026@1.0.0",
+        "packGradeLabel": "1",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "pixel",
+        "assigned": "csta.depth.1.AP.12",
+        "pack": "coding-1-depth-fall-2026@1.0.0",
+        "packGradeLabel": "1",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "pixel",
+        "assigned": "csta.depth.2.AP.13",
+        "pack": "coding-2-depth-fall-2026@1.0.0",
+        "packGradeLabel": "2",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "pixel",
+        "assigned": "csta.depth.2.AP.15",
+        "pack": "coding-2-depth-fall-2026@1.0.0",
+        "packGradeLabel": "2",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "pixel",
+        "assigned": "csta.depth.2.NI.04",
+        "pack": "coding-2-depth-fall-2026@1.0.0",
+        "packGradeLabel": "2",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "chrono",
+        "assigned": "c3.depth.1.Eco.1",
+        "pack": "social-studies-1-fall-2026@1.0.0",
+        "packGradeLabel": "1",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "chrono",
+        "assigned": "c3.depth.1.Geo.1",
+        "pack": "social-studies-1-fall-2026@1.0.0",
+        "packGradeLabel": "1",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "chrono",
+        "assigned": "c3.depth.1.His.1",
+        "pack": "social-studies-1-fall-2026@1.0.0",
+        "packGradeLabel": "1",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "chrono",
+        "assigned": "c3.depth.2.Civ.1",
+        "pack": "social-studies-2-fall-2026@1.0.0",
+        "packGradeLabel": "2",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      },
+      {
+        "tutor": "chrono",
+        "assigned": "c3.depth.2.His.2",
+        "pack": "social-studies-2-fall-2026@1.0.0",
+        "packGradeLabel": "2",
+        "http": 200,
+        "phases": [
+          "prerequisite_check",
+          "concept",
+          "context",
+          "worked_example",
+          "guided_practice",
+          "independent_practice",
+          "application",
+          "transfer",
+          "reflection"
+        ]
+      }
+    ]
+  }
+}
