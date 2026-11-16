@@ -135,7 +135,20 @@ and listening); none belongs to a unit authored here, so there is no duplicate.
 
 ## 6. Gates run for this candidate
 
-_To be recorded from the final gate run for this candidate._
+`pnpm release:adaptive-gates` on one local machine (Node v22.23.4, PostgreSQL at `127.0.0.1:5432/aivo_coord`, migrated from the repository journal, synthetic rows only) for commit `4b2500e6c96e`, clean working tree: **57 passed, 0 failed, 0 not run** of 57 gates. It is a record of commands run locally, not a CI verdict and not evidence about any deployed environment. Per-gate results are in `docs/release/k12-7-evidence/gate-results.json`.
+
+| Lane | Gates | Passed | Test cases (passed / failed / skipped) | Wall time |
+|---|---|---|---|---|
+| curriculum | 29 | 29 | 1,267 / 0 / 0 | 8 min 13 s |
+| assessment | 9 | 9 | 998 / 0 / 0 | 5 min 11 s |
+| runtime | 12 | 12 | 3,600 / 0 / 0 | 17 min 5 s |
+| release | 7 | 7 | 480 / 0 / 0 | 1 min 55 s |
+
+Test-case counts are those the runners printed (node:test and vitest); gates that are checks rather than
+test runs print none. The three full service suites contain the K12-7 suites that are also listed as their
+own gates, so the assessment and runtime totals count those cases twice. Also run, outside the gate list and
+at an earlier commit of this branch after which no file under `apps/web` changed: the web app typecheck
+(`tsc --noEmit`, exit 0) and lint of the changed web files (clean). The mobile test was not run.
 
 ## 7. Regenerating
 
