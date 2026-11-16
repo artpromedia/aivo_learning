@@ -662,3 +662,351 @@ test(
     }
   },
 );
+
+// ── a removed or declined seat and the unique indexes (migration 0414) ──────
+//
+// Staging answered 500 on 2026-11-16 03:42:32 UTC when a parent removed a
+// teacher and invited the same address again:
+//   duplicate key value violates unique constraint "learner_teachers_pending_email_uq"
+// Staging and production carried four unique indexes on learner_teachers and
+// learner_caregivers that no migration created and that counted removed rows;
+// a database built by the migrations had none, so the case above passed.
+// Migration 0414 replaces them with indexes over live seats only.
+//
+// The journeys below run twice through the same routes: on the tables as
+// production had them, where each ends in a 500 on the index named in the
+// log, and on the migrated schema, where each succeeds.
+
+type TeamSeat = {
+  plural: "teachers" | "caregivers";
+  role: "teacher" | "caregiver";
+  accountRole: "TEACHER" | "CAREGIVER";
+  table: "learner_teachers" | "learner_caregivers";
+};
+const TEAM_SEATS: TeamSeat[] = [
+  { plural: "teachers", role: "teacher", accountRole: "TEACHER", table: "learner_teachers" },
+  { plural: "caregivers", role: "caregiver", accountRole: "CAREGIVER", table: "learner_caregivers" },
+];
+
+/** The indexes as the staging and production catalogs printed them (pg_indexes.indexdef, 2026-11-16). */
+const PRODUCTION_TEAM_INDEXES = [
+  "CREATE UNIQUE INDEX learner_teachers_pending_email_uq ON public.learner_teachers USING btree (learner_id, lower((teacher_email)::text)) WHERE (teacher_user_id IS NULL)",
+  "CREATE UNIQUE INDEX learner_teachers_compound_idx ON public.learner_teachers USING btree (learner_id, teacher_user_id)",
+  "CREATE INDEX idx_learner_teachers_learner ON public.learner_teachers USING btree (learner_id)",
+  "CREATE INDEX learner_teachers_learner_id_idx ON public.learner_teachers USING btree (learner_id)",
+  "CREATE UNIQUE INDEX learner_caregivers_pending_email_uq ON public.learner_caregivers USING btree (learner_id, lower((caregiver_email)::text)) WHERE (caregiver_user_id IS NULL)",
+  "CREATE UNIQUE INDEX learner_caregivers_compound_idx ON public.learner_caregivers USING btree (learner_id, caregiver_user_id)",
+  "CREATE INDEX idx_learner_caregivers_learner ON public.learner_caregivers USING btree (learner_id)",
+  "CREATE INDEX learner_caregivers_learner_id_idx ON public.learner_caregivers USING btree (learner_id)",
+];
+
+/**
+ * The same routes over the two tables as production had them.
+ *
+ * The old indexes cannot be built on the shared tables: other suites run
+ * beside this one and write those tables, a removed row next to a new
+ * invitation (which the case above leaves behind) already violates them, and
+ * while they existed every suite inviting a removed address would fail. So
+ * the two tables are copied, empty, into a schema of this test's own (LIKE
+ * the migrated tables: same columns, defaults and checks), the production
+ * indexes are created on the copies exactly as quoted, and a second
+ * connection pool puts that schema first on its search path. The service's
+ * statements name no schema, so the routes read and write the copies; every
+ * other table is the shared one. Dropping the schema leaves the shared
+ * database as it was.
+ */
+async function appOnProductionTeamIndexes(db: any) {
+  const Fastify = (await import("fastify")).default;
+  const { createDb, closeDb } = await import("@aivo/db");
+  const { sql } = await import("drizzle-orm");
+  const { registerLearnerTeamRoutes } = await import("../src/routes/learner-team.js");
+  const { registerCollaborationRoutes } = await import("../src/routes/collaboration.js");
+  const schema = `m0414_production_shape_${process.pid}_${Date.now()}`;
+  const ddl = (text: string) => db.execute(sql.raw(text));
+
+  await ddl(`CREATE SCHEMA "${schema}"`);
+  let shaped: any = null;
+  let app: any = null;
+  const drop = async () => {
+    if (app) await app.close();
+    if (shaped) await closeDb(shaped);
+    await ddl(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+  };
+  try {
+    for (const { table } of TEAM_SEATS) {
+      await ddl(`CREATE TABLE "${schema}"."${table}" (LIKE public."${table}" INCLUDING DEFAULTS INCLUDING CONSTRAINTS)`);
+      await ddl(`ALTER TABLE "${schema}"."${table}" ADD CONSTRAINT "${table}_pkey" PRIMARY KEY (id)`);
+    }
+    for (const def of PRODUCTION_TEAM_INDEXES) await ddl(def.replaceAll("public.", `"${schema}".`));
+    const built = (await ddl(`SELECT indexdef FROM pg_indexes WHERE schemaname = '${schema}'`)) as { indexdef: string }[];
+    for (const def of PRODUCTION_TEAM_INDEXES) {
+      assert.ok(
+        built.some((row) => row.indexdef === def.replaceAll("public.", `${schema}.`)),
+        `the copy carries the production index as the catalog prints it: ${def}`,
+      );
+    }
+
+    shaped = createDb(process.env.DATABASE_URL!, { max: 4, connection: { search_path: `"${schema}", public` } });
+    app = Fastify({ logger: false });
+    (app as any).db = shaped;
+    const errors: any[] = [];
+    app.addHook("onError", async (_request: unknown, _reply: unknown, error: unknown) => {
+      errors.push(error);
+    });
+    await registerLearnerTeamRoutes(app);
+    await registerCollaborationRoutes(app);
+    await app.ready();
+    /** The unique index the last failed request ran into. */
+    const lastViolation = () => {
+      const error = errors.at(-1);
+      const pg = error?.cause?.code ? error.cause : error;
+      return { code: pg?.code as string | undefined, index: pg?.constraint_name as string | undefined };
+    };
+    return { app, db: shaped, schema, lastViolation, drop };
+  } catch (err) {
+    await drop();
+    throw err;
+  }
+}
+
+/**
+ * The shared tables carry the four live-seat unique indexes of migration
+ * 0414, so a 201 below is a second seat the database allowed beside an ended
+ * one, not a row in a table that refuses nothing.
+ */
+async function assertLiveSeatIndexes(db: any) {
+  const { sql } = await import("drizzle-orm");
+  const rows = (await db.execute(
+    sql.raw(
+      `SELECT indexname FROM pg_indexes
+        WHERE schemaname = 'public' AND tablename IN ('learner_teachers', 'learner_caregivers') AND indexdef LIKE 'CREATE UNIQUE INDEX%'
+          AND indexname NOT LIKE '%_pkey' ORDER BY indexname`,
+    ),
+  )) as { indexname: string }[];
+  assert.deepEqual(
+    rows.map((row) => row.indexname),
+    [
+      "learner_caregivers_live_account_uq",
+      "learner_caregivers_live_pending_email_uq",
+      "learner_teachers_live_account_uq",
+      "learner_teachers_live_pending_email_uq",
+    ],
+    "the migrated team tables are unique among live seats only (migration 0414)",
+  );
+}
+
+function removeMember(app: any, fam: { learnerId: string; auth: Record<string, string> }, memberId: string) {
+  return app.inject({ method: "DELETE", url: `/api/learners/${fam.learnerId}/team/members/${memberId}`, headers: fam.auth });
+}
+
+function respond(app: any, verb: "accept" | "decline", auth: Record<string, string>, role: string, learnerId: string) {
+  return app.inject({
+    method: "POST",
+    url: `/api/family/collaboration/${verb}-invite`,
+    headers: auth,
+    payload: { role, learnerId },
+  });
+}
+
+async function setEmailVerified(db: any, userId: string, emailVerified: boolean) {
+  const { users } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db.update(users).set({ emailVerified } as any).where(eq(users.id, userId));
+}
+
+/**
+ * The four journeys that end with a second seat for someone who had one.
+ * Each returns the request that creates (or seats) the second one; setup
+ * steps before it are asserted here, because they must pass on both shapes.
+ */
+const SECOND_SEAT_JOURNEYS = {
+  /** Invite, Remove, invite the same address again (the staging failure). */
+  async removedAddress(app: any, db: any, seat: TeamSeat) {
+    const fam = await setupFamily(db);
+    const email = `${uniq(seat.role)}@test.local`;
+    const first = await invite(app, fam, seat.plural, email);
+    assert.equal(first.statusCode, 201, first.body);
+    assert.equal((await removeMember(app, fam, first.json().id)).statusCode, 200);
+    return { fam, email, firstId: first.json().id as string, last: await invite(app, fam, seat.plural, email) };
+  },
+
+  /**
+   * Invite, the invitee declines, invite again. The invitee's account holds
+   * another role, so the second invitation is an ordinary one (no account on
+   * the row) and meets the declined row in the address index.
+   */
+  async declinedAddress(app: any, db: any, seat: TeamSeat) {
+    const fam = await setupFamily(db);
+    const email = `${uniq(seat.role)}@test.local`;
+    const first = await invite(app, fam, seat.plural, email);
+    assert.equal(first.statusCode, 201, first.body);
+    const invitee = await account(db, fam.tenantId, "PARENT", email);
+    const declined = await respond(app, "decline", invitee.auth, seat.role, fam.learnerId);
+    assert.equal(declined.json().count, 1, declined.body);
+    return { fam, email, firstId: first.json().id as string, last: await invite(app, fam, seat.plural, email) };
+  },
+
+  /** Invite, accept, Remove, invite again: the account qualifies, so it is seated at once. */
+  async removedAccountSeatedAtOnce(app: any, db: any, seat: TeamSeat) {
+    const fam = await setupFamily(db);
+    const email = `${uniq(seat.role)}@test.local`;
+    const first = await invite(app, fam, seat.plural, email);
+    assert.equal(first.statusCode, 201, first.body);
+    const invitee = await account(db, fam.tenantId, seat.accountRole, email);
+    assert.equal((await respond(app, "accept", invitee.auth, seat.role, fam.learnerId)).json().count, 1);
+    assert.equal((await removeMember(app, fam, first.json().id)).statusCode, 200);
+    return { fam, email, invitee, firstId: first.json().id as string, last: await invite(app, fam, seat.plural, email) };
+  },
+
+  /**
+   * Invite, accept, Remove, invite again while the account's address is not
+   * verified (an ordinary invitation with a link), then the account verifies
+   * and accepts: the accept writes the account onto the new row.
+   */
+  async removedAccountAcceptsAgain(app: any, db: any, seat: TeamSeat) {
+    const fam = await setupFamily(db);
+    const email = `${uniq(seat.role)}@test.local`;
+    const first = await invite(app, fam, seat.plural, email);
+    assert.equal(first.statusCode, 201, first.body);
+    const invitee = await account(db, fam.tenantId, seat.accountRole, email);
+    assert.equal((await respond(app, "accept", invitee.auth, seat.role, fam.learnerId)).json().count, 1);
+    assert.equal((await removeMember(app, fam, first.json().id)).statusCode, 200);
+    await setEmailVerified(db, invitee.id, false);
+    const second = await invite(app, fam, seat.plural, email);
+    assert.equal(second.statusCode, 201, second.body);
+    assert.equal(second.json().status, "PENDING", "an ordinary invitation, not seated at once");
+    await setEmailVerified(db, invitee.id, true);
+    return {
+      fam,
+      email,
+      invitee,
+      firstId: first.json().id as string,
+      secondId: second.json().id as string,
+      last: await respond(app, "accept", invitee.auth, seat.role, fam.learnerId),
+    };
+  },
+};
+
+test(
+  "With the unique indexes production had before migration 0414, a second seat for a removed or declined one answers 500",
+  { skip: SKIP },
+  async () => {
+    const { db } = await bootstrap();
+    const shape = await appOnProductionTeamIndexes(db);
+    try {
+      for (const seat of TEAM_SEATS) {
+        const removed = await SECOND_SEAT_JOURNEYS.removedAddress(shape.app, shape.db, seat);
+        assert.equal(removed.last.statusCode, 500, `${seat.role}: ${removed.last.body}`);
+        assert.deepEqual(shape.lastViolation(), { code: "23505", index: `${seat.table}_pending_email_uq` }, seat.role);
+
+        const declined = await SECOND_SEAT_JOURNEYS.declinedAddress(shape.app, shape.db, seat);
+        assert.equal(declined.last.statusCode, 500, `${seat.role}: ${declined.last.body}`);
+        assert.deepEqual(shape.lastViolation(), { code: "23505", index: `${seat.table}_pending_email_uq` }, seat.role);
+
+        const seated = await SECOND_SEAT_JOURNEYS.removedAccountSeatedAtOnce(shape.app, shape.db, seat);
+        assert.equal(seated.last.statusCode, 500, `${seat.role}: ${seated.last.body}`);
+        assert.deepEqual(shape.lastViolation(), { code: "23505", index: `${seat.table}_compound_idx` }, seat.role);
+
+        const accepting = await SECOND_SEAT_JOURNEYS.removedAccountAcceptsAgain(shape.app, shape.db, seat);
+        assert.equal(accepting.last.statusCode, 500, `${seat.role}: ${accepting.last.body}`);
+        assert.deepEqual(shape.lastViolation(), { code: "23505", index: `${seat.table}_compound_idx` }, seat.role);
+      }
+    } finally {
+      await shape.drop();
+    }
+    // The shared database is as it was: the schema is gone, and the shared
+    // tables never carried the old indexes.
+    const { sql } = await import("drizzle-orm");
+    const left = (await db.execute(
+      sql.raw(
+        `SELECT (SELECT count(*) FROM pg_namespace WHERE nspname = '${shape.schema}')::int AS schemas,
+                (SELECT count(*) FROM pg_indexes WHERE indexname ~ '_(pending_email_uq|compound_idx)$'
+                    AND indexname !~ '_live_')::int AS old_indexes`,
+      ),
+    )) as { schemas: number; old_indexes: number }[];
+    assert.deepEqual({ ...left[0] }, { schemas: 0, old_indexes: 0 });
+  },
+);
+
+test(
+  "On the migrated schema an address that was removed or declined can be invited again, teacher and caregiver",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    await assertLiveSeatIndexes(db);
+    for (const seat of TEAM_SEATS) {
+      const removed = await SECOND_SEAT_JOURNEYS.removedAddress(app, db, seat);
+      assert.equal(removed.last.statusCode, 201, `${seat.role}: ${removed.last.body}`);
+      assert.equal(removed.last.json().status, "PENDING", seat.role);
+      assert.deepEqual(
+        (await listedRows(app, removed.fam, seat.plural, removed.email)).map((r) => [r.id, r.status]),
+        [
+          [removed.firstId, "REVOKED"],
+          [removed.last.json().id, "PENDING"],
+        ],
+        `${seat.role}: the removed row and the new invitation`,
+      );
+
+      const declined = await SECOND_SEAT_JOURNEYS.declinedAddress(app, db, seat);
+      assert.equal(declined.last.statusCode, 201, `${seat.role}: ${declined.last.body}`);
+      assert.equal(declined.last.json().status, "PENDING", seat.role);
+      assert.deepEqual(
+        (await listedRows(app, declined.fam, seat.plural, declined.email)).map((r) => [r.id, r.status]),
+        [
+          [declined.firstId, "DECLINED"],
+          [declined.last.json().id, "PENDING"],
+        ],
+        `${seat.role}: the declined row and the new invitation`,
+      );
+      // Sending once more is the same invitation: one live row per address.
+      const again = await invite(app, declined.fam, seat.plural, declined.email);
+      assert.equal(again.statusCode, 200, `${seat.role}: ${again.body}`);
+      assert.equal(again.json().id, declined.last.json().id, seat.role);
+    }
+  },
+);
+
+test(
+  "On the migrated schema a member who accepted and was removed can be seated again, at once or by accepting",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    await assertLiveSeatIndexes(db);
+    for (const seat of TEAM_SEATS) {
+      // The account qualifies: seated at once, no invitation email.
+      const seated = await SECOND_SEAT_JOURNEYS.removedAccountSeatedAtOnce(app, db, seat);
+      assert.equal(seated.last.statusCode, 201, `${seat.role}: ${seated.last.body}`);
+      assert.equal(seated.last.json().status, "ACCEPTED", seat.role);
+      assert.deepEqual(seated.last.json().emailDelivery, { status: "not_sent", reason: "seated_existing_account" }, seat.role);
+      assert.deepEqual(
+        (await listedRows(app, seated.fam, seat.plural, seated.email)).map((r) => [r.id, r.status]),
+        [
+          [seated.firstId, "REVOKED"],
+          [seated.last.json().id, "ACCEPTED"],
+        ],
+        `${seat.role}: the removed seat and the new one`,
+      );
+      assert.ok(
+        (await connectedLearnerIds(app, seated.invitee.auth)).includes(seated.fam.learnerId),
+        `${seat.role}: the account reaches the learner again`,
+      );
+
+      // An ordinary invitation: the accept writes the same account onto the new row.
+      const accepting = await SECOND_SEAT_JOURNEYS.removedAccountAcceptsAgain(app, db, seat);
+      assert.equal(accepting.last.statusCode, 200, `${seat.role}: ${accepting.last.body}`);
+      assert.equal(accepting.last.json().count, 1, `${seat.role}: ${accepting.last.body}`);
+      assert.deepEqual(
+        (await listedRows(app, accepting.fam, seat.plural, accepting.email)).map((r) => [r.id, r.status]),
+        [
+          [accepting.firstId, "REVOKED"],
+          [accepting.secondId, "ACCEPTED"],
+        ],
+        `${seat.role}: only the new invitation was accepted`,
+      );
+      assert.ok(
+        (await connectedLearnerIds(app, accepting.invitee.auth)).includes(accepting.fam.learnerId),
+        `${seat.role}: the account reaches the learner again`,
+      );
+    }
+  },
+);

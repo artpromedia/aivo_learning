@@ -564,7 +564,7 @@
         },
         {
           "file": "test/team-page-older-routes.test.ts",
-          "minCases": 11
+          "minCases": 14
         },
         {
           "file": "test/therapist-scope.test.ts",
