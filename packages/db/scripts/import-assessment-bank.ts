@@ -473,7 +473,7 @@ async function importBank(bank: AssessmentBank, url: string, options: ImportOpti
 
 const V3_USAGE =
   "usage: import-assessment-bank.ts --v3-handoff <handoffDir> --bank <v3BankDir> " +
-  "[--validate-only] [--report <file.json>] [--withdraw-review]";
+  "[--calibration <calDir>] [--validate-only] [--report <file.json>] [--withdraw-review]";
 
 /** An expected refusal: printed as its message, exit code 1, no stack trace. */
 class HandoffRefusal extends Error {}
@@ -481,15 +481,17 @@ class HandoffRefusal extends Error {}
 interface V3HandoffOptions {
   handoffDir: string;
   bankDir: string;
+  calibrationDir?: string;
   validateOnly: boolean;
   withdrawReview: boolean;
   reportFile?: string;
 }
 
 export function parseV3HandoffArgs(args: readonly string[]): V3HandoffOptions {
-  const valued: Record<string, "handoffDir" | "bankDir" | "reportFile"> = {
+  const valued: Record<string, "handoffDir" | "bankDir" | "calibrationDir" | "reportFile"> = {
     "--v3-handoff": "handoffDir",
     "--bank": "bankDir",
+    "--calibration": "calibrationDir",
     "--report": "reportFile",
   };
   const options: Partial<V3HandoffOptions> & { validateOnly: boolean; withdrawReview: boolean } = {
@@ -540,9 +542,24 @@ function readHandoffFiles(dir: string): Record<string, string> {
   return files;
 }
 
+function loadCalibrationFiles(options: V3HandoffOptions): Record<string, string> | null {
+  if (options.calibrationDir) {
+    if (!existsSync(options.calibrationDir) || !statSync(options.calibrationDir).isDirectory()) {
+      throw new HandoffRefusal(`${options.calibrationDir} is not a calibration directory`);
+    }
+    return readHandoffFiles(options.calibrationDir);
+  }
+  const sibling = `${resolve(options.bankDir)}-calibration`;
+  if (existsSync(sibling) && statSync(sibling).isDirectory()) {
+    return readHandoffFiles(sibling);
+  }
+  return null;
+}
+
 async function importV3Handoff(args: readonly string[]) {
   const options = parseV3HandoffArgs(args);
   const files = readHandoffFiles(options.handoffDir);
+  const calibrationFiles = loadCalibrationFiles(options);
   let bank: { bankId?: string; items: unknown[] };
   try {
     bank = readBankV3Dir(options.bankDir);
@@ -552,7 +569,7 @@ async function importV3Handoff(args: readonly string[]) {
   const graphIndex = await loadSeedGraphIndex();
 
   // THE validation: identical for a direct CLI run and for the workflow.
-  const result = validateHandoff({ files, bank, graphIndex });
+  const result = validateHandoff({ files, bank, graphIndex, calibrationFiles });
   const report = result.report as Record<string, unknown> & {
     totals: { items: number };
     handoff: { release?: { id?: string } } | null;

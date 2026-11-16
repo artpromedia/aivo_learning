@@ -55,6 +55,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   DEFAULT_RELEASE,
+  HANDOFF_CALIBRATION_DIR,
   HANDOFF_DIR,
   HANDOFF_INDEX_FILE,
   IMPORT_DECISIONS,
@@ -66,6 +67,10 @@ import {
   parseHandoffFiles,
   validateHandoff,
 } from "../../packages/db/scripts/lib/assessment-bank-v3-handoff.mjs";
+import {
+  formatCalibrationProblems,
+  validateCalibrationArtifact,
+} from "../../packages/db/scripts/lib/assessment-bank-v3-calibration.mjs";
 import { BANK_V3_DIR, readBankV3, readBankV3Dir } from "./item-bank-v3.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -83,7 +88,7 @@ export async function loadSeedGraphIndex(root = ROOT) {
   return buildSeedGraphIndex(graphs.SEED_GRAPHS, graphs.normalizeCurriculumSkillId);
 }
 
-/** Every file of a handoff directory as `{ name: text }` ({} when the directory is absent). */
+/** Every file of a directory as `{ name: text }` ({} when the directory is absent). */
 export function readHandoffDir(dir) {
   if (!existsSync(dir)) return {};
   const files = {};
@@ -93,6 +98,21 @@ export function readHandoffDir(dir) {
     files[name] = readFileSync(path, "utf8");
   }
   return files;
+}
+
+function resolveCalibrationFiles({ root, bankDir, calibrationDir }) {
+  if (calibrationDir !== undefined) {
+    if (calibrationDir === null) return null;
+    if (!existsSync(calibrationDir)) {
+      throw new Error(`calibration directory ${displayPath(root, calibrationDir)} is missing`);
+    }
+    return readHandoffDir(calibrationDir);
+  }
+  const candidate = bankDir ? `${resolve(bankDir)}-calibration` : join(root, HANDOFF_CALIBRATION_DIR);
+  if (existsSync(candidate) && statSync(candidate).isDirectory()) {
+    return readHandoffDir(candidate);
+  }
+  return null;
 }
 
 function loadBank({ root, bankDir }) {
@@ -107,10 +127,21 @@ const displayPath = (root, path) => (path.startsWith(root) ? relative(root, path
  * Regenerate the handoff. Returns `{ files, index, changed, summary }`;
  * writes only when `write` is true and the result validates.
  */
-export async function generateHandoff({ root = ROOT, bankDir, outDir, release, graphIndex, decisions, write = true } = {}) {
+export async function generateHandoff({ root = ROOT, bankDir, outDir, calibrationDir, release, graphIndex, decisions, write = true } = {}) {
   const out = outDir ?? join(root, HANDOFF_DIR);
   const bank = loadBank({ root, bankDir });
   const index = graphIndex ?? (await loadSeedGraphIndex(root));
+  const calibrationFiles = resolveCalibrationFiles({ root, bankDir, calibrationDir });
+  let calibrationByItem = null;
+  if (calibrationFiles) {
+    const calResult = validateCalibrationArtifact({ files: calibrationFiles, bank });
+    if (calResult.problems.length > 0) {
+      throw new Error(
+        `the calibration artifact breaks ${calResult.problems.length} rule(s); nothing was written:\n${formatCalibrationProblems(calResult.problems)}`,
+      );
+    }
+    calibrationByItem = calResult.byItemKey;
+  }
 
   const tracked = readHandoffDir(out);
   let previous = null;
@@ -138,8 +169,9 @@ export async function generateHandoff({ root = ROOT, bankDir, outDir, release, g
     graphIndex: index,
     release: release ?? previous?.index?.release ?? DEFAULT_RELEASE,
     previous,
+    calibrationByItem,
   });
-  const result = validateHandoff({ files: built.files, bank, graphIndex: index });
+  const result = validateHandoff({ files: built.files, bank, graphIndex: index, calibrationFiles });
   if (result.problems.length > 0) {
     throw new Error(
       `the regenerated handoff breaks ${result.problems.length} rule(s); nothing was written:\n${formatProblems(result.problems)}`,
@@ -182,20 +214,28 @@ export async function generateHandoff({ root = ROOT, bankDir, outDir, release, g
 }
 
 /** Validate the tracked handoff: every rule, plus drift against a regeneration. */
-export async function checkHandoff({ root = ROOT, bankDir, outDir, graphIndex } = {}) {
+export async function checkHandoff({ root = ROOT, bankDir, outDir, calibrationDir, graphIndex } = {}) {
   const out = outDir ?? join(root, HANDOFF_DIR);
   const files = readHandoffDir(out);
   if (Object.keys(files).length === 0) {
     throw new Error(`${displayPath(root, out)} is missing: run node scripts/curriculum/k12-7-v3-review-handoff.mjs`);
   }
   const bank = loadBank({ root, bankDir });
-  return validateHandoff({ files, bank, graphIndex: graphIndex ?? (await loadSeedGraphIndex(root)) });
+  const calibrationFiles = resolveCalibrationFiles({ root, bankDir, calibrationDir });
+  return validateHandoff({ files, bank, graphIndex: graphIndex ?? (await loadSeedGraphIndex(root)), calibrationFiles });
 }
 
 function parseArgs(argv) {
   const options = { check: false, report: false, json: false };
-  const valued = { "--release": "releaseId", "--base-sha": "baseSha", "--bank": "bankDir", "--out": "outDir", "--apply": "applyFile" };
-  const usage = "Usage: node scripts/curriculum/k12-7-v3-review-handoff.mjs [--check | --report [--json] | --apply <decisions.json>] [--release <id> [--base-sha <sha>]] [--bank <dir>] [--out <dir>]";
+  const valued = {
+    "--release": "releaseId",
+    "--base-sha": "baseSha",
+    "--bank": "bankDir",
+    "--out": "outDir",
+    "--calibration": "calibrationDir",
+    "--apply": "applyFile",
+  };
+  const usage = "Usage: node scripts/curriculum/k12-7-v3-review-handoff.mjs [--check | --report [--json] | --apply <decisions.json>] [--release <id> [--base-sha <sha>]] [--bank <dir>] [--calibration <dir>] [--out <dir>]";
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--check") options.check = true;
@@ -223,6 +263,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const paths = {
       bankDir: options.bankDir ? resolve(options.bankDir) : undefined,
       outDir: options.outDir ? resolve(options.outDir) : undefined,
+      calibrationDir: options.calibrationDir ? resolve(options.calibrationDir) : undefined,
     };
     if (options.check || options.report) {
       const result = await checkHandoff(paths);

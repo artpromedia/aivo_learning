@@ -691,3 +691,41 @@ test("Postgres (K12-7): a NEWER frozen, approved version holding one subject's p
     clearBankCacheForTest();
   }
 });
+
+test("Postgres (C6): bounded default-version cache picks up newly approved version mid-process while pinned version stays fixed", { skip: SKIP }, async () => {
+  const ttlBefore = process.env.AIVO_BASELINE_BANK_CACHE_TTL_MS;
+  const envBefore = process.env.NODE_ENV;
+  const refreshBankId = `c6-refresh-${randomUUID().slice(0, 8)}`;
+  try {
+    process.env.NODE_ENV = "production";
+    process.env.AIVO_BASELINE_BANK_CACHE_TTL_MS = "25";
+    clearBankCacheForTest();
+
+    await insertFixtureVersion(refreshBankId, "v2.0.0", V2_ROWS);
+    const startA = await loadFrozenBank(db, refreshBankId);
+    assert.equal(startA!.version, "v2.0.0");
+    assert.equal(startA!.items.length, V2_ROWS.length);
+
+    // Approve a cumulative v3.0.0 mid-process WITHOUT calling clearBankCacheForTest().
+    const v3Rows = [...V2_ROWS, ...NARROW_MATH];
+    await insertFixtureVersion(refreshBankId, "v3.0.0", v3Rows);
+
+    // Within TTL (<25ms) the cached v2 default may still answer, so wait past TTL.
+    await new Promise((r) => setTimeout(r, 40));
+
+    // A new unpinned start now picks up v3.0.0 without process restart or cache clear.
+    const startB = await loadFrozenBank(db, refreshBankId);
+    assert.equal(startB!.version, "v3.0.0");
+    assert.equal(startB!.items.length, v3Rows.length);
+
+    // Session A's pinned version v2.0.0 still loads v2.0.0 identically.
+    const pinnedA = await loadFrozenBank(db, refreshBankId, "v2.0.0");
+    assert.equal(pinnedA!.version, "v2.0.0");
+    assert.equal(pinnedA!.items.length, V2_ROWS.length);
+  } finally {
+    if (ttlBefore === undefined) delete process.env.AIVO_BASELINE_BANK_CACHE_TTL_MS;
+    else process.env.AIVO_BASELINE_BANK_CACHE_TTL_MS = ttlBefore;
+    process.env.NODE_ENV = envBefore;
+    clearBankCacheForTest();
+  }
+});

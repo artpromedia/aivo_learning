@@ -140,6 +140,8 @@ serving time; it does not replace a check at import.
 - `adultCapabilityReport` counts adult items across every approved, frozen version of every bank
   id, while a start is served from the `baseline-core` default only. Today no adult item exists in
   any committed bank, so the two cannot disagree; they could once one does.
-- The reach of a version is computed once per process, and the default `/start` serves from is
-  cached for the life of the process (as before): a newly approved version is picked up by `/start`
-  at the next restart, not live.
+- The reach of each frozen version (`reachCache`) is computed once per `(bankId@version, gradeWindow)`,
+  and the unpinned default lookup (`latestCache` in `loadFrozenBank`) uses a bounded TTL refresh
+  (60 s default, overrideable via `AIVO_BASELINE_BANK_CACHE_TTL_MS`): a newly approved cumulative
+  version is picked up by new `/start` requests after the TTL without restarting the process, while
+  in-flight sessions keep their pinned `bankId@version`.

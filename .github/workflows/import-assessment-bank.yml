@@ -72,6 +72,7 @@ env:
   # (where `pnpm --filter @aivo/db exec` runs the importer).
   V3_HANDOFF_DIR: ../item-bank/data/assessment-bank-v3-review
   V3_BANK_DIR: ../item-bank/data/assessment-bank-v3
+  V3_CALIBRATION_DIR: ../item-bank/data/assessment-bank-v3-calibration
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -133,20 +134,25 @@ jobs:
       - name: Build @aivo/skill-graphs (the curriculum-side check imports its dist)
         run: pnpm --filter @aivo/skill-graphs run build
 
-      - name: Handoff in sync with the bank and every rule holds (curriculum-side check)
-        run: node scripts/curriculum/k12-7-v3-review-handoff.mjs --check
+      - name: Calibration artifact and handoff in sync with the bank and every rule holds (curriculum-side check)
+        run: |
+          set -euo pipefail
+          node scripts/curriculum/k12-7-v3-calibration.mjs --check
+          node scripts/curriculum/k12-7-v3-review-handoff.mjs --check
 
-      - name: Handoff rule self-tests (planted defects are refused)
+      - name: Handoff & calibration rule self-tests (planted defects are refused)
         run: >-
           node --test
           packages/db/scripts/__tests__/assessment-bank-v3-handoff.test.mjs
           scripts/curriculum/__tests__/k12-7-v3-review-handoff.test.mjs
+          scripts/curriculum/__tests__/k12-7-v3-calibration.test.mjs
 
       - name: Validate the handoff with the importer (no database) and write the report
         run: |
           set -euo pipefail
           pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts \
             --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" \
+            --calibration "${V3_CALIBRATION_DIR}" \
             --validate-only --report "${REPORT_DIR}/validation-report.json" \
             | tee "${REPORT_DIR}/validation.log"
 
@@ -166,7 +172,8 @@ jobs:
           fail() { echo "::error title=Staged v3 handoff import::$1"; exit 1; }
           v3_import() {
             pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts \
-              --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" "$@"
+              --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" \
+              --calibration "${V3_CALIBRATION_DIR}" "$@"
           }
           # Every version row with its item count and an item-content digest.
           snapshot() {
@@ -361,7 +368,8 @@ jobs:
           flags=()
           if [ "${WITHDRAW_REVIEW}" = "true" ]; then flags+=(--withdraw-review); fi
           pnpm --filter @aivo/db exec tsx scripts/import-assessment-bank.ts \
-            --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" "${flags[@]}" \
+            --v3-handoff "${V3_HANDOFF_DIR}" --bank "${V3_BANK_DIR}" \
+            --calibration "${V3_CALIBRATION_DIR}" "${flags[@]}" \
             | tee v3-handoff-import.log
           {
             echo "## Assessment bank import — v3 review handoff"

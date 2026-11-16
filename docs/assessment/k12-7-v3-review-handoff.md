@@ -64,7 +64,7 @@ Schema id: `aivo.assessment-bank-v3.review-handoff/1`.
 | `bank.contentSha256`, `bank.items` | the bank content digest the handoff was generated against (`bankContentDigest`), and the item count |
 | `bank.review` | the bank's review record, copied verbatim: `status`, `reviewer`, `attestation` |
 | `shards[]` | `{ subject, file, sha256, items, byDecision, byBlocker }`; `sha256` is over the shard file's text with LF line endings |
-| `totals` | `items`, `byDecision`, `byResponseKind`, `byBlocker`, `acceptedForImport` |
+| `totals` | `items`, `byDecision`, `byResponseKind`, `byCalibrationStatus`, `byBlocker`, `acceptedForImport` |
 | `pools[]` | one per subject × grade group (`k-2`, `3-5`, `6-8`, `9-12`): `scope`, `items`, `byDecision`, `qualifiedForImport`, `remainingCandidates` |
 | `retired[]` | the record of an entry whose item left the bank, kept so a rejected hash stays rejected if the item returns |
 
@@ -81,6 +81,7 @@ every accepted entry is free of blockers. It is a summary of the entries, never 
 | `graphSkill` | derived | `{ id, graphId, graphStatus }` resolved from the seed graphs in `packages/skill-graphs`, or `null`. A match is never guessed |
 | `graphSkillReason` | derived | why `graphSkill` is `null`; otherwise `null` |
 | `responseKind` | derived | `constructed` or `multiple_choice` |
+| `calibrationStatus` | derived | `provisionally_calibrated`, `field_calibrated`, or `uncalibrated` (from inline IRT or verified `packages/item-bank/data/assessment-bank-v3-calibration/` artifact) |
 | `contentReview` | bank | the item's existing review record, e.g. `{ "status": "reviewed", "reviewer": "owner-attested:2026-11-06" }` |
 | `importDecision` | **people** | `candidate`, `accepted`, `revised` or `rejected` |
 | `reviews` | **people** | `{ role, reviewerId, reviewedAt, decision, notes? }` records; `role` is `subject_specialist` or `assessment_reviewer`, `decision` is `accepted`, `revised` or `rejected` |
@@ -143,13 +144,15 @@ so on): `BANK_TABLE_SUBJECTS`, twin-tested against the contracts' `canonicalizeS
 contracts do not list the bank-table spelling `physical_education`; the test pins it as the
 canonical id in snake_case.
 
-Two facts about the bank as it is authored, which the blockers report and no tool here changes:
+Two facts about the bank as it is authored, which calibration and the blockers report:
 
-- **The v3 item schema has no field for IRT parameters.** `k12-3-validate-bank.mjs` refuses an
-  unexpected item field. Clearing `no_irt_parameters` therefore starts with a decision by the
-  assessment owner on how an item states `irt` and `calibrationMethod`. Because those fields are
-  item content, adding them changes the content hash: calibration comes before review, and the
-  reviewers accept the exact parameters that will be served.
+- **The v3 item schema has no inline field for IRT parameters.** `k12-3-validate-bank.mjs` refuses
+  an unexpected item field. Instead, `packages/item-bank/data/assessment-bank-v3-calibration/`
+  supplies deterministic `authored_provisional` parameters (`calibrationSampleSize: 0`, see
+  `docs/assessment/k12-7-v3-calibration.md`) bound to each item's `contentSha256`. Any item content
+  change or calibration parameter tampering fails validation. Because `authored_provisional` has
+  `calibrationSampleSize: 0`, serving still treats items conservatively under `policy_band` without
+  inventing field statistics.
 - **No v3 Speech item declares the communication measure.** All 684 use `aivo.speech.*` or
   `ccss.ela.*` skill ids and no `measure`. The guard never relabels an item as Speech.
 
@@ -209,24 +212,28 @@ From `packages/db`:
 tsx scripts/import-assessment-bank.ts \
   --v3-handoff ../item-bank/data/assessment-bank-v3-review \
   --bank ../item-bank/data/assessment-bank-v3 \
+  [--calibration ../item-bank/data/assessment-bank-v3-calibration] \
   [--validate-only] [--report <file.json>] [--withdraw-review]
 ```
 
 The single-file mode (`tsx scripts/import-assessment-bank.ts <bank.json>`, `pnpm
 assessment:bank:import`, `:import:v2`) is unchanged.
 
-1. **Validate.** `validateHandoff` reads the handoff and the bank (through
-   `scripts/curriculum/item-bank-v3.mjs`) and the seed graphs (from the `@aivo/skill-graphs`
-   sources) and checks: the handoff's bank digest equals the bank's current digest; every shard
-   digest matches; every bank item has exactly one entry and the reverse; every derived field,
-   count and pool equals a recomputation; every decision satisfies the rule. For an `accepted`
-   entry it also checks that the hash equals the live item's, that the graph skill resolves to a
-   non-draft seed-graph skill, that the derived item passes the import guard
-   (`unimportableItemProblems`) and that it fits the columns. Every offending item is named; the
-   printed list is capped at 40, the report file holds all of them. Nothing is written.
+1. **Validate.** `validateHandoff` reads the handoff, the bank (through
+   `scripts/curriculum/item-bank-v3.mjs`), the calibration artifact (when passed via `--calibration`
+   or present at `<bankDir>-calibration`), and the seed graphs (from the `@aivo/skill-graphs`
+   sources) and checks: the calibration artifact's bank digest, shard digests, and per-item
+   `contentSha256` match the live bank; the handoff's bank digest equals the bank's current digest;
+   every shard digest matches; every bank item has exactly one entry and the reverse; every derived
+   field (`calibrationStatus`, counts, blockers, pools) equals a recomputation; every decision
+   satisfies the rule. For an `accepted` entry it also checks that the hash equals the live item's,
+   that the graph skill resolves to a non-draft seed-graph skill, that the derived item passes the
+   import guard (`unimportableItemProblems`) and that it fits the columns. Every offending item is
+   named; the printed list is capped at 40, the report file holds all of them. Nothing is written.
 2. **Derive.** The importable bank holds only the accepted items: bank id `assessment-bank-v3`,
    version `v3.0.0-<release id>`, each item `review.status: "approved"` from its validated records,
-   `graphSkillId` from the handoff, and only the fields the item itself states.
+   `graphSkillId` from the handoff, and parameters from the verified calibration artifact (or the
+   item itself if stated inline).
 3. **Import** through the same path as v1 and v2: the same guard, content hash, review-state
    computation and freeze.
 
@@ -287,16 +294,19 @@ From `node scripts/curriculum/k12-7-v3-review-handoff.mjs --report` on 2026-11-1
 | `rejected` | 0 |
 | Constructed response | 18,609 |
 | Multiple choice | 201 |
+| `provisionally_calibrated` | 18,810 |
+| `field_calibrated` | 0 |
+| `uncalibrated` | 0 |
 | Pools (subject × grade group) | 64 |
 | Pools qualified for import | 0 |
 
-**No item is accepted, so nothing is importable.** Every item carries at least three blockers:
+**No item is accepted, so nothing is importable.** Every item still awaits both independent human reviews:
 
 | Blocker | Items | Owner |
 |---|---:|---|
 | `no_subject_specialist_review` | 18,810 | curriculum subject specialists |
 | `no_assessment_reviewer_adjudication` | 18,810 | assessment owner |
-| `no_irt_parameters` | 18,810 | assessment owner |
+| `no_irt_parameters` | 0 | assessment owner |
 | `constructed_response_not_storable` | 18,609 | assessment owner |
 | `subject_not_importable` | 684 (all Speech) | assessment owner |
 | `graph_skill_unresolved` | 0 | curriculum owner |
@@ -308,8 +318,10 @@ From `node scripts/curriculum/k12-7-v3-review-handoff.mjs --report` on 2026-11-1
 Every `skillId` resolves to a seed-graph skill: 17,691 items in graphs with status `reviewed` and
 1,119 in graphs with no status (`legacy`).
 
-The 201 multiple-choice items are the only ones the bank tables could hold today. 198 of them are
-blocked by review and IRT alone; the other 3 are Speech.
+The 201 multiple-choice items are the only ones the bank tables could hold today. All 18,810 items
+carry `authored_provisional` parameters (`calibrationSampleSize: 0`) in
+`packages/item-bank/data/assessment-bank-v3-calibration/`; 198 multiple-choice items are blocked by
+human review alone, and the other 3 are Speech.
 
 | Subject | k-2 | 3-5 | 6-8 | 9-12 | Items | Multiple choice | Constructed |
 |---|---:|---:|---:|---:|---:|---:|---:|

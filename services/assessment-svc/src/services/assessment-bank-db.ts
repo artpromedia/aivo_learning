@@ -122,6 +122,20 @@ interface LoadedBank {
 }
 
 const cache = new Map<string, LoadedBank>();
+const DEFAULT_BANK_LATEST_CACHE_TTL_MS = 60_000;
+interface LatestBankCacheEntry {
+  bank: LoadedBank;
+  expiresAt: number;
+}
+const latestCache = new Map<string, LatestBankCacheEntry>();
+
+/** Bounded refresh interval for unpinned default-bank lookups (C6); 0 disables caching. */
+export function defaultBankLatestCacheTtlMs(env: Record<string, string | undefined> = process.env): number {
+  const raw = env.AIVO_BASELINE_BANK_CACHE_TTL_MS;
+  if (raw === undefined || raw.trim() === "") return DEFAULT_BANK_LATEST_CACHE_TTL_MS;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_BANK_LATEST_CACHE_TTL_MS;
+}
 
 /** Production / staging: only approved banks serve, and the dev seed never does. */
 export function isProdLike(): boolean {
@@ -448,8 +462,14 @@ export async function loadFrozenBank(
   bankId = BASELINE_BANK_ID,
   version?: string,
 ): Promise<LoadedBank | null> {
-  const cacheKey = `${bankId}@${version ?? "latest"}`;
-  if (cache.has(cacheKey)) return cache.get(cacheKey)!;
+  if (version !== undefined) {
+    const pinnedKey = `${bankId}@${version}`;
+    if (cache.has(pinnedKey)) return cache.get(pinnedKey)!;
+  } else {
+    const latestKey = `${bankId}@latest|prod=${isProdLike()}|acc=${process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER ?? ""}`;
+    const hit = latestCache.get(latestKey);
+    if (hit && Date.now() < hit.expiresAt) return hit.bank;
+  }
   // The SQL order is only a deterministic pre-order; `selectServingBankVersion`
   // decides by semver precedence.
   const frozenVersions = await db
@@ -485,7 +505,12 @@ export async function loadFrozenBank(
     );
   }
   const bank = await loadVersionBank(db, bankId, selected);
-  cache.set(cacheKey, bank);
+  if (version === undefined) {
+    const ttlMs = defaultBankLatestCacheTtlMs();
+    const latestKey = `${bankId}@latest|prod=${isProdLike()}|acc=${process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER ?? ""}`;
+    if (ttlMs > 0) latestCache.set(latestKey, { bank, expiresAt: Date.now() + ttlMs });
+    else latestCache.delete(latestKey);
+  }
   return bank;
 }
 
@@ -943,5 +968,6 @@ function buildDiscoverySnapshot(
 /** Test seam: clear the in-process frozen-bank cache. */
 export function clearBankCacheForTest(): void {
   cache.clear();
+  latestCache.clear();
   reachCache.clear();
 }

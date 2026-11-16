@@ -59,6 +59,10 @@ import {
   validateHandoff,
 } from "../lib/assessment-bank-v3-handoff.mjs";
 import {
+  buildCalibrationArtifact,
+  itemContentSha256ForCalibration,
+} from "../lib/assessment-bank-v3-calibration.mjs";
+import {
   IMPORTABLE_SUBJECTS,
   assertImportableBank,
   discoveryHashMaterial,
@@ -74,6 +78,7 @@ const TSX = path.join(dbRoot, "node_modules/.bin/tsx");
 const IMPORTER = path.join(dbRoot, "scripts/import-assessment-bank.ts");
 const REAL_HANDOFF_DIR = path.join(repoRoot, "packages/item-bank/data/assessment-bank-v3-review");
 const REAL_BANK_DIR = path.join(repoRoot, "packages/item-bank/data/assessment-bank-v3");
+const REAL_CALIBRATION_DIR = path.join(repoRoot, "packages/item-bank/data/assessment-bank-v3-calibration");
 
 /* ------------------------------- fixtures -------------------------------- */
 
@@ -683,13 +688,19 @@ test("withdrawing the review derives the identical content with the claim remove
 
 test("the tracked handoff validates against the tracked bank: 0 accepted, 18,810 candidates, nothing to import", async () => {
   const bank = readBankV3(repoRoot);
-  const result = validateHandoff({ files: readDir(REAL_HANDOFF_DIR), bank, graphIndex: await realSeedGraphIndex() });
+  const result = validateHandoff({
+    files: readDir(REAL_HANDOFF_DIR),
+    bank,
+    graphIndex: await realSeedGraphIndex(),
+    calibrationFiles: readDir(REAL_CALIBRATION_DIR),
+  });
   assert.deepEqual(result.problems, []);
   assert.equal(bank.items.length, 18810);
   const { totals } = result.report;
   assert.equal(totals.items, 18810);
   assert.deepEqual(totals.byDecision, { candidate: 18810, accepted: 0, revised: 0, rejected: 0 });
   assert.deepEqual(totals.byResponseKind, { constructed: 18609, multiple_choice: 201 });
+  assert.deepEqual(totals.byCalibrationStatus, { provisionally_calibrated: 18810, field_calibrated: 0, uncalibrated: 0 });
   assert.deepEqual(totals.byBlocker, {
     constructed_response_not_storable: 18609,
     content_rejected_or_revised: 0,
@@ -697,7 +708,7 @@ test("the tracked handoff validates against the tracked bank: 0 accepted, 18,810
     graph_skill_unresolved: 0,
     import_guard_refused: 0,
     no_assessment_reviewer_adjudication: 18810,
-    no_irt_parameters: 18810,
+    no_irt_parameters: 0,
     no_subject_specialist_review: 18810,
     reviews_not_independent: 0,
     subject_not_importable: 684,
@@ -712,9 +723,76 @@ test("the tracked handoff validates against the tracked bank: 0 accepted, 18,810
   // The owner attestation is recorded and grants nothing.
   assert.deepEqual(result.handoff.index.bank.review, { status: "reviewed", reviewer: "owner-attested:2026-11-06", attestation: bank.attestation });
   for (const entry of result.handoff.entries.values()) {
+    assert.equal(entry.calibrationStatus, "provisionally_calibrated");
     assert.equal(entry.importDecision, "candidate");
     assert.deepEqual(entry.reviews, []);
   }
+});
+
+test("calibration artifact integration: supplies IRT without modifying bank items and refuses hash drift or parameter tampering", async () => {
+  requireTsx();
+  const graphIndex = await realSeedGraphIndex();
+  const bareItem = choiceItem(MATH_SKILL, 0, "easier"); // no inline irt/calibrationMethod
+  const bareItems = [bareItem, constructedItem(MATH_SKILL, 0, "harder")];
+  const bareBank = {
+    ...fixtureBank(),
+    items: bareItems,
+    attestation: { reviewer: "owner-attested:2026-11-14", items: bareItems.length, contentSha256: bankContentDigest(bareItems) },
+  };
+  const cal = buildCalibrationArtifact({ bank: bareBank });
+  const calibrationByItem = new Map(cal.entries.map((e) => [e.itemKey, e]));
+  const fresh = buildHandoff({ bank: bareBank, graphIndex, release: RELEASE, calibrationByItem });
+  const prev = parseHandoffFiles(fresh.files).handoff;
+  prev.entries.set(bareItem.itemKey, { ...prev.entries.get(bareItem.itemKey), importDecision: "accepted", reviews: QUORUM });
+  const handoff = buildHandoff({ bank: bareBank, graphIndex, release: RELEASE, previous: prev, calibrationByItem });
+
+  const validated = validateHandoff({ files: handoff.files, bank: bareBank, graphIndex, calibrationFiles: cal.files });
+  assert.deepEqual(validated.problems, []);
+  assert.deepEqual(validated.report.totals.byCalibrationStatus, { provisionally_calibrated: 2, field_calibrated: 0, uncalibrated: 0 });
+  const derived = deriveImportBank(validated);
+  assert.equal(derived.items.length, 1);
+  // Grade 1 easier => baseB = (1-4)*0.55 = -1.65, offset = -0.30 => -1.95; a = 1.0, c = 0.2.
+  assert.deepEqual(derived.items[0].irt, { a: 1.0, b: -1.95, c: 0.2 });
+  assert.equal(derived.items[0].calibrationMethod, "authored_provisional");
+  assert.equal(derived.items[0].calibrationSampleSize, 0);
+
+  // Tampering with calibration entry parameters fails closed on both lib and CLI.
+  const tamperedCalFiles = editJson(cal.files, "math.json", (shard) => {
+    shard.entries[0].irt.b = 0.5;
+  });
+  const tamperedResult = validateHandoff({ files: handoff.files, bank: bareBank, graphIndex, calibrationFiles: tamperedCalFiles });
+  assert.match(tamperedResult.problems.join("\n"), /calibration: /);
+  assert.deepEqual(tamperedResult.accepted, []);
+
+  // Changing bank prompt invalidates the calibration contentSha256 and refuses.
+  const editedBank = {
+    ...bareBank,
+    items: bareBank.items.map((it) => (it.itemKey === bareItem.itemKey ? { ...it, prompt: `${it.prompt} Count carefully.` } : it)),
+  };
+  const driftResult = validateHandoff({ files: handoff.files, bank: editedBank, graphIndex, calibrationFiles: cal.files });
+  assert.match(driftResult.problems.join("\n"), /calibration: .*bank item is [0-9a-f]{64}|content hash mismatch/);
+  assert.deepEqual(driftResult.accepted, []);
+
+  // CLI validation with --calibration validates cleanly and refuses tampered calibration before touching DB.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "v3-cal-cli-"));
+  const bankDir = path.join(dir, "bank");
+  const handoffDir = path.join(dir, "handoff");
+  const calDir = path.join(dir, "cal");
+  const badCalDir = path.join(dir, "bad-cal");
+  for (const d of [bankDir, handoffDir, calDir, badCalDir]) fs.mkdirSync(d);
+  for (const [name, text] of Object.entries(bankV3Files(bareBank))) fs.writeFileSync(path.join(bankDir, name), text);
+  for (const [name, text] of Object.entries(handoff.files)) fs.writeFileSync(path.join(handoffDir, name), text);
+  for (const [name, text] of Object.entries(cal.files)) fs.writeFileSync(path.join(calDir, name), text);
+  for (const [name, text] of Object.entries(tamperedCalFiles)) fs.writeFileSync(path.join(badCalDir, name), text);
+
+  const okCli = runImporter(["--v3-handoff", handoffDir, "--bank", bankDir, "--calibration", calDir, "--validate-only"]);
+  assert.equal(okCli.status, 0, `${okCli.stdout}\n${okCli.stderr}`);
+  assert.match(okCli.stdout, /calibration status: provisionally_calibrated 2, field_calibrated 0, uncalibrated 0/);
+  assert.match(okCli.stdout, /1 accepted item\(s\) of 2/);
+
+  const badCli = runImporter(["--v3-handoff", handoffDir, "--bank", bankDir, "--calibration", badCalDir, "--validate-only"]);
+  assert.equal(badCli.status, 1, `${badCli.stdout}\n${badCli.stderr}`);
+  assert.match(badCli.stderr, /calibration:/);
 });
 
 /* ---------------------------------- the CLI ------------------------------ */
@@ -742,17 +820,19 @@ test("CLI: the tracked handoff is a successful no-op without a database — repo
   requireTsx();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "v3-handoff-report-"));
   const reportFile = path.join(dir, "report.json");
-  const run = runImporter(["--v3-handoff", REAL_HANDOFF_DIR, "--bank", REAL_BANK_DIR, "--validate-only", "--report", reportFile]);
+  const run = runImporter(["--v3-handoff", REAL_HANDOFF_DIR, "--bank", REAL_BANK_DIR, "--calibration", REAL_CALIBRATION_DIR, "--validate-only", "--report", reportFile]);
   assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
   assert.match(run.stdout, /items 18810: candidate 18810, accepted 0, revised 0, rejected 0/);
+  assert.match(run.stdout, /calibration status: provisionally_calibrated 18810, field_calibrated 0, uncalibrated 0/);
   assert.match(run.stdout, /nothing accepted for import: 0 of 18810 item\(s\) are accepted in handoff release k12-7-2026-11-16 — no bank version was written and no database connection was made\./);
   const report = JSON.parse(fs.readFileSync(reportFile, "utf8"));
   assert.equal(report.ok, true);
   assert.equal(report.outcome, "nothing_accepted");
   assert.equal(report.derived, null);
   assert.deepEqual(report.totals.byDecision, { candidate: 18810, accepted: 0, revised: 0, rejected: 0 });
+  assert.deepEqual(report.totals.byCalibrationStatus, { provisionally_calibrated: 18810, field_calibrated: 0, uncalibrated: 0 });
 
-  // Without --validate-only the run is the same no-op: zero accepted never needs a database.
+  // Without --validate-only (and using auto-detected sibling calibration dir) the run is the same no-op: zero accepted never needs a database.
   const direct = runImporter(["--v3-handoff", REAL_HANDOFF_DIR, "--bank", REAL_BANK_DIR]);
   assert.equal(direct.status, 0, `${direct.stdout}\n${direct.stderr}`);
   assert.match(direct.stdout, /nothing accepted for import: 0 of 18810/);

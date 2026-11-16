@@ -22,13 +22,18 @@
     {
       "subject": "art",
       "file": "art.json",
-      "sha256": "b0b63fed54e2354e8c28004d10069b8bbff0f1604c38b15f0ff157ad721b7385",
+      "sha256": "dc1193e258d0b2e92d42ab5b01ec4bd3be5b2198a0a63189b59fd40d28a3c958",
       "items": 687,
       "byDecision": {
         "candidate": 687,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 687,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 687,
@@ -37,7 +42,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 687,
-        "no_irt_parameters": 687,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 687,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -46,13 +51,18 @@
     {
       "subject": "coding",
       "file": "coding.json",
-      "sha256": "cb2ddde7e06dacd0a375feb268368a293920de15f0f7c4509980ed1174c662ca",
+      "sha256": "95630d367d92f010cfed963d5b0126458a5453a4f0639cadbdbe0b3151544ae8",
       "items": 747,
       "byDecision": {
         "candidate": 747,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 747,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 747,
@@ -61,7 +71,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 747,
-        "no_irt_parameters": 747,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 747,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -70,13 +80,18 @@
     {
       "subject": "engineering",
       "file": "engineering.json",
-      "sha256": "2af734a8f302b28e290919eaf62f1ce97003d4be774dcddb79df0de916e3613e",
+      "sha256": "4b19e457cf0ed88d972841c344fb28de9a59ac6a0a08d399dcbd3609103f9e6e",
       "items": 360,
       "byDecision": {
         "candidate": 360,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 360,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 360,
@@ -85,7 +100,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 360,
-        "no_irt_parameters": 360,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 360,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -94,13 +109,18 @@
     {
       "subject": "executive-function",
       "file": "executive-function.json",
-      "sha256": "4fb16919bfcd4f5c443d85e10ff49ad8582106cb1bdb43c734eeae434569ad19",
+      "sha256": "f73dd7b628d7438da2e60d37d1e1c753a32d6f1e25b95c1814fe75f4ec9676a0",
       "items": 546,
       "byDecision": {
         "candidate": 546,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 546,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 546,
@@ -109,7 +129,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 546,
-        "no_irt_parameters": 546,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 546,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -118,13 +138,18 @@
     {
       "subject": "geography",
       "file": "geography.json",
-      "sha256": "475ca6aa8ae5af6ca9552a67582dda28e93d6da72a9bd405bdf84f3b712f849d",
+      "sha256": "2a99060ba05d71c1d1865ae6ee47cfa02218c5b8a965c7c6938ef459d51d1c47",
       "items": 702,
       "byDecision": {
         "candidate": 702,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 702,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 702,
@@ -133,7 +158,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 702,
-        "no_irt_parameters": 702,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 702,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -142,13 +167,18 @@
     {
       "subject": "life",
       "file": "life.json",
-      "sha256": "a35daf17e59d037d10583b790736e01354ae8e1a3e034353e2698daead5243b6",
+      "sha256": "a7f583c637cce8bb049c9939af6d7a425a44db2b497c97bb85abfdfae35a0ff4",
       "items": 837,
       "byDecision": {
         "candidate": 837,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 837,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 837,
@@ -157,7 +187,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 837,
-        "no_irt_parameters": 837,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 837,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -166,13 +196,18 @@
     {
       "subject": "math",
       "file": "math.json",
-      "sha256": "4ac25aee1d061fedcb3e8dddcd60585dd37b8df46c4946bf2712e01d45b9499d",
+      "sha256": "ee2dddbd9b4672e581756d0622bd3cf06ba863e3d7cc6916a459081a3e67ff93",
       "items": 3003,
       "byDecision": {
         "candidate": 3003,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 3003,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 2928,
@@ -181,7 +216,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 3003,
-        "no_irt_parameters": 3003,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 3003,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -190,13 +225,18 @@
     {
       "subject": "music",
       "file": "music.json",
-      "sha256": "164ce909b544aeb1e33699bfc73d3c48f58bd48a99c6cd29e9a62b4ef4bf66b3",
+      "sha256": "09514dd2e00371079767469f59d331768c888625c1296f92af15b37973d5cd16",
       "items": 666,
       "byDecision": {
         "candidate": 666,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 666,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 665,
@@ -205,7 +245,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 666,
-        "no_irt_parameters": 666,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 666,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -214,13 +254,18 @@
     {
       "subject": "physical-education",
       "file": "physical-education.json",
-      "sha256": "715f0d62d9f072945a26ea1e40e2e6dca6d200b6b008e022a9406d97b7c13ab6",
+      "sha256": "31e2ee6d1e6ee407d89dcaed6092d8a5e845d212937493a82080d746c4c43bd7",
       "items": 597,
       "byDecision": {
         "candidate": 597,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 597,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 594,
@@ -229,7 +274,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 597,
-        "no_irt_parameters": 597,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 597,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -238,13 +283,18 @@
     {
       "subject": "reading",
       "file": "reading.json",
-      "sha256": "153fe4960f348b3e2e6071afe1d532e519d819d9f52e6fef8645dcf7b78356f4",
+      "sha256": "ace707640b475c195b32187730fca47c73b5e8c636ffed297c30e949ddbb47c7",
       "items": 2574,
       "byDecision": {
         "candidate": 2574,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 2574,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 2562,
@@ -253,7 +303,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 2574,
-        "no_irt_parameters": 2574,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 2574,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -262,13 +312,18 @@
     {
       "subject": "science",
       "file": "science.json",
-      "sha256": "a95c70ba912e1caf2e8e08e04bfd948383b0d4e35fa18a3802f00c33e385358a",
+      "sha256": "bc8dda102373f701d62f1f4c9f528e70e55eefa3a6e3fea8ab69c12cffe2ca4e",
       "items": 1287,
       "byDecision": {
         "candidate": 1287,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 1287,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 1287,
@@ -277,7 +332,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 1287,
-        "no_irt_parameters": 1287,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 1287,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -286,13 +341,18 @@
     {
       "subject": "social",
       "file": "social.json",
-      "sha256": "73e5d5c8e112d2c6a81c2a4f243377ea64159cca8197c0f5af2dabc931747658",
+      "sha256": "cf0ad3ba2254687773390b7497a17af2f962f4c1eb57ee06081fade12a017bef",
       "items": 984,
       "byDecision": {
         "candidate": 984,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 984,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 950,
@@ -301,7 +361,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 984,
-        "no_irt_parameters": 984,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 984,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -310,13 +370,18 @@
     {
       "subject": "social-studies",
       "file": "social-studies.json",
-      "sha256": "7b798cacf78a7808e8c629ba119a52e9786a38a238e96446ec96dee73477cff2",
+      "sha256": "265da86393d3fc5bd2b69ddcd92f13d71afabec1a168704308051b3900c736ce",
       "items": 2514,
       "byDecision": {
         "candidate": 2514,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 2514,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 2441,
@@ -325,7 +390,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 2514,
-        "no_irt_parameters": 2514,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 2514,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -334,13 +399,18 @@
     {
       "subject": "speech",
       "file": "speech.json",
-      "sha256": "1f70ad358f3e16eb94f7920f708663c6358da63b678ebcd94bb6eaf1db2058d1",
+      "sha256": "57e212c58d4b095659edc5b6b6fae42ff3ca2bd5eb90c5325516f6a8399f4555",
       "items": 684,
       "byDecision": {
         "candidate": 684,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 684,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 681,
@@ -349,7 +419,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 684,
-        "no_irt_parameters": 684,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 684,
         "reviews_not_independent": 0,
         "subject_not_importable": 684
@@ -358,13 +428,18 @@
     {
       "subject": "world-languages",
       "file": "world-languages.json",
-      "sha256": "2913b3e3ea6588914edad919cdb9c37d9eab12563d62746318028ade78d7e9e7",
+      "sha256": "f3cf7a8c247eae11d5d78b43678cbdfd65c895c591c0370f124f5fc2e42822a7",
       "items": 606,
       "byDecision": {
         "candidate": 606,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 606,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 606,
@@ -373,7 +448,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 606,
-        "no_irt_parameters": 606,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 606,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -382,13 +457,18 @@
     {
       "subject": "writing",
       "file": "writing.json",
-      "sha256": "4c49674475020a112e9692401e849b4583b2a3686d2c46605dcd43f04759cf1f",
+      "sha256": "63995d919b85ec98f3aebef049164b3eeca0425fc879c3f65ab27f09481a4a02",
       "items": 2016,
       "byDecision": {
         "candidate": 2016,
         "accepted": 0,
         "revised": 0,
         "rejected": 0
+      },
+      "byCalibrationStatus": {
+        "provisionally_calibrated": 2016,
+        "field_calibrated": 0,
+        "uncalibrated": 0
       },
       "byBlocker": {
         "constructed_response_not_storable": 2016,
@@ -397,7 +477,7 @@
         "graph_skill_unresolved": 0,
         "import_guard_refused": 0,
         "no_assessment_reviewer_adjudication": 2016,
-        "no_irt_parameters": 2016,
+        "no_irt_parameters": 0,
         "no_subject_specialist_review": 2016,
         "reviews_not_independent": 0,
         "subject_not_importable": 0
@@ -416,6 +496,11 @@
       "constructed": 18609,
       "multiple_choice": 201
     },
+    "byCalibrationStatus": {
+      "provisionally_calibrated": 18810,
+      "field_calibrated": 0,
+      "uncalibrated": 0
+    },
     "byBlocker": {
       "constructed_response_not_storable": 18609,
       "content_rejected_or_revised": 0,
@@ -423,7 +508,7 @@
       "graph_skill_unresolved": 0,
       "import_guard_refused": 0,
       "no_assessment_reviewer_adjudication": 18810,
-      "no_irt_parameters": 18810,
+      "no_irt_parameters": 0,
       "no_subject_specialist_review": 18810,
       "reviews_not_independent": 0,
       "subject_not_importable": 684

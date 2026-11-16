@@ -1,0 +1,294 @@
+{
+  "schema": "aivo.assessment-bank-v3.cr-classification/1",
+  "bankId": "assessment-bank-v3",
+  "bankItems": 18810,
+  "bankContentSha256": "8d764a98d813b539d01d2a7f4b37f5e09ff03b516db91b76693e41d5a6f97861",
+  "note": "Conservative static classification of v3 constructed-response items over prompt, response.exemplar, and response.criteria; no database schema migration or live scorer behavior is implied or enabled.",
+  "totals": {
+    "constructed": 18609,
+    "multiple_choice": 201,
+    "deterministic_exact_key": 18,
+    "rule_scorable": 3890,
+    "rubric_needing_scorer": 14701
+  },
+  "byReason": {
+    "drawing_or_visual_creation": 950,
+    "open_explanation_or_composition": 4381,
+    "open_observation_or_rubric_equivalence": 331,
+    "open_or_unstructured_prompt": 5681,
+    "oral_aac_or_auditory_performance": 704,
+    "physical_or_helper_mediated": 2654,
+    "single_atomic_exact_output": 18,
+    "structured_discrete_rule": 3890
+  },
+  "bySubject": [
+    {
+      "subject": "art",
+      "constructed": 687,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 86,
+      "rubric_needing_scorer": 601
+    },
+    {
+      "subject": "coding",
+      "constructed": 747,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 1,
+      "rule_scorable": 212,
+      "rubric_needing_scorer": 534
+    },
+    {
+      "subject": "engineering",
+      "constructed": 360,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 68,
+      "rubric_needing_scorer": 292
+    },
+    {
+      "subject": "executive-function",
+      "constructed": 546,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 123,
+      "rubric_needing_scorer": 423
+    },
+    {
+      "subject": "geography",
+      "constructed": 702,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 195,
+      "rubric_needing_scorer": 507
+    },
+    {
+      "subject": "life",
+      "constructed": 837,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 1,
+      "rule_scorable": 176,
+      "rubric_needing_scorer": 660
+    },
+    {
+      "subject": "math",
+      "constructed": 2928,
+      "multiple_choice": 75,
+      "deterministic_exact_key": 7,
+      "rule_scorable": 1025,
+      "rubric_needing_scorer": 1896
+    },
+    {
+      "subject": "music",
+      "constructed": 665,
+      "multiple_choice": 1,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 108,
+      "rubric_needing_scorer": 557
+    },
+    {
+      "subject": "physical-education",
+      "constructed": 594,
+      "multiple_choice": 3,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 94,
+      "rubric_needing_scorer": 500
+    },
+    {
+      "subject": "reading",
+      "constructed": 2562,
+      "multiple_choice": 12,
+      "deterministic_exact_key": 6,
+      "rule_scorable": 411,
+      "rubric_needing_scorer": 2145
+    },
+    {
+      "subject": "science",
+      "constructed": 1287,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 1,
+      "rule_scorable": 189,
+      "rubric_needing_scorer": 1097
+    },
+    {
+      "subject": "social",
+      "constructed": 950,
+      "multiple_choice": 34,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 183,
+      "rubric_needing_scorer": 767
+    },
+    {
+      "subject": "social-studies",
+      "constructed": 2441,
+      "multiple_choice": 73,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 498,
+      "rubric_needing_scorer": 1943
+    },
+    {
+      "subject": "speech",
+      "constructed": 681,
+      "multiple_choice": 3,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 82,
+      "rubric_needing_scorer": 599
+    },
+    {
+      "subject": "world-languages",
+      "constructed": 606,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 20,
+      "rubric_needing_scorer": 586
+    },
+    {
+      "subject": "writing",
+      "constructed": 2016,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 2,
+      "rule_scorable": 420,
+      "rubric_needing_scorer": 1594
+    }
+  ],
+  "byGradeGroup": [
+    {
+      "gradeGroup": "k-2",
+      "constructed": 4253,
+      "multiple_choice": 88,
+      "deterministic_exact_key": 7,
+      "rule_scorable": 992,
+      "rubric_needing_scorer": 3254
+    },
+    {
+      "gradeGroup": "3-5",
+      "constructed": 4853,
+      "multiple_choice": 58,
+      "deterministic_exact_key": 6,
+      "rule_scorable": 1062,
+      "rubric_needing_scorer": 3785
+    },
+    {
+      "gradeGroup": "6-8",
+      "constructed": 4763,
+      "multiple_choice": 52,
+      "deterministic_exact_key": 5,
+      "rule_scorable": 840,
+      "rubric_needing_scorer": 3918
+    },
+    {
+      "gradeGroup": "9-12",
+      "constructed": 4740,
+      "multiple_choice": 3,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 996,
+      "rubric_needing_scorer": 3744
+    }
+  ],
+  "byGrade": [
+    {
+      "grade": "K",
+      "constructed": 1652,
+      "multiple_choice": 40,
+      "deterministic_exact_key": 4,
+      "rule_scorable": 383,
+      "rubric_needing_scorer": 1265
+    },
+    {
+      "grade": "1",
+      "constructed": 1294,
+      "multiple_choice": 26,
+      "deterministic_exact_key": 2,
+      "rule_scorable": 320,
+      "rubric_needing_scorer": 972
+    },
+    {
+      "grade": "2",
+      "constructed": 1307,
+      "multiple_choice": 22,
+      "deterministic_exact_key": 1,
+      "rule_scorable": 289,
+      "rubric_needing_scorer": 1017
+    },
+    {
+      "grade": "3",
+      "constructed": 2009,
+      "multiple_choice": 22,
+      "deterministic_exact_key": 4,
+      "rule_scorable": 446,
+      "rubric_needing_scorer": 1559
+    },
+    {
+      "grade": "4",
+      "constructed": 1442,
+      "multiple_choice": 28,
+      "deterministic_exact_key": 1,
+      "rule_scorable": 290,
+      "rubric_needing_scorer": 1151
+    },
+    {
+      "grade": "5",
+      "constructed": 1402,
+      "multiple_choice": 8,
+      "deterministic_exact_key": 1,
+      "rule_scorable": 326,
+      "rubric_needing_scorer": 1075
+    },
+    {
+      "grade": "6",
+      "constructed": 2235,
+      "multiple_choice": 12,
+      "deterministic_exact_key": 4,
+      "rule_scorable": 380,
+      "rubric_needing_scorer": 1851
+    },
+    {
+      "grade": "7",
+      "constructed": 1259,
+      "multiple_choice": 31,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 231,
+      "rubric_needing_scorer": 1028
+    },
+    {
+      "grade": "8",
+      "constructed": 1269,
+      "multiple_choice": 9,
+      "deterministic_exact_key": 1,
+      "rule_scorable": 229,
+      "rubric_needing_scorer": 1039
+    },
+    {
+      "grade": "9",
+      "constructed": 2468,
+      "multiple_choice": 1,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 568,
+      "rubric_needing_scorer": 1900
+    },
+    {
+      "grade": "10",
+      "constructed": 557,
+      "multiple_choice": 1,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 109,
+      "rubric_needing_scorer": 448
+    },
+    {
+      "grade": "11",
+      "constructed": 1097,
+      "multiple_choice": 1,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 217,
+      "rubric_needing_scorer": 880
+    },
+    {
+      "grade": "12",
+      "constructed": 618,
+      "multiple_choice": 0,
+      "deterministic_exact_key": 0,
+      "rule_scorable": 102,
+      "rubric_needing_scorer": 516
+    }
+  ]
+}

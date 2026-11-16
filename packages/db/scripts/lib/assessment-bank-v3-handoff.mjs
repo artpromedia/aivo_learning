@@ -48,12 +48,20 @@ import { createHash } from "node:crypto";
 import { attestationProblem } from "../../../../scripts/curriculum/attestation-rule.mjs";
 import { bankContentDigest } from "../../../../scripts/curriculum/k12-3-validate-bank.mjs";
 import { IMPORTABLE_SUBJECTS, unimportableItemProblems } from "./assessment-bank-import-guard.mjs";
+import {
+  CALIBRATION_DIR,
+  FIELD_CALIBRATED_METHODS,
+  MIN_CALIBRATION_SAMPLE_SIZE,
+  PROVISIONAL_METHOD,
+  validateCalibrationArtifact,
+} from "./assessment-bank-v3-calibration.mjs";
 
 export const HANDOFF_SCHEMA = "aivo.assessment-bank-v3.review-handoff/1";
 export const HANDOFF_REPORT_SCHEMA = "aivo.assessment-bank-v3.review-handoff.report/1";
 export const HANDOFF_DECISIONS_SCHEMA = "aivo.assessment-bank-v3.review-decisions/1";
 export const HANDOFF_BANK_ID = "assessment-bank-v3";
 export const HANDOFF_DIR = "packages/item-bank/data/assessment-bank-v3-review";
+export const HANDOFF_CALIBRATION_DIR = CALIBRATION_DIR;
 export const HANDOFF_INDEX_FILE = "handoff.json";
 
 /** The release the tracked handoff was first cut for (K12-7 integration base). */
@@ -67,6 +75,7 @@ export const REVIEW_ROLES = Object.freeze(["subject_specialist", "assessment_rev
 /** A review record states an outcome; `candidate` is the absence of one. */
 export const REVIEW_DECISIONS = Object.freeze(["accepted", "revised", "rejected"]);
 export const RESPONSE_KINDS = Object.freeze(["constructed", "multiple_choice"]);
+export const CALIBRATION_STATES = Object.freeze(["provisionally_calibrated", "field_calibrated", "uncalibrated"]);
 
 /**
  * The closed blocker vocabulary, in the (alphabetical) order entries list
@@ -179,7 +188,7 @@ const COLUMN_LIMITS = Object.freeze({
 
 const ENTRY_FIELDS = Object.freeze([
   "itemKey", "contentSha256", "skillId", "graphSkill", "graphSkillReason", "gradeBand", "difficulty",
-  "evidenceStatement", "responseKind", "contentReview", "importDecision", "reviews", "supersedes",
+  "evidenceStatement", "responseKind", "calibrationStatus", "contentReview", "importDecision", "reviews", "supersedes",
   "supersededBy", "history", "importBlockers",
 ]);
 const REVIEW_FIELDS = Object.freeze(["role", "reviewerId", "reviewedAt", "decision", "notes"]);
@@ -347,12 +356,68 @@ const PASS_THROUGH_FIELDS = Object.freeze([
   "irt", "calibrationMethod", "calibrationSampleSize", "measure", "response_modes", "content_language", "rubric",
 ]);
 
+function effectiveCalibration(item, contentSha256, calibrationByItem) {
+  const hasInlineIrt =
+    isRecord(item.irt) &&
+    Number.isFinite(item.irt.a) &&
+    Number.isFinite(item.irt.b) &&
+    nonblank(item.calibrationMethod);
+  if (hasInlineIrt) {
+    return {
+      irt: item.irt,
+      calibrationMethod: item.calibrationMethod,
+      calibrationSampleSize: Number.isInteger(item.calibrationSampleSize) ? item.calibrationSampleSize : 0,
+    };
+  }
+  const cal = calibrationByItem?.get(item.itemKey) ?? null;
+  if (
+    cal &&
+    cal.contentSha256 === contentSha256 &&
+    isRecord(cal.irt) &&
+    Number.isFinite(cal.irt.a) &&
+    Number.isFinite(cal.irt.b) &&
+    nonblank(cal.calibrationMethod)
+  ) {
+    return {
+      irt: cal.irt,
+      calibrationMethod: cal.calibrationMethod,
+      calibrationSampleSize: Number.isInteger(cal.calibrationSampleSize) ? cal.calibrationSampleSize : 0,
+    };
+  }
+  return null;
+}
+
+/**
+ * Distinct calibration status computed from an item's effective calibration
+ * (inline or content-hash-bound calibration artifact).
+ */
+export function calibrationStatusOf(calibration) {
+  if (
+    !calibration ||
+    !isRecord(calibration.irt) ||
+    !Number.isFinite(calibration.irt.a) ||
+    !Number.isFinite(calibration.irt.b) ||
+    !nonblank(calibration.calibrationMethod)
+  ) {
+    return "uncalibrated";
+  }
+  if (
+    FIELD_CALIBRATED_METHODS.includes(calibration.calibrationMethod) &&
+    Number.isInteger(calibration.calibrationSampleSize) &&
+    calibration.calibrationSampleSize >= MIN_CALIBRATION_SAMPLE_SIZE
+  ) {
+    return "field_calibrated";
+  }
+  return "provisionally_calibrated";
+}
+
 /**
  * The importer-shaped item for one bank item: only what the item itself
- * states, with the subject in the bank tables' spelling and the graph skill
- * from the handoff. `review` is set by the caller from validated records.
+ * states (plus verified calibration artifact fields when passed explicitly),
+ * with the subject in the bank tables' spelling and the graph skill from the
+ * handoff. `review` is set by the caller from validated records.
  */
-export function deriveImportItem(item, graphSkill) {
+export function deriveImportItem(item, graphSkill, calibration = null) {
   const derived = {
     itemKey: item.itemKey,
     subject: BANK_TABLE_SUBJECTS[item.subject] ?? item.subject,
@@ -366,6 +431,15 @@ export function deriveImportItem(item, graphSkill) {
   for (const field of PASS_THROUGH_FIELDS) {
     if (item[field] !== undefined) derived[field] = item[field];
   }
+  if (calibration) {
+    if (derived.irt === undefined && calibration.irt !== undefined) derived.irt = clone(calibration.irt);
+    if (derived.calibrationMethod === undefined && calibration.calibrationMethod !== undefined) {
+      derived.calibrationMethod = calibration.calibrationMethod;
+    }
+    if (derived.calibrationSampleSize === undefined && calibration.calibrationSampleSize !== undefined) {
+      derived.calibrationSampleSize = calibration.calibrationSampleSize;
+    }
+  }
   return derived;
 }
 
@@ -375,15 +449,16 @@ export function deriveImportItem(item, graphSkill) {
  * Every reason this item cannot be imported today, sorted, from the closed
  * vocabulary. Empty means: importable as soon as its decision is `accepted`.
  */
-export function importBlockersOf({ item, contentSha256, graphSkill, reviews, history }) {
+export function importBlockersOf({ item, contentSha256, graphSkill, reviews, history, calibration = undefined, calibrationByItem = undefined }) {
   const blockers = new Set();
+  const hash = contentSha256 ?? itemContentSha256(item);
+  const resolvedCal = calibration !== undefined ? calibration : effectiveCalibration(item, hash, calibrationByItem);
 
   // Content the bank tables cannot hold.
   if (!Array.isArray(item.choices) || typeof item.answerKey !== "string" || item.answerKey.length === 0) {
     blockers.add("constructed_response_not_storable");
   }
-  const irt = item.irt;
-  if (!isRecord(irt) || !Number.isFinite(irt.a) || !Number.isFinite(irt.b) || !nonblank(item.calibrationMethod)) {
+  if (calibrationStatusOf(resolvedCal) === "uncalibrated") {
     blockers.add("no_irt_parameters");
   }
   const subject = BANK_TABLE_SUBJECTS[item.subject];
@@ -397,7 +472,7 @@ export function importBlockersOf({ item, contentSha256, graphSkill, reviews, his
   ) {
     blockers.add("subject_not_importable");
   }
-  if (blockers.size === 0 && unimportableItemProblems({ items: [deriveImportItem(item, graphSkill)] }).length > 0) {
+  if (blockers.size === 0 && unimportableItemProblems({ items: [deriveImportItem(item, graphSkill, resolvedCal)] }).length > 0) {
     blockers.add("import_guard_refused");
   }
 
@@ -417,7 +492,7 @@ export function importBlockersOf({ item, contentSha256, graphSkill, reviews, his
   ) {
     blockers.add("reviews_not_independent");
   }
-  if (withdrawingDecisions(reviews).length > 0 || hashWithdrawnInHistory(contentSha256, history)) {
+  if (withdrawingDecisions(reviews).length > 0 || hashWithdrawnInHistory(hash, history)) {
     blockers.add("content_rejected_or_revised");
   }
   return [...blockers].sort(byCodepoint);
@@ -477,10 +552,11 @@ function carriedState(previous, contentSha256) {
   };
 }
 
-function buildEntry(item, bank, graphIndex, previous) {
+function buildEntry(item, bank, graphIndex, previous, calibrationByItem = null) {
   const contentSha256 = itemContentSha256(item);
   const { graphSkill, reason } = resolveGraphSkill(item.skillId, graphIndex);
   const state = carriedState(previous, contentSha256);
+  const resolvedCal = effectiveCalibration(item, contentSha256, calibrationByItem);
   return {
     itemKey: item.itemKey,
     contentSha256,
@@ -491,13 +567,14 @@ function buildEntry(item, bank, graphIndex, previous) {
     difficulty: item.difficulty,
     evidenceStatement: item.evidenceStatement,
     responseKind: responseKindOf(item),
+    calibrationStatus: calibrationStatusOf(resolvedCal),
     contentReview: { status: bank.status, reviewer: item.reviewer ?? null },
     importDecision: state.importDecision,
     reviews: state.reviews,
     supersedes: state.supersedes,
     supersededBy: null,
     history: state.history,
-    importBlockers: importBlockersOf({ item, contentSha256, graphSkill, reviews: state.reviews, history: state.history }),
+    importBlockers: importBlockersOf({ item, contentSha256, graphSkill, reviews: state.reviews, history: state.history, calibration: resolvedCal }),
   };
 }
 
@@ -523,6 +600,14 @@ function responseKindCounts(entries) {
   const counts = zeroCounts(RESPONSE_KINDS);
   for (const entry of entries) {
     if (Object.hasOwn(counts, entry.responseKind)) counts[entry.responseKind] += 1;
+  }
+  return counts;
+}
+
+function calibrationStatusCounts(entries) {
+  const counts = zeroCounts(CALIBRATION_STATES);
+  for (const entry of entries) {
+    if (Object.hasOwn(counts, entry.calibrationStatus)) counts[entry.calibrationStatus] += 1;
   }
   return counts;
 }
@@ -560,7 +645,7 @@ function buildPools(entriesBySubject) {
  * Returns `{ files, index, entries }` — `files` maps each file name to its
  * exact text.
  */
-export function buildHandoff({ bank, graphIndex, release = DEFAULT_RELEASE, previous = null }) {
+export function buildHandoff({ bank, graphIndex, release = DEFAULT_RELEASE, previous = null, calibrationByItem = null }) {
   if (!isRecord(bank) || !Array.isArray(bank.items)) throw new Error("buildHandoff: bank must carry an items array");
   const previousEntries = previous?.entries ?? new Map();
   const previousRetired = new Map((previous?.retired ?? []).map((record) => [record.itemKey, record]));
@@ -571,7 +656,7 @@ export function buildHandoff({ bank, graphIndex, release = DEFAULT_RELEASE, prev
     liveKeys.add(item.itemKey);
     // An item that returns after being retired resumes from its retired record.
     const before = previousEntries.get(item.itemKey) ?? previousRetired.get(item.itemKey) ?? null;
-    const entry = buildEntry(item, bank, graphIndex, before);
+    const entry = buildEntry(item, bank, graphIndex, before, calibrationByItem);
     if (!entriesBySubject.has(item.subject)) entriesBySubject.set(item.subject, []);
     entriesBySubject.get(item.subject).push(entry);
   }
@@ -601,6 +686,7 @@ export function buildHandoff({ bank, graphIndex, release = DEFAULT_RELEASE, prev
       sha256: sha256Hex(files[file]),
       items: entries.length,
       byDecision: decisionCounts(entries),
+      byCalibrationStatus: calibrationStatusCounts(entries),
       byBlocker: blockerCounts(entries),
     });
     all.push(...entries);
@@ -621,6 +707,7 @@ export function buildHandoff({ bank, graphIndex, release = DEFAULT_RELEASE, prev
       items: all.length,
       byDecision,
       byResponseKind: responseKindCounts(all),
+      byCalibrationStatus: calibrationStatusCounts(all),
       byBlocker: blockerCounts(all),
       acceptedForImport: byDecision.accepted,
     },
@@ -914,7 +1001,7 @@ function acceptedItemFitProblems(derived) {
 }
 
 const DERIVED_ENTRY_FIELDS = Object.freeze([
-  "skillId", "graphSkill", "graphSkillReason", "gradeBand", "difficulty", "evidenceStatement", "responseKind", "contentReview",
+  "skillId", "graphSkill", "graphSkillReason", "gradeBand", "difficulty", "evidenceStatement", "responseKind", "calibrationStatus", "contentReview",
 ]);
 
 /**
@@ -923,20 +1010,27 @@ const DERIVED_ENTRY_FIELDS = Object.freeze([
  * and the import workflow — so an invalid revision is refused identically
  * everywhere.
  *
- *   files       { "<file name>": "<text>" } for every file in the handoff directory
- *   bank        the bank as scripts/curriculum/item-bank-v3.mjs reassembles it
- *   graphIndex  buildSeedGraphIndex(SEED_GRAPHS, normalizeCurriculumSkillId)
+ *   files             { "<file name>": "<text>" } for every file in the handoff directory
+ *   bank              the bank as scripts/curriculum/item-bank-v3.mjs reassembles it
+ *   graphIndex        buildSeedGraphIndex(SEED_GRAPHS, normalizeCurriculumSkillId)
+ *   calibrationFiles  optional { "<file name>": "<text>" } for the calibration artifact directory
  *
  * Returns `{ problems, handoff, accepted, report }`. `accepted` pairs each
  * accepted entry with its live item and is meaningful only when `problems`
  * is empty.
  */
-export function validateHandoff({ files: rawFiles, bank, graphIndex }) {
+export function validateHandoff({ files: rawFiles, bank, graphIndex, calibrationFiles = null }) {
   const files = withUnixNewlines(rawFiles);
   const { handoff, problems } = parseHandoffFiles(files);
   if (!isRecord(bank) || !Array.isArray(bank.items)) return finish(["bank: must carry an items array"], handoff, [], bank);
   if (!handoff) return finish(problems, null, [], bank);
   const { index } = handoff;
+
+  const calResult = calibrationFiles ? validateCalibrationArtifact({ files: calibrationFiles, bank }) : null;
+  if (calResult && calResult.problems.length > 0) {
+    for (const p of calResult.problems) problems.push(`calibration: ${p}`);
+  }
+  const calibrationByItem = calResult ? calResult.byItemKey : null;
 
   if (bank.bankId !== HANDOFF_BANK_ID) problems.push(`bank: bankId must be ${HANDOFF_BANK_ID} (got ${JSON.stringify(bank.bankId ?? null)})`);
   if (index.bankId !== bank.bankId) problems.push(`${HANDOFF_INDEX_FILE}: bankId must be ${bank.bankId}`);
@@ -982,6 +1076,7 @@ export function validateHandoff({ files: rawFiles, bank, graphIndex }) {
     for (const key of Object.keys(record)) if (!RETIRED_FIELDS.includes(key)) problems.push(`${record.itemKey}: retired record has an unexpected field ${key}`);
   }
 
+  const calOk = !calResult || calResult.problems.length === 0;
   const accepted = [];
   for (const [itemKey, entry] of handoff.entries) {
     const item = itemsByKey.get(itemKey);
@@ -999,6 +1094,8 @@ export function validateHandoff({ files: rawFiles, bank, graphIndex }) {
       );
     }
 
+    const resolvedCal = effectiveCalibration(item, liveHash, calibrationByItem);
+
     // Derived fields are recomputed, never trusted.
     const { graphSkill, reason } = resolveGraphSkill(item.skillId, graphIndex);
     const expected = {
@@ -1009,9 +1106,11 @@ export function validateHandoff({ files: rawFiles, bank, graphIndex }) {
       difficulty: item.difficulty,
       evidenceStatement: item.evidenceStatement,
       responseKind: responseKindOf(item),
+      calibrationStatus: calibrationStatusOf(resolvedCal),
       contentReview: { status: bank.status, reviewer: item.reviewer ?? null },
     };
     for (const field of DERIVED_ENTRY_FIELDS) {
+      if (field === "calibrationStatus" && !calOk) continue;
       if (!sameJson(entry[field], expected[field])) {
         say(`${field} is ${JSON.stringify(entry[field] ?? null)}, but the bank and seed graphs give ${JSON.stringify(expected[field])}`);
       }
@@ -1019,26 +1118,26 @@ export function validateHandoff({ files: rawFiles, bank, graphIndex }) {
     if (!gradeGroupOf(item.gradeBand)) say(`gradeBand ${JSON.stringify(item.gradeBand ?? null)} belongs to no pool grade group`);
 
     for (const problem of historyProblems(entry)) say(problem);
-    const blockers = importBlockersOf({ item, contentSha256: liveHash, graphSkill, reviews: entry.reviews, history: entry.history });
-    if (!sameJson(entry.importBlockers, blockers)) {
+    const blockers = importBlockersOf({ item, contentSha256: liveHash, graphSkill, reviews: entry.reviews, history: entry.history, calibration: resolvedCal });
+    if (calOk && !sameJson(entry.importBlockers, blockers)) {
       say(`importBlockers is ${JSON.stringify(entry.importBlockers ?? null)}, but the item computes ${JSON.stringify(blockers)}`);
     }
     for (const problem of decisionProblems(entry, blockers)) say(problem);
 
-    if (entry.importDecision === "accepted" && hashMatches) {
-      const derived = deriveImportItem(item, graphSkill);
+    if (entry.importDecision === "accepted" && hashMatches && calOk) {
+      const derived = deriveImportItem(item, graphSkill, resolvedCal);
       // The same guard the v1 / v2 import runs, before anything is written.
       for (const problem of unimportableItemProblems({ items: [derived] })) problems.push(`${problem} (accepted)`);
       for (const problem of acceptedItemFitProblems(derived)) say(problem);
-      accepted.push({ entry, item, graphSkill });
+      accepted.push({ entry, item, graphSkill, calibration: resolvedCal });
     }
   }
 
   // The index and the files must be exactly what the generator writes for
   // this bank and these human-entered fields: a hand-edited count, pool label,
   // blocker list or digest is drift, and it cannot accept anything.
-  if (isRecord(release) && nonblank(release.id)) {
-    const rebuilt = buildHandoff({ bank, graphIndex, release, previous: handoff });
+  if (isRecord(release) && nonblank(release.id) && calOk) {
+    const rebuilt = buildHandoff({ bank, graphIndex, release, previous: handoff, calibrationByItem });
     for (const pool of Array.isArray(index.pools) ? index.pools : []) {
       const scope = pool?.scope;
       const twin = rebuilt.index.pools.find((p) => p.scope.subject === scope?.subject && p.scope.gradeGroup === scope?.gradeGroup);
@@ -1095,6 +1194,7 @@ export function handoffReport({ handoff, bank, problems = [] }) {
         subject,
         items: members.length,
         byResponseKind: responseKindCounts(members),
+        byCalibrationStatus: calibrationStatusCounts(members),
         byDecision: decisionCounts(members),
         byBlocker: blockerCounts(members),
       });
@@ -1105,6 +1205,7 @@ export function handoffReport({ handoff, bank, problems = [] }) {
         gradeGroup: group.id,
         items: members.length,
         byResponseKind: responseKindCounts(members),
+        byCalibrationStatus: calibrationStatusCounts(members),
         byDecision: decisionCounts(members),
         byBlocker: blockerCounts(members),
       });
@@ -1131,6 +1232,7 @@ export function handoffReport({ handoff, bank, problems = [] }) {
       items: entries.length,
       byDecision,
       byResponseKind: responseKindCounts(entries),
+      byCalibrationStatus: calibrationStatusCounts(entries),
       byBlocker: blockerCounts(entries),
       acceptedForImport: byDecision.accepted,
       readyButNotAccepted: entries.filter((entry) => entry.importDecision !== "accepted" && (entry.importBlockers ?? []).length === 0).length,
@@ -1172,6 +1274,9 @@ export function formatReport(report) {
   lines.push("");
   lines.push(`items ${t.items}: ` + IMPORT_DECISIONS.map((d) => `${d} ${t.byDecision[d]}`).join(", "));
   lines.push(`response kind: ` + RESPONSE_KINDS.map((k) => `${k} ${t.byResponseKind[k]}`).join(", "));
+  if (t.byCalibrationStatus) {
+    lines.push(`calibration status: ` + CALIBRATION_STATES.map((s) => `${s} ${t.byCalibrationStatus[s]}`).join(", "));
+  }
   lines.push(`ready (no blocker) but not accepted: ${t.readyButNotAccepted}; retired records: ${report.retired}`);
   lines.push("");
   lines.push("by import blocker (items carrying it — an item usually carries several):");
@@ -1226,14 +1331,14 @@ export function deriveImportBank(result, { withdrawReview = false } = {}) {
 
   const reviewers = new Set();
   let latest = null;
-  const items = accepted.map(({ entry, item, graphSkill }) => {
+  const items = accepted.map(({ entry, item, graphSkill, calibration }) => {
     const records = entry.reviews.filter((r) => r.decision === "accepted");
     for (const record of records) {
       reviewers.add(record.reviewerId);
       if (latest === null || reviewInstant(record.reviewedAt) > reviewInstant(latest)) latest = record.reviewedAt;
     }
     return {
-      ...deriveImportItem(item, graphSkill),
+      ...deriveImportItem(item, graphSkill, calibration),
       review: withdrawReview
         ? { status: "pending_human_review", withdrawn: true, source: HANDOFF_SCHEMA, release: release.id, contentSha256: entry.contentSha256 }
         : { status: "approved", source: HANDOFF_SCHEMA, release: release.id, contentSha256: entry.contentSha256, reviews: clone(records) },

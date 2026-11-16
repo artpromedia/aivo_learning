@@ -1,0 +1,295 @@
+{
+  "schema": "aivo.assessment-bank-v3.calibration/1",
+  "bankId": "assessment-bank-v3",
+  "bankContentSha256": "8d764a98d813b539d01d2a7f4b37f5e09ff03b516db91b76693e41d5a6f97861",
+  "methodSpec": {
+    "sourceBank": "packages/item-bank/data/assessment-bank-v2.json",
+    "method": "authored_provisional",
+    "baseGradeOrdinal": 4,
+    "gradeSlope": 0.55,
+    "difficultyOffsets": {
+      "easier": -0.3,
+      "on_level": 0,
+      "harder": 0.3
+    },
+    "discriminationByDifficulty": {
+      "easier": 1,
+      "on_level": 1.1,
+      "harder": 1.2
+    },
+    "mcGuessing": 0.2,
+    "constructedGuessing": 0,
+    "formula": "b = round2((gradeOrdinal - 4) * 0.55 + offset); a = {easier: 1.0, on_level: 1.1, harder: 1.2}[difficulty]; c = responseKind === 'multiple_choice' ? 0.2 : 0"
+  },
+  "shards": [
+    {
+      "subject": "art",
+      "file": "art.json",
+      "sha256": "5991729121c127318dd425724260ad40636cf6a9bf423fd79a76fff9caceefcd",
+      "items": 687,
+      "provisionallyCalibrated": 687,
+      "fieldCalibrated": 0,
+      "zeroSample": 687,
+      "byCalibrationMethod": {
+        "authored_provisional": 687
+      },
+      "byResponseKind": {
+        "constructed": 687,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "coding",
+      "file": "coding.json",
+      "sha256": "c7c05c6cf671f8f12997444c998f19dcd4dad5ebd43f4257da7ae881527925af",
+      "items": 747,
+      "provisionallyCalibrated": 747,
+      "fieldCalibrated": 0,
+      "zeroSample": 747,
+      "byCalibrationMethod": {
+        "authored_provisional": 747
+      },
+      "byResponseKind": {
+        "constructed": 747,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "engineering",
+      "file": "engineering.json",
+      "sha256": "7658d6c275ee846ad32e3f4aba544919afca9cffa82ade3f069977370981e636",
+      "items": 360,
+      "provisionallyCalibrated": 360,
+      "fieldCalibrated": 0,
+      "zeroSample": 360,
+      "byCalibrationMethod": {
+        "authored_provisional": 360
+      },
+      "byResponseKind": {
+        "constructed": 360,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "executive-function",
+      "file": "executive-function.json",
+      "sha256": "a30534700762a0084e4e729ff6d7a0a4f3a43a4418ebb24b3df913c2e526ce72",
+      "items": 546,
+      "provisionallyCalibrated": 546,
+      "fieldCalibrated": 0,
+      "zeroSample": 546,
+      "byCalibrationMethod": {
+        "authored_provisional": 546
+      },
+      "byResponseKind": {
+        "constructed": 546,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "geography",
+      "file": "geography.json",
+      "sha256": "5f172532634494d77ea00da9dadfda25d23da159941ac8ca3de1d0b1064244f7",
+      "items": 702,
+      "provisionallyCalibrated": 702,
+      "fieldCalibrated": 0,
+      "zeroSample": 702,
+      "byCalibrationMethod": {
+        "authored_provisional": 702
+      },
+      "byResponseKind": {
+        "constructed": 702,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "life",
+      "file": "life.json",
+      "sha256": "7cb8d8f77af489b078e59fd5590d59d6dd168a4159f58980e537e3fc8fcefd02",
+      "items": 837,
+      "provisionallyCalibrated": 837,
+      "fieldCalibrated": 0,
+      "zeroSample": 837,
+      "byCalibrationMethod": {
+        "authored_provisional": 837
+      },
+      "byResponseKind": {
+        "constructed": 837,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "math",
+      "file": "math.json",
+      "sha256": "2092c6f47aff4e177306f3d8b6cac915abf910aba6632e88c7a0c39fe42a72d8",
+      "items": 3003,
+      "provisionallyCalibrated": 3003,
+      "fieldCalibrated": 0,
+      "zeroSample": 3003,
+      "byCalibrationMethod": {
+        "authored_provisional": 3003
+      },
+      "byResponseKind": {
+        "constructed": 2928,
+        "multiple_choice": 75
+      }
+    },
+    {
+      "subject": "music",
+      "file": "music.json",
+      "sha256": "a816117b800972d2ec09614d6544e2a72798887f760bb212954e7c91e5c11b98",
+      "items": 666,
+      "provisionallyCalibrated": 666,
+      "fieldCalibrated": 0,
+      "zeroSample": 666,
+      "byCalibrationMethod": {
+        "authored_provisional": 666
+      },
+      "byResponseKind": {
+        "constructed": 665,
+        "multiple_choice": 1
+      }
+    },
+    {
+      "subject": "physical-education",
+      "file": "physical-education.json",
+      "sha256": "9ac9e0c281d471394c7677e5ee5ba744e5d03bef937b3327870787f362df03a9",
+      "items": 597,
+      "provisionallyCalibrated": 597,
+      "fieldCalibrated": 0,
+      "zeroSample": 597,
+      "byCalibrationMethod": {
+        "authored_provisional": 597
+      },
+      "byResponseKind": {
+        "constructed": 594,
+        "multiple_choice": 3
+      }
+    },
+    {
+      "subject": "reading",
+      "file": "reading.json",
+      "sha256": "ce6f34984b8b4aff55b7836e40342ad3073ad864b6f80f445bc63e1aefa4e392",
+      "items": 2574,
+      "provisionallyCalibrated": 2574,
+      "fieldCalibrated": 0,
+      "zeroSample": 2574,
+      "byCalibrationMethod": {
+        "authored_provisional": 2574
+      },
+      "byResponseKind": {
+        "constructed": 2562,
+        "multiple_choice": 12
+      }
+    },
+    {
+      "subject": "science",
+      "file": "science.json",
+      "sha256": "1402695fac6ca71ba95d042e1749f7c3adf89897687a271a5a6d486ac32371c2",
+      "items": 1287,
+      "provisionallyCalibrated": 1287,
+      "fieldCalibrated": 0,
+      "zeroSample": 1287,
+      "byCalibrationMethod": {
+        "authored_provisional": 1287
+      },
+      "byResponseKind": {
+        "constructed": 1287,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "social",
+      "file": "social.json",
+      "sha256": "36ceaa3c150def4243c16e2589c66ff88476609b6d724d93b768cd12dd80ffd9",
+      "items": 984,
+      "provisionallyCalibrated": 984,
+      "fieldCalibrated": 0,
+      "zeroSample": 984,
+      "byCalibrationMethod": {
+        "authored_provisional": 984
+      },
+      "byResponseKind": {
+        "constructed": 950,
+        "multiple_choice": 34
+      }
+    },
+    {
+      "subject": "social-studies",
+      "file": "social-studies.json",
+      "sha256": "6416179d4574250455bf47b570151fbf051617f65f6f56ccf31caabf5da6b7d4",
+      "items": 2514,
+      "provisionallyCalibrated": 2514,
+      "fieldCalibrated": 0,
+      "zeroSample": 2514,
+      "byCalibrationMethod": {
+        "authored_provisional": 2514
+      },
+      "byResponseKind": {
+        "constructed": 2441,
+        "multiple_choice": 73
+      }
+    },
+    {
+      "subject": "speech",
+      "file": "speech.json",
+      "sha256": "db364510ee077685d0d4d08ae0df48efa0199620b0923b2832a5f384263162ad",
+      "items": 684,
+      "provisionallyCalibrated": 684,
+      "fieldCalibrated": 0,
+      "zeroSample": 684,
+      "byCalibrationMethod": {
+        "authored_provisional": 684
+      },
+      "byResponseKind": {
+        "constructed": 681,
+        "multiple_choice": 3
+      }
+    },
+    {
+      "subject": "world-languages",
+      "file": "world-languages.json",
+      "sha256": "38b586d44506bd2850a0f97a253bc4732428225ba619dc57cb47252adcfb0888",
+      "items": 606,
+      "provisionallyCalibrated": 606,
+      "fieldCalibrated": 0,
+      "zeroSample": 606,
+      "byCalibrationMethod": {
+        "authored_provisional": 606
+      },
+      "byResponseKind": {
+        "constructed": 606,
+        "multiple_choice": 0
+      }
+    },
+    {
+      "subject": "writing",
+      "file": "writing.json",
+      "sha256": "dcf72ce8c7378f4e6a03ee3864429ec92d6da117a9886b9184c66f608851764f",
+      "items": 2016,
+      "provisionallyCalibrated": 2016,
+      "fieldCalibrated": 0,
+      "zeroSample": 2016,
+      "byCalibrationMethod": {
+        "authored_provisional": 2016
+      },
+      "byResponseKind": {
+        "constructed": 2016,
+        "multiple_choice": 0
+      }
+    }
+  ],
+  "totals": {
+    "items": 18810,
+    "provisionallyCalibrated": 18810,
+    "fieldCalibrated": 0,
+    "zeroSample": 18810,
+    "byCalibrationMethod": {
+      "authored_provisional": 18810
+    },
+    "byResponseKind": {
+      "constructed": 18609,
+      "multiple_choice": 201
+    }
+  }
+}

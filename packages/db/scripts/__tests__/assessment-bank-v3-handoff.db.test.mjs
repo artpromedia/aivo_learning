@@ -42,6 +42,7 @@ import {
   handoffBankVersion,
   parseHandoffFiles,
 } from "../lib/assessment-bank-v3-handoff.mjs";
+import { buildCalibrationArtifact } from "../lib/assessment-bank-v3-calibration.mjs";
 import { bankV3Files } from "../../../../scripts/curriculum/item-bank-v3.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -317,4 +318,43 @@ test("revocation: --withdraw-review takes the frozen version to pending_review, 
   assert.notEqual(refused.status, 0, output(refused));
   assert.match(output(refused), /is frozen with a different content hash; publish a new version/);
   assert.deepEqual(await itemRows(original.version), rows);
+});
+
+test("an accepted item without inline IRT imports parameters from the verified sibling calibration artifact", { skip }, async () => {
+  const bareItem = { ...bank.items[0] };
+  delete bareItem.irt;
+  delete bareItem.calibrationMethod;
+  delete bareItem.calibrationSampleSize;
+  const bareBank = { ...bank, items: [bareItem] };
+  const cal = buildCalibrationArtifact({ bank: bareBank });
+  const calibrationByItem = new Map(cal.entries.map((e) => [e.itemKey, e]));
+  const rel = release("cal");
+  const fresh = buildHandoff({ bank: bareBank, graphIndex, release: rel, calibrationByItem });
+  const previous = parseHandoffFiles(fresh.files).handoff;
+  previous.entries.set(bareItem.itemKey, { ...previous.entries.get(bareItem.itemKey), ...ACCEPT });
+  const built = buildHandoff({ bank: bareBank, graphIndex, release: rel, previous, calibrationByItem });
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "v3-handoff-cal-db-"));
+  const bankDir = path.join(dir, "bank");
+  const calDir = path.join(dir, "bank-calibration");
+  const outDir = path.join(dir, "handoff");
+  for (const d of [bankDir, calDir, outDir]) fs.mkdirSync(d);
+  for (const [name, text] of Object.entries(bankV3Files(bareBank))) fs.writeFileSync(path.join(bankDir, name), text);
+  for (const [name, text] of Object.entries(cal.files)) fs.writeFileSync(path.join(calDir, name), text);
+  for (const [name, text] of Object.entries(built.files)) fs.writeFileSync(path.join(outDir, name), text);
+  const version = handoffBankVersion(rel.id);
+  created.add(version);
+
+  const imported = runV3(outDir, bankDir);
+  assert.equal(imported.status, 0, output(imported));
+  const row = await versionRow(version);
+  assert.equal(row.frozen, true);
+  assert.equal(row.review_state, "approved");
+  const [item] = await itemRows(version);
+  // Grade 1 easier => baseB = (1-4)*0.55 = -1.65, offset = -0.30 => -1.95; a = 1.0, c = 0.2.
+  assert.equal(item.irt_a, 1.0);
+  assert.equal(item.irt_b, -1.95);
+  assert.equal(item.irt_c, 0.2);
+  assert.equal(item.calibration_method, "authored_provisional");
+  assert.equal(item.calibration_sample_size, 0);
 });

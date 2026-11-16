@@ -143,13 +143,15 @@ test("generation writes one all-candidate entry per bank item, deterministically
   const easier = ws.entry("math", KEY.easier);
   assert.deepEqual(Object.keys(easier), [
     "itemKey", "contentSha256", "skillId", "graphSkill", "graphSkillReason", "gradeBand", "difficulty", "evidenceStatement",
-    "responseKind", "contentReview", "importDecision", "reviews", "supersedes", "supersededBy", "history", "importBlockers",
+    "responseKind", "calibrationStatus", "contentReview", "importDecision", "reviews", "supersedes", "supersededBy", "history", "importBlockers",
   ]);
   assert.equal(easier.contentSha256, itemContentSha256(fixtureBank().items[0]));
+  assert.equal(easier.calibrationStatus, "provisionally_calibrated");
   assert.deepEqual(easier.graphSkill, { id: SKILL, graphId: "fixture-graph-math", graphStatus: "reviewed" });
   assert.deepEqual([easier.importDecision, easier.reviews, easier.supersedes, easier.supersededBy, easier.history], ["candidate", [], null, null, []]);
   assert.deepEqual(easier.importBlockers, ["no_assessment_reviewer_adjudication", "no_subject_specialist_review"]);
   assert.equal(ws.entry("writing", KEY.writing).responseKind, "constructed");
+  assert.equal(ws.entry("writing", KEY.writing).calibrationStatus, "uncalibrated");
   // One entry per line: a decision changes one line of its shard.
   assert.equal(readFileSync(join(ws.outDir, "math.json"), "utf8").split("\n").filter((line) => line.startsWith('    {"itemKey"')).length, 2);
 
@@ -363,6 +365,7 @@ test("the tracked handoff is in sync with the tracked bank: 18,810 candidates, n
   assert.equal(index.totals.items, 18810);
   assert.deepEqual(index.totals.byDecision, { candidate: 18810, accepted: 0, revised: 0, rejected: 0 });
   assert.deepEqual(index.totals.byResponseKind, { constructed: 18609, multiple_choice: 201 });
+  assert.deepEqual(index.totals.byCalibrationStatus, { provisionally_calibrated: 18810, field_calibrated: 0, uncalibrated: 0 });
   assert.equal(index.totals.acceptedForImport, 0);
   assert.equal(index.shards.length, 16);
   assert.equal(index.shards.reduce((sum, shard) => sum + shard.items, 0), 18810);
@@ -379,9 +382,10 @@ test("the tracked handoff is in sync with the tracked bank: 18,810 candidates, n
       entries += 1;
       assert.deepEqual(entry.graphSkill, { id: entry.skillId, graphId: realGraphs.get(entry.skillId).graphId, graphStatus: realGraphs.get(entry.skillId).graphStatus });
       assert.notEqual(entry.graphSkill.graphStatus, "draft");
+      assert.equal(entry.calibrationStatus, "provisionally_calibrated");
       assert.equal(entry.importDecision, "candidate");
       assert.deepEqual(entry.reviews, []);
-      assert.ok(entry.importBlockers.includes("no_irt_parameters") && entry.importBlockers.includes("no_subject_specialist_review") && entry.importBlockers.includes("no_assessment_reviewer_adjudication"));
+      assert.ok(!entry.importBlockers.includes("no_irt_parameters") && entry.importBlockers.includes("no_subject_specialist_review") && entry.importBlockers.includes("no_assessment_reviewer_adjudication"));
     }
   }
   assert.equal(entries, 18810);
@@ -406,8 +410,9 @@ test("the tracked handoff CLI: --check passes and --report prints the current co
   for (const line of [
     /items 18810: candidate 18810, accepted 0, revised 0, rejected 0/,
     /response kind: constructed 18609, multiple_choice 201/,
+    /calibration status: provisionally_calibrated 18810, field_calibrated 0, uncalibrated 0/,
     /constructed_response_not_storable\s+18609\s+owner: assessment owner/,
-    /no_irt_parameters\s+18810\s+owner: assessment owner/,
+    /no_irt_parameters\s+0\s+owner: assessment owner/,
     /no_subject_specialist_review\s+18810\s+owner: curriculum subject specialists/,
     /no_assessment_reviewer_adjudication\s+18810\s+owner: assessment owner/,
     /subject_not_importable\s+684\s+owner: assessment owner/,

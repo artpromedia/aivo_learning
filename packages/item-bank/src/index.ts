@@ -99,6 +99,26 @@ export {
   type CalibrationOptions,
 } from "./calibration.js";
 
+// K12-7 — MLE 2-PL/3-PL item calibration, diagnostics, and Mean/Sigma anchor linking.
+export {
+  IRT_CALIBRATION_PIPELINE_VERSION,
+  DEFAULT_MIN_CALIBRATION_SAMPLE_SIZE,
+  irtProbability,
+  fitSingleItemMle,
+  fitBankItemsMle,
+  linkScaleMeanSigma,
+  applyScaleLink,
+  type IrtObservation,
+  type IrtCalibrationTarget,
+  type FitFlag,
+  type MleFitOptions,
+  type FittedIrtItem,
+  type InsufficientCalibrationItem,
+  type BankMleCalibrationResult,
+  type AnchorItemPair,
+  type MeanSigmaLinkResult,
+} from "./irt-calibration.js";
+
 // Sprint 3 — surface-type routability check (mirror of SurfaceRouter coverage).
 export { ROUTABLE_SURFACE_TYPES } from "./validate.js";
 
