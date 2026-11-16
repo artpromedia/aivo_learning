@@ -371,6 +371,7 @@ import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesso
 import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
 import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
+  alignmentWithGovernedPlacements,
   brainStateSeqOf,
   completeAdaptiveLessonPlan,
   persistAdaptiveLessonPlan,
@@ -900,12 +901,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(desc(brainStates.version))
       .limit(1);
-    const consentReady = Boolean(
-      tutorsBrainRow &&
-        (!tutorsBrainRow.approvalStatus ||
-          tutorsBrainRow.approvalStatus === "approved" ||
-          tutorsBrainRow.approvalStatus === "amended"),
-    );
+    // K12-7 (trace drift D-3 / D-4): the SAME typed governing-profile lookup
+    // /prepare runs before it plans. Two of its outcomes change what the
+    // serve does, so the projection reads them too:
+    //   - `authority_withdrawn` (consent withdrawn/expired, guardian asked
+    //     for changes): /prepare answers `missing_brain` and creates no
+    //     session, so the hub may not offer the lesson — it is locked with
+    //     `consent_required`, the gate the family has to reopen;
+    //   - `approved`: the revision's per-subject academicPlacements are laid
+    //     over the delivery levels exactly as the planner lays them, so the
+    //     hub's band and next lesson are the ones the serve will plan.
+    // A failed read (`temporarily_unavailable`) keeps the projection on the
+    // stored alignment: /prepare answers a retryable 503 there, and the hub
+    // must not invent a lock or a placement from a read it could not make.
+    const tutorsProfileLookup = await lookupGoverningProfile(db, { tenantId: access.tenantId, learnerId });
+    const governedPlacementsNow =
+      tutorsProfileLookup.status === "approved"
+        ? ((tutorsProfileLookup.revision.academicPlacements ?? null) as Parameters<typeof alignmentWithGovernedPlacements>[1])
+        : null;
+    const consentReady =
+      tutorsProfileLookup.status !== "authority_withdrawn" &&
+      Boolean(
+        tutorsBrainRow &&
+          (!tutorsBrainRow.approvalStatus ||
+            tutorsBrainRow.approvalStatus === "approved" ||
+            tutorsBrainRow.approvalStatus === "amended"),
+      );
     const [tutorsProfileRow] = await db
       .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
       .from(learnerProfiles)
@@ -994,7 +1015,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const baseInput = {
           tutorSlug: slug,
           subject: shellDef.subject,
-          learner: { gradeLevel: learnerRow.gradeLevel ?? null, curriculumAlignment: alignment },
+          // D-3: the band is resolved from the alignment the planner uses —
+          // stored levels with the governed placements laid over them. The
+          // placement probe below keeps reading the STORED statuses, as
+          // /prepare does.
+          learner: {
+            gradeLevel: learnerRow.gradeLevel ?? null,
+            curriculumAlignment: alignmentWithGovernedPlacements(alignment, governedPlacementsNow) as Record<string, unknown>,
+          },
           masteredSkillIds: evidence.masteredSkillIds,
           hasEvidence: evidence.hasEvidence,
           evidenceFingerprint: evidence.fingerprint,
@@ -7168,7 +7196,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // mastery, bridge skills never credit the standard, and access-signal
         // failures are recorded as barriers, not low ability.
         if (planRow) {
-          const target = (planRow.targetStandard ?? {}) as { standardCode?: string; targetGrade?: string };
+          const target = (planRow.targetStandard ?? {}) as {
+            standardCode?: string;
+            targetGrade?: string;
+            targetStatus?: string;
+            creditsTargetGrade?: boolean;
+          };
+          // K12-7 (trace defect D-1): the plan target's standard is credited
+          // only when the SERVED lesson taught that target. An unbound serve
+          // (no authored lesson teaches the plan's target, so an in-band
+          // lesson was served as labelled practice) and an open-topic serve
+          // taught something else; a `bridge_only` plan credits no standard
+          // at all (R02: its masteryEvidencePlan carries none). The evidence
+          // row is still written for the served lesson's OWN graph skill —
+          // only the claim against the untaught standard is withheld.
+          // Sessions prepared before `servedRole` / `targetStatus` existed
+          // read undefined here and keep the previous stamping.
+          const servedRoleAtCompletion = shellData.servedRole ?? null;
+          const targetStandardTaught =
+            servedRoleAtCompletion !== "unbound" &&
+            servedRoleAtCompletion !== "open_topic" &&
+            !(target.targetStatus === "bridge_only" && target.creditsTargetGrade === false);
           const bridgeSkillIds = new Set(
             ((planRow.prerequisiteBridge ?? []) as Array<{ skillId?: string }>)
               .map((b) => b.skillId)
@@ -7208,7 +7256,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lessonSessionId: sessionId,
             subject: row.subject,
             targetGrade: target.targetGrade ?? null,
-            standardCode: target.standardCode ?? null,
+            standardCode: targetStandardTaught ? (target.standardCode ?? null) : null,
             scaffoldRung: planRow.scaffoldStart ?? 1,
             bridgeSkillIds,
             accessibilityFallbackEvents,

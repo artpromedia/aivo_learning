@@ -379,38 +379,54 @@ export function breakPreviewGoal(text: string): string {
  * placed learner, even when the skill walk has nothing new (the caller then
  * reinforces the authored skill under the same plan).
  */
-export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdaptiveLesson | null {
-  let effectiveAlignment: unknown = input.alignment;
-  if (input.academicPlacements && typeof input.academicPlacements === "object") {
-    const baseAlignment =
-      input.alignment && typeof input.alignment === "object"
-        ? ({ ...(input.alignment as Record<string, unknown>) } as Record<string, unknown>)
-        : {};
-    const baseLevels =
-      baseAlignment.delivery_levels && typeof baseAlignment.delivery_levels === "object"
-        ? ({ ...(baseAlignment.delivery_levels as Record<string, unknown>) } as Record<string, unknown>)
-        : {};
-    const baseStatuses =
-      baseAlignment.delivery_levels_status && typeof baseAlignment.delivery_levels_status === "object"
-        ? ({ ...(baseAlignment.delivery_levels_status as Record<string, unknown>) } as Record<string, unknown>)
-        : {};
-    let overlaid = false;
-    for (const [rawKey, placement] of Object.entries(input.academicPlacements)) {
-      const key = canonicalSubjectKey(rawKey) ?? rawKey;
-      const rawLevel = placement?.currentInstructionalLevel;
-      if (typeof rawLevel !== "string" || rawLevel.includes(".")) continue;
-      const band = normalizeGradeBand(rawLevel);
-      if (!band) continue;
-      baseLevels[key] = band;
-      baseStatuses[key] = "placed";
-      overlaid = true;
-    }
-    if (overlaid) {
-      baseAlignment.delivery_levels = baseLevels;
-      baseAlignment.delivery_levels_status = baseStatuses;
-      effectiveAlignment = baseAlignment;
-    }
+/**
+ * The alignment the planner actually resolves grade targets from: the stored
+ * `curriculum_alignment` with the approved governing revision's per-subject
+ * `academicPlacements` laid over its delivery levels (a whole-band
+ * `currentInstructionalLevel` becomes that subject's delivery band, status
+ * `placed`). Returns the input untouched when nothing is overlaid.
+ *
+ * Exported (K12-7, trace drift D-3) so the `/tutors` readiness projection
+ * resolves the SAME band as `/prepare`: before this was shared, a learner
+ * whose approved revision placed math at grade 3 was shown the grade-6 next
+ * lesson on the hub and served the grade-3 lesson.
+ */
+export function alignmentWithGovernedPlacements(
+  alignment: unknown,
+  academicPlacements: PlanAdaptiveLessonInput["academicPlacements"],
+): unknown {
+  if (!academicPlacements || typeof academicPlacements !== "object") return alignment;
+  const baseAlignment =
+    alignment && typeof alignment === "object"
+      ? ({ ...(alignment as Record<string, unknown>) } as Record<string, unknown>)
+      : {};
+  const baseLevels =
+    baseAlignment.delivery_levels && typeof baseAlignment.delivery_levels === "object"
+      ? ({ ...(baseAlignment.delivery_levels as Record<string, unknown>) } as Record<string, unknown>)
+      : {};
+  const baseStatuses =
+    baseAlignment.delivery_levels_status && typeof baseAlignment.delivery_levels_status === "object"
+      ? ({ ...(baseAlignment.delivery_levels_status as Record<string, unknown>) } as Record<string, unknown>)
+      : {};
+  let overlaid = false;
+  for (const [rawKey, placement] of Object.entries(academicPlacements)) {
+    const key = canonicalSubjectKey(rawKey) ?? rawKey;
+    const rawLevel = placement?.currentInstructionalLevel;
+    if (typeof rawLevel !== "string" || rawLevel.includes(".")) continue;
+    const band = normalizeGradeBand(rawLevel);
+    if (!band) continue;
+    baseLevels[key] = band;
+    baseStatuses[key] = "placed";
+    overlaid = true;
   }
+  if (!overlaid) return alignment;
+  baseAlignment.delivery_levels = baseLevels;
+  baseAlignment.delivery_levels_status = baseStatuses;
+  return baseAlignment;
+}
+
+export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdaptiveLesson | null {
+  const effectiveAlignment = alignmentWithGovernedPlacements(input.alignment, input.academicPlacements);
   const resolvedTargets = resolveGradeTargets({
     alignment: effectiveAlignment,
     learnerGradeLevel: input.learnerGradeLevel,

@@ -39,6 +39,13 @@ const template: ConceptContentBundle["template"] = {
   tutorSlug: "spark",
   version: 1,
   skillCode: `${CELLS_TARGET_SKILL_ID} — Plant and animal cell parts and their jobs`,
+  // K12-7 (trace defect D-2): the concept's target node id is the evidence
+  // key. Without it the session's evidence fell back to the DISPLAY skillCode
+  // above (graph-evidence.ts legacy key), which the planner's mastered set
+  // and prerequisite walk never read — so a completed concept lesson could
+  // not move the learner's state for this concept. Bridge steps already key
+  // their own evidence through `constructId`.
+  graphSkillIds: [CELLS_TARGET_SKILL_ID],
   difficultyBand: "on_grade",
   lesson: {
     title: "Plant and animal cells",

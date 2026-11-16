@@ -512,6 +512,69 @@ export interface PlanCompositionOptions {
    * /plan sets this; a learner/parent body never selects a band.
    */
   trustBodyGradeBand?: boolean;
+  /**
+   * K12-7: an objective the ROUTE holds from a trusted source — a service
+   * caller's assignment it has already validated against the tutor's graphs.
+   * Never a learner's or a parent's request body. Outranked only by a
+   * lesson-run binding; the composer plans exactly this objective or refuses
+   * (`no_usable_content`), it never substitutes another.
+   */
+  serverObjective?: { skillIds: readonly string[]; source: "service_assigned" } | null;
+  /**
+   * K12-7: when no objective is bound, assigned or requested, derive it
+   * across the WHOLE exact-band candidate tier instead of from the first
+   * pack that composes anything — skipping skills this learner has already
+   * completed a lesson for (`completedAt`: skill id → latest completion,
+   * epoch ms, from the caller's own tables). Order is deterministic: the
+   * planner's own key (least mastered, then candidate order, then pack
+   * order) over the skills not yet completed; once every closable skill is
+   * completed, the least recently completed one comes round again. Mastery
+   * is read, never written. Absent = the previous derivation, unchanged.
+   */
+  rotation?: { completedAt: ReadonlyMap<string, number> } | null;
+}
+
+/**
+ * K12-7: the next objective for a rotating route (see
+ * `PlanCompositionOptions.rotation`). `closes(candidate, skillId)` is the
+ * real planner run for that one skill; it is consulted lazily, in order, so
+ * the common case costs one trial composition.
+ */
+export function pickRotationObjective(args: {
+  candidates: readonly PlanContentPackCandidate[];
+  gradeBand: string | undefined;
+  mastery: Readonly<Record<string, number>>;
+  completedAt: ReadonlyMap<string, number>;
+  closes: (candidate: PlanContentPackCandidate, skillId: string) => boolean;
+}): string | null {
+  const exactTier = args.candidates.filter((c) => args.gradeBand !== undefined && c.pack.gradeBand === args.gradeBand);
+  // The order: candidate by candidate, each candidate's skills in pack order,
+  // listing a skill at the first candidate that can CLOSE it. With nothing
+  // completed this starts exactly where the previous derivation did — the
+  // lead pack's first closable skill.
+  const tierSkills = [...new Set(exactTier.flatMap((c) => c.pack.activities.map((a) => a.skillId)))];
+  const masteryOf = (skillId: string) => args.mastery[skillId] ?? 0;
+  const flatMastery = tierSkills.every((id) => masteryOf(id) === masteryOf(tierSkills[0]!));
+  const listed: Array<{ skillId: string; index: number }> = [];
+  const seen = new Set<string>();
+  for (const candidate of exactTier) {
+    for (const skillId of new Set(candidate.pack.activities.map((a) => a.skillId))) {
+      if (seen.has(skillId) || !args.closes(candidate, skillId)) continue;
+      seen.add(skillId);
+      listed.push({ skillId, index: listed.length });
+      // No mastery difference to order by: the first closable skill not yet
+      // completed is the answer (one trial composition in the common case).
+      if (flatMastery && !args.completedAt.has(skillId)) return skillId;
+    }
+  }
+  const fresh = listed
+    .filter((e) => !args.completedAt.has(e.skillId))
+    .sort((a, b) => masteryOf(a.skillId) - masteryOf(b.skillId) || a.index - b.index);
+  if (fresh.length > 0) return fresh[0]!.skillId;
+  const done = [...listed].sort(
+    (a, b) => args.completedAt.get(a.skillId)! - args.completedAt.get(b.skillId)! || a.index - b.index,
+  );
+  return done[0]?.skillId ?? null;
 }
 
 export async function composeAndPersistPlanForSession(
@@ -617,7 +680,22 @@ export async function composeAndPersistPlanForSession(
   // learning-svc's persisted plan row — never the client's body and never an
   // objective the planner picks on its own (the tutor model is told it).
   let objectiveSkillIds: string[] | undefined;
-  let objectiveSource: "lesson_run" | "request" | "derived" = "derived";
+  let objectiveSource: "lesson_run" | "service_assigned" | "request" | "k_rotation" | "derived" = "derived";
+  const composeFor = (candidate: PlanContentPackCandidate, objective: string[] | undefined) =>
+    composeLearningPlan({
+      tutorKey: tutorKey as never,
+      def,
+      pedagogyPack,
+      contentPack: candidate.pack,
+      adaptiveState,
+      tenantId: session.tenantId,
+      learnerId: session.learnerId,
+      tutorProfileVersion: profile.profileVersion,
+      objectiveSkillIds: objective,
+      allowScaffold: isScaffoldAllowedByEnv(),
+      priorExposedActivityIds,
+      draftSupplement: candidate.draft,
+    });
   if (typeof agentState.lessonRunId === "string" && agentState.lessonRunId) {
     const lessonObjective = await resolveLessonRunObjective(
       db,
@@ -633,29 +711,43 @@ export async function composeAndPersistPlanForSession(
     }
     objectiveSkillIds = lessonObjective.skillIds;
     objectiveSource = "lesson_run";
+  } else if (options.serverObjective && options.serverObjective.skillIds.length > 0) {
+    // K12-7: the route's trusted objective (never a learner/parent body).
+    objectiveSkillIds = [...new Set(options.serverObjective.skillIds)].slice(0, 4);
+    objectiveSource = options.serverObjective.source;
   } else if (Array.isArray(body.objectiveSkillIds)) {
     objectiveSkillIds = (body.objectiveSkillIds as string[]).filter((s) => typeof s === "string").slice(0, 4);
     objectiveSource = "request";
+  } else if (options.rotation) {
+    // K12-7: derive across the exact-band tier, past what was already completed.
+    const next = pickRotationObjective({
+      candidates,
+      gradeBand,
+      mastery: adaptiveState.skillMastery,
+      completedAt: options.rotation.completedAt,
+      closes: (candidate, skillId) => {
+        try {
+          composeFor(candidate, [skillId]);
+          return true;
+        } catch (err) {
+          if (err instanceof PlannerError) return false;
+          throw err;
+        }
+      },
+    });
+    // Nothing closable in the exact-band tier: the previous derivation
+    // (first candidate that composes anything) still applies below.
+    if (next) {
+      objectiveSkillIds = [next];
+      objectiveSource = "k_rotation";
+    }
   }
   let plan: TutorLearningPlanV2 | null = null;
   let resolved = candidates[0]!;
   const gaps: PlannerError[] = [];
   for (const candidate of candidates) {
     try {
-      plan = composeLearningPlan({
-        tutorKey: tutorKey as never,
-        def,
-        pedagogyPack,
-        contentPack: candidate.pack,
-        adaptiveState,
-        tenantId: session.tenantId,
-        learnerId: session.learnerId,
-        tutorProfileVersion: profile.profileVersion,
-        objectiveSkillIds,
-        allowScaffold: isScaffoldAllowedByEnv(),
-        priorExposedActivityIds,
-        draftSupplement: candidate.draft,
-      });
+      plan = composeFor(candidate, objectiveSkillIds);
       resolved = candidate;
       break;
     } catch (err) {

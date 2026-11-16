@@ -23,7 +23,7 @@
  * and a summative answer is handed to learning-svc's adult rubric review.
  */
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   learners,
   lookupGoverningProfile,
@@ -54,7 +54,7 @@ import {
   recordSessionOutcome,
   resolvePinnedContentPackWithCms,
 } from "./learningPlan.js";
-import { PlannerError } from "../agent/planner.js";
+import { graphsForDefinition, PlannerError } from "../agent/planner.js";
 import { AdaptiveStateError } from "../agent/adaptive-state.js";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
@@ -395,6 +395,73 @@ function observationsOf(loaded: LoadedKLesson, rows: AnswerRow[]): SegmentObserv
   return out;
 }
 
+/* ----------------------- completed K skills (rotation) ---------------------- */
+
+/**
+ * K12-7: the skills this learner has COMPLETED a K lesson for with this tutor
+ * (skill id → latest completion, epoch ms). A skill counts once a `k_lesson`
+ * session whose plan OBJECTIVE was that skill, and which recorded at least
+ * one scored (non-skipped) answer on it, was completed. An opened-but-
+ * unfinished lesson, one completed without any scored answer, and a single
+ * prerequisite-probe answer inside another skill's lesson do not count.
+ * Read from tutor-svc's own tables — the answer rows the K4 progress feed
+ * reads, and the session's plan. This is exposure bookkeeping for choosing
+ * the next lesson; it is not mastery and writes nothing.
+ */
+export async function loadCompletedKSkills(
+  db: any,
+  scope: { tenantId: string; learnerId: string; tutorSku: string },
+): Promise<Map<string, number>> {
+  const sessions = (await db
+    .select({ id: tutorSessions.id, completedAt: tutorSessions.completedAt })
+    .from(tutorSessions)
+    .where(
+      and(
+        eq(tutorSessions.tenantId, scope.tenantId),
+        eq(tutorSessions.learnerId, scope.learnerId),
+        eq(tutorSessions.sessionType, K_LESSON_SESSION_TYPE),
+        eq(tutorSessions.tutorSku, scope.tutorSku),
+        sql`${tutorSessions.completedAt} IS NOT NULL`,
+      ),
+    )) as Array<{ id: string; completedAt: Date | string | null }>;
+  const completedBySession = new Map<string, number>();
+  for (const row of sessions) {
+    const at = row.completedAt ? new Date(row.completedAt).getTime() : NaN;
+    if (Number.isFinite(at)) completedBySession.set(row.id, at);
+  }
+  const out = new Map<string, number>();
+  if (completedBySession.size === 0) return out;
+  const plans = (await db
+    .select({ sessionId: tutorLearningPlans.sessionId, document: tutorLearningPlans.document })
+    .from(tutorLearningPlans)
+    .where(inArray(tutorLearningPlans.sessionId, [...completedBySession.keys()]))) as Array<{
+    sessionId: string | null;
+    document: TutorLearningPlanV2 | null;
+  }>;
+  const objectiveBySession = new Map<string, Set<string>>();
+  for (const plan of plans) {
+    if (!plan.sessionId) continue;
+    const set = objectiveBySession.get(plan.sessionId) ?? new Set<string>();
+    for (const id of plan.document?.objective?.skillIds ?? []) set.add(id);
+    objectiveBySession.set(plan.sessionId, set);
+  }
+  const answers = (await db
+    .select({ sessionId: tutorKStepAnswers.sessionId, skillId: tutorKStepAnswers.skillId, result: tutorKStepAnswers.result })
+    .from(tutorKStepAnswers)
+    .where(and(eq(tutorKStepAnswers.tenantId, scope.tenantId), eq(tutorKStepAnswers.learnerId, scope.learnerId)))) as Array<{
+    sessionId: string;
+    skillId: string;
+    result: string;
+  }>;
+  for (const row of answers) {
+    if (row.result === "skipped") continue;
+    const at = completedBySession.get(row.sessionId);
+    if (at === undefined || !objectiveBySession.get(row.sessionId)?.has(row.skillId)) continue;
+    if ((out.get(row.skillId) ?? -Infinity) < at) out.set(row.skillId, at);
+  }
+  return out;
+}
+
 /* ------------------------------- routes ------------------------------ */
 
 export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLessonRouteDeps = {}): void {
@@ -584,6 +651,47 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const negotiated = negotiation.negotiated;
     if (resolved.trusted.gradeBand) (brainContext as Record<string, unknown>).grade_band = resolved.trusted.gradeBand;
 
+    // K12-7: where this lesson's objective comes from.
+    //   - ASSIGNED: only a service caller may name one (`objectiveSkillIds`),
+    //     and only skills in this tutor's own graphs. A learner's or a
+    //     parent's body never selects the objective: the field is ignored and
+    //     recorded as ignored. An assigned skill outside the graphs is a typed
+    //     refusal before anything is created; one no pack in the band group
+    //     can close is the planner's typed `no_usable_content` below — never
+    //     a silently different lesson.
+    //   - otherwise DERIVED across the exact-K packs, past the skills this
+    //     learner already completed a K lesson for (tutor-svc's own answer
+    //     rows; the same rows the K4 progress feed reads). Nothing here moves
+    //     mastery.
+    const requestedObjective = body.objectiveSkillIds;
+    let assignedObjective: string[] | null = null;
+    const ignoredOverrides = [...resolved.trusted.ignored];
+    if (requestedObjective !== undefined) {
+      if (!resolved.isService) {
+        ignoredOverrides.push("objectiveSkillIds");
+      } else {
+        const ids = Array.isArray(requestedObjective)
+          ? [...new Set(requestedObjective.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 200))].slice(0, 4)
+          : [];
+        if (ids.length === 0) {
+          return reply.code(400).send({ error: "objectiveSkillIds must be a non-empty array of skill ids", code: "objective_invalid" });
+        }
+        const known = new Set(graphsForDefinition(def).flatMap((g) => g.skills.map((sk) => sk.id)));
+        const unknown = ids.filter((id) => !known.has(id));
+        if (unknown.length > 0) {
+          return reply.code(409).send({
+            error: `the assigned objective is outside ${def.id}'s skill graphs (${unknown.join(", ")})`,
+            code: "objective_unmapped",
+            reason: "skill_not_in_tutor_graphs",
+            skillIds: unknown,
+          });
+        }
+        assignedObjective = ids;
+      }
+    }
+    const tutorSku = TUTOR_KEY_TO_SKU_LOCAL[tutorKey] ?? `AGENT_${tutorKey.toUpperCase()}`;
+    const completedAt = assignedObjective ? null : await loadCompletedKSkills(db, { tenantId, learnerId, tutorSku });
+
     const memoryConsent = await resolveMemoryConsent({ db, tenantId, learnerId });
     const agentState = initialAgentState({
       tutorKey,
@@ -597,7 +705,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       .values({
         tenantId,
         learnerId,
-        tutorSku: TUTOR_KEY_TO_SKU_LOCAL[tutorKey] ?? `AGENT_${tutorKey.toUpperCase()}`,
+        tutorSku,
         tutorName: def.persona.name,
         sessionType: K_LESSON_SESSION_TYPE,
         functioningLevel: negotiated,
@@ -613,6 +721,8 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       composed = await composeAndPersistPlanForSession(db, request, session, {}, {
         planningBand: K_BAND,
         planningBandSource: planningBand.source,
+        serverObjective: assignedObjective ? { skillIds: assignedObjective, source: "service_assigned" } : null,
+        rotation: completedAt ? { completedAt } : null,
       });
     } catch (err) {
       await closeUnplannedSession(session.id);
@@ -656,7 +766,8 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         planningBandSource: planningBand.source,
         steps: loaded.projection.sequence.length,
         reteachSteps: loaded.projection.steps.length - loaded.projection.sequence.length,
-        ...(resolved.trusted.ignored.length > 0 ? { ignoredClientOverrides: resolved.trusted.ignored } : {}),
+        objectiveSource: assignedObjective ? "service_assigned" : "derived_k_rotation",
+        ...(ignoredOverrides.length > 0 ? { ignoredClientOverrides: ignoredOverrides } : {}),
       },
     });
     return stepsResponse(loaded);
