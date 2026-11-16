@@ -236,7 +236,6 @@ export default defineConfig({
     {
       name: "staging-clerk-exchange-chromium",
       testMatch: /tests[\\/]staging[\\/]exchange-contract-live\.spec\.ts/,
-      timeout: OTP_JOURNEY_TEST_TIMEOUT_MS,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},
@@ -249,7 +248,6 @@ export default defineConfig({
     {
       name: "staging-exchange-fault-chromium",
       testMatch: /tests[\\/]staging[\\/]exchange-fault-isolated\.spec\.ts/,
-      timeout: OTP_JOURNEY_TEST_TIMEOUT_MS,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

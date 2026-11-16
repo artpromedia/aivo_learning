@@ -309,7 +309,7 @@ test("B16-1 destination lookup lists linkable tenants only, display fields only,
   assert.equal(school.schools[0].id, w.schoolId);
   assert.equal(school.schools[0].city, "Harborview");
   assert.equal(school.schools[0].state, "WA");
-  assert.doesNotMatch(res.body, /Dr\. Secret|principal@secret|420|enrollmentCapacity|email/);
+  assert.doesNotMatch(res.body, /Dr\. Secret|principal@secret|(?<![0-9a-f-])420(?![0-9a-f-])|enrollmentCapacity|email/);
 
   const district = body.destinations.find((d: any) => d.tenantId === w.districtTenantId);
   assert.equal(district.kind, "district");
