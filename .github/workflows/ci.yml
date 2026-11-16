@@ -71,7 +71,9 @@ jobs:
   # graph), which is why each keeps an install + turbo-cache prologue.
   verify-static:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Cold typechecking plus the fixture-controller self-tests exceeded 30m
+    # in PR #448; keep the full guard set with room for its measured tail.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
