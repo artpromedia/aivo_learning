@@ -220,6 +220,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
   const unavailable = readinessState === "unavailable" || readinessState === "locked" || (learnerOutcome?.kind === "unavailable" && readinessState !== "preparing") || (readinessState === "preparing" && !preparation);
   const preparing = readinessState === "preparing" && !!preparation;
   const startBlocked = unavailable || preparing;
+  const showInventoryCopy = !learnerOutcome || ["no_inventory", "objective_unaligned"].some((reason) => learnerOutcome.adult.reasonKey === `learnerOutcome.adult.${reason}`);
   const entryCheckSummary = domains.status === "success"
     ? (domains.data?.domains ?? []).find((d) => d.tutorSlug === tutorId && d.entryCheck?.available)
     : undefined;
@@ -604,8 +605,10 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                 data-testid={unavailable ? "preview-readiness-unavailable" : "preview-readiness-preparing"}
                 className="rounded-2xl border border-subtle bg-card px-4 py-3"
               >
-                <h3 className="font-extrabold">{unavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}</h3>
-                <p>{unavailable ? tp("readinessUnavailableBody") : tr(PREPARATION_STATUS_KEYS[preparation!.status])}</p>
+                {(!unavailable || showInventoryCopy) && <>
+                  <h3 className="font-extrabold">{unavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}</h3>
+                  <p>{unavailable ? tp("readinessUnavailableBody") : tr(PREPARATION_STATUS_KEYS[preparation!.status])}</p>
+                </>}
                 {unavailable ? (
                   <Link href="/learner/stages" data-testid="preview-pick-another-tutor" className="mt-2 inline-flex min-h-12 items-center font-extrabold">
                     {tp("pickAnotherTutor")}

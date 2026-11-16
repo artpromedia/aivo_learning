@@ -178,6 +178,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const readinessUnavailable = readinessState === "unavailable" || (outcome?.kind === "unavailable" && readinessState !== "preparing") || (readinessState === "preparing" && !preparation);
   const readinessPreparing = readinessState === "preparing" && !!preparation;
   const startBlocked = readinessUnavailable || readinessPreparing || outcome?.kind === "unavailable";
+  const showInventoryCopy = !outcome || ["no_inventory", "objective_unaligned"].some((reason) => outcome.adult.reasonKey === `learnerOutcome.adult.${reason}`);
 
   // Unknown tutor slug: the web route 404s · the honest native equivalent is
   // the empty recovery with a real way back, never a substituted tutor.
@@ -353,14 +354,14 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
               accessibilityRole="summary"
               style={s.offerCard}
             >
-              <Text style={s.offerTitle}>
+              {(!readinessUnavailable || showInventoryCopy) && <><Text style={s.offerTitle}>
                 {readinessUnavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}
               </Text>
               <Text style={s.offerBody}>
                 {readinessUnavailable
                   ? tp("readinessUnavailableBody")
                   : trd(PREPARATION_STATUS_KEYS[preparation!.status])}
-              </Text>
+              </Text></>}
               {readinessUnavailable ? (
                 <Pressable onPress={goTutors} accessibilityRole="button" testID="preview-pick-another-tutor" style={s.outlineBtn}>
                   <Text style={s.outlineBtnText}>{tp("pickAnotherTutor")}</Text>

@@ -403,6 +403,20 @@ describe("sample activities (board 4e)", () => {
 });
 
 describe("readiness controls preview entry honestly", () => {
+  it.each(["support_not_ready", "consent_required", "baseline_required", "not_entitled"])("does not diagnose missing inventory for the service gate %s", async (reason) => {
+    readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readinessV2: { state: "unavailable", reasons: [reason], objective: null } }] });
+    const el = await mount();
+    expect(el.querySelector('[data-testid="learner-next-step"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="preview-readiness-unavailable"]')).not.toBeNull();
+    expect(el.textContent).not.toContain("No lesson for your level yet");
+    expect(el.textContent).not.toContain("doesn't have a lesson for your level right now");
+    expect(q(TUTOR_IDS.startCta)).toBeNull();
+  });
+  it.each(["no_inventory", "objective_unaligned"])("keeps the inventory explanation for %s", async (reason) => {
+    readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readinessV2: { state: "unavailable", reasons: [reason], objective: null } }] });
+    const el = await mount();
+    expect(el.textContent).toContain("No lesson for your level yet");
+  });
   it("shows Start for a service-ready placement probe without an objective", async () => {
     revalidate.mockResolvedValue({ allowed: true });
     readinessApi.get.mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "cadence", readinessV2: { state: "ready", reasons: [], objective: null } }] });

@@ -61,6 +61,12 @@ jest.mock("@/lib/api", () => {
 });
 
 import { TutorPreview } from "@mobile/screens/TutorPreview";
+import { getTutorReadiness } from "@/lib/api/tutor-readiness";
+
+jest.mock("@/lib/api/tutor-readiness", () => ({
+  ...jest.requireActual("@/lib/api/tutor-readiness"),
+  getTutorReadiness: jest.fn(),
+}));
 
 const api = jest.requireMock("@/lib/api") as { requestParentUpgrade: jest.Mock };
 
@@ -83,6 +89,7 @@ const intentFor = (tutorId: string) => ({
 });
 
 beforeEach(() => {
+  (getTutorReadiness as jest.Mock).mockResolvedValue({ status: "ok", rows: [] });
   mockNavigate.mockClear();
   api.requestParentUpgrade.mockClear();
   mockIntent = null;
@@ -106,6 +113,32 @@ test("an unlocked tutor renders its preview and Start deep-links THAT tutor's st
       intent: expect.objectContaining({ canonicalPath: "/learner/stage/nova", params: { tutorId: "nova" } }),
     }),
   );
+});
+
+test.each(["support_not_ready", "consent_required", "baseline_required", "not_entitled"])("service gate %s does not claim missing inventory", async (reason) => {
+  mockIntent = intentFor("nova");
+  (getTutorReadiness as jest.Mock).mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "nova", readinessV2: { state: "unavailable", reasons: [reason], objective: null } }] });
+  render(<TutorPreview />);
+  await screen.findByTestId("preview-readiness-unavailable");
+  expect(screen.getByTestId("learner-next-step-native")).toBeTruthy();
+  expect(screen.queryByText("No lesson for your level yet")).toBeNull();
+  expect(screen.queryByTestId("tutor-preview-start")).toBeNull();
+});
+
+test.each(["no_inventory", "objective_unaligned"])("inventory gate %s retains the inventory explanation", async (reason) => {
+  mockIntent = intentFor("nova");
+  (getTutorReadiness as jest.Mock).mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "nova", readinessV2: { state: "unavailable", reasons: [reason], objective: null } }] });
+  render(<TutorPreview />);
+  expect(await screen.findByText("No lesson for your level yet")).toBeTruthy();
+});
+
+test("a service-ready placement probe with no objective keeps Start", async () => {
+  mockIntent = intentFor("nova");
+  (getTutorReadiness as jest.Mock).mockResolvedValue({ status: "ok", rows: [{ tutorSlug: "nova", readinessV2: { state: "ready", reasons: [], objective: null } }] });
+  render(<TutorPreview />);
+  await screen.findByTestId("tutor-preview-start");
+  await waitFor(() => expect(getTutorReadiness).toHaveBeenCalled());
+  expect(screen.queryByTestId("learner-next-step-native")).toBeNull();
 });
 
 test("locked tutor: sent renders ONLY after the server confirms — never while in flight", async () => {
