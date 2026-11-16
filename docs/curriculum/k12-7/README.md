@@ -21,9 +21,11 @@ Four counts, kept apart (`docs/release/adaptive-learning-scope-matrix.md`):
 | Eligible assessment inventory (v3 items accepted for import) | 0 | 0 of 18,810 |
 | Executed qualifying journeys | 0 | 0 |
 
-34 objectives are newly complete and none regressed (`work-order.md`). The 206 Pre-K objectives are
-unchanged and still complete. Release rows: 2 blocked, 1 mapped, 10 authored among 13 declared sequence rows. **No row is provisionally usable or qualified**, for
-reasons the matrix computes from repository evidence (section 5).
+34 objectives are newly complete and none regressed (`work-order.md`): the ten kindergarten-anchored coding
+and social-studies objectives, eleven in grade 1–2 math, seven in reading and six in writing. The 206 Pre-K
+objectives are unchanged and still complete. Of 13 declared release rows, 10 are authored, 1 is mapped and 2
+are blocked. **No row is provisionally usable or qualified**, for reasons the matrix computes from repository
+evidence (section 5).
 
 ## 2. What was authored
 
