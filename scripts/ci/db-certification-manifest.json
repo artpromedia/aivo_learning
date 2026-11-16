@@ -1582,6 +1582,26 @@
         {
           "file": "tests/d2-summaries-month.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "tests/k12-7-evidence-pathways.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/k12-7-evidence-scope.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/k12-7-readiness-prepare-parity.integration.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "tests/k12-7-replay-recovery.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/k12-7-science-bridge.integration.test.ts",
+          "minCases": 3
         }
       ]
     },

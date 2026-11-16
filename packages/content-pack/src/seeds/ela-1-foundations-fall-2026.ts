@@ -128,7 +128,7 @@ const PIC_ALT: Record<PicName, string> = {
   blocks: "a stack of toy blocks",
   bone: "a bone",
   box: "a cardboard box",
-  bug: "a ladybird bug",
+  bug: "a ladybug",
   bun: "a bread bun",
   bus: "a bus",
   cake: "a birthday cake",
@@ -345,7 +345,7 @@ const teamCard = (x: number, word: string, teamStart: number): string => {
     spelled(first, 70, word, 36, 20)
   );
 };
-const VOWEL_TEAMS_SVG = sheet(430, 112, teamCard(8, "train", 2) + teamCard(148, "seat", 1) + teamCard(288, "road", 1));
+const VOWEL_TEAMS_SVG = sheet(430, 112, teamCard(8, "train", 2) + teamCard(148, "seat", 1) + teamCard(288, "toast", 1));
 
 const E_NOTE_SVG = sheet(
   430,
@@ -448,7 +448,7 @@ const draft: Omit<ContentPack, "review"> = {
       description:
         "Instructions are read aloud by the device or an adult. The learner blends spoken sounds and picks a picture, reads a word card and picks its picture or card, and reads a short story card and answers by choosing; where speech is used, the learner also reads aloud to an adult who scores a rubric. In every scored step the target word or story is shown as print and is NOT read aloud to the learner. Nothing is timed.",
       supports: [
-        "instructions read aloud with replay; the target word card or story card is never read aloud in a scored step",
+        "instructions, questions and answer choices read aloud with replay; the target word card or story card is never read aloud in a scored step",
         "sounds written between slashes are said as single speech sounds, never letter names: short vowels, and /ay/ for the long a",
         "numbered picture choices or lettered word cards beside every target, at the learner's own pace with no timer",
       ],
@@ -513,13 +513,13 @@ const draft: Omit<ContentPack, "review"> = {
     wordAndPictures("img-rf3b-card-04", "plum", ["plant", "plum", "plug"]),
     wordAndPictures("img-rf3b-card-05", "net", ["ten", "nut", "net"]),
     wordAndPictures("img-rf3b-card-06", "clip", ["clip", "lip", "cup"]),
-    { id: "img-rf3b-uncover", kind: "inline_svg", src: UNCOVER_SVG, alt: "Four numbered steps of uncovering a word one letter at a time behind a grey cover card: first the letter s, then s and t, then s, t and e, then all four letters s, t, e, p." },
+    { id: "img-rf3b-uncover", kind: "inline_svg", src: UNCOVER_SVG, alt: "Four numbered steps of uncovering a word one letter at a time behind a gray cover card: first the letter s, then s and t, then s, t and e, then all four letters s, t, e, p." },
     wordAndPictures("img-rf3b-card-07", "stamp", ["stump", "stamp", "lamp"]),
-    wordAndPictures("img-rf3b-card-08", "sled", ["slide", "sled", "bed"]),
+    wordAndPictures("img-rf3b-card-08", "sled", ["sled", "slide", "bed"]),
     wordList("img-rf3b-read-aloud", ["jet", "hut", "mask", "twig"]),
     // RF.3c — silent e and the vowel teams ai, ea, oa
     { id: "img-rf3c-can-cane", kind: "inline_svg", src: CAN_CANE_SVG, alt: "A tin can beside a card with the letters c, a, n. An arrow leads to a second card with the letters c, a, n and a red letter e, with a curved arrow from the e back to the a, beside a candy cane." },
-    { id: "img-rf3c-vowel-teams", kind: "inline_svg", src: VOWEL_TEAMS_SVG, alt: "Three word cards with a yellow box around two vowels that work as a team: the letters a and i in t, r, a, i, n; the letters e and a in s, e, a, t; and the letters o and a in r, o, a, d." },
+    { id: "img-rf3c-vowel-teams", kind: "inline_svg", src: VOWEL_TEAMS_SVG, alt: "Three word cards with a yellow box around two vowels that work as a team: the letters a and i in t, r, a, i, n; the letters e and a in s, e, a, t; and the letters o and a in t, o, a, s, t." },
     pictureAndCards("img-rf3c-card-01", "plane", ["plane", "plan"]),
     wordAndPictures("img-rf3c-card-02", "nail", ["net", "nail", "sail"]),
     wordAndPictures("img-rf3c-card-03", "cake", ["cake", "cat", "cup"]),
@@ -1210,9 +1210,9 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: hide a large letter card and a favourite small toy under a cloth or a flap. Help the learner lift the flap, then name the letter's sound and the toy with delight. Hide them again and wait for the learner to reach for the flap. This lift-and-find routine is shared participation with print in view; it is not scored as the grade-1 skill.",
+              "Facilitator: hide a large letter card and a favorite toy that is too big to swallow under a cloth or a flap. Help the learner lift the flap, then name the letter's sound and the toy with delight. Hide them again and wait for the learner to reach for the flap. This lift-and-find routine is shared participation with print in view; it is not scored as the grade-1 skill.",
             responseMode: "manipulation",
-            supports: ["a cloth or card flap, one large letter card and one favourite toy", "pause-and-wait before each lift, with the adult noting any reach for the flap"],
+            supports: ["a cloth or card flap, one large letter card and one favorite toy", "pause-and-wait before each lift, with the adult noting any reach for the flap"],
           },
         },
       },
@@ -1262,8 +1262,8 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       assetRefs: ["img-rf3b-card-08"],
       choices: [
-        { id: "slide", label: "1: you go down it at the playground", correct: false },
-        { id: "sled", label: "2: you ride it down a snowy hill", correct: true },
+        { id: "sled", label: "1: you ride it down a snowy hill", correct: true },
+        { id: "slide", label: "2: you go down it at the playground", correct: false },
         { id: "bed", label: "3: you sleep in it", correct: false },
       ],
       rubric: {
@@ -1358,7 +1358,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Two new cars join the train today. First, the silent e. Read this word with me: c, a, n … can. Now a letter e hooks on at the end. This e is a quiet car. It makes no sound. Its job is to tell the vowel before it to say its own name. So the a says /ay/, and the word is cane, like a candy cane. Short a in can, long a in cane. Second, the vowel teams. Sometimes two vowels ride in one car and make ONE sound. In the teams ai, ea and oa, you hear the name of the first letter. Look: t, r, ai, n. The ai says /ay/: train. In seat, the ea says /ee/. In road, the oa says /oh/. So when you read a word, look for a silent e at the end, or two vowels riding together. Either one tells you the vowel says its name.",
+        "Two new cars join the train today. First, the silent e. Read this word with me: c, a, n … can. Now a letter e hooks on at the end. This e is a quiet car. It makes no sound. Its job is to tell the vowel before it to say its own name. So the a says /ay/, and the word is cane, like a candy cane. Short a in can, long a in cane. Second, the vowel teams. Sometimes two vowels ride in one car and make ONE sound. In the teams ai, ea and oa, you hear the name of the first letter. Look: t, r, ai, n. The ai says /ay/: train. In seat, the ea says /ee/. In toast, the oa says /oh/. So when you read a word, look for a silent e at the end, or two vowels riding together. Either one tells you the vowel says its name.",
       difficulty: "intro",
       assetRefs: ["img-rf3c-can-cane", "img-rf3c-vowel-teams"],
       tags: ["context:sound-train"],
@@ -1367,13 +1367,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "A silent e at the end makes no sound. It makes the vowel say its name. Can … cane. Two vowels in one car make one sound: ai in train, ea in seat, oa in road. Point to the silent e, then to each vowel team.",
+              "A silent e at the end makes no sound. It makes the vowel say its name. Can … cane. Two vowels in one car make one sound: ai in train, ea in seat, oa in toast. Point to the silent e, then to each vowel team.",
             responseMode: "pointing",
             supports: ["one pattern shown at a time, with a pause", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Watch. Can. Add e at the end: cane. The e is silent and the a says its name. Two vowels together make one sound: train, seat, road. Touch the silent e, then touch each vowel team as it is named.",
+              "Watch. Can. Add e at the end: cane. The e is silent and the a says its name. Two vowels together make one sound: train, seat, toast. Touch the silent e, then touch each vowel team as it is named.",
             responseMode: "pointing",
             supports: ["one pattern shown at a time, with a pause", "no spoken response required and nothing is scored"],
           },
@@ -1495,7 +1495,7 @@ const draft: Omit<ContentPack, "review"> = {
       assetRefs: ["img-rf3c-card-04"],
       choices: [
         { id: "cat", label: "1: a pet that says meow", correct: false },
-        { id: "cone", label: "2: an orange marker on a road", correct: false },
+        { id: "cone", label: "2: an orange warning marker", correct: false },
         { id: "coat", label: "3: you wear it when it is cold", correct: true },
       ],
       tags: ["context:sound-train", ...DECODE_TAGS],
@@ -1811,7 +1811,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "The Sound Train stops at a story card. Reading a whole card is more than saying the words: I read to find something out. First, I pick what I want to find out. The title is 'The Stop', so I wonder: who gets on the train? Next, I read every line at my own speed. If a word is new, I sound it out. 'The train is at the stop. Raj gets on. He has a red bag. The train can go!' Last, I check: did the card tell me what I wanted to know? Yes. Line two says Raj gets on. I can find more, too. What does Raj have with him? I look back at the card: a red bag. Pick what you want to find out, read at your own speed, then check by looking back at the lines.",
+        "The Sound Train stops at a story card. Reading a whole card is more than saying the words: I read to find something out. First, I pick what I want to find out. The title is 'The Stop', so I wonder: who gets on the train? Next, I read every line on both pages at my own speed. If a word is new, I sound it out. 'The train is at the stop. Raj gets on. He has a red bag. The train can go!' Last, I check: did the card tell me what I wanted to know? Yes. Line two says Raj gets on. I can find more, too. What does Raj have with him? I look back at the card: a red bag. Pick what you want to find out, read at your own speed, then check by looking back at the lines.",
       difficulty: "intro",
       assetRefs: ["img-rf4a-story-stop-1", "img-rf4a-story-stop-2"],
       tags: ["context:sound-train"],
@@ -1820,13 +1820,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Read to find something out. One: pick what you want to know. Who gets on the train? Two: read every line, at your own speed. Three: check. Line two says Raj gets on. Point to each line as it is read.",
+              "Read to find something out. One: pick what you want to know. Who gets on the train? Two: read every line on both pages, at your own speed. Three: check. Line two says Raj gets on. Point to each line as it is read.",
             responseMode: "pointing",
             supports: ["the three steps are given one at a time", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Watch the three steps. Pick what you want to know: who gets on the train? Read every line at your own speed. Check: line two says Raj gets on. Touch each line as it is read, then touch the line that answers the question.",
+              "Watch the three steps. Pick what you want to know: who gets on the train? Read every line on both pages at your own speed. Check: line two says Raj gets on. Touch each line as it is read, then touch the line that answers the question.",
             responseMode: "pointing",
             supports: ["the three steps are given one at a time", "no spoken response required and nothing is scored"],
           },
@@ -1847,7 +1847,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Let's get ready to read a new card together. So far the card shows only its title. Read the title by yourself. Here is one hint: a good thing to find out is something the title makes you wonder about. Which of these is a good thing to find out by reading THIS card?",
+        "Let's get ready to read a new card together. So far the card shows only its title. Read the title by yourself. Here is one hint: a good thing to find out is something the title makes you wonder about. Listen to the three ideas. Which is a good thing to find out by reading THIS card?",
       difficulty: "intro",
       assetRefs: ["img-rf4a-title-only"],
       choices: [
@@ -1879,25 +1879,25 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "guided_practice",
       prompt:
-        "Now the whole card is here. Read every line by yourself, at your own speed. Then answer this: where does the cat nap at the end? Here is one hint: look back at the last line. I will not read the card for you.",
+        "Now the whole card is here, on two pages. Read every line of both pages by yourself, at your own speed. Then answer this: where does the cat nap at the end? Here is one hint: look back at the last line of page 2. I will not read the card for you, but I will read you the three answers.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-cat-1", "img-rf4a-story-cat-2"],
       choices: [
         { id: "bed", label: "On the bed", correct: false },
-        { id: "mat", label: "On a mat", correct: true },
         { id: "lap", label: "On Lin's lap", correct: false },
+        { id: "mat", label: "On a mat", correct: true },
       ],
       tags: ["context:sound-train", ...TEXT_TAGS],
       adaptations: {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Read every line of the card by yourself. Take your time. Where does the cat nap at the end? Hint: look back at the last line. Listen to each answer, then touch one.",
+            prompt: "Read every line of both pages by yourself. Take your time. Where does the cat nap at the end? Hint: look back at the last line of page 2. Listen to each answer, then touch one.",
             responseMode: "selection",
             supports: [S.hintRepeated, S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Read every line of the card by yourself, in your head. Where does the cat nap at the end? Hint: look back at the last line. Touch, point to or look at the answer.",
+            prompt: "Read every line of both pages by yourself, in your head. Where does the cat nap at the end? Hint: look back at the last line of page 2. Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.hintRepeated, S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -1912,12 +1912,12 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Your turn, with no hint. Here is a new story card. Read it by yourself, at your own speed; no one will read it to you. Then answer: what does Dev drop in the mud?",
+        "Your turn, with no hint. Here is a new story card with two pages. Read both pages by yourself, at your own speed; no one will read them to you. Then answer: what does Dev drop in the mud? Listen to the three answers, then choose.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-cap-1", "img-rf4a-story-cap-2"],
       choices: [
-        { id: "bag", label: "His bag", correct: false },
         { id: "cap", label: "His cap", correct: true },
+        { id: "bag", label: "His bag", correct: false },
         { id: "rag", label: "A rag", correct: false },
       ],
       tags: ["context:sound-train", ...TEXT_TAGS],
@@ -1925,12 +1925,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "A new story card. No hint. Read it by yourself. Take your time. What does Dev drop in the mud? Listen to each answer, then touch one.",
+            prompt: "A new story card. No hint. Read both pages by yourself. Take your time. What does Dev drop in the mud? Listen to each answer, then touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "A new story card, with no hint. Read it by yourself, in your head. What does Dev drop in the mud? Touch, point to or look at the answer.",
+            prompt: "A new story card, with no hint. Read both pages by yourself, in your head. What does Dev drop in the mud? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -1944,25 +1944,25 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Before reading, Jade picks what she wants to find out: what does Tam's dog eat? Read the card by yourself, at your own speed. Then decide: did the card tell Jade what the dog eats?",
+        "Before reading, Jade picks what she wants to find out: what does Tam's dog eat? Read both pages of the card by yourself, at your own speed. Then decide: did the card tell Jade what the dog eats? Listen to the three answers, then choose.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-dog-1", "img-rf4a-story-dog-2"],
       choices: [
         { id: "yes-bone", label: "Yes. It says the dog eats a bone.", correct: false },
-        { id: "no", label: "No. It tells what the dog can do, but not what it eats.", correct: true },
         { id: "yes-rug", label: "Yes. It says the dog eats on a rug.", correct: false },
+        { id: "no", label: "No. It tells what the dog can do, but not what it eats.", correct: true },
       ],
       tags: ["context:sound-train", ...TEXT_TAGS],
       adaptations: {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Jade wants to find out: what does Tam's dog eat? Read the card by yourself. Take your time. Did the card tell Jade what the dog eats? Listen to each answer, then touch one.",
+            prompt: "Jade wants to find out: what does Tam's dog eat? Read both pages of the card by yourself. Take your time. Did the card tell Jade what the dog eats? Listen to each answer, then touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Jade wants to find out: what does Tam's dog eat? Read the card by yourself, in your head. Did the card tell Jade what the dog eats? Touch, point to or look at the answer.",
+            prompt: "Jade wants to find out: what does Tam's dog eat? Read both pages of the card by yourself, in your head. Did the card tell Jade what the dog eats? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -1976,12 +1976,12 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: RF4A,
       type: "multiple_choice",
       phase: "formative_check",
-      prompt: "Story card check. Read the card by yourself, at your own speed. Then answer: who put the nut in the can?",
+      prompt: "Story card check. Read both pages of the card by yourself, at your own speed. Then answer: who put the nut in the can? Listen to the three answers, then choose.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-can-1", "img-rf4a-story-can-2"],
       choices: [
-        { id: "min", label: "Min", correct: false },
         { id: "zak", label: "Zak", correct: true },
+        { id: "min", label: "Min", correct: false },
         { id: "both", label: "Min and Zak together", correct: false },
       ],
       tags: [
@@ -1994,12 +1994,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Check. Read the card by yourself. Take your time. Who put the nut in the can? Listen to each answer, then touch one.",
+            prompt: "Check. Read both pages of the card by yourself. Take your time. Who put the nut in the can? Listen to each answer, then touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Check. Read the card by yourself, in your head. Who put the nut in the can? Touch, point to or look at the answer.",
+            prompt: "Check. Read both pages of the card by yourself, in your head. Who put the nut in the can? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -2013,7 +2013,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "One more story card check. Before reading, Raj picks what he wants to find out: what does a snail eat? Read the card by yourself. Then decide: did the card tell Raj what a snail eats?",
+        "One more story card check. Before reading, Raj picks what he wants to find out: what does a snail eat? Read both pages of the card by yourself. Then decide: did the card tell Raj what a snail eats? Listen to the three answers, then choose.",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-snail-1", "img-rf4a-story-snail-2"],
       choices: [
@@ -2031,12 +2031,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "One more check. Raj wants to find out: what does a snail eat? Read the card by yourself. Did the card tell Raj what a snail eats? Listen to each answer, then touch one.",
+            prompt: "One more check. Raj wants to find out: what does a snail eat? Read both pages of the card by yourself. Did the card tell Raj what a snail eats? Listen to each answer, then touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "One more check. Raj wants to find out: what does a snail eat? Read the card by yourself, in your head. Did the card tell him? Touch, point to or look at the answer.",
+            prompt: "One more check. Raj wants to find out: what does a snail eat? Read both pages of the card by yourself, in your head. Did the card tell him? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, S.storyNotRead],
           },
@@ -2051,7 +2051,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's read a new way: one line at a time. Put a strip of paper, or your finger, under the first line. Read that line, then stop and ask two things: who is it about, and what happened? Line one: 'Gus has a kite.' Who? Gus. What? He has a kite. Slide the strip down one line: 'The kite dips.' What happened? The kite went down. Reading a line and then stopping to think keeps the story in your head. If a line does not make sense, read it one more time before you go on. Readers do that all the time. Now you try one step. Slide the strip to line three, read it by yourself, and tell or show who tugs the rope.",
+        "Let's read a new way: one line at a time. Put a strip of paper, or your finger, under the first line. Read that line, then stop and ask two things: who is it about, and what happened? Line one: 'Gus has a kite.' Who? Gus. What? He has a kite. Slide the strip down one line: 'The kite dips.' What happened? The kite went down. Reading a line and then stopping to think keeps the story in your head. If a line does not make sense, read it one more time before you go on. Readers do that all the time. Now you try one step. Slide the strip to line three, the first line on page 2, read it by yourself, and tell or show who tugs the rope.",
       difficulty: "intro",
       assetRefs: ["img-rf4a-story-kite-1", "img-rf4a-story-kite-2"],
       tags: ["context:sound-train"],
@@ -2060,13 +2060,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "One line at a time. Put a strip under line one. Read it. Stop. Who? What happened? 'Gus has a kite.' Slide down. 'The kite dips.' If a line does not make sense, read it again. Your turn: slide to line three and read it by yourself. Who tugs the rope? Say the name, or point to it on the card.",
+              "One line at a time. Put a strip under line one. Read it. Stop. Who? What happened? 'Gus has a kite.' Slide down. 'The kite dips.' If a line does not make sense, read it again. Your turn: slide to line three, at the top of page 2, and read it by yourself. Who tugs the rope? Say the name, or point to it on the card.",
             responseMode: "pointing",
             supports: ["a paper strip or a finger under one line at a time", "pointing to the name on the card is accepted; saying it is welcome and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "One line at a time. Put a strip under line one while it is read: 'Gus has a kite.' Slide down: 'The kite dips.' If a line does not make sense, read it again. Your turn: slide the strip to line three, read it in your head, and point to the name of the one who tugs the rope.",
+              "One line at a time. Put a strip under line one while it is read: 'Gus has a kite.' Slide down: 'The kite dips.' If a line does not make sense, read it again. Your turn: slide the strip to line three, at the top of page 2, read it in your head, and point to the name of the one who tugs the rope.",
             responseMode: "pointing",
             supports: ["a paper strip or a finger under one line at a time", "no spoken response required and nothing is scored"],
           },
@@ -2087,7 +2087,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "New kind of reading: a how-to card. It is not a story; it tells you what to do, one step at a time. Read the card by yourself, at your own speed. What goes into the bag right after the mat?",
+        "New kind of reading: a how-to card. It is not a story; it tells you what to do, one step at a time. Read both pages of the card by yourself, at your own speed. What goes into the bag right after the mat? Listen to the three answers, then choose.",
       difficulty: "stretch",
       assetRefs: ["img-rf4a-how-to-1", "img-rf4a-how-to-2"],
       choices: [
@@ -2100,12 +2100,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "A new kind of card: a how-to card. It tells you what to do, step by step. Read it by yourself. Take your time. What goes into the bag right after the mat? Listen to each answer, then touch one.",
+            prompt: "A new kind of card: a how-to card. It tells you what to do, step by step. Read both pages by yourself. Take your time. What goes into the bag right after the mat? Listen to each answer, then touch one.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, "the how-to card is not read aloud to the learner; if it is, the step is shared reading, not the learner's own reading"],
           },
           NON_VERBAL: {
-            prompt: "A how-to card tells you what to do, step by step. Read it by yourself, in your head. What goes into the bag right after the mat? Touch, point to or look at the answer.",
+            prompt: "A how-to card tells you what to do, step by step. Read both pages by yourself, in your head. What goes into the bag right after the mat? Touch, point to or look at the answer.",
             responseMode: "selection",
             supports: [S.questionReadAloud, S.ownPace, "the how-to card is not read aloud to the learner; if it is, the step is shared reading, not the learner's own reading"],
           },
@@ -2120,7 +2120,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "match",
       phase: "summative",
       prompt:
-        "Last stop: the story card. Show what you know. Read the story card by yourself, at your own speed; no one will read it to you. Then sort the four sentences. Does the story card say this, or does it not say this?",
+        "Last stop: the story card. Show what you know. Read both pages of the story card by yourself, at your own speed; no one will read them to you. Then listen to four sentences, one at a time, and sort each one. Does the story card say this, or does it not say this?",
       difficulty: "core",
       assetRefs: ["img-rf4a-story-trip-1", "img-rf4a-story-trip-2"],
       choices: [
@@ -2148,12 +2148,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...LOOP_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Last stop. Read the story card by yourself. Take your time. Then sort four sentences. Does the card say this, or not? Listen to a sentence, touch it, then touch its bin.",
+            prompt: "Last stop. Read both pages of the story card by yourself. Take your time. Then sort four sentences. Does the card say this, or not? Listen to a sentence, touch it, then touch its bin.",
             responseMode: "selection",
             supports: ["the four sentences and the two bin names are read aloud as often as the learner asks", S.ownPace, S.storyNotRead],
           },
           NON_VERBAL: {
-            prompt: "Last stop. Read the story card by yourself, in your head. Then sort four sentences: does the card say this, or not? Touch a sentence, then touch its bin.",
+            prompt: "Last stop. Read both pages of the story card by yourself, in your head. Then sort four sentences: does the card say this, or not? Touch a sentence, then touch its bin.",
             responseMode: "selection",
             supports: ["the four sentences and the two bin names are read aloud as often as the learner asks", S.ownPace, S.storyNotRead],
           },
@@ -2168,14 +2168,14 @@ const draft: Omit<ContentPack, "review"> = {
       phase: "summative",
       freeForm: true,
       prompt:
-        "Reading aloud time. Read this story card aloud to your adult, at your own speed. You may sound out any word, and you may go back and fix a word. Then tell your adult two things: where the flag landed, and how Meg got it back.",
+        "Reading aloud time. Read both pages of this story card aloud to your adult, at your own speed. You may sound out any word, and you may go back and fix a word. Then tell your adult two things: where the flag landed, and how Meg got it back.",
       difficulty: "stretch",
       assetRefs: ["img-rf4a-story-flag-1", "img-rf4a-story-flag-2"],
       rubric: {
         criteria: [
           {
             id: "reads-the-words",
-            description: "Reads the 25 words of the story card aloud (speed is not scored; the learner's usual speech sounds are accepted)",
+            description: "Reads the 25 words of the story aloud, not counting the title (speed is not scored; the learner's usual speech sounds are accepted)",
             levels: levels3(
               "Stops before the end, or more than half of the words are left wrong or are told to the learner.",
               "Reads to the end, but three or more words are left wrong or are told to the learner.",

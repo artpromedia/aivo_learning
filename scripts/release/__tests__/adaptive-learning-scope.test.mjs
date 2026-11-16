@@ -214,6 +214,33 @@ describe("the source cannot declare what must be computed", () => {
 
   test("the base fixture is valid", () => assert.deepEqual(validate(base()), []));
 
+  test("a selector may exclude objectives it matches, with a reason; nothing else", () => {
+    const source = base();
+    source.sequences[0].objectives = { subject: rows[0].subject, except: ["o2"], exceptReason: "left to another row" };
+    assert.deepEqual(validate(source), []);
+    assert.deepEqual(resolveObjectives(source.sequences[0], rows), ["o1"]);
+    source.sequences[0].objectives = { subject: rows[0].subject, except: ["nope"], exceptReason: "x" };
+    assert.ok(validate(source).some((m) => /objectives\.except names nope/.test(m)), validate(source).join("\n"));
+    source.sequences[0].objectives = { subject: rows[0].subject, except: ["o2"] };
+    assert.ok(validate(source).some((m) => /exceptReason is required/.test(m)));
+  });
+
+  test("supplementary evidence may be declared for a provisional mode, and is computed as insufficient", () => {
+    const source = base();
+    const mode = { mode: "on_grade_start", deferred: ["placement interpretation"], evidence: [{ path: "tests/ok.test.ts", class: "ci-job-conclusion" }] };
+    source.sequences[0].provisionalMode = mode;
+    assert.deepEqual(validate(source), []);
+    const row = computeRow({ ...sequence({ provisionalMode: mode }), kind: "sequence" }, [objective("o1"), objective("o2")], ctx());
+    assert.equal(row.status, ROW_STATUS.AUTHORED);
+    assert.ok(row.reasons.toProvisionallyUsable.some((r) => r.code === REASON.PROVISIONAL_EVIDENCE_INSUFFICIENT && /ci-job-conclusion/.test(r.detail)), JSON.stringify(row.reasons));
+    // One executed real-database suite beside it is enough.
+    const withReal = { ...mode, evidence: [...mode.evidence, { path: "tests/ok.test.ts", class: "ci-real-db" }] };
+    const usable = computeRow({ ...sequence({ provisionalMode: withReal }), kind: "sequence" }, [objective("o1"), objective("o2")], ctx());
+    assert.equal(usable.status, ROW_STATUS.PROVISIONALLY_USABLE, JSON.stringify(usable.reasons));
+    source.sequences[0].provisionalMode = { ...mode, evidence: [{ path: "tests/ok.test.ts", class: "rehearsal" }] };
+    assert.ok(validate(source).some((m) => /provisional evidence class must be one of/.test(m)));
+  });
+
   test("an entry point cannot name a grade the row does not enrol", () => {
     const source = base();
     source.sequences[0] = sequence({ enrolled: { grades: ["K"] }, entrypoints: [{ product: "family", role: "learner", route: "k_lesson_session", grades: ["K", "3"] }] });
@@ -244,9 +271,18 @@ describe("the source cannot declare what must be computed", () => {
   test("a provisional mode must spell out what it defers and cite an executable evidence class", () => {
     const a = base(); a.sequences[0].provisionalMode.deferred = [];
     assert.ok(validate(a).some((p) => /spell out/.test(p)));
-    for (const cls of ["static-audit", "ci-in-process", "record", "rehearsal"]) {
+    // A class the certificate does not define, or one that is a record rather than an execution, is refused outright.
+    for (const cls of ["record", "rehearsal", "release-artifact"]) {
       const b = base(); b.sequences[0].provisionalMode.evidence[0].class = cls;
       assert.ok(validate(b).some((p) => /evidence class/.test(p)), cls);
+    }
+    // A supplementary class may be declared (the record says what exists) but never carries the row.
+    for (const cls of ["static-audit", "ci-in-process", "ci-job-conclusion"]) {
+      const b = base(); b.sequences[0].provisionalMode.evidence[0].class = cls;
+      assert.deepEqual(validate(b), [], cls);
+      const row = computeRow({ ...b.sequences[0], kind: "sequence" }, rows, ctx());
+      assert.notEqual(row.status, ROW_STATUS.PROVISIONALLY_USABLE, cls);
+      assert.ok(row.reasons.toProvisionallyUsable.some((r) => r.code === REASON.PROVISIONAL_EVIDENCE_INSUFFICIENT), cls);
     }
   });
 

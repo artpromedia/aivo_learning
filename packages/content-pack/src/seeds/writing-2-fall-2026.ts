@@ -114,12 +114,12 @@ const CONVENTIONS_INDEPENDENCE: RubricCriterion = {
 const IDEAS_INDEPENDENCE: RubricCriterion = {
   id: "independence",
   description:
-    "How much help the learner used with the IDEAS (an adult writing down the learner's exact words is not help; an adult supplying a reason or the ending is help)",
+    "How much help the learner used with the IDEAS (an adult writing down the learner's exact words is not help; an adult supplying a reason or the ending, or rewording what the learner said, is help)",
   levels: [
     {
       score: 1,
       label: "With help",
-      descriptor: "An adult or the device supplied a reason or the ending: suggested the words, offered a sentence to copy, or chose a card for the learner.",
+      descriptor: "An adult or the device supplied a reason or the ending: suggested the words, reworded what the learner said into a different sentence, offered a sentence, a ready-made reason card or an ending starter to copy or pick, or chose a card for the learner.",
     },
     {
       score: 2,
@@ -129,7 +129,7 @@ const IDEAS_INDEPENDENCE: RubricCriterion = {
     {
       score: 3,
       label: "On their own",
-      descriptor: "The reasons and the ending all came from the learner with no reminder. Dictating to an adult, typing, or building with cards still counts as on their own.",
+      descriptor: "The reasons and the ending all came from the learner with no reminder. Dictating to an adult who writes the exact words (whole sentences, or one word or phrase at a time) or typing still counts as on their own.",
     },
   ],
 };

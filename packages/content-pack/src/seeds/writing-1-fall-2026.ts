@@ -121,12 +121,12 @@ const CONVENTIONS_INDEPENDENCE: RubricCriterion = {
 const IDEAS_INDEPENDENCE: RubricCriterion = {
   id: "independence",
   description:
-    "How much help the learner used with the IDEAS (an adult writing down the learner's exact words is not help; an adult supplying the opinion, the reason or the closing is help)",
+    "How much help the learner used with the IDEAS (an adult writing down the learner's exact words is not help; an adult supplying the opinion, the reason or the closing, or rewording what the learner said, is help)",
   levels: [
     {
       score: 1,
       label: "With help",
-      descriptor: "An adult or the device supplied the opinion, the reason or the closing: suggested the words, offered a sentence to copy, or chose a card for the learner.",
+      descriptor: "An adult or the device supplied the opinion, the reason or the closing: suggested the words, reworded what the learner said into a different sentence, offered a sentence or a ready-made reason or closing card to copy or pick, or chose a card for the learner.",
     },
     {
       score: 2,
@@ -136,7 +136,7 @@ const IDEAS_INDEPENDENCE: RubricCriterion = {
     {
       score: 3,
       label: "On their own",
-      descriptor: "The opinion, the reason and the closing all came from the learner with no reminder. Dictating to an adult, typing, or building with cards still counts as on their own.",
+      descriptor: "The opinion, the reason and the closing all came from the learner with no reminder. Dictating to an adult who writes the exact words, typing, or building the piece from single-word cards or the learner's own AAC words still counts as on their own.",
     },
   ],
 };
@@ -276,27 +276,27 @@ const draft: Omit<ContentPack, "review"> = {
     },
     LOW_VERBAL: {
       description:
-        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Keyed tasks stay scorable selections, sorts or placements answered by touching or pointing. Composing tasks are built with sentence-starter strips, picture-word idea cards, blank cards for the learner's own single words, and stop-mark cards. The starter strips are a partial cue, and each such variant says so in its evidence claim.",
+        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Keyed tasks stay scorable selections, sorts or placements answered by touching or pointing. Composing tasks are built with sentence-starter strips, single picture-word cards, blank cards for the learner's own single words, and stop-mark cards. No card is a ready-made reason or closing sentence: the learner puts the opinion and the reason together one word at a time, and a reason picked from a ready-made sentence card is scored as helped. The starter strips are a partial cue, and each such variant says so in its evidence claim.",
       supports: [
         "short-phrase prompt audio",
         "choices, cards and groups read aloud one at a time before answering",
-        "sentence-starter strips, picture-word idea cards and blank cards for composing",
+        "sentence-starter strips, single picture-word cards and blank cards for composing",
       ],
       responseModes: ["selection", "pointing", "manipulation"],
     },
     NON_VERBAL: {
       description:
-        "All four skills are claimed at this level and every activity has a speech-free variant. Capitals and stop marks are shown by touching, pointing to, looking at or placing a card; the topic check is shown by sorting the parts; opinion pieces and the learner's own sentences are assembled from sentence strips, picture-word cards or the learner's own AAC system, which the grade-1 evidence statements name as assembling. An adult may read a built piece back but never chooses a card for the learner.",
+        "All four skills are claimed at this level and every activity has a speech-free variant. Capitals and stop marks are shown by touching, pointing to, looking at or placing a card; the topic check is shown by sorting the parts; opinion pieces and the learner's own sentences are assembled from sentence strips and single picture-word cards or with the learner's own AAC system, which the grade-1 opinion evidence statement names as assembling. No card is a ready-made reason or closing sentence, so the opinion and the reason stay the learner's own. An adult may read a built piece back but never chooses a card for the learner.",
       supports: [
         "choices read aloud one at a time; touch, point or look to answer",
-        "sentence strips, picture-word cards and stop-mark cards, or the learner's own AAC system, for composing",
+        "sentence strips, single picture-word cards and stop-mark cards, or the learner's own AAC system, for composing",
         "no spoken response required",
       ],
       responseModes: ["selection", "pointing", "manipulation", "gesture"],
     },
     PRE_SYMBOLIC: {
       description:
-        "No skill in this pack is claimed at this level. Writing an opinion piece, marking capitals and stop marks, and checking a piece for its topic are all work with symbolic text, and no evidence statement of these four skills describes a pre-symbolic performance. Facilitator-led real-object routines are authored on four activities only (the instruction and the reteach of the opinion skill and of the topic skill): choosing between two real objects, and taking out an object that does not belong with a set. They are shared participation routines observed by the adult, are not scored as the grade-1 skill, and do not form a lesson. The two convention skills have no routine at this level.",
+        "No skill in this pack is claimed at this level. Writing an opinion piece, marking capitals and stop marks, and checking a piece for its topic are all work with symbolic text, and no evidence statement of these four skills describes a pre-symbolic performance. Facilitator-led real-object routines are authored on four activities only (the instruction and the reteach of the opinion skill and of the topic skill): choosing between two real objects, and taking out an object that does not belong with a set. They are shared participation routines observed by the adult: nothing in them is scored, taking part is all that is noted, they are not evidence of any grade-1 skill, and they do not form a lesson. The two convention skills have no routine at this level.",
       supports: [
         "two-real-object choice tray with pause-and-wait observation",
         "a real-object set for one familiar routine plus one object that does not belong",
@@ -453,14 +453,14 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "independent_practice",
       prompt:
-        "Your turn, editor. This line is going on the pet page: 'Yesterday priya fed the class hamster with tunde.' Tap EVERY word that needs a capital letter.",
+        "Your turn, editor. This line is going on the pet page: 'Yesterday priya and tunde fed the class hamster.' Tap EVERY word that needs a capital letter.",
       difficulty: "core",
       choices: [
         { id: "priya", label: "priya", correct: true },
+        { id: "tunde", label: "tunde", correct: true },
         { id: "fed", label: "fed", correct: false },
         { id: "class", label: "class", correct: false },
         { id: "hamster", label: "hamster", correct: false },
-        { id: "tunde", label: "tunde", correct: true },
       ],
       tags: ["context:class-newspaper"],
       adaptations: {
@@ -468,13 +468,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "The pet-page line says: 'Yesterday priya fed the class hamster with tunde.' Touch every word that needs a capital letter. There may be more than one.",
+              "The pet-page line says: 'Yesterday priya and tunde fed the class hamster.' Touch every word that needs a capital letter. There may be more than one.",
             responseMode: "selection",
             supports: ["the line is read aloud once, then each word card is named", "the prompt is repeated on request"],
           },
           NON_VERBAL: {
             prompt:
-              "'Yesterday priya fed the class hamster with tunde.' Touch every word that needs a capital letter. Touch Done when you have them all.",
+              "'Yesterday priya and tunde fed the class hamster.' Touch every word that needs a capital letter. Touch Done when you have them all.",
             responseMode: "selection",
             supports: ["the line is read aloud once; the learner touches, points to or looks at each word to pick it", "no spoken response required"],
           },
@@ -630,12 +630,12 @@ const draft: Omit<ContentPack, "review"> = {
       type: "tap",
       phase: "transfer",
       prompt:
-        "New place: the town library. The helpers made a poster, but its capital letters are missing. It says: 'Story time with kenji and sofia is on saturday, february 7, in the library.' Tap EVERY word that needs a capital letter.",
+        "New place: the town library. The helpers made a poster, but its capital letters are missing. It says: 'Come and hear kenji and sofia read stories on saturday, february 7, in the library.' Tap EVERY word that needs a capital letter.",
       difficulty: "stretch",
       choices: [
-        { id: "time", label: "time", correct: false },
         { id: "kenji", label: "kenji", correct: true },
         { id: "sofia", label: "sofia", correct: true },
+        { id: "stories", label: "stories", correct: false },
         { id: "saturday", label: "saturday", correct: true },
         { id: "february", label: "february", correct: true },
         { id: "library", label: "library", correct: false },
@@ -646,13 +646,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "New place: the library. The poster says: 'Story time with kenji and sofia is on saturday, february 7, in the library.' Touch every word that needs a capital letter. There is more than one.",
+              "New place: the library. The poster says: 'Come and hear kenji and sofia read stories on saturday, february 7, in the library.' Touch every word that needs a capital letter. There is more than one.",
             responseMode: "selection",
             supports: ["the poster line is read aloud once, then each word card is named", "the prompt is repeated on request"],
           },
           NON_VERBAL: {
             prompt:
-              "A library poster says: 'Story time with kenji and sofia is on saturday, february 7, in the library.' Touch every word that needs a capital letter, then touch Done.",
+              "A library poster says: 'Come and hear kenji and sofia read stories on saturday, february 7, in the library.' Touch every word that needs a capital letter, then touch Done.",
             responseMode: "selection",
             supports: ["the poster line is read aloud once; the learner touches, points to or looks at each word to pick it", "no spoken response required"],
           },
@@ -871,7 +871,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           NON_VERBAL: {
             prompt:
-              "Listen: 'What is your favorite fruit' The writer is trying to find something out. Touch the stop mark that goes at the end: the period, the question mark or the exclamation point.",
+              "Listen: 'What is your favorite fruit' Hint: is the writer telling, or trying to find something out? Touch the stop mark that goes at the end: the period, the question mark or the exclamation point.",
             responseMode: "selection",
             supports: ["the line is read aloud in the voice it is said in; the learner touches, points to or looks at one mark", "no spoken response required"],
           },
@@ -932,7 +932,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "The telling sentence ends with a period and the asking sentence ends with a question mark, each mark chosen and placed by the learner.",
+                descriptor: "The telling sentence ends with a period (an exclamation point also matches if the learner said that sentence with a big feeling) and the asking sentence ends with a question mark, each mark chosen and placed by the learner.",
               },
             ],
           },
@@ -1040,12 +1040,12 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "w1-marks-form-02",
-      title: "Check: Tunde asks about pizza",
+      title: "Check: Tunde's pizza line",
       skillId: "ccss-writing.1.L.2b",
       type: "multiple_choice",
       phase: "formative_check",
       prompt:
-        "Tunde wants to find something out from his friend for the lunch page. Three cards say the same words, but their stop marks are different. Which card is written the right way for asking?",
+        "Here is a line for the lunch page. Tunde says it to his friend: 'Do you like pizza' Three cards show the line with different stop marks. Which card is written the right way?",
       difficulty: "core",
       choices: [
         { id: "exclaim-card", label: "Do you like pizza!", correct: false },
@@ -1062,13 +1062,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Tunde wants to ask his friend something. Three cards say the same words. The stop marks are different. Which card is written the right way for asking? Look at each card, then touch one.",
+              "Tunde says this to his friend: 'Do you like pizza' Three cards show the line. The stop marks are different. Which card is written the right way? Look at each card, then touch one.",
             responseMode: "selection",
             supports: LV_PRINT,
           },
           NON_VERBAL: {
             prompt:
-              "Tunde wants to ask his friend something. Three cards say the same words with different stop marks. Touch the card that is written the right way for asking.",
+              "Tunde says this to his friend: 'Do you like pizza' Three cards show the line with different stop marks. Touch the card that is written the right way.",
             responseMode: "selection",
             supports: NV_PRINT,
           },
@@ -1320,7 +1320,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: this is a shared choosing routine; it is not scored as the grade-1 skill. Offer two real, safe play objects the learner knows, such as a soft ball and a shaker, one in each hand at the learner's eye level. Wait. Watch for a reach, a look held on one object, or a lean toward it, and give that object. Name the choice: 'You picked the shaker.' Then watch what the learner does with it and name that too: 'You shake it. It makes a sound.' Swap hands and offer the pair again.",
+              "Facilitator: this is a shared choosing routine. Nothing is scored and it is not evidence of the grade-1 skill; note only that the learner took part. Offer two real, safe play objects the learner knows, such as a soft ball and a shaker, one in each hand at the learner's eye level. Wait. Watch for a reach, a look held on one object, or a lean toward it, and give that object. Name the choice: 'You picked the shaker.' Then watch what the learner does with it and name that too: 'You shake it. It makes a sound.' Swap hands and offer the pair again.",
             responseMode: "gesture",
             supports: ["two familiar real objects offered at eye level", "pause-and-wait, then the adult names the observed choice"],
           },
@@ -1424,30 +1424,30 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Topic: choice time. Blocks or drawing: which do you think is better? You may pick something else. No right or wrong. Build your opinion piece with the strips and cards: the topic, what you think, a reason why, and a closing. You can add your own words on a blank card.",
+              "Topic: choice time. Blocks or drawing: which do you think is better? You may pick something else. No right or wrong. Build your opinion piece with the strips and word cards: the topic, what you think, a reason why in your own words, and a closing. Say a word and a grown-up writes it on a blank card.",
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "picture-word idea cards for blocks, drawing and other choice-time activities, with reason cards for each",
+              "single picture-word cards for choice-time things, actions, describing words and feeling words; no card is a ready-made reason or closing sentence",
               "blank cards: an adult writes the learner's own single words exactly as said",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Built with sentence-starter strips and an idea-card bank: the learner chooses, adds and orders the ideas. The strips are a partial cue, so this is not unprompted generation. Scored on the same rubric.",
+              note: "Built with sentence-starter strips, single-word picture cards and the learner's own words on blank cards: the opinion and the reason are the learner's own, put together one word at a time. The strips are a partial cue, so this is not unprompted generation. A reason picked from a ready-made sentence card is recognition and is scored With help. Scored on the same rubric.",
             },
           },
           NON_VERBAL: {
             prompt:
-              "Choice time: blocks, drawing, or something else? Choose the one you think is better. Then build your opinion piece with the strips and cards or your talker: the topic, what you think, a reason why, and a closing.",
+              "Choice time: blocks, drawing, or something else? Choose the one you think is better. Then build your opinion piece with the strips and word cards or your talker: the topic, what you think, a reason why in your own words, and a closing.",
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "picture-word idea cards for blocks, drawing and other choice-time activities, with reason cards for each, or the learner's own AAC system",
+              "single picture-word cards for choice-time things, actions, describing words and feeling words, or the learner's own AAC system; no card is a ready-made reason or closing sentence, and a blank card can hold the learner's own drawing",
               "no spoken response required; an adult reads the built piece back but never chooses a card",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Assembled from sentence-starter strips and an idea-card bank or the learner's own AAC vocabulary: the learner chooses and orders the ideas. The strips are a partial cue. Scored on the same rubric.",
+              note: "Assembled from sentence-starter strips and single-word picture cards or the learner's own AAC vocabulary: the opinion and the reason are the learner's own, put together one word at a time. The strips are a partial cue. A reason picked from a ready-made sentence card is recognition and is scored With help. Scored on the same rubric.",
             },
           },
         },
@@ -1601,7 +1601,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: this is a shared choosing routine; it is not scored as the grade-1 skill. Offer two large, safe objects in clearly different colors, such as a blue beanbag and a yellow beanbag, and present the pair three times, swapping sides each time. Watch whether the learner reaches for or looks at the same one each time. Name it warmly: 'The blue one again. You like the blue one.' If the choice changes, name the new choice the same way. A changed choice is never corrected.",
+              "Facilitator: this is a shared choosing routine. Nothing is scored and it is not evidence of the grade-1 skill; note only that the learner took part. Offer two large, safe objects in clearly different colors, such as a blue beanbag and a yellow beanbag, and present the pair three times, swapping sides each time. Watch whether the learner reaches for or looks at the same one each time. Name it warmly: 'The blue one again. You like the blue one.' If the choice changes, name the new choice the same way. A changed choice is never corrected.",
             responseMode: "gesture",
             supports: ["two large, safe objects in clearly different colors, offered three times on swapped sides", "pause-and-wait, then the adult names the observed choice"],
           },
@@ -1630,30 +1630,30 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "New place: the library suggestion box. Which kind of book should the library get more of: books about animals or books about space? No right or wrong. Build a suggestion card with the strips and cards: the topic, what you think, a reason why, and a closing. You can add your own words on a blank card.",
+              "New place: the library suggestion box. Which kind of book should the library get more of: books about animals or books about space? No right or wrong. Build a suggestion card with the strips and word cards: the topic, what you think, a reason why in your own words, and a closing. Say a word and a grown-up writes it on a blank card.",
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "picture-word idea cards for animal books and space books, with reason cards for each",
+              "single picture-word cards for animals, space, books, actions, describing words and feeling words; no card is a ready-made reason or closing sentence",
               "blank cards: an adult writes the learner's own single words exactly as said",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Built with sentence-starter strips and an idea-card bank in a new context: the learner chooses, adds and orders the ideas. The strips are a partial cue. Scored on the same rubric.",
+              note: "Built with sentence-starter strips, single-word picture cards and the learner's own words on blank cards in a new context: the opinion and the reason are the learner's own, put together one word at a time. The strips are a partial cue. A reason picked from a ready-made sentence card is recognition and is scored With help. Scored on the same rubric.",
             },
           },
           NON_VERBAL: {
             prompt:
-              "The library suggestion box asks: more books about animals, or more books about space? Choose what you think. Then build a suggestion card with the strips and cards or your talker: the topic, what you think, a reason why, and a closing.",
+              "The library suggestion box asks: more books about animals, or more books about space? Choose what you think. Then build a suggestion card with the strips and word cards or your talker: the topic, what you think, a reason why in your own words, and a closing.",
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "picture-word idea cards for animal books and space books, with reason cards for each, or the learner's own AAC system",
+              "single picture-word cards for animals, space, books, actions, describing words and feeling words, or the learner's own AAC system; no card is a ready-made reason or closing sentence, and a blank card can hold the learner's own drawing",
               "no spoken response required; an adult reads the built card back but never chooses a card",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Assembled from sentence-starter strips and an idea-card bank or the learner's own AAC vocabulary in a new context. The strips are a partial cue. Scored on the same rubric.",
+              note: "Assembled from sentence-starter strips and single-word picture cards or the learner's own AAC vocabulary in a new context: the opinion and the reason are the learner's own, put together one word at a time. The strips are a partial cue. A reason picked from a ready-made sentence card is recognition and is scored With help. Scored on the same rubric.",
             },
           },
         },
@@ -1681,30 +1681,30 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Show what you know. Topic: the best time of the school day. Story time, recess, lunch, art, or another time: which do you think is best? No right or wrong. Build your opinion piece with the strips and cards: the topic, what you think, a reason why, and a closing. You can add your own words on a blank card.",
+              "Show what you know. Topic: the best time of the school day. Story time, recess, lunch, art, or another time: which do you think is best? No right or wrong. Build your opinion piece with the strips and word cards: the topic, what you think, a reason why in your own words, and a closing. Say a word and a grown-up writes it on a blank card.",
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "picture-word idea cards for times of the school day, with reason cards for each",
+              "single picture-word cards for times of the school day, actions, describing words and feeling words; no card is a ready-made reason or closing sentence",
               "blank cards: an adult writes the learner's own single words exactly as said",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Built with sentence-starter strips and an idea-card bank: the learner chooses, adds and orders the ideas. The strips are a partial cue, so this is not unprompted generation. Scored on the same rubric.",
+              note: "Built with sentence-starter strips, single-word picture cards and the learner's own words on blank cards: the opinion and the reason are the learner's own, put together one word at a time. The strips are a partial cue, so this is not unprompted generation. A reason picked from a ready-made sentence card is recognition and is scored With help. Scored on the same rubric.",
             },
           },
           NON_VERBAL: {
             prompt:
-              "Show what you know. Which time of the school day do you think is best: story time, recess, lunch, art, or another time? Build your opinion piece with the strips and cards or your talker: the topic, what you think, a reason why, and a closing.",
+              "Show what you know. Which time of the school day do you think is best: story time, recess, lunch, art, or another time? Build your opinion piece with the strips and word cards or your talker: the topic, what you think, a reason why in your own words, and a closing.",
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "picture-word idea cards for times of the school day, with reason cards for each, or the learner's own AAC system",
+              "single picture-word cards for times of the school day, actions, describing words and feeling words, or the learner's own AAC system; no card is a ready-made reason or closing sentence, and a blank card can hold the learner's own drawing",
               "no spoken response required; an adult reads the built piece back but never chooses a card",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
-              note: "Assembled from sentence-starter strips and an idea-card bank or the learner's own AAC vocabulary: the learner chooses and orders the ideas. The strips are a partial cue. Scored on the same rubric.",
+              note: "Assembled from sentence-starter strips and single-word picture cards or the learner's own AAC vocabulary: the opinion and the reason are the learner's own, put together one word at a time. The strips are a partial cue. A reason picked from a ready-made sentence card is recognition and is scored With help. Scored on the same rubric.",
             },
           },
         },
@@ -1742,7 +1742,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: this is a shared sorting routine with real objects; it is not scored as the grade-1 skill. Put a snack tray in front of the learner with clean things that go together, such as a cup, a plate and a napkin, plus one thing that does not belong, such as a large toy car. Touch each thing and name it. At the car, pause and show surprise: 'Car? Not for snack.' Move the car to a basket at the side. Set the tray up again and wait at the car. Watch for a look toward the basket, a push, or a reach to move it.",
+              "Facilitator: this is a shared sorting routine with real objects. Nothing is scored and it is not evidence of the grade-1 skill; note only that the learner took part. Put a snack tray in front of the learner with clean things that go together, such as a cup, a plate and a napkin, plus one thing that does not belong, such as a large toy car. Touch each thing and name it. At the car, pause and show surprise: 'Car? Not for snack.' Move the car to a basket at the side. Set the tray up again and wait at the car. Watch for a look toward the basket, a push, or a reach to move it.",
             responseMode: "manipulation",
             supports: ["a snack tray with three things that go together and one that does not belong", "pause-and-wait at the object that does not belong"],
           },
@@ -1956,7 +1956,7 @@ const draft: Omit<ContentPack, "review"> = {
           },
           PRE_SYMBOLIC: {
             prompt:
-              "Facilitator: this is a shared packing routine with real objects; it is not scored as the grade-1 skill. Pack a real bag for one familiar activity, such as a swim bag with a towel and a water bottle. Hand the learner one object at a time and guide it into the bag hand-under-hand if that is welcome. Then offer something that does not belong, such as a large wooden block. Pause, and set it aside with 'Not for swimming.' Offer it again and wait. Watch for a push away, a look to the side pile, or a reach past it for the next thing.",
+              "Facilitator: this is a shared packing routine with real objects. Nothing is scored and it is not evidence of the grade-1 skill; note only that the learner took part. Pack a real bag for one familiar activity, such as a swim bag with a towel and a water bottle. Hand the learner one object at a time and guide it into the bag hand-under-hand if that is welcome. Then offer something that does not belong, such as a large wooden block. Pause, and set it aside with 'Not for swimming.' Offer it again and wait. Watch for a push away, a look to the side pile, or a reach past it for the next thing.",
             responseMode: "manipulation",
             supports: ["a real bag and objects for one familiar activity, plus one large object that does not belong", "pause-and-wait when the object that does not belong is offered"],
           },
@@ -1971,7 +1971,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "match",
       phase: "transfer",
       prompt:
-        "New place: the hallway wall. Kenji made a poster called 'Rules for the Reading Corner.' A poster has to stay about one topic too, and so do its drawings. Check each part of the poster with a reading buddy or a grown-up. Sort each part: is it ABOUT THE READING CORNER RULES, or did it WANDER OFF?",
+        "New place: the hallway wall. Kenji made a poster called 'Rules for the Reading Corner.' A poster has to stay about one topic too, and so do its drawings. A reading buddy or a grown-up can read each part to you and ask the topic question, and you decide. Sort each part: is it ABOUT THE READING CORNER RULES, or did it WANDER OFF?",
       difficulty: "stretch",
       assetRefs: ["img-reading-corner-poster"],
       choices: [
@@ -2015,7 +2015,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "stories", label: "We wrote the stories.", value: "KEEP" },
         { id: "giraffe", label: "A giraffe has a long neck.", value: "TAKE OUT" },
         { id: "pictures", label: "We drew the pictures.", value: "KEEP" },
-        { id: "copies", label: "We gave a copy to every class.", value: "KEEP" },
+        { id: "copies", label: "We printed a copy for every class.", value: "KEEP" },
         { id: "count", label: "I can count to one hundred.", value: "TAKE OUT" },
       ],
       rubric: {

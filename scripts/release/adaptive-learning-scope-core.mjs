@@ -87,6 +87,14 @@ export const MEASUREMENT_KINDS = Object.freeze(["frozen_bank", "observation_prot
  * supplementary there, so none of them is accepted here.
  */
 export const EVIDENCE_CLASSES = Object.freeze(["deployed", "deployed-device", "ci-real-service", "ci-real-db"]);
+/**
+ * Classes a row may DECLARE so the record says what exists, but which never
+ * satisfy a provisional mode on their own. `ci-job-conclusion` is a job that
+ * concluded success without showing which suites ran or whether a
+ * DATABASE_URL-gated case skipped (tutor-svc's database suites run only that
+ * way today: the service is not in the P07 database certification).
+ */
+export const SUPPLEMENTARY_EVIDENCE_CLASSES = Object.freeze(["ci-job-conclusion", "ci-in-process", "static-audit"]);
 /** Evidence classes that can stand behind a QUALIFIED row (a real candidate journey). */
 export const QUALIFYING_JOURNEY_CLASSES = Object.freeze(["deployed", "deployed-device"]);
 export const SCOPE_DECISION_STATES = Object.freeze(["recorded", "required"]);
@@ -104,6 +112,7 @@ export const REASON = Object.freeze({
   GRAPH_NOT_SERVABLE: "graph_not_servable",
   PROVISIONAL_MODE_UNDECLARED: "provisional_mode_undeclared",
   PROVISIONAL_EVIDENCE_MISSING: "provisional_evidence_missing",
+  PROVISIONAL_EVIDENCE_INSUFFICIENT: "provisional_evidence_class_insufficient",
   ROUTE_NOT_BOUND: "route_not_bound",
   ROUTE_NOT_ENABLED: "route_not_enabled",
   LEVEL_NOT_BOUND: "level_not_bound",
@@ -132,9 +141,13 @@ export function resolveObjectives(decl, workOrderRows) {
     const subjects = [...asList(spec.subject), ...asList(spec.subjects)];
     const grades = asList(spec.grades).map(String);
     const subDomains = asList(spec.subDomains);
+    // `except` names objectives the selector matches and the row leaves to
+    // another row; validateSource refuses an id the selector does not match.
+    const except = new Set(asList(spec.except).map(String));
     return workOrderRows
       .filter((r) => (subjects.length === 0 || subjects.includes(r.subject)) && (grades.length === 0 || grades.includes(r.grade)) && (subDomains.length === 0 || subDomains.includes(r.subDomain)))
-      .map((r) => r.id);
+      .map((r) => r.id)
+      .filter((id) => !except.has(id));
   }
   return [];
 }
@@ -162,6 +175,14 @@ export function validateSource(source, { workOrderRows = [], fileExists = () => 
     if (section === "sequences" && objectives.length === 0) p(`${where}: resolves to no objective`);
     for (const id of objectives) if (!known.has(id)) p(`${where}: objective ${id} is not a Pre-K–12 universe objective`);
     if (new Set(objectives).size !== objectives.length) p(`${where}: lists an objective twice`);
+    const except = asList(row?.objectives?.except).map(String);
+    if (except.length) {
+      // An exclusion is a scoping statement: it must name objectives the
+      // selector really matches, and say why they are left to another row.
+      const matched = new Set(resolveObjectives({ objectives: { ...row.objectives, except: [] } }, workOrderRows));
+      for (const id of except) if (!matched.has(id)) p(`${where}: objectives.except names ${id}, which the selector does not match`);
+      if (typeof row.objectives.exceptReason !== "string" || !row.objectives.exceptReason.trim()) p(`${where}: objectives.exceptReason is required when objectives are excluded`);
+    }
     if (section === "outOfScope") {
       const decision = row?.scopeDecision;
       if (!decision || !SCOPE_DECISION_STATES.includes(decision.state)) p(`${where}: scopeDecision.state must be one of ${SCOPE_DECISION_STATES.join(", ")}`);
@@ -193,7 +214,7 @@ export function validateSource(source, { workOrderRows = [], fileExists = () => 
       if (asList(mode.deferred).filter((d) => typeof d === "string" && d.trim()).length === 0) p(`${where}: a provisional mode must spell out the evidence or placement interpretation it defers`);
       if (asList(mode.evidence).length === 0) p(`${where}: a provisional mode needs repository evidence`);
       for (const ev of asList(mode.evidence)) {
-        if (!EVIDENCE_CLASSES.includes(ev?.class)) p(`${where}: provisional evidence class must be one of ${EVIDENCE_CLASSES.join(", ")}`);
+        if (!EVIDENCE_CLASSES.includes(ev?.class) && !SUPPLEMENTARY_EVIDENCE_CLASSES.includes(ev?.class)) p(`${where}: provisional evidence class must be one of ${[...EVIDENCE_CLASSES, ...SUPPLEMENTARY_EVIDENCE_CLASSES].join(", ")}`);
         if (typeof ev?.path !== "string" || !fileExists(ev.path)) p(`${where}: provisional evidence ${ev?.path ?? "(none)"} does not exist`);
       }
     }
@@ -327,6 +348,12 @@ export function computeRow(decl, objectives, context = {}) {
   else {
     const missing = asList(mode.evidence).filter((ev) => !(context.fileExists ?? (() => true))(ev.path));
     if (missing.length) pp(REASON.PROVISIONAL_EVIDENCE_MISSING, `evidence file(s) not found: ${missing.map((e) => e.path).join(", ")}`);
+    // What exists is recorded; only an executed real-service or real-database
+    // class, with per-suite results, can stand behind a practice mode.
+    const classes = uniq(asList(mode.evidence).map((ev) => ev.class));
+    if (!classes.some((c) => EVIDENCE_CLASSES.includes(c))) {
+      pp(REASON.PROVISIONAL_EVIDENCE_INSUFFICIENT, `the declared evidence is ${classes.join(", ") || "none"}: supplementary only — it does not show which suites ran or whether a case skipped. A provisional mode needs at least one of ${EVIDENCE_CLASSES.join(", ")}`, "platform / CI owner with the runtime owner");
+    }
   }
   const wantedLevels = asList(decl.profiles).map(profileToLevel).filter(Boolean);
   for (const route of uniq(asList(decl.entrypoints).map((e) => e.route))) {
@@ -430,10 +457,22 @@ export function computeRow(decl, objectives, context = {}) {
     status = ROW_STATUS.BLOCKED;
   }
 
+  // The next step follows the most fundamental thing that holds the row, so a
+  // row with a declared mode is not told to declare one, and a row whose only
+  // route is switched off is told that before anything else.
+  const NEXT_PRIORITY = [REASON.ROUTE_NOT_ENABLED, REASON.ROUTE_NOT_BOUND, REASON.LEVEL_NOT_BOUND, REASON.PROVISIONAL_EVIDENCE_MISSING, REASON.PROVISIONAL_EVIDENCE_INSUFFICIENT, REASON.PROVISIONAL_MODE_UNDECLARED];
+  const NEXT_FOR = {
+    [REASON.PROVISIONAL_MODE_UNDECLARED]: "declare a practice or entry-check mode with repository evidence on this route",
+    [REASON.PROVISIONAL_EVIDENCE_MISSING]: "restore or replace the evidence file(s) the practice mode cites",
+    [REASON.PROVISIONAL_EVIDENCE_INSUFFICIENT]: "execute this route's suites against a real database or real services with a per-suite record (for a tutor-svc route: add the service to the database certification)",
+    [REASON.ROUTE_NOT_ENABLED]: "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    [REASON.ROUTE_NOT_BOUND]: "bind the route to these objectives for the enrolled grades (see the reason for what is missing)",
+    [REASON.LEVEL_NOT_BOUND]: "author the missing level variants, or narrow the profiles the row declares",
+  };
   const next = status === ROW_STATUS.QUALIFIED ? null
     : status === ROW_STATUS.BLOCKED ? (declaredBlock?.missingDependency ?? authoredReasons[0]?.detail ?? null)
       : !authored ? "author and review the missing objective loops"
-        : !provisional ? "declare a practice or entry-check mode with repository evidence on this route"
+        : !provisional ? (NEXT_FOR[NEXT_PRIORITY.find((code) => provisionalReasons.some((r) => r.code === code))] ?? "resolve the reasons listed under toProvisionallyUsable")
           : "clear rights, accept the measurement and execute the candidate journey";
 
   return {
