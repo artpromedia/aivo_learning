@@ -89,7 +89,7 @@ export const GOVERNANCE_OWNERS: readonly GovernanceOwner[] = [
     name: "integration-svc",
     envVar: "INTEGRATION_SVC_URL",
     devPort: 3015,
-    dataClasses: ["sis_roster_links", "scim_records"],
+    dataClasses: ["sis_roster_links", "scim_records", "classroom_sync_records", "lms_passback_records"],
   },
   {
     name: "learning-svc",

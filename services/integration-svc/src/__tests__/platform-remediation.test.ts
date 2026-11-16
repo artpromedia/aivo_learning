@@ -807,7 +807,7 @@ describe("I09: SIS import collision classification & isolate-and-continue", () =
   });
 });
 
-describe("A06: governance export & erase cover lms_user_links and metadata-only oauth transactions", () => {
+describe("A06: governance export & erase cover lms_user_links, metadata-only oauth transactions, classroom sync, passback, and roster entity links", () => {
   it("exports non-secret fields and erases subject-linked records without touching tenant connections", async () => {
     let deleteCall = 0;
     let selectCall = 0;
@@ -831,6 +831,21 @@ describe("A06: governance export & erase cover lms_user_links and metadata-only 
                   expect(Object.keys(cols)).not.toContain("sessionBindingHash");
                   return [{ id: "tx-1", connectorId: "google_classroom", initiatedBy: SUBJECT_ID }];
                 }
+                if (idx === 6) {
+                  return [{ id: "assign-1", learnerId: SUBJECT_ID, sourceState: "ASSIGNED" }];
+                }
+                if (idx === 7) {
+                  return [{ id: "sub-1", learnerId: SUBJECT_ID, sourceState: "TURNED_IN" }];
+                }
+                if (idx === 8) {
+                  return [{ id: "queue-1", learnerId: SUBJECT_ID, state: "ACTIVE" }];
+                }
+                if (idx === 9) {
+                  return [{ id: "pb-1", learnerId: SUBJECT_ID, status: "posted" }];
+                }
+                if (idx === 10) {
+                  return [{ id: "roster-1", userId: SUBJECT_ID, entityKind: "enrollments" }];
+                }
                 return [];
               },
             }),
@@ -844,6 +859,11 @@ describe("A06: governance export & erase cover lms_user_links and metadata-only 
               returning: async () => {
                 if (idx === 4) return [{ id: "link-1" }];
                 if (idx === 5) return [{ id: "tx-1" }];
+                if (idx === 6) return [{ id: "assign-1" }];
+                if (idx === 7) return [{ id: "sub-1" }];
+                if (idx === 8) return [{ id: "queue-1" }];
+                if (idx === 9) return [{ id: "pb-1" }];
+                if (idx === 10) return [{ id: "roster-1" }];
                 return [];
               },
             }),
@@ -867,6 +887,11 @@ describe("A06: governance export & erase cover lms_user_links and metadata-only 
         counts: {
           lms_user_links: 1,
           integration_oauth_transactions: 1,
+          external_learner_assignments: 1,
+          external_submissions: 1,
+          learner_instructional_queue: 1,
+          lms_passback_attempts: 1,
+          roster_entity_links: 1,
         },
       });
       expect(JSON.stringify(exp.json())).not.toContain("pkceVerifierEncrypted");
@@ -881,6 +906,11 @@ describe("A06: governance export & erase cover lms_user_links and metadata-only 
       expect(erase.json().counts).toMatchObject({
         lms_user_links: 1,
         integration_oauth_transactions: 1,
+        external_learner_assignments: 1,
+        external_submissions: 1,
+        learner_instructional_queue: 1,
+        lms_passback_attempts: 1,
+        roster_entity_links: 1,
       });
 
       await app.close();

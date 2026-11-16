@@ -9,9 +9,14 @@ import {
 import {
   aacSyncState,
   aacVocabulary,
+  externalLearnerAssignments,
+  externalSubmissions,
   familySettings,
   integrationOauthTransactions,
+  learnerInstructionalQueue,
+  lmsPassbackAttempts,
   lmsUserLinks,
+  rosterEntityLinks,
 } from "@aivo/db";
 import { eq, or } from "drizzle-orm";
 import type { Database } from "@aivo/db";
@@ -26,10 +31,14 @@ import type { Database } from "@aivo/db";
  * connected, without the key that connects it.
  *
  * A06: Also include subject-linked `lmsUserLinks` (external LMS user identity
- * binding, matched by `aivoUserId` or `aivoLearnerId`) and non-secret metadata
- * fields from `integrationOauthTransactions` (`initiatedBy`), while excluding
- * `pkceVerifierEncrypted`, `stateHash`, `sessionBindingHash`, and leaving
- * tenant-owned `integration_connections` / classes intact.
+ * binding, matched by `aivoUserId` or `aivoLearnerId`), non-secret metadata
+ * fields from `integrationOauthTransactions` (`initiatedBy`, excluding
+ * `pkceVerifierEncrypted`, `stateHash`, `sessionBindingHash`), and the
+ * subject-linked classroom-sync / passback / roster-entity tables
+ * (`externalLearnerAssignments`, `externalSubmissions`,
+ * `learnerInstructionalQueue`, `lmsPassbackAttempts`, `rosterEntityLinks`),
+ * while leaving tenant-owned `integration_connections`, `lms_assignments`,
+ * courses, and content alignments intact.
  */
 const EXPORT_FIELDS = {
   familySettings: ["id", "userId", "coughdropUserId", "aacVendorPreference", "updatedAt"],
@@ -82,6 +91,102 @@ const EXPORT_FIELDS = {
     "consumedAt",
     "createdAt",
   ],
+  externalLearnerAssignments: [
+    "id",
+    "tenantId",
+    "classworkItemId",
+    "learnerId",
+    "providerUserId",
+    "sourceState",
+    "assignedAt",
+    "dueAt",
+    "sourceUpdatedAt",
+    "deletedAt",
+    "createdAt",
+    "updatedAt",
+  ],
+  externalSubmissions: [
+    "id",
+    "tenantId",
+    "classworkItemId",
+    "learnerId",
+    "externalId",
+    "sourceState",
+    "late",
+    "missing",
+    "draftGrade",
+    "assignedGrade",
+    "submittedAt",
+    "returnedAt",
+    "sourceUpdatedAt",
+    "attachments",
+    "alternateUrl",
+    "metadata",
+    "deletedAt",
+    "createdAt",
+    "updatedAt",
+  ],
+  learnerInstructionalQueue: [
+    "id",
+    "tenantId",
+    "learnerId",
+    "sourceType",
+    "itemKey",
+    "classworkItemId",
+    "alignmentId",
+    "curriculumObjectiveId",
+    "priority",
+    "priorityReason",
+    "availableAt",
+    "dueAt",
+    "state",
+    "provenance",
+    "selectedAt",
+    "supersededAt",
+    "createdAt",
+    "updatedAt",
+  ],
+  lmsPassbackAttempts: [
+    "id",
+    "tenantId",
+    "assignmentId",
+    "learnerId",
+    "sourceEventType",
+    "sourceEventId",
+    "idempotencyKey",
+    "status",
+    "attempts",
+    "maxAttempts",
+    "nextAttemptAt",
+    "lastStatusCode",
+    "lastError",
+    "scoreBasis",
+    "basisReason",
+    "scoreGiven",
+    "scoreMaximum",
+    "activityProgress",
+    "gradingProgress",
+    "occurredAt",
+    "postedAt",
+    "createdAt",
+    "updatedAt",
+  ],
+  rosterEntityLinks: [
+    "id",
+    "tenantId",
+    "provider",
+    "entityKind",
+    "sourcedId",
+    "schoolId",
+    "classroomId",
+    "enrollmentId",
+    "userId",
+    "attributes",
+    "status",
+    "deactivatedAt",
+    "createdAt",
+    "updatedAt",
+  ],
 } as const;
 
 export function registerGovernanceRoutes(app: FastifyInstance, db: Database | undefined): void {
@@ -92,9 +197,20 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
       if (!db) return { counts: {} };
       const uid = req.subjectId;
 
-      // subjectId is a userId for familySettings/lms_user_links/oauth_tx;
-      // for AAC tables (and lms_user_links.aivo_learner_id) it may be a learnerId.
-      const [famSettings, aacSync, aacVocab, lmsLinks, oauthTx] = await Promise.all([
+      // subjectId is a userId for familySettings/lms_user_links/oauth_tx/roster_entity_links;
+      // for AAC, classroom-sync, passback, and lms_user_links.aivo_learner_id it may be a learnerId.
+      const [
+        famSettings,
+        aacSync,
+        aacVocab,
+        lmsLinks,
+        oauthTx,
+        extAssignments,
+        extSubmissions,
+        instQueue,
+        passbackAttempts,
+        rosterLinks,
+      ] = await Promise.all([
         db
           .delete(familySettings)
           .where(eq(familySettings.userId, uid))
@@ -115,6 +231,26 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           .delete(integrationOauthTransactions)
           .where(eq(integrationOauthTransactions.initiatedBy, uid))
           .returning({ id: integrationOauthTransactions.id }),
+        db
+          .delete(externalLearnerAssignments)
+          .where(eq(externalLearnerAssignments.learnerId, uid))
+          .returning({ id: externalLearnerAssignments.id }),
+        db
+          .delete(externalSubmissions)
+          .where(eq(externalSubmissions.learnerId, uid))
+          .returning({ id: externalSubmissions.id }),
+        db
+          .delete(learnerInstructionalQueue)
+          .where(eq(learnerInstructionalQueue.learnerId, uid))
+          .returning({ id: learnerInstructionalQueue.id }),
+        db
+          .delete(lmsPassbackAttempts)
+          .where(eq(lmsPassbackAttempts.learnerId, uid))
+          .returning({ id: lmsPassbackAttempts.id }),
+        db
+          .delete(rosterEntityLinks)
+          .where(eq(rosterEntityLinks.userId, uid))
+          .returning({ id: rosterEntityLinks.id }),
       ]);
 
       return {
@@ -124,6 +260,11 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           aac_vocabulary: aacVocab.length,
           lms_user_links: lmsLinks.length,
           integration_oauth_transactions: oauthTx.length,
+          external_learner_assignments: extAssignments.length,
+          external_submissions: extSubmissions.length,
+          learner_instructional_queue: instQueue.length,
+          lms_passback_attempts: passbackAttempts.length,
+          roster_entity_links: rosterLinks.length,
         },
       };
     },
@@ -132,7 +273,18 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
       if (!db) return { counts: {}, bundle: {} };
       const uid = req.subjectId;
 
-      const [famSettings, aacSync, aacVocab, lmsLinks, oauthTx] = await Promise.all([
+      const [
+        famSettings,
+        aacSync,
+        aacVocab,
+        lmsLinks,
+        oauthTx,
+        extAssignments,
+        extSubmissions,
+        instQueue,
+        passbackAttempts,
+        rosterLinks,
+      ] = await Promise.all([
         db
           .select(exportProjection(familySettings, EXPORT_FIELDS.familySettings))
           .from(familySettings)
@@ -158,6 +310,30 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           )
           .from(integrationOauthTransactions)
           .where(eq(integrationOauthTransactions.initiatedBy, uid)),
+        db
+          .select(
+            exportProjection(externalLearnerAssignments, EXPORT_FIELDS.externalLearnerAssignments),
+          )
+          .from(externalLearnerAssignments)
+          .where(eq(externalLearnerAssignments.learnerId, uid)),
+        db
+          .select(exportProjection(externalSubmissions, EXPORT_FIELDS.externalSubmissions))
+          .from(externalSubmissions)
+          .where(eq(externalSubmissions.learnerId, uid)),
+        db
+          .select(
+            exportProjection(learnerInstructionalQueue, EXPORT_FIELDS.learnerInstructionalQueue),
+          )
+          .from(learnerInstructionalQueue)
+          .where(eq(learnerInstructionalQueue.learnerId, uid)),
+        db
+          .select(exportProjection(lmsPassbackAttempts, EXPORT_FIELDS.lmsPassbackAttempts))
+          .from(lmsPassbackAttempts)
+          .where(eq(lmsPassbackAttempts.learnerId, uid)),
+        db
+          .select(exportProjection(rosterEntityLinks, EXPORT_FIELDS.rosterEntityLinks))
+          .from(rosterEntityLinks)
+          .where(eq(rosterEntityLinks.userId, uid)),
       ]);
 
       return {
@@ -167,6 +343,11 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           aac_vocabulary: aacVocab.length,
           lms_user_links: lmsLinks.length,
           integration_oauth_transactions: oauthTx.length,
+          external_learner_assignments: extAssignments.length,
+          external_submissions: extSubmissions.length,
+          learner_instructional_queue: instQueue.length,
+          lms_passback_attempts: passbackAttempts.length,
+          roster_entity_links: rosterLinks.length,
         },
         bundle: {
           family_settings: famSettings,
@@ -174,6 +355,11 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           aac_vocabulary: aacVocab,
           lms_user_links: lmsLinks,
           integration_oauth_transactions: oauthTx,
+          external_learner_assignments: extAssignments,
+          external_submissions: extSubmissions,
+          learner_instructional_queue: instQueue,
+          lms_passback_attempts: passbackAttempts,
+          roster_entity_links: rosterLinks,
         },
       };
     },
