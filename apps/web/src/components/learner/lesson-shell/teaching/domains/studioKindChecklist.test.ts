@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { attestationProblem } from "../../../../../../../../scripts/curriculum/attestation-rule.mjs";
 import { TEACHING_STUDIOS } from "@aivo/lesson-shell/client";
+import { REGISTERED_STUDIO_RENDERER_KEYS } from "@aivo/tutor-surface-protocol";
 import { TEACHING_STUDIO_DOMAINS_BY_TUTOR, getTeachingStudioForSegment } from "./registry";
 
 interface Row { tutor: string; model_kind: string; renderer_dispatch: string; authored_prepare: string; web_journey: string; native_journey: string }
@@ -10,6 +11,9 @@ const checklist = JSON.parse(readFileSync(resolve(__dirname, "../../../../../../
 const domainsOf = (tutor: string) => Object.entries(TEACHING_STUDIOS).filter(([, studio]) => studio.tutor === tutor).map(([domain]) => domain);
 
 describe("studio kind checklist (web)", () => {
+  it("matches the protocol renderer allowlist exactly", () => {
+    expect(Object.keys(TEACHING_STUDIO_DOMAINS_BY_TUTOR).sort()).toEqual([...REGISTERED_STUDIO_RENDERER_KEYS].sort());
+  });
   it("lists every tutor-kind membership once", () => {
     expect(checklist.rows).toHaveLength(checklist.tutor_kind_count);
     expect(new Set(checklist.rows.map((r) => `${r.tutor}:${r.model_kind}`)).size).toBe(checklist.rows.length);

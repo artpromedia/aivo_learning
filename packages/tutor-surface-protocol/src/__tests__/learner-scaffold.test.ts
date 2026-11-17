@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, LEARNER_FRACTION_WALKTHROUGH } from "../learner-stage-fixtures.js";
-import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema } from "../learner-stage-v1.js";
+import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema, WorkspaceSchema, WorkspaceDraftSchema, REGISTERED_STUDIO_RENDERER_KEYS } from "../learner-stage-v1.js";
 
 describe("adaptation fixtures", () => {
+  it("permits only registered studio owners in workspaces, drafts and patches", () => {
+    for (const rendererKey of REGISTERED_STUDIO_RENDERER_KEYS) {
+      expect(WorkspaceSchema.safeParse({ kind: "registered-studio", surfaceId: "studio", rendererKey, rendererVersion: 1 }).success).toBe(true);
+      expect(WorkspaceDraftSchema.safeParse({ kind: "registered-studio", surfaceId: "studio", rendererKey, operations: [] }).success).toBe(true);
+    }
+    for (const rendererKey of ["remote-html", "", "__proto__", "constructor", "NOVA"]) {
+      const workspace = { kind: "registered-studio", surfaceId: "studio", rendererKey, rendererVersion: 1 };
+      expect(WorkspaceSchema.safeParse(workspace).success).toBe(false);
+      expect(WorkspaceDraftSchema.safeParse({ kind: "registered-studio", surfaceId: "studio", rendererKey, operations: [] }).success).toBe(false);
+      expect(ScaffoldPatchV1Schema.safeParse({ ...LEARNER_FRACTION_WALKTHROUGH, workspace }).success).toBe(false);
+    }
+  });
   it("accepts only boolean original-view permission", () => {
     expect(ScaffoldPatchV1Schema.parse({ ...LEARNER_FRACTION_WALKTHROUGH, originalViewRestorable: true }).originalViewRestorable).toBe(true);
     expect(ScaffoldPatchV1Schema.safeParse({ ...LEARNER_FRACTION_WALKTHROUGH, originalViewRestorable: "true" }).success).toBe(false);
