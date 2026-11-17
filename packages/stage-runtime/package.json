@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@aivo/tutor-surface-protocol": "workspace:*",
+    "@aivo/lesson-media": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/stage-ui": "workspace:*"

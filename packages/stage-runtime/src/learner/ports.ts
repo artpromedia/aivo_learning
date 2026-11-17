@@ -62,3 +62,28 @@ export interface ProtectedJournalStorage {
   removeItem(key: string): Promise<void>;
   withLock<T>(key: string, work: () => Promise<T>): Promise<T>;
 }
+
+import type { AudioSegment, CapturePolicy, SpeechAttemptReceipt, StageIdentity } from "@aivo/tutor-surface-protocol";
+export type CaptureState = "requesting-permission" | "recording" | "stopped" | "cancelled" | "unavailable" | "processing";
+export type CaptureFailure = "permission-denied" | "no-microphone" | "interrupted" | "upload-failed" | "revoked" | "unsupported" | "too-large" | "offline" | "no-consent" | "service-unavailable";
+export type MediaEvent =
+  | { type: "AUDIO_STARTED" | "AUDIO_ENDED" | "AUDIO_INTERRUPTED"; stage: StageIdentity; playbackId: string; cueId: string }
+  | { type: "AUDIO_CUE"; stage: StageIdentity; playbackId: string; cueId: string; charStart: number; charEnd: number; mediaMs?: number }
+  | { type: "CAPTURE_STATE"; stage: StageIdentity; captureId: string; state: CaptureState; reason?: CaptureFailure }
+  | { type: "SPEECH_RECEIPT_READY"; stage: StageIdentity; captureId: string; commandId: string; receipt: SpeechAttemptReceipt; transcript?: string | null };
+/** What an engine reports for one playback; the owner stamps stage/cue and drops stale generations. */
+export type PlaybackSignal =
+  | { type: "AUDIO_STARTED" | "AUDIO_ENDED" | "AUDIO_INTERRUPTED"; playbackId: string }
+  | { type: "AUDIO_CUE"; playbackId: string; charStart?: number; charEnd?: number; mediaMs?: number };
+export type CaptureSignal = Extract<MediaEvent, { captureId: string }>;
+export interface MediaCapabilities { playback: boolean; boundaries: boolean; authoredMedia: boolean; capture: boolean; voices: readonly string[] | null }
+export interface MediaPort {
+  capabilities(locale: string): MediaCapabilities;
+  play(segment: AudioSegment, playbackId: string, signal: AbortSignal, window?: { startMs: number; endMs: number }): void;
+  stop(playbackId: string): void;
+  beginCapture(stage: StageIdentity, captureId: string, policy: CapturePolicy, signal: AbortSignal): Promise<void>;
+  /** `submission.commandId` is the attempt key minted on the learner's deliberate Stop/Submit; retries reuse it. */
+  stopCapture(captureId: string, submission?: { commandId: string }): Promise<void>;
+  cancelCapture(captureId: string): void;
+  subscribe(listener: (signal: PlaybackSignal | CaptureSignal) => void): () => void;
+}
