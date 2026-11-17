@@ -32,7 +32,7 @@
  * existing bank selects byte-identically (`servesAsScoredAcademicItem`).
  */
 import { and, desc, eq } from "drizzle-orm";
-import { assessmentBankVersions, assessmentBankItems } from "@aivo/db";
+import { assessmentBankVersions, assessmentBankItems, auditEvents, appendAudit } from "@aivo/db";
 import type { DiscoverySectionKey } from "@aivo/aivo-intelligence-contracts";
 import { makeSnapshot, type BankSnapshot, type ScoredBankItem, type SnapshotItemRole } from "./baseline-bank.js";
 import { difficultyForItem } from "./baseline-difficulty.js";
@@ -233,12 +233,26 @@ export interface HeldBankVersion<V> {
   lostScopes: string[];
 }
 
-/** A version that became the default although narrower, because an operator named it. */
+/** A version that became the default although narrower, because an operator named it with an approval reference. */
 export interface AcceptedNarrowerBankVersion<V> {
   row: V;
   /** The default it replaced. */
   replaced: string;
+  /** Required operator approval reference from `AIVO_BASELINE_BANK_ACCEPT_NARROWER`. */
+  approvalRef: string;
   lostScopes: string[];
+}
+
+export interface RejectedNarrowerBankAcceptance {
+  raw: string;
+  bankId: string | null;
+  version: string | null;
+  reason: "malformed_entry" | "missing_approval_reference";
+}
+
+export interface ParsedNarrowerBankEnv {
+  accepted: Map<string, string>;
+  rejected: RejectedNarrowerBankAcceptance[];
 }
 
 export interface ServingBankSelection<V> {
@@ -246,8 +260,10 @@ export interface ServingBankSelection<V> {
   unreviewed: boolean;
   /** Newer approved versions that were not selected (empty for a pinned load and without `reachOf`). */
   held: HeldBankVersion<V>[];
-  /** Narrowings an operator explicitly accepted on the way to `row`. */
+  /** Narrowings an operator explicitly accepted with an approval reference on the way to `row`. */
   acceptedNarrowing: AcceptedNarrowerBankVersion<V>[];
+  /** Entries in `AIVO_BASELINE_BANK_ACCEPT_NARROWER` refused for missing approval reference or malformed syntax. */
+  rejectedNarrowing?: RejectedNarrowerBankAcceptance[];
 }
 
 export interface SelectServingBankVersionOptions<V> {
@@ -260,30 +276,82 @@ export interface SelectServingBankVersionOptions<V> {
    */
   reachOf?: (row: V) => readonly string[];
   /**
-   * Versions (exact `version` strings of this bank) an operator accepted as
+   * Versions (`version -> approvalRef`) of this bank an operator accepted as
    * the default although narrower — `AIVO_BASELINE_BANK_ACCEPT_NARROWER`.
+   * Entries without a non-empty approval reference are ignored/refused.
    */
-  acceptNarrower?: ReadonlySet<string>;
+  acceptNarrower?: ReadonlyMap<string, string>;
 }
 
 /**
- * Operator acceptance of a narrower default, by exact version:
- * `AIVO_BASELINE_BANK_ACCEPT_NARROWER="<bankId>@<version>[,<bankId>@<version>…]"`.
- * Unset (every deployment today) accepts nothing. Returns the accepted
- * versions of `bankId`. A malformed entry accepts nothing.
+ * Operator acceptance of a narrower default, requiring BOTH the exact version
+ * AND a non-empty approval reference:
+ * `AIVO_BASELINE_BANK_ACCEPT_NARROWER="<bankId>@<version>;approval=<ref>[,…]"`.
+ *
+ * Unset (every deployment today) accepts nothing. Entries omitting
+ * `;approval=<ref>` or providing a blank reference are refused with
+ * `missing_approval_reference`; syntactically invalid entries are refused with
+ * `malformed_entry`.
+ */
+export function parseAcceptedNarrowerEnv(
+  bankId: string,
+  env: Record<string, string | undefined> = process.env,
+): ParsedNarrowerBankEnv {
+  const accepted = new Map<string, string>();
+  const rejected: RejectedNarrowerBankAcceptance[] = [];
+  for (const entry of String(env.AIVO_BASELINE_BANK_ACCEPT_NARROWER ?? "").split(",")) {
+    const trimmed = entry.trim();
+    if (!trimmed) continue;
+    const parts = trimmed.split(";").map((p) => p.trim()).filter(Boolean);
+    const target = parts[0] ?? "";
+    const at = target.indexOf("@");
+    if (at <= 0 || at === target.length - 1) {
+      rejected.push({ raw: trimmed, bankId: null, version: null, reason: "malformed_entry" });
+      continue;
+    }
+    const entryBankId = target.slice(0, at).trim();
+    const entryVersion = target.slice(at + 1).trim();
+    if (!entryBankId || !entryVersion) {
+      rejected.push({ raw: trimmed, bankId: entryBankId || null, version: entryVersion || null, reason: "malformed_entry" });
+      continue;
+    }
+    if (entryBankId !== bankId) continue;
+
+    let approvalRef: string | null = null;
+    for (const attr of parts.slice(1)) {
+      const eqIdx = attr.indexOf("=");
+      if (eqIdx <= 0) continue;
+      const key = attr.slice(0, eqIdx).trim();
+      const val = attr.slice(eqIdx + 1).trim();
+      if (key === "approval" && val.length > 0) {
+        approvalRef = val;
+        break;
+      }
+    }
+    if (!approvalRef) {
+      rejected.push({
+        raw: trimmed,
+        bankId: entryBankId,
+        version: entryVersion,
+        reason: "missing_approval_reference",
+      });
+      continue;
+    }
+    accepted.set(entryVersion, approvalRef);
+  }
+  return { accepted, rejected };
+}
+
+/**
+ * Convenience accessor returning only the accepted versions of `bankId` that
+ * passed both exact `<bankId>@<version>` matching and the `;approval=<ref>`
+ * requirement. Entries without an approval reference are refused.
  */
 export function acceptedNarrowerVersions(
   bankId: string,
   env: Record<string, string | undefined> = process.env,
 ): Set<string> {
-  const out = new Set<string>();
-  for (const entry of String(env.AIVO_BASELINE_BANK_ACCEPT_NARROWER ?? "").split(",")) {
-    const trimmed = entry.trim();
-    const at = trimmed.indexOf("@");
-    if (at <= 0 || at === trimmed.length - 1) continue;
-    if (trimmed.slice(0, at) === bankId) out.add(trimmed.slice(at + 1));
-  }
-  return out;
+  return new Set(parseAcceptedNarrowerEnv(bankId, env).accepted.keys());
 }
 
 /**
@@ -300,9 +368,10 @@ export function acceptedNarrowerVersions(
  *     reason `narrower_than_serving_default` and the older default keeps
  *     serving — publishing a pool for one subject can never remove another
  *     subject's pool, or turn a start that worked into `bank_insufficient`.
- *     An operator can accept a deliberate narrowing by naming the exact
- *     version (`acceptNarrower`). Outside production/staging, the
- *     semver-highest frozen row of any review state when none is approved.
+ *     An operator can accept a deliberate narrowing only by naming BOTH the
+ *     exact version AND an approval reference (`acceptNarrower`). Outside
+ *     production/staging, the semver-highest frozen row of any review state
+ *     when none is approved.
  * A snapshot is always drawn from ONE version, approved and frozen: the rule
  * never mixes versions and never promotes pending or unfrozen material.
  * `frozenVersions` must already be the FROZEN rows of one bankId.
@@ -333,10 +402,11 @@ export function selectServingBankVersion<V extends BankVersionCandidate>(
   const acceptedNarrowing: AcceptedNarrowerBankVersion<V>[] = [];
   for (const candidate of ascending.slice(1)) {
     const lostScopes = lostReach(opts.reachOf(serving), opts.reachOf(candidate));
+    const approvalRef = opts.acceptNarrower?.get(candidate.version)?.trim() ?? "";
     if (lostScopes.length === 0) {
       serving = candidate;
-    } else if (opts.acceptNarrower?.has(candidate.version)) {
-      acceptedNarrowing.push({ row: candidate, replaced: serving.version, lostScopes });
+    } else if (approvalRef.length > 0) {
+      acceptedNarrowing.push({ row: candidate, replaced: serving.version, approvalRef, lostScopes });
       serving = candidate;
     } else {
       held.push({ row: candidate, reason: "narrower_than_serving_default", keeps: serving.version, lostScopes });
@@ -410,8 +480,15 @@ export async function selectDefaultBankVersionFromDb<V extends FrozenVersionRow>
   frozenVersions: readonly V[],
   opts: { prodLike: boolean },
 ): Promise<ServingBankSelection<V> | null> {
+  const parsedNarrower = parseAcceptedNarrowerEnv(bankId);
+  const attachRejected = (sel: ServingBankSelection<V> | null): ServingBankSelection<V> | null => {
+    if (!sel) return null;
+    return parsedNarrower.rejected.length > 0 ? { ...sel, rejectedNarrowing: parsedNarrower.rejected } : sel;
+  };
   const approved = frozenVersions.filter((v) => v.reviewState === "approved");
-  if (approved.length < 2) return selectServingBankVersion(frozenVersions, { prodLike: opts.prodLike });
+  if (approved.length < 2) {
+    return attachRejected(selectServingBankVersion(frozenVersions, { prodLike: opts.prodLike }));
+  }
   const window = baselineGradeWindow();
   const reach = new Map<string, string[]>();
   for (const row of approved) {
@@ -423,11 +500,39 @@ export async function selectDefaultBankVersionFromDb<V extends FrozenVersionRow>
     }
     reach.set(row.version, scopes);
   }
-  return selectServingBankVersion(frozenVersions, {
-    prodLike: opts.prodLike,
-    reachOf: (row) => reach.get(row.version) ?? [],
-    acceptNarrower: acceptedNarrowerVersions(bankId),
-  });
+  return attachRejected(
+    selectServingBankVersion(frozenVersions, {
+      prodLike: opts.prodLike,
+      reachOf: (row) => reach.get(row.version) ?? [],
+      acceptNarrower: parsedNarrower.accepted,
+    }),
+  );
+}
+
+async function auditNarrowerBankDecision(
+  db: any,
+  eventType: "BASELINE_NARROWER_BANK_ACCEPTED" | "BASELINE_NARROWER_BANK_REFUSED",
+  resourceId: string,
+  details: Record<string, unknown>,
+): Promise<void> {
+  if (!db || typeof db.transaction !== "function") return;
+  try {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: null,
+      userId: null,
+      onBehalfOfId: null,
+      eventType,
+      resourceType: "assessment_bank_version",
+      resourceId,
+      details,
+      ipAddress: null,
+      userAgent: "assessment-svc/loadFrozenBank",
+    });
+  } catch (err) {
+    console.warn(
+      `[assessment-svc] failed to record ${eventType} audit event for ${resourceId}: ${(err as Error).message}`,
+    );
+  }
 }
 
 /**
@@ -489,19 +594,51 @@ export async function loadFrozenBank(
         `(review_state=${selected.reviewState}) because NODE_ENV is not production/staging.`,
     );
   }
+  for (const rejected of serving.rejectedNarrowing ?? []) {
+    console.warn(
+      `[assessment-svc] refused AIVO_BASELINE_BANK_ACCEPT_NARROWER entry "${rejected.raw}" ` +
+        `(${rejected.reason}): requires "<bankId>@<version>;approval=<ref>".`,
+    );
+    await auditNarrowerBankDecision(
+      db,
+      "BASELINE_NARROWER_BANK_REFUSED",
+      rejected.version ? `${bankId}@${rejected.version}` : bankId,
+      {
+        bankId,
+        requestedVersion: rejected.version,
+        reason: rejected.reason,
+        rawEntry: rejected.raw,
+      },
+    );
+  }
   for (const held of serving.held) {
     console.warn(
       `[assessment-svc] bank ${bankId}@${held.row.version} is approved and frozen but is NOT the default ` +
         `(${held.reason}): it would give up ${held.lostScopes.length} scope(s) that ${bankId}@${held.keeps} serves — ` +
         `${summarizeReach(held.lostScopes).join("; ")}. ${bankId}@${held.keeps} keeps serving. Publish a version that ` +
-        `also carries those pools, or accept the narrowing with AIVO_BASELINE_BANK_ACCEPT_NARROWER=${bankId}@${held.row.version}.`,
+        `also carries those pools, or accept the narrowing with AIVO_BASELINE_BANK_ACCEPT_NARROWER=${bankId}@${held.row.version};approval=<ref>.`,
     );
   }
   for (const accepted of serving.acceptedNarrowing) {
+    const lostSummary = summarizeReach(accepted.lostScopes);
     console.warn(
       `[assessment-svc] bank ${bankId}@${accepted.row.version} replaced ${bankId}@${accepted.replaced} as the default ` +
-        `by operator acceptance (AIVO_BASELINE_BANK_ACCEPT_NARROWER) although it gives up ${accepted.lostScopes.length} ` +
-        `scope(s): ${summarizeReach(accepted.lostScopes).join("; ")}.`,
+        `by operator acceptance (AIVO_BASELINE_BANK_ACCEPT_NARROWER, approval=${accepted.approvalRef}) although it gives up ` +
+        `${accepted.lostScopes.length} scope(s): ${lostSummary.join("; ")}.`,
+    );
+    await auditNarrowerBankDecision(
+      db,
+      "BASELINE_NARROWER_BANK_ACCEPTED",
+      `${bankId}@${accepted.row.version}`,
+      {
+        bankId,
+        acceptedVersion: accepted.row.version,
+        replacedVersion: accepted.replaced,
+        approvalRef: accepted.approvalRef,
+        lostScopeCount: accepted.lostScopes.length,
+        lostScopes: accepted.lostScopes,
+        lostSummary,
+      },
     );
   }
   const bank = await loadVersionBank(db, bankId, selected);

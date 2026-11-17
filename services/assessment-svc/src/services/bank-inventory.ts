@@ -307,7 +307,7 @@ export interface BankInventoryReport {
     }>;
     excludedItemsByReason: Partial<Record<VersionExclusionReason, number>>;
     /** Narrower versions an operator accepted as the default (AIVO_BASELINE_BANK_ACCEPT_NARROWER). */
-    acceptedNarrowing: Array<{ version: string; replaced: string; lostSummary: string[] }>;
+    acceptedNarrowing: Array<{ version: string; replaced: string; approvalRef: string; lostSummary: string[] }>;
   } | null;
   /** K12-7 — eligible and excluded items of the inspected version, per selection. */
   eligibility: {
@@ -916,6 +916,7 @@ export async function bankInventoryReport(
       acceptedNarrowing: (productionSelection?.acceptedNarrowing ?? []).map((a) => ({
         version: a.row.version,
         replaced: a.replaced,
+        approvalRef: a.approvalRef,
         lostSummary: summarizeReach(a.lostScopes),
       })),
     },
@@ -945,10 +946,15 @@ export async function bankInventoryReport(
         `give up ${v.lostScopes?.length ?? 0} scope(s) ${v.keeps} serves: ${(v.lostSummary ?? []).join("; ")}. ${v.keeps} keeps serving`,
     );
   }
+  for (const r of productionSelection?.rejectedNarrowing ?? []) {
+    report.gaps.push(
+      `default rule (${BANK_DEFAULT_RULE}): refused AIVO_BASELINE_BANK_ACCEPT_NARROWER entry "${r.raw}" (${r.reason}); requires "<bankId>@<version>;approval=<ref>"`,
+    );
+  }
   for (const a of report.selection?.acceptedNarrowing ?? []) {
     report.gaps.push(
       `default rule (${BANK_DEFAULT_RULE}): ${a.version} replaced ${a.replaced} by operator acceptance ` +
-        `(AIVO_BASELINE_BANK_ACCEPT_NARROWER) although narrower: ${a.lostSummary.join("; ")}`,
+        `(AIVO_BASELINE_BANK_ACCEPT_NARROWER, approval=${a.approvalRef}) although narrower: ${a.lostSummary.join("; ")}`,
     );
   }
   if (inspectedRow) {

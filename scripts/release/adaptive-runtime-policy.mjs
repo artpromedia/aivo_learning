@@ -88,7 +88,7 @@ export const FLAGS = [
   { flag: "AIVO_BASELINE_DISCOVERY_SECTIONS", service: "assessment-svc", codeDefault: "unset (legacy single run)", definedIn: "services/assessment-svc/src/services/baseline-coverage.ts", effect: "selection used for the bank-coverage answer behind placement deferral: legacy single run unless 1 or true" },
   { flag: "AIVO_BASELINE_GRADE_WINDOW", service: "assessment-svc", codeDefault: "unset (±3 grades)", definedIn: "services/assessment-svc/src/services/baseline-grade-window.ts", effect: "how far below and above the enrolled grade a placement item may sit" },
   { flag: "AIVO_DELIVERY_POLICY", service: "assessment-svc", codeDefault: "unset (1)", definedIn: "packages/scoring/src/delivery-level.ts", effect: "delivery-policy/2 widens the downward placement reach to the K floor; upward stays ±3" },
-  { flag: "AIVO_BASELINE_BANK_ACCEPT_NARROWER", service: "assessment-svc", codeDefault: "unset (a narrower bank version is held)", definedIn: "services/assessment-svc/src/services/assessment-bank-db.ts", effect: "names one baseline-core version that may become the default although it covers fewer scopes than the version it replaces" },
+  { flag: "AIVO_BASELINE_BANK_ACCEPT_NARROWER", service: "assessment-svc", codeDefault: "unset (a narrower bank version is held)", definedIn: "services/assessment-svc/src/services/assessment-bank-db.ts", effect: "names a baseline-core version with an approval reference (<bankId>@<version>;approval=<ref>) that may become the default although it covers fewer scopes; entries without an approval reference are refused and audited" },
 ];
 
 const TRUTHY = new Set(["1", "true", "yes", "on"]);

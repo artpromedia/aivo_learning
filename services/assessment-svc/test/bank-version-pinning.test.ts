@@ -34,6 +34,7 @@ import {
   clearBankCacheForTest,
   compareBankVersions,
   loadFrozenBank,
+  parseAcceptedNarrowerEnv,
   selectDefaultBankVersionFromDb,
   selectServingBankVersion,
 } from "../src/services/assessment-bank-db.js";
@@ -455,27 +456,70 @@ test("K12-7: the session records which bank version each subject's pool came fro
   );
 });
 
-test("K12-7: an operator can accept a deliberate narrowing by naming the exact version — nothing else does", async () => {
+test("K12-7 / A4: narrower acceptance requires BOTH exact version AND an approval reference — bare version is refused", async () => {
   assert.deepEqual([...acceptedNarrowerVersions("baseline-core", {})], []);
+  // Bare `<bankId>@<version>` without `;approval=<ref>` or with blank `approval=` is REFUSED.
+  const bareParsed = parseAcceptedNarrowerEnv("baseline-core", {
+    AIVO_BASELINE_BANK_ACCEPT_NARROWER:
+      " baseline-core@v3.0.0 , baseline-core@v4.0.0;approval= , baseline-core@v5.0.0;reason=reorg , other-bank@v9.0.0, @v1, baseline-core@, garbage ",
+  });
+  assert.deepEqual([...bareParsed.accepted.entries()], []);
   assert.deepEqual(
-    [...acceptedNarrowerVersions("baseline-core", {
-      AIVO_BASELINE_BANK_ACCEPT_NARROWER: " baseline-core@v3.0.0 , other-bank@v9.0.0, @v1, baseline-core@, garbage ",
-    })],
-    ["v3.0.0"],
+    bareParsed.rejected.map((r) => [r.version, r.reason]),
+    [
+      ["v3.0.0", "missing_approval_reference"],
+      ["v4.0.0", "missing_approval_reference"],
+      ["v5.0.0", "missing_approval_reference"],
+      [null, "malformed_entry"],
+      [null, "malformed_entry"],
+      [null, "malformed_entry"],
+    ],
   );
+  // Valid entry with exact `<bankId>@<version>;approval=<ref>` is accepted with its reference.
+  const validParsed = parseAcceptedNarrowerEnv("baseline-core", {
+    AIVO_BASELINE_BANK_ACCEPT_NARROWER: " baseline-core@v3.0.0;approval=CAB-2026-11-16 , other-bank@v9.0.0;approval=CAB-9 ",
+  });
+  assert.deepEqual([...validParsed.accepted.entries()], [["v3.0.0", "CAB-2026-11-16"]]);
+  assert.deepEqual(validParsed.rejected, []);
+  assert.deepEqual([...acceptedNarrowerVersions("baseline-core", { AIVO_BASELINE_BANK_ACCEPT_NARROWER: "baseline-core@v3.0.0;approval=CAB-2026-11-16" })], ["v3.0.0"]);
+
+  // Direct selectServingBankVersion call without an approvalRef also holds.
+  const narrowDirect = selectServingBankVersion(
+    [
+      { version: "v2.0.0", reviewState: "approved" },
+      { version: "v3.0.0", reviewState: "approved" },
+    ],
+    {
+      prodLike: true,
+      reachOf: (r) => (r.version === "v2.0.0" ? ["legacy/pool/math@7", "legacy/pool/reading@7"] : ["legacy/pool/math@7"]),
+      acceptNarrower: new Map([["v3.0.0", "   "]]),
+    },
+  )!;
+  assert.equal(narrowDirect.row.version, "v2.0.0");
+  assert.equal(narrowDirect.acceptedNarrowing.length, 0);
+
   const before = process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER;
   try {
-    process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = "other-bank@v3.0.0";
+    process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = "other-bank@v3.0.0;approval=CAB-1";
     assert.equal((await loadFrozenBank(v2ThenNarrow().db))!.version, "v2.0.0", "another bank's acceptance changes nothing");
+
+    // Bare baseline-core@v3.0.0 WITHOUT approval reference is refused and keeps v2.0.0 serving.
     clearBankCacheForTest();
     process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = "baseline-core@v3.0.0";
+    assert.equal((await loadFrozenBank(v2ThenNarrow().db))!.version, "v2.0.0", "missing approval ref must refuse narrowing");
+
+    // Valid baseline-core@v3.0.0;approval=CAB-2026-11-16 promotes v3.0.0 and surfaces approvalRef.
+    clearBankCacheForTest();
+    process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = "baseline-core@v3.0.0;approval=CAB-2026-11-16";
     const narrow = v2ThenNarrow();
     const decision = (await selectDefaultBankVersionFromDb(narrow.db, "baseline-core", await frozenRowsOf(narrow), { prodLike: true }))!;
     assert.equal(decision.row.version, "v3.0.0");
     assert.deepEqual(decision.held, []);
     assert.equal(decision.acceptedNarrowing.length, 1);
     assert.equal(decision.acceptedNarrowing[0].replaced, "v2.0.0");
+    assert.equal(decision.acceptedNarrowing[0].approvalRef, "CAB-2026-11-16");
     assert.ok(decision.acceptedNarrowing[0].lostScopes.includes("legacy/pool/reading@7"));
+    assert.equal((await loadFrozenBank(v2ThenNarrow().db))!.version, "v3.0.0");
   } finally {
     if (before === undefined) delete process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER;
     else process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = before;
@@ -725,6 +769,61 @@ test("Postgres (C6): bounded default-version cache picks up newly approved versi
   } finally {
     if (ttlBefore === undefined) delete process.env.AIVO_BASELINE_BANK_CACHE_TTL_MS;
     else process.env.AIVO_BASELINE_BANK_CACHE_TTL_MS = ttlBefore;
+    process.env.NODE_ENV = envBefore;
+    clearBankCacheForTest();
+  }
+});
+
+test("Postgres (A4): narrower bank acceptance requires an approval reference and audits both acceptances and refusals", { skip: SKIP }, async () => {
+  const { auditEvents } = await import("@aivo/db");
+  const { desc, eq } = await import("drizzle-orm");
+  const envBefore = process.env.NODE_ENV;
+  const acceptBefore = process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER;
+  const a4BankId = `a4-audit-${randomUUID().slice(0, 8)}`;
+  try {
+    process.env.NODE_ENV = "production";
+    await insertFixtureVersion(a4BankId, "v2.0.0", V2_ROWS);
+    await insertFixtureVersion(a4BankId, "v3.0.0", NARROW_MATH);
+
+    // 1. Bare `<bankId>@v3.0.0` without approval reference is refused and audited.
+    clearBankCacheForTest();
+    process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = `${a4BankId}@v3.0.0`;
+    const refusedBank = (await loadFrozenBank(db, a4BankId))!;
+    assert.equal(refusedBank.version, "v2.0.0");
+
+    const refusedRows = await db
+      .select()
+      .from(auditEvents)
+      .where(eq(auditEvents.resourceId, `${a4BankId}@v3.0.0`))
+      .orderBy(desc(auditEvents.seq));
+    assert.equal(refusedRows.length, 1);
+    assert.equal(refusedRows[0].eventType, "BASELINE_NARROWER_BANK_REFUSED");
+    assert.equal(refusedRows[0].resourceType, "assessment_bank_version");
+    assert.equal((refusedRows[0].details as any).reason, "missing_approval_reference");
+    assert.equal((refusedRows[0].details as any).requestedVersion, "v3.0.0");
+    assert.ok(typeof refusedRows[0].hash === "string" && refusedRows[0].hash.length === 64);
+
+    // 2. `<bankId>@v3.0.0;approval=CAB-2026-11-16` promotes v3.0.0 and audits acceptance with approvalRef.
+    clearBankCacheForTest();
+    process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = `${a4BankId}@v3.0.0;approval=CAB-2026-11-16`;
+    const acceptedBank = (await loadFrozenBank(db, a4BankId))!;
+    assert.equal(acceptedBank.version, "v3.0.0");
+
+    const auditRows = await db
+      .select()
+      .from(auditEvents)
+      .where(eq(auditEvents.resourceId, `${a4BankId}@v3.0.0`))
+      .orderBy(desc(auditEvents.seq));
+    assert.equal(auditRows.length, 2);
+    assert.equal(auditRows[0].eventType, "BASELINE_NARROWER_BANK_ACCEPTED");
+    assert.equal((auditRows[0].details as any).approvalRef, "CAB-2026-11-16");
+    assert.equal((auditRows[0].details as any).acceptedVersion, "v3.0.0");
+    assert.equal((auditRows[0].details as any).replacedVersion, "v2.0.0");
+    assert.ok((auditRows[0].details as any).lostScopeCount > 0);
+    assert.equal(auditRows[0].prevHash, refusedRows[0].hash, "hash-chained onto prior audit row");
+  } finally {
+    if (acceptBefore === undefined) delete process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER;
+    else process.env.AIVO_BASELINE_BANK_ACCEPT_NARROWER = acceptBefore;
     process.env.NODE_ENV = envBefore;
     clearBankCacheForTest();
   }

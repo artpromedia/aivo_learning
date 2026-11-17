@@ -61,8 +61,23 @@ What the rule never does:
 
 A held version is reported at load (a warning naming the version, the reason and the scopes it
 would give up) and by `pnpm assessment:bank:inventory` (`selection.excludedVersions`, and a gap
-line). An operator can accept a deliberate narrowing — retiring a subject, for instance — by naming
-the exact version: `AIVO_BASELINE_BANK_ACCEPT_NARROWER=baseline-core@<version>`. Unset everywhere.
+line).
+
+An operator can accept a deliberate narrowing — retiring a subject, for instance — only by naming
+**both** the exact version **and** a non-empty approval reference:
+
+```text
+AIVO_BASELINE_BANK_ACCEPT_NARROWER="baseline-core@<version>;approval=<ref>"
+```
+
+Unset everywhere. Any entry that omits `;approval=<ref>`, leaves `<ref>` blank, or is syntactically
+malformed is **refused** (`missing_approval_reference` / `malformed_entry`), keeps the broader
+serving default in place, logs a warning, and emits a hash-chained `BASELINE_NARROWER_BANK_REFUSED`
+row into `audit_events` (`assessment-bank-db.ts`). A valid entry that promotes a narrower version
+emits `BASELINE_NARROWER_BANK_ACCEPTED` into `audit_events` recording `bankId`, `acceptedVersion`,
+`replacedVersion`, `approvalRef`, `lostScopeCount`, and `lostScopes`. **Who may grant an approval
+reference remains an owner governance decision** (the assessment code verifies presence and
+records the reference verbatim; it does not prescribe sign-off authority).
 
 With the committed banks nothing changes: v2 keeps everything v1 validly serves, so v2 is the
 default as before.
