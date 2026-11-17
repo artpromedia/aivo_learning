@@ -16,9 +16,9 @@ const patch: ScaffoldPatchV1 = { ...LEARNER_FRACTION_WALKTHROUGH, baseRevision: 
 ] };
 const initial = reduceLearnerStage(reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot: LEARNER_FRACTION_SNAPSHOT }), { type: "PATCH_RECEIVED", patch });
 const events = vi.fn();
-function Harness({ reducedMotion = false, initialState = initial }: { reducedMotion?: boolean; initialState?: LearnerStageState }) {
+function Harness({ reducedMotion = false, initialState = initial, supportTiming }: { reducedMotion?: boolean; initialState?: LearnerStageState; supportTiming?: { visible: (id: string) => void; announced: (id: string) => void } }) {
   const [state, dispatch] = React.useReducer(reduceLearnerStage, initialState);
-  const presentation = { state, eligible: true, durable: true, dispatch: (event: StageEvent) => { events(event); dispatch(event); }, updateDraft: vi.fn(), submit: vi.fn(), next: vi.fn(), recover: vi.fn(), requestSupport: vi.fn() };
+  const presentation = { state, eligible: true, durable: true, supportTiming, dispatch: (event: StageEvent) => { events(event); dispatch(event); }, updateDraft: vi.fn(), submit: vi.fn(), next: vi.fn(), recover: vi.fn(), requestSupport: vi.fn() };
   return <><div data-focus-anchor="workspace" tabIndex={-1}>My answer</div><ScaffoldCoach presentation={presentation} reducedMotion={reducedMotion} /></>;
 }
 it("shows one self-paced step, navigates with current cue IDs, and returns focus to the answer", () => {
@@ -56,6 +56,18 @@ it("announces an approved patch once across unrelated rerenders", async () => {
   mounted.rerender(<Harness reducedMotion />);
   await act(async () => {});
   expect(changed).not.toHaveBeenCalled(); observer.disconnect();
+});
+it("marks the committed first-step live region, not missing support, for timing", () => {
+  const supportTiming = { visible: vi.fn(), announced: vi.fn() };
+  const mounted = render(<Harness supportTiming={supportTiming} />);
+  expect(screen.getByText("Look at the equal wholes.").getAttribute("aria-live")).toBe("polite");
+  expect(supportTiming.visible).toHaveBeenCalledWith(patch.patchId);
+  expect(supportTiming.announced).toHaveBeenCalledWith(patch.patchId);
+  mounted.rerender(<Harness reducedMotion supportTiming={supportTiming} />);
+  expect(supportTiming.announced).toHaveBeenCalledTimes(1);
+  mounted.unmount();
+  render(<Harness supportTiming={supportTiming} initialState={initialLearnerStageState()} />);
+  expect(supportTiming.visible).toHaveBeenCalledTimes(1);
 });
 it("restores an accepted original view with focus and a single announcement", async () => {
   const replacement = { ...LEARNER_FRACTION_REPRESENTATION, originalViewRestorable: true };

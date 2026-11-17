@@ -10,12 +10,14 @@ import { createBrowserStageJournalStorage } from "./stageJournalStorage";
 import { requestStageSupport, stageAttemptReceipt, stageChoiceResponse } from "./learnerStageAuthority";
 import { answerLessonShellStep } from "@/lib/api/lesson-shell";
 import { responseInputMode } from "./responseMethod";
+import { createLearnerSupportTiming } from "./supportTiming";
 
 export interface LearnerStagePresentation {
   state: LearnerStageState;
   eligible: boolean;
   durable: boolean;
   returning?: boolean;
+  supportTiming?: Pick<ReturnType<typeof createLearnerSupportTiming>, "visible" | "announced">;
   updateDraft(draft: WorkspaceDraft): void;
   submit(): void;
   next(): void;
@@ -36,7 +38,8 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
   latest.current = authority;
   const activeOwner = React.useRef(owner);
   activeOwner.current = owner;
-  const controller = React.useMemo(createLearnerStageController, [authority.sessionId, owner]);
+  const supportTiming = React.useMemo(() => options.presentationEnabled ? createLearnerSupportTiming() : undefined, [options.presentationEnabled, authority.sessionId, owner]);
+  const controller = React.useMemo(() => createLearnerStageController(supportTiming), [authority.sessionId, owner, supportTiming]);
   const state = React.useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   type Bridge = { step: ClientStep; index: number; revision: number; insertedIds: string[]; returning: boolean; owner: string; sessionId: string };
   const [bridge, setBridge] = React.useState<Bridge | null>(null);
@@ -162,7 +165,7 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
     }
   };
   const presentation: LearnerStagePresentation = {
-    state, eligible, durable: journal?.durable ?? false, submit, returning: !!activeBridge?.returning,
+    state, eligible, durable: journal?.durable ?? false, submit, returning: !!activeBridge?.returning, supportTiming: eligible ? supportTiming : undefined,
     dispatch: (event) => {
       controller.dispatch(event);
       if (event.type === "PRACTICE_REQUESTED" && controller.getSnapshot().phase === "working" && bridgeRef.current) {

@@ -15,14 +15,28 @@ const patch = { ...walkthrough, baseRevision: 0, revision: 1, provenance: undefi
 ] };
 const initial = reduceLearnerStage(reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot }), { type: "PATCH_RECEIVED", patch });
 const events = jest.fn(); const recover = jest.fn(); const focus = jest.fn();
-function Harness({ initialState = initial, host = false }: { initialState?: LearnerStageState; host?: boolean }) {
+function Harness({ initialState = initial, host = false, supportTiming }: { initialState?: LearnerStageState; host?: boolean; supportTiming?: LearnerStagePresentation["supportTiming"] }) {
   const [state, dispatch] = React.useReducer(reduceLearnerStage, initialState);
-  const presentation: LearnerStagePresentation = { state, eligible: true, durable: true, dispatch: (event) => { events(event); dispatch(event); }, updateDraft: jest.fn(), submit: jest.fn(), next: jest.fn(), recover, requestSupport: jest.fn() };
+  const presentation: LearnerStagePresentation = { state, eligible: true, durable: true, supportTiming, dispatch: (event) => { events(event); dispatch(event); }, updateDraft: jest.fn(), submit: jest.fn(), next: jest.fn(), recover, requestSupport: jest.fn() };
   const authority = { stagePresentation: presentation, online: true } as ReturnType<typeof useLessonSession>;
   return host ? <LearnerStageHost authority={authority} preferences={preferences} onEvent={jest.fn()} slots={{ prompt: null, workspace: <LearnerStageWorkspace authority={authority} preferences={preferences} />, actions: null, exit: null }} /> : <ScaffoldCoach presentation={presentation} preferences={preferences} onReturnFocus={focus} />;
 }
 beforeEach(() => { jest.clearAllMocks(); jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true); });
 afterEach(() => jest.restoreAllMocks());
+test("marks the committed first-step live region once across unrelated rerenders", async () => {
+  const supportTiming = { visible: jest.fn(), announced: jest.fn() };
+  const view = render(<Harness supportTiming={supportTiming} />);
+  await act(async () => {});
+  expect(view.getByTestId("stage-coach-cue").props.accessibilityLiveRegion).toBe("polite");
+  expect(supportTiming.visible).toHaveBeenCalledWith(patch.patchId);
+  expect(supportTiming.announced).toHaveBeenCalledWith(patch.patchId);
+  view.rerender(<Harness supportTiming={supportTiming} />);
+  expect(supportTiming.announced).toHaveBeenCalledTimes(1);
+  view.unmount();
+  render(<Harness supportTiming={supportTiming} initialState={initialLearnerStageState()} />);
+  await act(async () => {});
+  expect(supportTiming.visible).toHaveBeenCalledTimes(1);
+});
 test("restores an accepted original view, returns focus, and announces once", async () => {
   const replacement = { ...representation, originalViewRestorable: true };
   let state = reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot });

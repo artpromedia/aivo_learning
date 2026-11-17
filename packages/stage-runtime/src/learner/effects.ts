@@ -2,6 +2,7 @@ import { StageReceiptSchema } from "@aivo/tutor-surface-protocol";
 import type { StageCommand, StageEvent, StageReceipt } from "./events.js";
 import { initialLearnerStageState, reduceLearnerStage, sameLessonRef } from "./machine.js";
 import type { StageEffectsPorts } from "./ports.js";
+import type { SupportTiming } from "./support-timing.js";
 
 export class StageAuthorityError extends Error {
   constructor(readonly reason: "offline" | "auth" | "conflict" | "unsupported" | "unavailable", readonly retryable: boolean) { super(reason); }
@@ -9,15 +10,16 @@ export class StageAuthorityError extends Error {
 export function stageReconnectDelayMs(attempt: number, random: number): number {
   return Math.round(Math.min(30000, 500 * 2 ** Math.min(6, Math.max(0, attempt))) * (0.75 + 0.25 * Math.max(0, Math.min(1, random))));
 }
-export function createLearnerStageController() {
+export function createLearnerStageController(timing?: SupportTiming) {
   let state = initialLearnerStageState();
   const listeners = new Set<() => void>();
   return {
     getSnapshot: () => state,
     subscribe: (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
     dispatch: (event: StageEvent) => {
+      const receivedAt = timing?.timestamp();
       const next = reduceLearnerStage(state, event);
-      if (next !== state) { state = next; for (const listener of listeners) listener(); }
+      if (next !== state) { timing?.observe(state, event, next, receivedAt); state = next; for (const listener of listeners) listener(); }
     },
   };
 }

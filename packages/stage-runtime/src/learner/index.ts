@@ -4,3 +4,4 @@ export * from "./apply-scaffold-patch.js";
 export * from "./ports.js";
 export * from "./journal.js";
 export * from "./effects.js";
+export * from "./support-timing.js";

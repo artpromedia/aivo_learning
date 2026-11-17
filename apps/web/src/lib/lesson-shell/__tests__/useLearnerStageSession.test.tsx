@@ -21,8 +21,8 @@ let storage: ProtectedJournalStorage;
 let records: Map<string, string>;
 const commandId = vi.fn(() => "new-operation");
 const installedStore = { read: vi.fn(() => null), write: vi.fn() };
-function Harness({ account = "account" }: { account?: string }) {
-  view = useLearnerStageSession({ learnerId: "learner", tutorSlug: "nova", engagementAccountId: account, engagementTenantId: "tenant", presentationEnabled: true, protectedJournalStorage: storage, pendingAttemptStore: installedStore, commandId });
+function Harness({ account = "account", presentationEnabled = true }: { account?: string; presentationEnabled?: boolean }) {
+  view = useLearnerStageSession({ learnerId: "learner", tutorSlug: "nova", engagementAccountId: account, engagementTenantId: "tenant", presentationEnabled, protectedJournalStorage: storage, pendingAttemptStore: installedStore, commandId });
   return null;
 }
 beforeEach(() => {
@@ -36,6 +36,11 @@ beforeEach(() => {
   authority.adoptStageAdaptation = vi.fn(() => true);
 });
 afterEach(cleanup);
+it("does not expose support timing when learner-stage presentation is disabled", () => {
+  render(<Harness presentationEnabled={false} />);
+  expect(view.stagePresentation!.eligible).toBe(false);
+  expect(view.stagePresentation!.supportTiming).toBeUndefined();
+});
 async function ready() {
   const mounted = render(<Harness />);
   await waitFor(() => expect(view.stagePresentation?.state.snapshot).toBeTruthy());

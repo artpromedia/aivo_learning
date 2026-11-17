@@ -41,6 +41,11 @@ export function ScaffoldCoach({ presentation, preferences, onReturnFocus }: {
     setAnnouncement({ id: state.announcementId, text: t(restored ? "originalRestored" : "approved") });
     if (restored) onReturnFocus();
   }, [state.announcementId, state.activePatch, t, onReturnFocus]);
+  React.useEffect(() => {
+    if (!state.activePatch) return;
+    presentation.supportTiming?.visible(state.activePatch.patchId);
+    if (step && state.walkthroughIndex === 0) presentation.supportTiming?.announced(state.activePatch.patchId);
+  }, [state.activePatch, state.walkthroughIndex, step, presentation.supportTiming]);
   const early = preferences.band === "early";
   const text = { color: C.ink, fontSize: early ? T.type.earlyBody : T.type.body, lineHeight: early ? T.type.earlyBodyLine : T.type.bodyLine, fontFamily: "DMSans_400Regular" };
   const action = (id: string, key: string, onPress: () => void, disabled = false, primary = false) => <StageAction actionId={`stage-coach-${id}`} label={t(key)} preferences={preferences} minimumTarget={early ? 64 : 56} onPress={onPress} disabled={disabled} primary={primary}>{t(key)}</StageAction>;
@@ -55,7 +60,7 @@ export function ScaffoldCoach({ presentation, preferences, onReturnFocus }: {
     {canRestoreOriginalView(state) && ref && action("original", "originalView", () => presentation.dispatch({ type: "ORIGINAL_VIEW_RESTORED", ref }), state.restoreOriginalQueued || !!presentation.returning)}
     {offered && <View style={{ gap: T.geometry.gap }}><Text style={text}>{t("parked")}</Text>{action("accept", "useView", () => { if (ref) presentation.dispatch({ type: "REPRESENTATION_ACCEPTED", ref, patchId: offered.patchId }); }, !!state.pending || !!state.interactions.length, true)}{action("keep", "keepAnswer", practice, !!state.pending || !!state.interactions.length)}</View>}
     {step && ref && <>
-      <Text testID="stage-coach-cue" style={{ ...text, fontSize: early ? T.type.earlyPrompt : T.type.prompt, lineHeight: early ? T.type.earlyPromptLine : T.type.promptLine }}>{step.cue.text}</Text>
+      <Text testID="stage-coach-cue" accessibilityLiveRegion="polite" style={{ ...text, fontSize: early ? T.type.earlyPrompt : T.type.prompt, lineHeight: early ? T.type.earlyPromptLine : T.type.promptLine }}>{step.cue.text}</Text>
       <Text style={text}>{t("counter", { current: state.walkthroughIndex + 1, total: state.walkthrough.length })}</Text>
       {step.model?.kind === "fraction-bars" && <View testID={`stage-coach-whole-${step.model.wholeId}`} style={{ gap: T.geometry.gap }}>{step.model.bars.map((bar) => <View key={bar.id} testID={`stage-coach-bar-${bar.id}`}>
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: "100%", height: 48, flexDirection: "row", borderWidth: 2, borderColor: C.ink }}>{Array.from({ length: bar.den }, (_, index) => <View key={index} style={{ flex: 1, borderRightWidth: index === bar.den - 1 ? 0 : 1, borderColor: C.ink, backgroundColor: index < bar.fill ? C.primary : C.bg }} />)}</View>
