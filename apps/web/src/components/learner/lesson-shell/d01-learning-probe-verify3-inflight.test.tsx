@@ -41,6 +41,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { waitFor } from "@testing-library/react";
 import type { ClientLesson, Lesson, RenderProfile, Step } from "@aivo/lesson-shell";
 import { STAGE_MOTION } from "@aivo/brand";
 import { ALL_TUTORS_SCENES, BAND_SCENES } from "@aivo/content-pack/scenes";
@@ -397,6 +398,7 @@ const CODE_HINT = "Robo needs to go up and to the right. Count the squares.";
 const ROBOT_WALK_MS = STAGE_MOTION.robotStepMs * 6 + 100;
 
 async function buildAndRun(plan: Array<"up" | "down" | "left" | "right">) {
+  await waitFor(() => expect(buttonByLabel("Add up step")).toBeTruthy(), { timeout: 10000 });
   for (const dir of plan) {
     await act(async () => {
       buttonByLabel(`Add ${dir} step`)!.click();
@@ -463,6 +465,7 @@ const padButtons = () => buttons().filter((b) => (b.getAttribute("aria-label") ?
 const PADS_WIN = "That's the beat! Boom, clap, boom.";
 
 async function echoPattern() {
+  await waitFor(() => expect(padButtons().length).toBeGreaterThan(0), { timeout: 10000 });
   for (const pad of PATTERN) {
     await act(async () => {
       padButtons()[pad]!.click();
