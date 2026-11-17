@@ -23,8 +23,16 @@ export interface SpeakOptions {
   onDone?: () => void;
 }
 
+type StageRoute = (text: string, language?: string) => boolean;
+let stageRoute: StageRoute | null = null;
+/** Learner stage v1 registers its audio owner here while mounted; stage-owned playback then goes through it. */
+export function setStageSpeakRoute(route: StageRoute | null): void {
+  stageRoute = route;
+}
+
 export function speak(text: string, opts: SpeakOptions = {}): void {
   if (!text) return;
+  if (stageRoute?.(text, opts.lang ?? opts.language)) { opts.onDone?.(); return; }
   try {
     Speech.stop(); // never overlap utterances
     Speech.speak(text, {
