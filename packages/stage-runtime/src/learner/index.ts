@@ -9,3 +9,6 @@ export * from "./audio.js";
 export * from "./speech.js";
 export * from "./ink.js";
 export * from "./spatial.js";
+
+export * from "./capability-matrix.js";
+export * from "./telemetry.js";

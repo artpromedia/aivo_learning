@@ -3,6 +3,13 @@ import { AttemptEvidenceSchema, LearnerSnapshotV1Schema, LearnerStageEnvelopeSch
 import { LEARNER_STAGE_PARITY_PATCH as patch, LEARNER_STAGE_PARITY_SNAPSHOT as snapshot } from "../learner-stage-fixtures.js";
 
 describe("learner-stage/v1 boundary", () => {
+  it.each(["unknown", "__proto__", "constructor", "fraction-bar"])("rejects unregistered Studio key %s at all wire boundaries", (rendererKey) => {
+    const workspace = { kind: "registered-studio", surfaceId: "studio", rendererKey, rendererVersion: 1 };
+    expect(LearnerSnapshotV1Schema.safeParse({ ...snapshot, workspace }).success).toBe(false);
+    expect(WorkspaceDraftSchema.safeParse({ kind: "registered-studio", surfaceId: "studio", rendererKey, operations: [] }).success).toBe(false);
+    expect(ScaffoldPatchV1Schema.safeParse({ ...patch, workspace }).success).toBe(false);
+    expect(parseLearnerStageEnvelope({ kind: "snapshot", snapshot: { ...snapshot, workspace }, capabilities: { version: 1, rendererVersions: [1], inputKinds: ["manipulation"], responseModes: ["tap"], scopedAttemptReceipts: true, scopedCompletionReceipts: false } })).toBeNull();
+  });
   it("accepts the shared public snapshot, commands, receipts and semantic drafts", () => {
     expect(LearnerSnapshotV1Schema.parse(snapshot)).toEqual(snapshot);
     expect(WorkspaceDraftSchema.parse({ kind: "selection", surfaceId: "number-choices", ids: [] }).ids).toEqual([]);

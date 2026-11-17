@@ -1,7 +1,7 @@
 import * as React from "react";
 import { AccessibilityInfo, findNodeHandle, Text, View } from "react-native";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
-import { stageInputKind, stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
+import { stageWorkspaceRegistered, stageInputKind, stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
 import { useTranslations } from "@mobile/i18n";
 import { RADIUS } from "@mobile/theme";
 import type { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
@@ -26,7 +26,8 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
   const ts = useTranslations("learnerScaffold");
   const workspace = React.useRef<View>(null);
   const presentation = authority.stagePresentation;
-  const snapshot = presentation?.eligible ? presentation.state.snapshot : null;
+  const supported = !!presentation?.state.snapshot && stageWorkspaceRegistered(presentation.state.snapshot.workspace);
+  const snapshot = presentation?.eligible && supported ? presentation.state.snapshot : null;
   const ref = snapshot?.ref ?? null;
   const permitted = readAloudPermitted(authority.step);
   const autoRead = !!authority.renderProfile?.readAloudAuto || !!authority.step?.presentation?.autoReadAloud;
@@ -63,7 +64,7 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
     return () => { live = false; };
   }, [speechStep, captureConsented]);
   React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); }, [authority.online, media]);
-  if (!presentation?.eligible) return <LearnerStageFrame {...frame} />;
+  if (!presentation?.eligible || !supported) return <LearnerStageFrame {...frame} />;
   const { state } = presentation;
   const pending = !!state.pending || !!presentation.returning;
   const next = !!state.outcome?.advance;

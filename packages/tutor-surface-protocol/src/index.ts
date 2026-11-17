@@ -38,3 +38,5 @@ export * from "./learner-stage-v1.js";
 export * from "./learner-stage-fixtures.js";
 export * from "./learner-input.js";
 export * from "./learner-spatial-fixtures.js";
+
+export * from "./studio-registry.js";

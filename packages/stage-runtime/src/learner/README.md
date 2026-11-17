@@ -138,3 +138,13 @@ or assert correctness/mastery. Walkthrough progression uses the current cue ID.
 Unknown renderers/capabilities use only the server-approved compatible player;
 never render markup or invent a fallback activity. Extending a registry requires
 protocol, projection, reducer, both players and parity fixtures together.
+
+## Release contracts (Prompt 08, part 1)
+
+`resolveStageEligibility` consumes verified flag/client/scope/content/version facts; it never grants server authority. Its capability matrix defaults to core/scaffold/recognition only. Read-aloud means playback and needs an explicit already-served fact. Capture remains separately not enabled; ink/spatial/speech-eval remain device-proof-pending. `stageCapabilityAdapter` intersects negotiated inputs without upgrading receipts. This is not device certification or a rollout flag flip.
+
+The Studio registry lives in tutor-surface-protocol and is deliberately empty until a renderer/version has implementations and proof. Wire schemas reject unknown Studio workspaces/drafts/patches. Both hosts retain their supplied compatible player on unsupported content, even if an extension slot is injected.
+
+`createStagePerformanceReporter` is optional: 10% sampling by local phase, 128-phase bound, 10ms timing quantization with a 60s ceiling. Phase keys never leave memory. The shared web/native learner-analytics adapter accepts an explicit `performance: { consent, send }` configuration; without it, nothing is collected or queued. The aggregate sink is intentionally separate from the authenticated, learner-scoped durable analytics queue. No aggregate endpoint or production consent owner is invented here; a later release integration must supply an approved sink and live consent. SLO harnesses may measure locally without calling this reporter.
+
+Full semantic fixtures in `src/__tests__/learner-flow-fixtures.ts` drive both actual host component suites and the package parity suite. Choice uses the real host choice controls; numeric and ink use injected fixture input slots and immutable evidence. Snapshots, delayed verdicts, queued patches, unavailable speech fallback and recognition receipts are replayed at the authority boundary. These are fixture contract proofs, not physical pen/microphone or live cross-device certification. Scoped completion receipts remain disabled in the installed authority.

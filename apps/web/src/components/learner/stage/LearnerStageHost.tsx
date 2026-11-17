@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
+import { stageWorkspaceRegistered, stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
 import { LessonShellClient, type LessonShellClientProps } from "../lesson-shell/LessonShellClient";
 import type { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { useLearnerStageSession } from "@/lib/lesson-shell/useLearnerStageSession";
@@ -48,7 +48,8 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const media = useStageMedia(host?.media);
   const consented = host?.consented ?? false;
   const presentation = authority.stagePresentation;
-  const snapshot = presentation?.eligible ? presentation.state.snapshot : null;
+  const supported = !!presentation?.state.snapshot && stageWorkspaceRegistered(presentation.state.snapshot.workspace);
+  const snapshot = presentation?.eligible && supported ? presentation.state.snapshot : null;
   const ref = snapshot?.ref ?? null;
   const permitted = readAloudPermitted(authority.step);
   const autoRead = !!authority.renderProfile?.readAloudAuto || !!authority.step?.presentation?.autoReadAloud;
@@ -71,7 +72,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
     return () => controller.abort();
   }, [speechStep, consented]);
   React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); }, [authority.online, media]);
-  if (!presentation?.eligible) return <LearnerStageFrame {...frame} />;
+  if (!presentation?.eligible || !supported) return <LearnerStageFrame {...frame} />;
   const { state } = presentation;
   const pending = !!state.pending || !!presentation.returning;
   const next = !!state.outcome?.advance;
