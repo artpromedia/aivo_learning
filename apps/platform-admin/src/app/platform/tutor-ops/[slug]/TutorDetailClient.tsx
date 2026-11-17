@@ -721,7 +721,13 @@ export function TutorDetailClient({
                 <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">{d("dimmedActionsNameTheirBlockingRuleOnHoverThe")}</p>
               </>
             ) : (
-              <p className="mt-4 text-xs font-semibold text-slate-500">{d("readOnlySeatControlsRequireAManageSeatPlatform")}</p>
+              <div data-testid="tutor-detail-readonly-escalation" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+                <p>
+                  {d.has("readOnlyEscalation")
+                    ? d("readOnlyEscalation")
+                    : "Read-only seat — tutor-svc restricts control, tool, and lifecycle writes strictly to Platform Super Admin (PLATFORM_ADMIN). Escalate urgent pause, kill, or rollback requests to Platform Super Admin."}
+                </p>
+              </div>
             )}
           </div>
 

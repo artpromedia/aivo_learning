@@ -22,6 +22,8 @@ import type { AuditClient } from "@aivo/audit-client";
 import {
   HttpRosterWriter,
   RecordingRosterWriter,
+  RosterRoleConflictError,
+  RosterTransientError,
   type HttpRosterWriterConfig,
 } from "../pipeline/load.js";
 import type { RosterWriter } from "../pipeline/apply.js";
@@ -107,11 +109,23 @@ export interface SisImportJobHandle {
   deduplicated: boolean;
 }
 
+export interface SisImportJobWarning {
+  kind: EntityKind;
+  sourcedId: string;
+  message: string;
+  category?: "role_conflict" | "transient" | "rejected";
+  code?: string;
+  resolution?: string;
+}
+
 export interface SisImportJobRunResult {
   jobId: string;
   status: "succeeded" | "failed" | "partial";
   counts: Record<EntityKind, { attempted: number; succeeded: number; failed: number }>;
-  warnings: Array<{ kind: EntityKind; sourcedId: string; message: string }>;
+  conflictCount: number;
+  transientErrorCount: number;
+  otherErrorCount: number;
+  warnings: SisImportJobWarning[];
 }
 
 const KIND_ORDER: EntityKind[] = [
@@ -408,6 +422,9 @@ export async function runSisImportJob(
     enrollments: { attempted: 0, succeeded: 0, failed: 0 },
   };
   const warnings: SisImportJobRunResult["warnings"] = [];
+  let conflictCount = 0;
+  let transientErrorCount = 0;
+  let otherErrorCount = 0;
 
   for (const kind of KIND_ORDER) {
     const records = canonical[kind];
@@ -440,7 +457,32 @@ export async function runSisImportJob(
       } catch (err: any) {
         counts[kind].failed++;
         const message = err instanceof Error ? err.message : String(err);
-        warnings.push({ kind, sourcedId: rec.sourcedId, message });
+        let category: SisImportJobWarning["category"] = "rejected";
+        let code: string | undefined;
+        let resolution: string | undefined;
+        if (err instanceof RosterRoleConflictError || /role_conflict/i.test(message)) {
+          category = "role_conflict";
+          code = err instanceof RosterRoleConflictError ? err.code : "role_conflict";
+          resolution =
+            "Existing AIVO account holds an incompatible in-app role. Resolve account ownership before retrying; unaffected records continued.";
+          conflictCount += 1;
+        } else if (err instanceof RosterTransientError) {
+          category = "transient";
+          code = `http_${err.status}`;
+          resolution = "Transient downstream failure; retry the import job once healthy.";
+          transientErrorCount += 1;
+        } else {
+          otherErrorCount += 1;
+        }
+
+        warnings.push({
+          kind,
+          sourcedId: rec.sourcedId,
+          message,
+          category,
+          ...(code ? { code } : {}),
+          ...(resolution ? { resolution } : {}),
+        });
         if (audit) {
           await audit
             .emit({
@@ -455,8 +497,8 @@ export async function runSisImportJob(
               action: "integration.sis.roster.upserted",
               entity: { type: kind, id: rec.sourcedId },
               outcome: "failure",
-              details: { vendor: input.vendor, kind, jobId, error: message },
-              detailsAllowlist: ["vendor", "kind", "jobId", "error"],
+              details: { vendor: input.vendor, kind, jobId, error: message, category },
+              detailsAllowlist: ["vendor", "kind", "jobId", "error", "category"],
             })
             .catch(() => undefined);
         }
@@ -480,5 +522,13 @@ export async function runSisImportJob(
     })
     .where(eq(enterpriseSisImportJobs.id, jobId));
 
-  return { jobId, status, counts, warnings };
+  return {
+    jobId,
+    status,
+    counts,
+    conflictCount,
+    transientErrorCount,
+    otherErrorCount,
+    warnings,
+  };
 }

@@ -55,6 +55,11 @@ import { isFeatureEnabled } from "../lib/feature-gate.js";
 import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
 import { decryptConnectionCredentials } from "../lib/credentials.js";
 import { getInstructionalConnector } from "../instructional/registry.js";
+import {
+  listEffectiveConnectors,
+  providerPolicyRejection,
+  resolvePublishedProviderPolicy,
+} from "../lib/provider-policy.js";
 import { catalogCapabilities, resolveCapabilities } from "../instructional/capabilities.js";
 import { AlignmentEditValidationError, reviewAlignment, type ReviewAction } from "../instructional/alignment.js";
 import { convergeCourseCurriculum, ConvergenceError } from "../instructional/convergence.js";
@@ -262,6 +267,12 @@ export function registerClassroomSyncRoutes(
     user: any,
     externalCourseRowId?: string,
   ) {
+    if (type !== "instructional.delete") {
+      const policy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+      if (policy && !policy.allowed) {
+        return reply.code(409).send(providerPolicyRejection(policy).body);
+      }
+    }
     // R04: a targeted course row must belong to THIS connection (and so this
     // tenant) before any job is accepted — a supplied row id is not authority.
     if (externalCourseRowId) {
@@ -335,17 +346,40 @@ export function registerClassroomSyncRoutes(
 
   // ── Provider catalog truth ───────────────────────────────────────────────
 
-  app.get("/api/classroom-sync/providers", { schema: listProvidersSchema }, async () => {
-    // Static catalog claims are derived from the adapters themselves so
-    // marketing copy can never outrun the code.
-    const providers = ["google_classroom", "canvas_lms", "schoology"].map((id) => {
-      const connector = getInstructionalConnector(id);
-      return {
-        id,
-        instructional: connector !== null,
-        capabilities: connector ? catalogCapabilities(connector) : [],
-      };
-    });
+  app.get("/api/classroom-sync/providers", { schema: listProvidersSchema }, async (req: AnyReq) => {
+    const auth = req.headers?.authorization;
+    let tenantId: string | undefined;
+    if (typeof auth === "string" && auth.startsWith("Bearer ")) {
+      try {
+        const claims = await verifyJWT(auth.slice(7));
+        tenantId = claims.tenantId ? String(claims.tenantId) : undefined;
+      } catch {
+        // Public catalog probe falls back gracefully without tenant scoping.
+      }
+    }
+    const effective = await listEffectiveConnectors(db, tenantId, { includePaused: false });
+    const providers = effective
+      .filter((item) => getInstructionalConnector(item.adapterFamily ?? item.id) !== null)
+      .map((item) => {
+        const family = item.adapterFamily ?? item.id;
+        const connector = getInstructionalConnector(family)!;
+        const catalogCaps = catalogCapabilities(connector);
+        const publishedCaps =
+          item.capabilities && item.capabilities.length > 0 ? new Set(item.capabilities) : null;
+        return {
+          id: item.id,
+          name: item.name,
+          adapterFamily: family,
+          instructional: true,
+          capabilities: publishedCaps
+            ? catalogCaps.map((c) =>
+                publishedCaps.has(c.capability)
+                  ? c
+                  : { ...c, status: "NOT_SUPPORTED" as const },
+              )
+            : catalogCaps,
+        };
+      });
     return { providers };
   });
 
@@ -356,7 +390,9 @@ export function registerClassroomSyncRoutes(
     if (!user) return;
     const connection = await loadConnection(db, user, req.params.connectionId);
     if (!connection) return reply.code(404).send({ error: "Connection not found" });
-    const connector = getInstructionalConnector(connection.connectorId);
+    const policy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+    const adapterFamily = policy?.adapterFamily ?? connection.connectorId;
+    const connector = getInstructionalConnector(adapterFamily);
     if (!connector) {
       return { connectionId: connection.id, provider: connection.connectorId, rosterOnly: true, capabilities: [] };
     }
@@ -374,7 +410,15 @@ export function registerClassroomSyncRoutes(
       probe,
       flags: await tenantFlags.flagsFor(connection.tenantId),
     });
-    return { connectionId: connection.id, provider: connection.connectorId, rosterOnly: false, probe, capabilities };
+    return {
+      connectionId: connection.id,
+      provider: connection.connectorId,
+      adapterFamily,
+      ...(policy && !policy.allowed ? { providerPolicy: { allowed: false, reason: policy.reason, lifecycle: policy.lifecycle } } : {}),
+      rosterOnly: false,
+      probe,
+      capabilities,
+    };
   });
 
   app.post(
@@ -879,9 +923,11 @@ export function registerClassroomSyncRoutes(
 
       // 2 capabilities — grant/policy truth without a live probe (list-view
       // resolution, same contract the sync runner uses).
+      const providerPolicy = await resolvePublishedProviderPolicy(db, connection.connectorId, connection.tenantId);
+      const adapterFamily = providerPolicy?.adapterFamily ?? connection.connectorId;
       rows.push(
         await readinessCheck("capabilities", "health", async () => {
-          const connector = getInstructionalConnector(connection.connectorId);
+          const connector = getInstructionalConnector(adapterFamily);
           if (!connector) {
             return { state: "NOT_SUPPORTED", detail: "roster-only provider — no instructional adapter" };
           }
@@ -943,7 +989,7 @@ export function registerClassroomSyncRoutes(
           const flags = await tenantFlags.flagsFor(connection.tenantId);
           return calendarReadiness(db, connection, {
             calendarsOn: flags.classroomSync && flags.classroomSyncCalendars,
-            providerReadsCalendar: Boolean(getInstructionalConnector(connection.connectorId)?.fetchCourseCalendar),
+            providerReadsCalendar: Boolean(getInstructionalConnector(adapterFamily)?.fetchCourseCalendar),
           });
         }),
       );

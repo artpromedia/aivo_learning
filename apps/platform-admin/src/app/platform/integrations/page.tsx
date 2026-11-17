@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireConsole } from "@/lib/auth/console";
+import { Permission, hasPermission } from "@aivo/security/permissions";
+import { operatorOf, requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { getIntegrationsFleet } from "@/lib/platform-api/server";
 import { getTranslations } from "next-intl/server";
@@ -17,9 +18,12 @@ import { IntegrationsClient } from "./IntegrationsClient";
  * it had while riding the `settings` key. Ends the duplicate-navKey era.
  */
 export default async function PlatformIntegrationsPage() {
-  await requireConsole("integrations");
+  const session = await requireConsole("integrations");
   const t = await getTranslations("platformB.integrations");
   const fleet = await getIntegrationsFleet();
+  const canManageProviders = hasPermission(session.permissions, Permission.IntegrationsManage);
+  const canReadTenants = hasPermission(session.permissions, Permission.TenantRead);
+  const canRetryJobs = hasPermission(session.permissions, Permission.JobsManage);
 
   return (
     <>
@@ -27,16 +31,24 @@ export default async function PlatformIntegrationsPage() {
         title={t("title")}
         subtitle={t("subtitle")}
         actions={
-          /* Versioned provider lifecycle console (D01/CC-01). */
-          <Link
-            href="/platform/integrations/providers"
-            className="text-xs font-bold text-aivo-primary hover:underline"
-          >
-            {t("providerRegistry")} →
-          </Link>
+          canManageProviders ? (
+            /* Versioned provider lifecycle console (D01/CC-01). */
+            <Link
+              href="/platform/integrations/providers"
+              className="text-xs font-bold text-aivo-primary hover:underline"
+            >
+              {t("providerRegistry")} →
+            </Link>
+          ) : null
         }
       />
-      <IntegrationsClient fleet={fleet} />
+      <IntegrationsClient
+        fleet={fleet}
+        canManageProviders={canManageProviders}
+        canReadTenants={canReadTenants}
+        canRetryJobs={canRetryJobs}
+        operator={operatorOf(session)}
+      />
     </>
   );
 }

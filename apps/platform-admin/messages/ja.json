@@ -573,7 +573,8 @@
         "settings": "設定と連携",
         "corrections": "修正",
         "item-bank": "項目バンク",
-        "learning-evidence": "学習エビデンス"
+        "learning-evidence": "学習エビデンス",
+        "campaigns": "価格キャンペーン"
       },
       "pills": {
         "commandCenter": "コマンド",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhook",
       "url": "Webhook の URL",
-      "empty": "Webhook は設定されていません。"
+      "empty": "Webhook は設定されていません。",
+      "resumedNotice": "Webhook を再開しました。",
+      "pausedNotice": "Webhook を一時停止しました。",
+      "readOnlyIntro": "Webhook エンドポイントと配信テレメトリは、あなたのロールでは読み取り専用です。",
+      "updating": "更新中…",
+      "pauseAction": "一時停止",
+      "resumeAction": "再開",
+      "deliveriesTitle": "最近の配信",
+      "deliveriesTableLabel": "最近の Webhook 配信",
+      "deliveryEvent": "イベント",
+      "deliveryStatus": "HTTP ステータス",
+      "deliveryWebhook": "Webhook 先",
+      "deliveryTime": "配信日時"
     },
     "integrations": {
       "empty": "連携は設定されていません。",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "接続済み",
         "disconnected": "未接続",
-        "error": "エラー"
+        "error": "エラー",
+        "unknown": "不明"
       },
       "tableLabel": "連携",
-      "type": "種類"
+      "type": "種類",
+      "openConsole": "インテグレーション運用を開く"
     },
     "notifications": {
       "categories": {
@@ -1977,7 +1992,7 @@
       "more": "他にもレコードがあります。",
       "truncated": "結果は一部省略されています。",
       "connections": "接続",
-      "connection": "接続ID",
+      "connection": "接続 ID",
       "providerId": "プロバイダーID",
       "status": "状態",
       "health": "健全性",
@@ -2091,7 +2106,19 @@
     "unavailable": "ソースを利用できません。再試行して最新の証拠を読み込んでください。",
     "forbidden": "このソースを読み取る権限がありません。",
     "not_found": "要求されたレコードが見つかりません。",
-    "retry": "読み込みを再試行"
+    "retry": "読み込みを再試行",
+    "connectionLogs": "接続実行ログ",
+    "tenantDrilldownRestricted": "テナント単位の接続確認にはテナント読み取り権限が必要です。",
+    "nextPage": "次のページを読み込む",
+    "firstPage": "最初のページ",
+    "reauthorizationRequiredRetry": "再承認が必要です — 再試行の前に学区管理者の対応が必要です。",
+    "retryUnsupportedSis": "SIS ファイルインポートでは自動再試行がサポートされていません。学区管理者にお問い合わせください。",
+    "selectConnection": "接続を選択…",
+    "syncTypeLabel": "同期モード",
+    "retryReasonLabel": "再試行理由",
+    "retryReasonPlaceholder": "手動再試行の理由",
+    "retryingConnection": "キューに追加中…",
+    "retryConnection": "同期を再試行"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "金額",
       "status": "ステータス",
       "window": "窓",
-      "selectCampaign": "キャンペーンを選択して、結果と利用可能なアクションを確認します。"
+      "selectCampaign": "キャンペーンを選択して、結果と利用可能なアクションを確認します。",
+      "financeHandoffNote": "下書き権限のみ：保存されたキャンペーンは、財務運用またはプラットフォーム スーパー管理者がステップアップ認証で審査・公開するまで下書きのままになります。",
+      "awaitingFinancePublish": "財務運用の公開承認待ち"
     },
     "recovery": {
       "title": "決済処理の復旧",
@@ -3483,7 +3512,28 @@
       "title": "タイトル",
       "freshCountUnavailable": "利用不可 — 新しい接続数が報告されていません。",
       "staleCountUnavailable": "利用不可 — 古い接続数が報告されていません。",
-      "neverSyncedUnavailable": "利用不可 — 未同期の接続数が報告されていません。"
+      "neverSyncedUnavailable": "利用不可 — 未同期の接続数が報告されていません。",
+      "postureTitle": "マルチオーソリティ連携ステータス",
+      "postureSubtitle": "integration-svc・identity-svc・admin-svc が提供するライブサマリー。",
+      "postureLti": "LTI 1.3 学習管理システム",
+      "postureSsoScim": "SSO・SCIM プロビジョニング",
+      "postureSisImport": "SIS・CSV インポート",
+      "postureEdfi": "Ed-Fi / SEDM エクスポート",
+      "ltiSetupTitle": "テナント LTI 1.3 設定・動的登録",
+      "ltiSetupSubtitle": "登録済み LTI プラットフォームの確認、手動登録の設定、またはテナント管理者向けの短命な動的登録リンクを発行します。",
+      "ltiTenantIdLabel": "テナント UUID",
+      "ltiLoadButton": "テナント LTI 設定を読み込む",
+      "ltiMintDynReg": "動的登録リンクを発行",
+      "ltiDynRegCreated": "短命な登録 URL を生成しました：",
+      "ltiToolConfigLabel": "ツール構成エンドポイント",
+      "ltiRegisteredPlatforms": "登録済みプラットフォーム",
+      "ltiNoPlatforms": "このテナントに登録された LTI 1.3 プラットフォームはありません。",
+      "ltiRemove": "削除",
+      "ltiRegisterButton": "LTI プラットフォームを登録",
+      "ltiLoadFailed": "そのテナント ID の LTI プラットフォームを読み込めませんでした。",
+      "ltiCreateFailed": "LTI プラットフォームを登録できませんでした。",
+      "ltiDynRegFailed": "動的登録リンクを発行できませんでした。",
+      "ltiDeleteFailed": "LTI プラットフォームを削除できませんでした。"
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "正規ID",
         "lifecycle": "ライフサイクル",
         "provider": "プロバイダー",
-        "version": "バージョン"
+        "version": "バージョン",
+        "authMode": "認証方式",
+        "availability": "利用範囲"
       },
       "configureAnother": "別の設定",
       "configureDescription": "説明の構成",
@@ -3607,7 +3659,11 @@
       "open": "開く",
       "readFailure": "読み取り失敗",
       "subtitle": "サブタイトル",
-      "title": "タイトル"
+      "title": "タイトル",
+      "staticValidated": "定義検証済み",
+      "publishedVersion": "公開済み v{version}",
+      "selectedDistrictsCount": "{count} 学区",
+      "allDistricts": "全学区"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "移行が拒否されました",
       "secretReferencesHelp": "書き込み専用：保存済みの参照値は表示されません。置き換える場合のみ新しい参照値を入力してください。",
       "adapterFamily": "アダプターファミリー {family}",
-      "correlationReference": "相関 ID {id}"
+      "correlationReference": "相関 ID {id}",
+      "versionConflict": "編集中に新しいリビジョンが保存されました。サーバーデータを最新化し、ローカル下書きを保持しました。",
+      "rollback": "スナップショットをロールバック",
+      "rolledBack": "有効なスナップショットを v{version} にロールバックしました。",
+      "draftValidatedYes": "定義検証済み",
+      "draftValidatedNo": "下書き未検証",
+      "activeVersionBadge": "公開済み v{version}",
+      "unpublishedChanges": "下書きが公開スナップショットより進んでいます",
+      "policyEffectNote": "公開すると検証済みスナップショットがテナント接続に適用されます。一時停止は新規接続と定期同期を停止し、廃止は定義を恒久ロックします。",
+      "publishReasonLabel": "変更理由（任意）",
+      "publishReasonPlaceholder": "公開または変更の理由",
+      "publishReferenceLabel": "変更参照（任意）",
+      "publishReferencePlaceholder": "チケットまたは RFC 参照",
+      "checkingPreflight": "影響を確認中…",
+      "checkPreflight": "公開影響をプレビュー",
+      "staticTestNotice": "静的検証チェック：外部ベンダーのエンドポイントへ通信せず、定義構造とアダプタ機能のみを確認します。",
+      "preflightTitle": "公開プリフライト影響",
+      "preflightSummary": "下書き v{version} → {connections} 件の接続に影響、{pendingJobs} 件の保留中同期ジョブ。",
+      "reauthorizationWarning": "追加された OAuth スコープにより、学区管理者は有効な接続を再承認する必要があります。",
+      "activeSnapshotTitle": "公開済みスナップショット v{version}",
+      "secretRefsConfiguredCount": "{count} 件設定済み",
+      "rollbackTitle": "バージョン履歴・ロールバック",
+      "rollbackHelp": "以前に公開されたスナップショットを復元します。シークレット参照は変更されません。",
+      "rollbackTargetLabel": "対象スナップショットバージョン",
+      "rollbackReasonLabel": "ロールバック理由",
+      "rollbackReasonPlaceholder": "ロールバックの理由"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "サーバーによる検証はありません。",
       "actions": {
         "openDeal": "オープンディール",
-        "retry": "{step} を再試行してください"
+        "retry": "{step} を再試行してください",
+        "authorizeOrder": "注文を承認",
+        "requestFulfillment": "プロビジョニングを要求"
       },
       "common": {
-        "retry": "リトライ"
+        "retry": "リトライ",
+        "cancel": "キャンセル"
       },
       "empty": {
         "noDeal": "この見込み客に対しては取引が成立していません。"
@@ -4020,7 +4104,9 @@
       "loading": "取引を読み込み中…",
       "notices": {
         "requestAccepted": "{action} リクエストが受け入れられました。",
-        "wonNotAuthorized": "獲得したリードは、注文をアクティブにするための商業的承認ではありません。"
+        "wonNotAuthorized": "獲得したリードは、注文をアクティブにするための商業的承認ではありません。",
+        "replayed": "冪等レスポンスを再送しました",
+        "financeHandoff": "注文の商業的承認には、財務運用またはプラットフォーム スーパー管理者の権限が必要です。"
       },
       "orders": {
         "active": "アクティブ",
@@ -4036,7 +4122,26 @@
         "pending": "保留中",
         "provisioning": "プロビジョニング",
         "suspended": "一時停止中",
-        "title": "{reference} を注文する"
+        "title": "{reference} を注文する",
+        "fields": {
+          "authorizationKind": "承認方法",
+          "authorizationReference": "Stripe 請求書 ID または PO / 送金参照",
+          "authorizationNote": "承認メモ（任意）",
+          "fulfillmentTarget": "対象テナント",
+          "existingTenant": "既存テナント",
+          "newTenant": "新規テナントを作成",
+          "tenantId": "既存テナント ID",
+          "tenantName": "テナント組織名",
+          "tenantType": "テナント種別",
+          "firstAdminName": "最初の管理者名",
+          "firstAdminEmail": "最初の管理者メール"
+        },
+        "errors": {
+          "referenceRequired": "支払いまたは承認の参照番号を入力してください。",
+          "tenantIdRequired": "既存のテナント ID を入力してください。",
+          "tenantWriteRequired": "新規テナントの作成にはテナントプロビジョニング権限が必要です。",
+          "firstAdminRequired": "テナント名と最初の管理者情報を入力してください。"
+        }
       },
       "pipeline": {
         "closedLost": "クローズドロスト",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "オファーを選択してください。",
           "invalidTerm": "有効な期間の範囲を入力してください。",
-          "minimumSeats": "このオファーには少なくとも {minimum} シートが必要です。"
+          "minimumSeats": "このオファーには少なくとも {minimum} シートが必要です。",
+          "signatoryRequired": "見積もりを承諾した顧客署名者を入力してください。"
         },
         "fields": {
           "billing": "請求方法",
@@ -4070,7 +4176,9 @@
           "poReference": "注文書参照",
           "seats": "席",
           "termEnd": "任期終了",
-          "termStart": "学期が始まります"
+          "termStart": "学期が始まります",
+          "customerSignatory": "顧客署名者",
+          "acceptanceReference": "署名済み注文またはメール参照（任意）"
         },
         "heading": "引用",
         "issueRevision": "リビジョン {revision} の問題",
@@ -4084,7 +4192,9 @@
         "statusDraft": "下書き",
         "statusIssued": "発行済み",
         "statusSuperseded": "置き換えられました",
-        "priceOption": "{label} — {price}/シート ({version})"
+        "priceOption": "{label} — {price}/シート ({version})",
+        "acceptQuote": "見積もりを承諾",
+        "confirmAcceptance": "承諾を確定"
       },
       "recipientKinds": {
         "district": "地区",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "取引ソースを読み取ることができませんでした。もう一度確認してみてください。",
         "title": "取引は利用できません"
+      },
+      "refusals": {
+        "version_conflict": "読み込み後に商談が変更されました。最新のリビジョンに更新しています。",
+        "quote_not_valid": "この見積もりリビジョンはサーバー検証を通過しませんでした。",
+        "quote_requires_approval": "この見積もりを発行する前に商業承認が必要です。",
+        "quote_validation_stale": "この下書きの保存後に価格またはカタログ条件が変更されました。新しいリビジョンを保存してください。",
+        "quote_expired": "この見積もりは期限切れのため承諾できません。",
+        "quote_superseded": "この見積もりは新しいリビジョンに置き換えられました。",
+        "quote_not_issued": "発行済みの見積もりのみ承諾できます。",
+        "quote_not_draft": "下書きの見積もりのみ発行できます。",
+        "payment_not_verified": "この注文のミラーリングされた Stripe 請求書に対する支払い検証に失敗しました。",
+        "order_not_authorized": "プロビジョニングを要求する前に、この注文の商業承認が必要です。",
+        "order_not_pending": "この注文はすでに商業承認待ちではありません。",
+        "authorization_kind_mismatch": "ネット支払条件での承認は、請求書ネット条件の見積もりにのみ有効です。",
+        "tenant_already_contracted": "このテナントにはすでにエンタープライズ契約またはシート枠があります。代わりに拡張または更新の見積もりを作成してください。",
+        "tenant_required": "既存のテナント ID を指定するか、新しい顧客テナントを作成する詳細を入力してください。",
+        "unknown_tenant": "その ID の顧客テナントは存在しません。",
+        "idempotency_key_reused": "このリクエストキーはすでに別の操作で使用されています。再送信してください。",
+        "step_up_required": "この操作を完了する前にステップアップ認証が必要です。"
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "月間経常収益の合計",
       "accounts": "アカウント数",
       "pastDue": "期限超過",
-      "canceled": "キャンセル済み"
+      "canceled": "キャンセル済み",
+      "ordersQueue": {
+        "title": "エンタープライズ営業注文",
+        "subtitle": "注文の商業承認キュー — 検証済みの Stripe 支払いまたは承認済みネット支払条件でプロビジョニングが有効になります。",
+        "filterLabel": "注文ステータス",
+        "loadFailed": "営業注文キューを読み込めませんでした。",
+        "referenceRequired": "支払いまたは承認の参照番号を入力してください。",
+        "authorizeAction": "注文 {reference} を承認",
+        "authorizedNotice": "注文 {reference} を商業承認しました。",
+        "authorizeFailed": "注文を承認できませんでした。",
+        "replayed": "冪等レスポンスを再送しました",
+        "loading": "注文キューを読み込み中…",
+        "unavailable": "営業注文キューは一時的に利用できません。",
+        "retry": "再試行",
+        "empty": "このステータスに一致する営業注文はありません。",
+        "openDeal": "商談を開く",
+        "cancel": "キャンセル",
+        "authorize": "承認",
+        "methodLabel": "承認方法",
+        "paymentMethod": "支払い確認済み",
+        "netTermsMethod": "承認済みネット支払条件",
+        "referenceLabel": "Stripe 請求書 ID または PO / 送金参照",
+        "noteLabel": "メモ（任意）",
+        "confirmAuthorize": "承認を確定",
+        "loadingMore": "さらに読み込み中…",
+        "loadMore": "さらに読み込む",
+        "statuses": {
+          "pending": "承認待ち",
+          "commercially_authorized": "商業承認済み",
+          "provisioning": "プロビジョニング中",
+          "partially_failed": "一部失敗",
+          "active": "有効",
+          "suspended": "停止中",
+          "expired": "期限切れ",
+          "cancelled": "キャンセル済み",
+          "all": "すべての注文"
+        }
+      }
     },
     "systemHealth": {
       "title": "システム状態",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "再認定の保留を解除（別の承認者が必要）…",
         "requireRecertification": "再認定が必要です…",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "淡色表示されたアクションには、ホバー時のブロック ルールに名前が付けられます。これは、tutor-svc が適用するものと同じ有効化マップです (淡色表示されたボタンはルールであり、欠落している機能ではありません)。キル/リストア、ステージ、ツールのアクションは段階的に保護されます。 rollback_model / retire_adapter は、チューターごとのモデル アーティファクトがまだ提供されていないため、欠席のままになります。",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "読み取り専用シート - コントロールには管理シート (プラットフォーム スーパー管理者、セキュリティと信頼) が必要で、tutor-svc はすべての呼び出しを再承認します。",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "読み取り専用シート — 操作にはプラットフォーム スーパー管理者（PLATFORM_ADMIN）が必要であり、tutor-svc はすべての呼び出しを再認可します。",
         "auditTrail": "監査証跡",
         "everyMutationHereLandsAHashChainedAuditEvent": "ここでのすべての突然変異は、演算子、理由、および結果の状態を含む、tutor-svc のハッシュ チェーン監査イベント (スイッチの反転、ステージの変更、ツールの強制終了、インシデント、再証明書の保留) を引き起こします。 No ops read エンドポイントはこれらの行をまだ公開していません。このパネルは、作成されたタイムラインをレンダリングするだけでなく、何もリンクしません。",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "行自体 (コントロール、ライフサイクル、ツール、インシデント) は現在の実際のレコードであり、このページの tutor-svc からライブで読み取られます。",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "インシデントを保存しました — tutor-svc が確認済み",
         "failed": "失敗しました — {action}: {error}。状態は変化しませんでした。",
         "updatedAtLabel": "更新日時",
-        "markIncidentEllipsis": "インシデントを記録…"
+        "markIncidentEllipsis": "インシデントを記録…",
+        "readOnlyEscalation": "セキュリティ＆トラストはこのコンソールで読み取り専用の AI 監視権限のみを持ちます。チューター制御、ツール停止、ロールアウト操作は tutor-svc でプラットフォーム スーパー管理者（PLATFORM_ADMIN）のみに制限されています。"
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "{stages} から許可 — 現在のステージは {stage} です",
         "blockedRecert": "再認定の保留中です。別の承認者が解除するまで上位段階へ進めません"
-      }
+      },
+      "escalationBanner": "読み取り専用監視ビュー（AI 読み取り）：tutor-svc は制御・ツール・ライフサイクルの書き込みをプラットフォーム スーパー管理者（PLATFORM_ADMIN）に限定しています。停止・一時停止・ロールバックの要請はプラットフォーム スーパー管理者へエスカレーションしてください。",
+      "escalationLink": "監査ログを確認 →"
     },
     "tutorDetail": {
       "title": "チューターエージェント運用",

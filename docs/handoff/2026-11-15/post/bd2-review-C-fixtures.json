@@ -1,0 +1,76 @@
+{
+ "ok": true,
+ "summary": "Lane C review. O33 holds up, D13 is correctly marked partly closed, and S8 had a real defect that I fixed in d462275c5. The defect: a4fae0609 refused every collaboration-invitation renew unless the run's own lane held invite.collaboration, and skipped the revoke on every cleanup that lacked its own lease record. The web Playwright invitation lease (e2e/utils/invitation-lease.ts) runs renew and cleanup with no --lane. It never takes the lease, and a lease store is always wired because FIXTURE_AUTH_TOKEN is set. It runs in deploy-staging's staging-fixture-chromium project. So every invitation-collaboration-acceptance journey would have failed at renew, and \"revoked invitations cannot be accepted\" would have failed because cleanup no longer revoked. After the fix, a run with a lane (a mobile shard) still needs its own live lease record. A run with no lane may rotate or revoke only while no other owner holds a live record. The new test fails on a4fae0609. I also confirmed three of the teammate's tests fail on the old core: the refused-converge zero-write test, the baseline-PIN test and the main D13 prune test. All their checks pass again: 215/215, 307/307 and 70/70.",
+ "items": [
+  {
+   "id": "O33",
+   "state": "closed",
+   "what": "Confirmed. ALIAS_WRITE_LEASES and mayWrite(alias, resource) gate the converge writes, including the collaboration invitee register, the invite rotation and the baseline-handoff PIN (now behind learner.baseline_handoff.baseline). A write site naming a resource the table does not list for its alias throws. The completeness checker fails a new alias that writes without an entry. The refused-converge and baseline-PIN tests fail on the pre-change core (checked with an old core plus the table export shimmed in). One write stays outside the table on purpose: the parent register, which now runs only when sign-in fails, before any tenant lease can exist. The code and the controller doc both say so.",
+   "commits": [
+    "a4fae0609"
+   ]
+  },
+  {
+   "id": "D13",
+   "state": "partly-closed",
+   "what": "Confirmed. After a re-arm, a run holding teacher.curriculum.version archives older generated fixture drafts (DRAFT, NEEDS_REVIEW or APPROVED, at least 24 hours old, not resolved by this run) through POST /api/teacher/curriculum/versions/:id/archive. That route is on the BFF allowlist (bff-allowlist.ts:419), accepts those statuses and returns {archived:true}. The versions list already maps createdAt, and family-svc selects every column. The main D13 test fails on the old core.",
+   "commits": [
+    "b6b088842"
+   ],
+   "remains": "No teacher route can remove an uploaded curriculum document. Archiving a published version would end its assignments, which are evidence. So one document per re-arm and every published fixture version still accumulate, and archived versions stay in the 100-row versions list. Stopping that needs a family-svc change: a teacher route that archives a document and hides it from GET .../documents, and a versions list that excludes ARCHIVED by default."
+  },
+  {
+   "id": "S8",
+   "state": "open-needs-decision",
+   "what": "Done: a shard's renew uses its preflight's --lane in mobile-e2e.yml and rotates only under its own live invite.collaboration record. A lane-bound cleanup revokes only under its own record. Defect fixed in d462275c5: renew and cleanup with no lane (the web Playwright lease, a manual renew from provision-staging-e2e-fixtures.yml, the seed converge's failure cleanup) were refused outright, which broke the deploy-staging web invitation journeys. They now act unless another owner holds a live record, and still stand down while a shard holds it. The PR lanes stay out of the release concurrency group.",
+   "commits": [
+    "a4fae0609",
+    "d462275c5"
+   ],
+   "remains": "session-review still takes no lease on learner.alpha.progress. The teammate showed that both planner encodings break the current plan: (a) planning throws on both platforms; (b) the android lease window becomes 7870 s against the 7800 s maximum. This needs a scheduling decision. Options: (1) a dedicated session-review learner whose sessions no other flow writes; (2) raise mutableLeases.ttlMinutes and LEASE_TTL_SECONDS by about 2 minutes and move session-review into learner-work as a read-only member; (3) accept the current headroom. Recommended default: option 1. The identity invitation renew mints is not lease-gated; it goes to a fresh derived address each time, so no other lane reads it."
+  }
+ ],
+ "corrections": [
+  "a4fae0609 broke the deploy-staging web invitation journeys. e2e/utils/invitation-lease.ts calls renew and cleanup with no --lane and a lease store wired, and never acquires invite.collaboration. The new gate refused that renew and skipped that cleanup's revoke, which the 'revoked invitations cannot be accepted' journey depends on. Fixed in d462275c5: a run with no lane acts unless another owner holds a live record, and a lane-bound run still needs its own record. Test added: 'S8: a renew or cleanup with NO lane ...'. It fails on a4fae0609.",
+  "The teammate's unproven note that a manual renew from the provision workflow is refused no longer applies: it now works while no lane holds the lease.",
+  "Status label: the teammate's summary called S8 partly closed and its item called it open-needs-decision. It stays open-needs-decision because only the session-review lease remains, and that part needs a decision."
+ ],
+ "newItems": [
+  "Web and mobile overlap on the collaboration invitation: the web Playwright lease never acquires invite.collaboration. While a mobile shard holds it, the web renew is now refused, so that web journey fails instead of revoking the shard's invitation. Previously the controller doc relied on scheduling ('a web run must not overlap a mobile invitations shard'). Making the web lease acquire and hold invite.collaboration, in e2e/utils/invitation-lease.ts outside lane C, would make the two wait for each other instead."
+ ],
+ "unproven": [
+  "None of the new gates has run against real staging or in CI, including the web staging-fixture-chromium invitation journeys after d462275c5.",
+  "Preflight lanes without parent.roster now fail instead of repairing drifted learner readiness. No CI run has shown that the seeding converge always repairs it first.",
+  "Not checked: whether the mobile Mine list hides ARCHIVED curriculum versions.",
+  "The write-completeness test covers only the write paths the fake API and the audited drift scenarios reach.",
+  "Not run: a TypeScript typecheck of the controller core. The repo has no tsconfig covering scripts/ops; the core loads and runs under node --experimental-strip-types in every test."
+ ],
+ "checks": [
+  {
+   "command": "node --test scripts/__tests__/staging-fixture-controller.test.mjs",
+   "result": "pass",
+   "detail": "215/215 with d462275c5 (default timeouts)"
+  },
+  {
+   "command": "node --test --test-name-pattern 'NO lane' scripts/__tests__/staging-fixture-controller.test.mjs (core at a4fae0609)",
+   "result": "fail",
+   "detail": "Expected: the new S8 test fails on the teammate's code"
+  },
+  {
+   "command": "Teammate's O33 refused-converge, O33 baseline-PIN and D13 re-arm-archives tests against the d2ca5a873 core (ALIAS_WRITE_LEASES export shimmed in)",
+   "result": "fail",
+   "detail": "Expected: all 3 fail on the old code"
+  },
+  {
+   "command": "node --test scripts/__tests__/fixture-lease.test.mjs scripts/ci/__tests__/{check-pin-exposure,e2e-certification,fixture-family,ios-driver-warmup-pin-scrub,mobile-e2e-verdict,select-superseded-mobile-e2e-runs,verify-candidate-evidence}.test.mjs",
+   "result": "pass",
+   "detail": "307/307"
+  },
+  {
+   "command": "cd apps/mobile && npx tsx --test src/__tests__/e2e-plan.test.ts src/__tests__/e2e-coverage.test.ts",
+   "result": "pass",
+   "detail": "70/70"
+  }
+ ],
+ "notes": "My commit d462275c5 touches only scripts/ops/staging-fixture-controller-core.mts, scripts/ops/staging-fixture-controller.md and scripts/__tests__/staging-fixture-controller.test.mjs, committed with explicit pathspecs. I left scripts/ci/__tests__/ci-check-map.test.mjs alone; another agent has it modified. Both teammate commits follow the message rule, carry the trailers and touch only lane files. Nothing pushed, no workflow triggered."
+}

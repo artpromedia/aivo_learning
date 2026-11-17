@@ -1,0 +1,178 @@
+{
+ "ok": true,
+ "summary": "Why deferred.md exists: while verified work was being merged, problems found outside each lane's brief were written down there instead of being fixed. This lane works through eight of those rows.\n\nI reviewed the teammate's 7 commits on burn/deferred in /home/user/aivo-land (0c7e5e538, 12177d3c0, ffba0f38e, 7c37e857b, c38ca89aa, b1a59b4a1, 203bd6ee9) and re-ran their checks against a scratch PostgreSQL 16 database, migrated through all 411 entries; that database and its role are now dropped. Their code holds up. I found no defect in behaviour, no weakened test, no other agent's files in their commits, and no breach of the commit message rule.\n\n- **Their tests catch the old code.** I put the old route code back temporarily and ran the new tests against it. identity-svc parent-learner-list failed 2/2, family-svc activity-feed-roster-failure failed 1, learner-detail-grade-placement failed 2/2, the calendar case in sessions-cursor-paging failed 1, and web family-wire plus parent-learners-canonical-placement failed 3. Then I restored the files.\n- **Migration 0410 is sound.** It is idempotent, has its down file and journal entry, and indexes an expression Postgres accepts (date_trunc on a timestamp without time zone is immutable; the test checks this). Down then up works, and --expect-clean and --gate are clean afterwards.\n- **Locking.** The index build blocks writes to lesson_sessions while it runs (reads continue). That matches 0409, the repository's precedent, and the runbook has the out-of-band CONCURRENTLY procedure.\n\nTwo corrections:\n1. **D4 is partly closed, not closed.** Its row in deferred.md also asks for the staging guard H7 (refuse to migrate from a ref whose journal has entries main lacks). That guard does not exist, because it belongs in reusable-db-migrate.yml, outside this lane. The workflow also has no input for --assume-applied-through.\n2. **The D14 test planned the wrong query.** It used a literal status = 'grace_period', but the billing job binds the status as a parameter. Follow-up commit f05352f65 builds the query exactly as the job does and checks that the partial index serves it and that the down file removes it (4/4 pass).\n\nNothing was pushed.",
+ "items": [
+  {
+   "id": "D1",
+   "state": "closed",
+   "what": "Migration 0410 adds lesson_sessions_learner_started_ms_id_idx on (learner_id, date_trunc('milliseconds', started_at) DESC, id DESC), the exact order the sessions route pages by. It uses CREATE INDEX IF NOT EXISTS, has a down file, a journal entry, the schema declaration and updated rehearsal/README tails. The index expression is safe to index: started_at is timestamp without time zone, and date_trunc on that type is IMMUTABLE (the test pins both facts). EXPLAIN shows an Index Scan with no Sort for the first page and for the cursor page, also under a non-UTC TimeZone. Down then up verified locally. Locking: the build takes a SHARE lock, so lesson_sessions writes wait for it while reads continue. That follows the 0409 precedent, and docs/devops/runbook-hot-indexes.md describes pre-creating the index CONCURRENTLY.",
+   "commits": [
+    "0c7e5e538"
+   ]
+  },
+  {
+   "id": "D14",
+   "state": "closed",
+   "what": "The same migration adds the partial index tutor_subs_grace_expiry_idx ON tutor_subscriptions(grace_ends_at) WHERE status='grace_period'. The reviewer's follow-up makes the test plan the job's real query, with the status bound as a parameter: the partial index serves it, and the down file removes it.",
+   "commits": [
+    "0c7e5e538",
+    "f05352f65"
+   ],
+   "remains": "Not a defect. If the database is ever forced to use generic plans (plan_cache_mode = force_generic_plan), the job's query cannot use the partial index. The default mode is fine. Writing the status as a literal in billing-svc jobs/addon-grace-expiry.ts would remove this caveat."
+  },
+  {
+   "id": "D4",
+   "state": "partly-closed",
+   "what": "backfill-drizzle-journal.mjs no longer assumes that an unrecorded data-only entry below later schema evidence was applied. In plan, --gate and --apply modes it now stops with UNPROVEN DATA-ONLY (exit 1) and records nothing; only an explicit --assume-applied-through places such an entry. Bookkeeping rows that match no journal entry are now reported. Planner tests pass 30/30. I reproduced the new integration case by hand on local Postgres: exit 1 in all three modes, the report lists 0405 as unproven, 0 rows are written, and the override records it. The existing integration cases use entries that have schema to check (0320, district, 0393), so the change does not affect them. The deploy gate already failed whenever any entry needed a row, so normal deploys behave as before.",
+   "commits": [
+    "12177d3c0"
+   ],
+   "remains": "H7 from the D4 row is not done: staging should refuse migrate and backfill-journal from a ref whose journal has entries origin/main lacks, unless an override is set. reusable-db-migrate.yml also has no input to pass --assume-applied-through, so an UNPROVEN state on staging can only be cleared by remediation (a) or (b) or by a local run. Options: (a) add a workflow step for staging that compares the ref's _journal.json tags with origin/main's and fails on extras unless an override input (false by default) is set, plus an assume_applied_through text input; (b) the same guard for production too; (c) keep it as an operator procedure. Recommended default: (a). It is a release-lead or workflow-owner decision, because it adds new workflow inputs."
+  },
+  {
+   "id": "D2",
+   "state": "partly-closed",
+   "what": "The calendar route now sends the recorded completed_at, or endsAt: null for a session that never completed, instead of start plus 30 minutes. I re-checked every caller. The response schema passes the field through unchanged. The web CalendarView (grid, agenda, chip) renders through formatTimeRange, which shows the start alone for a null end; the web type already allows null. The native ParentCalendar's time() is null-safe, both today and in the previous release (dda9a65be, where the mobile app uses the web lib/api client), so installed binaries show the start time alone and no opt-in is needed. NextSessionCard and ParentHome read the sessions route, which has sent null since Z15. Nothing else reads this route. The calendar test fails on the old route.",
+   "commits": [
+    "ffba0f38e",
+    "c38ca89aa"
+   ],
+   "remains": "The 20-row cap on the calendar route and on learning-svc's summaries list is a contract decision. Options: (a) keep 20; (b) accept an optional month=YYYY-MM (UTC) and return that month's sessions up to a bound such as 500, keeping 20 when the parameter is absent. Recommended default: (b)."
+  },
+  {
+   "id": "D10",
+   "state": "partly-closed",
+   "what": "When the activity-feed roster query fails, the route now answers a typed 503 (temporarily_unavailable, source learner_roster, retryable) instead of 200 with an empty roster. I re-checked every consumer. The web transport turns that 503 into an SVC_503 error, not the fallback; the BFF answers 503 ROSTER_UNAVAILABLE; the authoritative support path stays an error even with fixture fallback on; guardian-scope-sync and family-guardianship fail closed. Mobile uses the same client. The test fails on the old code.",
+   "commits": [
+    "7c37e857b"
+   ],
+   "remains": "Co-parent seats are still missing from this roster. guardian-scope-sync would mirror them into the web BFF as full guardians, so adding them decides what they may do there. Options: (a) add them as full guardians; (b) add them with their permissionProfile and limit the web mirror to it; (c) leave them out. Recommended default: (b). Minor: the 503 is not declared in the route's OpenAPI response schema. Declaring it means regenerating packages/api-client (api:check), and no typed client calls this route."
+  },
+  {
+   "id": "D11",
+   "state": "closed",
+   "what": "The learner detail read now also sends gradeLevel (left out when no grade is stored) and gradeSource (one of the six known values, otherwise null). The change is additive. gradeSource is already a field identity-svc shows to every viewer, and the web adapter and the edit page already read gradeLevel ?? gradeBand. The new DB suite is registered in both CI files, with sessions-cursor-paging raised to 9 cases. The manifest check and both self-tests pass, and the test fails on the old route.",
+   "commits": [
+    "c38ca89aa"
+   ]
+  },
+  {
+   "id": "D12",
+   "state": "partly-closed",
+   "what": "Learners that exist only on family-svc's roster now get the safe unknown level (SUPPORTED, 2) instead of 1, with level and IEP marked withheld. Their status comes from the canonical onboarding stage when assessment-svc answers. The client mapper gets the same fix. No screen reads 'withheld' as an access denial, and the parent screens show an IEP tag only when hasIep is true. 3 of the new tests fail on the old code.",
+   "commits": [
+    "b1a59b4a1"
+   ],
+   "remains": "When assessment-svc does not answer, status stays the setup_needed placeholder, and the client mapper still says 'active'. The status type (active | setup_needed | inactive) has no unknown value. Options: (a) add 'unknown' and render no badge; (b) keep setup_needed; (c) add a statusUnknown flag. Recommended default: (a)."
+  },
+  {
+   "id": "D9",
+   "state": "closed",
+   "what": "identity-svc's PARENT learner list now includes learners where the parent holds an ACCEPTED or ACTIVE co-guardian seat, only when the seat's tenant is the learner's own. Pending, suspended, revoked and cross-tenant seats list nothing. An internal error now answers a typed 503 instead of 200 []; the two deliberate refusals inside the handler keep their old empty-list answer. The only caller of the list is the web BFF's readCanonicalPlacements, which treats a non-200 as 'no answer'. The new tests fail on the old route (0/2), and 16/16 pass now.",
+   "commits": [
+    "203bd6ee9"
+   ],
+   "remains": "Optional, your call: guardian access grants count as guardians for date-of-birth visibility but are not on this list."
+  }
+ ],
+ "corrections": [
+  "D4 was reported as closed. It is partly closed: its row in deferred.md also asks for the staging guard H7, which is not built, and the workflow has no input for --assume-applied-through.",
+  "D14's test planned the grace-expiry read with a literal status, but billing-svc's job binds the status as a parameter. Follow-up commit f05352f65 builds the job's real query, asserts the status is bound, checks that the partial index serves it, and checks that the down file removes it.",
+  "D10: noted that the new 503 is not declared in the route's OpenAPI schema, so the generated packages/api-client does not list it. No typed client calls this route; declaring it means regenerating packages/api-client."
+ ],
+ "checks": [
+  {
+   "command": "node --test packages/db/scripts/__tests__/*.test.mjs",
+   "result": "pass",
+   "detail": "30/30"
+  },
+  {
+   "command": "AIVO_TEST_DATABASE_URL=<scratch PG16 migrated through 0410> vitest run --project db session-paging-grace-indexes.db.test.ts schema-migration-parity.test.ts",
+   "result": "pass",
+   "detail": "5/5 before follow-up; 4/4 for the index suite after f05352f65"
+  },
+  {
+   "command": "tsx src/migrate-down.ts --steps 1 && tsx src/migrate.ts && backfill --expect-clean && backfill --gate",
+   "result": "pass"
+  },
+  {
+   "command": "node packages/db/scripts/generate-down-migrations.mjs --check",
+   "result": "pass",
+   "detail": "428 down files"
+  },
+  {
+   "command": "Hand replication of the D4 integration case (harness with 0405 + test evidence on local PG)",
+   "result": "pass",
+   "detail": "exit 1 in plan, --gate and --apply; report lists 0405 as unproven; 0 rows; the override records it"
+  },
+  {
+   "command": "family-svc tsx --test sessions-cursor-paging family-calendar-roundtrip learner-detail-grade-placement grade-display activity-feed-roster-failure learner-read-policy-routes (DATABASE_URL=local PG)",
+   "result": "pass",
+   "detail": "25/25"
+  },
+  {
+   "command": "identity-svc tsx --test parent-learner-list dob-grade-visibility dob-grade-privacy learner-provisioning",
+   "result": "pass",
+   "detail": "16/16"
+  },
+  {
+   "command": "Old-code checks: put the pre-fix versions of users.ts, parent-dashboard.ts, reports-recs.ts, route.ts and family.ts back temporarily, run the new tests, then restore the files",
+   "result": "pass",
+   "detail": "new tests fail on old code: identity 2/2, activity-feed 1, detail-grade 2/2, calendar 1, web D12 3"
+  },
+  {
+   "command": "apps/web vitest time-range-null-end route support-roster family-wire parent-learners-canonical-placement canonical-placement-sync",
+   "result": "pass",
+   "detail": "121/121"
+  },
+  {
+   "command": "node scripts/ci/db-certification.mjs check-manifest; node --test db-certification.test.mjs; verify-candidate-evidence.test.mjs",
+   "result": "pass",
+   "detail": "97 and 159"
+  },
+  {
+   "command": "tsc --noEmit packages/db, services/family-svc, services/identity-svc",
+   "result": "pass"
+  },
+  {
+   "command": "tsc --noEmit apps/web",
+   "result": "not-run",
+   "detail": "not re-run (memory budget); the teammate reported it passing"
+  },
+  {
+   "command": "scripts/migrations/staging-reconcile-rehearsal.sh",
+   "result": "not-run",
+   "detail": "not re-run; the teammate reported it passing"
+  },
+  {
+   "command": "apps/mobile jest ParentCalendar / ParentHome",
+   "result": "not-run",
+   "detail": "jest-expo is not installed in this worktree"
+  },
+  {
+   "command": "learning-migration-compatibility.integration.test.ts (testcontainers)",
+   "result": "not-run",
+   "detail": "no Docker here; the D4 case was replicated by hand"
+  }
+ ],
+ "unproven": [
+  "The mobile jest suites were not run (jest-expo is missing). The native null-end and roster error states were checked by reading the code at HEAD and at dda9a65be only.",
+  "The testcontainers integration case for D4 runs only where Docker is available (CI). I reproduced it by hand on local PostgreSQL.",
+  "I did not re-run the staging reconcile rehearsal or the apps/web typecheck; the teammate reported both passing.",
+  "Index build time and lock duration on a production-sized lesson_sessions table were not measured."
+ ],
+ "files": [
+  "/home/user/aivo-land/packages/db/src/__tests__/session-paging-grace-indexes.db.test.ts",
+  "/home/user/aivo-land/packages/db/drizzle/0410_session_paging_grace_expiry_indexes.sql",
+  "/home/user/aivo-land/packages/db/drizzle/down/0410_session_paging_grace_expiry_indexes.down.sql",
+  "/home/user/aivo-land/packages/db/scripts/backfill-drizzle-journal.mjs",
+  "/home/user/aivo-land/packages/db/scripts/__tests__/backfill-plan.test.mjs",
+  "/home/user/aivo-land/.github/workflows/reusable-db-migrate.yml",
+  "/home/user/aivo-land/services/family-svc/src/routes/reports-recs.ts",
+  "/home/user/aivo-land/services/family-svc/src/routes/parent-dashboard.ts",
+  "/home/user/aivo-land/services/family-svc/src/routes/schemas.ts",
+  "/home/user/aivo-land/services/identity-svc/src/routes/users.ts",
+  "/home/user/aivo-land/apps/web/src/app/api/parent/learners/route.ts",
+  "/home/user/aivo-land/apps/web/src/lib/api/wire/family.ts"
+ ]
+}

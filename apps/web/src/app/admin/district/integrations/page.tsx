@@ -21,6 +21,7 @@ import {
   getIntegrationConnection,
   ignoreCourseMapping,
   isClassroomSyncDisabled,
+  isProviderPolicyBlocked,
   saveClassroomSyncPolicy,
   triggerClassroomSync,
   type ClassroomProvider,
@@ -39,6 +40,7 @@ import {
   CapabilityChip, ConfidenceBar, MappingStatusChip, ProviderChip, providerLabel,
 } from "@/components/classroom-sync/bits";
 import { CanvasConnectDialog } from "@/components/classroom-sync/CanvasConnectDialog";
+import { LtiSetupSection } from "./LtiSetupSection";
 import { AdminDataGrid } from "@/components/admin/ui/AdminDataGrid";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminNotConfiguredPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
@@ -239,10 +241,13 @@ export default function DistrictIntegrationsPage() {
         </div>
       )}
 
-      {/* ── Roster / SIS section (existing connectors, unchanged surface) ── */}
+      {/* ── Roster / SIS section (OneRoster CSV/REST, Clever/ClassLink/SSO — distinct from Classroom Sync & LTI 1.3) ── */}
       {rosterRows.length > 0 ? (
         <>
           <h2 className="mt-7 text-base font-extrabold text-ink">{t("rosterTitle")}</h2>
+          <p className="mt-0.5 text-xs text-muted">
+            {t.has("rosterSub") ? t("rosterSub") : "SIS rostering (OneRoster CSV / REST, Clever, ClassLink) and single sign-on directory connections."}
+          </p>
           <div className="mt-2 grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
             {rosterRows.map((row) => (
               <div key={row.id} className="flex items-center gap-3 rounded-card border border-default bg-card px-4 py-3">
@@ -306,6 +311,9 @@ export default function DistrictIntegrationsPage() {
           </div>
         )
       ) : null}
+
+      {/* ── LTI 1.3 LMS installation, registration & verification (separate from Classroom Sync) ── */}
+      <LtiSetupSection />
     </div>
   );
 }
@@ -323,7 +331,7 @@ function ProviderCard({
   onConnect: () => void;
   onManage: () => void;
 }) {
-  const name = providerLabel(provider.id);
+  const name = provider.name || providerLabel(provider.id);
   // "Connected" requires live grant AND ≥1 confirmed mapping. B02: a grant
   // whose import hasn't run yet is `authorized` — a usable next-step state
   // (continue setup), never rendered as disconnected.
@@ -416,6 +424,13 @@ function ConnectionPanel({
     if (res.status === "success" && res.data) {
       toast(t("syncStarted"), { tone: "success" });
       health.reload();
+    } else if (isProviderPolicyBlocked(res)) {
+      toast(
+        t.has("providerPolicyBlockedToast")
+          ? t("providerPolicyBlockedToast")
+          : "This provider is currently restricted by platform policy.",
+        { tone: "error" },
+      );
     } else {
       toast(t("syncFailed"), { tone: "error" });
     }
@@ -483,6 +498,8 @@ function OverviewTab({
   if (health.status === "error" || !health.data) return <AdminUnavailablePanel onRetry={health.reload} />;
   const h = health.data;
   const caps = capabilities.data?.capabilities ?? [];
+  const policyBlocked = capabilities.data?.providerPolicy?.allowed === false;
+  const policyReason = capabilities.data?.providerPolicy?.reason ?? null;
   const needsReauth =
     caps.some((c) => c.status === "REAUTH_REQUIRED") ||
     ["reauth_required", "expired", "revoked"].includes(h.status);
@@ -490,7 +507,7 @@ function OverviewTab({
 
   return (
     <div className="space-y-4">
-      {/* Banner slot — exactly one banner (reauth wins). */}
+      {/* Banner slot — reauth or provider policy block */}
       {needsReauth ? (
         <div className="flex flex-wrap items-center gap-3 rounded-card border border-amber-200 bg-amber-50 px-4 py-3" role="status">
           <CircleAlert className="size-5 shrink-0 text-amber-700" aria-hidden />
@@ -507,6 +524,22 @@ function OverviewTab({
             className="inline-flex items-center gap-1.5 rounded-sm border border-amber-300 bg-card px-3.5 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100">
             <RefreshCcw className="size-3.5" aria-hidden /> {t("retrySync")}
           </button>
+        </div>
+      ) : policyBlocked ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-card border border-amber-200 bg-amber-50 px-4 py-3" role="status" data-testid="district-provider-policy-banner">
+          <CircleAlert className="size-5 shrink-0 text-amber-700" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <div className="text-sm font-extrabold text-amber-900">
+              {t.has("providerPolicyBlockedTitle") ? t("providerPolicyBlockedTitle") : "Provider restricted by platform policy"}
+            </div>
+            <div className="text-xs text-amber-800">
+              {policyReason
+                ? policyReason
+                : (t.has("providerPolicyBlockedBody")
+                    ? t("providerPolicyBlockedBody")
+                    : "Sync and discovery are paused because this provider is disabled or not enabled for your district.")}
+            </div>
+          </div>
         </div>
       ) : null}
 
@@ -525,6 +558,19 @@ function OverviewTab({
         <span className="font-bold">{t("lastSuccess")}</span>
         <span>{h.lastSuccessAt ? new Date(h.lastSuccessAt).toLocaleString() : t("neverSynced")}</span>
         {stale && h.lastSuccessAt ? <StaleChip updatedAt={h.lastSuccessAt} onRefresh={onRetrySync} /> : null}
+        <span className="rounded-chip border border-default bg-surface px-2 py-0.5 font-bold text-ink-2">
+          {t.has("eligibilitySummary")
+            ? t("eligibilitySummary", {
+                roster: t.has("eligibilityEnabled") ? t("eligibilityEnabled") : "Enabled",
+                classwork: h.syncMode === "classwork" || h.syncMode === "classwork_submissions"
+                  ? (t.has("eligibilityEnabled") ? t("eligibilityEnabled") : "Enabled")
+                  : (t.has("eligibilityOff") ? t("eligibilityOff") : "Off"),
+                submissions: h.syncMode === "classwork_submissions"
+                  ? (t.has("eligibilityEnabled") ? t("eligibilityEnabled") : "Enabled")
+                  : (t.has("eligibilityOff") ? t("eligibilityOff") : "Off"),
+              })
+            : `Roster: Enabled · Classwork: ${h.syncMode === "classwork" || h.syncMode === "classwork_submissions" ? "Enabled" : "Off"} · Submissions: ${h.syncMode === "classwork_submissions" ? "Enabled" : "Off"}`}
+        </span>
       </div>
 
       <div>
@@ -573,6 +619,13 @@ function CoursesTab({
       toast(t("discoverStarted"), { tone: "success" });
       courses.reload();
       onHealthChanged();
+    } else if (isProviderPolicyBlocked(res)) {
+      toast(
+        t.has("providerPolicyBlockedToast")
+          ? t("providerPolicyBlockedToast")
+          : "This provider is currently restricted by platform policy.",
+        { tone: "error" },
+      );
     } else toast(t("syncFailed"), { tone: "error" });
   };
 

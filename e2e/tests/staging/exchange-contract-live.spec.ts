@@ -1,6 +1,13 @@
 import { test, expect, type Page } from "@playwright/test";
 import {
+  CLERK_TEST_MODE,
+  FIXTURE_AUTH_TOKEN,
+  OTP_EXCHANGE_BUDGET_MS,
+  OTP_JOURNEY_TEST_TIMEOUT_MS,
   PASSWORD_JOURNEY_TEST_TIMEOUT_MS,
+  captureExchange,
+  seedCohort,
+  signInWithClerkEmailCode,
   signInWithClerkPassword,
 } from "../../utils/clerk-journey";
 
@@ -18,9 +25,9 @@ import {
  *   test.fixme — a row a live lane CANNOT drive (it requires mocking the
  *               bridge into a server-fault state, which would mean faulting
  *               the deployment under certification). Each fixme names the
- *               hermetic suite that proves the row, so a red hermetic run is
- *               the row's failure signal and the fixme reads as a pointer,
- *               never a hole.
+ *               hermetic suite (and isolated fault spec) that proves the row,
+ *               so a red hermetic run is the row's failure signal and the
+ *               fixme reads as a pointer, never a hole.
  *
  * This spec runs in the staging-clerk-exchange-chromium project
  * (e2e/playwright.config.ts), separate from the provider-independent
@@ -31,6 +38,13 @@ import {
 
 const BASE = process.env.E2E_BASE_URL;
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
+const FIXTURES = !!FIXTURE_AUTH_TOKEN;
+const EMAIL_DOMAIN = process.env.E2E_CLERK_TEST_EMAIL_DOMAIN ?? "aivolearning.com";
+const exchangeTestEmail = (tag: string) => `e2e-clerk-${tag}+clerk_test@${EMAIL_DOMAIN}`;
+const LEGACY_DOOR_EMAIL =
+  process.env.E2E_LEGACY_DOOR_EMAIL ?? exchangeTestEmail("ex-legacy-b2b");
+const LEARNER_MEMORY_EMAIL =
+  process.env.E2E_LEARNER_MEMORY_EMAIL ?? exchangeTestEmail("ex-memory");
 /**
  * The history-scrub contract proves NAVIGATION and route-guard behavior — it
  * must not depend on email delivery quotas, sign-up instance policy, or the
@@ -87,6 +101,7 @@ const HERMETIC = {
 /** States the live journey matrix ALSO proves end-to-end (real refusals). */
 const LIVE_TWIN: Partial<Record<(typeof STATES)[number], string>> = {
   identity_review: "clerk-adult-journeys.spec.ts J11/J12/J19",
+  tenant_legacy_only: "exchange-contract-live.spec.ts review-and-lifecycle.legacy",
   account_deactivated: "clerk-adult-journeys.spec.ts J13",
   tenant_suspended: "clerk-adult-journeys.spec.ts J14",
 };
@@ -315,28 +330,177 @@ test.describe("review-and-lifecycle", () => {
   //   "each 403 variant renders its exact lifecycle card"
   //     → J13 (account_deactivated card) and J14 (tenant_suspended card with
   //       the notify-admin control), each with sessionCookie:false.
-  test("tenant_legacy_only renders the legacy-door card with retained note", async () => {
-    // No live journey drives a legacy-pinned tenant through a CLERK sign-in
-    // (J15/J16 prove the legacy DOOR policy, not this card). The card render
-    // (auth-legacy-door testid, primary action) IS proven hermetically in the
-    // 16-row matrix; what stays live-only is a legacy-pinned Clerk journey.
-    test.fixme(
-      true,
-      `card render hermetic in ${HERMETIC.matrix} (auth-legacy-door row); ` +
-        `mapping in ${HERMETIC.machine}; live legacy-pinned Clerk journey pending a tenant seam`,
-    );
+  test("tenant_legacy_only renders the legacy-door card with retained note", async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(OTP_JOURNEY_TEST_TIMEOUT_MS);
+    requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
+    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
+    requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
+
+    const journey = "review-and-lifecycle.legacy";
+    const api = page.request;
+    await seedCohort(api, { kind: "b2b_legacy_member", email: LEGACY_DOOR_EMAIL });
+    try {
+      const exchange = await signInWithClerkEmailCode(page, LEGACY_DOOR_EMAIL);
+      expect(exchange.status, `[${journey}] legacy-pinned B2B tenant must refuse exchange with 403`).toBe(403);
+      expect(exchange.body?.error, `[${journey}] refusal envelope must carry tenant_legacy_only`).toBe(
+        "tenant_legacy_only",
+      );
+
+      const card = page.getByTestId("auth-lifecycle-card");
+      await expect(card, `[${journey}] legacy-door lifecycle card must render`).toBeVisible({
+        timeout: 30_000,
+      });
+      await expect(
+        page.getByTestId("auth-legacy-door"),
+        `[${journey}] legacy-door marker must be attached`,
+      ).toBeAttached();
+
+      const cookies = await context.cookies();
+      expect(
+        cookies.some((c) => c.name === "aivo_session" && c.value.length > 0),
+        `[${journey}] tenant_legacy_only refusal must never mint aivo_session`,
+      ).toBe(false);
+      expect(
+        cookies.some((c) => /^(__session|__client|__clerk)/.test(c.name) && c.value.length > 0),
+        `[${journey}] Clerk session cookie must remain intact on legacy-door refusal`,
+      ).toBe(true);
+
+      await card.getByRole("button").first().click();
+      await expect(page, `[${journey}] primary action must route to /signin/legacy`).toHaveURL(
+        /\/signin\/legacy/,
+        { timeout: 15_000 },
+      );
+    } finally {
+      await seedCohort(api, { kind: "pin_tenant", email: LEGACY_DOOR_EMAIL, authProvider: "clerk" }).catch(
+        () => {},
+      );
+    }
   });
 });
 
 test.describe("learner-memory", () => {
-  test("chooser on first device; restored + note on return; revocation falls back", async () => {
-    // Needs a 2-learner parent cohort seam the WS-6 fixture routes do not
-    // mint yet; the storage discipline (IDs only, revocation wins, one-shot
-    // note) is proven hermetically.
-    test.fixme(
-      true,
-      `fixture gap (2-learner cohort seam) — storage/restore rules hermetic in ${HERMETIC.memory}`,
-    );
+  test("chooser on first device; restored + note on return; revocation falls back", async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(OTP_JOURNEY_TEST_TIMEOUT_MS);
+    requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
+    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
+    requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
+
+    const journey = "learner-memory";
+    const api = page.request;
+    const learnerNames = ["E2ELearnerA", "E2ELearnerB", "E2ELearnerC"];
+    const seed = await seedCohort(api, {
+      kind: "parent_multi_learners",
+      email: LEARNER_MEMORY_EMAIL,
+      learnerNames,
+    });
+    const adultUserId = seed.userId!;
+    const learnerAId = seed.learnerIds?.[0];
+    expect(adultUserId, `[${journey}] seeded parent UUID must be present`).toBeTruthy();
+    expect(seed.learnerIds?.length, `[${journey}] 3 learners must be seeded`).toBe(3);
+
+    try {
+      await test.step("first device sign-in lands on /context chooser and persists IDs only", async () => {
+        const exchange = await signInWithClerkEmailCode(page, LEARNER_MEMORY_EMAIL);
+        expect(exchange.status, `[${journey}] initial exchange must succeed`).toBe(200);
+        expect(exchange.body?.contexts?.learners?.length ?? 0).toBeGreaterThanOrEqual(3);
+
+        await expect(page, `[${journey}] ambiguous multi-learner parent must land on /context`).toHaveURL(
+          /\/context(?:\?|$)/,
+          { timeout: 30_000 },
+        );
+        await expect(page.getByRole("button", { name: /E2ELearnerA/ })).toBeVisible({
+          timeout: 15_000,
+        });
+        await expect(page.getByRole("button", { name: /E2ELearnerB/ })).toBeVisible();
+
+        await page.getByRole("button", { name: /E2ELearnerA/ }).click();
+        await expect(page, `[${journey}] choosing learner must navigate to /signin/learner`).toHaveURL(
+          /\/signin\/learner/,
+          { timeout: 15_000 },
+        );
+
+        const rawMemory = await page.evaluate(
+          (id) => window.localStorage.getItem(`aivo_ctx:${id}`),
+          adultUserId,
+        );
+        expect(rawMemory, `[${journey}] localStorage aivo_ctx:${adultUserId} must be populated`).toBeTruthy();
+        const parsed = JSON.parse(rawMemory!) as Record<string, unknown>;
+        expect(parsed.learnerId, `[${journey}] stored learnerId must match E2ELearnerA`).toBe(learnerAId);
+        expect(typeof parsed.savedAt).toBe("number");
+        expect(rawMemory).not.toContain("E2ELearnerA");
+        expect(parsed).not.toHaveProperty("name");
+      });
+
+      await test.step("return exchange auto-restores learner A and renders one-shot ContextRestoredNote", async () => {
+        await context.clearCookies({ name: "aivo_session" });
+        const returnExchange = await captureExchange(
+          page,
+          async () => {
+            await page.goto("/signin/callback/complete", { waitUntil: "domcontentloaded" });
+          },
+          OTP_EXCHANGE_BUDGET_MS,
+        );
+        expect(returnExchange.status, `[${journey}] return exchange must answer 200`).toBe(200);
+
+        await expect(page, `[${journey}] restored memory must bypass chooser to /parent/home`).toHaveURL(
+          /\/parent\/home/,
+          { timeout: 30_000 },
+        );
+        const note = page.getByTestId("auth-context-restored-note");
+        await expect(note, `[${journey}] one-shot ContextRestoredNote must be visible`).toBeVisible({
+          timeout: 15_000,
+        });
+        await expect(note).toContainText("E2ELearnerA");
+
+        const remainingFlag = await page.evaluate(() =>
+          window.sessionStorage.getItem("aivo_ctx_restored"),
+        );
+        expect(remainingFlag, `[${journey}] sessionStorage restore flag must clear after first read`).toBeNull();
+      });
+
+      await test.step("revoking learner A falls back cleanly to /context chooser", async () => {
+        await seedCohort(api, {
+          kind: "unlink_parent_learner",
+          email: LEARNER_MEMORY_EMAIL,
+          learnerId: learnerAId,
+        });
+        await context.clearCookies({ name: "aivo_session" });
+        const revokedExchange = await captureExchange(
+          page,
+          async () => {
+            await page.goto("/signin/callback/complete", { waitUntil: "domcontentloaded" });
+          },
+          OTP_EXCHANGE_BUDGET_MS,
+        );
+        expect(revokedExchange.status, `[${journey}] post-revocation exchange must answer 200`).toBe(200);
+        const returnedNames = (revokedExchange.body?.contexts?.learners ?? []).map((l) => l.name);
+        expect(returnedNames, `[${journey}] revoked learner A must no longer be authorized`).not.toContain(
+          "E2ELearnerA",
+        );
+
+        await expect(page, `[${journey}] revoked remembered learner must fall back to /context`).toHaveURL(
+          /\/context(?:\?|$)/,
+          { timeout: 30_000 },
+        );
+        await expect(page.getByRole("button", { name: /E2ELearnerB/ })).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole("button", { name: /E2ELearnerA/ })).toHaveCount(0);
+        await expect(page.getByTestId("auth-context-restored-note")).toHaveCount(0);
+      });
+    } finally {
+      if (learnerAId) {
+        await seedCohort(api, {
+          kind: "restore_parent_learner",
+          email: LEARNER_MEMORY_EMAIL,
+          learnerId: learnerAId,
+        }).catch(() => {});
+      }
+    }
   });
 });
 

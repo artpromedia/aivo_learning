@@ -1688,6 +1688,206 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
             .where(eq(tenants.id, user.tenantId));
           return reply.send({ tenantId: user.tenantId });
         }
+        // Isolated B2B legacy-only tenant member for live tenant_legacy_only
+        // exchange-card verification (never mutates shared E2E Fixture District).
+        case "b2b_legacy_member": {
+          if (!wantEmail()) return;
+          const tenantName = `E2E Legacy B2B ${email}`;
+          let [tenant] = await db
+            .select()
+            .from(tenants)
+            .where(eq(tenants.name, tenantName))
+            .limit(1);
+          if (!tenant) {
+            [tenant] = await db
+              .insert(tenants)
+              .values({
+                name: tenantName,
+                type: "B2B_DISTRICT" as any,
+                authProvider: "legacy",
+              } as any)
+              .returning();
+          } else if (tenant.authProvider !== "legacy" || tenant.type !== "B2B_DISTRICT") {
+            await db
+              .update(tenants)
+              .set({ authProvider: "legacy", type: "B2B_DISTRICT" as any })
+              .where(eq(tenants.id, tenant.id));
+          }
+          let [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          if (!user) {
+            [user] = await db
+              .insert(users)
+              .values({
+                email,
+                name: "E2E Legacy B2B Parent",
+                role: "PARENT" as any,
+                tenantId: tenant.id,
+                emailVerified: true,
+                mfaEnabled: false,
+              } as any)
+              .returning();
+          } else {
+            await db
+              .update(users)
+              .set({
+                role: "PARENT" as any,
+                tenantId: tenant.id,
+                emailVerified: true,
+                deactivatedAt: null,
+              } as any)
+              .where(eq(users.id, user.id));
+          }
+          await verifiedContact(db, user.id, "email", email);
+          return reply.send({ userId: user.id, tenantId: tenant.id });
+        }
+        // Multi-learner parent cohort for live device-memory chooser/restore/revocation.
+        case "parent_multi_learners": {
+          if (!wantEmail()) return;
+          const rawNames = Array.isArray(body.learnerNames)
+            ? body.learnerNames.map((n) => String(n).trim()).filter(Boolean)
+            : ["E2ELearnerA", "E2ELearnerB", "E2ELearnerC"];
+          if (rawNames.length < 2 || rawNames.length > 5) {
+            return reply.status(400).send({ error: "learnerNames must contain 2..5 non-empty names" });
+          }
+          const tenantName = `E2E Family ${email}`;
+          let [tenant] = await db
+            .select()
+            .from(tenants)
+            .where(eq(tenants.name, tenantName))
+            .limit(1);
+          if (!tenant) {
+            [tenant] = await db
+              .insert(tenants)
+              .values({ name: tenantName, type: "B2C_FAMILY" as any } as any)
+              .returning();
+          }
+          let [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          if (!user) {
+            [user] = await db
+              .insert(users)
+              .values({
+                email,
+                name: "E2E Multi-Learner Parent",
+                role: "PARENT" as any,
+                tenantId: tenant.id,
+                emailVerified: true,
+                mfaEnabled: false,
+              } as any)
+              .returning();
+          } else {
+            await db
+              .update(users)
+              .set({
+                role: "PARENT" as any,
+                tenantId: tenant.id,
+                emailVerified: true,
+                deactivatedAt: null,
+              } as any)
+              .where(eq(users.id, user.id));
+          }
+          await verifiedContact(db, user.id, "email", email);
+
+          const learnerIds: string[] = [];
+          const pinHash = await argon2.hash("0000");
+          for (const learnerName of rawNames) {
+            const [existingLearner] = await db
+              .select()
+              .from(learners)
+              .where(and(eq(learners.tenantId, tenant.id), eq(learners.name, learnerName)))
+              .limit(1);
+            if (existingLearner) {
+              if (existingLearner.parentId !== user.id) {
+                await db
+                  .update(learners)
+                  .set({ parentId: user.id })
+                  .where(eq(learners.id, existingLearner.id));
+              }
+              learnerIds.push(existingLearner.id);
+              continue;
+            }
+            const placeholderHash = await argon2.hash(`learner-placeholder-${Date.now()}`);
+            const [learnerUser] = await db
+              .insert(users)
+              .values({
+                email: `learner-${user.id.slice(0, 8)}-${crypto.randomBytes(3).toString("hex")}@e2e.test`,
+                name: learnerName,
+                passwordHash: placeholderHash,
+                role: "LEARNER" as any,
+                tenantId: tenant.id,
+                mfaEnabled: false,
+              } as any)
+              .returning();
+            const [learner] = await db
+              .insert(learners)
+              .values({
+                tenantId: tenant.id,
+                userId: learnerUser.id,
+                parentId: user.id,
+                name: learnerName,
+                pinHash,
+                gradeLevel: "5",
+              } as any)
+              .returning();
+            await db
+              .insert(webLearnerProfiles)
+              .values({
+                id: learner.id,
+                tenantId: tenant.id,
+                data: { name: learnerName, createdAt: new Date().toISOString(), seededBy: "e2e" },
+              } as any)
+              .onConflictDoNothing();
+            learnerIds.push(learner.id);
+          }
+          return reply.send({ userId: user.id, tenantId: tenant.id, learnerIds });
+        }
+        // Revoke/unlink one learner from a parent (re-parent to a tenant holder
+        // user so NOT NULL/FK constraints stay intact and restore is atomic).
+        case "unlink_parent_learner": {
+          if (!wantEmail()) return;
+          const learnerId = String(body.learnerId ?? "");
+          if (!learnerId) return reply.status(400).send({ error: "learnerId required" });
+          const [parent] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          if (!parent?.tenantId) return reply.status(404).send({ error: "no such user/tenant" });
+          const holderEmail = `revoked-holder-${parent.tenantId}@e2e.test`;
+          let [holder] = await db.select().from(users).where(eq(users.email, holderEmail)).limit(1);
+          if (!holder) {
+            [holder] = await db
+              .insert(users)
+              .values({
+                email: holderEmail,
+                name: "E2E Revoked Learner Holder",
+                role: "CAREGIVER" as any,
+                tenantId: parent.tenantId,
+                mfaEnabled: false,
+              } as any)
+              .returning();
+          }
+          const updated = await db
+            .update(learners)
+            .set({ parentId: holder.id })
+            .where(and(eq(learners.id, learnerId), eq(learners.parentId, parent.id)))
+            .returning({ id: learners.id });
+          if (updated.length === 0) {
+            return reply.status(404).send({ error: "learner not linked to parent" });
+          }
+          return reply.send({ unlinkedLearnerId: updated[0].id });
+        }
+        case "restore_parent_learner": {
+          if (!wantEmail()) return;
+          const learnerId = String(body.learnerId ?? "");
+          if (!learnerId) return reply.status(400).send({ error: "learnerId required" });
+          const [parent] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          if (!parent?.tenantId) return reply.status(404).send({ error: "no such user/tenant" });
+          const updated = await db
+            .update(learners)
+            .set({ parentId: parent.id })
+            .where(and(eq(learners.id, learnerId), eq(learners.tenantId, parent.tenantId)))
+            .returning({ id: learners.id });
+          if (updated.length === 0) {
+            return reply.status(404).send({ error: "learner not found in tenant" });
+          }
+          return reply.send({ restoredLearnerId: updated[0].id });
+        }
         default:
           return reply.status(400).send({ error: "unknown cohort kind" });
       }

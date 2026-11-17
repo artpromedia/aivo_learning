@@ -379,6 +379,81 @@ export async function listLeadDeals(
   return { rows: rows.slice(0, limit), hasMore: rows.length > limit };
 }
 
+export async function listOrdersQueue(
+  db: any,
+  opts: {
+    status?: string | null;
+    after: { t: string; id: string } | null;
+    limit: number;
+  },
+  claims: PlatformActorClaims,
+  now: Date,
+): Promise<{ items: any[]; hasMore: boolean; nextCursorArgs: { t: string; id: string } | null }> {
+  const createdMs = sql`date_trunc('milliseconds', ${salesOrders.createdAt})`;
+  const conds: any[] = [];
+  if (opts.status && opts.status !== "all") {
+    conds.push(eq(salesOrders.status, opts.status as any));
+  }
+  if (opts.after) {
+    conds.push(sql`(${createdMs}, ${salesOrders.id}) < (${opts.after.t}::timestamptz, ${opts.after.id}::uuid)`);
+  }
+  const query = db
+    .select({
+      order: salesOrders,
+      deal: salesDeals,
+      quote: salesQuotes,
+    })
+    .from(salesOrders)
+    .innerJoin(salesDeals, eq(salesDeals.id, salesOrders.dealId))
+    .innerJoin(salesQuotes, eq(salesQuotes.id, salesOrders.quoteId));
+  const filtered = conds.length ? query.where(and(...conds)) : query;
+  const rows: Array<{ order: OrderRow; deal: DealRow; quote: QuoteRow }> = await filtered
+    .orderBy(desc(createdMs), desc(salesOrders.id))
+    .limit(opts.limit + 1);
+
+  const hasMore = rows.length > opts.limit;
+  const page = rows.slice(0, opts.limit);
+  const orderIds = page.map((r) => r.order.id);
+  const allSteps: StepRow[] = orderIds.length
+    ? await db.select().from(salesFulfillmentSteps).where(inArray(salesFulfillmentSteps.orderId, orderIds))
+    : [];
+  const stepsByOrder = new Map<string, StepRow[]>();
+  for (const s of allSteps) {
+    const arr = stepsByOrder.get(s.orderId) ?? [];
+    arr.push(s);
+    stepsByOrder.set(s.orderId, arr);
+  }
+
+  const items = await Promise.all(
+    page.map(async ({ order, deal, quote }) => {
+      const steps = stepsByOrder.get(order.id) ?? [];
+      const inventory = await loadPartnerInventory(db, deal, order);
+      const view = orderView(order, steps, inventory, now);
+      return {
+        ...view,
+        dealId: deal.id,
+        leadId: deal.leadId,
+        contractingOrganization: deal.contractingOrganization,
+        payer: deal.payer,
+        quoteRevision: quote.revision,
+        quoteAcceptedAt: iso(quote.acceptedAt),
+        poReference: quote.poReference ?? null,
+        netTermsDays: quote.netTermsDays ?? null,
+        customerSignatory: quote.customerSignatory ?? null,
+        capabilities: dealCapabilities(claims, deal, [quote], order, steps, now),
+        createdAt: iso(order.createdAt),
+      };
+    }),
+  );
+
+  const last = page[page.length - 1];
+  return {
+    items,
+    hasMore,
+    nextCursorArgs: last ? { t: iso(last.order.createdAt)!, id: last.order.id } : null,
+  };
+}
+
 export function isFulfillmentStep(v: unknown): v is SalesFulfillmentStep {
   return typeof v === "string" && (SALES_FULFILLMENT_STEPS as readonly string[]).includes(v);
 }

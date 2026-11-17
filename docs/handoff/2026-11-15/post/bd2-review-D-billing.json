@@ -1,0 +1,107 @@
+{
+ "ok": true,
+ "summary": "I reviewed Lane D's five commits (f3eb6dc5c, f79564579, ec14048d2, 513a8b73e, 5eb9b32e4) on burn/deferred in /home/user/aivo-land, re-ran their checks, and put the code from before O38 and before P13 back temporarily: the new tests fail on it. The O38, P13 (engineering half), C3 and T4 fixes are correct, and the O38 and C3 claims match the code. I found two defects and fixed them in two follow-up commits. Nothing was pushed. (1) D7: the new DB case ran the repair's --apply against every row in the shared test database. CI runs the billing-svc test files in parallel (the migrations.yml post-cycle step and the ci.yml billing-comms-lti leg), so it could rewrite rows other suites had just set up. The repair now takes an optional tenant scope, which the CLI never sets. The test uses the scope, sets up a second tenant that must stay untouched, and checks exact counts instead of >= 1 (259d7ed96). (2) T4: the plan-change route also sends 502 (step-up verifier unavailable), which its response list left out. It is added, the contract regenerated and pinned by a test (ef1b1e035). Like the teammate, I could not run the DB cases against the local Postgres: the server needs a password and peer access was refused by the permission classifier. Instead I ran the repair's SQL against an in-process PostgreSQL (PGlite). Dry run, apply, a second apply that writes nothing, and the tenant scope all behaved as intended.",
+ "items": [
+  {
+   "id": "O38",
+   "state": "closed",
+   "what": "Verified. The Focus add-on row keeps the last applied Stripe invoice outcome (event.created, invoice id) in metadata.lastStripeInvoiceEvent. addonInvoiceTransitionIsStale ignores a transition older than lastStripeEventAt or that record. It also ignores a failure in the same second as a recorded payment, and a failure for the invoice the row last saw paid. A payment in the same second as a failure applies. Times come from event.created, never the receiver's clock. No other code writes the add-on metadata, so the record is not overwritten. With the webhooks.ts hunk reverted, 2 of the new tests fail (paid then older failure; equal timestamp), and they pass again once it is restored. 41/41 focus-addons tests pass.",
+   "commits": [
+    "f3eb6dc5c"
+   ]
+  },
+  {
+   "id": "P13",
+   "state": "partly-closed",
+   "what": "Verified. In production a missing STRIPE_WEBHOOK_SECRET is now P0 whether or not the secret key is set, which matches boot-env.ts (it requires the secret). Outside production it stays P1. The stripe-live-mode.md checklist now runs the preflight a second time with AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY=true. With the script change reverted, the new test fails. 17 tests pass and the selftest passes 14 cases. The ci.yml step that runs these still checks them. RTDN_PUSH_TOKEN was left optional, as the decision sheet requires.",
+   "remains": "The RTDN_PUSH_TOKEN boot requirement (decision-sheet P13, RTDN half) is an owner decision. Recommended default: require it in production boot only after the operator has set the token in the secret store and added ?token= to the Pub/Sub push URL; keep it P1 until then.",
+   "commits": [
+    "f79564579"
+   ]
+  },
+  {
+   "id": "C3",
+   "state": "closed",
+   "what": "Verified against routes/seats.ts: 404 subscription_not_found, 409 provider_price_required for Stripe-billed tenants (enterprise included), 503 provider_unconfigured / provider_update_unconfirmed, and a local change for a tenant with no Stripe subscription. The digest covers only (outcome, proposed, before, after), and no file in admin-svc or anywhere else in the repo pins the old text, so no admin-svc fixture needed to change. A test pins the new text to the codes the route sends.",
+   "commits": [
+    "ec14048d2"
+   ]
+  },
+  {
+   "id": "T4",
+   "state": "closed",
+   "what": "Verified. dump-openapi.mjs now generates billing-svc from its buildApp() and clears BILLING_TEST_MODE. api:generate and api:check now include billing-svc. The plan-change refusals are typed, and tutor-svc's parent homework route lists its 503. Nothing imports the regenerated billing types, so changing them breaks no caller. Follow-up ef1b1e035 adds the plan change's step-up 502 to the response list and regenerates the spec, and the contract test now checks the full status list (it fails on the previous spec). I rebuilt the stale billing-svc and tutor-svc dists; after that, `pnpm --filter @aivo/api-client run api:check` exits 0, and the api-client tests (19) and tsc pass.",
+   "commits": [
+    "513a8b73e",
+    "ef1b1e035"
+   ]
+  },
+  {
+   "id": "D7",
+   "state": "partly-closed",
+   "what": "Verified the repair rules and the forward fix. recordedPaidAt takes Stripe's paid_at first, then the time already on a paid row, then, for a payment only, event.created. No billing-svc path writes paid_at from the receiver's clock. The repair script is dry-run by default, writes only with --apply, rejects any unknown argument with exit 2 without echoing it, prints counts and ids only, and is idempotent. Follow-up 259d7ed96 adds an optional tenantIds scope so the DB case's --apply no longer rewrites the whole shared test database while other suites run; it also checks exact counts and that a second tenant is left untouched. Against an in-process PostgreSQL (PGlite): the dry run writes nothing, apply repairs the past_due/trialing subscriptions and clears paid_at on open and void invoices, active subscriptions are listed only, a second apply writes 0 rows, and the tenant scope holds.",
+   "remains": "Not yet run against a real Postgres: the DB case in legacy-invoice-repair.test.ts and the two edited invoice-outcome.test.ts cases. CI's post-cycle step `pnpm --filter @aivo/billing-svc test` (migrations.yml) will run them. Production checklist: dry run, then --apply; backfill paid_at on the listed paid invoices with NULL paid_at from Stripe; check the listed active subscriptions in Stripe; confirm the production webhook endpoint's Stripe API version.",
+   "commits": [
+    "5eb9b32e4",
+    "259d7ed96"
+   ]
+  }
+ ],
+ "corrections": [
+  "D7 (259d7ed96): the DB case ran repairLegacyInvoiceRows --apply as a write to every row in the shared test database, while other billing files (node --test runs them in parallel in CI) set up paid subscriptions over open invoices in the same tables. Added an optional tenantIds scope (the CLI never sets it). The test uses it, sets up a second tenant that must stay untouched, and its >= 1 count checks are now exact counts.",
+  "T4 (ef1b1e035): changePlanSchema did not list the 502 the route sends when the step-up check cannot reach identity-svc, so the generated contract still missed one status. Added it, regenerated billing-svc.json and src/billing-svc.ts, and the contract test now pins the full status list.",
+  "The teammate's api:check had passed against billing-svc and tutor-svc dists built before the D7 change. I rebuilt them and re-ran it: exit 0 before and after my follow-up."
+ ],
+ "newItems": [
+  "No CI workflow runs `pnpm --filter @aivo/api-client run api:check`, so the newly generated billing-svc contract can drift again unnoticed (README and docs/launch-redteam-2026-10-27/changes/IX03.md already say so; it is not in deferred.md).",
+  "The plan change's 404 sends {error: \"subscription_not_found\"} with no `code` field, although the 409 and 503 send one and the schema documents `code` for all three. The fix is one line in services/billing-svc/src/routes/seats.ts, which Lane D does not own.",
+  "The D7 repair does not cover Focus add-on rows that the old finalized-as-paid handler moved out of billing_retry. Add-ons have no invoice mirror, so nothing local can find them; checking them needs Stripe invoice history."
+ ],
+ "unproven": [
+  "The DB-backed cases have not been run against real PostgreSQL: legacy-invoice-repair.test.ts (its DB case) and the two invoice-outcome.test.ts cases that now expect paid_at = event.created. The local server needs a password, and peer access as postgres was refused by the permission classifier. The repair's SQL was run only in PGlite, with minimal tables and the pglite driver rather than postgres-js.",
+  "repair-legacy-invoice-rows.ts has not been run against a real database through its CLI path (createDb with postgres-js).",
+  "O38's interaction between subscription and invoice events under real Stripe delivery order is shown only with focus-addons.test.ts's fake DB. Like the existing add-on path, it reads and then writes without a row lock, so two concurrent deliveries could race."
+ ],
+ "checks": [
+  {
+   "command": "node --test --import tsx tests/focus-addons.test.ts (billing-svc)",
+   "result": "pass",
+   "detail": "41/41 pass; with the f3eb6dc5c webhooks.ts hunk reverted, 2 O38 tests fail (paid then older failure; equal timestamp); file restored afterwards"
+  },
+  {
+   "command": "node --test scripts/__tests__/check-billing-env.test.mjs; node scripts/check-billing-env.mjs --selftest",
+   "result": "pass",
+   "detail": "17 pass; selftest 14 cases; with the f79564579 script change reverted, the P13 test fails"
+  },
+  {
+   "command": "pnpm --filter @aivo/api-client run api:check (after rebuilding billing-svc and tutor-svc dist)",
+   "result": "pass",
+   "detail": "exit 0 at HEAD before and after ef1b1e035"
+  },
+  {
+   "command": "cd packages/api-client && npx vitest run && npx tsc --noEmit -p .",
+   "result": "pass",
+   "detail": "19 tests; the new 502 check fails on the previous spec (old status list 200,400,401,403,404,409,503)"
+  },
+  {
+   "command": "cd services/billing-svc && npx tsc --noEmit -p .",
+   "result": "pass"
+  },
+  {
+   "command": "cd services/billing-svc && node --test --test-concurrency=2 --import tsx tests/*.test.ts (no DATABASE_URL)",
+   "result": "pass",
+   "detail": "513 tests, 338 pass, 0 fail, 175 skipped as DB-only"
+  },
+  {
+   "command": "PGlite harness for repairLegacyInvoiceRows (scratchpad d7/harness.mts and d7/scope.mts)",
+   "result": "pass",
+   "detail": "dry run writes nothing, apply repairs, a second apply writes 0 rows, the tenant scope excludes the other tenant, an empty scope selects nothing"
+  },
+  {
+   "command": "DATABASE_URL=<scratch db> billing-svc DB cases",
+   "result": "not-run",
+   "detail": "local Postgres needs a password; peer access as postgres was refused by the permission classifier"
+  }
+ ],
+ "notes": "My two commits: 259d7ed96 touches services/billing-svc/src/lib/legacy-invoice-repair.ts and tests/legacy-invoice-repair.test.ts. ef1b1e035 touches services/billing-svc/src/routes/schemas.ts, packages/api-client/openapi/billing-svc.json, packages/api-client/src/billing-svc.ts and packages/api-client/src/__tests__/billing-svc-openapi-contract.test.ts. Each was committed with explicit pathspecs, and its message matches the rule and carries the required trailers. The other agent's modified files (scripts/ci/__tests__/ci-check-map.test.mjs, scripts/ci/__tests__/workspace-shards.test.mjs) were left alone. The teammate's commits match the message rule and contain only lane files plus the outside-lane files they named. The billing-svc and tutor-svc dist were rebuilt locally; dist is not tracked. Billing-svc DB tests are not in the db-certification manifest because that manifest does not certify billing-svc; CI runs them in migrations.yml (post-cycle step) and in the ci.yml billing-comms-lti leg."
+}

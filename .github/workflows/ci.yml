@@ -3515,7 +3515,9 @@ jobs:
                 );
                 return;
               }
-              runs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+              runs.sort((a, b) =>
+                new Date(b.created_at) - new Date(a.created_at) || b.id - a.id,
+              );
               const run = runs[0];
               if (run.status === "completed") {
                 if (run.conclusion === "success") {

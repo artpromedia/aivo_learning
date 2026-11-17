@@ -1,13 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Badge, Button, Card } from "@/components/primitives";
 import { cn } from "@/lib/cn";
-import { revokeSession, createApiKey, revokeApiKey, createWebhook, updateNotificationPrefs } from "@/lib/platform-api";
+import {
+  revokeSession,
+  createApiKey,
+  revokeApiKey,
+  createWebhook,
+  updateWebhookStatus,
+  updateNotificationPrefs,
+} from "@/lib/platform-api";
 import { useCreateIntent } from "@/lib/use-create-intent";
-import type { SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref } from "@/lib/platform-api/types";
+import type {
+  SessionRow,
+  ApiKeyRow,
+  WebhookRow,
+  WebhookDeliveryRow,
+  IntegrationRow,
+  NotificationPref,
+} from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 import { useSectionSource } from "@/components/ui/SectionState";
@@ -21,6 +36,7 @@ type TabKey = (typeof TABS)[number];
 export function SettingsClient({
   operator, sessions, sessionsUnavailable, keys, keysUnavailable, webhooks, webhooksUnavailable,
   integrations, integrationsUnavailable, prefs, prefsUnavailable,
+  canManageWebhooks = true, webhookDeliveries = [],
 }: {
   operator: { name: string; email: string; role: string };
   sessions: SessionRow[];
@@ -33,6 +49,8 @@ export function SettingsClient({
   integrationsUnavailable: boolean;
   prefs: NotificationPref[];
   prefsUnavailable: boolean;
+  canManageWebhooks?: boolean;
+  webhookDeliveries?: WebhookDeliveryRow[];
 }) {
   const router = useRouter();
   const t = useTranslations("settings");
@@ -45,10 +63,11 @@ export function SettingsClient({
     incident_updates: t("notifications.categories.incidentUpdates"),
     billing_events: t("notifications.categories.billingEvents"),
   };
-  const integrationStatusLabels = {
+  const integrationStatusLabels: Record<IntegrationRow["status"], string> = {
     connected: t("integrations.statuses.connected"),
     disconnected: t("integrations.statuses.disconnected"),
     error: t("integrations.statuses.error"),
+    unknown: t.has("integrations.statuses.unknown") ? t("integrations.statuses.unknown") : "Unknown",
   };
   const scopeLabels = {
     "read-only": t("keys.scopes.read-only"),
@@ -176,27 +195,43 @@ export function SettingsClient({
       {tab === "webhooks" ? (
         webhooksUnavailable ? (
           <ReadFailure title={t("common.unavailableTitle")} reason={t("common.unavailableBody")} onRetry={retryRead} />
-        ) : <WebhooksTab webhooks={webhooks} />
+        ) : <WebhooksTab webhooks={webhooks} canManage={canManageWebhooks} deliveries={webhookDeliveries} />
       ) : null}
 
       {tab === "integrations" ? (
         integrationsUnavailable ? (
           <ReadFailure title={t("integrations.readFailureTitle")} reason={t("integrations.readFailureReason")} onRetry={() => router.refresh()} />
-        ) : integrations.length === 0 ? (
-          <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("integrations.empty")}</p>
         ) : (
-          <Card className="!p-0">
-            <SimpleTable label={t("integrations.tableLabel")} head={[t("integrations.provider"), t("integrations.type"), t("integrations.status"), t("integrations.lastSync")]}>
-              {integrations.map((r) => (
-                <tr key={r.provider} className="border-t border-plane-100">
-                  <td className="px-5 py-3 font-semibold text-ink">{r.provider}</td>
-                  <td className="px-4 py-3"><Badge tone="neutral">{r.kind}</Badge></td>
-                  <td className="px-4 py-3"><Badge tone={r.status === "connected" ? "ok" : r.status === "error" ? "danger" : "neutral"}>{integrationStatusLabels[r.status]}</Badge></td>
-                  <td className="px-4 py-3 text-slate-500">{r.lastSync ?? "—"}</td>
-                </tr>
-              ))}
-            </SimpleTable>
-          </Card>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-end">
+              <Link
+                href="/platform/integrations"
+                className="text-xs font-extrabold text-action underline hover:text-action/80"
+              >
+                {t.has("integrations.openConsole") ? t("integrations.openConsole") : "Open Integration Operations"} →
+              </Link>
+            </div>
+            {integrations.length === 0 ? (
+              <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("integrations.empty")}</p>
+            ) : (
+              <Card className="!p-0">
+                <SimpleTable label={t("integrations.tableLabel")} head={[t("integrations.provider"), t("integrations.type"), t("integrations.status"), t("integrations.lastSync")]}>
+                  {integrations.map((r) => (
+                    <tr key={r.provider} className="border-t border-plane-100">
+                      <td className="px-5 py-3 font-semibold text-ink">{r.provider}</td>
+                      <td className="px-4 py-3"><Badge tone="neutral">{r.kind}</Badge></td>
+                      <td className="px-4 py-3">
+                        <Badge tone={r.status === "connected" ? "ok" : r.status === "error" ? "danger" : r.status === "unknown" ? "warn" : "neutral"}>
+                          {integrationStatusLabels[r.status]}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3 text-slate-500">{r.lastSync ?? "—"}</td>
+                    </tr>
+                  ))}
+                </SimpleTable>
+              </Card>
+            )}
+          </div>
         )
       ) : null}
 
@@ -268,7 +303,15 @@ function CreateKeyDialog({
   );
 }
 
-function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
+function WebhooksTab({
+  webhooks,
+  canManage = true,
+  deliveries = [],
+}: {
+  webhooks: WebhookRow[];
+  canManage?: boolean;
+  deliveries?: WebhookDeliveryRow[];
+}) {
   const t = useTranslations("settings");
   const webhookStatusLabels = {
     active: t("webhooks.statuses.active"),
@@ -279,10 +322,13 @@ function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
   const [url, setUrl] = useState("");
   const [events, setEvents] = useState("audit.*");
   const [busy, setBusy] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [toggleNotice, setToggleNotice] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
 
   async function create() {
+    if (!canManage) return;
     setErr(null);
     if (!/^https:\/\/.+/i.test(url.trim())) return setErr(t("webhooks.errors.invalidUrl"));
     if (!events.trim()) return setErr(t("webhooks.errors.eventRequired"));
@@ -300,24 +346,64 @@ function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
     }
   }
 
+  async function toggleStatus(row: WebhookRow) {
+    if (!canManage) return;
+    setErr(null);
+    setToggleNotice(null);
+    setTogglingId(row.id);
+    const nextActive = row.status !== "active";
+    const res = await updateWebhookStatus(row.id, nextActive);
+    setTogglingId(null);
+    if (res.status === "success") {
+      setToggleNotice(
+        nextActive
+          ? t.has("webhooks.resumedNotice")
+            ? t("webhooks.resumedNotice", { url: row.url })
+            : `Resumed webhook ${row.url}`
+          : t.has("webhooks.pausedNotice")
+            ? t("webhooks.pausedNotice", { url: row.url })
+            : `Paused webhook ${row.url}`,
+      );
+      router.refresh();
+    } else if (res.status === "error") {
+      setErr(res.error === "NETWORK" ? t("webhooks.errors.network") : t("webhooks.errors.createFailed", { code: res.error }));
+    }
+  }
+
   const FIELD =
     "w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
   return (
-    <div>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-slate-500">{t("webhooks.intro")}</p>
-        {!adding ? <Button onClick={() => { setAdding(true); setErr(null); }}>{t("webhooks.add")}…</Button> : null}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-slate-500">
+          {canManage
+            ? t("webhooks.intro")
+            : t.has("webhooks.readOnlyIntro")
+              ? t("webhooks.readOnlyIntro")
+              : "Read-only view: webhook creation and toggles require Settings Manage permissions."}
+        </p>
+        {canManage && !adding ? <Button onClick={() => { setAdding(true); setErr(null); }}>{t("webhooks.add")}…</Button> : null}
       </div>
 
       {secret ? (
-        <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm text-amber-800">
           {t("webhooks.secretNotice")} <code className="font-bold">{secret}</code>
         </div>
       ) : null}
 
-      {adding ? (
-        <Card className="mb-3">
+      {toggleNotice ? (
+        <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800">
+          {toggleNotice}
+        </div>
+      ) : null}
+
+      {err && !adding ? (
+        <div className="rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div>
+      ) : null}
+
+      {canManage && adding ? (
+        <Card>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block text-xs font-bold text-slate-600">{t("webhooks.endpoint")}
               <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t("webhooks.endpointPlaceholder")} className={`mt-1 ${FIELD}`} />
@@ -337,17 +423,71 @@ function WebhooksTab({ webhooks }: { webhooks: WebhookRow[] }) {
       {settingsReadState(false, webhooks.length) === "empty" ? (
         <p className="rounded-xl border border-plane-100 bg-white p-4 text-sm text-slate-600">{t("webhooks.empty")}</p>
       ) : <Card className="!p-0">
-        <SimpleTable label={t("webhooks.tableLabel")} head={[t("webhooks.url"), t("webhooks.events"), t("webhooks.status"), t("webhooks.lastDelivery")]}>
+        <SimpleTable
+          label={t("webhooks.tableLabel")}
+          head={
+            canManage
+              ? [t("webhooks.url"), t("webhooks.events"), t("webhooks.status"), t("webhooks.lastDelivery"), t("common.actions")]
+              : [t("webhooks.url"), t("webhooks.events"), t("webhooks.status"), t("webhooks.lastDelivery")]
+          }
+        >
           {webhooks.map((r) => (
             <tr key={r.id} className="border-t border-plane-100">
               <td className="px-5 py-3"><code className="text-xs">{r.url}</code></td>
               <td className="px-4 py-3"><code className="text-xs">{r.events}</code></td>
               <td className="px-4 py-3"><Badge tone={r.status === "active" ? "ok" : "neutral"}>{webhookStatusLabels[r.status]}</Badge></td>
               <td className="px-4 py-3 text-slate-500">{r.lastDelivery ?? "—"}</td>
+              {canManage ? (
+                <td className="px-4 py-3 text-end">
+                  <Button
+                    variant="ghost"
+                    disabled={togglingId === r.id}
+                    onClick={() => toggleStatus(r)}
+                  >
+                    {togglingId === r.id
+                      ? t.has("webhooks.updating") ? t("webhooks.updating") : "Updating…"
+                      : r.status === "active"
+                        ? t.has("webhooks.pauseAction") ? t("webhooks.pauseAction") : "Pause"
+                        : t.has("webhooks.resumeAction") ? t("webhooks.resumeAction") : "Resume"}
+                  </Button>
+                </td>
+              ) : null}
             </tr>
           ))}
         </SimpleTable>
       </Card>}
+
+      {deliveries.length > 0 ? (
+        <Card className="!p-0">
+          <div className="border-b border-plane-100 px-5 py-3">
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-slate-500">
+              {t.has("webhooks.deliveriesTitle") ? t("webhooks.deliveriesTitle") : "Recent deliveries"}
+            </h3>
+          </div>
+          <SimpleTable
+            label={t.has("webhooks.deliveriesTableLabel") ? t("webhooks.deliveriesTableLabel") : "Recent webhook deliveries"}
+            head={[
+              t.has("webhooks.deliveryEvent") ? t("webhooks.deliveryEvent") : "Event",
+              t.has("webhooks.deliveryStatus") ? t("webhooks.deliveryStatus") : "HTTP status",
+              t.has("webhooks.deliveryWebhook") ? t("webhooks.deliveryWebhook") : "Webhook",
+              t.has("webhooks.deliveryTime") ? t("webhooks.deliveryTime") : "Delivered",
+            ]}
+          >
+            {deliveries.map((d) => (
+              <tr key={d.id} className="border-t border-plane-100">
+                <td className="px-5 py-2.5"><code className="text-xs">{d.event}</code></td>
+                <td className="px-4 py-2.5">
+                  <Badge tone={d.responseStatus != null && d.responseStatus >= 200 && d.responseStatus < 300 ? "ok" : "danger"}>
+                    {d.responseStatus ?? "—"}
+                  </Badge>
+                </td>
+                <td className="px-4 py-2.5 text-slate-500"><code className="text-xs">{d.webhookId}</code></td>
+                <td className="px-4 py-2.5 text-slate-500">{d.deliveredAt}</td>
+              </tr>
+            ))}
+          </SimpleTable>
+        </Card>
+      ) : null}
     </div>
   );
 }

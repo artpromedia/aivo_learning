@@ -573,7 +573,8 @@
         "settings": "الإعدادات والتكاملات",
         "corrections": "التصحيحات",
         "item-bank": "بنك العناصر",
-        "learning-evidence": "أدلة التعلم"
+        "learning-evidence": "أدلة التعلم",
+        "campaigns": "حملات الأسعار"
       },
       "pills": {
         "commandCenter": "القيادة",
@@ -733,7 +734,19 @@
       },
       "tableLabel": "Webhooks",
       "url": "عنوان URL",
-      "empty": "لم يتم إعداد أي خطاف ويب."
+      "empty": "لم يتم إعداد أي خطاف ويب.",
+      "resumedNotice": "تم استئناف Webhook.",
+      "pausedNotice": "تم إيقاف Webhook مؤقتًا.",
+      "readOnlyIntro": "نقاط نهاية Webhook وبيانات التسليم للقراءة فقط لدورك.",
+      "updating": "جارٍ التحديث…",
+      "pauseAction": "إيقاف مؤقت",
+      "resumeAction": "استئناف",
+      "deliveriesTitle": "عمليات التسليم الأخيرة",
+      "deliveriesTableLabel": "عمليات تسليم Webhook الأخيرة",
+      "deliveryEvent": "الحدث",
+      "deliveryStatus": "حالة HTTP",
+      "deliveryWebhook": "نقطة Webhook",
+      "deliveryTime": "تاريخ التسليم"
     },
     "integrations": {
       "empty": "لا توجد تكاملات مُعدة.",
@@ -745,10 +758,12 @@
       "statuses": {
         "connected": "متصل",
         "disconnected": "غير متصل",
-        "error": "خطأ"
+        "error": "خطأ",
+        "unknown": "غير معروف"
       },
       "tableLabel": "التكاملات",
-      "type": "النوع"
+      "type": "النوع",
+      "openConsole": "فتح عمليات التكامل"
     },
     "notifications": {
       "categories": {
@@ -2091,7 +2106,19 @@
     "unavailable": "المصدر غير متاح. أعد المحاولة لقراءة الأدلة الحالية.",
     "forbidden": "ليس لديك إذن لقراءة هذا المصدر.",
     "not_found": "لم يتم العثور على السجل المطلوب.",
-    "retry": "إعادة القراءة"
+    "retry": "إعادة القراءة",
+    "connectionLogs": "سجلات تشغيل الاتصال",
+    "tenantDrilldownRestricted": "يتطلب فحص الاتصال على مستوى المستأجر صلاحية قراءة المستأجرين.",
+    "nextPage": "تحميل الصفحة التالية",
+    "firstPage": "الصفحة الأولى",
+    "reauthorizationRequiredRetry": "يلزم إعادة التفويض — يلزم إجراء من مسؤول المنطقة التعليمية قبل إعادة المحاولة.",
+    "retryUnsupportedSis": "إعادة المحاولة التلقائية غير مدعومة لاستيراد ملفات SIS؛ تواصل مع مسؤول المنطقة.",
+    "selectConnection": "اختر اتصالاً…",
+    "syncTypeLabel": "وضع المزامنة",
+    "retryReasonLabel": "سبب إعادة المحاولة",
+    "retryReasonPlaceholder": "سبب إعادة المحاولة اليدوية",
+    "retryingConnection": "جارٍ الإدراج في الانتظار…",
+    "retryConnection": "إعادة محاولة المزامنة"
   },
   "paA": {
     "collaborationLimits": {
@@ -2369,7 +2396,9 @@
       "amount": "المبلغ",
       "status": "الحالة",
       "window": "نافذة",
-      "selectCampaign": "حدد حملة لتفقد النتائج والإجراءات المتاحة."
+      "selectCampaign": "حدد حملة لتفقد النتائج والإجراءات المتاحة.",
+      "financeHandoffNote": "صلاحية المسودة فقط: تبقى الحملات المحفوظة كمسودة حتى يقوم مسؤول العمليات المالية أو المشرف العام للمنصة بمراجعتها ونشرها مع تحقق معزز.",
+      "awaitingFinancePublish": "بانتظار موافقة العمليات المالية على النشر"
     },
     "recovery": {
       "title": "استئناف معالجة المدفوعات",
@@ -3483,7 +3512,28 @@
       "title": "العنوان",
       "freshCountUnavailable": "غير متاح — لم يُبلَّغ عن عدد الاتصالات الحديثة.",
       "staleCountUnavailable": "غير متاح — لم يُبلَّغ عن عدد الاتصالات المتقادمة.",
-      "neverSyncedUnavailable": "غير متاح — لم يُبلَّغ عن عدد الاتصالات التي لم تُزامَن قط."
+      "neverSyncedUnavailable": "غير متاح — لم يُبلَّغ عن عدد الاتصالات التي لم تُزامَن قط.",
+      "postureTitle": "وضع التكامل متعدد الجهات",
+      "postureSubtitle": "ملخصات مباشرة تديرها integration-svc وidentity-svc وadmin-svc.",
+      "postureLti": "منصات LTI 1.3",
+      "postureSsoScim": "SSO وتزويد SCIM",
+      "postureSisImport": "استيراد SIS وCSV",
+      "postureEdfi": "تصدير Ed-Fi / SEDM",
+      "ltiSetupTitle": "إعداد LTI 1.3 للمستأجر والتسجيل الديناميكي",
+      "ltiSetupSubtitle": "افحص منصات LTI المسجلة، أو أنشئ تسجيلات يدوية، أو أنشئ رابط تسجيل ديناميكي قصير الأجل لمسؤول المستأجر.",
+      "ltiTenantIdLabel": "معرّف UUID للمستأجر",
+      "ltiLoadButton": "تحميل إعداد LTI للمستأجر",
+      "ltiMintDynReg": "إنشاء رابط تسجيل ديناميكي",
+      "ltiDynRegCreated": "تم إنشاء رابط تسجيل قصير الأجل:",
+      "ltiToolConfigLabel": "نقاط نهاية تكوين الأداة",
+      "ltiRegisteredPlatforms": "المنصات المسجلة",
+      "ltiNoPlatforms": "لا توجد منصات LTI 1.3 مسجلة لهذا المستأجر.",
+      "ltiRemove": "إزالة",
+      "ltiRegisterButton": "تسجيل منصة LTI",
+      "ltiLoadFailed": "تعذر تحميل منصات LTI لمعرّف المستأجر هذا.",
+      "ltiCreateFailed": "تعذر تسجيل منصة LTI.",
+      "ltiDynRegFailed": "تعذر إنشاء رابط التسجيل الديناميكي.",
+      "ltiDeleteFailed": "تعذر إزالة منصة LTI."
     },
     "jobs": {
       "status": {
@@ -3594,7 +3644,9 @@
         "canonicalId": "معرف الكنسي",
         "lifecycle": "دورة الحياة",
         "provider": "مزود",
-        "version": "الإصدار"
+        "version": "الإصدار",
+        "authMode": "المصادقة",
+        "availability": "الإتاحة"
       },
       "configureAnother": "تكوين آخر",
       "configureDescription": "تكوين الوصف",
@@ -3607,7 +3659,11 @@
       "open": "مفتوح",
       "readFailure": "قراءة الفشل",
       "subtitle": "الترجمة",
-      "title": "العنوان"
+      "title": "العنوان",
+      "staticValidated": "تم التحقق من التعريف",
+      "publishedVersion": "منشور v{version}",
+      "selectedDistrictsCount": "{count} منطقة تعليمية",
+      "allDistricts": "جميع المناطق التعليمية"
     },
     "providerDetail": {
       "lifecycle": {
@@ -3662,7 +3718,32 @@
       "transitionRefused": "تم رفض الانتقال",
       "secretReferencesHelp": "للكتابة فقط: لا تُعرض المراجع المخزنة مطلقًا. أدخل مراجع جديدة عند استبدالها فقط.",
       "adapterFamily": "عائلة المهايئ {family}",
-      "correlationReference": "معرّف الارتباط {id}"
+      "correlationReference": "معرّف الارتباط {id}",
+      "versionConflict": "قام شخص ما بحفظ مراجعة أحدث أثناء تعديلك. تم تحديث بيانات الخادم مع الاحتفاظ بمسودتك المحلية.",
+      "rollback": "التراجع عن اللقطة",
+      "rolledBack": "تمت استعادة اللقطة النشطة إلى v{version}.",
+      "draftValidatedYes": "تم التحقق من التعريف",
+      "draftValidatedNo": "مسودة غير محققة",
+      "activeVersionBadge": "منشور v{version}",
+      "unpublishedChanges": "المسودة متقدمة على اللقطة المنشورة",
+      "policyEffectNote": "يطبق النشر اللقطة المحققة على اتصالات المستأجرين. يوقف الإيقاف المؤقت الارتباطات الجديدة والمزامنة المجدولة؛ ويقفل الإيقاف النهائي التعريف بشكل دائم.",
+      "publishReasonLabel": "سبب التغيير (اختياري)",
+      "publishReasonPlaceholder": "سبب النشر أو التغيير",
+      "publishReferenceLabel": "مرجع التغيير (اختياري)",
+      "publishReferencePlaceholder": "مرجع التذكرة أو RFC",
+      "checkingPreflight": "جارٍ التحقق من الأثر…",
+      "checkPreflight": "معاينة أثر النشر",
+      "staticTestNotice": "فحص التحقق الثابت: يتحقق من بنية التعريف وقدرات المحوّل فقط دون اختبار نقاط النهاية الخارجية.",
+      "preflightTitle": "أثر ما قبل النشر",
+      "preflightSummary": "المسودة v{version} ← تتأثر {connections} اتصالات، وهناك {pendingJobs} مهام مزامنة معلقة.",
+      "reauthorizationWarning": "ستتطلب نطاقات OAuth المضافة من مسؤولي المناطق التعليمية إعادة تفويض الاتصالات النشطة.",
+      "activeSnapshotTitle": "اللقطة المنشورة v{version}",
+      "secretRefsConfiguredCount": "تم تكوين {count}",
+      "rollbackTitle": "سجل الإصدارات والتراجع",
+      "rollbackHelp": "استعد لقطة منشورة مسبقًا بأمان. تبقى مراجع الأسرار دون تغيير.",
+      "rollbackTargetLabel": "إصدار اللقطة المستهدف",
+      "rollbackReasonLabel": "سبب التراجع",
+      "rollbackReasonPlaceholder": "سبب التراجع"
     },
     "notificationsPage": {
       "tone": {
@@ -3985,10 +4066,13 @@
       "notValidatedByServer": "لم يتم التحقق منه بواسطة الخادم.",
       "actions": {
         "openDeal": "صفقة مفتوحة",
-        "retry": "إعادة محاولة {step}"
+        "retry": "إعادة محاولة {step}",
+        "authorizeOrder": "اعتماد الطلب",
+        "requestFulfillment": "طلب التجهيز"
       },
       "common": {
-        "retry": "أعد المحاولة"
+        "retry": "أعد المحاولة",
+        "cancel": "إلغاء"
       },
       "empty": {
         "noDeal": "لم يتم إنشاء أي صفقة لهذا العميل المحتمل."
@@ -4020,7 +4104,9 @@
       "loading": "جارٍ تحميل العرض...",
       "notices": {
         "requestAccepted": "تم قبول طلب {action}.",
-        "wonNotAuthorized": "العميل المحتمل الفائز ليس تفويضًا تجاريًا لتفعيل الطلب."
+        "wonNotAuthorized": "العميل المحتمل الفائز ليس تفويضًا تجاريًا لتفعيل الطلب.",
+        "replayed": "تمت إعادة عرض الاستجابة المتطابقة",
+        "financeHandoff": "يتطلب الاعتماد التجاري للطلب مسؤول العمليات المالية أو المشرف العام للمنصة."
       },
       "orders": {
         "active": "نشط",
@@ -4036,7 +4122,26 @@
         "pending": "معلق",
         "provisioning": "تكوين المخصصات",
         "suspended": "معلق",
-        "title": "الطلب {reference}"
+        "title": "الطلب {reference}",
+        "fields": {
+          "authorizationKind": "طريقة الاعتماد",
+          "authorizationReference": "معرّف فاتورة Stripe أو مرجع أمر الشراء / التحويل",
+          "authorizationNote": "ملاحظة الاعتماد (اختياري)",
+          "fulfillmentTarget": "المستأجر المستهدف",
+          "existingTenant": "مستأجر حالي",
+          "newTenant": "إنشاء مستأجر جديد",
+          "tenantId": "معرّف المستأجر الحالي",
+          "tenantName": "اسم مؤسسة المستأجر",
+          "tenantType": "نوع المستأجر",
+          "firstAdminName": "اسم المسؤول الأول",
+          "firstAdminEmail": "البريد الإلكتروني للمسؤول الأول"
+        },
+        "errors": {
+          "referenceRequired": "أدخل مرجع الدفع أو الموافقة.",
+          "tenantIdRequired": "أدخل معرّف المستأجر الحالي.",
+          "tenantWriteRequired": "يتطلب إنشاء مستأجر جديد صلاحية تجهيز المستأجرين.",
+          "firstAdminRequired": "أدخل اسم المستأجر وبيانات المسؤول الأول."
+        }
       },
       "pipeline": {
         "closedLost": "تم إغلاق خاسر",
@@ -4058,7 +4163,8 @@
         "errors": {
           "chooseOffer": "اختيار أحد العروض",
           "invalidTerm": "أدخل نطاق مصطلح صالح.",
-          "minimumSeats": "يتطلب هذا العرض مقاعد {minimum} على الأقل."
+          "minimumSeats": "يتطلب هذا العرض مقاعد {minimum} على الأقل.",
+          "signatoryRequired": "أدخل اسم الموقّع من جهة العميل الذي قبل عرض السعر."
         },
         "fields": {
           "billing": "طريقة الفوترة:",
@@ -4070,7 +4176,9 @@
           "poReference": "مرجع أمر الشراء",
           "seats": "المقاعد",
           "termEnd": "نهاية المدة",
-          "termStart": "يبدأ الفصل الدراسي"
+          "termStart": "يبدأ الفصل الدراسي",
+          "customerSignatory": "الموقع عن العميل",
+          "acceptanceReference": "مرجع الطلب الموقع أو البريد (اختياري)"
         },
         "heading": "عروض الأسعار",
         "issueRevision": "مراجعة المشكلة {revision}",
@@ -4084,7 +4192,9 @@
         "statusDraft": "مسودة",
         "statusIssued": "صادر",
         "statusSuperseded": "استعيض عنه بآخر",
-        "priceOption": "{label} — {price}/المقعد ({version})"
+        "priceOption": "{label} — {price}/المقعد ({version})",
+        "acceptQuote": "قبول عرض السعر",
+        "confirmAcceptance": "تأكيد القبول"
       },
       "recipientKinds": {
         "district": "المنطقة التعليمية",
@@ -4105,6 +4215,25 @@
       "unavailable": {
         "description": "لا يمكن قراءة مصدر الصفقة. أعد المحاولة للتحقق مرة أخرى.",
         "title": "الصفقة غير متاحة"
+      },
+      "refusals": {
+        "version_conflict": "تغيّرت الصفقة منذ تحميلها. جارٍ التحديث إلى أحدث مراجعة.",
+        "quote_not_valid": "لم يجتز إصدار عرض السعر هذا التحقق من الخادم.",
+        "quote_requires_approval": "يلزم الحصول على موافقة تجارية قبل إصدار عرض السعر هذا.",
+        "quote_validation_stale": "تغيّرت الأسعار أو شروط الكتالوج منذ حفظ هذه المسودة. احفظ مراجعة جديدة.",
+        "quote_expired": "انتهت صلاحية عرض السعر هذا ولا يمكن قبوله.",
+        "quote_superseded": "تم استبدال عرض السعر هذا بمراجعة أحدث.",
+        "quote_not_issued": "يمكن قبول عروض الأسعار الصادرة فقط.",
+        "quote_not_draft": "يمكن إصدار عروض الأسعار في حالة المسودة فقط.",
+        "payment_not_verified": "فشل التحقق من الدفع مقابل فواتير Stripe المتطابقة لهذا الطلب.",
+        "order_not_authorized": "يتطلب هذا الطلب اعتمادًا تجاريًا قبل طلب التجهيز.",
+        "order_not_pending": "لم يعد هذا الطلب بانتظار الاعتماد التجاري.",
+        "authorization_kind_mismatch": "يسري اعتماد شروط السداد الصافي فقط لعروض الأسعار المفوترة بشروط سداد صافية.",
+        "tenant_already_contracted": "يمتلك هذا المستأجر بالفعل عقد مؤسسة أو سعة مقاعد؛ أصدر عرض سعر للتوسيع أو التجديد بدلاً من ذلك.",
+        "tenant_required": "حدد معرّف مستأجر حاليًا أو أدخل التفاصيل لإنشاء مستأجر عميل جديد.",
+        "unknown_tenant": "لا يوجد مستأجر عميل بهذا المعرّف.",
+        "idempotency_key_reused": "تم استخدام مفتاح الطلب هذا مسبقًا لإجراء مختلف. أعد الإرسال.",
+        "step_up_required": "يلزم التحقق المعزز قبل إكمال هذا الإجراء."
       }
     },
     "seats": {
@@ -4868,7 +4997,44 @@
       "totalMrr": "إجمالي الإيرادات الشهرية المتكررة",
       "accounts": "الحسابات",
       "pastDue": "متأخر",
-      "canceled": "ملغى"
+      "canceled": "ملغى",
+      "ordersQueue": {
+        "title": "طلبات مبيعات المؤسسات",
+        "subtitle": "قائمة انتظار الاعتماد التجاري للطلبات — يفتح الدفع المؤكد عبر Stripe أو شروط السداد المعتمدة باب التجهيز.",
+        "filterLabel": "حالة الطلب",
+        "loadFailed": "تعذر تحميل قائمة انتظار طلبات المبيعات.",
+        "referenceRequired": "أدخل مرجع الدفع أو الموافقة.",
+        "authorizeAction": "اعتماد الطلب {reference}",
+        "authorizedNotice": "تم اعتماد الطلب {reference} تجاريًا.",
+        "authorizeFailed": "تعذر اعتماد الطلب.",
+        "replayed": "تمت إعادة عرض الاستجابة المتطابقة",
+        "loading": "جارٍ تحميل قائمة الطلبات…",
+        "unavailable": "قائمة انتظار طلبات المبيعات غير متاحة مؤقتًا.",
+        "retry": "إعادة المحاولة",
+        "empty": "لا توجد طلبات مبيعات تطابق هذه الحالة.",
+        "openDeal": "فتح الصفقة",
+        "cancel": "إلغاء",
+        "authorize": "اعتماد",
+        "methodLabel": "طريقة الاعتماد",
+        "paymentMethod": "تم تأكيد الدفع",
+        "netTermsMethod": "شروط سداد صافية معتمدة",
+        "referenceLabel": "معرّف فاتورة Stripe أو مرجع أمر الشراء / التحويل",
+        "noteLabel": "ملاحظة (اختياري)",
+        "confirmAuthorize": "تأكيد الاعتماد",
+        "loadingMore": "جارٍ تحميل المزيد…",
+        "loadMore": "تحميل المزيد",
+        "statuses": {
+          "pending": "بانتظار الاعتماد",
+          "commercially_authorized": "معتمد تجاريًا",
+          "provisioning": "جارٍ التجهيز",
+          "partially_failed": "فشل جزئي",
+          "active": "نشط",
+          "suspended": "معلّق",
+          "expired": "منتهي الصلاحية",
+          "cancelled": "ملغى",
+          "all": "جميع الطلبات"
+        }
+      }
     },
     "systemHealth": {
       "title": "حالة النظام",
@@ -5356,7 +5522,7 @@
         "clearRecertHoldSecondApprover": "رفع تعليق إعادة الاعتماد (معتمد ثانٍ)…",
         "requireRecertification": "تتطلب إعادة الاعتماد…",
         "dimmedActionsNameTheirBlockingRuleOnHoverThe": "تقوم الإجراءات الباهتة بتسمية قاعدة الحظر الخاصة بها عند التمرير - نفس خريطة التمكين التي يفرضها tutor-svc (الزر الباهت هو قاعدة، وليس ميزة مفقودة). تخضع إجراءات القتل/الاستعادة والمسرح والأداة لحراسة متصاعدة؛ يظل rollback_model / retire_adapter غائبًا لأنه لم يتم تقديم أي نموذج نموذجي لكل معلم حتى الآن.",
-        "readOnlySeatControlsRequireAManageSeatPlatform": "مقعد للقراءة فقط - تتطلب أدوات التحكم مقعد إدارة (Platform Super Admin، Security & Trust)، ويقوم tutor-svc بإعادة تفويض كل مكالمة.",
+        "readOnlySeatControlsRequireAManageSeatPlatform": "مقعد للقراءة فقط — تتطلب أدوات التحكم المشرف العام للمنصة (PLATFORM_ADMIN)، ويعيد tutor-svc تفويض كل استدعاء.",
         "auditTrail": "مسار التدقيق",
         "everyMutationHereLandsAHashChainedAuditEvent": "تؤدي كل طفرة هنا إلى حدوث حدث تدقيق متسلسل في tutor-svc (تقلبات المفاتيح، وتغييرات المرحلة، وعمليات قتل الأدوات، والحوادث، وتعليقات التسجيل) مع المشغل، والسبب، والحالة الناتجة. لم تكشف أي نقطة نهاية لقراءة العمليات عن هذه الصفوف حتى الآن - لا تربط هذه اللوحة أي شيء بدلاً من عرض مخطط زمني مخترع.",
         "theRowsThemselvesControlLifecycleToolsIncidentsAreThe": "الصفوف نفسها (التحكم، ودورة الحياة، والأدوات، والحوادث) هي السجلات الحالية والحقيقية - اقرأ مباشرة من tutor-svc في هذه الصفحة.",
@@ -5419,7 +5585,8 @@
         "incidentLanded": "تم حفظ الحادثة — وأكد ذلك tutor-svc",
         "failed": "فشل — {action}: {error}. لم تتغير الدولة.",
         "updatedAtLabel": "تم التحديث في",
-        "markIncidentEllipsis": "تسجيل حادثة…"
+        "markIncidentEllipsis": "تسجيل حادثة…",
+        "readOnlyEscalation": "يمتلك فريق الأمان والثقة إشرافًا للذكاء الاصطناعي للقراءة فقط في هذه الوحدة. تقتصر إجراءات التحكم بالمعلم وإيقاف الأدوات والإطلاق على المشرف العام للمنصة (PLATFORM_ADMIN) في tutor-svc."
       },
       "shared": {
         "subjects": {
@@ -5504,7 +5671,9 @@
         },
         "blockedStage": "مسموح به من {stages} — المرحلة الحالية هي {stage}",
         "blockedRecert": "تعليق إعادة الاعتماد مفعّل — لا يمكن الانتقال إلى مرحلة أعلى حتى يرفعه معتمد ثانٍ"
-      }
+      },
+      "escalationBanner": "عرض مراقبة للقراءة فقط (قراءة الذكاء الاصطناعي): يقتصر tutor-svc كتابات التحكم والأدوات ودورة الحياة على المشرف العام للمنصة (PLATFORM_ADMIN). قم بتصعيد طلبات الإيقاف أو الإيقاف المؤقت أو التراجع إلى المشرف العام للمنصة.",
+      "escalationLink": "مراجعة سجل التدقيق ←"
     },
     "tutorDetail": {
       "title": "عمليات وكيل المعلّم",

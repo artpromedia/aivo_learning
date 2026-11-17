@@ -33,6 +33,7 @@ const NON_CORE = new Set([
   "clerk-adult-journeys.spec.ts",
   "canonical-host.spec.ts",
   "exchange-contract-live.spec.ts",
+  "exchange-fault-isolated.spec.ts",
 ]);
 
 /** `test("title", …)` literals in source order (describe titles are not part of the id). */

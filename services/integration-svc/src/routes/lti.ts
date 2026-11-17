@@ -26,11 +26,11 @@ import {
 import { resolveLtiStore, type LtiRuntimeStore } from "../lti/store.js";
 import { unassignableActivityReason } from "../lti/activity-catalog.js";
 import { requireFeature } from "../lib/feature-gate.js";
-import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
-import { and, eq } from "drizzle-orm";
-import { idempotencyKeys } from "@aivo/db";
+import { verifyJWT, matchesLegacyInternalSecret, decidePlatformCapability } from "@aivo/security";
+import { and, eq, sql } from "drizzle-orm";
+import { appendAudit, auditEvents, idempotencyKeys } from "@aivo/db";
 import { audited } from "@aivo/audit-client";
-import { resolveJitProvisioner, runLaunchJit, type LtiJitProvisioner } from "../lti/jit.js";
+import { isUuid, resolveJitProvisioner, runLaunchJit, type LtiJitProvisioner } from "../lti/jit.js";
 import {
   LIS_CLAIM,
   parseLaunchAssignmentClaims,
@@ -173,7 +173,7 @@ export function resolveLaunchTarget(
   return resolved.toString();
 }
 
-const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
+const PLATFORM_REGISTRATION_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 const AGS_WRITE_ROLES = new Set([
   "PLATFORM_ADMIN",
   "DISTRICT_ADMIN",
@@ -266,6 +266,7 @@ function parseAgsEndpoints(value: unknown): string[] | undefined | null {
 async function requirePlatformAdmin(
   req: { headers: Record<string, unknown> },
   reply: { code: (n: number) => { send: (b: unknown) => unknown } },
+  allowSchoolRead = false,
 ): Promise<{ sub: string; role: string; tenantId: string } | null> {
   const auth = req.headers["authorization"];
   if (typeof auth !== "string" || !auth.startsWith("Bearer ")) {
@@ -278,7 +279,7 @@ async function requirePlatformAdmin(
       role: string;
       tenantId?: string;
     };
-    if (!PLATFORM_REGISTRATION_ROLES.has(payload.role)) {
+    if (!PLATFORM_REGISTRATION_ROLES.has(payload.role) && !(allowSchoolRead && payload.role === "SCHOOL_ADMIN")) {
       reply.code(403).send({ error: "Admin access required" });
       return null;
     }
@@ -862,26 +863,56 @@ export function registerLtiRoutes(
   // registerLtiOidcRoutes only — it serves the LTI keys AIVO signs with
   // unioned with the oidc_signing_keys set (src/lti/tool-jwks.ts).
 
+  function resolveLtiAdminTenant(
+    claims: { role: string; tenantId: string },
+    requestedTenant: unknown,
+    reply: FastifyReply,
+  ): string | null {
+    const requested = typeof requestedTenant === "string" ? requestedTenant.trim() : "";
+    if (claims.role === "PLATFORM_ADMIN") {
+      const target = requested || claims.tenantId;
+      if (!target || !isUuid(target)) {
+        reply.code(400).send({ error: "A valid tenantId UUID is required" });
+        return null;
+      }
+      return target;
+    }
+    if (requestedTenant !== undefined && requestedTenant !== null && requested !== "") {
+      if (requested !== claims.tenantId) {
+        reply.code(403).send({ error: "Cannot manage LTI platforms for another tenant" });
+        return null;
+      }
+    }
+    if (!claims.tenantId) {
+      reply.code(400).send({ error: "Token is missing a tenant" });
+      return null;
+    }
+    return claims.tenantId;
+  }
+
   /**
-   * GET /api/lti/platforms — list the caller tenant's registered LTI platforms.
+   * GET /api/lti/platforms — list a tenant's registered LTI platforms.
    * POST /api/lti/platforms — register/update a platform (+ deployments).
    *
-   * Admin-only; tenant comes from the verified JWT. These close the
-   * "register an LMS without a manual DB insert" gap. Available only when a db
-   * handle is wired (production); stateless dev returns 503. NOT feature-gated:
-   * operators may configure platforms before enabling AIVO_FEATURE_LTI_13.
+   * PLATFORM_ADMIN may specify `?tenantId=` / `body.tenantId` (falling back
+   * to claims.tenantId); district admins remain strictly locked to
+   * their token's tenant. School admins may read, but not mutate, the registry.
+   * NOT feature-gated so operators can configure LMS
+   * platforms before enabling AIVO_FEATURE_LTI_13.
    */
-  app.get("/api/lti/platforms", async (request, reply) => {
-    const claims = await requirePlatformAdmin(request, reply);
+  app.get<{ Querystring: { tenantId?: string } }>("/api/lti/platforms", async (request, reply) => {
+    const claims = await requirePlatformAdmin(request, reply, true);
     if (!claims) return;
     if (!db) return reply.code(503).send({ error: "LTI registry not available (no database)" });
-    if (!claims.tenantId) return reply.code(400).send({ error: "Token is missing a tenant" });
-    const platforms = await listPlatforms(db, claims.tenantId);
-    return { platforms, count: platforms.length };
+    const tenantId = resolveLtiAdminTenant(claims, request.query?.tenantId, reply);
+    if (!tenantId) return;
+    const platforms = await listPlatforms(db, tenantId);
+    return { platforms, count: platforms.length, tenantId };
   });
 
   app.post<{
     Body: {
+      tenantId?: string;
       issuer?: string;
       clientId?: string;
       jwksUrl?: string;
@@ -895,9 +926,10 @@ export function registerLtiRoutes(
     const claims = await requirePlatformAdmin(request, reply);
     if (!claims) return;
     if (!db) return reply.code(503).send({ error: "LTI registry not available (no database)" });
-    if (!claims.tenantId) return reply.code(400).send({ error: "Token is missing a tenant" });
-
     const b = request.body ?? {};
+    const tenantId = resolveLtiAdminTenant(claims, b.tenantId, reply);
+    if (!tenantId) return;
+
     const required = {
       issuer: b.issuer,
       clientId: b.clientId,
@@ -917,7 +949,7 @@ export function registerLtiRoutes(
     let result: Awaited<ReturnType<typeof registerPlatform>>;
     try {
       result = await registerPlatform(db, {
-        tenantId: claims.tenantId,
+        tenantId,
         issuer: b.issuer!,
         clientId: b.clientId!,
         jwksUrl: b.jwksUrl!,
@@ -944,7 +976,7 @@ export function registerLtiRoutes(
       {
         event: "lti.platform.registered",
         actor: claims.sub,
-        tenantId: claims.tenantId,
+        tenantId,
         platformId: result.platformId,
         issuer: b.issuer,
         clientId: b.clientId,
@@ -962,7 +994,9 @@ export function registerLtiRoutes(
    */
   app.put<{
     Params: { id: string };
+    Querystring: { tenantId?: string };
     Body: {
+      tenantId?: string;
       jwksUrl?: string;
       authTokenUrl?: string;
       authLoginUrl?: string;
@@ -974,9 +1008,10 @@ export function registerLtiRoutes(
     const claims = await requirePlatformAdmin(request, reply);
     if (!claims) return;
     if (!db) return reply.code(503).send({ error: "LTI registry not available (no database)" });
-    if (!claims.tenantId) return reply.code(400).send({ error: "Token is missing a tenant" });
-
     const b = request.body ?? {};
+    const tenantId = resolveLtiAdminTenant(claims, b.tenantId ?? request.query?.tenantId, reply);
+    if (!tenantId) return;
+
     let labelPatch: string | null | undefined;
     if (b.label === null) labelPatch = null;
     else if (typeof b.label === "string") labelPatch = b.label;
@@ -986,7 +1021,7 @@ export function registerLtiRoutes(
     }
     try {
       const view = await updatePlatform(db, request.params.id, {
-        tenantId: claims.tenantId,
+        tenantId,
         jwksUrl: typeof b.jwksUrl === "string" ? b.jwksUrl : undefined,
         authTokenUrl: typeof b.authTokenUrl === "string" ? b.authTokenUrl : undefined,
         authLoginUrl: typeof b.authLoginUrl === "string" ? b.authLoginUrl : undefined,
@@ -1002,7 +1037,7 @@ export function registerLtiRoutes(
         {
           event: "lti.platform.updated",
           actor: claims.sub,
-          tenantId: claims.tenantId,
+          tenantId,
           platformId: view.id,
           fields: Object.keys(b),
         },
@@ -1020,9 +1055,9 @@ export function registerLtiRoutes(
   /**
    * DELETE /api/lti/platforms/:id — delete a registered platform. Cascades
    * to deployments/contexts/resource-links/AGS line items per migration-0045.
-   * Tenant-scoped: returns 404 if the row is not owned by the caller's tenant.
+   * Tenant-scoped: returns 404 if the row is not owned by the resolved tenant.
    */
-  app.delete<{ Params: { id: string } }>(
+  app.delete<{ Params: { id: string }; Querystring: { tenantId?: string }; Body: { tenantId?: string } }>(
     "/api/lti/platforms/:id",
     {
       ...audited("lti.platform.deleted", {
@@ -1034,15 +1069,20 @@ export function registerLtiRoutes(
     const claims = await requirePlatformAdmin(request, reply);
     if (!claims) return;
     if (!db) return reply.code(503).send({ error: "LTI registry not available (no database)" });
-    if (!claims.tenantId) return reply.code(400).send({ error: "Token is missing a tenant" });
+    const tenantId = resolveLtiAdminTenant(
+      claims,
+      request.query?.tenantId ?? request.body?.tenantId,
+      reply,
+    );
+    if (!tenantId) return;
 
-    const ok = await deletePlatform(db, request.params.id, claims.tenantId);
+    const ok = await deletePlatform(db, request.params.id, tenantId);
     if (!ok) return reply.code(404).send({ error: "Platform not found" });
     integrationRouteLog.logger.info(
       {
         event: "lti.platform.deleted",
         actor: claims.sub,
-        tenantId: claims.tenantId,
+        tenantId,
         platformId: request.params.id,
       },
       "LTI platform deleted",
@@ -1050,6 +1090,167 @@ export function registerLtiRoutes(
     return reply.code(204).send();
     },
   );
+
+  /**
+   * GET /api/lti/posture — content-free LTI 1.3 operational posture
+   * summary (platform/deployment counts, launches, NRPS memberships, and
+   * AGS passback ledger status counts). Platform operators with read
+   * capabilities can inspect fleet or per-tenant posture; district/school
+   * admins are strictly tenant-scoped.
+   */
+  app.get<{ Querystring: { tenantId?: string } }>("/api/lti/posture", async (request, reply) => {
+    const auth = request.headers["authorization"];
+    if (typeof auth !== "string" || !auth.startsWith("Bearer ")) {
+      return reply.code(401).send({ error: "Missing authorization header" });
+    }
+    let claims: any;
+    try {
+      claims = await verifyJWT(auth.slice(7));
+    } catch {
+      return reply.code(401).send({ error: "Invalid token" });
+    }
+    const isTenantAdmin = claims.role === "DISTRICT_ADMIN" || claims.role === "SCHOOL_ADMIN";
+    const hasPlatformRead =
+      claims.role === "PLATFORM_ADMIN" ||
+      (["tenants.read", "platform.read", "security.read", "compliance.read"] as const).some(
+        (cap) => decidePlatformCapability(claims, cap).allowed,
+      );
+    if (!isTenantAdmin && !hasPlatformRead) {
+      return reply.code(403).send({ error: "Insufficient permissions" });
+    }
+
+    const requestedTenant = request.query?.tenantId?.trim() || "";
+    let tenantFilter: string | null = null;
+    if (isTenantAdmin && !hasPlatformRead) {
+      if (requestedTenant && requestedTenant !== claims.tenantId) {
+        return reply.code(403).send({ error: "Cannot inspect LTI posture for another tenant" });
+      }
+      if (!claims.tenantId) return reply.code(400).send({ error: "Token is missing a tenant" });
+      tenantFilter = String(claims.tenantId);
+    } else if (requestedTenant) {
+      if (!isUuid(requestedTenant)) {
+        return reply.code(400).send({ error: "Invalid tenantId UUID" });
+      }
+      const canReadTenant =
+        decidePlatformCapability(claims, "tenants.read").allowed ||
+        decidePlatformCapability(claims, "compliance.read").allowed;
+      if (!canReadTenant) {
+        return reply.code(403).send({
+          error: "forbidden",
+          code: "platform.forbidden",
+          required_capability: "tenants.read",
+          reason: "missing_permission",
+        });
+      }
+      tenantFilter = requestedTenant;
+    }
+
+    if (!db) return reply.code(503).send({ error: "LTI registry not available (no database)" });
+
+    if (hasPlatformRead) {
+      try {
+        await appendAudit(db as any, "audit_events", auditEvents, {
+          tenantId: tenantFilter,
+          userId: typeof claims.sub === "string" && isUuid(claims.sub) ? claims.sub : null,
+          eventType: "platform.lti.posture.read",
+          resourceType: "lti_posture",
+          resourceId: tenantFilter ?? "fleet",
+          details: {
+            actorRole: claims.role ?? null,
+            scope: tenantFilter ? "tenant" : "fleet",
+          },
+        });
+      } catch {
+        return reply.code(503).send({ error: "temporarily_unavailable" });
+      }
+    }
+
+    const tenantCond = tenantFilter ? sql`p.tenant_id = ${tenantFilter}::uuid` : sql`true`;
+    const [platformStatsRaw, deploymentStatsRaw, launchStatsRaw, passbackStatsRaw] = await Promise.all([
+      db.execute(sql`
+        SELECT
+          count(*)::int AS total,
+          count(distinct p.tenant_id)::int AS tenants_with_platform
+        FROM lti_platforms p
+        WHERE ${tenantCond}
+      `),
+      db.execute(sql`
+        SELECT
+          count(d.id)::int AS total,
+          count(d.id) FILTER (WHERE d.registered IS TRUE)::int AS registered,
+          count(d.id) FILTER (WHERE d.registered IS FALSE)::int AS auto_recorded
+        FROM lti_deployments d
+        INNER JOIN lti_platforms p ON p.id = d.platform_id
+        WHERE ${tenantCond}
+      `),
+      db.execute(sql`
+        SELECT
+          count(distinct c.id)::int AS contexts,
+          count(distinct rl.id)::int AS resource_links,
+          count(distinct m.id)::int AS memberships,
+          max(m.last_launch_at) AS last_launch_at,
+          count(distinct li.id)::int AS lineitems
+        FROM lti_platforms p
+        LEFT JOIN lti_deployments d ON d.platform_id = p.id
+        LEFT JOIN lti_contexts c ON c.deployment_id = d.id
+        LEFT JOIN lti_resource_links rl ON rl.context_id = c.id
+        LEFT JOIN lti_context_memberships m ON m.context_id = c.id
+        LEFT JOIN lti_ags_lineitems li ON li.resource_link_id = rl.id
+        WHERE ${tenantCond}
+      `),
+      db.execute(sql`
+        SELECT
+          (SELECT count(*)::int FROM lms_assignments a WHERE a.provider = 'lti' ${tenantFilter ? sql`AND a.tenant_id = ${tenantFilter}::uuid` : sql``}) AS assignments,
+          count(pa.id)::int AS total,
+          count(pa.id) FILTER (WHERE pa.status = 'pending')::int AS pending,
+          count(pa.id) FILTER (WHERE pa.status = 'posted')::int AS posted,
+          count(pa.id) FILTER (WHERE pa.status = 'failed')::int AS failed,
+          count(pa.id) FILTER (WHERE pa.status = 'dead')::int AS dead,
+          count(pa.id) FILTER (WHERE pa.status = 'skipped')::int AS skipped
+        FROM lms_passback_attempts pa
+        ${tenantFilter ? sql`WHERE pa.tenant_id = ${tenantFilter}::uuid` : sql``}
+      `),
+    ]);
+
+    const firstRow = (r: any) => (Array.isArray(r) ? r[0] : r?.rows?.[0]) ?? {};
+    const pRow = firstRow(platformStatsRaw);
+    const dRow = firstRow(deploymentStatsRaw);
+    const lRow = firstRow(launchStatsRaw);
+    const gRow = firstRow(passbackStatsRaw);
+
+    return {
+      scope: tenantFilter ? "tenant" : "fleet",
+      tenantId: tenantFilter,
+      readAt: new Date().toISOString(),
+      platforms: {
+        total: Number(pRow.total ?? 0),
+        tenantsWithPlatform: Number(pRow.tenants_with_platform ?? 0),
+      },
+      deployments: {
+        total: Number(dRow.total ?? 0),
+        registered: Number(dRow.registered ?? 0),
+        autoRecorded: Number(dRow.auto_recorded ?? 0),
+      },
+      launches: {
+        contexts: Number(lRow.contexts ?? 0),
+        resourceLinks: Number(lRow.resource_links ?? 0),
+        memberships: Number(lRow.memberships ?? 0),
+        lastLaunchAt: lRow.last_launch_at ? new Date(lRow.last_launch_at).toISOString() : null,
+      },
+      gradePassback: {
+        lineitems: Number(lRow.lineitems ?? 0),
+        assignments: Number(gRow.assignments ?? 0),
+        attempts: {
+          total: Number(gRow.total ?? 0),
+          pending: Number(gRow.pending ?? 0),
+          posted: Number(gRow.posted ?? 0),
+          failed: Number(gRow.failed ?? 0),
+          dead: Number(gRow.dead ?? 0),
+          skipped: Number(gRow.skipped ?? 0),
+        },
+      },
+    };
+  });
 
   /**
    * POST /api/lti/launch

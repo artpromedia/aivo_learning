@@ -1,15 +1,25 @@
 import Link from "next/link";
-import { requireConsole, mayManage } from "@/lib/auth/console";
+import { Permission, hasPermission } from "@aivo/security/permissions";
+import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
+import { canSee } from "@/lib/rbac/roles";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readBillingSource } from "@/lib/platform-api/server";
 import { BillingClient } from "./BillingClient";
+import { OrdersQueuePanel } from "./OrdersQueuePanel";
 import { canAccessServiceCost } from "@/lib/platform-api/service-cost-access";
 import { getTranslations } from "next-intl/server";
 
 export default async function BillingPage() {
   const session = await requireConsole("billing");
   const canManage = mayManage(session, "billing");
+  const perms = Array.isArray(session.permissions) ? session.permissions : [];
+  const canReadOrders = hasPermission(perms, Permission.SalesRead);
+  const canAuthorizeOrders = canManage && hasPermission(perms, Permission.BillingManage);
+  const canViewDeals = canSee(session.role, "leads") && hasPermission(perms, Permission.PlatformRead);
+  const operator = session.name
+    ? operatorOf(session)
+    : { name: "Operator", email: session.email ?? "operator@aivo.local", initials: "OP" };
   const t = await getTranslations("serviceCost");
   const copy = await getTranslations("platformB.billing");
   // The stat strip reads the CURRENT summary server-side; the account list is
@@ -62,6 +72,13 @@ export default async function BillingPage() {
         ]}
       />
       <BillingClient canManage={canManage} />
+      {canReadOrders ? (
+        <OrdersQueuePanel
+          canAuthorize={canAuthorizeOrders}
+          canViewDeals={canViewDeals}
+          operator={operator}
+        />
+      ) : null}
     </>
   );
 }

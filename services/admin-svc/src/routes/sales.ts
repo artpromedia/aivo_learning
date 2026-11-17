@@ -90,6 +90,7 @@ import {
   isFulfillmentStep,
   leadExists,
   listLeadDeals,
+  listOrdersQueue,
   loadBundleFor,
   loadDealBundle,
   quoteView,
@@ -426,6 +427,51 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
       };
     } catch (err) {
       adminRouteLog.logger.error({ err: String(err), leadId }, "lead deals read failed");
+      return sendTemporarilyUnavailable(reply);
+    }
+  });
+
+  const ORDER_QUEUE_STATUSES = new Set([
+    "pending",
+    "commercially_authorized",
+    "provisioning",
+    "partially_failed",
+    "active",
+    "suspended",
+    "cancelled",
+    "expired",
+    "all",
+  ]);
+
+  app.get(`${PREFIX}/orders`, async (req, reply) => {
+    const user = await requireCapability(req, reply, "sales.read");
+    if (!user) return;
+    const q = (req.query ?? {}) as { status?: string; cursor?: string; limit?: string };
+    const status = q.status ? String(q.status).trim() : "pending";
+    if (!ORDER_QUEUE_STATUSES.has(status)) {
+      return invalid(reply, "invalid_status", "status", "status is not a recognized sales order state");
+    }
+    const limit = parseLimit(q.limit, 20, 50);
+    if (limit === null) return invalid(reply, "invalid_limit", "limit", "limit must be a whole number from 1 to 50");
+    const after = decodeKeyset(q.cursor, (v) =>
+      typeof v.t === "string" && typeof v.id === "string" && UUID_RE.test(v.id) && !Number.isNaN(Date.parse(v.t))
+        ? { t: v.t, id: v.id }
+        : null,
+    );
+    if (after === null) return invalid(reply, "invalid_cursor", "cursor", "cursor is not a cursor this list issued");
+    try {
+      const now = new Date();
+      const page = await listOrdersQueue(db, { status, after: after ?? null, limit }, user, now);
+      reply.header("cache-control", "no-store");
+      return {
+        items: page.items,
+        nextCursor: page.hasMore && page.nextCursorArgs ? encodeKeyset(page.nextCursorArgs) : null,
+        limit,
+        status,
+        readAt: now.toISOString(),
+      };
+    } catch (err) {
+      adminRouteLog.logger.error({ err: String(err), status }, "orders queue read failed");
       return sendTemporarilyUnavailable(reply);
     }
   });

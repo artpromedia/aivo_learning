@@ -7,8 +7,9 @@ import { ContextNav } from "./WorkflowNav";
 import { PlatformSidebar } from "./PlatformSidebar";
 import { SectionStateProvider } from "@/components/ui/SectionState";
 import { resolvePlatformEnv } from "@/lib/serve-mode/platform-env";
+import { hasPermission } from "@aivo/security/permissions";
 import { navForRole } from "@/lib/rbac/nav";
-import { canManage } from "@/lib/rbac/roles";
+import { canManage, navManagePermission } from "@/lib/rbac/roles";
 import {
   PALETTE_ACTIONS,
   localizeNavGroups,
@@ -49,16 +50,20 @@ export function PlatformShell({
   children: ReactNode;
 }) {
   const t = useTranslations("shell");
-  const groups: SerializableNavGroup[] = localizeNavGroups(navForRole(session.role), t);
+  const groups: SerializableNavGroup[] = localizeNavGroups(navForRole(session.role, session.permissions), t);
   // Palette actions are filtered to consoles the operator can manage — forbidden
   // actions never reach the browser (the leakage fix the HANDOFF calls out).
   // `settings` no longer sits in the sidebar (operator menu owns it) but every
   // role reaches it, so its palette actions stay available.
   const seen = new Set(groups.flatMap((g) => g.items.map((it) => it.navKey)));
   seen.add("settings");
-  const actions = PALETTE_ACTIONS.filter(
-    (a) => seen.has(a.navKey) && (!a.manage || canManage(session.role, a.navKey)),
-  ).map((a) => ({ label: t(`palette.actions.${a.actionKey}`), href: a.href }));
+  const actions = PALETTE_ACTIONS.filter((a) => {
+    if (!seen.has(a.navKey)) return false;
+    if (!a.manage) return true;
+    if (!canManage(session.role, a.navKey)) return false;
+    const perm = navManagePermission(a.navKey);
+    return !perm || hasPermission(session.permissions, perm);
+  }).map((a) => ({ label: t(`palette.actions.${a.actionKey}`), href: a.href }));
 
   const initials = session.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const stepUpMinutes =

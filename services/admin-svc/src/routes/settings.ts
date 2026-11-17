@@ -31,6 +31,7 @@ import {
   type AdminOperationSummary,
   type OperationReceipt,
 } from "@aivo/admin-contracts";
+import { decidePlatformCapability } from "@aivo/security";
 import { requireCapability } from "../lib/auth.js";
 import {
   ADMIN_SVC_SOURCE,
@@ -481,7 +482,8 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/settings/webhooks",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requireCapability(req, reply, "platform.read"))) return;
+      const actor = await requireCapability(req, reply, "platform.read");
+      if (!actor) return;
       let hooks: any[];
       let deliveries: any[];
       try {
@@ -504,6 +506,9 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
       }
       return {
         readAt: new Date().toISOString(),
+        capabilities: {
+          manageWebhooks: decidePlatformCapability(actor, "settings.manage").allowed,
+        },
         webhooks: hooks.map(mapWebhook),
         deliveries: deliveries.map((d: any) => ({
           id: d.id,

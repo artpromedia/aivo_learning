@@ -345,13 +345,106 @@ function focus({ release, sha, reviewer, reviewedAt, root, env }) {
   };
 }
 
-function analytics({ sha, reviewer, reviewedAt }) {
+function analytics({ release, sha, reviewer, reviewedAt, env, now }) {
+  const raw =
+    typeof env.AIVO_ANALYTICS_OBSERVATION_JSON === "string"
+      ? env.AIVO_ANALYTICS_OBSERVATION_JSON.trim()
+      : "";
+  if (!raw) {
+    return {
+      gitSha: sha,
+      schemaVersion: null,
+      ingestionHealthy: false,
+      evidenceRef:
+        "missing-input: no approved read-only or fixture-backed deployed analytics intake path currently exposes schema version, health, whole-batch rejection, and deduplication behavior",
+      reviewer,
+      reviewedAt,
+    };
+  }
+  const observation = parseJson(raw, "AIVO_ANALYTICS_OBSERVATION_JSON");
+  if (!observation || typeof observation !== "object" || Array.isArray(observation)) {
+    fail("AIVO_ANALYTICS_OBSERVATION_JSON must be a JSON object");
+  }
+  if (
+    observation.schema !== "aivo.protected-launch-observation/v1" ||
+    observation.kind !== "analytics-health"
+  ) {
+    fail("analytics observation schema/kind mismatch");
+  }
+  if (observation.candidateSha !== sha) {
+    fail("analytics observation candidateSha does not match frozen candidate SHA");
+  }
+  if (observation.manifestSha256 !== release.manifestSha256) {
+    fail("analytics observation manifestSha256 does not match frozen release manifest");
+  }
+  const observedMs = Date.parse(observation.observedAt ?? "");
+  const nowMs = now().getTime();
+  if (!Number.isFinite(observedMs)) {
+    fail("analytics observation observedAt is invalid");
+  }
+  if (observedMs > nowMs + 60_000) {
+    fail("analytics observation observedAt is in the future");
+  }
+  if (nowMs - observedMs > 24 * 3_600_000) {
+    fail("analytics observation is stale (> 24h old)");
+  }
+  const payload = observation.payload;
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    fail("analytics observation payload is missing");
+  }
+  if (payload.healthSha !== sha) {
+    fail("analytics observation healthSha does not match frozen candidate SHA");
+  }
+  if (payload.schemaVersion !== 1) {
+    fail(`analytics observation schemaVersion must be 1 (got ${String(payload.schemaVersion)})`);
+  }
+  if (payload.intakeReachable !== true || payload.validBatchAccepted !== true) {
+    fail("analytics observation intake/valid-batch check did not pass");
+  }
+  if (!Number.isInteger(payload.persistedCount) || payload.persistedCount < 1) {
+    fail("analytics observation persistedCount must be >= 1");
+  }
+  if (
+    payload.wholeBatchRejectionVerified !== true ||
+    payload.rejectedStatus !== 400 ||
+    payload.rejectedPartialPersistedCount !== 0
+  ) {
+    fail("analytics observation whole-batch atomic rejection check did not pass");
+  }
+  if (
+    payload.dedupVerified !== true ||
+    !Number.isInteger(payload.deduplicated) ||
+    payload.deduplicated < 1 ||
+    payload.persistedAfterReplay !== payload.persistedCount
+  ) {
+    fail("analytics observation deduplication check did not pass");
+  }
+  const targetEnvironment = requiredString(
+    payload.targetEnvironment,
+    "analytics targetEnvironment",
+  );
+  const observerEvidenceRef = requiredString(
+    payload.evidenceRef,
+    "analytics evidenceRef",
+  );
   return {
     gitSha: sha,
-    schemaVersion: null,
-    ingestionHealthy: false,
-    evidenceRef:
-      "missing-input: no approved read-only or fixture-backed deployed analytics intake path currently exposes schema version, health, whole-batch rejection, and deduplication behavior",
+    schemaVersion: 1,
+    ingestionHealthy: true,
+    evidenceRef: JSON.stringify({
+      observationSchema: observation.schema,
+      observationKind: observation.kind,
+      observedAt: new Date(observedMs).toISOString(),
+      targetEnvironment,
+      healthSha: payload.healthSha,
+      persistedCount: payload.persistedCount,
+      rejectedStatus: payload.rejectedStatus,
+      rejectedPartialPersistedCount: payload.rejectedPartialPersistedCount,
+      deduplicated: payload.deduplicated,
+      persistedAfterReplay: payload.persistedAfterReplay,
+      observerEvidenceRef,
+      observationSha256: digest(Buffer.from(raw)),
+    }),
     reviewer,
     reviewedAt,
   };
@@ -438,7 +531,7 @@ export async function produceLaunchLedgerBlock({
     const result = focus({ release, sha, reviewer, reviewedAt, root, env });
     value = result.block;
     focusRequirements = result.focusRequirements;
-  } else value = analytics({ sha, reviewer, reviewedAt });
+  } else value = analytics({ release, sha, reviewer, reviewedAt, env, now });
   const observedAt = now().toISOString();
   if (Date.parse(observedAt) < Date.parse(reviewedAt))
     fail("Environment approval is later than the observation time");

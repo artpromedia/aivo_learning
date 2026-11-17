@@ -49,6 +49,35 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 const runText = (job) => (job.steps ?? []).map((s) => String(s.run ?? "")).join("\n");
 const needsOf = (job) => (job?.needs === undefined ? [] : Array.isArray(job.needs) ? job.needs : [job.needs]);
 
+test("cross-platform status selects the newest Mobile run even when creation timestamps tie", async () => {
+  const script = JOBS["cross-platform-status"].steps.find((step) => step.uses === "actions/github-script@v7").with.script;
+  const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+  const evaluate = new AsyncFunction("github", "context", "core", script);
+  const created_at = "2026-11-16T08:53:16Z";
+  const older = { id: 43834906241, created_at, status: "completed", conclusion: "cancelled", html_url: "older" };
+  const newer = { id: 43834907773, created_at, status: "completed", conclusion: "success", html_url: "newer" };
+  for (const conclusion of ["success", "failure", "cancelled"]) {
+    for (const reverse of [false, true]) {
+      const failures = [];
+      const messages = [];
+      const runs = [older, { ...newer, conclusion }];
+      if (reverse) runs.reverse();
+      await evaluate(
+        { rest: { actions: { listWorkflowRuns: async () => ({ data: { workflow_runs: runs } }) } } },
+        { eventName: "pull_request", payload: { pull_request: { head: { sha: "candidate" } } }, repo: { owner: "owner", repo: "repo" } },
+        { setFailed: (message) => failures.push(message), info: (message) => messages.push(message) },
+      );
+      if (conclusion === "success") {
+        assert.deepEqual(failures, []);
+        assert.match(messages.join("\n"), /newer/);
+      } else {
+        assert.equal(failures.length, 1);
+        assert.match(failures[0], new RegExp(`concluded '${conclusion}' \\(newer\\)`));
+      }
+    }
+  }
+});
+
 /** A throwaway workspace: { "<dir>": package.json object } under the given globs. */
 function fixtureRepo(globs, packages, shardMap, files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "workspace-shards-"));

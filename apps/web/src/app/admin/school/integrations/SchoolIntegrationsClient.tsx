@@ -207,11 +207,14 @@ function OverviewTab({
           : (h?.mappedCourses ?? 0) >= 1 ? "connected"
           : "finishSetup";
         const stale = h != null && h.staleHours !== null && h.staleHours > 48;
+        const needsReauth = Boolean(h && ["reauth_required", "expired", "revoked"].includes(h.status));
+        const classworkEnabled = h?.syncMode === "classwork" || h?.syncMode === "classwork_submissions";
+        const submissionsEnabled = h?.syncMode === "classwork_submissions";
         return (
           <article key={row.id} aria-label={providerLabel(row.provider)}
             className={cn(
               "rounded-card border border-default bg-card p-4",
-              status === "connected" && "bg-emerald-50/40",
+              status === "connected" && !needsReauth && "bg-emerald-50/40",
             )}>
             <div className="flex items-center gap-2.5">
               <ProviderChip provider={row.provider} className="size-9 text-base" />
@@ -227,10 +230,51 @@ function OverviewTab({
             {row.connected && id ? (
               entry?.status === "success" && h ? (
                 <div className="mt-3 space-y-1.5 text-xs text-muted">
+                  {needsReauth ? (
+                    <div
+                      role="status"
+                      data-testid={`school-reauth-guidance-${row.provider}`}
+                      className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-amber-900"
+                    >
+                      <div className="font-extrabold">
+                        {t.has("reauthRequiredTitle") ? t("reauthRequiredTitle") : "Reauthorization required"}
+                      </div>
+                      <div className="mt-0.5 text-xs leading-snug text-amber-800">
+                        {t.has("reauthDistrictOwnerBody")
+                          ? t("reauthDistrictOwnerBody")
+                          : "Your district administrator owns provider credentials — ask your district administrator to reconnect this integration."}
+                      </div>
+                    </div>
+                  ) : null}
                   <div className="font-bold text-ink-2">
                     {t("mappedCount", { mapped: h.mappedCourses, courses: h.courses })}
                   </div>
                   <div>{t("itemsCount", { count: h.items })}</div>
+                  <div className="flex flex-wrap gap-1 pt-0.5 text-xs" data-testid={`school-sync-eligibility-${row.provider}`}>
+                    <span className="rounded-chip border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-700">
+                      {t.has("eligibilityRosterOn") ? t("eligibilityRosterOn") : "Roster: Enabled"}
+                    </span>
+                    <span className={cn(
+                      "rounded-chip border px-1.5 py-0.5 font-bold",
+                      classworkEnabled
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-default bg-surface text-muted",
+                    )}>
+                      {classworkEnabled
+                        ? (t.has("eligibilityClassworkOn") ? t("eligibilityClassworkOn") : "Classwork: Enabled")
+                        : (t.has("eligibilityClassworkOff") ? t("eligibilityClassworkOff") : "Classwork: District off")}
+                    </span>
+                    <span className={cn(
+                      "rounded-chip border px-1.5 py-0.5 font-bold",
+                      submissionsEnabled
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-default bg-surface text-muted",
+                    )}>
+                      {submissionsEnabled
+                        ? (t.has("eligibilitySubmissionsOn") ? t("eligibilitySubmissionsOn") : "Submissions: Enabled")
+                        : (t.has("eligibilitySubmissionsOff") ? t("eligibilitySubmissionsOff") : "Submissions: District off")}
+                    </span>
+                  </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{t("lastSuccess")}</span>
                     <span>{h.lastSuccessAt ? new Date(h.lastSuccessAt).toLocaleString() : t("neverSynced")}</span>

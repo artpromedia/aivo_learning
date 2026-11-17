@@ -1,0 +1,109 @@
+{
+ "ok": true,
+ "summary": "Review of lane J (commits 0964b1d6f, 142888be7, b667b24ea, 6e2467506, 104ca2aaf). T5, D15 and the api-client drift wiring hold up as reported. T9 was only partly closed. The shell-mode gate checked scripts/ plus any .sh a workflow or package script names, so 8 operator and pod scripts that start with #! were still committed 100644. Example: infra/backup/set-hetzner-s3-secret.sh, which docs/devops/production-deployment-runbook.md tells operators to run. I fixed that in follow-up commit f0f8580f4: those 8 files are now 100755 (mode change only), and the gate now also covers every tracked .sh outside docs/ whose first line is #!. Its self-test and a new node test cover the rule, and the gate reports exactly those 8 findings on the previous index. I checked the minio/mc tag myself the same anonymous way, sending no project details. Docker Hub and quay.io both refuse anonymous access, so that item stays open and needs a decision. Nothing was pushed.",
+ "items": [
+  {
+   "id": "T9",
+   "state": "closed",
+   "commits": [
+    "0964b1d6f",
+    "b667b24ea",
+    "f0f8580f4"
+   ],
+   "what": "Compose probes: docker/docker-compose.enterprise.yml and docker/docker-compose.iep.yml now run pg_isready -h 127.0.0.1 -U aivo -d <db>, the same probe as docker-compose.e2e.yml. infra/lora/docker-compose.yml has no Postgres probe. The node test in scripts/__tests__/check-shell-script-modes.test.mjs asserts that every compose pg_isready names a TCP host, and it fails on the old lines because they have no -h. File modes: the teammate changed 12 .sh files to 100755. My review commit f0f8580f4 changes 8 more: infra/backup/check-s3.sh, infra/backup/set-hetzner-s3-secret.sh, infra/runpod/scripts/cc02_bootstrap.sh, infra/runpod/serving/start.sh and ml/distill/run_{edu_eval_serving,rung03_pipeline,session1_serving,session2_serving}.sh. Gate: scripts/ci/check-shell-script-modes.mjs now also covers any tracked .sh outside docs/ whose first line is #!. The docs/ evidence copies and sourced helpers without #! stay out of scope. The gate reported those 8 findings on the previous index and reports 0 now. The self-test plants an unreferenced #! script, an archived docs/ script and a helper with no #!. The test file now passes 7 of 7."
+  },
+  {
+   "id": "T5",
+   "state": "closed",
+   "commits": [
+    "142888be7"
+   ],
+   "what": "Verified. routeHandlerMethods() reads the function, const/let/var and export-list forms. The committed contract and docs/journey-inventory.json have 0 empty method lists; at 584875108 the contract had 7. The new test fails on the old contract, since its first subtest asserts that no list is empty. pnpm journeys:inventory passes with 0 findings. Limitation: the new P1 finding for an empty method list has no test of its own. The contract assertion covers what it protects."
+  },
+  {
+   "id": "D15",
+   "state": "closed",
+   "commits": [
+    "6e2467506"
+   ],
+   "what": "Verified. In packages/db/drizzle, 0402 to 0406 are the curriculum-alignment migrations (curriculum_version_revision, ingestion_fidelity, link_intents, weekly_plan_objective_ids, pacing_application_receipts), and each has a down file. 0398 and 0401 still contain the comments 'see down/0392_*' and 'see down/0395_*'. git hash-object of both files gives 6f6b6d87 and 90367013, the same blobs as 0392_math_surface_attempts.sql and 0395_k_lesson_sessions.sql at c5287fc3. Those down files existed under those numbers at c5287fc3. No stale 0391 to 0395 reference is left in docs/curriculum-classroom-alignment/."
+  },
+  {
+   "id": "api-client-drift-ci",
+   "state": "closed",
+   "commits": [
+    "104ca2aaf"
+   ],
+   "what": "Verified. Step 'API client contract drift (api:check)' is in job verify-build-target, runs when matrix.target == 'packages', is blocking and comes after the Build step. That leg's build-args exclude only the four Next.js apps, so all 7 dumped services get a dist/. dump-openapi.mjs exits 1 when a dist/index.js is missing or lacks buildApp, so the step cannot pass without checking. No job names changed. workspace-shards.test.mjs pins the step; it and run-all-audits.test pass 32 of 32. pnpm --filter @aivo/api-client run api:check exits 0 here."
+  },
+  {
+   "id": "minio-mc-tag",
+   "state": "open-needs-decision",
+   "what": "I re-checked anonymously, sending no project details. Docker Hub: registry-1 manifest for minio/mc:RELEASE.2024-11-17T19-35-25Z returns 401 with an anonymous token, and the hub.docker.com tags API returns 404. quay.io: the manifest returns 401 and the tag API returns 401. This matches the teammate's finding: the tag cannot be verified from here. infra/terraform/modules/object-storage/variables.tf is unchanged since 584875108, which is correct. decision-sheet.md does not settle the image source.",
+   "remains": "The owner chooses the mc image source, then the tag is pinned by digest in var.mc_image and the 're-pinned' sentence in infra/terraform/README.md is dropped. Recommended default: mirror an mc image into the project's own registry and pin it by digest. Alternatives: bitnamilegacy/minio-client, which is pullable but frozen and third-party, or a Chainguard image, which is unverified because it needs auth."
+  }
+ ],
+ "corrections": [
+  "T9 was reported closed but only covered scripts/ plus files a workflow or package script names. Eight #! scripts that operators and pods run were still 100644, among them infra/backup/set-hetzner-s3-secret.sh, which the production runbook says to run. Fixed in f0f8580f4 (modes plus the wider gate scope). This touches files outside lane J: infra/backup/*.sh, infra/runpod/scripts/cc02_bootstrap.sh, infra/runpod/serving/start.sh and ml/distill/*.sh (modes only).",
+  "The comment on the run-all-audits.mjs gate entry ('every .sh under scripts/ and every .sh a workflow or package script runs') no longer describes the full scope. I left it because it is outside the lane; the header of the gate file describes the scope correctly."
+ ],
+ "newItems": [
+  "Other auditors read Next.js handler methods in only one form, and 10 route files use non-async `export function GET` (for example apps/web/src/app/api/public/locale-options/route.ts and apps/web/src/app/api/metrics/auth/route.ts). The regexes in scripts/check-rbac-audit.mjs:460 and scripts/check-audit-trail.mjs:532 match only `export const|async function`, so those handlers are never scanned. scripts/check-persistence-stubs.mjs:234 matches only `export async function`. Owner: auditors lane. Widening the rbac scan may surface new findings, so it needs its own round.",
+  "The CI service containers' --health-cmd probes in .github/workflows/ci.yml (14 jobs) and in migrations.yml, next-stage-contracts.yml, launch-backend-completion.yml and perf-district-overview.yml are socket-only pg_isready. That is the same temporary-init-server pattern T9 fixed in compose. Owner: the CI workflow lane.",
+  "api:check only fails on `git diff` of tracked files. A service added to SERVICES in dump-openapi.mjs whose openapi/*.json was never committed would come out untracked and pass. The 7 current outputs are all tracked."
+ ],
+ "unproven": [
+  "My api:check run used the dist/ already built in the worktree. Commits from other agents after the teammate's build (for example b4231e16d admin-svc and 0f55a2a73 identity-svc) were not rebuilt, so the pass does not prove there is no drift at HEAD. CI rebuilds dist/ before the step.",
+  "The pg_isready -h 127.0.0.1 probe has not run in a live container; there is no Docker here.",
+  "The new P1 finding in generate-journey-inventory.mjs for an empty method list has no fixture test of its own.",
+  "I did not run pnpm release:gate:meta in full, given the shared 4-CPU machine. I ran its relevant files on their own: check-shell-script-modes, generate-journey-inventory-methods and run-all-audits."
+ ],
+ "checks": [
+  {
+   "command": "node scripts/ci/check-shell-script-modes.mjs",
+   "result": "pass",
+   "detail": "8 findings on the index before f0f8580f4, 0 after"
+  },
+  {
+   "command": "node --test scripts/__tests__/check-shell-script-modes.test.mjs",
+   "result": "pass",
+   "detail": "7/7"
+  },
+  {
+   "command": "node --test scripts/__tests__/generate-journey-inventory-methods.test.mjs",
+   "result": "pass",
+   "detail": "3/3; the old contract at 584875108 has 7 empty lists, so the first subtest fails there"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings, 679 route files"
+  },
+  {
+   "command": "pnpm journeys:inventory",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "node --test scripts/__tests__/run-all-audits.test.mjs scripts/ci/__tests__/workspace-shards.test.mjs",
+   "result": "pass",
+   "detail": "32/32"
+  },
+  {
+   "command": "pnpm --filter @aivo/api-client run api:check",
+   "result": "pass",
+   "detail": "exit 0 with the dist/ already in the worktree; no diff"
+  },
+  {
+   "command": "anonymous registry probes for minio/mc:RELEASE.2024-11-17T19-35-25Z (Docker Hub registry and tags API, quay.io registry and tag API)",
+   "result": "fail",
+   "detail": "401/404/401/401; the tag could not be verified"
+  },
+  {
+   "command": "pnpm release:gate:meta",
+   "result": "not-run",
+   "detail": "not run in full because of shared CPU; the relevant files were run on their own"
+  }
+ ],
+ "notes": "Follow-up commit f0f8580f4 on burn/deferred (not pushed). Its message follows the rule and carries the trailers. All the teammate's commits follow the message rule and contain only lane files or files they named. ci.yml had no uncommitted changes from another agent at review time. Key files: /home/user/aivo-land/scripts/ci/check-shell-script-modes.mjs, /home/user/aivo-land/scripts/__tests__/check-shell-script-modes.test.mjs."
+}

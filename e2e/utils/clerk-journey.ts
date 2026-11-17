@@ -146,12 +146,19 @@ export type ClerkCohortKind =
   | "platform_prelink"
   | "deactivate"
   | "suspend_tenant"
-  | "pin_tenant";
+  | "pin_tenant"
+  | "b2b_legacy_member"
+  | "parent_multi_learners"
+  | "unlink_parent_learner"
+  | "restore_parent_learner";
 
 export interface CohortSeedResult {
   userId?: string;
   tenantId?: string;
   userIds?: string[];
+  learnerIds?: string[];
+  unlinkedLearnerId?: string;
+  restoredLearnerId?: string;
 }
 
 /** Seed one WS-6 cohort precondition. Idempotent per the route's contract. */

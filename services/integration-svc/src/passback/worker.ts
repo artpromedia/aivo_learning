@@ -31,10 +31,13 @@
  * claim saw. Logs carry ids and machine codes only — never a body, a score
  * explanation, a name or an email.
  */
-import { and, asc, eq, gt, inArray, lte } from "drizzle-orm";
-import { lmsAssignments, lmsPassbackAttempts } from "@aivo/db";
+import { and, asc, eq, gt, inArray, isNull, lte, or, type SQL } from "drizzle-orm";
+import { integrationConnections, lmsAssignments, lmsPassbackAttempts } from "@aivo/db";
 import type { OutboundLookup } from "@aivo/security/outbound-url";
+import type { EnterpriseFeatureFlags } from "@aivo/feature-flags";
 import { isFeatureEnabled, type GatedFeature } from "../lib/feature-gate.js";
+import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
+import { resolvePublishedProviderPolicy } from "../lib/provider-policy.js";
 import { attemptPatchFor, type WriteOutcome } from "./outcome.js";
 import { findLearnerExternalUserId } from "./links.js";
 import { writerFor, type PassbackAssignmentRow, type PassbackAttemptRow } from "./writers.js";
@@ -53,7 +56,7 @@ export interface DrainOptions {
   limit?: number;
   log?: DrainLog;
   lookup?: OutboundLookup;
-  /** Flag reader override (tests); defaults to the env-backed gate. */
+  /** Flag reader override (tests); defaults to the per-tenant resolver. */
   isEnabled?: (feature: GatedFeature) => boolean;
   random?: () => number;
 }
@@ -78,6 +81,11 @@ const ALL_PROVIDERS = ["lti", "google_classroom", "canvas", "schoology"] as cons
 /** The providers whose flag is on right now (the claim filters on these in SQL). */
 export function enabledProviders(isEnabled: (f: GatedFeature) => boolean): string[] {
   return ALL_PROVIDERS.filter((p) => providerEnabled(p, isEnabled));
+}
+
+function connectorKeyForAssignment(assignment: { provider: string }, connectorId?: string | null): string {
+  if (connectorId) return String(connectorId);
+  return assignment.provider === "canvas" ? "canvas_lms" : String(assignment.provider);
 }
 
 /**
@@ -128,46 +136,132 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
     );
   }
 
-  // 1. Claim — eligibility in SQL, before ORDER BY / LIMIT.
-  const providers = enabledProviders(isEnabled);
-  const claimed: Array<{ attempt: any; assignment: any }> =
-    providers.length === 0
-      ? []
-      : await db.transaction(async (tx: any) => {
-          const rows = await tx
-            .select({ attempt: lmsPassbackAttempts, assignment: lmsAssignments })
-            .from(lmsPassbackAttempts)
-            .innerJoin(
-              lmsAssignments,
-              and(
-                eq(lmsAssignments.id, lmsPassbackAttempts.assignmentId),
-                eq(lmsAssignments.tenantId, lmsPassbackAttempts.tenantId),
-              ),
-            )
+  // 1. Resolve eligible targets in SQL before ORDER BY / LIMIT so disabled
+  //    tenants or paused/retired providers never starve eligible pilot work.
+  let targetCondition: SQL | undefined;
+  let shouldClaim = true;
+
+  if (opts.isEnabled) {
+    const providers = enabledProviders(opts.isEnabled);
+    if (providers.length === 0) {
+      shouldClaim = false;
+    } else {
+      targetCondition = inArray(lmsAssignments.provider, providers as any);
+    }
+  } else {
+    const candidates: Array<{
+      tenantId: string;
+      provider: string;
+      connectionId: string | null;
+      connectorId: string | null;
+    }> = await db
+      .selectDistinct({
+        tenantId: lmsAssignments.tenantId,
+        provider: lmsAssignments.provider,
+        connectionId: lmsAssignments.connectionId,
+        connectorId: integrationConnections.connectorId,
+      })
+      .from(lmsPassbackAttempts)
+      .innerJoin(
+        lmsAssignments,
+        and(
+          eq(lmsAssignments.id, lmsPassbackAttempts.assignmentId),
+          eq(lmsAssignments.tenantId, lmsPassbackAttempts.tenantId),
+        ),
+      )
+      .leftJoin(integrationConnections, eq(integrationConnections.id, lmsAssignments.connectionId))
+      .where(
+        and(
+          inArray(lmsPassbackAttempts.status, ["pending", "failed"]),
+          lte(lmsPassbackAttempts.nextAttemptAt, now),
+          eq(lmsAssignments.status, "active"),
+        ),
+      );
+
+    if (candidates.length === 0) {
+      shouldClaim = false;
+    } else {
+      const gate = createTenantFeatureGate(db);
+      const distinctTenantIds = [...new Set(candidates.map((c) => String(c.tenantId)))];
+      const flagsByTenant = new Map<string, EnterpriseFeatureFlags>();
+      await Promise.all(
+        distinctTenantIds.map(async (tid) => {
+          flagsByTenant.set(tid, await gate.flagsFor(tid));
+        }),
+      );
+
+      const tuplePredicates: SQL[] = [];
+      for (const c of candidates) {
+        const tid = String(c.tenantId);
+        const flags = flagsByTenant.get(tid);
+        if (!flags) continue;
+        if (c.provider === "lti") {
+          if (!flags.lti13) continue;
+          tuplePredicates.push(
+            and(eq(lmsAssignments.tenantId, c.tenantId), eq(lmsAssignments.provider, "lti"))!,
+          );
+          continue;
+        }
+        if (!flags.classroomSync || !flags.classroomSyncSubmissions) continue;
+        const connectorKey = connectorKeyForAssignment(c, c.connectorId);
+        const policy = await resolvePublishedProviderPolicy(db, connectorKey, tid);
+        if (policy && !policy.allowed) continue;
+        tuplePredicates.push(
+          and(
+            eq(lmsAssignments.tenantId, c.tenantId),
+            eq(lmsAssignments.provider, c.provider as any),
+            c.connectionId
+              ? eq(lmsAssignments.connectionId, c.connectionId)
+              : isNull(lmsAssignments.connectionId),
+          )!,
+        );
+      }
+
+      if (tuplePredicates.length === 0) {
+        shouldClaim = false;
+      } else {
+        targetCondition = tuplePredicates.length === 1 ? tuplePredicates[0] : or(...tuplePredicates);
+      }
+    }
+  }
+
+  const claimed: Array<{ attempt: any; assignment: any }> = !shouldClaim
+    ? []
+    : await db.transaction(async (tx: any) => {
+        const rows = await tx
+          .select({ attempt: lmsPassbackAttempts, assignment: lmsAssignments })
+          .from(lmsPassbackAttempts)
+          .innerJoin(
+            lmsAssignments,
+            and(
+              eq(lmsAssignments.id, lmsPassbackAttempts.assignmentId),
+              eq(lmsAssignments.tenantId, lmsPassbackAttempts.tenantId),
+            ),
+          )
+          .where(
+            and(
+              inArray(lmsPassbackAttempts.status, ["pending", "failed"]),
+              lte(lmsPassbackAttempts.nextAttemptAt, now),
+              eq(lmsAssignments.status, "active"),
+              targetCondition,
+            ),
+          )
+          .orderBy(asc(lmsPassbackAttempts.nextAttemptAt))
+          .limit(limit)
+          .for("update", { of: lmsPassbackAttempts, skipLocked: true });
+        if (rows.length > 0) {
+          await tx
+            .update(lmsPassbackAttempts)
+            .set({ nextAttemptAt: new Date(now.getTime() + CLAIM_LEASE_MS), updatedAt: now })
             .where(
-              and(
-                inArray(lmsPassbackAttempts.status, ["pending", "failed"]),
-                lte(lmsPassbackAttempts.nextAttemptAt, now),
-                eq(lmsAssignments.status, "active"),
-                inArray(lmsAssignments.provider, providers as any),
+              inArray(
+                lmsPassbackAttempts.id,
+                (rows as any[]).map((r) => r.attempt.id),
               ),
-            )
-            .orderBy(asc(lmsPassbackAttempts.nextAttemptAt))
-            .limit(limit)
-            .for("update", { of: lmsPassbackAttempts, skipLocked: true });
-          if (rows.length > 0) {
-            await tx
-              .update(lmsPassbackAttempts)
-              .set({ nextAttemptAt: new Date(now.getTime() + CLAIM_LEASE_MS), updatedAt: now })
-              .where(
-                inArray(
-                  lmsPassbackAttempts.id,
-                  (rows as any[]).map((r) => r.attempt.id),
-                ),
-              );
-          }
-          return rows;
-        });
+            );
+        }
+        return rows;
+      });
   // Oldest completion first, so within one pass an older row sees the newer
   // one still pending and stands down instead of writing after it.
   claimed.sort((a, b) => new Date(a.attempt.occurredAt).getTime() - new Date(b.attempt.occurredAt).getTime());
@@ -184,6 +278,72 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
     let outcome: WriteOutcome;
     let attempts = Number(attempt.attempts);
     try {
+      // Re-evaluate live policy + tenant flags at consume time so an operator
+      // pause/retire or kill-switch change mid-pass prevents external delivery.
+      let pausedCode: string | null = null;
+      if (!opts.isEnabled) {
+        const tenantGate = createTenantFeatureGate(db);
+        const tenantFlags = await tenantGate.flagsFor(attempt.tenantId);
+        const allowedByFlags =
+          assignment.provider === "lti"
+            ? tenantFlags.lti13
+            : tenantFlags.classroomSync && tenantFlags.classroomSyncSubmissions;
+        if (!allowedByFlags) {
+          pausedCode = "feature_disabled";
+        }
+      } else if (!providerEnabled(assignment.provider, isEnabled)) {
+        pausedCode = "feature_disabled";
+      }
+
+      if (!pausedCode && assignment.provider !== "lti") {
+        let connectorId: string | null = null;
+        if (assignment.connectionId) {
+          const [conn] = await db
+            .select({ connectorId: integrationConnections.connectorId })
+            .from(integrationConnections)
+            .where(eq(integrationConnections.id, assignment.connectionId))
+            .limit(1);
+          connectorId = conn?.connectorId ? String(conn.connectorId) : null;
+        }
+        const policy = await resolvePublishedProviderPolicy(
+          db,
+          connectorKeyForAssignment(assignment, connectorId),
+          String(attempt.tenantId),
+        );
+        if (policy && !policy.allowed) {
+          pausedCode = policy.reason;
+        }
+      }
+
+      if (pausedCode) {
+        await db
+          .update(lmsPassbackAttempts)
+          .set({
+            status: "failed",
+            lastError: pausedCode,
+            nextAttemptAt: new Date(Date.now() + CLAIM_LEASE_MS),
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(lmsPassbackAttempts.id, attempt.id),
+              inArray(lmsPassbackAttempts.status, ["pending", "failed"]),
+            ),
+          );
+        log?.info(
+          {
+            job: LMS_PASSBACK_DRAIN_JOB,
+            attemptId: attempt.id,
+            provider: assignment.provider,
+            outcome: "deferred",
+            code: pausedCode,
+            attempts,
+          },
+          "lms_passback.deferred",
+        );
+        continue;
+      }
+
       if (await isSuperseded(db, attempt)) {
         outcome = { kind: "skipped", code: "superseded" };
       } else {

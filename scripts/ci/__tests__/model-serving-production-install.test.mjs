@@ -85,6 +85,16 @@ test("production installs it only through deploy-backend → reusable-helm-deplo
   }
 });
 
+test("production registry egress is limited to the verified database host and port", () => {
+  const values = read(VALUES_PATH);
+  assert.match(values, /^\s{2}forbidIpBlockEgress: true$/m);
+  assert.match(values, /^\s{4}externalDatabaseHost: "10\.0\.0\.1"$/m);
+  assert.match(
+    values,
+    /^\s{6}AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT: "10\.0\.0\.1:5432,/m,
+  );
+});
+
 test("the first production install holds learner traffic behind the durable env lever (or a VALID committed activation opens it)", () => {
   const env = envBlock(read(VALUES_PATH));
   const held = heldModels(env);

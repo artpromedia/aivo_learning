@@ -950,6 +950,7 @@ jobs:
           # silent certification of a release whose Clerk matrix never ran
           # is no longer possible.
           CLERK_MATRIX_WAIVER: ${{ vars.STAGING_CLERK_MATRIX_WAIVER }}
+          STAGING_EXCHANGE_FAULT_ISOLATED: ${{ vars.STAGING_EXCHANGE_FAULT_ISOLATED || '' }}
         run: |
           set -euo pipefail
           # ── Applicability (case A) — decided before any provider-specific setup.
@@ -1078,6 +1079,18 @@ jobs:
             echo "clerk_waiver_scope=none: full Clerk matrix executed"
             echo "clerk_waived=false"
           } >> "$GITHUB_OUTPUT"
+          if [ "${STAGING_EXCHANGE_FAULT_ISOLATED:-}" = "1" ]; then
+            set +e
+            E2E_EXCHANGE_FAULT_ISOLATED=1 JOURNEY_RESULTS_FILE=journey-results.clerk-exchange-fault.json PLAYWRIGHT_HTML_REPORT=playwright-report/clerk-exchange-fault PLAYWRIGHT_OUTPUT_DIR=test-results/clerk-exchange-fault \
+              npx playwright test --project=staging-exchange-fault-chromium; fault_rc=$?
+            node ../scripts/ci/assert-journeys-ran.mjs journey-results.clerk-exchange-fault.json --strict-execution --runner-exit "${fault_rc}" --summary-out journey-summary.clerk-exchange-fault.json; fault_assert_rc=$?
+            set -e
+            echo "fault_rc=${fault_rc}/${fault_assert_rc}" >> "$GITHUB_OUTPUT"
+            if [ $((fault_rc + fault_assert_rc)) -ne 0 ]; then
+              echo "::error title=Isolated exchange fault harness FAILED::runner=${fault_rc} assert=${fault_assert_rc}. Lane summary written (journey-summary.clerk-exchange-fault.json)."
+              exit 1
+            fi
+          fi
 
       # One record for the whole job: per-lane expected / passed / failed /
       # skipped / not-run / missing journey ids, the candidate identity
@@ -1109,11 +1122,16 @@ jobs:
           DEPLOYED_HEALTH_SHA="$(curl -fsS --max-time 20 "${E2E_BASE_URL%/}/api/health" 2>/dev/null \
             | node -e 'let s="";process.stdin.on("data",d=>{s+=d}).on("end",()=>{try{process.stdout.write(String(JSON.parse(s).data?.sha??""))}catch{process.stdout.write("")}})')" || DEPLOYED_HEALTH_SHA=""
           export DEPLOYED_HEALTH_SHA
+          extra_lanes=()
+          if [ -f journey-summary.clerk-exchange-fault.json ]; then
+            extra_lanes+=(--lane clerk-exchange-fault=journey-summary.clerk-exchange-fault.json)
+          fi
           node ../scripts/ci/journey-evidence-summary.mjs \
             --lane core=journey-summary.core.json \
             --lane fixture=journey-summary.fixture.json \
             --lane contract=journey-summary.contract.json \
             --lane clerk-exchange=journey-summary.clerk-exchange.json \
+            "${extra_lanes[@]}" \
             --lane clerk=journey-summary.clerk.json \
             --expect fixtures/staging-journeys.expected.json \
             --auth-expect fixtures/auth-traceability.expected.json \

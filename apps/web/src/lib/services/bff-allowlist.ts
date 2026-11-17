@@ -608,12 +608,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "PATCH", pattern: "/api/lms/assignments/:param" },
     { method: "GET", pattern: "/api/lti/deeplinking/activities" },
     { method: "POST", pattern: "/api/lti/deeplinking/select" },
-    // FX-backend §29 (FX11 item 1): district LMS setup. Each route checks its own admin role.
-    // POST /api/lti/platforms and PUT|DELETE /api/lti/platforms/:param are NOT listed yet:
-    // today they admit SCHOOL_ADMIN and POST/PUT write no audit event. Package INT adds
-    // those three entries together with the SCHOOL_ADMIN refusal and the audits (§29.4–§29.6).
+    // District LMS setup (LTI 1.3 platform registrations). Upstream enforces DISTRICT_ADMIN/PLATFORM_ADMIN and audits every write.
     { method: "POST", pattern: "/api/lti/dynamic-registration/tokens" },
     { method: "GET", pattern: "/api/lti/platforms" },
+    { method: "POST", pattern: "/api/lti/platforms" },
+    { method: "PUT", pattern: "/api/lti/platforms/:param" },
+    { method: "DELETE", pattern: "/api/lti/platforms/:param" },
+    { method: "GET", pattern: "/api/lti/posture" },
     { method: "GET", pattern: "/api/lti/tool-configuration" },
   ],
   learning: [

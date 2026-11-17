@@ -1,0 +1,123 @@
+{
+ "ok": true,
+ "summary": "Review of Lane K (safety runtime). X29, X30 and both round-one follow-ups hold up: I read the code and re-ran the checks against a migrated scratch Postgres database, including the app_runtime suites. I put the old code back for X29 and X30 and the new tests failed on it. X13 had two real defects, and I fixed each in its own commit; nothing is pushed.\n\n1. ai-svc's hand-off of a hard flag into comms-svc's queue ran as a blocking database insert inside the async learner turn, with no connect or statement timeout. If the database is unreachable (the very case the hand-off exists for), it would freeze the event loop every learner on that pod shares. Fixed in 060354c4d.\n2. A queue row is marked sent as soon as its moderator page is in the email outbox. A page that the outbox later dead-lettered was lost with nothing alerting. The same was true of the route's own moderator pages, which never enter the queue. Fixed in eca0dc3ff: the resend job now pages ops for dead-lettered moderator pages.\n\nWhat remains on X13: the resend job is the only reader of the queue, and it is not in @aivo/scheduling's JOB_REGISTRY, so the admin watchdog would not notice if it stopped. That and the owner decisions below keep X13 partly closed.\n\nChecks: comms-svc 483/483 with the database and app_runtime URLs set; tutor-svc homework tests 117/117; ai-svc speech-buddy and log-redaction tests 245 passed, 2 skipped; ruff and mypy clean; rbac:audit and audit-trail:audit 0 findings; run-all-audits 62 of 64 pass, the other two failing only with RENDER-TOOL-MISSING; the comms-svc and tutor-svc contracts regenerate with no diff. Scratch database aivo_review_lanek has been dropped.",
+ "items": [
+  {
+   "id": "X13",
+   "state": "partly-closed",
+   "commits": [
+    "81938222a",
+    "060354c4d",
+    "eca0dc3ff"
+   ],
+   "what": "comms-svc: the hard-flag queue is now Postgres table safety_hard_flag_queue, added as migration 0411 the way 0410 was (journal, a down file that refuses while an unsent row exists, schema, README, rehearsal expectations). The resend job comms.safety-queue-resend runs every minute and once shortly after boot. It holds an advisory lock and a lease, uses one outbox dedupe key per flag, never sends to a placeholder or local address, and raises an ops alert past 15 minutes with a re-alert interval. All of that is correct as written.\n\nReview fixes:\n- 060354c4d (ai-svc events.py): the hand-off insert now runs in a worker thread under a 6-second timeout. Its engine has the same connect and statement timeouts as ai-svc's other lookups and keeps the URL's own options. A timeout falls back to the local copy. Three tests, all failing on the old code.\n- eca0dc3ff (comms-svc safety-hard-flag.ts): the job reads moderator pages that the email outbox left in dead_letter and pages ops (critical, outbox row ids only). It re-alerts hourly until an operator retries the email; admin-svc's retry marks the row superseded. Three tests, all failing on the old code, including one on real Postgres.\n\nAlso verified: the boot refusal, the helm /tmp values, and the compose stacks (ENV=development, /app owned by the app user, so the boot check is a no-op there).",
+   "remains": "1) comms.safety-queue-resend is not in @aivo/scheduling JOB_REGISTRY (outside the lane), so nothing alerts if the queue's only reader stops running. Recommended: register it with a stall bound of about 10 minutes rather than its 60 s period, so the watchdog does not flap. The registry's periodMs is a single field, so how to express that bound is for the scheduling lane to decide.\n2) Owner or infrastructure decision: ai-svc's last-resort local directory is on a /tmp emptyDir, which is lost when the pod is deleted. Recommended: accept it, since the database hand-off comes first.\n3) Sent rows are never deleted. Recommended: keep them 1 year.\n4) staging-reconcile-rehearsal.sh was not run (too heavy for the shared machine); only its expected list was updated."
+  },
+  {
+   "id": "X29",
+   "state": "closed",
+   "commits": [
+    "0209b4bf0",
+    "fb5c132f0"
+   ],
+   "what": "Verified. In comms-svc, resolveUserScope, auditTenantOfUser for district admins and the batch recipient check run inside withTenantContext. In tutor-svc homework.ts, the learner lookup in verifyLearnerOwnership and the parent and children reads of the parent list do the same. With comms-svc user-scope.ts put back to the old code, the app_runtime suite fails. With tutor-svc homework.ts put back, 49 of the 55 X29/X30 tests fail. Every caller of verifyLearnerOwnership in homework.ts compares against 'allowed'; none is a truthiness check that would admit 'denied'."
+  },
+  {
+   "id": "X30",
+   "state": "closed",
+   "commits": [
+    "c166d6836"
+   ],
+   "what": "Verified. All 13 drilldown routes answer 503 when the strict audit write fails. A district admin is refused a released learner. An admitted parent-list read that serves no child writes a parent_scope audit row and fails closed. The 503 is in the schemas, and the tutor-svc OpenAPI document regenerates with no diff. Callers: web never sends x-support-reason to the homework routes; only engagement-report and adaptive-learning use it. So no in-app caller can reach the new 503."
+  },
+  {
+   "id": "followup-sendPush-404",
+   "state": "closed",
+   "commits": [
+    "32e058e14"
+   ],
+   "what": "Verified. sendPushSchema lists 200/400/401/403/429. comms-svc is now in api:generate and api:check. Dumping comms-svc and tutor-svc again from the current dist builds and regenerating both type files leaves no git diff. Another agent's commit 104ca2aaf runs api:check in CI's verify-build-target."
+  },
+  {
+   "id": "followup-s3-sha256",
+   "state": "closed",
+   "commits": [
+    "e8f5e7000"
+   ],
+   "what": "Verified. Both digests are encoded to bytes before hmac.compare_digest, a non-ASCII value now raises TranscriptIntegrityError instead of TypeError, and the test passes."
+  }
+ ],
+ "corrections": [
+  "X13: ai-svc ran the synchronous SQLAlchemy hand-off straight from the async learner turn on an engine with no connect or statement timeout. An unreachable database could freeze the pod's event loop for every learner. Fixed in 060354c4d: worker thread, 6-second bound, bounded engine.",
+  "X13: the queue marks a flag sent once its moderator page is in the email outbox, and the route's own moderator pages never enter the queue. The outbox dead-letters a page after six attempts with only a log line, so the flag could be lost with no alert. Fixed in eca0dc3ff: dead-lettered moderator pages raise a critical ops alert until they are retried.",
+  "The report's 'every changed behaviour has a test that fails on the old code' held for the two items I spot-checked by putting the old code back (X29 in comms-svc, X29/X30 in tutor-svc homework.ts)."
+ ],
+ "newItems": [
+  "tutor-svc src/routes/curriculum.ts has its own verifyLearnerOwnership, the same class as X29/X30 and outside this lane. Its learners lookup runs with no tenant context, and its admin-drilldown audit (emitTutorAudit without strict) is not fail-closed, so an admin read is served even when its audit row is not written.",
+  "comms-svc email outbox: a dead-lettered email in general raises no ops alert (email-worker.ts only logs). Moderator safety pages are now covered by eca0dc3ff; other safety-tagged mail, such as the safety_alert admin alerts, is not.",
+  "ai-svc writes into comms-svc's safety_hard_flag_queue using its own DATABASE_URL. That only works while both services share the platform database (true today through aivo-common-env) and while ai-svc's role keeps INSERT on the table. Nothing checks either at boot or in CI."
+ ],
+ "unproven": [
+  "The helm renders for ai-svc (SPEECH_BUDDY_SAFETY_QUEUE_DIR, the /tmp mount): helm and kustomize are not installed here.",
+  "The app_runtime suites (comms-svc user-scope-rls-role, tutor-svc homework-district-admin-rls-role) skip in CI because CI does not set AIVO_C02_PG_RUNTIME_URL. They were run locally only.",
+  "The full api:check across all 7 services was not run by me. I drifted only comms-svc and tutor-svc, which were clean; another agent reports the full check passes at its head.",
+  "staging-reconcile-rehearsal.sh with 0411 in the tail was not run.",
+  "The dead-letter alert and the hand-off timeout were checked by unit tests and on local Postgres, not against a real Postgres outage or a real Postmark dead letter."
+ ],
+ "checks": [
+  {
+   "command": "comms-svc node --test --import tsx tests/*.test.ts (DATABASE_URL + AIVO_C02_PG_RUNTIME_URL ?role=app_runtime, scratch DB migrated through 0411)",
+   "result": "pass",
+   "detail": "483/483"
+  },
+  {
+   "command": "comms-svc safety-queue-resend + safety-hard-flag-queue-pg with safety-hard-flag.ts put back to the old code",
+   "result": "pass",
+   "detail": "3 new tests fail on the old code as expected"
+  },
+  {
+   "command": "comms-svc user-scope-rls-role with user-scope.ts put back to the pre-X29 code",
+   "result": "pass",
+   "detail": "the app_runtime case fails on the old code as expected"
+  },
+  {
+   "command": "tutor-svc node --test tests/homework*.test.ts (DB + app_runtime)",
+   "result": "pass",
+   "detail": "117/117; with homework.ts put back to the old code, 49 of the 55 X29/X30 tests fail"
+  },
+  {
+   "command": "ai-svc pytest -k 'speech_buddy or log_redaction' + X13 suite with AIVO_X13_DATABASE_URL",
+   "result": "pass",
+   "detail": "245 passed, 2 skipped; the X13 and transcript-S3 suites with the DB: 51 passed; the 3 new tests fail on the old events.py"
+  },
+  {
+   "command": "ruff check / ruff format --check / mypy (ai-svc)",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings, 679 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "node scripts/run-all-audits.mjs",
+   "result": "fail",
+   "detail": "62/64 pass; audit:network-policy-render and audit:guardrail-flags-render fail with RENDER-TOOL-MISSING only"
+  },
+  {
+   "command": "api-client dump-openapi --only comms-svc,tutor-svc + openapi-typescript + git diff",
+   "result": "pass",
+   "detail": "no diff"
+  },
+  {
+   "command": "comms-svc tsc --noEmit",
+   "result": "pass"
+  }
+ ],
+ "notes": "My two commits touch only lane files: services/ai-svc/src/ai_svc/speech_buddy/events.py with its X13 test, and services/comms-svc/src/lib/safety-hard-flag.ts with its two test files. Paths:\n- /home/user/aivo-land/services/ai-svc/src/ai_svc/speech_buddy/events.py\n- /home/user/aivo-land/services/comms-svc/src/lib/safety-hard-flag.ts\n\nTo reach the local Postgres I ran the tests as the postgres OS user over the Unix socket (peer authentication). I changed no role or password. The scratch database aivo_review_lanek is dropped.\n\nTeammate claims I checked: push-dispatch really runs on the 5-minute default tick, since tickIntervalMs is unset. The ai-svc event-outbox directory default has the same read-only-filesystem problem as the safety fallback had."
+}

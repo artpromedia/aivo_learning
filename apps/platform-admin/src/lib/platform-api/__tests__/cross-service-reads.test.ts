@@ -3,8 +3,10 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   consentSchema, revocationsSchema, tenantSchema, providerTenantsSchema,
+  connectionLogsSchema, integrationPostureSchema,
   previewSchema, outcomesSchema, auditSchema,
   getConsent, getRevocations, getTenantIntegrations, getProviderTenants,
+  getConnectionLogs, getIntegrationPosture, retryIntegrationConnection,
   getStatusPreview, getTutorOutcomes, getTutorAudit,
 } from "../cross-service-reads";
 
@@ -90,4 +92,93 @@ it("rejects unknown health, freshness and status values instead of calling them 
   const preview = structuredClone(examples.find((value) => value.contract === "statuspage-preview/v1"));
   preview.page.overall = "future";
   expect(previewSchema.safeParse(preview).success).toBe(false);
+});
+
+describe("I06/I07 integration remediation reads and retry", () => {
+  it("fetches integration posture for fleet and encoded tenantId and enforces schema", async () => {
+    const payload = {
+      contract: "integration-posture/v1",
+      scope: "fleet",
+      tenantId: null,
+      lti: { platforms: 1, tenantsWithPlatform: 1, deployments: 1, registeredDeployments: 1, lastLaunchAt: null, passbackAttempts: { total: 2, pending: 0, posted: 2, failed: 0 } },
+      sso: { samlEnabledTenants: 2, oidcEnabledTenants: 1, enforcedTenants: 1 },
+      scim: { activeTokens: 3, lastUsedAt: null, unresolvedGroups: 0 },
+      sisImport: { totalJobs: 4, succeeded: 4, withErrors: 0, lastRunAt: null },
+      edfiSedm: { featureEnabled: false, availability: "feature_disabled", exportRuns: 0, completedRuns: 0, failedRuns: 0, lastExportAt: null },
+      readAt: "2026-08-13T10:00:00Z",
+    };
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
+    vi.stubGlobal("fetch", fetch);
+    expect(await getIntegrationPosture()).toEqual({ state: "ok", data: integrationPostureSchema.parse(payload) });
+    expect(fetch).toHaveBeenCalledWith("/api/bff/integration/api/platform/integrations/posture", expect.anything());
+
+    await getIntegrationPosture("tenant/a");
+    expect(fetch).toHaveBeenLastCalledWith(
+      "/api/bff/integration/api/platform/integrations/posture?tenantId=tenant%2Fa",
+      expect.anything(),
+    );
+  });
+
+  it("fetches connectionLogs with cursor pagination and classifies 404 as not_found", async () => {
+    const payload = {
+      contract: "integration-connection-logs/v1",
+      connectionId: "conn/1",
+      source: "classroom_sync",
+      tenantId: "t-1",
+      providerId: "clever",
+      reauthRequired: true,
+      remediationOwner: "district_admin",
+      items: [
+        {
+          id: "log-1",
+          syncType: "delta",
+          status: "failed",
+          recordsSynced: 0,
+          recordsFailed: 2,
+          recordsSkipped: 0,
+          errorCount: 1,
+          errorSummaries: [{ code: "token_expired", summary: "Authorization expired" }],
+          startedAt: "2026-08-13T09:00:00Z",
+          completedAt: "2026-08-13T09:01:00Z",
+          durationMs: 1000,
+        },
+      ],
+      nextCursor: "cur-2",
+      readAt: "2026-08-13T10:00:00Z",
+    };
+    const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(payload)))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: "not_found" }), { status: 404 }));
+    vi.stubGlobal("fetch", fetch);
+
+    expect(await getConnectionLogs("conn/1", "cur 2")).toEqual({
+      state: "ok",
+      data: connectionLogsSchema.parse(payload),
+    });
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/bff/integration/api/platform/integrations/connections/conn%2F1/logs?cursor=cur%202",
+      expect.anything(),
+    );
+    expect(await getConnectionLogs("conn/1")).toEqual({ state: "not_found" });
+  });
+
+  it("passes cursor on getProviderTenants and calls retryIntegrationConnection POST route", async () => {
+    const tenantsPayload = structuredClone(examples.find((value) => value.contract === "integration-provider-tenants/v1"));
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(tenantsPayload)))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ status: "queued", connectionId: "conn/1", syncId: "sync-1", receiptId: "rcpt-1", startedAt: "2026-08-13T10:00:00Z" })));
+    vi.stubGlobal("fetch", fetch);
+
+    expect((await getProviderTenants("provider/id", "cur 2")).state).toBe("ok");
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/bff/integration/api/platform/integrations/providers/provider%2Fid/tenants?cursor=cur%202",
+      expect.anything(),
+    );
+
+    const retryRes = await retryIntegrationConnection("conn/1", { syncType: "delta", reason: "manual retry" });
+    expect(retryRes.status).toBe("success");
+    expect(fetch).toHaveBeenLastCalledWith(
+      "/api/bff/integration/api/platform/integrations/connections/conn%2F1/retry",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
 });

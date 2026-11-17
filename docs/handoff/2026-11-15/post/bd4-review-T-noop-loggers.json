@@ -1,0 +1,125 @@
+{
+ "ok": false,
+ "summary": "Lane T review. Lane T reported both items closed. The no-op logger item was not quite closed; it is now, after follow-up commits. The billing-svc requireAuth item holds.\n\n1. The gate had a blind spot, and three dead-logger uses were still live. The lexer in scripts/ci/check-log-pii.mjs (blankComments and blankCommentsAndStrings) read a quote inside a regex literal, such as /[&<>\"']/g or /\"/g, as the start of a string. Everything after that point in the file was then blanked, for the dead-logger scan and for the email scan alike. Three request.log uses were hidden this way and were never pinned or moved: two in data-governance-svc/src/routes/export-jobs.ts (lines 660 and 821) and one in integration-svc/src/routes/lti-dynamic-registration.ts (line 257). The empty baseline was therefore not exact.\n   - 711c01cd6 moves the three lines to the route log, with errors passed as err. Each service's route-log test captures the line, and both tests fail on the old code.\n   - 375d9b7b7 replaces the lexer with one that recognises regex literals and keeps template ${...} expressions as code. The new self-test fails on the old lexer.\n   - I measured with a cruder scan: no other uses are hidden.\n\n2. Three over-logging reductions had no test, and one was incomplete.\n   - learning-svc: the grounding-failure line still logged resolvedTopic. When the run has no objective text and no active unit, that falls back to the client's topic, which is text the learner typed. f1b824623 logs resolvedTopicSource instead.\n   - e7bd976db pins the recommendation-svc protected-accommodation line. I ran it on a scratch PostgreSQL 16 database (now dropped): 4 of 8 cases fail on the old line.\n   - 334aace3a pins the tutor-svc plan-binding line. It fails on the old line.\n\nI spot-checked billing-svc requireAuth: every 401 on a route that now requires code sends one. That matters because a missing required field in a response schema makes Fastify answer 500. The step-up 401 carries step_up_required. No global hook sends an uncoded 401. api:check passes. The 18 lane commits touch only lane files and their messages pass the rule. I fixed the scope of my first commit, which had a comma, by rewriting my own two newest commits with commit-tree and a compare-and-swap update-ref; their trees did not change and no other agent's commit was affected.",
+ "items": [
+  {
+   "id": "T-dead-loggers (370 uses, 95 files, 17 services + admin-svc support.ts)",
+   "state": "closed",
+   "what": "All 371 pinned uses write through <svc>RouteLog, and DEAD_LOGGER_BASELINE is {}. The review found 3 more uses the gate's lexer hid: data-governance-svc export-jobs.ts:660 and :821, and integration-svc lti-dynamic-registration.ts:257. They are moved, and the lexer is fixed so that a regex literal can no longer hide code. Over-logging lines are reduced. The review also removed resolvedTopic from the learning-svc grounding line, and added tests that pin the recommendation-svc accommodation and tutor-svc plan-binding reductions. Each new test fails on the old code. The gate passes with an empty baseline. Loggers passed as `as never` reach no .child, .fatal or .trace call. startSafeCron's message-first calls are handled by the observability logger.",
+   "commits": [
+    "bf9cb4997",
+    "8ab8b5e11",
+    "f7cfad2bc",
+    "55f1fda5b",
+    "b17636eba",
+    "6ad464ad9",
+    "a51324b26",
+    "ea4af9938",
+    "98d96fb90",
+    "1b5b54861",
+    "82b718e64",
+    "352516fb0",
+    "182cd2781",
+    "4e529bd6a",
+    "f06a32647",
+    "1a6b87d09",
+    "2a15e779f",
+    "711c01cd6",
+    "375d9b7b7",
+    "e7bd976db",
+    "334aace3a",
+    "f1b824623"
+   ],
+   "remains": "export-jobs.ts:821 (the export-create failure) is moved, but only a database suite reaches it, and none asserts on the line."
+  },
+  {
+   "id": "billing-svc requireAuth 401 code",
+   "state": "closed",
+   "what": "All seven guard copies send missing_bearer_token or invalid_token. The 21 schemas require error and code. In every route that uses those schemas, each 401 sends a code (the step-up 401 sends step_up_required), so none can turn into a 500 at serialization. The web caller signupPlan.ts and the native callers branch on status only. require-auth-codes.test.ts passes, and api:check passes (generated files match).",
+   "commits": [
+    "43bbcd25e"
+   ]
+  }
+ ],
+ "corrections": [
+  "The gate's lexer (blankComments and blankCommentsAndStrings in scripts/ci/check-log-pii.mjs) read a quote inside a regex literal as the start of a string and blanked the rest of the file. That hid 3 no-op logger uses: data-governance-svc export-jobs.ts:660 and :821, and integration-svc lti-dynamic-registration.ts:257. So the claim that the gate passes with an empty, exact baseline was false. Fixed in 711c01cd6 (lines moved, route-log tests that fail on the old code) and 375d9b7b7 (one lexer that handles regex literals and template expressions, plus a self-test that fails on the old lexer).",
+  "learning-svc sessions.ts: the now-live curriculum_grounding.validation_failed line still logged resolvedTopic. That falls back to the client's topic, which is text the learner typed. It now logs resolvedTopicSource, with a test (f1b824623).",
+  "The recommendation-svc accommodation-name reduction (352516fb0) and the tutor-svc plan-binding detail reduction (f06a32647) had no test. The new tests fail on the old lines: e7bd976db (DB suite, run on a scratch database) and 334aace3a.",
+  "Each lane test was described as failing on the old code only because route-log.ts did not exist (an import error). That proves little about each moved line. The new tests above were checked by putting the old line back."
+ ],
+ "newItems": [
+  "recommendation-svc apply-persistence.ts:1129 returns err.message as outcome.reason, and recommendations.ts:657 stores it as declineReason. A raw driver message, which can quote input, is written to the recommendation row and may be shown. Return a closed code instead. This was already there before lane T.",
+  "sanitize/summarizeError keeps the first line of a non-driver error's message, and for a drizzle query error it keeps the query text with literals stripped. The tutor test shows the line logged as 'Failed query: insert into tutor_learning_plans values ($1)' plus stack frames. Bound parameters are dropped, but a plain Error message built from user input (not a driver error) would be kept after scrubLogText. Owner of packages/observability may want to review; this came in with caba9f002, not lane T.",
+  "The gate's lexer still has heuristic limits. It treats `/` after `)` as division, so `if (x) /re/.test(s)` is misread. Code inside JSX text can also confuse it. Neither occurs in today's service sources (measured), but a future file could hide a use again; a real tokenizer (e.g. TypeScript's scanner) would close this for good."
+ ],
+ "unproven": [
+  "export-jobs.ts:821 (export-create failure) is moved, but no test asserts on the line: only database or step-up flows reach it.",
+  "Most DB suites in the 17 services were not run by me. I ran only recommendation-svc apply-persistence-accommodations, on a scratch database with a SUPERUSER role (dropped afterwards); its migration run printed an ATExecDropConstraint error but reported success.",
+  "The learning-svc resolvedTopicSource change is covered by a unit test of the helper, not by a route-level capture of the grounding-failure line, which needs a database and a grounding mismatch.",
+  "I did not re-run each service's full test suite. I ran typecheck plus the focused files: data-governance-svc (route-log, exports-list, export-jobs), integration-svc (route-log, ix04 non-DB), tutor-svc agent-session-route (54 pass), learning-svc route-log, billing-svc require-auth-codes and route-log.",
+  "audit:network-policy-render and audit:guardrail-flags-render were not run: helm and kustomize are not installed (RENDER-TOOL-MISSING)."
+ ],
+ "checks": [
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass",
+   "detail": "after 711c01cd6 and 375d9b7b7. The new lexer on the code as lane T left it reports 3 dead-logger findings."
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/check-log-pii.test.mjs",
+   "result": "pass",
+   "detail": "15 pass. The new regex-literal test fails on the old lexer (14 pass, 1 fail)."
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings, 711 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "2 P2 findings, both already there (apps/shop Stripe webhook)"
+  },
+  {
+   "command": "pnpm --filter @aivo/api-client run api:check",
+   "result": "pass",
+   "detail": "generated outputs match the committed files"
+  },
+  {
+   "command": "data-governance-svc vitest route-log, exports-list, export-jobs; pnpm typecheck",
+   "result": "pass",
+   "detail": "route-log: 2 pass, and the new case fails with the old line put back; exports-list and export-jobs: 22 pass"
+  },
+  {
+   "command": "integration-svc vitest route-log + ix04-journey-lti; pnpm typecheck",
+   "result": "pass",
+   "detail": "3 pass, and the token-minted case fails with the old line put back"
+  },
+  {
+   "command": "recommendation-svc vitest apply-persistence-accommodations (scratch PostgreSQL 16)",
+   "result": "pass",
+   "detail": "8 pass; with the old apply-persistence.ts: 4 fail"
+  },
+  {
+   "command": "tutor-svc tsx --test tests/agent-session-route.test.ts; pnpm typecheck",
+   "result": "pass",
+   "detail": "54 pass; the new case fails with the old detail line"
+  },
+  {
+   "command": "learning-svc tsx --test tests/route-log.test.ts; pnpm typecheck",
+   "result": "pass",
+   "detail": "3 pass"
+  },
+  {
+   "command": "billing-svc tsx --test tests/require-auth-codes.test.ts tests/route-log.test.ts",
+   "result": "pass",
+   "detail": "10 pass"
+  },
+  {
+   "command": "audit:network-policy-render / audit:guardrail-flags-render",
+   "result": "not-run",
+   "detail": "RENDER-TOOL-MISSING (helm and kustomize are not installed)"
+  }
+ ],
+ "notes": "The follow-up commits on burn/deferred are 711c01cd6, 375d9b7b7, e7bd976db, 334aace3a and f1b824623, none pushed. Files changed:\n- /home/user/aivo-land/scripts/ci/check-log-pii.mjs\n- /home/user/aivo-land/scripts/ci/__tests__/check-log-pii.test.mjs\n- /home/user/aivo-land/services/data-governance-svc/src/routes/export-jobs.ts\n- /home/user/aivo-land/services/data-governance-svc/src/__tests__/route-log.test.ts\n- /home/user/aivo-land/services/integration-svc/src/routes/lti-dynamic-registration.ts\n- /home/user/aivo-land/services/integration-svc/src/__tests__/route-log.test.ts\n- /home/user/aivo-land/services/recommendation-svc/src/__tests__/apply-persistence-accommodations.test.ts\n- /home/user/aivo-land/services/tutor-svc/tests/agent-session-route.test.ts (adds a planInsertThrows hook to the fake database)\n- /home/user/aivo-land/services/learning-svc/src/routes/sessions.ts\n- /home/user/aivo-land/services/learning-svc/tests/route-log.test.ts\n\nAll of these are lane T files. None is one of lane I's six test files.\n\nMy first commit's scope \"data-governance-svc,integration-svc\" broke the message rule, because a comma is not allowed in the scope. Before any other commit landed, I rewrote my own two newest commits with git commit-tree and an update-ref compare-and-swap. The trees are unchanged; the messages now read fix(services) and fix(ci).\n\nThe scratch database role and database revt_scratch are dropped."
+}

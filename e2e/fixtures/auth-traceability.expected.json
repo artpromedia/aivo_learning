@@ -212,7 +212,7 @@
     {
       "id": "never-stranded.tenant_legacy_only",
       "row": "exchange-contract-live.spec.ts::typed outcome for tenant_legacy_only",
-      "evidenceClass": "HERMETIC",
+      "evidenceClass": "DELEGATED",
       "evidence": [
         {
           "evidenceClass": "HERMETIC",
@@ -229,9 +229,16 @@
           "tests": [
             "tenant_legacy_only emits enum-only properties that survive sanitization"
           ]
+        },
+        {
+          "evidenceClass": "LIVE",
+          "lane": "clerk-exchange",
+          "file": "exchange-contract-live.spec.ts",
+          "tests": [
+            "tenant_legacy_only renders the legacy-door card with retained note"
+          ]
         }
-      ],
-      "deploymentGap": "Legacy-pinned Clerk tenant journey not driven by J15/J16."
+      ]
     },
     {
       "id": "never-stranded.account_deactivated",
@@ -404,37 +411,32 @@
     {
       "id": "review-and-lifecycle.legacy",
       "row": "exchange-contract-live.spec.ts::tenant_legacy_only renders the legacy-door card with retained note",
-      "evidenceClass": "HERMETIC",
+      "evidenceClass": "LIVE",
       "evidence": [
         {
-          "evidenceClass": "HERMETIC",
-          "lane": "auth-hermetic",
-          "file": "apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx",
+          "evidenceClass": "LIVE",
+          "lane": "clerk-exchange",
+          "file": "exchange-contract-live.spec.ts",
           "tests": [
-            "tenant_legacy_only"
+            "tenant_legacy_only renders the legacy-door card with retained note"
           ]
         }
-      ],
-      "deploymentGap": "Legacy-pinned Clerk tenant journey not driven by J15/J16."
+      ]
     },
     {
       "id": "learner-memory",
       "row": "exchange-contract-live.spec.ts::chooser on first device; restored + note on return; revocation falls back",
-      "evidenceClass": "HERMETIC",
+      "evidenceClass": "LIVE",
       "evidence": [
         {
-          "evidenceClass": "HERMETIC",
-          "lane": "auth-hermetic",
-          "file": "apps/web/src/lib/auth/__tests__/context-memory.test.ts",
+          "evidenceClass": "LIVE",
+          "lane": "clerk-exchange",
+          "file": "exchange-contract-live.spec.ts",
           "tests": [
-            "round-trips learnerId + tenantId under the per-adult key",
-            "stores IDs only — no name field ever lands in the value",
-            "is scoped per adult — another adult reads nothing",
-            "round-trips once, then reads null (cleared on first read)"
+            "chooser on first device; restored + note on return; revocation falls back"
           ]
         }
-      ],
-      "deploymentGap": "Two-learner chooser/restore/revocation live seam required; storage unit tests do NOT prove revocation."
+      ]
     },
     {
       "id": "a11y-states",
@@ -461,7 +463,7 @@
           ]
         }
       ],
-      "deploymentGap": "Per-state browser axe and measured 44px targets not proven by jsdom focus/live-region assertions."
+      "deploymentGap": "Isolated browser harness e2e/tests/staging/exchange-fault-isolated.spec.ts (STAGING_EXCHANGE_FAULT_ISOLATED=1) pending deployed execution for per-state axe + measured 44px targets."
     },
     {
       "id": "analytics-allowlist",

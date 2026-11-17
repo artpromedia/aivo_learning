@@ -1,0 +1,156 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane I's nine T3 commits (0ae9c2eb2, 61fd7b8b1, 985792dd2, f16136a0f, 7c5dea902, fe8a19416, 0a85f6918, 760c2f8d1, e277ac415) and the CI wiring lane U added afterwards (9c2212d45). Eight of the suite items are closed as reported, and billing-svc ops-recovery really was already isolated in c833ede91. On a fresh scratch PostgreSQL 16 database, node scripts/ci/reused-db-twice.mjs passed all 9 suites twice in a row (about 97 s, exit 0).\n\nI put the old code back for two items to check their tests. With the old admin-operations.ts the TTL case fails (\"expected true to be false\"), so that test does catch the bug. For the web lock check, I held a real consent-decision advisory lock in psql (including one whose hash key is negative) and the new scoped query counted it, so the check is not empty.\n\nI found one gap in the family-svc fix. The suite now deletes its own rows, but its runFor helper still ran the parse runner over every due job in the whole database. A job left due by another family-svc suite or by a killed run was parsed through this suite's stub and got a draft that no one cleans up, and more than 50 such jobs made runFor throw. I fixed it in ff42771cd. This is a small product change: runOneParseJob takes an optional tenantIds scope, and without it the runner behaves as before. The suite now passes its own tenants to every runner call. A new case fails on the old runner and passes on the new one, two runs in a row on one database pass 11/11, and family-svc type-checking passes.\n\nThe step lane U added runs exactly `node scripts/ci/reused-db-twice.mjs` in db-certification-learning, which has DATABASE_URL and the postgres superuser. The script's own self-test still does not run in any CI step. pnpm rbac:audit, audit-trail:audit and check-log-pii all pass. The scratch database, the web database and the role I created are dropped.",
+ "items": [
+  {
+   "id": "T3/assessment-svc n5-document-retention",
+   "state": "closed",
+   "what": "Confirmed. Storage keys are unique per run. The after() hook deletes erasure fences, documents, learners, users and tenants, and only for the tenants and subjects this run created. Two runs in a row passed 4/4.",
+   "commits": [
+    "0ae9c2eb2"
+   ]
+  },
+  {
+   "id": "T3/engagement-svc bx04-review-fixes",
+   "state": "closed",
+   "what": "Confirmed. NODE_ENV is now deleted when it was unset at the start, instead of being set to the string \"undefined\". Cleanup is limited to this run's random tenants, learners and quests. Two runs passed 12/12.",
+   "commits": [
+    "61fd7b8b1"
+   ]
+  },
+  {
+   "id": "T3/family-svc sca-ingestion-parse-jobs",
+   "state": "closed",
+   "what": "Lane I's cleanup and per-run names are correct, but the suite's runner still claimed due parse jobs from every tenant, so jobs left by other suites or by a killed run went through the stub and got drafts no one cleaned up. Follow-up ff42771cd adds an optional ParseRunOptions.tenantIds scope to runOneParseJob (left out, it claims any due job as before) and scopes the suite to its own tenants. A new case checks that a foreign job is left alone: it fails on the old runner and passes on the new one. Two runs in a row passed 11/11. This is above the manifest's minCases of 10, which is a minimum, so nothing else needed changing.",
+   "commits": [
+    "985792dd2",
+    "ff42771cd"
+   ],
+   "remains": "Empty per-tenant folders stay under the gitignored data/syllabi (the stored files themselves are deleted). Other family-svc suites (weekly-plan-recovery, curriculum-alignment-lifecycle, bx06-objective-mapping) still call the runner without a scope. They are outside this lane."
+  },
+  {
+   "id": "T3/learning-svc cross-domain-governance",
+   "state": "closed",
+   "what": "Confirmed. The relation key is per run, the lease-expiry update is limited to this run's key, other suites' reviewers are switched back on in finally, and cleanup is limited to this run's tenants, content keys and reviewer tags. Two runs passed 5/5.",
+   "commits": [
+    "f16136a0f"
+   ],
+   "remains": "While the review-queue cases run, they still switch off every reviewer in the database (as the old code did). A run that is killed mid-case leaves them switched off."
+  },
+  {
+   "id": "T3/packages/db admin-operations idempotency TTL",
+   "state": "closed",
+   "what": "Confirmed. Every production caller passes requestedAt as the current wall-clock time or leaves it out: identity-svc, admin-svc content-sufficiency and school-deployments (their now() defaults to new Date()), and reports-svc role-exports. With the old admin-operations.ts put back, the pinned-clock case fails (\"expected true to be false\"); it passes on the new code. Two runs passed 14/14.",
+   "commits": [
+    "7c5dea902"
+   ],
+   "remains": "The two fixed tenants stay on purpose, because the append-only admin_audit_log references them."
+  },
+  {
+   "id": "T3/web consent-decision-authority.pg.test.ts:227-228",
+   "state": "closed",
+   "what": "Confirmed. The query uses the same two-key form as consent.ts:235 (classid = hashtext('aivo.web.consent_decision'), objsubid 2). In psql it counted a real held lock, including one with a negative hash key, so the check still requires zero locks without being empty. Two runs passed 5/5.",
+   "commits": [
+    "fe8a19416"
+   ]
+  },
+  {
+   "id": "T3/admin-svc lead-intake-backfill-recovery",
+   "state": "closed",
+   "what": "Confirmed. The contactSubmissionIds scope is applied in the only scan in backfillIntakeLeads, an empty list matches nothing, and leaving it out keeps the old behaviour. The out-of-scope assertion would fail on the old code, because the unscoped scan fills the foreign receipt's fingerprint. Two runs passed 2/2.",
+   "commits": [
+    "0a85f6918"
+   ]
+  },
+  {
+   "id": "T3/admin-svc seats",
+   "state": "closed",
+   "what": "Confirmed. Reads use the route's q filter on this run's names, and cleanup is limited to this run's tenant ids. Two runs passed 5/5.",
+   "commits": [
+    "760c2f8d1"
+   ],
+   "remains": "One tenant row per run stays, because the append-only admin_audit_log references it."
+  },
+  {
+   "id": "T3/billing-svc ops-recovery",
+   "state": "already-fixed",
+   "what": "Confirmed already isolated since it was created. Two runs passed 3/3.",
+   "commits": [
+    "c833ede91"
+   ]
+  },
+  {
+   "id": "T3/CI proof scripts/ci/reused-db-twice.mjs",
+   "state": "partly-closed",
+   "what": "The script is correct. Failed, killed, timed-out and empty runs, and runs with unequal test counts, all exit 1; it has no arguments and masks passwords. Its self-test passes 8/8, and the full run on a fresh database passed. Lane U has since wired the step in 9c2212d45: it runs exactly `node scripts/ci/reused-db-twice.mjs` in the required db-certification-learning job (postgres:16, DATABASE_URL in the job env, superuser so it can create the web database).",
+   "commits": [
+    "e277ac415",
+    "9c2212d45"
+   ],
+   "remains": "Lane U still needs to run node --test scripts/ci/__tests__/reused-db-twice.test.mjs in a CI self-test step. No workflow and no package.json glob covers it today. The step has not yet run on a GitHub-hosted runner."
+  }
+ ],
+ "corrections": [
+  "The family-svc item was not fully closed. Cleanup covered only the suite's own rows; its runner still parsed other tenants' due jobs through the stub, leaving drafts no one cleaned up, and could throw once more than 50 such jobs were due. Fixed in ff42771cd: an optional tenantIds scope on runOneParseJob, plus a new test that fails on the old code. The suite now has 11 cases.",
+  "The CI proof item's \"remains\" is out of date. Lane U wired the step in 9c2212d45. What is still missing is running the self-test scripts/ci/__tests__/reused-db-twice.test.mjs in CI."
+ ],
+ "newItems": [
+  "family-svc weekly-plan-recovery.test.ts:638, curriculum-alignment-lifecycle.test.ts (lines 340, 347, 402, 532) and bx06-objective-mapping.test.ts:897 call runOneParseJob with no scope. On a shared or reused database they claim other suites' due parse jobs. weekly-plan-recovery runs the clock hours ahead, so it also claims jobs that are still in backoff. They could now pass tenantIds (added in ff42771cd). This is outside lane I's files.",
+  "The self-test scripts/ci/__tests__/reused-db-twice.test.mjs is not run by any CI step (lane U)."
+ ],
+ "unproven": [
+  "The reused-db-twice step has not run on a GitHub-hosted runner. It has only run locally, with PostgreSQL 16 and Node 22.23.4.",
+  "In CI, creating the web database relies on the job's postgres role having CREATEDB and on psql being on PATH. Lane U's step fails with an error if psql is missing."
+ ],
+ "checks": [
+  {
+   "command": "node scripts/ci/reused-db-twice.mjs (fresh scratch DB revi_t3, superuser role)",
+   "result": "pass",
+   "detail": "9/9 suites passed 2 runs each in about 97 s. db/admin-operations shows 1 skipped: its describe.runIf(!url) placeholder."
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/reused-db-twice.test.mjs",
+   "result": "pass",
+   "detail": "8/8"
+  },
+  {
+   "command": "vitest admin-operations TTL case with the pre-7c5dea902 admin-operations.ts put back",
+   "result": "pass",
+   "detail": "Fails as intended (expected true to be false); file restored"
+  },
+  {
+   "command": "psql: hold a consent-decision advisory lock (including a negative hashtext key) and run the new scoped pg_locks query",
+   "result": "pass",
+   "detail": "Counts 1, so the check is not empty"
+  },
+  {
+   "command": "family-svc sca-ingestion-parse-jobs twice on one reused DB (after ff42771cd)",
+   "result": "pass",
+   "detail": "11/11 both runs"
+  },
+  {
+   "command": "family-svc sca-ingestion-parse-jobs with HEAD's curriculum-parse.ts put back",
+   "result": "pass",
+   "detail": "The new T3 case fails as intended (the foreign job was claimed); file restored"
+  },
+  {
+   "command": "npx tsc --noEmit -p services/family-svc",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings across 711 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "PASS; 2 P2 findings, which predate this round"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  }
+ ],
+ "notes": "The follow-up commit ff42771cd changes services/family-svc/src/lib/curriculum-parse.ts, a product file outside lane I's test files. No lane owns it: lane Q's family-svc scope is only the curriculum delete route. The change is small, and without the new option the runner behaves exactly as before. I committed with explicit pathspecs only and pushed nothing. Lane U's 9c2212d45 was reviewed only to check how the step is wired. The scratch databases revi_t3 and revi_t3_reused_web and the role revi_t3 are dropped, and the password file is deleted."
+}

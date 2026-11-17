@@ -25,13 +25,13 @@
     "perApp": {
       "web": {
         "routes": 378,
-        "apis": 290,
+        "apis": 291,
         "controls": 735
       },
       "platform-admin": {
         "routes": 81,
         "apis": 17,
-        "controls": 705
+        "controls": 707
       },
       "help-center": {
         "routes": 15,
@@ -46,9 +46,9 @@
     },
     "repo": {
       "routes": 474,
-      "apis": 317,
+      "apis": 318,
       "screens": 108,
-      "controls": 1806
+      "controls": 1808
     }
   },
   "routes": [
@@ -12756,6 +12756,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getWebhooksWithMeta",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/settings/webhooks",
+            "store": "services/admin-svc"
+          },
+          {
             "name": "markAllPlatformNotificationsRead",
             "kind": "mutation",
             "wire": "bff-service",
@@ -12809,6 +12817,14 @@
             "wire": "bff-service",
             "method": "PUT",
             "path": "admin/api/admin-svc/me/notification-prefs",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "updateWebhookStatus",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "PATCH",
+            "path": "admin/api/admin-svc/settings/webhooks/*",
             "store": "services/admin-svc"
           }
         ]

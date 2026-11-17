@@ -585,10 +585,18 @@ export interface WebhookRow {
   lastDelivery: string | null;
 }
 
+export interface WebhookDeliveryRow {
+  id: string;
+  webhookId: string;
+  event: string;
+  responseStatus: number | null;
+  deliveredAt: string;
+}
+
 export interface IntegrationRow {
   provider: string;
   kind: "rostering" | "lms" | "sis" | "sso";
-  status: "connected" | "disconnected" | "error";
+  status: "connected" | "disconnected" | "error" | "unknown";
   lastSync: string | null;
 }
 

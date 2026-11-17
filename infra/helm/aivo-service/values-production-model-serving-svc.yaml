@@ -23,12 +23,13 @@
 #     (aivo-ml-campaign on a RunPod training pod) has no path here by design —
 #     it needs a reviewed ingress (HOLD; INFERENCE_SECURITY_RUNBOOK.md §9).
 #   * default-deny egress; explicit allowances ONLY for cluster DNS, the
-#     registry database (CloudNativePG pods of this namespace), the inference
-#     replicas' proxy port in the model-plane namespace, the OTel collector and
-#     the in-cluster identity issuer. The ONLY ipBlock is the db1 registry
-#     host on 5432 (egress.externalDatabaseHost: one private /32, validated by
-#     the chart and the render gate); forbidIpBlockEgress refuses any other,
-#     so a hosted-provider CIDR cannot be re-added by a values edit.
+#     registry database (CloudNativePG pods of this namespace plus the one
+#     private db1 host on TCP 5432), the inference replicas' proxy port in the
+#     model-plane namespace, the OTel collector and the in-cluster identity
+#     issuer. The db1 exception is emitted only from the chart's validated
+#     single-private-IPv4 externalDatabaseHost value; forbidIpBlockEgress still
+#     rejects arbitrary ipBlock rules, so a hosted-provider CIDR cannot be
+#     re-added by a values edit.
 #   * the code half (AIVO_MODEL_EGRESS_ALLOWLIST, egress.py) names the same
 #     runtime hosts, so a CNI gap cannot silently reopen egress.
 #
@@ -38,8 +39,7 @@
 #   model plane        aivo-model-serving   (infra/k8s/overlays/model-serving/production)
 #   training runner    Jobs from infra/k8s/training-campaign-job.yaml in aivo-ml
 #                      (label app.kubernetes.io/name=training-campaign-runner)
-#   database           db1 10.0.0.1 today (egress.externalDatabaseHost); target: CNPG
-#                      cluster aivo-prod-pg in aivo-prod (infra/terraform/envs/production)
+#   database           CNPG cluster aivo-prod-pg in aivo-prod (infra/terraform/envs/production)
 #   telemetry          otel-collector in `monitoring` (OTEL_EXPORTER_OTLP_ENDPOINT in
 #                      values-<env>.yaml; the render gate asserts the egress peer
 #                      namespace equals that host's namespace)
@@ -49,12 +49,11 @@
 #                      address; NOT `monitoring`. Set below as networkPolicy.
 #                      metricsScrape.namespace; the render gate asserts equality
 #                      with the PrometheusRule namespace
-# DATABASE_URL names the db1 host outside the cluster (docs/devops/
-# server-inventory.md), so egress.externalDatabaseHost below admits that one
-# address on 5432. Without it the registry is UNAVAILABLE (fail closed,
-# visible): Deploy — Production #120 (2026-11-16) could not install the
-# release for that reason. Any other ipBlock stays refused by
-# forbidIpBlockEgress.
+# Production DATABASE_URL still points at db1 (10.0.0.1:5432), verified from a
+# running production service on 2026-11-15. Deploy — Production #43773286332
+# confirmed that model-serving-svc could not read its registry without this
+# narrow exception. The host value below emits only 10.0.0.1/32:5432; remove it
+# when production DATABASE_URL moves to the in-cluster aivo-prod-pg-rw service.
 #
 # NOTE: model-serving-svc IS a ci/components.json component (added with the
 # Day-One handoff), so the pipeline builds it and this file is its live deploy
@@ -303,13 +302,6 @@ networkPolicy:
     dnsNamespace: kube-system
     dnsPodLabels:
       k8s-app: kube-dns
-    # Deploy — Production #120 (2026-11-16): DATABASE_URL names db1 (10.0.0.1,
-    # docs/devops/server-inventory.md); aivo-prod-pg is not provisioned, so
-    # every registry connect was refused, /readyz answered 503
-    # (registry-database-unreachable) and the first install timed out. The
-    # same happened on staging (Deploy — Staging #904) and was repaired the
-    # same way. Remove once DATABASE_URL points at aivo-prod-pg-rw
-    # (infra/terraform/envs/production).
     externalDatabaseHost: "10.0.0.1"
     rules:
       # Registry database: model_deployment_bindings lives in the CNPG cluster

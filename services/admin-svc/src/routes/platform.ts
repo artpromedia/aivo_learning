@@ -1750,6 +1750,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         freshCount: number;
         staleCount: number;
         neverSyncedCount: number;
+        notTrackedCount: number;
         instructional: {
           enabledConnections: number;
           freshCount: number;
@@ -1767,6 +1768,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         freshCount: 0,
         staleCount: 0,
         neverSyncedCount: 0,
+        notTrackedCount: 0,
         instructional: { enabledConnections: 0, freshCount: 0, staleCount: 0, neverSyncedCount: 0 },
       });
       const now = Date.now();
@@ -1777,6 +1779,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         health: string,
         lastSuccess: Date | null,
         instructionalState?: { enabled: boolean; lastSuccess: Date | null },
+        options?: { freshnessTracked?: boolean },
       ) => {
         const agg = byProvider.get(providerId) ?? emptyAgg(providerId, kind);
         agg.connections += 1;
@@ -1786,8 +1789,12 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         }
         // Freshness is judged PER CONNECTION, and only for connections that
         // claim to be live — a disconnected/error row is already unhealthy.
+        // SIS rows carry no sync-log linkage here, so they bump notTrackedCount
+        // instead of neverSyncedCount (I06).
         if (health === "connected") {
-          if (lastSuccess == null) agg.neverSyncedCount += 1;
+          if (options?.freshnessTracked === false) {
+            agg.notTrackedCount += 1;
+          } else if (lastSuccess == null) agg.neverSyncedCount += 1;
           else if (isFresh(lastSuccess)) agg.freshCount += 1;
           else agg.staleCount += 1;
           if (instructionalState?.enabled) {
@@ -1860,7 +1867,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         for (const row of sisRows) {
           const providerId = String(row.vendor).toLowerCase();
           const mapped = SIS_STATUS[String(row.status).toLowerCase()] ?? "unknown";
-          bump(providerId, VENDOR_KIND[providerId] ?? "sis", mapped, null);
+          bump(providerId, VENDOR_KIND[providerId] ?? "sis", mapped, null, undefined, { freshnessTracked: false });
         }
       } catch (err) {
         logger.error({ err: String(err) }, "fleet integrations read failed");
@@ -1899,6 +1906,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
             freshCount: agg.freshCount,
             staleCount: agg.staleCount,
             neverSyncedCount: agg.neverSyncedCount,
+            notTrackedCount: agg.notTrackedCount,
             instructional: agg.instructional,
             // Back-compat fields for older clients.
             status: health === "connected" || health === "stale" || health === "degraded" ? "connected" : health === "error" ? "error" : "disconnected",

@@ -120,8 +120,17 @@ export const DATA_CATALOG: DataClass[] = [
     dataClass: "integration_rostering",
     owningService: "integration-svc",
     sensitivity: "moderate",
-    description: "SIS/LMS roster sync records and external IDs.",
+    description: "SIS/LMS roster sync records, external user links, and OAuth metadata.",
     defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
+    dataClass: "classroom_sync_records",
+    owningService: "integration-svc",
+    sensitivity: "high",
+    description:
+      "Subject-linked Classroom Sync assignments, submissions, instructional queue, and LMS passback attempts.",
+    defaultRetentionDays: 1095,
     erasable: true,
   },
   {
