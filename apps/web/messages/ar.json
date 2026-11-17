@@ -1,4 +1,5 @@
 {
+  "learnerStage": { "exit": "حفظ وخروج", "help": "مساعدة", "next": "التالي" },
   "teachingRuntime": {
     "pictureChosenForYou": "اخترنا لك صورة.",
     "resumeOutcomeNotResumed": "تعذّر استئناف ذلك الدرس، لذا أصبح درس جديد جاهزًا.",

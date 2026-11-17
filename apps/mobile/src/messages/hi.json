@@ -1,4 +1,5 @@
 {
+  "learnerStage": { "exit": "सहेजें और बाहर निकलें", "help": "मदद", "next": "अगला" },
   "teachingRuntime": {
     "pictureChosenForYou": "आपके लिए एक तस्वीर चुनी गई है।",
     "resumeOutcomeNotResumed": "हम वह पाठ फिर से शुरू नहीं कर पाए, इसलिए नया पाठ तैयार है।",

@@ -1,4 +1,5 @@
 {
+  "learnerStage": { "exit": "保存并退出", "help": "帮助", "next": "下一步" },
   "teachingRuntime": {
     "pictureChosenForYou": "已为你选择图片。",
     "resumeOutcomeNotResumed": "无法继续之前的课程，新的课程已准备好。",

@@ -1,5 +1,9 @@
 "use client";
 
+import { LearnerStageFrame } from "../stage/LearnerStageFrame";
+import { StageAction } from "../stage/StageAction";
+import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
+
 /**
  * LessonShellClient, the learner-facing Adaptive Lesson Shell (design
  * handoff specs/01/03/04). One shell, 14 tutor skins: identity arrives as
@@ -12,7 +16,7 @@ import { GoalCard } from "./GoalCard";
 import { ContractSidecar, contractSidecarEnabled } from "./ContractSidecar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
 import { isRenderableTeachingSegment, type ResponseMethod } from "@aivo/lesson-shell/client";
@@ -146,6 +150,7 @@ function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; ch
 }
 
 export interface LessonShellClientProps {
+  learnerStageV1?: boolean;
   learnerId: string;
   scoringActor?: { actorId: string; actorRole?: string; tenantId: string };
   tutorSlug: string;
@@ -202,8 +207,18 @@ export function LessonShellClient({
   intakeId,
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
+  learnerStageV1 = false,
 }: LessonShellClientProps) {
+  const [stageEnabled, setStageEnabled] = React.useState(learnerStageV1);
+  React.useEffect(() => {
+    let live = true;
+    const refresh = () => { void getLearnerStageEnabled().then((enabled) => { if (live) setStageEnabled(enabled); }); };
+    const timer = window.setInterval(refresh, 30_000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, []);
   const t = useTranslations("learner.lesson");
+  const tFrame = useTranslations("learnerStage");
+  const locale = useLocale();
   const tTeachingRuntime = useTranslations("teachingRuntime");
   const tStage = useTranslations("learner.stage");
   const td03 = useTranslations("redteamD03");
@@ -1122,7 +1137,7 @@ export function LessonShellClient({
       {/* visualsFirst accommodation OR applied visual re-presentation:
           pictures lead, never gated behind text. */}
       {visualsLead && visualBlock}
-      {promptText && !isStageStep && (
+      {!stageEnabled && promptText && !isStageStep && (
         <div className="mt-4">
           <TutorPromptBubble
             tutor={tutor}
@@ -1295,7 +1310,7 @@ export function LessonShellClient({
           say can never be silently dropped; welcome steps have no agent. */}
       {step.kind !== "welcome" && <AgentSayBubble text={view.agentSay} tutor={tutor} />}
 
-      {view.awaitingNext && step.kind !== "welcome" && (
+      {!stageEnabled && view.awaitingNext && step.kind !== "welcome" && (
         <ShellNextButton
           label={t("next")}
           largeText={largeText}
@@ -1334,6 +1349,18 @@ export function LessonShellClient({
           : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
       }}
     >
+      {stageEnabled ? <LearnerStageFrame
+        minimumTarget={shellPresentation.vars.hitTarget}
+        preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: reducedMotion, soundEnabled: !sound.muted, hapticsEnabled: false, dir: locale === "ar" ? "rtl" : "ltr" }}
+        onEvent={(event) => { if (event.type === "EXIT_REQUESTED") void handleExit(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }}
+        slots={{
+          prompt: promptText || lesson.title,
+          exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
+          workspace: <>{offlineBanner}{resumedBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
+          coach: <><LessonHeader embedded tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{view.awaitingNext && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}</>,
+        }}
+      /> : <>
       <LessonHeader
         tutor={tutor}
         lessonTitle={lesson.title}
@@ -1476,6 +1503,7 @@ export function LessonShellClient({
         </div>
       </div>
 
+      </>}
       {/* W2 §4.8 AAC quick words: for the Non-Verbal profile, and for any
           learner who chose the AAC board as their way to answer (D1). */}
       {(shellPresentation.showAacStrip || view.responseMethod === "aac") && (
@@ -1494,6 +1522,7 @@ export function LessonShellClient({
 
       {/* W2 §4.7, the ONE consolidated Support control (FAB → panel/sheet). */}
       <SupportTray
+        externalTriggerId={stageEnabled ? "stage-action-help" : undefined}
         tutor={tutor}
         presentation={shellPresentation}
         open={supportOpen}

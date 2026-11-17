@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { StageLayoutContext } from "./stage/StageLayoutContext";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Menu, ShieldCheck, LogOut, Settings, UserRound } from "lucide-react";
@@ -74,6 +75,7 @@ export function LearnerAppShell({
   // The lesson shell owns the whole frame: app navigation hides during a
   // session (Save and exit is the way out; focus protection stays intact).
   const pathname = usePathname();
+  const [stageOnly, setStageOnly] = React.useState(false);
   // Tested on the LOGICAL path: a locale-prefixed URL ("/es/learner/stage/…") must hide
   // navigation and the language picker mid-session exactly like the unprefixed one.
   const { path: logicalPath } = stripLocalePrefix(pathname || "/");
@@ -113,13 +115,14 @@ export function LearnerAppShell({
 
   return (
     <LearnerPresentationContext.Provider value={presentation}>
+      <StageLayoutContext.Provider value={setStageOnly}>
       <div
         className={`${getLearnerShellThemeClasses(workspaceTheme)} font-rounded text-ink ${
           bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
         }`}
         style={bottomNavVisible ? { height: "100dvh" } : undefined}
       >
-        <header className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-3 py-4 sm:px-8">
+        <header style={stageOnly && inSession ? { display: "none" } : undefined} className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-3 py-4 sm:px-8">
           <div className="flex items-center gap-3.5">
             {!bottomNavVisible && (
               <Link
@@ -205,6 +208,7 @@ export function LearnerAppShell({
           />
         )}
       </div>
+      </StageLayoutContext.Provider>
     </LearnerPresentationContext.Provider>
   );
 }

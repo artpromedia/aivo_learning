@@ -2,7 +2,7 @@ import { registerFallbackForContentBand } from "@aivo/learner-ui/presentation";
 import { readUsableTheme } from "@mobile/lib/teachingPlanTheme";
 import * as React from "react";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -12,6 +12,7 @@ import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { LEARNER_STAGE_TOKENS as STAGE } from "@aivo/design-tokens";
 import { VoiceUnavailableNotice } from "@mobile/components/VoiceUnavailableNotice";
 import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
 import { isTaskSupportSchema, readAloudPermitted } from "@/lib/comprehension-language/contract";
@@ -57,6 +58,10 @@ import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
+import { LearnerStageFrame } from "@mobile/components/learner-stage/LearnerStageFrame.native";
+import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
+import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
+import type { StagePreferences } from "../../../../packages/stage-ui/src/learner-stage-types";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
@@ -177,6 +182,15 @@ function LessonTutorStage() {
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
+  const tFrame = useTranslations("learnerStage");
+  const [stageEnabled, setStageEnabled] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    const refresh = () => { void getLearnerStageEnabled().then((enabled) => { if (live) setStageEnabled(enabled); }); };
+    refresh();
+    const timer = setInterval(refresh, 30_000);
+    return () => { live = false; clearInterval(timer); };
+  }, [currentUser?.userId]);
   const tTeachingRuntime = useTranslations("teachingRuntime");
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
@@ -668,6 +682,7 @@ function LessonTutorStage() {
   );
 
   let body: React.ReactNode;
+  let stageCoach: React.ReactNode = header;
   if (session.status === "loading") {
     body = (
       <View style={s.gate}>
@@ -1020,7 +1035,7 @@ function LessonTutorStage() {
         ) : null
     ) : null;
     const promptCard =
-      step.kind !== "welcome" && !workbenchStep && stepPrompt ? (
+      !stageEnabled && step.kind !== "welcome" && !workbenchStep && stepPrompt ? (
         <PromptCard
           tutor={shellTutor}
           stageKey={step.stage}
@@ -1150,7 +1165,7 @@ function LessonTutorStage() {
           // W2 §4.6 retry card: "Try a hint" advances the REAL server ladder.
           onTryHint={() => void session.stuck()}
         />
-        {session.awaitingNext ? (
+        {session.awaitingNext && !stageEnabled ? (
           // P04: the layout-neutral wrapper carries an answer-free marker
           // that THIS Next finishes the lesson (the server's verdict said
           // completed) — same bounds as the button, so the device lanes can
@@ -1223,9 +1238,10 @@ function LessonTutorStage() {
         onKeepGoing={agentOffer === "break" ? session.declineAgentBreak : session.declineAgentEndEarly}
       />
     ) : null;
+    stageCoach = <>{header}<LessonLiveRail step={session.step} lesson={session.lesson} tutor={shellTutor} renderProfile={session.renderProfile} aacSlot={aacStrip} /></>;
     body = (
-      <View style={[s.composition, compact ? s.compositionCompact : s.compositionWide]}>
-        <View
+      <View style={[s.composition, stageEnabled || compact ? s.compositionCompact : s.compositionWide]}>
+        {!stageEnabled && <View
           key="rail"
           style={[s.railSlot, expanded && shellPresentation.stageUi === "side" ? s.railCol : null]}
         >
@@ -1237,8 +1253,8 @@ function LessonTutorStage() {
               started={session.step?.kind !== "welcome"}
             />
           ) : null}
-        </View>
-        <View key="main" style={[s.mainSlot, compact ? s.mainCompact : s.mainWide]}>
+        </View>}
+        <View key="main" style={[s.mainSlot, stageEnabled || compact ? s.mainCompact : s.mainWide]}>
           {bridgeReturn}
           {promptCard}
           {supportsStrip}
@@ -1247,7 +1263,7 @@ function LessonTutorStage() {
           {feedback}
           {sayBubble}
         </View>
-        <View key="aside" style={[s.asideSlot, compact ? s.asideCompact : s.asideWide]}>
+        {!stageEnabled && <View key="aside" style={[s.asideSlot, compact ? s.asideCompact : s.asideWide]}>
           {compact ? (
             aacStrip
           ) : (
@@ -1262,7 +1278,7 @@ function LessonTutorStage() {
               />
             </>
           )}
-        </View>
+        </View>}
         {chat}
         {offerSheet}
       </View>
@@ -1397,7 +1413,7 @@ function LessonTutorStage() {
           {te(engagementStatusKey)}
         </Text>
       ) : null}
-      {header}
+      {!stageEnabled && header}
       {/* D05 §16 progress rows (warm-up / assignment n of m), server values. */}
       <AssignmentProgress progress={session.entryProgress} t={t} />
       {/* Honest language state (D9): the server tells prepare which locale it
@@ -1462,7 +1478,14 @@ function LessonTutorStage() {
       {scratchSheet}
     </>
   );
-  return (
+  const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
+  return stageEnabled && inLesson ? <LearnerStageFrame preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
+    prompt: <Text style={{ fontFamily: "DMSans_400Regular", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
+    workspace: column,
+    coach: stageCoach,
+    exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
+    actions: <><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}</>,
+  }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}
       revealEnd={inLesson && session.awaitingNext}

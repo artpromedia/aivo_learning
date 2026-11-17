@@ -118,6 +118,20 @@ const block = (selector, entries) => {
 };
 
 const cssBlocks = [block(":root", flatten(tokens.root))];
+const stage = tokens.learnerStage;
+const stageDimensions = Object.fromEntries(
+  ["geometry", "type", "motion"].flatMap((group) =>
+    Object.entries(stage[group]).map(([name, value]) => [
+      `stage-${group}-${name}`,
+      typeof value === "number" ? `${value}${group === "motion" ? "ms" : "px"}` : value,
+    ]),
+  ),
+);
+cssBlocks.push(block('[data-learner-stage]', flatten(stageDimensions)));
+for (const [theme, palette] of Object.entries(stage.themes)) {
+  cssBlocks.push(block(`[data-learner-stage][data-theme="${theme}"]`, flatten({ "stage-color": palette })));
+}
+cssBlocks.push('[data-learner-stage][data-quiet="true"] { --stage-motion-press: 0ms; --stage-motion-panel: 0ms; }');
 for (const [selector, overrides] of Object.entries(tokens.selectors ?? {})) {
   cssBlocks.push(block(selector, flatten(overrides)));
 }
@@ -170,6 +184,7 @@ const tsOut =
   `${banner("native + web var map + admin")}\n` +
   `/* eslint-disable */\n` +
   `export const NATIVE_TOKENS = ${serialize(nativeResolved)} as const;\n\n` +
+  `export const LEARNER_STAGE_TOKENS = ${serialize(stage)} as const;\n\n` +
   `/** Every :root custom property with its literal value — used by the parity tests\n` +
   ` *  that prove web CSS and native TS render the same colour. */\n` +
   `export const WEB_VARS: Readonly<Record<string, string>> = ${serialize(webResolved)};\n\n` +

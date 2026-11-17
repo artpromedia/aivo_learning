@@ -1,4 +1,5 @@
 import styles from "@/app/learner/inner-pages.module.css";
+import { learnerStageEnabled } from "@/server/services/learner-stage-config";
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser, getSession } from "@/lib/auth/session";
@@ -61,6 +62,7 @@ export default async function TutorStagePage({
   const targetGraphSkillId = typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined;
   const lessonShell = (
     <LessonShellClient
+      learnerStageV1={await learnerStageEnabled(session)}
       learnerId={user.id}
       scoringActor={user.tenantId && session ? { actorId: session.impersonator?.userId ?? session.userId, actorRole: user.role, tenantId: user.tenantId } : undefined}
       tutorSlug={tutorId}

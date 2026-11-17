@@ -1396,6 +1396,101 @@
   --teaching-feedback-mark-bg-alpha: 1;
 }
 
+[data-learner-stage] {
+  --stage-geometry-target: 56px;
+  --stage-geometry-earlyPrimary: 64px;
+  --stage-geometry-header: 56px;
+  --stage-geometry-actions: 72px;
+  --stage-geometry-gap: 12px;
+  --stage-geometry-inset: 24px;
+  --stage-geometry-compactInset: 16px;
+  --stage-geometry-wide: 960px;
+  --stage-geometry-tall: 600px;
+  --stage-geometry-workspacePercent: 56px;
+  --stage-geometry-coachPercent: 44px;
+  --stage-geometry-focusWidth: 3px;
+  --stage-geometry-focusOffset: 3px;
+  --stage-type-earlyPrompt: 30px;
+  --stage-type-earlyPromptLine: 36px;
+  --stage-type-earlyBody: 20px;
+  --stage-type-earlyBodyLine: 30px;
+  --stage-type-prompt: 24px;
+  --stage-type-promptLine: 32px;
+  --stage-type-body: 18px;
+  --stage-type-bodyLine: 27px;
+  --stage-type-control: 16px;
+  --stage-type-controlLine: 24px;
+  --stage-motion-press: 90ms;
+  --stage-motion-panel: 180ms;
+  --stage-motion-reduced: 80ms;
+  --stage-motion-easing: cubic-bezier(.2,.8,.2,1);
+}
+
+[data-learner-stage][data-theme="light"] {
+  --stage-color-background: #F4FAFC;
+  --stage-color-card: #FFFFFF;
+  --stage-color-ink: #132B3A;
+  --stage-color-accent: #0B6670;
+  --stage-color-onAccent: #FFFFFF;
+  --stage-color-border: #0B6670;
+  --stage-color-background-rgb: 244 250 252;
+  --stage-color-background-alpha: 1;
+  --stage-color-card-rgb: 255 255 255;
+  --stage-color-card-alpha: 1;
+  --stage-color-ink-rgb: 19 43 58;
+  --stage-color-ink-alpha: 1;
+  --stage-color-accent-rgb: 11 102 112;
+  --stage-color-accent-alpha: 1;
+  --stage-color-onAccent-rgb: 255 255 255;
+  --stage-color-onAccent-alpha: 1;
+  --stage-color-border-rgb: 11 102 112;
+  --stage-color-border-alpha: 1;
+}
+
+[data-learner-stage][data-theme="dark"] {
+  --stage-color-background: #10191F;
+  --stage-color-card: #192A33;
+  --stage-color-ink: #EDF8FA;
+  --stage-color-accent: #6AE3DA;
+  --stage-color-onAccent: #10191F;
+  --stage-color-border: #6AE3DA;
+  --stage-color-background-rgb: 16 25 31;
+  --stage-color-background-alpha: 1;
+  --stage-color-card-rgb: 25 42 51;
+  --stage-color-card-alpha: 1;
+  --stage-color-ink-rgb: 237 248 250;
+  --stage-color-ink-alpha: 1;
+  --stage-color-accent-rgb: 106 227 218;
+  --stage-color-accent-alpha: 1;
+  --stage-color-onAccent-rgb: 16 25 31;
+  --stage-color-onAccent-alpha: 1;
+  --stage-color-border-rgb: 106 227 218;
+  --stage-color-border-alpha: 1;
+}
+
+[data-learner-stage][data-theme="high-contrast"] {
+  --stage-color-background: #000000;
+  --stage-color-card: #FFFFFF;
+  --stage-color-ink: #000000;
+  --stage-color-accent: #FFDD55;
+  --stage-color-onAccent: #000000;
+  --stage-color-border: #000000;
+  --stage-color-background-rgb: 0 0 0;
+  --stage-color-background-alpha: 1;
+  --stage-color-card-rgb: 255 255 255;
+  --stage-color-card-alpha: 1;
+  --stage-color-ink-rgb: 0 0 0;
+  --stage-color-ink-alpha: 1;
+  --stage-color-accent-rgb: 255 221 85;
+  --stage-color-accent-alpha: 1;
+  --stage-color-onAccent-rgb: 0 0 0;
+  --stage-color-onAccent-alpha: 1;
+  --stage-color-border-rgb: 0 0 0;
+  --stage-color-border-alpha: 1;
+}
+
+[data-learner-stage][data-quiet="true"] { --stage-motion-press: 0ms; --stage-motion-panel: 0ms; }
+
 :root[lang="zh"] {
   --font-display: "Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --font-body-adult: "Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;

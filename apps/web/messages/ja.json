@@ -1,4 +1,5 @@
 {
+  "learnerStage": { "exit": "保存して終了", "help": "ヘルプ", "next": "次へ" },
   "teachingRuntime": {
     "pictureChosenForYou": "あなたに合わせて画像を選びました。",
     "resumeOutcomeNotResumed": "レッスンを再開できなかったため、新しいレッスンを用意しました。",

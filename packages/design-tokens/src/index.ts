@@ -9,7 +9,7 @@
  *
  * Edit tokens.json, then `pnpm --filter @aivo/design-tokens build`.
  */
-export { NATIVE_TOKENS, WEB_VARS, ADMIN_TOKENS, BREAKPOINTS } from "./generated/tokens";
+export { NATIVE_TOKENS, WEB_VARS, ADMIN_TOKENS, BREAKPOINTS, LEARNER_STAGE_TOKENS } from "./generated/tokens";
 export type { AdminTokens } from "./types";
 export type {
   NativeColorTokens,

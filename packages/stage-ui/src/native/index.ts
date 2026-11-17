@@ -1,3 +1,4 @@
+export type * from "../learner-stage-types.js";
 // Native component barrel (used by apps/mobile via @aivo/stage-ui/native)
 export { StageLayout } from "./StageLayout.native.js";
 export { StageContent } from "./StageContent.native.js";

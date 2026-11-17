@@ -1,4 +1,5 @@
 {
+  "learnerStage": { "exit": "Salvar e sair", "help": "Ajuda", "next": "Próximo" },
   "teachingRuntime": {
     "pictureChosenForYou": "Escolhemos uma imagem para você.",
     "resumeOutcomeNotResumed": "Não foi possível retomar essa aula, então uma nova está pronta.",

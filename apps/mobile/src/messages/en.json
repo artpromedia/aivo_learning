@@ -1,4 +1,5 @@
 {
+  "learnerStage": { "exit": "Save & exit", "help": "Help", "next": "Next" },
   "teachingRuntime": {
     "pictureChosenForYou": "Picture chosen for you.",
     "resumeOutcomeNotResumed": "We couldn't resume that lesson, so a new one is ready.",

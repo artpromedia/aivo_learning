@@ -11,6 +11,7 @@ import { FocusStatusChip } from "@/components/learner/focus/FocusStatusChip";
 import { FOCUS_RING, tutorInk } from "./identity";
 
 export interface LessonHeaderProps {
+  embedded?: boolean;
   tutor: TutorShellIdentity;
   lessonTitle: string | null;
   /** Roadmap stage index 0–5. */
@@ -50,6 +51,7 @@ export interface LessonHeaderProps {
  * production invariants kept alongside the prototype's composition.
  */
 export function LessonHeader({
+  embedded,
   tutor,
   lessonTitle,
   stageIndex,
@@ -123,7 +125,7 @@ export function LessonHeader({
           {/* No aria-label: the visible "Save & exit" / "Exit" text IS the
               accessible name (WCAG 2.5.3: an override that reorders the
               words breaks say-what-you-see voice control). */}
-          <button
+          {!embedded && <button
             type="button"
             data-testid="lesson-exit"
             onClick={onExit}
@@ -139,7 +141,7 @@ export function LessonHeader({
           >
             <span className="sm:hidden">{t("exitShort")}</span>
             <span className="hidden sm:inline">{t("saveAndExit")}</span>
-          </button>
+          </button>}
         </div>
       </div>
     </header>

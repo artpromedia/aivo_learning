@@ -1,0 +1,38 @@
+import * as React from "react";
+import { Text, StyleSheet } from "react-native";
+import { render, fireEvent, act } from "@testing-library/react-native";
+import { LearnerStageFrame } from "@mobile/components/learner-stage/LearnerStageFrame.native";
+import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
+import type { StagePreferences } from "../../../../../packages/stage-ui/src/learner-stage-types";
+
+const preferences: StagePreferences = { theme: "high-contrast", band: "early", reducedMotion: true, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: "rtl" };
+test("frame retains prompt, local workspace, persistent actions and exit", () => {
+  const result = render(<LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: <Text>Prompt</Text>, workspace: <Text>Workspace</Text>, coach: <Text>Coach</Text>, exit: <Text>Exit</Text>, actions: <Text>Next</Text> }} />);
+  expect(result.getByTestId("learner-stage-workspace")).toBeTruthy();
+  expect(result.getByTestId("learner-stage-actions")).toBeTruthy();
+  expect(result.getByText("Exit")).toBeTruthy();
+});
+test("empty workspace still has exit and action slots", () => {
+  const result = render(<LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: null, workspace: null, exit: <Text>Exit</Text>, actions: <Text>Retry</Text> }} />);
+  expect(result.getByText("Retry")).toBeTruthy();
+});
+test("one accepted activation remains busy until settled", async () => {
+  let resolve!: () => void;
+  const press = jest.fn(() => new Promise<void>((done) => { resolve = done; }));
+  const result = render(<StageAction preferences={preferences} actionId="next" label="Next" primary onPress={press}>Next</StageAction>);
+  fireEvent.press(result.getByRole("button"));
+  fireEvent.press(result.getByRole("button"));
+  expect(press).toHaveBeenCalledTimes(1);
+  await act(async () => resolve());
+  expect(result.getByRole("button").props.accessibilityState.busy).toBe(false);
+});
+test("error settlement releases the action without blocking help", async () => {
+  const help = jest.fn();
+  const result = render(<><StageAction preferences={preferences} minimumTarget={72} actionId="retry" label="Retry" primary onPress={async () => { throw new Error("offline"); }}>Retry</StageAction><StageAction preferences={preferences} actionId="help" label="Help" onPress={help}>Help</StageAction></>);
+  const retry = result.getByRole("button", { name: "Retry" });
+  expect(StyleSheet.flatten(retry.props.style).minHeight).toBe(72);
+  await act(async () => { await expect(fireEvent.press(retry)).rejects.toThrow("offline"); });
+  expect(result.getByRole("button", { name: "Retry" }).props.accessibilityState.busy).toBe(false);
+  fireEvent.press(result.getByRole("button", { name: "Help" }));
+  expect(help).toHaveBeenCalledTimes(1);
+});

@@ -1,4 +1,5 @@
 {
+  "learnerStage": { "exit": "Speichern und beenden", "help": "Hilfe", "next": "Weiter" },
   "teachingRuntime": {
     "pictureChosenForYou": "Ein Bild wurde für dich ausgewählt.",
     "resumeOutcomeNotResumed": "Wir konnten diese Lektion nicht fortsetzen. Eine neue Lektion ist bereit.",

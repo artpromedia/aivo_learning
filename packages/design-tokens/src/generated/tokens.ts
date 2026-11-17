@@ -991,6 +991,68 @@ export const NATIVE_TOKENS = {
   },
 } as const;
 
+export const LEARNER_STAGE_TOKENS = {
+  geometry: {
+    target: 56,
+    earlyPrimary: 64,
+    header: 56,
+    actions: 72,
+    gap: 12,
+    inset: 24,
+    compactInset: 16,
+    wide: 960,
+    tall: 600,
+    workspacePercent: 56,
+    coachPercent: 44,
+    focusWidth: 3,
+    focusOffset: 3,
+  },
+  type: {
+    earlyPrompt: 30,
+    earlyPromptLine: 36,
+    earlyBody: 20,
+    earlyBodyLine: 30,
+    prompt: 24,
+    promptLine: 32,
+    body: 18,
+    bodyLine: 27,
+    control: 16,
+    controlLine: 24,
+  },
+  motion: {
+    press: 90,
+    panel: 180,
+    reduced: 80,
+    easing: "cubic-bezier(.2,.8,.2,1)",
+  },
+  themes: {
+    light: {
+      background: "#F4FAFC",
+      card: "#FFFFFF",
+      ink: "#132B3A",
+      accent: "#0B6670",
+      onAccent: "#FFFFFF",
+      border: "#0B6670",
+    },
+    dark: {
+      background: "#10191F",
+      card: "#192A33",
+      ink: "#EDF8FA",
+      accent: "#6AE3DA",
+      onAccent: "#10191F",
+      border: "#6AE3DA",
+    },
+    "high-contrast": {
+      background: "#000000",
+      card: "#FFFFFF",
+      ink: "#000000",
+      accent: "#FFDD55",
+      onAccent: "#000000",
+      border: "#000000",
+    },
+  },
+} as const;
+
 /** Every :root custom property with its literal value — used by the parity tests
  *  that prove web CSS and native TS render the same colour. */
 export const WEB_VARS: Readonly<Record<string, string>> = {

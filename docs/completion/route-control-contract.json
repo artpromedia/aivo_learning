@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 378,
-        "apis": 288,
+        "apis": 289,
         "controls": 738
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 474,
-      "apis": 315,
+      "apis": 316,
       "screens": 108,
       "controls": 1809
     }
@@ -8815,6 +8815,12 @@
         },
         {
           "route": "/api/learner/mission",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/learner/stage-config",
           "methods": [
             "GET"
           ]

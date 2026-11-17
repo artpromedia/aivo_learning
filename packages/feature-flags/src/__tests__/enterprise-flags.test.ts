@@ -40,6 +40,7 @@ describe("resolveEnterpriseFlags", () => {
   it("defaults every enterprise flag to false when env is empty", () => {
     const flags = resolveEnterpriseFlags({});
     expect(flags).toEqual({
+      learnerStageV1: false,
       problemSessionLedger: false,
       tutorSurfaceProtocol: false,
       profileRecommendationsV2: false,
