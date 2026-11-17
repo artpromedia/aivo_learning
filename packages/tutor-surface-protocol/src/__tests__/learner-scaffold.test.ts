@@ -3,6 +3,16 @@ import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, LEARNER_FRACT
 import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema } from "../learner-stage-v1.js";
 
 describe("adaptation fixtures", () => {
+  it("allows equal-revision advisory overlays only with explicit nonstructural provenance", () => {
+    const advisory = { ...LEARNER_ADAPTATION_PATCHES[2], revision: 0, provenance: { ...LEARNER_FRACTION_WALKTHROUGH.provenance!, structural: false } };
+    expect(ScaffoldPatchV1Schema.safeParse(advisory).success).toBe(true);
+    for (const invalid of [
+      { ...advisory, workspace: LEARNER_ADAPTATION_SNAPSHOTS[0].workspace },
+      { ...advisory, provenance: { ...advisory.provenance, structural: true } },
+      { ...advisory, provenance: undefined }, { ...advisory, support: "representation" },
+      { ...advisory, baseRevision: 1 },
+    ]) expect(ScaffoldPatchV1Schema.safeParse(invalid).success).toBe(false);
+  });
   it.each(LEARNER_ADAPTATION_SNAPSHOTS)("parses snapshot $ref.problemId", (snapshot) => {
     expect(LearnerSnapshotV1Schema.parse(snapshot)).toEqual(snapshot);
   });

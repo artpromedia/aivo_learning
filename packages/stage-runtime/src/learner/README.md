@@ -68,6 +68,8 @@ but never interrupts an active interaction or submitted attempt.
 
 Dispatch `PATCH_RECEIVED` only after server envelope/asset/policy validation.
 Patches require matching session, problem, base revision and a new patch ID.
+Explicitly nonstructural hint/access overlays without a workspace may retain
+the base revision; they do not consume a structural proposal.
 They queue during evaluation, composition and gestures. `retain` must fit the
 current draft; `map` requires explicit stable-ID mappings; incompatible/`park`
 patches wait for `PATCH_ACCEPTED`. Parked drafts retain their original ref and

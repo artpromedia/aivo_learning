@@ -83,7 +83,8 @@ export const ScaffoldPatchV1Schema = z.object({
   draftMap: z.array(z.object({ from: id, to: id }).strict()).max(128).optional(),
   walkthrough: z.array(z.object({ id, cue: TextCueSchema, sceneId: id.optional() }).strict()).min(1).max(32).optional(),
 }).strict().superRefine((patch, ctx) => {
-  if (patch.revision <= patch.baseRevision) ctx.addIssue({ code: "custom", message: "revision must advance" });
+  const advisory = patch.revision === patch.baseRevision && patch.provenance?.structural === false && !patch.workspace && (patch.support === "access" || patch.support === "hint");
+  if (patch.revision <= patch.baseRevision && !advisory) ctx.addIssue({ code: "custom", message: "revision must advance unless advisory" });
   if (patch.support === "walkthrough" && !patch.walkthrough) ctx.addIssue({ code: "custom", message: "walkthrough steps required" });
   if (patch.walkthrough && new Set(patch.walkthrough.map((step) => step.id)).size !== patch.walkthrough.length) ctx.addIssue({ code: "custom", message: "walkthrough step ids must be unique" });
   if (patch.exposesAnswer && patch.support !== "worked-example" && patch.support !== "walkthrough") ctx.addIssue({ code: "custom", message: "answer exposure requires a model" });

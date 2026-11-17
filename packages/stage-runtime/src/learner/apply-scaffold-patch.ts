@@ -35,6 +35,6 @@ export function applyScaffoldPatch(state: LearnerStageState, patch: ScaffoldPatc
     activePatch: { patchId: patch.patchId, support: patch.support, provenance: patch.provenance, exposesAnswer: patch.exposesAnswer === true },
     recheckRequired: state.recheckRequired || patch.exposesAnswer === true,
     decisionIds: [...state.decisionIds.slice(-127), patch.decisionId],
-    patches: state.patches.filter((p) => p.baseRevision !== patch.baseRevision), patchIds: [...state.patchIds.slice(-127), patch.patchId], announcementId: `${patch.decisionId}:${patch.revision}`,
+    patches: state.patches.filter((p) => p.patchId !== patch.patchId && (patch.revision === patch.baseRevision || p.baseRevision !== patch.baseRevision)), patchIds: [...state.patchIds.slice(-127), patch.patchId], announcementId: `${patch.decisionId}:${patch.revision}`,
   };
 }

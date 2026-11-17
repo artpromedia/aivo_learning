@@ -9,6 +9,20 @@ const ready = () => reduce(reduce(initialLearnerStageState(), { type: "SNAPSHOT_
 const receive = (state: ReturnType<typeof ready>, patch = hint) => reduce(state, { type: "PATCH_RECEIVED", patch });
 
 describe("scaffold continuity", () => {
+  it("applies equal-revision advisory overlays once without consuming structural proposals", () => {
+    const advisory = { ...hint, baseRevision: 0, revision: 0, provenance: { ...representation.provenance!, structural: false } };
+    const state = receive(ready(), advisory);
+    expect(state.snapshot?.ref).toEqual(ref);
+    expect(state.patchIds).toEqual(["hint"]);
+    expect(receive(state, advisory)).toBe(state);
+    expect(receive(state, { ...advisory, patchId: "duplicate" })).toBe(state);
+    expect(receive(state, representation).patches).toHaveLength(1);
+    const interacting = reduce(ready(), { type: "INTERACTION_STARTED", ref, interactionId: "g", kind: "gesture" });
+    const queued = receive(receive(interacting, advisory), representation);
+    const settled = reduce(queued, { type: "GESTURE_SETTLED", ref, gestureId: "g", outcome: "cancelled" });
+    expect(settled.snapshot?.ref.revision).toBe(0);
+    expect(settled.patches.map((p) => p.patchId)).toEqual([representation.patchId]);
+  });
   it("deduplicates patch and decision IDs and rejects late/cross-scope patches", () => {
     const state = receive(ready());
     for (const patch of [hint, { ...hint, patchId: "duplicate-decision", baseRevision: 1, revision: 2 }, { ...hint, patchId: "late", decisionId: "late" }, { ...hint, sessionId: "other" }, { ...hint, problemId: "other" }]) expect(receive(state, patch)).toBe(state);
