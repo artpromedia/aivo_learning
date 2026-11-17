@@ -51,6 +51,27 @@ test("short landscape gives the coach full window height beside the retained wor
   expect(view.getByTestId("learner-stage-runtime")).toBe(workspace);
   expect(view.getByTestId("stage-choice-right").props.accessibilityState.selected).toBe(true);
 });
+test("the first authored hint reserves its landscape column beside a long expandable Warm-up prompt", async () => {
+  jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 915, height: 412, scale: 1, fontScale: 1 });
+  const title = "Warm-up: compare the shaded parts of these equal-sized fraction bars, then tap the bar that shows one half.";
+  const cue = "Look at Bar A: one of its two equal parts is shaded, so Bar A shows one half.";
+  let state = reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot: { ...snapshot, prompt: [{ id: "warm-up", text: title, lang: "en" }] } });
+  state = reduceLearnerStage(state, { type: "DRAFT_UPDATED", ref: snapshot.ref, draft: { kind: "selection", surfaceId: snapshot.workspace.surfaceId, ids: ["right"] } });
+  state = reduceLearnerStage(state, { type: "PATCH_RECEIVED", patch: { ...patch, support: "hint", revision: 0, prompt: undefined, provenance: { ...walkthrough.provenance!, basePlanVersion: 0 }, walkthrough: [{ id: "authored-hint", cue: { id: "authored-hint-cue", text: cue, lang: "en" } }] } });
+  const view = render(<Harness host initialState={state} />);
+  await act(async () => {});
+  const coach = view.getByTestId("stage-host-coach");
+  expect(StyleSheet.flatten(coach.props.style)).toMatchObject({ width: "44%", flexBasis: "44%", flexShrink: 0, minWidth: T.geometry.target * 4 });
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-workspace").props.style)).toMatchObject({ width: "56%", flexBasis: "56%", flexShrink: 1, minWidth: 0 });
+  expect(within(coach).getByTestId("stage-coach-cue").props.numberOfLines).toBeUndefined();
+  expect(within(coach).getByText(cue)).toBeTruthy();
+  expect(within(coach).getByTestId("stage-coach-replay")).toBeTruthy();
+  expect(within(coach).getByTestId("stage-coach-return")).toBeTruthy();
+  fireEvent.press(view.getByText(title));
+  expect(view.getAllByText(title)).toHaveLength(2);
+  expect(view.getByTestId("stage-choice-right").props.accessibilityState.selected).toBe(true);
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-coach").props.style).flexShrink).toBe(0);
+});
 test("a single landscape cue keeps equal-width fraction models and Replay/Return without redundant navigation", async () => {
   jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 915, height: 412, scale: 1, fontScale: 1 });
   const view = render(<Harness initialState={{ ...initial, walkthrough: initial.walkthrough.slice(0, 1) }} />);
