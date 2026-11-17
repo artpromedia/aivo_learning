@@ -1,4 +1,24 @@
 {
+  "learnerScaffold": {
+    "title": "작은 도움",
+    "help": "도움",
+    "approved": "새로운 도움이 준비되었어요.",
+    "checking": "확인 중…",
+    "unavailable": "지금은 이 도움을 이용할 수 없어요. 내 답은 그대로 있어요.",
+    "practiceOnly": "연습만 할 수 있어요. 필요한 도움은 아직 준비되지 않았어요.",
+    "timeout": "응답이 도착했을 수 있어요. 새 요청을 보내지 말고 다시 확인해 보세요.",
+    "retry": "다시 확인",
+    "recheck": "혼자서 해 보세요",
+    "parked": "이 보기에서는 답하는 방법이 달라져요. 지금 답은 따로 보관할게요.",
+    "useView": "이 보기 사용",
+    "keepAnswer": "내 답 유지",
+    "counter": "{total}단계 중 {current}단계",
+    "shaded": "같은 크기의 {den}부분 중 {fill}부분에 색이 칠해져 있어요",
+    "previous": "이전",
+    "next": "다음",
+    "replay": "다시 보기",
+    "return": "내 답으로 돌아가기"
+  },
   "learnerStageRuntime": {
     "submit": "내 답 확인하기",
     "checking": "확인 중…",

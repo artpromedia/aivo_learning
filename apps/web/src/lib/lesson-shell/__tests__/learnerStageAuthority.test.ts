@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { AnswerResponse } from "@aivo/lesson-shell/client";
 import type { StageCommand } from "@aivo/tutor-surface-protocol";
-import { stageAttemptReceipt, stageChoiceResponse } from "../learnerStageAuthority";
+import { stageAttemptReceipt, stageChoiceResponse, stageSupportReceipt } from "../learnerStageAuthority";
 
 const command: StageCommand = { commandId: "operation", ref: { sessionId: "session", problemId: "problem", revision: 0 }, payload: { kind: "attempt", response: { kind: "selection", surfaceId: "surface", ids: ["option:1"] } } };
 const result = { result: "correct", advance: true, receipt: { receiptId: "receipt", lessonSessionId: "session", stepId: "problem", attemptKey: "operation" } } as AnswerResponse;
@@ -16,4 +16,11 @@ it("does not infer correctness from an unreadable response", () => {
 it("rejects absent, malformed and cross-scope receipts and unknown outcomes", () => {
   for (const invalid of [{ ...result, receipt: undefined }, { ...result, result: "invented" }, { ...result, advance: undefined }, { ...result, receipt: { ...result.receipt, attemptKey: "another-operation" } }, { ...result, receipt: { ...result.receipt, stepId: "another-problem" } }]) expect(() => stageAttemptReceipt(command, invalid as AnswerResponse)).toThrow("conflict");
   expect(() => stageChoiceResponse({ ...command, payload: { kind: "attempt", response: { kind: "selection", surfaceId: "surface", ids: [] } } })).toThrow("unsupported");
+});
+it("validates support receipts and rejects cross-session/problem/base-revision patches", () => {
+  const patch = { version: 1, sessionId: "session", problemId: "problem", patchId: "patch", decisionId: "decision", baseRevision: 0, revision: 1, support: "hint", draftPolicy: "retain" };
+  expect(stageSupportReceipt(command, patch)).toMatchObject({ kind: "support", commandId: "operation" });
+  for (const changed of [{ sessionId: "other" }, { problemId: "other" }, { baseRevision: 2 }, { workspace: { kind: "unknown" } }]) expect(() => stageSupportReceipt(command, { ...patch, ...changed })).toThrow("conflict");
+  expect(stageSupportReceipt(command, { kind: "support-unavailable", reason: "required-support-unmet", practiceOnly: true })).toMatchObject({ kind: "support-unavailable", ref: command.ref, practiceOnly: true });
+  expect(() => stageSupportReceipt(command, { kind: "support-unavailable", reason: "invented" })).toThrow("conflict");
 });

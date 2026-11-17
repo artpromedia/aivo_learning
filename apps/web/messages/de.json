@@ -1,4 +1,24 @@
 {
+  "learnerScaffold": {
+    "title": "Eine kleine Hilfe",
+    "help": "Hilfe",
+    "approved": "Eine neue Unterstützung ist bereit.",
+    "checking": "Wird geprüft…",
+    "unavailable": "Diese Unterstützung ist gerade nicht verfügbar. Deine Antwort bleibt hier.",
+    "practiceOnly": "Nur zum Üben – die benötigte Unterstützung ist noch nicht verfügbar.",
+    "timeout": "Die Antwort ist vielleicht angekommen. Prüfe erneut, ohne eine neue Anfrage zu senden.",
+    "retry": "Erneut prüfen",
+    "recheck": "Versuche es selbst",
+    "parked": "Diese Ansicht braucht eine andere Antwortform. Wir bewahren deine bisherige Antwort getrennt auf.",
+    "useView": "Diese Ansicht nutzen",
+    "keepAnswer": "Meine Antwort behalten",
+    "counter": "Schritt {current} von {total}",
+    "shaded": "{fill} von {den} gleich großen Teilen sind schattiert",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "replay": "Wiederholen",
+    "return": "Zurück zu meiner Antwort"
+  },
   "learnerStageRuntime": {
     "submit": "Meine Antwort prüfen",
     "checking": "Wird geprüft…",

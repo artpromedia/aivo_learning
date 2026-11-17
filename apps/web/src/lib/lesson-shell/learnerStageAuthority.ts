@@ -2,6 +2,43 @@ import type { AnswerResponse } from "@aivo/lesson-shell/client";
 import { StageAuthorityError } from "@aivo/stage-runtime/learner";
 import type { StageCommand, StageReceipt } from "@aivo/tutor-surface-protocol";
 import { StageReceiptSchema } from "@aivo/tutor-surface-protocol";
+import { ScaffoldPatchV1Schema } from "@aivo/tutor-surface-protocol";
+import { adaptLessonShell, type AdaptLessonResponse } from "@/lib/api/lesson-shell";
+import type { LearnerStageCapabilities } from "@aivo/tutor-surface-protocol";
+
+export function stageSupportReceipt(command: StageCommand, value: unknown): StageReceipt {
+  const patch = ScaffoldPatchV1Schema.safeParse(value);
+  if (patch.success) {
+    if (patch.data.sessionId !== command.ref.sessionId || patch.data.problemId !== command.ref.problemId || patch.data.baseRevision !== command.ref.revision || (patch.data.provenance && patch.data.provenance.requestId !== command.commandId)) throw new StageAuthorityError("conflict", false);
+    return { kind: "support", commandId: command.commandId, patch: patch.data };
+  }
+  const unavailable = value as { kind?: unknown; reason?: unknown; practiceOnly?: unknown } | null;
+  const receipt = StageReceiptSchema.safeParse({ kind: unavailable?.kind, reason: unavailable?.reason, practiceOnly: unavailable?.practiceOnly, commandId: command.commandId, ref: command.ref });
+  if (!receipt.success || receipt.data.kind !== "support-unavailable") throw new StageAuthorityError("conflict", false);
+  return receipt.data;
+}
+export async function requestStageSupport(command: StageCommand, capabilities: LearnerStageCapabilities, signal: AbortSignal, adopt: (result: AdaptLessonResponse, receipt: StageReceipt) => void, refetch: () => void): Promise<StageReceipt> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      adaptLessonShell(command.ref.sessionId, { stepId: command.ref.problemId, requestId: command.commandId, basePlanVersion: command.ref.revision, signal: "explain_another_way", learnerStage: { capabilities } }),
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new StageAuthorityError("unavailable", true)), 15000); }),
+    ]);
+    if (signal.aborted) throw new StageAuthorityError("conflict", false);
+    if (result.status !== "success" || !result.data) {
+      const detail = result.error?.details;
+      if (result.error?.code === "SVC_409" || detail?.code === "plan_version_conflict" || detail?.code === "stale_cursor") {
+        refetch();
+        return { kind: "support-unavailable", ref: command.ref, commandId: command.commandId, reason: "stale", practiceOnly: false };
+      }
+      throw new StageAuthorityError("unavailable", ["NETWORK", "TIMEOUT", "REQUEST_TIMEOUT", "SERVICE_UNREACHABLE", "SVC_500", "SVC_502", "SVC_503", "SVC_504"].includes(result.error?.code ?? ""));
+    }
+    const receipt = stageSupportReceipt(command, result.data.learnerStagePatch);
+    if (receipt.kind === "support" && receipt.patch.revision !== result.data.planVersion) throw new StageAuthorityError("conflict", false);
+    adopt(result.data, receipt);
+    return receipt;
+  } finally { clearTimeout(timer); }
+}
 
 export function stageChoiceResponse(command: Pick<StageCommand, "payload">): { choiceIndex: number } {
   if (command.payload.kind !== "attempt" || command.payload.response.kind !== "selection" || command.payload.response.ids.length !== 1 || !/^option:[0-9]+$/.test(command.payload.response.ids[0])) throw new StageAuthorityError("unsupported", false);
