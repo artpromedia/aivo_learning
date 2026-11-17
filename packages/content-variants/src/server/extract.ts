@@ -511,7 +511,15 @@ export function extractPackUnit(pack: ContentPackSource, options: ExtractOptions
       if (p === "activities[].title" || p === "activities[].prompt" || p === "assets[].alt" || p === "assets[].label") return translatable();
       if (p === "activities[].choices[].label") return ctx.literacy ? learning("literacy_answer_option") : translatable();
       if (p === "activities[].expectedAnswer") return scoped ? learning("expected_utterance") : answerBound("expected_answer");
-      if (p === "title" || p.startsWith("review.") || p.startsWith("levelAdaptations.") || p.startsWith("defaultAdaptations.")) {
+      // Machine-readable phoneme sequence (`/f/`, `/r/`): structured TTS and
+      // accessibility metadata, never shown as prose and never translated.
+      if (p === "activities[].targetPhonemes[]") return fixed("phoneme_notation");
+      // `unclaimedLevels.<LEVEL>` is the author's reason a functioning level is
+      // not claimed: pack metadata for adults, like `levelAdaptations`.
+      if (
+        p === "title" || p.startsWith("review.") || p.startsWith("levelAdaptations.") || p.startsWith("defaultAdaptations.") ||
+        /^unclaimedLevels\.[A-Z_]+$/.test(p)
+      ) {
         return outOfScope("pack_metadata");
       }
       if (p.startsWith("activities[].rubric.") || p === "activities[].evidenceClaim.note") return outOfScope("teacher_facing");
