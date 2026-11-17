@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AccessibilityInfo, StyleSheet } from "react-native";
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, within } from "@testing-library/react-native";
+import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { initialLearnerStageState, reduceLearnerStage, type LearnerStageState } from "@aivo/stage-runtime/learner";
 import { LEARNER_FRACTION_SNAPSHOT as snapshot, LEARNER_FRACTION_WALKTHROUGH as walkthrough, LEARNER_FRACTION_REPRESENTATION as representation } from "@aivo/tutor-surface-protocol";
 import { ScaffoldCoach } from "@mobile/components/learner-stage/ScaffoldCoach.native";
@@ -23,6 +24,52 @@ function Harness({ initialState = initial, host = false, supportTiming }: { init
 }
 beforeEach(() => { jest.clearAllMocks(); jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true); });
 afterEach(() => jest.restoreAllMocks());
+test("short landscape gives the coach full window height beside the retained workspace", async () => {
+  const dimensions = jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 412, height: 915, scale: 1, fontScale: 1 });
+  const state = reduceLearnerStage(initial, { type: "DRAFT_UPDATED", ref: initial.snapshot!.ref, draft: { kind: "selection", surfaceId: snapshot.workspace.surfaceId, ids: ["right"] } });
+  const view = render(<Harness host initialState={state} />);
+  await act(async () => {});
+  const workspace = view.getByTestId("learner-stage-runtime");
+  expect(view.queryByTestId("stage-host-coach")).toBeNull();
+  dimensions.mockReturnValue({ width: 915, height: 412, scale: 1, fontScale: 1 });
+  view.rerender(<Harness host initialState={state} />);
+  await act(async () => {});
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-layout").props.style).flexDirection).toBe("row");
+  const coach = view.getByTestId("stage-host-coach");
+  expect(within(coach).getByTestId("stage-coach-cue")).toBeTruthy();
+  expect(within(coach).getByTestId("stage-coach-replay")).toBeTruthy();
+  expect(within(coach).getByTestId("stage-coach-return")).toBeTruthy();
+  expect(within(view.getByTestId("learner-stage-frame")).queryByTestId("stage-coach-panel")).toBeNull();
+  expect(view.getByTestId("learner-stage-runtime")).toBe(workspace);
+  expect(view.getByTestId("stage-choice-right").props.accessibilityState.selected).toBe(true);
+  expect(view.getByTestId("stage-coach-announcement").props.children).toBe("");
+  dimensions.mockReturnValue({ width: 412, height: 915, scale: 1, fontScale: 1 });
+  view.rerender(<Harness host initialState={state} />);
+  await act(async () => {});
+  expect(view.getByTestId("learner-stage-runtime")).toBe(workspace);
+  expect(view.getByTestId("stage-choice-right").props.accessibilityState.selected).toBe(true);
+});
+test("a single landscape cue keeps equal-width fraction models and Replay/Return without redundant navigation", async () => {
+  jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 915, height: 412, scale: 1, fontScale: 1 });
+  const view = render(<Harness initialState={{ ...initial, walkthrough: initial.walkthrough.slice(0, 1) }} />);
+  await act(async () => {});
+  expect(StyleSheet.flatten(view.getByTestId("stage-coach-whole-whole").props.style).flexDirection).toBe("row");
+  for (const id of ["left", "right"]) expect(StyleSheet.flatten(view.getByTestId(`stage-coach-bar-${id}`).props.style).flexBasis).toBe(`${T.geometry.coachPercent}%`);
+  expect(view.getByText("3 of 4 equal parts shaded")).toBeTruthy();
+  expect(view.getByText("2 of 3 equal parts shaded")).toBeTruthy();
+  expect(view.queryByTestId("stage-coach-previous")).toBeNull();
+  expect(view.queryByTestId("stage-coach-next")).toBeNull();
+  expect(view.getByTestId("stage-coach-replay")).toBeTruthy();
+  expect(view.getByTestId("stage-coach-return")).toBeTruthy();
+});
+test("large accessibility text uses the scrolling reflow rather than short landscape columns", async () => {
+  jest.spyOn(require("react-native"), "useWindowDimensions").mockReturnValue({ width: 915, height: 412, scale: 1, fontScale: 2 });
+  const view = render(<Harness host />);
+  await act(async () => {});
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-layout").props.style).flexDirection).toBe("column");
+  expect(view.queryByTestId("stage-host-coach")).toBeNull();
+  expect(view.getByTestId("stage-coach-return")).toBeTruthy();
+});
 test("marks the committed first-step live region once across unrelated rerenders", async () => {
   const supportTiming = { visible: jest.fn(), announced: jest.fn() };
   const view = render(<Harness supportTiming={supportTiming} />);
