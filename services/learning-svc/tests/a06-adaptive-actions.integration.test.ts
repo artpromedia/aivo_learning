@@ -102,10 +102,11 @@ const adapt = (fam: Family, sessionId: string, body: Record<string, unknown>) =>
 before(async () => { if (SKIP) return; await boot(); });
 after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
 
-test("P06 support-delivery measurement (opt-in, real adapt/projector/reducer)", { skip: !process.env.P06_MEASURE_RUNS, timeout: 600_000 }, async () => {
+test("P06 support-delivery measurement (real adapt/projector/reducer)", { skip: SKIP, timeout: 600_000 }, async () => {
   assert.ok(!SKIP, "P06 measurement requires a migrated, disposable local DATABASE_URL");
-  const runs = Number(process.env.P06_MEASURE_RUNS);
-  assert.ok(Number.isInteger(runs) && runs >= 200 && runs <= 1000, "P06_MEASURE_RUNS must be 200..1000");
+  const requestedRuns = process.env.P06_MEASURE_RUNS;
+  const runs = requestedRuns === undefined ? 1 : Number(requestedRuns);
+  assert.ok(requestedRuns === undefined || (Number.isInteger(runs) && runs >= 200 && runs <= 1000), "P06_MEASURE_RUNS must be 200..1000");
   const samples: Record<SupportTimingSample["phase"], number[]> = { received: [], applied: [], visible: [], announced: [] };
   for (let index = 0; index < runs; index++) {
     const fam = await seedFamily();
@@ -139,6 +140,7 @@ test("P06 support-delivery measurement (opt-in, real adapt/projector/reducer)", 
     timing.announced(patch.patchId);
     assert.ok(Object.values(samples).every((values) => values.length === index + 1));
   }
+  if (requestedRuns === undefined) return;
   const percentile = (values: number[], p: number) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1]!;
   console.log(`P06_BENCH N=${runs} scenario=fresh-authored-science-hint transport=fastify-inject database=postgres headless=true`);
   console.log(`P06_MACHINE node=${process.version} os=${platform()}/${arch()} cpu=${cpus()[0]?.model} logical_cpus=${cpus().length}`);
