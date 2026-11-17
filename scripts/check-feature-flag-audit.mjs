@@ -921,6 +921,7 @@ function run() {
   // NONE of those files look stubbed AND the k8s configmap explicitly sets
   // it to "true", the manifest default has drifted from the deploy state.
   const configmapVals = parseConfigmapValues();
+  const scorecardBoundFlags = parseScorecardBoundFlags();
   for (const [key, envVar] of enterpriseFlags.entries()) {
     const meta = enterpriseMeta.get(key);
     if (!meta || meta.defaultValue !== false) continue;
@@ -930,6 +931,11 @@ function run() {
     if (anyStub) continue;
     const cmVal = configmapVals.get(envVar);
     if (cmVal !== true) continue;
+    // A flag the model-scorecard gate binds is default-off on purpose: it is a
+    // runtime opt-in that may only be "true" beside a passing scorecard for the
+    // exact served version (scripts/check-model-scorecards.mjs fails the build
+    // otherwise). Its false default is the fail-closed posture, not drift.
+    if (scorecardBoundFlags.has(envVar)) continue;
     // Manifest says default false; configmap says true; consumers are wired.
     // Likely the gated surface is shipped but the manifest default is stale,
     // so any environment that lacks the configmap will silently disable a
@@ -1087,6 +1093,20 @@ function run() {
 // ---------------------------------------------------------------------------
 // Helper: parse the k8s configmap into a Map<envVar, boolean>.
 // ---------------------------------------------------------------------------
+/** Env vars the model-scorecard release gate binds to a passing scorecard,
+ * read from that gate's own GATED_FLAGS table so the two cannot drift. */
+function parseScorecardBoundFlags() {
+  const out = new Set();
+  const file = path.join(ROOT, "scripts/check-model-scorecards.mjs");
+  if (!fs.existsSync(file)) return out;
+  const text = readFile(file);
+  const table = text.split("const GATED_FLAGS = [")[1]?.split("\n];")[0] ?? "";
+  const re = /^\s*flag:\s*"([A-Z][A-Z0-9_]+)"/gm;
+  let m;
+  while ((m = re.exec(table)) !== null) out.add(m[1]);
+  return out;
+}
+
 function parseConfigmapValues() {
   const out = new Map();
   const file = path.join(ROOT, "infra/k8s/base/enterprise/feature-flags-configmap.yaml");
