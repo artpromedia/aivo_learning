@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Locator, type Page } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
 import { mkdirSync } from "node:fs";
@@ -67,6 +67,12 @@ async function signIn(page: Page) {
   const [name, value] = mintTokenCookie(learnerId, tenantId, token).split("=");
   await page.context().addCookies([{ name, value, url: origin, httpOnly: true, sameSite: "Lax" }]);
 }
+async function continueSavedLesson(page: Page, ready: Locator) {
+  const resume = page.getByTestId("lesson-resume-keep-going");
+  await expect.poll(async () => await resume.isVisible() || await ready.isVisible(), { timeout: 120_000 }).toBe(true);
+  if (await resume.isVisible()) await resume.click();
+  await expect(ready).toBeVisible();
+}
 test.describe.serial("learner-stage/v1 real authority lane", () => {
   test.beforeAll(async () => {
     test.setTimeout(480_000);
@@ -123,10 +129,9 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
       const config = await page.request.get(`${origin}/api/learner/stage-config`);
       expect(await config.json()).toMatchObject({ learnerStageV1: false });
       await page.goto(`${origin}/learner/stage/nova?resume=${sessionId}`);
-      const resume = page.getByTestId("lesson-resume-keep-going");
-      if (await resume.isVisible()) await resume.click();
+      const prompt = page.getByText((await state()).step.prompt, { exact: true }).first();
+      await continueSavedLesson(page, prompt);
       await expect(page.getByTestId("lesson-shell-root")).toBeVisible();
-      await expect(page.getByText((await state()).step.prompt, { exact: true }).first()).toBeVisible();
       await expect(page.getByTestId("learner-stage-runtime")).toHaveCount(0);
     });
   }
@@ -150,10 +155,8 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     expect(response.request().postDataJSON()).toMatchObject({ tutorSlug: "nova", resumeSessionId: sessionId });
     const prepared = await response.json();
     expect((prepared.data ?? prepared).sessionId).toBe(sessionId);
-    const resume = page.getByTestId("lesson-resume-keep-going");
-    if (await resume.isVisible()) await resume.click();
     const workspace = page.getByTestId("learner-stage-runtime");
-    await expect(workspace).toBeVisible();
+    await continueSavedLesson(page, workspace);
     const current = await state();
     const correct = current.answer.choiceIndex;
     expect(Number.isInteger(correct)).toBe(true);
