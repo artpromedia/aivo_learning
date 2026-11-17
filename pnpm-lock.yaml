@@ -2150,6 +2150,9 @@ importers:
       '@aivo/security':
         specifier: workspace:*
         version: link:../../packages/security
+      '@aivo/tutor-surface-protocol':
+        specifier: workspace:*
+        version: link:../../packages/tutor-surface-protocol
       '@fastify/cors':
         specifier: ^11.0.0
         version: 11.2.0

@@ -2906,6 +2906,13 @@
       "when": 1794805195078,
       "tag": "0414_team_seat_unique_live_only",
       "breakpoints": true
+    },
+    {
+      "idx": 415,
+      "version": "7",
+      "when": 1794873600000,
+      "tag": "0415_learner_completion_recognition",
+      "breakpoints": true
     }
   ]
 }

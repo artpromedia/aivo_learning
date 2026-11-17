@@ -1,4 +1,14 @@
 {
+  "0415_learner_completion_recognition": [
+    { "table": "learner_recognition_grants" },
+    { "table": "learner_knowledge_cards" },
+    { "table": "learner_recognition_stamps" },
+    {
+      "table": "avatar_inventory",
+      "columns": ["id", "acquisition_source", "acquisition_completion_id"],
+      "where": "acquisition_source IS NOT NULL OR acquisition_completion_id IS NOT NULL"
+    }
+  ],
   "0406_pacing_application_receipts": [
     {
       "table": "pacing_application_receipts"
