@@ -37,6 +37,8 @@
     "fingerOnly": "Solo entrada con el dedo. El lápiz y el rechazo de palma no están verificados en este dispositivo."
   },
   "learnerScaffold": {
+    "originalView": "Volver a mi vista original",
+    "originalRestored": "Se han restaurado tu vista original y tu respuesta.",
     "title": "Un poco de ayuda",
     "help": "Ayuda",
     "approved": "Ya hay un nuevo apoyo disponible.",

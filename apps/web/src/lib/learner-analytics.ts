@@ -69,6 +69,10 @@ export const LEARNER_EVENT_NAMES = [
   "adult_rescue_requested",
   "support_opened",
   "support_used",
+  "scaffold_patch_received",
+  "scaffold_patch_applied",
+  "scaffold_patch_visible",
+  "scaffold_first_step_announced",
   "support_floor_shown",
   "break_requested",
   "break_completed",
@@ -521,6 +525,8 @@ const isBoundedInt = (max: number) => (v: unknown) =>
  * own reason code.
  */
 export const ALLOWED_EVENT_PROPS: Record<string, (v: unknown) => boolean> = {
+  support: isMember(["access", "hint", "representation", "worked-example", "walkthrough"]),
+  latency: isMember(["lt_50ms", "lt_100ms", "lt_250ms", "lt_500ms", "lt_1s", "lt_2s", "lt_5s", "gte_5s"]),
   state: isMember(LEARNER_STATE_VALUES),
   mode: isMember(LEARNER_MODES),
   band: isMember(LEARNER_BANDS),

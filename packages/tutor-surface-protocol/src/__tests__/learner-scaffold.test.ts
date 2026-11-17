@@ -1,8 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, LEARNER_FRACTION_WALKTHROUGH } from "../learner-stage-fixtures.js";
-import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema } from "../learner-stage-v1.js";
+import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema, WorkspaceSchema, WorkspaceDraftSchema, REGISTERED_STUDIO_RENDERER_KEYS } from "../learner-stage-v1.js";
 
 describe("adaptation fixtures", () => {
+  it("keeps known teaching owners disabled without negotiated Stage implementations", () => {
+    for (const rendererKey of REGISTERED_STUDIO_RENDERER_KEYS) {
+      const workspace = { kind: "registered-studio", surfaceId: "studio", rendererKey, rendererVersion: 1 };
+      expect(WorkspaceSchema.safeParse(workspace).success).toBe(false);
+      expect(WorkspaceDraftSchema.safeParse({ kind: "registered-studio", surfaceId: "studio", rendererKey, operations: [] }).success).toBe(false);
+      expect(ScaffoldPatchV1Schema.safeParse({ ...LEARNER_FRACTION_WALKTHROUGH, workspace }).success).toBe(false);
+    }
+    for (const rendererKey of ["remote-html", "", "__proto__", "constructor", "NOVA"]) {
+      const workspace = { kind: "registered-studio", surfaceId: "studio", rendererKey, rendererVersion: 1 };
+      expect(WorkspaceSchema.safeParse(workspace).success).toBe(false);
+      expect(WorkspaceDraftSchema.safeParse({ kind: "registered-studio", surfaceId: "studio", rendererKey, operations: [] }).success).toBe(false);
+      expect(ScaffoldPatchV1Schema.safeParse({ ...LEARNER_FRACTION_WALKTHROUGH, workspace }).success).toBe(false);
+    }
+  });
+  it("accepts only boolean original-view permission", () => {
+    expect(ScaffoldPatchV1Schema.parse({ ...LEARNER_FRACTION_WALKTHROUGH, originalViewRestorable: true }).originalViewRestorable).toBe(true);
+    expect(ScaffoldPatchV1Schema.safeParse({ ...LEARNER_FRACTION_WALKTHROUGH, originalViewRestorable: "true" }).success).toBe(false);
+    expect(ScaffoldPatchV1Schema.parse(LEARNER_FRACTION_WALKTHROUGH).originalViewRestorable).toBeUndefined();
+  });
   it("validates strict display-only equal-whole fraction models", () => {
     const model = { kind: "fraction-bars", wholeId: "whole", bars: [{ id: "left", den: 4, fill: 3 }, { id: "right", den: 3, fill: 2 }] };
     const value = { ...LEARNER_FRACTION_WALKTHROUGH, walkthrough: [{ ...LEARNER_FRACTION_WALKTHROUGH.walkthrough![0], model }] };
@@ -36,6 +55,12 @@ describe("adaptation fixtures", () => {
       ...(fixture.workspace?.kind === "choices" ? fixture.workspace.options.map((option) => option.label) : []),
     ];
     for (const text of copy) expect(text).not.toMatch(/correct\s*(?:index|answer)|answer\s*key|option:[01]|<|>/i);
+  });
+  it("accepts exposed advisory hints only with authored walkthrough copy", () => {
+    const patch = { ...LEARNER_FRACTION_WALKTHROUGH, support: "hint", workspace: undefined, revision: LEARNER_FRACTION_WALKTHROUGH.baseRevision, provenance: { ...LEARNER_FRACTION_WALKTHROUGH.provenance!, structural: false }, exposesAnswer: true };
+    expect(ScaffoldPatchV1Schema.safeParse(patch).success).toBe(true);
+    expect(ScaffoldPatchV1Schema.safeParse({ ...patch, walkthrough: undefined }).success).toBe(false);
+    expect(ScaffoldPatchV1Schema.safeParse({ ...patch, support: "access" }).success).toBe(false);
   });
   it("requires advancing revisions, explicit maps, and unique authored steps", () => {
     const patch = LEARNER_FRACTION_WALKTHROUGH;

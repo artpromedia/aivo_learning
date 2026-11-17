@@ -92,7 +92,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
     minimumTarget={frame.minimumTarget} status={<StageAudioStatus audio={media.audio} />} /> : null;
   const coach = extensions.coach?.(context);
   const promptText = snapshot?.prompt.map((cue) => cue.text).join(" ");
-  const scaffold = state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
+  const scaffold = !!state.originalView || state.announcementId?.startsWith("original-view:") || state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
   return <LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot && promptText ? <StageCaption audio={media.audio} text={promptText} cueId={guidance.length === 1 ? guidance[0].cueId : null} /> : frame.slots.prompt,
     promptAudio: <StageAudioButton audio={media.audio} stage={ref} guidance={guidance[0] ?? null} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} context={playContext} />,

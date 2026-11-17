@@ -2,6 +2,10 @@ import { z } from "zod";
 import { registeredStudioSupported } from "./studio-registry.js";
 import { SpatialSceneSchema } from "./learner-input.js";
 
+export const REGISTERED_STUDIO_RENDERER_KEYS = ["sage", "spark", "chrono", "atlas", "echo", "harmony", "pixel", "forge", "muse", "cadence", "vigor", "lingua", "compass", "nova"] as const;
+export type RegisteredStudioRendererKey = typeof REGISTERED_STUDIO_RENDERER_KEYS[number];
+const studioRendererKey = z.enum(REGISTERED_STUDIO_RENDERER_KEYS).refine((key) => registeredStudioSupported(key, 1), "unregistered Studio renderer");
+
 const id = z.string().min(1).max(160).regex(/^[A-Za-z0-9_.:-]+$/);
 const text = z.string().min(1).max(8000).refine((value) => !/<\/?[a-z!]|javascript:|data:|<svg/i.test(value), "plain text required");
 const revision = z.number().int().nonnegative();
@@ -34,7 +38,7 @@ export const WorkspaceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("spatial"), surfaceId: id, sceneId: id, transferKey: id, scene: SpatialSceneSchema.optional() }).strict(),
   z.object({ kind: z.literal("ink"), surfaceId: id, templateId: id, purpose: z.enum(["scratch", "answer"]) }).strict(),
   z.object({ kind: z.literal("speech"), surfaceId: id, audioPolicy: z.enum(["permitted", "alternative-required"]), alternateSurfaceId: id.optional() }).strict(),
-  z.object({ kind: z.literal("registered-studio"), surfaceId: id, rendererKey: id.refine((key) => registeredStudioSupported(key, 1), "unregistered Studio renderer"), rendererVersion: z.literal(1) }).strict(),
+  z.object({ kind: z.literal("registered-studio"), surfaceId: id, rendererKey: studioRendererKey, rendererVersion: z.literal(1) }).strict(),
 ]);
 export const SemanticOperationSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("place"), objectId: id, targetId: id, x: point.optional(), y: point.optional(), operationId: id.optional() }).strict(),
@@ -57,7 +61,7 @@ export const WorkspaceDraftSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("spatial"), surfaceId: id, operations, answerText: z.string().max(400).optional() }).strict(),
   z.object({ kind: z.literal("ink"), surfaceId: id, purpose: z.enum(["scratch", "answer"]), attemptId: id, digest }).strict(),
   z.object({ kind: z.literal("speech"), surfaceId: id, attemptId: id, digest }).strict(),
-  z.object({ kind: z.literal("registered-studio"), surfaceId: id, rendererKey: id.refine((key) => registeredStudioSupported(key, 1), "unregistered Studio renderer"), operations }).strict(),
+  z.object({ kind: z.literal("registered-studio"), surfaceId: id, rendererKey: studioRendererKey, operations }).strict(),
 ]);
 export const LearnerStageCapabilitiesSchema = z.object({
   version: z.literal(1), rendererVersions: z.array(z.literal(1)).min(1).max(1),
@@ -82,7 +86,7 @@ export const ScaffoldPatchV1Schema = z.object({
     policyId: id, accommodationRevision: id.nullable().optional(), requestId: id, stepId: id,
     basePlanVersion: revision, structural: z.boolean(),
   }).strict().optional(),
-  exposesAnswer: z.boolean().optional(), parentConcept: id.optional(), anchors: z.array(id).max(64).optional(),
+  exposesAnswer: z.boolean().optional(), originalViewRestorable: z.boolean().optional(), parentConcept: id.optional(), anchors: z.array(id).max(64).optional(),
   draftMap: z.array(z.object({ from: id, to: id }).strict()).max(128).optional(),
   walkthrough: z.array(z.object({ id, cue: TextCueSchema, sceneId: id.optional(), model: z.object({
     kind: z.literal("fraction-bars"), wholeId: id,
@@ -95,7 +99,8 @@ export const ScaffoldPatchV1Schema = z.object({
   if (patch.revision <= patch.baseRevision && !advisory) ctx.addIssue({ code: "custom", message: "revision must advance unless advisory" });
   if (patch.support === "walkthrough" && !patch.walkthrough) ctx.addIssue({ code: "custom", message: "walkthrough steps required" });
   if (patch.walkthrough && new Set(patch.walkthrough.map((step) => step.id)).size !== patch.walkthrough.length) ctx.addIssue({ code: "custom", message: "walkthrough step ids must be unique" });
-  if (patch.exposesAnswer && patch.support !== "worked-example" && patch.support !== "walkthrough") ctx.addIssue({ code: "custom", message: "answer exposure requires a model" });
+  const exposedHint = patch.support === "hint" && patch.provenance?.structural === false && !patch.workspace && !!patch.walkthrough;
+  if (patch.exposesAnswer && patch.support !== "worked-example" && patch.support !== "walkthrough" && !exposedHint) ctx.addIssue({ code: "custom", message: "answer exposure requires a model or authored hint" });
   if (patch.draftPolicy === "map" && !patch.draftMap?.length) ctx.addIssue({ code: "custom", message: "explicit draft mapping required" });
 });
 export const StageCompletionReceiptSchema = z.object({

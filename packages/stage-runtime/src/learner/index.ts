@@ -13,3 +13,4 @@ export * from "./spatial.js";
 
 export * from "./capability-matrix.js";
 export * from "./telemetry.js";
+export * from "./support-timing.js";

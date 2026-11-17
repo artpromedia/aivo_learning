@@ -23,6 +23,11 @@ import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
 import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { performance } from "node:perf_hooks";
+import { cpus, platform, arch } from "node:os";
+import { projectLearnerStage, LEARNER_STAGE_CAPABILITIES } from "@aivo/lesson-shell/client";
+import { ScaffoldPatchV1Schema } from "../../../packages/tutor-surface-protocol/src/learner-stage-v1.js";
+import { createLearnerStageController, createSupportTiming, type SupportTimingSample } from "../../../packages/stage-runtime/src/learner/index.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -96,6 +101,53 @@ const adapt = (fam: Family, sessionId: string, body: Record<string, unknown>) =>
 
 before(async () => { if (SKIP) return; await boot(); });
 after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
+
+test("P06 support-delivery measurement (opt-in, real adapt/projector/reducer)", { skip: !process.env.P06_MEASURE_RUNS, timeout: 600_000 }, async () => {
+  assert.ok(!SKIP, "P06 measurement requires a migrated, disposable local DATABASE_URL");
+  const runs = Number(process.env.P06_MEASURE_RUNS);
+  assert.ok(Number.isInteger(runs) && runs >= 200 && runs <= 1000, "P06_MEASURE_RUNS must be 200..1000");
+  const samples: Record<SupportTimingSample["phase"], number[]> = { received: [], applied: [], visible: [], announced: [] };
+  for (let index = 0; index < runs; index++) {
+    const fam = await seedFamily();
+    const sid = await cellsSession(fam);
+    await advanceTo(fam, sid, "cl7");
+    const shell = await stored(sid);
+    const step = shell.lesson.steps[shell.state.stepIndex]!;
+    const envelope = projectLearnerStage({ sessionId: sid, step, planVersion: 0, locale: "en", capabilities: LEARNER_STAGE_CAPABILITIES });
+    assert.equal(envelope.kind, "snapshot");
+    if (envelope.kind !== "snapshot") throw new Error("unsupported measurement fixture");
+    const timing = createSupportTiming(() => performance.now(), ({ phase, ms }) => samples[phase].push(ms));
+    const controller = createLearnerStageController(timing);
+    const ref = envelope.snapshot.ref;
+    const commandId = `p06-measure-${index}`;
+    controller.dispatch({ type: "SNAPSHOT_RECEIVED", snapshot: envelope.snapshot });
+    controller.dispatch({ type: "SUPPORT_REQUESTED", ref, commandId, reason: "learner-help" });
+    const response = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: commandId, basePlanVersion: 0, learnerStage: { capabilities: LEARNER_STAGE_CAPABILITIES } });
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.equal(response.body.replayed, false, "measure fresh decisions, never replay shortcuts");
+    const patch = ScaffoldPatchV1Schema.parse(response.body.learnerStagePatch);
+    assert.equal(patch.support, "hint");
+    assert.equal(patch.provenance?.requestId, commandId);
+    controller.dispatch({ type: "COMMAND_STATUS_CHANGED", commandId, status: "acknowledged" });
+    controller.dispatch({ type: "PATCH_RECEIVED", patch });
+    const state = controller.getSnapshot();
+    assert.equal(state.activePatch?.patchId, patch.patchId);
+    assert.equal(state.phase, "walkthrough");
+    assert.ok(state.walkthrough[0]?.cue.text);
+    // Headless callback cost only: these are not browser paint or screen-reader measurements.
+    timing.visible(patch.patchId);
+    timing.announced(patch.patchId);
+    assert.ok(Object.values(samples).every((values) => values.length === index + 1));
+  }
+  const percentile = (values: number[], p: number) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1]!;
+  console.log(`P06_BENCH N=${runs} scenario=fresh-authored-science-hint transport=fastify-inject database=postgres headless=true`);
+  console.log(`P06_MACHINE node=${process.version} os=${platform()}/${arch()} cpu=${cpus()[0]?.model} logical_cpus=${cpus().length}`);
+  for (const [phase, values] of Object.entries(samples)) {
+    console.log(`P06_TIMING ${phase} p50_ms=${percentile(values, 0.5).toFixed(3)} p95_ms=${percentile(values, 0.95).toFixed(3)}`);
+  }
+  const modeled = percentile(samples.applied, 0.95) + 150;
+  console.log(`P06_BUDGET applied_p95_plus_modeled_150ms_RTT=${modeled.toFixed(3)}ms target=2000ms local_compute_budget=${modeled <= 2000 ? "met" : "not-met"} device_end_to_end=unverified`);
+});
 
 test("J4/R4: asking again changes instruction structurally, versioned, persisted, idempotent", { skip: SKIP }, async () => {
   const fam = await seedFamily();

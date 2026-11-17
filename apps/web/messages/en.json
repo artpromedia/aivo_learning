@@ -37,6 +37,8 @@
     "fingerOnly": "Finger input only. Pen and palm filtering are not verified on this device."
   },
   "learnerScaffold": {
+    "originalView": "Back to my original view",
+    "originalRestored": "Your original view and answer are restored.",
     "title": "A little help",
     "help": "Help",
     "approved": "A new support is ready.",

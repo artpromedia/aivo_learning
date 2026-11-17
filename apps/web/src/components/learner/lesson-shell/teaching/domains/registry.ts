@@ -15,6 +15,7 @@ import { novaTeachingDomain } from "./nova";
 import type { TeachingStudioProps } from "../TeachingStudio";
 import { TEACHING_STUDIOS, type TeachingDomain } from "@aivo/lesson-shell/client";
 import type * as React from "react";
+import type { RegisteredStudioRendererKey } from "@aivo/tutor-surface-protocol";
 
 export interface TeachingStudioDomain {
   kinds: readonly string[];
@@ -27,7 +28,7 @@ export const TEACHING_STUDIO_DOMAINS_BY_TUTOR = {
   echo: echoTeachingDomain, harmony: harmonyTeachingDomain, pixel: pixelTeachingDomain, forge: forgeTeachingDomain,
   muse: museTeachingDomain, cadence: cadenceTeachingDomain, vigor: vigorTeachingDomain, lingua: linguaTeachingDomain,
   compass: compassTeachingDomain, nova: novaTeachingDomain,
-} satisfies Record<string, TeachingStudioDomain>;
+} satisfies Record<RegisteredStudioRendererKey, TeachingStudioDomain>;
 
 export const TEACHING_STUDIO_DOMAINS: readonly TeachingStudioDomain[] = Object.values(TEACHING_STUDIO_DOMAINS_BY_TUTOR);
 

@@ -37,6 +37,8 @@
     "fingerOnly": "指での入力のみです。この端末ではペンと手のひら除去を検証していません。"
   },
   "learnerScaffold": {
+    "originalView": "元の表示に戻る",
+    "originalRestored": "元の表示と回答を復元しました。",
     "title": "ちょっとしたヒント",
     "help": "ヘルプ",
     "approved": "新しいサポートの準備ができました。",

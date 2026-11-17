@@ -128,6 +128,11 @@ Use scoped `SUPPORT_REQUESTED` once per outstanding problem decision.
 `REPRESENTATION_ACCEPTED` accepts offered work; `PRACTICE_REQUESTED` returns
 from a walkthrough, restoring only compatible same-problem parked drafts.
 Answer-modeling patches set `recheckRequired`; practice is not independent mastery.
+Workspace replacements retain their original workspace, draft and reference.
+`ORIGINAL_VIEW_RESTORED` restores them only at the patch's current binding and
+with server permission (`originalViewRestorable`); evaluation and interactions
+defer restoration. New authoritative revisions invalidate it. Restoration never
+rewinds the revision, verdict, attempt history or answer exposure.
 Patch provenance is public policy/request metadata only. Decision IDs dedupe
 alongside patch IDs. Required access support queues ahead of advisory support,
 but never interrupts an active interaction or submitted attempt.
@@ -156,3 +161,78 @@ The Studio registry lives in tutor-surface-protocol and is deliberately empty un
 `createStagePerformanceReporter` is optional: 10% sampling by local phase, 128-phase bound, 10ms timing quantization with a 60s ceiling. Phase keys never leave memory. The shared web/native learner-analytics adapter accepts an explicit `performance: { consent, send }` configuration; without it, nothing is collected or queued. The aggregate sink is intentionally separate from the authenticated, learner-scoped durable analytics queue. No aggregate endpoint or production consent owner is invented here; a later release integration must supply an approved sink and live consent. SLO harnesses may measure locally without calling this reporter.
 
 Full semantic fixtures in `src/__tests__/learner-flow-fixtures.ts` drive both actual host component suites and the package parity suite. Choice uses the real host choice controls; numeric and ink use injected fixture input slots and immutable evidence. Snapshots, delayed verdicts, queued patches, unavailable speech fallback and recognition receipts are replayed at the authority boundary. These are fixture contract proofs, not physical pen/microphone or live cross-device certification. Scoped completion receipts remain disabled in the installed authority.
+
+### Prompt 06: support-delivery timing
+
+The pilot creates an optional, scope-local `createSupportTiming` observer only
+when learner-stage presentation (`learnerStageV1`) is enabled. It timestamps an
+accepted support request, or an accepted retry verdict if no later support
+request exists. Same-ID retries retain that start. Invalid/unavailable/duplicate
+patches do not produce delivery measurements. New authoritative bindings clear
+timing state; the patch cache is bounded to 32 entries.
+
+- `received`: start → validated patch delivered to the controller, before its
+  reducer runs (after transport validation, adoption and journal acknowledgement).
+- `applied`: start → reducer application, including any queued interaction or
+  explicit representation-acceptance delay.
+- `visible`: start → the web/native coach's post-commit effect. This is a UI
+  commit marker, not a physical-paint measurement.
+- `announced`: application → first walkthrough cue's polite live-region commit.
+  This measures announcement enqueue, **not** screen-reader speech completion.
+
+Both hosts use the existing first-party learner-analytics queue, privacy
+validator and intake; no new vendor or transport. Events are
+`scaffold_patch_received`, `scaffold_patch_applied`, `scaffold_patch_visible`
+and `scaffold_first_step_announced`. Their only properties are the closed support
+kind and a latency bucket (`<50/100/250/500 ms`, `<1/2/5 s`, `>=5 s`). Raw
+milliseconds, learner/session/problem/request/patch IDs, cues and answers never
+enter these event properties. Patch IDs stay in the observer's private memory
+for deduplication only. Measurements are emitted once per patch and phase.
+
+#### Reproducible local measurement (200 fresh decisions)
+
+From the repository root, use a **fresh disposable local Postgres database**:
+
+```sh
+source ~/.nvm/nvm.sh && nvm use 24
+createdb --maintenance-db=postgresql://postgres:postgres@127.0.0.1:5432/postgres aivo_p06_g2_final
+export DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/aivo_p06_g2_final
+pnpm --filter @aivo/db run db:migrate
+node services/learning-svc/scripts/measure-scaffold-support.mjs
+```
+
+Choose another fresh database name on subsequent runs; do not point this at a
+shared or production database. `P06_MEASURE_RUNS` accepts 200–1000 (default 200).
+The script runs the opt-in adaptive-actions measurement case against the real
+Fastify `/adapt` route, real DB locking/persistence, real lesson-shell patch
+projector and real stage-runtime controller/reducer. Every iteration provisions
+a fresh synthetic family/session outside the timing window, advances to the
+same authored Science `cl7` item, then measures its first in-place hint request.
+It asserts a fresh (not replayed) decision and a valid, applied walkthrough.
+Percentiles use the nearest-rank method; no random delays or model calls.
+
+Measured on Linux x64, shared Intel Xeon VM, 8 logical CPUs, Node v24.22.3:
+
+| Stage | p50 (ms) | p95 (ms) |
+| --- | ---: | ---: |
+| Request → received | 11.005 | 22.347 |
+| Request → applied | 11.045 | 22.397 |
+| Request → headless visible callback | 11.053 | 22.410 |
+| Applied → headless first-step announce callback | 0.009 | 0.015 |
+
+**Machine/method caveat:** these are headless local compute figures, not device
+or browser-rendering results. The last two rows invoke the production observer
+callbacks immediately after checking the real first-step reducer state; there
+is no React paint, native commit, screen reader, physical network, offline
+journal, structural cursor-return bridge, or fraction/manipulation renderer in
+this benchmark. Boot and fixture creation are excluded; every measured `/adapt`
+decision is fresh. Shared-VM load and warm caches affect the numbers.
+
+The implementation prompt pack, Prompt 06, specifies first valid support
+**p95 ≤2 s under 150 ms RTT**, optional nonblocking checking at **500 ms**, and
+truthful timeout/retry at **5 s**. Adding a **modeled**, not measured, 150 ms RTT
+to local application p95 gives **172.397 ms**: the local compute budget is met.
+The actual 150 ms-RTT rendered web/native p95 budget remains **unverified** by
+this headless run; do not present these callback figures as screen-reader or
+physical-device latency. Existing effects tests cover the 500 ms checking and
+5 s recovery timers; they are not inferred from these short requests.

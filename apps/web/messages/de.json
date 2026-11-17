@@ -37,6 +37,8 @@
     "fingerOnly": "Nur Fingereingabe. Stift und Handballenerkennung sind auf diesem Gerät nicht überprüft."
   },
   "learnerScaffold": {
+    "originalView": "Zurück zu meiner ursprünglichen Ansicht",
+    "originalRestored": "Deine ursprüngliche Ansicht und Antwort sind wiederhergestellt.",
     "title": "Eine kleine Hilfe",
     "help": "Hilfe",
     "approved": "Eine neue Unterstützung ist bereit.",

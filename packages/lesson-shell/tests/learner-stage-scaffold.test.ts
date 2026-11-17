@@ -22,6 +22,29 @@ function patch(input: LearnerStageScaffoldInput): ScaffoldPatchV1 {
 }
 
 describe("learner scaffold projection", () => {
+  it.each(["ready", "practice"] as const)("marks the authored correct-choice hint as exposed on a %s item", (stage) => {
+    const authored = NOVA_TEMPLATES[0].lesson;
+    const step = { ...authored.steps.find((entry) => entry.id === "n3")!, stage };
+    const result = ScaffoldPatchV1Schema.parse(projectLearnerStageScaffold({ ...base, lesson: { ...authored, steps: [step] }, step, supportText: step.anotherWay }));
+    expect(result).toMatchObject({ support: "hint", exposesAnswer: true, revision: 0, draftPolicy: "retain" });
+    expect(result.walkthrough![0].cue.text).toBe(step.anotherWay);
+  });
+  it.each([
+    ["Compare Bar A and Bar B before choosing.", false],
+    ["Bar A is on the left and Bar B is on the right.", false],
+    ["Look at Bar B's equal parts.", false],
+    ["Look at Bar AB and Bar AA.", false],
+    ["Look at the equal parts.", false],
+    ["bar a is cut into two equal parts.", true],
+    ["Bar A shows one half; Bar B shows one quarter.", true],
+  ])("classifies choice references in %s", (supportText, exposesAnswer) => {
+    const step: Step = { ...item, choices: [{ t: "Bar A", correct: true }, { t: "Bar B" }] };
+    const result = ScaffoldPatchV1Schema.parse(projectLearnerStageScaffold({ ...base, step, lesson: { ...lesson, steps: [step] }, supportText }));
+    expect(result.exposesAnswer).toBe(exposesAnswer);
+  });
+  it("does not invent support for empty choice-identifying copy", () => {
+    expect(projectLearnerStageScaffold({ ...base, supportText: "" })).toMatchObject({ kind: "support-unavailable" });
+  });
   it("projects approved representation copy without replacing the original answer surface", () => {
     const input = { sessionId: "session", step: item, basePlanVersion: 0, planVersion: 1, requestId: "representation-request", revisionId: "representation-revision", locale: "en", text: card.prompt, kind: "plain_example" };
     const result = projectLearnerStageRepresentation(input)!;
@@ -63,6 +86,7 @@ describe("learner scaffold projection", () => {
     expect(result.workspace).toEqual({ kind: "fraction-bar", surfaceId: "n6:fraction-bar", wholeId: "n6:equal-whole", divisions: [3, 2], transferKey: "n6:fractions" });
     expect(result.problemId).toBe("n6");
     expect(result.draftPolicy).toBe("park");
+    expect(result.originalViewRestorable).toBe(true);
     expect(result.anchors).toEqual(["n6:equal-whole", "n6:bar:0", "n6:bar:1"]);
     expect(result.parentConcept).toBe("compare-fractions");
     expect(result.walkthrough![0].sceneId).toBe("n6:equal-whole");
@@ -76,6 +100,7 @@ describe("learner scaffold projection", () => {
     expect(result.walkthrough![0].model).toEqual({ kind: "fraction-bars", wholeId: "item:equal-whole", bars: [{ id: "item:bar:0", den: 4, fill: 3 }, { id: "item:bar:1", den: 3, fill: 2 }] });
     const limited = patch({ ...base, step, lesson: { ...lesson, steps: [step] }, capabilities: LEARNER_STAGE_CAPABILITIES, disposition: "inserted", action: "representation", planVersion: 1, insertedSteps: [card] });
     expect(limited.workspace).toBeUndefined();
+    expect(limited.originalViewRestorable).toBeUndefined();
     expect(limited.draftPolicy).toBe("retain");
     expect(result.parentConcept).toBe(lesson.skillCode);
     expect(projectLearnerStageScaffold({ ...base, action: "representation", disposition: "inserted", planVersion: 1, insertedSteps: [card] })).toEqual({ kind: "support-unavailable", reason: "material-unavailable", practiceOnly: false });

@@ -11,12 +11,14 @@ import { requestStageSupport, stageAttemptReceipt, stageAnswerSubmission } from 
 import { stageDraftEvidence } from "@aivo/stage-runtime/learner";
 import { answerLessonShellStep } from "@/lib/api/lesson-shell";
 import { responseInputMode } from "./responseMethod";
+import { createLearnerSupportTiming } from "./supportTiming";
 
 export interface LearnerStagePresentation {
   state: LearnerStageState;
   eligible: boolean;
   durable: boolean;
   returning?: boolean;
+  supportTiming?: Pick<ReturnType<typeof createLearnerSupportTiming>, "visible" | "announced">;
   updateDraft(draft: WorkspaceDraft): void;
   /** `"voice"` marks a talk-to-type transcript on a speech surface; it is still text, never acoustic evidence. */
   submit(mode?: "voice" | "type"): void;
@@ -48,7 +50,10 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
   latest.current = authority;
   const activeOwner = React.useRef(owner);
   activeOwner.current = owner;
-  const controller = React.useMemo(createLearnerStageController, [authority.sessionId, owner]);
+  const timingEnabled = React.useRef(!!options.presentationEnabled);
+  timingEnabled.current = !!options.presentationEnabled;
+  const supportTiming = React.useMemo(() => createLearnerSupportTiming(() => timingEnabled.current), [authority.sessionId, owner]);
+  const controller = React.useMemo(() => createLearnerStageController(supportTiming), [authority.sessionId, owner, supportTiming]);
   const state = React.useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   type Bridge = { step: ClientStep; index: number; revision: number; insertedIds: string[]; returning: boolean; owner: string; sessionId: string };
   const [bridge, setBridge] = React.useState<Bridge | null>(null);
@@ -134,6 +139,11 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
   }, [eligible, authority.online, ports, controller]);
   const continuing = React.useRef(false);
   React.useEffect(() => {
+    if (!activeBridge || activeBridge.returning || state.phase !== "working" || !state.announcementId?.startsWith("original-view:")) return;
+    const returning = { ...activeBridge, returning: true };
+    bridgeRef.current = returning; setBridge(returning);
+  }, [activeBridge, state.phase, state.announcementId]);
+  React.useEffect(() => {
     if (!activeBridge?.returning || continuing.current) return;
     if (authority.step?.id === activeBridge.step.id) { bridgeRef.current = null; setBridge(null); return; }
     if (!authority.step || !activeBridge.insertedIds.includes(authority.step.id) || authority.step.kind !== "teach") return;
@@ -191,7 +201,7 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
     }
   };
   const presentation: LearnerStagePresentation = {
-    state, eligible, durable: journal?.durable ?? false, submit, submitSpeech, returning: !!activeBridge?.returning,
+    state, eligible, durable: journal?.durable ?? false, submit, submitSpeech, returning: !!activeBridge?.returning, supportTiming: eligible ? supportTiming : undefined,
     dispatch: (event) => {
       controller.dispatch(event);
       if (event.type === "PRACTICE_REQUESTED" && controller.getSnapshot().phase === "working" && bridgeRef.current) {

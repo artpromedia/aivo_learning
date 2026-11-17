@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEARNER_FRACTION_SNAPSHOT as snapshot, LEARNER_FRACTION_REPRESENTATION as representation, LEARNER_FRACTION_WALKTHROUGH as walkthrough, LEARNER_INTERACTION_FIXTURES } from "@aivo/tutor-surface-protocol";
-import { createCommandJournal, createLearnerStageController, createStageEffects, initialLearnerStageState, reduceLearnerStage as reduce, transferDraft, type StageEvent, type ScaffoldPatchV1 } from "../learner/index.js";
+import { canRestoreOriginalView, createCommandJournal, createLearnerStageController, createStageEffects, initialLearnerStageState, reduceLearnerStage as reduce, transferDraft, type StageEvent, type ScaffoldPatchV1 } from "../learner/index.js";
 
 const ref = snapshot.ref;
 const draft = { kind: "selection" as const, surfaceId: snapshot.workspace.surfaceId, ids: ["left"] };
@@ -9,6 +9,94 @@ const ready = () => reduce(reduce(initialLearnerStageState(), { type: "SNAPSHOT_
 const receive = (state: ReturnType<typeof ready>, patch = hint) => reduce(state, { type: "PATCH_RECEIVED", patch });
 
 describe("scaffold continuity", () => {
+  it.each([true, false])("requires a recheck only when an advisory hint exposes a choice (%s)", (exposesAnswer) => {
+    const patch = { ...hint, walkthrough: walkthrough.walkthrough, baseRevision: ref.revision, revision: ref.revision, provenance: { ...hint.provenance!, structural: false }, exposesAnswer };
+    const shown = receive(ready(), patch);
+    expect(shown.phase).toBe("walkthrough");
+    const returned = reduce(shown, { type: "PRACTICE_REQUESTED", ref });
+    expect(returned.recheckRequired).toBe(exposesAnswer);
+    expect(returned.draft).toEqual(draft);
+  });
+  const replacement = { ...representation, originalViewRestorable: true };
+  const accepted = () => reduce(receive(ready(), replacement), { type: "REPRESENTATION_ACCEPTED", ref, patchId: replacement.patchId });
+  it("restores the original workspace, prompt and parked draft without rewinding authority or evidence", () => {
+    const state = { ...accepted(), outcome: { verdict: "retry" as const, receiptId: "wrong", advance: false }, receiptIds: ["wrong"], recheckRequired: true };
+    expect(state.originalView?.ref).toEqual(ref);
+    expect(canRestoreOriginalView(state)).toBe(true);
+    const restored = reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: state.snapshot!.ref });
+    expect(restored.snapshot).toEqual({ ...snapshot, ref: state.snapshot!.ref });
+    expect(restored).toMatchObject({ draft, originalView: null, activePatch: null, walkthrough: [], parkedDrafts: [], recheckRequired: true, announcementId: `original-view:${replacement.patchId}` });
+    for (const key of ["outcome", "receiptIds", "patchIds", "decisionIds"] as const) expect(restored[key]).toBe(state[key]);
+    expect(reduce(restored, { type: "ORIGINAL_VIEW_RESTORED", ref: restored.snapshot!.ref })).toBe(restored);
+  });
+  it("requires server permission, a current binding and an applied workspace replacement", () => {
+    const state = accepted();
+    for (const value of [ready(), receive(ready(), replacement), { ...state, originalView: { ...state.originalView!, restorable: false } }, { ...state, originalView: { ...state.originalView!, binding: { ...ref, revision: 99 } } }]) {
+      expect(canRestoreOriginalView(value)).toBe(false);
+      expect(reduce(value, { type: "ORIGINAL_VIEW_RESTORED", ref: value.snapshot!.ref })).toBe(value);
+    }
+    for (const wrong of [ref, { ...state.snapshot!.ref, sessionId: "other" }, { ...state.snapshot!.ref, problemId: "other" }]) expect(reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: wrong })).toBe(state);
+  });
+  it("restores an empty original workspace without inventing a draft", () => {
+    const state = receive(reduce(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot }), replacement);
+    expect(reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: state.snapshot!.ref })).toMatchObject({ draft: null, snapshot: { workspace: snapshot.workspace } });
+  });
+  it.each(["gesture", "composition"] as const)("queues restoration until %s settles", (kind) => {
+    let state = accepted();
+    const currentRef = state.snapshot!.ref;
+    state = reduce(state, { type: "INTERACTION_STARTED", ref: currentRef, interactionId: "interaction", kind });
+    state = reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: currentRef });
+    expect(state.restoreOriginalQueued).toBe(true);
+    expect(state.snapshot!.workspace).toEqual(representation.workspace);
+    state = reduce(state, kind === "gesture" ? { type: "GESTURE_SETTLED", ref: currentRef, gestureId: "interaction", outcome: "moved" } : { type: "COMPOSITION_SETTLED", ref: currentRef, interactionId: "interaction" });
+    expect(state).toMatchObject({ draft, restoreOriginalQueued: false, snapshot: { workspace: snapshot.workspace } });
+  });
+  it("waits for evaluation and retains the resulting verdict", () => {
+    let state = accepted();
+    const currentRef = state.snapshot!.ref;
+    state = reduce(state, { type: "ATTEMPT_SUBMITTED", ref: currentRef, commandId: "attempt", evidence: { kind: "manipulation", surfaceId: representation.workspace!.surfaceId, operations: [] } });
+    expect(state.pending).not.toBeNull();
+    state = reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: currentRef });
+    expect(state.restoreOriginalQueued).toBe(true);
+    state = reduce(state, { type: "VERDICT_RECEIVED", ref: currentRef, commandId: "attempt", receiptId: "new-verdict", verdict: "retry" });
+    expect(state).toMatchObject({ draft, outcome: { verdict: "retry", receiptId: "new-verdict" }, snapshot: { workspace: snapshot.workspace } });
+  });
+  it.each([false, true])("invalidates restoration on a superseding snapshot (new problem: %s)", (newProblem) => {
+    let state = accepted();
+    state = reduce(state, { type: "SNAPSHOT_RECEIVED", snapshot: { ...snapshot, ref: { ...ref, revision: 2, problemId: newProblem ? "next" : ref.problemId } } });
+    expect(canRestoreOriginalView(state)).toBe(false);
+    expect(reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: state.snapshot!.ref })).toBe(state);
+  });
+  it("drops queued restoration when a newer authoritative revision arrives during evaluation", () => {
+    let state = accepted();
+    const currentRef = state.snapshot!.ref;
+    state = reduce(state, { type: "ATTEMPT_SUBMITTED", ref: currentRef, commandId: "attempt", evidence: { kind: "manipulation", surfaceId: representation.workspace!.surfaceId, operations: [] } });
+    state = reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: currentRef });
+    state = reduce(state, { type: "SNAPSHOT_RECEIVED", snapshot: { ...snapshot, ref: { ...ref, revision: 2 } } });
+    state = reduce(state, { type: "VERDICT_RECEIVED", ref: currentRef, commandId: "attempt", receiptId: "done", verdict: "retry" });
+    expect(state.originalView).toBeNull();
+    expect(state.restoreOriginalQueued).toBe(false);
+    expect(state.announcementId).not.toBe(`original-view:${replacement.patchId}`);
+  });
+  it("invalidates restoration on a newer support revision but preserves it for advisory overlays", () => {
+    const state = accepted();
+    const advisory = { ...hint, patchId: "advisory", decisionId: "advisory", baseRevision: 1, revision: 1, provenance: { ...representation.provenance!, structural: false } };
+    expect(canRestoreOriginalView(receive(state, advisory))).toBe(true);
+    expect(canRestoreOriginalView(receive(state, { ...advisory, revision: 2 }))).toBe(false);
+  });
+  it("settles a queued restore after unavailable support without hiding practice-only status", () => {
+    let state = accepted();
+    const currentRef = state.snapshot!.ref;
+    state = reduce(state, { type: "SUPPORT_REQUESTED", ref: currentRef, commandId: "help-again", reason: "required-support" });
+    state = reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: currentRef });
+    expect(state.restoreOriginalQueued).toBe(true);
+    state = reduce(state, { type: "SUPPORT_UNAVAILABLE", ref: currentRef, commandId: "help-again", reason: "required-support-unmet", practiceOnly: true });
+    expect(state).toMatchObject({ draft, restoreOriginalQueued: false, support: { status: "unavailable", practiceOnly: true }, snapshot: { workspace: snapshot.workspace } });
+  });
+  it("does not reopen a completed lesson", () => {
+    const state = { ...accepted(), phase: "complete" as const };
+    expect(reduce(state, { type: "ORIGINAL_VIEW_RESTORED", ref: state.snapshot!.ref })).toBe(state);
+  });
   it("keeps active support navigation available while the learner edits a compatible answer", () => {
     const state = receive(ready(), { ...hint, support: "walkthrough", walkthrough: walkthrough.walkthrough });
     const edited = reduce(state, { type: "DRAFT_UPDATED", ref: state.snapshot!.ref, draft: { ...draft, ids: ["right"] } });

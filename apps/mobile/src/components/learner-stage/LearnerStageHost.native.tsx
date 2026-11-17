@@ -1,5 +1,6 @@
 import * as React from "react";
-import { AccessibilityInfo, findNodeHandle, Text, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import { stageWorkspaceRegistered, stageInputKind, stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
 import { useTranslations } from "@mobile/i18n";
@@ -31,6 +32,10 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
   const media = useNativeStageMedia();
   const ts = useTranslations("learnerScaffold");
   const workspace = React.useRef<View>(null);
+  const announced = React.useRef(new Set<string>());
+  const { width, height, fontScale } = useWindowDimensions();
+  const insets = React.useContext(SafeAreaInsetsContext);
+  const shortLandscape = width > height && height < T.geometry.tall && fontScale < 2;
   const presentation = authority.stagePresentation;
   const supported = !!presentation?.state.snapshot && stageWorkspaceRegistered(presentation.state.snapshot.workspace);
   const snapshot = presentation?.eligible && supported ? presentation.state.snapshot : null;
@@ -81,7 +86,7 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
   const text = { color: palette.ink, fontFamily: "DMSans_400Regular", fontSize: T.type.body, lineHeight: T.type.bodyLine };
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
   const coach = extensions.coach?.(context);
-  const scaffold = state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
+  const scaffold = !!state.originalView || state.announcementId?.startsWith("original-view:") || state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
   const target = frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget;
   const policy = snapshot ? resolveCapturePolicy({ organizationEnabled: consented, consented, online: authority.online, engineSupported: media.port.capabilities(snapshot.locale).capture, workspace: snapshot.workspace, servedLocale: snapshot.locale, serviceLocales: capabilities?.languages ?? null, purpose: "assessed-speech", policyVersion: capabilities?.policyVersion ?? null }) : null;
   const capture = snapshot?.workspace.kind === "speech" && policy ? <StageSpeechCaptureNative capture={media.capture} stage={snapshot.ref} policy={policy} surfaceId={snapshot.workspace.surfaceId} preferences={frame.preferences} minimumTarget={frame.minimumTarget} style={text} onEvidence={(submission) => { void presentation.submitSpeech(submission).then((sent) => { if (!sent) media.capture.release(submission.commandId); }); }} /> : null;
@@ -92,13 +97,15 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
     onBreak={() => { media.audio.stop(); media.capture.cancel(); void authority.startBreak(); }}
     status={<StageAudioStatusNative audio={media.audio} style={text} />} /> : null;
   const promptStyle = { ...text, fontSize: frame.preferences.band === "early" ? T.type.earlyPrompt : T.type.prompt, lineHeight: frame.preferences.band === "early" ? T.type.earlyPromptLine : T.type.promptLine };
-  return <WorkspaceFocus.Provider value={workspace}><ExtensionSlots.Provider value={extensions}><LearnerStageFrame {...frame} slots={{ ...frame.slots,
+  const coachPanel = scaffold || (!pending && !state.interactions.length && (companion || frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach announcedIds={announced.current} presentation={presentation} onReplay={(cue) => { if (ref) media.audio.play(ref, { cueId: cue.id, segment: { id: cue.id, locale: cue.lang, text: cue.text, captionText: cue.text, source: "tts" }, availability: permitted ? "manual" : "restricted", a11yLabel: cue.text.slice(0, 300) }, { ...playContext, explicit: true }); }} preferences={frame.preferences} onReturnFocus={() => { const node = findNodeHandle(workspace.current); if (node != null) AccessibilityInfo.setAccessibilityFocus(node); }} />}{!pending && !state.interactions.length && <>{companion}{frame.slots.coach}{coach}</>}</> : null;
+  const sideCoach = shortLandscape && coachPanel != null;
+  return <WorkspaceFocus.Provider value={workspace}><ExtensionSlots.Provider value={extensions}><View testID="stage-host-layout" style={{ flex: 1, width: "100%", minWidth: 0, minHeight: 0, flexDirection: sideCoach ? "row" : "column", direction: frame.preferences.dir, backgroundColor: palette.background }}><View testID="stage-host-workspace" style={{ minWidth: 0, minHeight: 0, width: sideCoach ? `${T.geometry.workspacePercent}%` : "100%", flexBasis: sideCoach ? `${T.geometry.workspacePercent}%` : 0, flexGrow: sideCoach ? 0 : 1, flexShrink: 1 }}><LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot ? <StageCaptionNative audio={media.audio} text={snapshot.prompt.map((cue) => cue.text).join(" ")} style={promptStyle} /> : frame.slots.prompt,
     promptAudio: <StageAudioButtonNative audio={media.audio} stage={ref} guidance={guidance[0] ?? null} preferences={frame.preferences} minimumTarget={target} context={playContext} />,
     workspace: <>{frame.slots.workspace}{capture}{alternatives}</>,
-    coach: scaffold || (!pending && !state.interactions.length && (companion || frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach presentation={presentation} onReplay={(cue) => { if (ref) media.audio.play(ref, { cueId: cue.id, segment: { id: cue.id, locale: cue.lang, text: cue.text, captionText: cue.text, source: "tts" }, availability: permitted ? "manual" : "restricted", a11yLabel: cue.text.slice(0, 300) }, { ...playContext, explicit: true }); }} preferences={frame.preferences} onReturnFocus={() => { const node = findNodeHandle(workspace.current); if (node != null) AccessibilityInfo.setAccessibilityFocus(node); }} />}{!pending && !state.interactions.length && <>{companion}{frame.slots.coach}{coach}</>}</> : null,
+    coach: sideCoach ? null : coachPanel,
     actions: <>{frame.slots.actions}{snapshot?.allowedActions.includes("help") && <StageAction focusRef={helpFocusRef} actionId="stage-help" label={ts("help")} preferences={frame.preferences} minimumTarget={frame.preferences.band === "early" ? 64 : 56} disabled={pending || !authority.online || state.phase === "walkthrough"} onPress={presentation.requestSupport}>{ts("help")}</StageAction>}<StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary preferences={frame.preferences} busy={pending} disabled={state.phase === "walkthrough" || (!next && (!ready || !authority.online))} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : () => presentation.submit()}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && state.pending?.command.payload.kind !== "request-support" && <StageAction preferences={frame.preferences} actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
-  }} /></ExtensionSlots.Provider></WorkspaceFocus.Provider>;
+  }} /></View>{sideCoach && <ScrollView testID="stage-host-coach" keyboardShouldPersistTaps="handled" style={{ width: `${T.geometry.coachPercent}%`, flexBasis: `${T.geometry.coachPercent}%`, flexGrow: 0, flexShrink: 0, minWidth: T.geometry.target * 4 }} contentContainerStyle={{ padding: T.geometry.compactInset, paddingTop: Math.max(T.geometry.compactInset, insets?.top ?? 0), paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0), paddingRight: Math.max(T.geometry.compactInset, insets?.right ?? 0) }}>{coachPanel}</ScrollView>}</View></ExtensionSlots.Provider></WorkspaceFocus.Provider>;
 }
 
 export function LearnerStageWorkspace({ authority, preferences, minimumTarget }: { authority: ReturnType<typeof useLessonSession>; preferences: React.ComponentProps<typeof LearnerStageFrame>["preferences"]; minimumTarget?: number }) {

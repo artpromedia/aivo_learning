@@ -37,6 +37,8 @@
     "fingerOnly": "손가락 입력만 지원합니다. 이 기기에서는 펜과 손바닥 오입력 방지를 검증하지 않았습니다."
   },
   "learnerScaffold": {
+    "originalView": "원래 화면으로 돌아가기",
+    "originalRestored": "원래 화면과 답이 복원되었어요.",
     "title": "작은 도움",
     "help": "도움",
     "approved": "새로운 도움이 준비되었어요.",
