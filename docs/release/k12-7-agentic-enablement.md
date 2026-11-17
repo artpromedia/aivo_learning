@@ -13,8 +13,8 @@ client gate in the path, and states what remains owner-controlled.
 - **Latest `main` evidence:** Run `43884430886` (job `133387331754`, commit
   `d4c36e9e`) sealed a `post-image-http` scorecard under serving mode `auto` on
   the disclosed interim Anthropic model because owned GPU serving was
-  unavailable. All 14 tutors passed 7/7 live scenarios each (threshold `0.75`,
-  zero hard fails; `pixel` and `atlas` scored `0.857`, the remaining twelve `1.0`).
+  unavailable. All 14 tutors passed over seven live scenarios each (threshold `0.75`,
+  zero hard fails; `pixel` and `atlas` scored `0.857`, six of seven, the remaining twelve `1.0`).
 
 ## 2. What is enabled where
 

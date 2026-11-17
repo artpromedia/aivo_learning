@@ -50,8 +50,8 @@ metadata:
 #     local baseline.
 #   - TUTOR_AGENTIC_MODE: ON (rollout flag). Main build run 43884430886
 #     (job 133387331754, commit d4c36e9e) sealed a post-image-http agent
-#     scorecard under serving mode auto (14/14 tutors passed, 7/7 live
-#     scenarios each against the 0.75 threshold with zero hard fails,
+#     scorecard under serving mode auto (14/14 tutors passed, 96 of 98
+#     live scenarios ok against the 0.75 threshold with zero hard fails,
 #     served on the disclosed interim model). Boot verification in ai-svc
 #     and tutor-svc still refuses to start without a sealed scorecard bound
 #     to the exact running image digests (docs/quality/agent-certification.md).
@@ -78,7 +78,7 @@ data:
   AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS: "true"
   AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS: "true"
   # Agentic tutor surface rollout flag (main build run 43884430886 certified
-  # all 14 tutors, 7/7 scenarios each, 0 hard fails). Boot verification and the
+  # all 14 tutors, 96 of 98 scenarios ok, 0 hard fails). Boot verification and the
   # runtime evidence gate remain fail-closed without a sealed image-digest-bound
   # scorecard; remove this key to roll back.
   AIVO_FEATURE_TUTOR_AGENTIC_MODE: "true"

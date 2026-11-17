@@ -58,7 +58,7 @@ Round 2 had started eleven parallel workstreams when a usage limit stopped them.
 
 **Established fact for item 1 (certification).**
 - The latest `main` build (run 43884430886, job 133387331754, commit d4c36e9e) sealed a `post-image-http` agent scorecard. The serving mode was `auto`, served by the disclosed interim model `anthropic/claude-opus-5` because owned GPU serving was unavailable.
-- **All 14 tutors passed**, 7/7 live scenarios each, against a 0.75 threshold with zero hard fails. Pixel and atlas scored 0.857; the other twelve scored 1.0.
+- **All 14 tutors passed** over seven live scenarios each, against a 0.75 threshold with zero hard fails. Pixel and atlas scored 0.857 (six of seven); the other twelve scored 1.0.
 - Certification happens automatically in `Build & Publish Artifacts` → `agent-certification.yml` for every main build. It cannot be done by hand and must never be faked.
 - This branch is certified the same way once it is merged and built.
 

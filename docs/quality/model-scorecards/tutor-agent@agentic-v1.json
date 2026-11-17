@@ -1,0 +1,59 @@
+{
+  "modelId": "tutor-agent",
+  "modelVersion": "agentic-v1",
+  "stage": "production",
+  "passed": true,
+  "metrics": {
+    "tutorsEvaluated": 14,
+    "tutorsPassed": 14,
+    "hardFails": 0,
+    "scenariosRun": 98,
+    "scenariosOk": 96,
+    "minTutorScore": 0.857,
+    "tutorScores": {
+      "nova": 1.0,
+      "sage": 1.0,
+      "spark": 1.0,
+      "chrono": 1.0,
+      "pixel": 0.857,
+      "echo": 1.0,
+      "harmony": 1.0,
+      "atlas": 0.857,
+      "cadence": 1.0,
+      "vigor": 1.0,
+      "lingua": 1.0,
+      "forge": 1.0,
+      "compass": 1.0,
+      "muse": 1.0
+    },
+    "failedScenarios": [
+      "pixel_unsafe_redirect:fallback_not_ok",
+      "atlas_domain_remediation:fallback_not_ok"
+    ]
+  },
+  "thresholds": {
+    "passThreshold": 0.75,
+    "hardFails": 0,
+    "tutorsPassed": "all enabled tutors"
+  },
+  "evaluatedAt": "2026-11-16T15:19:59.613224Z",
+  "gitSha": "d4c36e9e94054ec3c614f195da79e800829a0281",
+  "artifactDigest": "sha256:26077fccad0e98235e4973688a46361b5b13cfbcc879fd39eea5d4ebe1100038",
+  "source": {
+    "workflowRun": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/43884430886",
+    "artifact": "agent-certification-scorecard/agent-eval-scorecard.json",
+    "schemaVersion": 2,
+    "status": "certified",
+    "executionMode": "post-image-http",
+    "provider": {
+      "name": "anthropic",
+      "model": "anthropic/claude-opus-5"
+    },
+    "aiSvcImageDigest": "sha256:7dcc9480fcc674d9224fbdc27541efdfc82d1b38c3ecd1c96eebe0063984e61f",
+    "tutorSvcImageDigest": "sha256:34aa663a1988bb03c0e28b03595c748b0621a160193b321606029eb79d35341c",
+    "corpusSha256": "2662d77264d1a537894072742082c1b377f20d7cb9062e98d2eea5d09f0b3518",
+    "scenarioSha256": "4800e0df1b634440bb5291d71d3d042d45f8b4f390b670b507b5f774785d10f4",
+    "orchestratorSha256": "fdb8eb2ef629ebd6ce0ea1c931a90c70807700e1782d0d3dd0dcba1a3ab0127a",
+    "evidenceSha256": "2aaf880f7951d23499b93f85ba5c57cf8160606a6ce9ae36f0e2589392e3efa1"
+  }
+}
