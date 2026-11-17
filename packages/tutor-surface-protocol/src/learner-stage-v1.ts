@@ -96,7 +96,8 @@ export const ScaffoldPatchV1Schema = z.object({
   if (patch.revision <= patch.baseRevision && !advisory) ctx.addIssue({ code: "custom", message: "revision must advance unless advisory" });
   if (patch.support === "walkthrough" && !patch.walkthrough) ctx.addIssue({ code: "custom", message: "walkthrough steps required" });
   if (patch.walkthrough && new Set(patch.walkthrough.map((step) => step.id)).size !== patch.walkthrough.length) ctx.addIssue({ code: "custom", message: "walkthrough step ids must be unique" });
-  if (patch.exposesAnswer && patch.support !== "worked-example" && patch.support !== "walkthrough") ctx.addIssue({ code: "custom", message: "answer exposure requires a model" });
+  const exposedHint = patch.support === "hint" && patch.provenance?.structural === false && !patch.workspace && !!patch.walkthrough;
+  if (patch.exposesAnswer && patch.support !== "worked-example" && patch.support !== "walkthrough" && !exposedHint) ctx.addIssue({ code: "custom", message: "answer exposure requires a model or authored hint" });
   if (patch.draftPolicy === "map" && !patch.draftMap?.length) ctx.addIssue({ code: "custom", message: "explicit draft mapping required" });
 });
 export const CompletionReceiptSchema = z.object({

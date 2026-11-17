@@ -1,5 +1,5 @@
 import { ScaffoldPatchV1Schema, type ScaffoldPatchV1, type StageReceipt, type LearnerStageCapabilities } from "@aivo/tutor-surface-protocol";
-import { scoredAnswersOfSteps, teachingShowsAnswer } from "./teaching-isolation.js";
+import { scoredAnswersOfSteps, teachingChoiceIdentifiers, teachingIdentifiesCorrectChoice, teachingShowsAnswer } from "./teaching-isolation.js";
 import type { ClientStep, Lesson, Step } from "./types.js";
 import { isLearnerStageStep } from "./learner-stage-projection.js";
 export { LearnerStageCapabilitiesSchema } from "@aivo/tutor-surface-protocol";
@@ -50,11 +50,14 @@ export function projectLearnerStageScaffold(input: LearnerStageScaffoldInput): L
     }))
     : input.supportText ? [{ id: `${patchId}:step:0`, cue: cue(input.supportText, 0) }] : [];
   if (!authored.length) return unavailable("material-unavailable");
-  const answers = scoredAnswersOfSteps(input.lesson, input.lesson.steps);
+  const identifiers = new Set(teachingChoiceIdentifiers(input.step));
+  const answers = scoredAnswersOfSteps(input.lesson, input.lesson.steps).filter((answer) => !identifiers.has(String(answer)));
   const leaks = (copy: unknown) => teachingShowsAnswer({ ...input.lesson, steps: [] }, answers, { additionalMaterial: [copy] });
   if (authored.some((step) => leaks(step.cue.text))) return unavailable("material-unavailable");
-  const showsAnswer = input.exposesAnswer === true || teachingShowsAnswer({ ...input.lesson, steps: [...inserted] }, scoredAnswersOfSteps(input.lesson, [input.step]));
-  if (showsAnswer && support !== "worked-example" && support !== "walkthrough") return unavailable("material-unavailable");
+  const identifiesChoice = authored.some((step) => teachingIdentifiesCorrectChoice(input.step, step.cue.text));
+  const modelShowsAnswer = teachingShowsAnswer({ ...input.lesson, steps: [...inserted] }, scoredAnswersOfSteps(input.lesson, [input.step]));
+  const showsAnswer = input.exposesAnswer === true || identifiesChoice || modelShowsAnswer;
+  if ((input.exposesAnswer === true || modelShowsAnswer) && support !== "worked-example" && support !== "walkthrough") return unavailable("material-unavailable");
   let workspace: ScaffoldPatchV1["workspace"];
   let anchors: string[] | undefined;
   let prompt: ScaffoldPatchV1["prompt"];

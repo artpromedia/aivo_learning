@@ -54,6 +54,12 @@ describe("adaptation fixtures", () => {
     ];
     for (const text of copy) expect(text).not.toMatch(/correct\s*(?:index|answer)|answer\s*key|option:[01]|<|>/i);
   });
+  it("accepts exposed advisory hints only with authored walkthrough copy", () => {
+    const patch = { ...LEARNER_FRACTION_WALKTHROUGH, support: "hint", workspace: undefined, revision: LEARNER_FRACTION_WALKTHROUGH.baseRevision, provenance: { ...LEARNER_FRACTION_WALKTHROUGH.provenance!, structural: false }, exposesAnswer: true };
+    expect(ScaffoldPatchV1Schema.safeParse(patch).success).toBe(true);
+    expect(ScaffoldPatchV1Schema.safeParse({ ...patch, walkthrough: undefined }).success).toBe(false);
+    expect(ScaffoldPatchV1Schema.safeParse({ ...patch, support: "access" }).success).toBe(false);
+  });
   it("requires advancing revisions, explicit maps, and unique authored steps", () => {
     const patch = LEARNER_FRACTION_WALKTHROUGH;
     for (const invalid of [

@@ -9,6 +9,14 @@ const ready = () => reduce(reduce(initialLearnerStageState(), { type: "SNAPSHOT_
 const receive = (state: ReturnType<typeof ready>, patch = hint) => reduce(state, { type: "PATCH_RECEIVED", patch });
 
 describe("scaffold continuity", () => {
+  it.each([true, false])("requires a recheck only when an advisory hint exposes a choice (%s)", (exposesAnswer) => {
+    const patch = { ...hint, walkthrough: walkthrough.walkthrough, baseRevision: ref.revision, revision: ref.revision, provenance: { ...hint.provenance!, structural: false }, exposesAnswer };
+    const shown = receive(ready(), patch);
+    expect(shown.phase).toBe("walkthrough");
+    const returned = reduce(shown, { type: "PRACTICE_REQUESTED", ref });
+    expect(returned.recheckRequired).toBe(exposesAnswer);
+    expect(returned.draft).toEqual(draft);
+  });
   const replacement = { ...representation, originalViewRestorable: true };
   const accepted = () => reduce(receive(ready(), replacement), { type: "REPRESENTATION_ACCEPTED", ref, patchId: replacement.patchId });
   it("restores the original workspace, prompt and parked draft without rewinding authority or evidence", () => {

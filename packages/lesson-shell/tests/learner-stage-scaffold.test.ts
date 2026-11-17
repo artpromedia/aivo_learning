@@ -22,6 +22,29 @@ function patch(input: LearnerStageScaffoldInput): ScaffoldPatchV1 {
 }
 
 describe("learner scaffold projection", () => {
+  it.each(["ready", "practice"] as const)("marks the authored correct-choice hint as exposed on a %s item", (stage) => {
+    const authored = NOVA_TEMPLATES[0].lesson;
+    const step = { ...authored.steps.find((entry) => entry.id === "n3")!, stage };
+    const result = ScaffoldPatchV1Schema.parse(projectLearnerStageScaffold({ ...base, lesson: { ...authored, steps: [step] }, step, supportText: step.anotherWay }));
+    expect(result).toMatchObject({ support: "hint", exposesAnswer: true, revision: 0, draftPolicy: "retain" });
+    expect(result.walkthrough![0].cue.text).toBe(step.anotherWay);
+  });
+  it.each([
+    ["Compare Bar A and Bar B before choosing.", false],
+    ["Bar A is on the left and Bar B is on the right.", false],
+    ["Look at Bar B's equal parts.", false],
+    ["Look at Bar AB and Bar AA.", false],
+    ["Look at the equal parts.", false],
+    ["bar a is cut into two equal parts.", true],
+    ["Bar A shows one half; Bar B shows one quarter.", true],
+  ])("classifies choice references in %s", (supportText, exposesAnswer) => {
+    const step: Step = { ...item, choices: [{ t: "Bar A", correct: true }, { t: "Bar B" }] };
+    const result = ScaffoldPatchV1Schema.parse(projectLearnerStageScaffold({ ...base, step, lesson: { ...lesson, steps: [step] }, supportText }));
+    expect(result.exposesAnswer).toBe(exposesAnswer);
+  });
+  it("does not invent support for empty choice-identifying copy", () => {
+    expect(projectLearnerStageScaffold({ ...base, supportText: "" })).toMatchObject({ kind: "support-unavailable" });
+  });
   it("projects approved representation copy without replacing the original answer surface", () => {
     const input = { sessionId: "session", step: item, basePlanVersion: 0, planVersion: 1, requestId: "representation-request", revisionId: "representation-revision", locale: "en", text: card.prompt, kind: "plain_example" };
     const result = projectLearnerStageRepresentation(input)!;
