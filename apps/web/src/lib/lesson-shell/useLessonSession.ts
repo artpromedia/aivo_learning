@@ -2499,8 +2499,9 @@ export function useLessonSession(options: {
           clientEventId,
           inputMode,
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
-          ...(opts?.speech ? { speech: { attemptId: opts.speech.attemptId, digest: opts.speech.digest } } : {}),
         };
+        // B10: only the receipt reference rides on the record; raw speech/transcript never do.
+        if (opts?.speech) pendingAttemptRef.current.speech = { attemptId: opts.speech.attemptId, digest: opts.speech.digest };
         // Remembered BEFORE the request leaves: the lost-response window
         // opens the moment it is sent, and a restart inside it must find it.
         await writePendingAttemptSafely(pendingStoreRef.current, sessionId, pendingAttemptRef.current);
