@@ -104,7 +104,17 @@
     "guidancePaused": "Lass dir Zeit. Komm zurück, wenn du bereit bist.",
     "repeat": "Noch einmal hören",
     "show": "Zeig es mir",
-    "break": "Pause machen"
+    "break": "Pause machen",
+    "alternatives": "Andere Antwortmöglichkeiten",
+    "typeLabel": "Schreib, was du gesagt hast",
+    "saidAloud": "Ich habe es laut gesagt",
+    "saidAloudChosen": "Du hast es laut gesagt. Tippe auf Senden, wenn du bereit bist.",
+    "dictate": "Sprechen zum Schreiben",
+    "dictateStop": "Sprechen beenden",
+    "dictating": "Ich höre zu… deine Wörter erscheinen als Text.",
+    "dictationNote": "Sprechen zum Schreiben macht aus deinen Wörtern Text. Es ist keine Aufnahmeprüfung.",
+    "dictationUnavailable": "Sprechen zum Schreiben ist hier nicht verfügbar. Du kannst schreiben oder tippen.",
+    "dictationDenied": "Das Mikrofon ist aus, daher kann Sprechen zum Schreiben nicht zuhören."
   },
   "todayTasks": {
     "greeting": "Hallo",

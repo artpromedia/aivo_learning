@@ -104,7 +104,17 @@
     "guidancePaused": "Take your time. Come back when you're ready.",
     "repeat": "Hear it again",
     "show": "Show me",
-    "break": "Take a break"
+    "break": "Take a break",
+    "alternatives": "Other ways to answer",
+    "typeLabel": "Type what you said",
+    "saidAloud": "I said it out loud",
+    "saidAloudChosen": "You said it out loud. Tap Submit when you're ready.",
+    "dictate": "Talk to type",
+    "dictateStop": "Stop talking",
+    "dictating": "Listening… your words will appear as text.",
+    "dictationNote": "Talk to type writes your words as text. It isn't a recording check.",
+    "dictationUnavailable": "Talk to type isn't available here. You can type or tap instead.",
+    "dictationDenied": "The microphone is turned off, so talk to type can't listen."
   },
   "todayTasks": {
     "greeting": "Hello",

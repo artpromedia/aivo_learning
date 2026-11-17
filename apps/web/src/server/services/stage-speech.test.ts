@@ -34,8 +34,14 @@ describe("stage speech attempts BFF", () => {
   });
   it("offers only live languages on a bound, non-mock provider", async () => {
     const live = upstream({ mode: "live", provider: { bound: true }, scoringMethod: { id: "speech", version: "2" }, languages: [{ language: "es-ES", state: "live" }, { language: "fr-FR", state: "degraded" }] });
-    expect((await readStageSpeechCapabilities(learner, deps(live))).body).toEqual({ policyVersion: "speech-2", languages: ["es-ES"] });
+    expect((await readStageSpeechCapabilities(learner, deps(live))).body).toEqual({ policyVersion: "speech-2", languages: ["es-ES"], consented: true });
     const mock = upstream({ mode: "mock", provider: { bound: true }, scoringMethod: { id: "speech", version: "2" }, languages: [{ language: "es-ES", state: "live" }] });
-    expect((await readStageSpeechCapabilities(learner, deps(mock))).body).toEqual({ policyVersion: null, languages: [] });
+    expect((await readStageSpeechCapabilities(learner, deps(mock))).body).toEqual({ policyVersion: null, languages: [], consented: true });
+  });
+  it("reports missing consent to native and web clients without reaching the provider", async () => {
+    const fetch = upstream({ mode: "live" });
+    expect((await readStageSpeechCapabilities(learner, deps(fetch, { consented: async () => false }))).body).toEqual({ policyVersion: null, languages: [], consented: false });
+    expect((await readStageSpeechCapabilities(learner, deps(fetch, { captureEnabled: false }))).body).toEqual({ policyVersion: null, languages: [], consented: false });
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

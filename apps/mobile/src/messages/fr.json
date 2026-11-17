@@ -104,7 +104,17 @@
     "guidancePaused": "Prends ton temps. Reviens quand tu es prêt.",
     "repeat": "Réécouter",
     "show": "Montre-moi",
-    "break": "Faire une pause"
+    "break": "Faire une pause",
+    "alternatives": "Autres façons de répondre",
+    "typeLabel": "Écris ce que tu as dit",
+    "saidAloud": "Je l'ai dit à voix haute",
+    "saidAloudChosen": "Tu l'as dit à voix haute. Appuie sur Envoyer quand tu es prêt.",
+    "dictate": "Parler pour écrire",
+    "dictateStop": "Arrêter de parler",
+    "dictating": "J'écoute… tes mots apparaîtront en texte.",
+    "dictationNote": "Parler pour écrire transforme tes mots en texte. Ce n'est pas une vérification d'enregistrement.",
+    "dictationUnavailable": "Parler pour écrire n'est pas disponible ici. Tu peux écrire ou toucher.",
+    "dictationDenied": "Le micro est désactivé, donc parler pour écrire ne peut pas écouter."
   },
   "todayTasks": {
     "greeting": "Bonjour",
