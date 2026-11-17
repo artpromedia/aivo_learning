@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AccessibilityInfo, Animated, StyleSheet } from "react-native";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { CeremonyState } from "@aivo/tutor-surface-protocol";
 import { MasteryCeremony, CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
@@ -131,6 +131,22 @@ test("collection renders only server assets and family/teacher preset notes", ()
 });
 
 const targets = { status: "success" as const, data: { learnerId: "learner", targets: [{ completionId: fixture.receipt.completionId, sessionId: "session-one", grantedAt: fixture.receipt.completedAt, alreadySent: false }] } };
+test("receipt disclosure shows localized fields and counts without identities, and hides early XP", async () => {
+  const view = render(<MasteryCeremony accountId="account" state={granted} {...actions()} />);
+  await act(async () => { fireEvent.press(view.getByTestId("ceremony-details")); });
+  const receipt = within(view.getByTestId("ceremony-receipt"));
+  expect(receipt.getByText("Completed at")).toBeTruthy();
+  expect(receipt.getByText(new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(fixture.receipt.completedAt)))).toBeTruthy();
+  expect(receipt.getByText("Experience points")).toBeTruthy();
+  expect(receipt.getByText("Knowledge cards")).toBeTruthy();
+  expect(receipt.getByText("Avatar unlocks")).toBeTruthy();
+  expect(receipt.queryByText(fixture.receipt.completionId)).toBeNull();
+  expect(receipt.queryByText(fixture.receipt.sessionId)).toBeNull();
+  view.rerender(<MasteryCeremony accountId="account" state={granted} early {...actions()} />);
+  expect(within(view.getByTestId("ceremony-receipt")).queryByText("Experience points")).toBeNull();
+  view.rerender(<MasteryCeremony accountId="account" state={{ kind: "received", receipt: fixture.receipt, grant: "pending" }} {...actions()} />);
+  expect(within(view.getByTestId("ceremony-receipt")).queryByText("Effort stars")).toBeNull();
+});
 test("composer sends once on double taps, reuses command on retry and handles already-sent", async () => {
   jest.mocked(getStampTargets).mockResolvedValue(targets);
   let finish!: (value: any) => void;

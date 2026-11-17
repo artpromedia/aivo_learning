@@ -1096,6 +1096,12 @@
     "recognition": {
       "ceremony": {
         "title": "Dein Lernen",
+        "completedAtLabel": "Abgeschlossen am",
+        "outcomeLabel": "Ergebnis",
+        "starsLabel": "Fleißsterne",
+        "xpLabel": "Erfahrungspunkte",
+        "cardsLabel": "Wissenskarten",
+        "avatarsLabel": "Freigeschaltete Avatar-Elemente",
         "local": "Auf diesem Gerät gespeichert; wird synchronisiert",
         "saving": "Deine Arbeit wird gespeichert.",
         "resume": "Kehre zur Lektion zurück, um das Speichern abzuschließen.",

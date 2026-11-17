@@ -1096,6 +1096,12 @@
     "recognition": {
       "ceremony": {
         "title": "Tu aprendizaje",
+        "completedAtLabel": "Fecha de finalización",
+        "outcomeLabel": "Resultado",
+        "starsLabel": "Estrellas de esfuerzo",
+        "xpLabel": "Puntos de experiencia",
+        "cardsLabel": "Tarjetas de conocimiento",
+        "avatarsLabel": "Elementos de avatar desbloqueados",
         "local": "Guardado en este dispositivo; se sincronizará",
         "saving": "Guardando tu trabajo.",
         "resume": "Vuelve a la lección para terminar de guardar.",

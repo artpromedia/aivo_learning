@@ -1096,6 +1096,12 @@
     "recognition": {
       "ceremony": {
         "title": "تعلّمك",
+        "completedAtLabel": "وقت الإكمال",
+        "outcomeLabel": "النتيجة",
+        "starsLabel": "نجوم الجهد",
+        "xpLabel": "نقاط الخبرة",
+        "cardsLabel": "بطاقات المعرفة",
+        "avatarsLabel": "عناصر الشخصية المفتوحة",
         "local": "حُفظ على هذا الجهاز؛ ستتم المزامنة",
         "saving": "جارٍ حفظ عملك.",
         "resume": "عُد إلى درسك لإكمال الحفظ.",

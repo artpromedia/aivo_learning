@@ -7,7 +7,7 @@ import { useCompletionRecognition } from "@/hooks/useCompletionRecognition";
 import type { CompleteLessonShellResult } from "@/lib/api/lesson-shell";
 import { getLearnerRecognition } from "@/lib/api/learner-recognition";
 import { useData } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { recognitionMarkerStore } from "@mobile/lib/recognitionStorage";
@@ -18,6 +18,7 @@ export function MasteryCeremony({ state, accountId, early = false, quiet = false
   onDone: () => void; onReview?: () => void; onCollection: () => void;
 }) {
   const t = useTranslations("learner.recognition.ceremony");
+  const { locale } = useLocale();
   const { width } = useWindowDimensions();
   const heading = React.useRef<Text>(null);
   const opacity = React.useRef(new Animated.Value(1)).current;
@@ -74,7 +75,16 @@ export function MasteryCeremony({ state, accountId, early = false, quiet = false
       {onReview && <StageAction preferences={preferences} actionId="ceremony-review" label={t("review")} minimumTarget={target} onPress={onReview}>{t("review")}</StageAction>}
       <StageAction preferences={preferences} actionId="ceremony-collection" label={t("collection")} minimumTarget={target} onPress={onCollection}>{t("collection")}</StageAction>
       {receipt && <StageAction preferences={preferences} actionId="ceremony-details" label={t("receipt")} expanded={details} minimumTarget={target} onPress={() => setDetails(!details)}>{t("receipt")}</StageAction>}
-      {details && receipt && <Text selectable style={text}>{JSON.stringify(state.kind === "granted" ? { receipt, grant: state.grant } : { receipt }, null, 2)}</Text>}
+      {details && receipt && <View testID="ceremony-receipt" style={{ gap: T.geometry.gap }}>
+        <View><Text style={text}>{t("completedAtLabel")}</Text><Text style={text}>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(receipt.completedAt))}</Text></View>
+        <View><Text style={text}>{t("outcomeLabel")}</Text><Text style={text}>{outcome}</Text></View>
+        {state.kind === "granted" && <>
+          <View><Text style={text}>{t("starsLabel")}</Text><Text style={text}>{state.grant.effortStars}</Text></View>
+          {!early && state.grant.xpAwarded !== undefined && <View><Text style={text}>{t("xpLabel")}</Text><Text style={text}>{state.grant.xpAwarded}</Text></View>}
+          <View><Text style={text}>{t("cardsLabel")}</Text><Text style={text}>{state.grant.earnedCardIds.length}</Text></View>
+          <View><Text style={text}>{t("avatarsLabel")}</Text><Text style={text}>{state.grant.avatarUnlockIds.length}</Text></View>
+        </>}
+      </View>}
     </Animated.View>
   </ScrollView>;
 }

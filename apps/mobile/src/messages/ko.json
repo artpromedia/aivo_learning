@@ -1096,6 +1096,12 @@
     "recognition": {
       "ceremony": {
         "title": "나의 배움",
+        "completedAtLabel": "완료 일시",
+        "outcomeLabel": "결과",
+        "starsLabel": "노력 별",
+        "xpLabel": "경험치",
+        "cardsLabel": "지식 카드",
+        "avatarsLabel": "잠금 해제된 아바타 아이템",
         "local": "이 기기에 저장됨; 나중에 동기화돼요",
         "saving": "학습 내용을 저장하고 있어요.",
         "resume": "저장을 마치려면 수업으로 돌아가세요.",
