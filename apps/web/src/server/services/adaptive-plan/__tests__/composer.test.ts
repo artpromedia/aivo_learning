@@ -345,7 +345,7 @@ describe("E2 project work in the one workload path", () => {
     dayContextMock.value = { ...context([]), assignments: [{ id: "due-work", assignmentId: "assignment", version: 2,
       title: "Required fractions", subject: "math", dueAt: NOW.toISOString(), minutes: 10, required: true }] };
     const { plan } = await readTodayPlan(db, actorA, NOW);
-    expect(plan.items.some((item) => item.target.kind === "lesson")).toBe(true);
+    expect([plan.todayTasks.primary, ...plan.todayTasks.additional].some((task) => task?.target.kind === "lesson")).toBe(true);
     expect(plan.workload.requiredIds).toContain("due-work");
     expect(plan.todayTasks.primary).toMatchObject({ id: "due-work", target: { kind: "assignment", assignmentId: "assignment", assignmentVersion: 2 } });
   });
