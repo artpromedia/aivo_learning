@@ -137,20 +137,25 @@ test("placements: envelope keys and the closed status set", () => {
       "transitionedFromPreK",
     ],
   );
-  // CLOSED: exactly these four statuses, no more.
+  // CLOSED: exactly these six statuses, no more.
   assert.deepEqual(
     [...BASELINE_PLACEMENT_STATUSES].sort(),
-    ["insufficient_items", "not_measured", "observation", "placed"],
+    ["deferred", "insufficient_items", "not_measured", "observation", "provisional", "sufficient"],
   );
   for (const row of FIXTURE_BASELINE_PLACEMENTS.placements) {
     assert.deepEqual(
       Object.keys(row).sort(),
-      ["confidence", "deliveryBand", "itemsSeen", "measuredInLanguage", "status", "subjectKey", "tutorSlug"],
+      ["confidence", "deliveryBand", "itemsSeen", "measuredInLanguage", "reason", "status", "subjectKey", "tutorSlug"],
       row.subjectKey,
     );
     // K-T4: a measured row says which language it was measured in; an
-    // unmeasured row and SEL/Speech say none.
-    if (row.status === "not_measured" || row.subjectKey === "social" || row.subjectKey === "speech") {
+    // unmeasured/deferred row and SEL/Speech say none.
+    if (
+      row.status === "not_measured" ||
+      row.status === "deferred" ||
+      row.subjectKey === "social" ||
+      row.subjectKey === "speech"
+    ) {
       assert.equal(row.measuredInLanguage, null, row.subjectKey);
     } else {
       assert.match(row.measuredInLanguage ?? "", /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, row.subjectKey);
@@ -161,8 +166,10 @@ test("placements: envelope keys and the closed status set", () => {
       assert.equal(row.deliveryBand, null, row.subjectKey);
       assert.equal(row.confidence, null, row.subjectKey);
     }
-    // Confidence exists only on θ-measured rows.
-    if (row.status !== "placed") assert.equal(row.confidence, null, row.subjectKey);
+    // Confidence exists only on θ-measured rows ("sufficient" or "provisional").
+    if (row.status !== "sufficient" && row.status !== "provisional") {
+      assert.equal(row.confidence, null, row.subjectKey);
+    }
   }
 });
 

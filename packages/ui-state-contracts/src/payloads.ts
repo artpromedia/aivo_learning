@@ -23,9 +23,11 @@
 
 /** Closed per-subject status set (assessment-svc curriculum-alignment.ts). */
 export const BASELINE_PLACEMENT_STATUSES = [
-  "placed",
+  "sufficient",
+  "provisional",
   "insufficient_items",
   "not_measured",
+  "deferred",
   "observation",
 ] as const;
 export type BaselinePlacementStatus = (typeof BASELINE_PLACEMENT_STATUSES)[number];
@@ -36,16 +38,18 @@ export interface BaselineSubjectPlacement {
   /** Owning tutor slug; null when the subject maps to no tutor. */
   tutorSlug: string | null;
   status: BaselinePlacementStatus;
+  /** C5: machine reason clarifying provisional / insufficient_items / not_measured / deferred; null otherwise. */
+  reason: string | null;
   /** Serving band; the enrolled grade for backfills; NEVER a band for SEL/Speech (null). */
   deliveryBand: string | null;
-  /** 0..1, only on θ-measured ("placed") rows; null otherwise. */
+  /** 0..1, only on θ-measured ("sufficient" or "provisional") rows; null otherwise. */
   confidence: number | null;
   /** independent + supported items the run served for this subject. */
   itemsSeen: number;
   /**
    * K-T4: the language this subject was measured in ("en", "es", …); "en"
    * for a baseline finalized before K-T4; null when the subject was never
-   * measured and on SEL/Speech rows.
+   * measured, deferred, or on SEL/Speech rows.
    */
   measuredInLanguage: string | null;
 }
@@ -71,18 +75,19 @@ export interface BaselinePlacementsPayload {
   placementSource: string | null;
 }
 
-/** Frozen by IX01 — GET /api/baseline/:learnerId/placements (BX02; K1 additive fields). */
+/** Frozen by IX01 — GET /api/baseline/:learnerId/placements (BX02; K1 & C5 additive fields). */
 export const FIXTURE_BASELINE_PLACEMENTS: BaselinePlacementsPayload = {
   learnerId: "11111111-1111-4111-8111-111111111111",
   gradeBand: "4",
   baselineCompletedAt: "2026-10-01T15:04:05.000Z",
   measuredBand: "4",
   deliveryLevelsStatus: {
-    math: "placed",
-    reading: "placed",
+    math: "sufficient",
+    reading: "sufficient",
+    science: "provisional",
     writing: "insufficient_items",
-    science: "placed",
     coding: "not_measured",
+    geography: "deferred",
     social: "observation",
     speech: "not_measured",
   },
@@ -90,14 +95,15 @@ export const FIXTURE_BASELINE_PLACEMENTS: BaselinePlacementsPayload = {
   placementSource: "baseline_theta",
   placements: [
     // K-T4: math measured in Spanish (its items reviewed in es); the others in English.
-    { subjectKey: "math", tutorSlug: "nova", status: "placed", deliveryBand: "3", confidence: 0.72, itemsSeen: 9, measuredInLanguage: "es" },
-    { subjectKey: "reading", tutorSlug: "sage", status: "placed", deliveryBand: "4", confidence: 0.68, itemsSeen: 8, measuredInLanguage: "en" },
-    { subjectKey: "writing", tutorSlug: "sage", status: "insufficient_items", deliveryBand: "4", confidence: null, itemsSeen: 2, measuredInLanguage: "en" },
-    { subjectKey: "science", tutorSlug: "spark", status: "placed", deliveryBand: "4", confidence: 0.61, itemsSeen: 6, measuredInLanguage: "en" },
-    { subjectKey: "coding", tutorSlug: "pixel", status: "not_measured", deliveryBand: "4", confidence: null, itemsSeen: 0, measuredInLanguage: null },
+    { subjectKey: "math", tutorSlug: "nova", status: "sufficient", reason: null, deliveryBand: "3", confidence: 0.72, itemsSeen: 9, measuredInLanguage: "es" },
+    { subjectKey: "reading", tutorSlug: "sage", status: "sufficient", reason: null, deliveryBand: "4", confidence: 0.68, itemsSeen: 8, measuredInLanguage: "en" },
+    { subjectKey: "writing", tutorSlug: "sage", status: "insufficient_items", reason: "below_min_items", deliveryBand: "4", confidence: null, itemsSeen: 2, measuredInLanguage: "en" },
+    { subjectKey: "science", tutorSlug: "spark", status: "provisional", reason: "se_above_stop", deliveryBand: "4", confidence: 0.42, itemsSeen: 6, measuredInLanguage: "en" },
+    { subjectKey: "coding", tutorSlug: "pixel", status: "not_measured", reason: "no_items_in_bank", deliveryBand: "4", confidence: null, itemsSeen: 0, measuredInLanguage: null },
+    { subjectKey: "geography", tutorSlug: "atlas", status: "deferred", reason: "bank_cannot_measure_grade", deliveryBand: "4", confidence: null, itemsSeen: 0, measuredInLanguage: null },
     // SEL/Speech: governed observation evidence only — never a band, never a θ.
-    { subjectKey: "social", tutorSlug: "harmony", status: "observation", deliveryBand: null, confidence: null, itemsSeen: 0, measuredInLanguage: null },
-    { subjectKey: "speech", tutorSlug: "echo", status: "not_measured", deliveryBand: null, confidence: null, itemsSeen: 0, measuredInLanguage: null },
+    { subjectKey: "social", tutorSlug: "harmony", status: "observation", reason: null, deliveryBand: null, confidence: null, itemsSeen: 0, measuredInLanguage: null },
+    { subjectKey: "speech", tutorSlug: "echo", status: "not_measured", reason: "no_reviewed_speech_tasks", deliveryBand: null, confidence: null, itemsSeen: 0, measuredInLanguage: null },
   ],
 };
 

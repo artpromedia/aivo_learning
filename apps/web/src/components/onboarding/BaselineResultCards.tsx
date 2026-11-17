@@ -40,17 +40,34 @@ export function BaselineResultView({ status, rows, gradeBand, audience, name, em
       const level = levelCopy({ deliveryBand: row.band, gradeBand: null }).label;
       return parent ? t("parentPlaced", { tutor, level }) : t("placed", { tutor, level });
     }
+    if (row.kind === "provisional" && row.band) {
+      const level = levelCopy({ deliveryBand: row.band, gradeBand: null }).label;
+      return parent ? t("parentProvisional", { tutor, level }) : t("provisional", { tutor, level });
+    }
+    if (row.kind === "deferred") {
+      return parent ? t("parentDeferred", { tutor }) : t("deferred", { tutor });
+    }
     if (row.kind === "observation") return parent ? t("parentObservation", { tutor }) : t("observation", { tutor });
     return parent ? t("parentFinding", { tutor }) : t("finding", { tutor });
   };
   const parentDetail = (row: StartingLevel): string | null => {
     if (!parent || !target) return null;
-    if (row.kind === "placed" && row.band) {
+    if ((row.kind === "placed" || row.kind === "provisional") && row.band) {
       return row.band === target
         ? tpa("onTrackLine", { target })
         : tpa("subjectLine", { target, delivery: row.band });
     }
-    return t("workingToward", { target });
+    const base = t("workingToward", { target });
+    if (row.kind === "finding" && row.status === "insufficient_items" && row.reason) {
+      const reasonCopy =
+        row.reason === "no_independent_evidence"
+          ? t("parentInsufficientNoEvidence")
+          : row.reason === "below_min_items"
+            ? t("parentInsufficientFewItems")
+            : null;
+      return reasonCopy ? `${base} — ${reasonCopy}` : base;
+    }
+    return base;
   };
 
   return (
@@ -87,6 +104,7 @@ export function BaselineResultView({ status, rows, gradeBand, audience, name, em
                 key={row.tutorSlug}
                 data-testid={`baseline-result-${row.tutorSlug}-${row.status}`}
                 data-kind={row.kind}
+                data-reason={row.reason ?? undefined}
                 className="flex items-center gap-3 rounded-lg border px-4 py-3"
                 style={shell ? { background: shell.tint, borderColor: shell.border } : undefined}
               >

@@ -448,7 +448,11 @@ test("Discovery v1 never estimates science or social studies: the missing estima
   const alignment = row.curriculum_alignment as Record<string, any>;
   assert.equal(alignment.delivery_levels_status.science, "not_measured");
   assert.equal(alignment.delivery_levels_status["social-studies"], "not_measured");
-  assert.equal(alignment.delivery_levels_status.math, "placed");
+  assert.ok(
+    alignment.delivery_levels_status.math === "sufficient" ||
+      alignment.delivery_levels_status.math === "provisional",
+    `expected sufficient or provisional for math, got ${alignment.delivery_levels_status.math}`,
+  );
   assert.equal(alignment.delivery_levels.science, alignment.grade_band, "an unmeasured subject is served at the enrolled band");
   assert.equal(alignment.delivery_levels["social-studies"], alignment.grade_band);
   // The four-area coverage on the revision has exactly the four areas — never a science one.

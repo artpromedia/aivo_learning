@@ -127,23 +127,29 @@ export async function applyPlacementProbeResult(
     alignment.delivery_levels_status && typeof alignment.delivery_levels_status === "object"
       ? { ...(alignment.delivery_levels_status as Record<string, unknown>) }
       : {};
+  const reasons =
+    alignment.delivery_levels_reason && typeof alignment.delivery_levels_reason === "object"
+      ? { ...(alignment.delivery_levels_reason as Record<string, unknown>) }
+      : {};
   const sources =
     alignment.delivery_levels_source_by_subject &&
     typeof alignment.delivery_levels_source_by_subject === "object"
       ? { ...(alignment.delivery_levels_source_by_subject as Record<string, unknown>) }
       : {};
-  // A θ-measured or parent-approved band must never be overwritten by a probe:
-  // the probe only fills the slots the status map says are backfills.
+  // A θ-measured, provisional, deferred, or parent-approved band must never be
+  // overwritten by a probe: the probe only fills insufficient/not_measured slots.
   if (statuses[opts.subjectKey] !== "insufficient_items" && statuses[opts.subjectKey] !== "not_measured") {
     return false;
   }
   levels[opts.subjectKey] = opts.band;
-  statuses[opts.subjectKey] = "placed";
+  statuses[opts.subjectKey] = "provisional";
+  reasons[opts.subjectKey] = PLACEMENT_PROBE_SOURCE;
   sources[opts.subjectKey] = PLACEMENT_PROBE_SOURCE;
   const next = {
     ...alignment,
     delivery_levels: levels,
     delivery_levels_status: statuses,
+    delivery_levels_reason: reasons,
     delivery_levels_source_by_subject: sources,
     delivery_levels_updated_at: new Date().toISOString(),
   };

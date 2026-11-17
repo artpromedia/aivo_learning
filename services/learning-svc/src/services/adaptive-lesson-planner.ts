@@ -100,7 +100,10 @@ export interface PlanAdaptiveLessonInput {
   accessProfile?: Partial<AccessProfile> | null;
   cognitiveProfile?: Partial<CognitiveLearningProfile> | null;
   /** Governed per-subject placements from the approved revision (PI-01). */
-  academicPlacements?: Record<string, { currentInstructionalLevel?: string | null } | undefined> | null;
+  academicPlacements?: Record<
+    string,
+    { currentInstructionalLevel?: string | null; sufficiency?: { level?: string | null } | null } | undefined
+  > | null;
   /** The exact approved revision the profiles above came from (pinned as
    * INPUT, not re-read after the fact). Null = truthfully none. */
   profileRevision?: { id: string; profileVersion: number } | null;
@@ -415,8 +418,15 @@ export function alignmentWithGovernedPlacements(
     if (typeof rawLevel !== "string" || rawLevel.includes(".")) continue;
     const band = normalizeGradeBand(rawLevel);
     if (!band) continue;
+    const prevBand = baseLevels[key];
+    const prevStatus = baseStatuses[key];
     baseLevels[key] = band;
-    baseStatuses[key] = "placed";
+    baseStatuses[key] =
+      placement?.sufficiency?.level === "provisional"
+        ? "provisional"
+        : prevStatus === "provisional" && prevBand === band
+          ? "provisional"
+          : "sufficient";
     overlaid = true;
   }
   if (!overlaid) return alignment;

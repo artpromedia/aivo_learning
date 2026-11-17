@@ -45,7 +45,11 @@ import {
 import { ACCESS_BARRIER_KINDS, TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { normalizeResponseTimeMs } from "@aivo/adaptive-baseline";
 import { canonicalSubjectKey } from "@aivo/scoring";
-import { ACADEMIC_PLACEMENT_SUBJECT_KEYS } from "../services/curriculum-alignment.js";
+import {
+  ACADEMIC_PLACEMENT_SUBJECT_KEYS,
+  derivePlacementStatusAndReason,
+  placementDetailsFromCoverage,
+} from "../services/curriculum-alignment.js";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
 import { randomUUID } from "node:crypto";
 import {
@@ -2919,6 +2923,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         .from(learnerProfiles)
         .where(eq(learnerProfiles.learnerId, learner.id))
         .limit(1);
+      const latestRev = await readLatestAdaptiveProfile(db, {
+        learnerId: learner.id,
+        tenantId: learner.tenantId,
+      });
+      const coverageDetails = placementDetailsFromCoverage(latestRev?.discoveryCoverage ?? null);
+
       const alignment = (learner.curriculumAlignment ?? {}) as Record<string, unknown>;
       const levels =
         alignment.delivery_levels && typeof alignment.delivery_levels === "object"
@@ -2930,7 +2940,17 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           : {};
       const estimates = (profileRow?.subjectEstimates ?? {}) as Record<
         string,
-        { basis?: string; standardError?: number | null; independentCount?: number; supportedCount?: number }
+        {
+          basis?: string;
+          standardError?: number | null;
+          independentCount?: number;
+          supportedCount?: number;
+          floorBound?: boolean;
+          ceilingBound?: boolean;
+          converged?: boolean;
+          distinctSkills?: number;
+          sufficiency?: { level?: string; reasons?: readonly string[] } | null;
+        }
       >;
       const gradeBand = typeof alignment.grade_band === "string" ? alignment.grade_band : learner.gradeLevel ?? null;
       // K1 (additive): the band the learner was MEASURED at — the PreK interim
@@ -2958,10 +2978,6 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           : null;
       const placementSource =
         typeof alignment.delivery_level_source === "string" ? alignment.delivery_level_source : null;
-      const deliveryLevelsStatus: Record<string, string> = {};
-      for (const [key, value] of Object.entries(statuses)) {
-        if (typeof value === "string") deliveryLevelsStatus[key] = value;
-      }
 
       const tutorFor = (key: string): string | null => {
         for (const [slug, subjects] of Object.entries(TUTOR_SUBJECTS)) {
@@ -2971,49 +2987,70 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         }
         return null;
       };
-      const statusFor = (key: string, nonAcademic: boolean): string => {
-        const stored = typeof statuses[key] === "string" ? (statuses[key] as string) : null;
-        if (stored) return stored;
-        // Pre-BX02 finalizes carry no status map: a θ-derived band means
-        // placed; an estimate below the floor means insufficient_items;
-        // anything else was never measured.
-        if (!nonAcademic && typeof levels[key] === "string") return "placed";
-        if (estimates[key]?.basis && estimates[key]!.basis !== "estimated") return "insufficient_items";
-        return "not_measured";
-      };
+      const statusAndReasonFor = (key: string, nonAcademic: boolean) =>
+        derivePlacementStatusAndReason({
+          subjectKey: key,
+          nonAcademic,
+          alignment,
+          estimate: estimates[key],
+          coverageDetail: coverageDetails[key],
+          baselineCompletedAt: profileRow?.baselineCompletedAt ?? null,
+        });
 
       const placements = [
         ...ACADEMIC_PLACEMENT_SUBJECT_KEYS.map((key) => {
           const est = estimates[key];
-          const status = statusFor(key, false);
+          const { status, reason } = statusAndReasonFor(key, false);
           const confidence =
-            status === "placed" && typeof est?.standardError === "number"
+            (status === "sufficient" || status === "provisional") &&
+            typeof est?.standardError === "number"
               ? Math.max(0, Math.min(1, 1 - est.standardError))
               : null;
           return {
             subjectKey: key,
             tutorSlug: tutorFor(key),
             status,
-            deliveryBand: typeof levels[key] === "string" ? (levels[key] as string) : gradeBand,
+            reason,
+            deliveryBand:
+              status === "deferred"
+                ? gradeBand
+                : typeof levels[key] === "string"
+                  ? (levels[key] as string)
+                  : gradeBand,
             confidence,
             itemsSeen: (est?.independentCount ?? 0) + (est?.supportedCount ?? 0),
             // K-T4: the language this subject was measured in; null when it
-            // was never measured.
-            measuredInLanguage: status === "not_measured" ? null : measuredInLanguageOf(est, true),
+            // was never measured or is deferred.
+            measuredInLanguage:
+              status === "not_measured" || status === "deferred"
+                ? null
+                : measuredInLanguageOf(est, true),
           };
         }),
         // SEL/Speech: never a band; observation when governed evidence exists.
-        ...["social", "speech"].map((key) => ({
-          subjectKey: key,
-          tutorSlug: tutorFor(key),
-          status: statusFor(key, true),
-          deliveryBand: null,
-          confidence: null,
-          itemsSeen: 0,
-          // Never measured academically (no θ, no items in any language).
-          measuredInLanguage: null,
-        })),
+        ...["social", "speech"].map((key) => {
+          const { status, reason } = statusAndReasonFor(key, true);
+          return {
+            subjectKey: key,
+            tutorSlug: tutorFor(key),
+            status,
+            reason,
+            deliveryBand: null,
+            confidence: null,
+            itemsSeen: 0,
+            // Never measured academically (no θ, no items in any language).
+            measuredInLanguage: null,
+          };
+        }),
       ];
+
+      const derivedByKey = new Map(placements.map((p) => [p.subjectKey, p.status]));
+      const deliveryLevelsStatus: Record<string, string> = {};
+      for (const [key, value] of Object.entries(statuses)) {
+        if (typeof value === "string") {
+          deliveryLevelsStatus[key] = derivedByKey.get(key) ?? value;
+        }
+      }
 
       return reply.send({
         learnerId: learner.id,

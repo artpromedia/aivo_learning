@@ -64,6 +64,19 @@ export function resolveGradeTargets(opts: {
   );
 
   if (gradeBand) {
+    const deferralStatus =
+      a.placement_deferral && typeof a.placement_deferral === "object"
+        ? (a.placement_deferral as { status?: unknown }).status
+        : null;
+    if (deferralStatus === "deferred") {
+      return {
+        ok: true,
+        gradeTarget: gradeBand,
+        deliveryLevel: gradeBand,
+        source: "alignment_partial",
+      };
+    }
+
     const subjectKey = canonicalSubjectKey(opts.subject);
     const levels =
       a.delivery_levels && typeof a.delivery_levels === "object"
@@ -78,29 +91,41 @@ export function resolveGradeTargets(opts: {
     // its delivery band is the LOWER of the constituent bands present, so the
     // writing band that WAS measured actually gates writing-heavy work
     // instead of being ignored in favour of delivery_levels.reading alone.
-    // PI-03: inspect `delivery_levels_status` when present so an enrolled-grade
-    // policy backfill (`not_measured` / `insufficient_items`) is never reported
-    // as a measured `alignment_subject` placement.
+    // PI-03 & C5: inspect `delivery_levels_status` when present so an
+    // enrolled-grade policy backfill (`not_measured` / `insufficient_items` /
+    // `not_assessed`), a `deferred` placement, or a `provisional` band is
+    // NEVER reported as a sufficient `alignment_subject` placement.
     let subjectBand: GradeBand | null = null;
     let backfillBand: GradeBand | null = null;
-    if (levels) {
-      const keys = opts.subject ? umbrellaSubjectKeys(opts.subject) : subjectKey ? [subjectKey] : [];
-      for (const key of keys.length > 0 ? keys : subjectKey ? [subjectKey] : []) {
-        const band =
-          typeof levels[key] === "string" ? normalizeGradeBand(levels[key] as string) : null;
-        if (!band) continue;
-        const status = statuses && typeof statuses[key] === "string" ? (statuses[key] as string) : null;
-        const isUnmeasuredBackfill =
-          status === "not_measured" || status === "insufficient_items" || status === "not_assessed";
-        if (isUnmeasuredBackfill) {
-          if (backfillBand === null || gradeBandIndex(band) < gradeBandIndex(backfillBand)) {
-            backfillBand = band;
-          }
-          continue;
+    let hasProvisional = false;
+    let hasDeferred = false;
+    const keys = opts.subject ? umbrellaSubjectKeys(opts.subject) : subjectKey ? [subjectKey] : [];
+    const lookupKeys = keys.length > 0 ? keys : subjectKey ? [subjectKey] : [];
+    for (const key of lookupKeys) {
+      const status = statuses && typeof statuses[key] === "string" ? (statuses[key] as string) : null;
+      if (status === "deferred") {
+        hasDeferred = true;
+        if (backfillBand === null || gradeBandIndex(gradeBand) < gradeBandIndex(backfillBand)) {
+          backfillBand = gradeBand;
         }
-        if (subjectBand === null || gradeBandIndex(band) < gradeBandIndex(subjectBand)) {
-          subjectBand = band;
+        continue;
+      }
+      const band =
+        levels && typeof levels[key] === "string" ? normalizeGradeBand(levels[key] as string) : null;
+      if (!band) continue;
+      const isUnmeasuredBackfill =
+        status === "not_measured" || status === "insufficient_items" || status === "not_assessed";
+      if (isUnmeasuredBackfill) {
+        if (backfillBand === null || gradeBandIndex(band) < gradeBandIndex(backfillBand)) {
+          backfillBand = band;
         }
+        continue;
+      }
+      if (status === "provisional") {
+        hasProvisional = true;
+      }
+      if (subjectBand === null || gradeBandIndex(band) < gradeBandIndex(subjectBand)) {
+        subjectBand = band;
       }
     }
     if (subjectBand) {
@@ -108,7 +133,7 @@ export function resolveGradeTargets(opts: {
         ok: true,
         gradeTarget: gradeBand,
         deliveryLevel: subjectBand,
-        source: "alignment_subject",
+        source: hasProvisional || hasDeferred ? "alignment_partial" : "alignment_subject",
       };
     }
     if (backfillBand) {

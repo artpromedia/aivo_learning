@@ -42,4 +42,48 @@ describe("startingLevels (FX01)", () => {
   it("a placed row without a usable band is not shown as a level", () => {
     expect(startingLevels([row({ deliveryBand: "band-3" })])[0]?.kind).toBe("finding");
   });
+
+  it("distinguishes sufficient, provisional, deferred, insufficient_items (with reason), not_measured, and observation", () => {
+    const out = startingLevels([
+      row({ subjectKey: "math", tutorSlug: "nova", status: "sufficient", deliveryBand: "3", reason: null }),
+      row({ subjectKey: "coding", tutorSlug: "pixel", status: "provisional", deliveryBand: "4", reason: "se_above_stop" }),
+      row({ subjectKey: "art", tutorSlug: "muse", status: "deferred", deliveryBand: "5", reason: "deferred_by_adult" }),
+      row({ subjectKey: "writing", tutorSlug: "quill", status: "insufficient_items", deliveryBand: "5", reason: "no_independent_evidence" }),
+      row({ subjectKey: "music", tutorSlug: "cadence", status: "not_measured", deliveryBand: "5", reason: "no_items_in_bank" }),
+      row({ subjectKey: "social", tutorSlug: "harmony", status: "observation", deliveryBand: null, reason: null }),
+    ]);
+    expect(out).toEqual([
+      { tutorSlug: "nova", kind: "placed", band: "3", status: "sufficient", reason: null },
+      { tutorSlug: "pixel", kind: "provisional", band: "4", status: "provisional", reason: "se_above_stop" },
+      { tutorSlug: "muse", kind: "deferred", band: null, status: "deferred", reason: "deferred_by_adult" },
+      { tutorSlug: "quill", kind: "finding", band: null, status: "insufficient_items", reason: "no_independent_evidence" },
+      { tutorSlug: "cadence", kind: "finding", band: null, status: "not_measured", reason: "no_items_in_bank" },
+      { tutorSlug: "harmony", kind: "observation", band: null, status: "observation", reason: null },
+    ]);
+  });
+
+  it("never promotes a mixed multi-subject tutor to placed when any banded constituent is provisional, and earlyDone keeps provisional unplaced", () => {
+    const mixed = startingLevels([
+      row({ subjectKey: "reading", tutorSlug: "sage", status: "sufficient", deliveryBand: "4" }),
+      row({ subjectKey: "writing", tutorSlug: "sage", status: "provisional", deliveryBand: "2", reason: "below_min_skills" }),
+    ]);
+    expect(mixed).toEqual([
+      { tutorSlug: "sage", kind: "provisional", band: "2", status: "provisional", reason: "below_min_skills" },
+    ]);
+
+    const early = startingLevels(
+      [
+        row({ subjectKey: "math", tutorSlug: "nova", status: "sufficient", deliveryBand: "3" }),
+        row({ subjectKey: "coding", tutorSlug: "pixel", status: "provisional", deliveryBand: "4" }),
+        row({ subjectKey: "art", tutorSlug: "muse", status: "deferred", deliveryBand: "5" }),
+      ],
+      { earlyDone: true },
+    );
+    expect(early.map((r) => [r.tutorSlug, r.kind])).toEqual([
+      ["nova", "placed"],
+      ["pixel", "finding"],
+      ["muse", "finding"],
+    ]);
+  });
 });
+

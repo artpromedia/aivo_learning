@@ -109,6 +109,34 @@ describe("BaselineResultView — parent / brain-review (FX01)", () => {
   });
 });
 
+describe("BaselineResultView — C5 distinct statuses (sufficient, provisional, deferred, insufficient reason)", () => {
+  const C5_FIXTURE: BaselinePlacement[] = [
+    P({ subjectKey: "math", tutorSlug: "nova", status: "sufficient", deliveryBand: "3", reason: null }),
+    P({ subjectKey: "coding", tutorSlug: "pixel", status: "provisional", deliveryBand: "4", reason: "se_above_stop" }),
+    P({ subjectKey: "art", tutorSlug: "muse", status: "deferred", deliveryBand: "5", reason: "deferred_by_adult" }),
+    P({ subjectKey: "writing", tutorSlug: "quill", status: "insufficient_items", deliveryBand: "5", reason: "no_independent_evidence" }),
+  ];
+
+  it("learner view renders calm provisional and deferred copy without grade comparisons", () => {
+    render(<BaselineResultView status="ready" rows={startingLevels(C5_FIXTURE)} gradeBand="5" audience="learner" name="Ada" />);
+    expect(text("baseline-result-nova-sufficient")).toContain("Nova starts you at Level 3");
+    expect(text("baseline-result-pixel-provisional")).toContain("Pixel starts you around Level 4 (early check)");
+    expect(text("baseline-result-muse-deferred")).toContain("Muse starts with you today and will check your level later");
+    expect(text("baseline-result-quill-insufficient_items")).toContain("will find your level in your first lesson");
+    const all = text("baseline-result") ?? "";
+    expect(all).not.toMatch(/grade \d|grade level|grade [KP]/i);
+    expect(all).not.toMatch(/below/i);
+  });
+
+  it("parent view distinguishes sufficient, provisional, deferred, and insufficient reason", () => {
+    render(<BaselineResultView status="ready" rows={startingLevels(C5_FIXTURE)} gradeBand="5" audience="parent" name="Ada" embedded />);
+    expect(text("baseline-result-nova-sufficient")).toContain("Nova starts at Level 3");
+    expect(text("baseline-result-pixel-provisional")).toContain("Pixel starts provisionally at Level 4 — more items needed");
+    expect(text("baseline-result-muse-deferred")).toContain("Muse starts at class level for now — placement is deferred");
+    expect(text("baseline-result-quill-insufficient_items")).toContain("No independent answers recorded yet");
+  });
+});
+
 describe("GoalCard — BX02 placement probe", () => {
   it("labels the probe session calmly and claims no objective", () => {
     const tutor = { slug: "nova", name: "Nova", emoji: "", subject: "Math", color: "#7C3AED", tint: "#F5F3FF", border: "#DDD6FE", promise: "", shell: "" } as unknown as TutorShellIdentity;
@@ -118,3 +146,4 @@ describe("GoalCard — BX02 placement probe", () => {
     expect(document.body.textContent).not.toContain("Fractions");
   });
 });
+

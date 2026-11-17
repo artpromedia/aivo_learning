@@ -75,11 +75,13 @@ test("science at grade-2 level and math at grade-4 level → delivery_levels {sc
   assert.equal(r.patch.deliveryLevels?.math, "4");
   const levels = r.patch.alignment.delivery_levels as Record<string, string>;
   const statuses = r.patch.alignment.delivery_levels_status as Record<string, string>;
-  assert.equal(statuses.science, "placed");
-  assert.equal(statuses.math, "placed");
+  assert.equal(statuses.science, "sufficient");
+  assert.equal(statuses.math, "sufficient");
   // Items existed but below the floor → insufficient; band = enrolled grade.
   assert.equal(statuses.reading, "insufficient_items");
   assert.equal(levels.reading, "4");
+  const reasons = r.patch.alignment.delivery_levels_reason as Record<string, string | null>;
+  assert.equal(reasons.reading, "below_min_items");
   // No items at all → not_measured; band = enrolled grade.
   assert.equal(statuses.coding, "not_measured");
   assert.equal(levels.coding, "4");
@@ -95,17 +97,60 @@ test("science at grade-2 level and math at grade-4 level → delivery_levels {sc
   assert.equal(levels.speech, undefined);
 });
 
+test("C5: provisional, insufficient with reason, not_measured, deferred and sufficient stay distinct on write", () => {
+  const r = buildBaselineAlignmentPatch({
+    currentAlignment: { grade_band: "5" },
+    gradeLevel: "5",
+    theta: 0.1,
+    subjectThetas: { math: 0.4, science: -0.5 },
+    placement: {
+      bankSubjectItemCounts: { math: 20, science: 10, reading: 8, writing: 8 },
+      placementFloor: 4,
+      subjectSufficiency: {
+        math: { level: "sufficient", reasons: [], independentCount: 7 },
+        science: { level: "provisional", reasons: ["se_above_stop"], independentCount: 4 },
+        reading: { level: "insufficient", reasons: ["below_min_items"], independentCount: 2 },
+        writing: { level: "not_assessed", reasons: ["no_independent_evidence"], independentCount: 0 },
+      },
+      subjectDetails: {
+        writing: { state: "insufficient", reason: "skip_streak", itemsIndependent: 0 },
+        speech: { state: "deferred", reason: "awaiting_external_evidence", itemsIndependent: 0 },
+      },
+    },
+  });
+  assert.equal(r.ok, true);
+  if (!r.ok) return;
+  const statuses = r.patch.alignment.delivery_levels_status as Record<string, string>;
+  const reasons = r.patch.alignment.delivery_levels_reason as Record<string, string | null>;
+  assert.equal(statuses.math, "sufficient");
+  assert.equal(reasons.math, null);
+  assert.equal(statuses.science, "provisional");
+  assert.equal(reasons.science, "se_above_stop");
+  assert.equal(statuses.reading, "insufficient_items");
+  assert.equal(reasons.reading, "below_min_items");
+  assert.equal(statuses.writing, "insufficient_items");
+  assert.equal(reasons.writing, "skip_streak");
+  assert.equal(statuses.coding, "not_measured");
+  assert.equal(reasons.coding, "no_items_in_bank");
+  assert.equal(statuses.speech, "deferred");
+  assert.equal(reasons.speech, "awaiting_external_evidence");
+});
+
 test("a probe/previous placement is never downgraded to a backfill on the next finalize", () => {
   const first = buildBaselineAlignmentPatch({
     currentAlignment: { grade_band: "4" },
     gradeLevel: "4",
     theta: 0,
     subjectThetas: { science: -0.5 },
-    placement: { bankSubjectItemCounts: { science: 10 }, placementFloor: 4 },
+    placement: {
+      bankSubjectItemCounts: { science: 10 },
+      placementFloor: 4,
+      subjectSufficiency: { science: { level: "provisional", reasons: ["se_above_stop"], independentCount: 4 } },
+    },
   });
   assert.equal(first.ok, true);
   if (!first.ok) return;
-  // Re-finalize measuring only math: science must stay placed at its band.
+  // Re-finalize measuring only math: science must stay provisional at its band.
   const second = buildBaselineAlignmentPatch({
     currentAlignment: first.patch.alignment,
     gradeLevel: "4",
@@ -117,7 +162,7 @@ test("a probe/previous placement is never downgraded to a backfill on the next f
   if (!second.ok) return;
   const statuses = second.patch.alignment.delivery_levels_status as Record<string, string>;
   const levels = second.patch.alignment.delivery_levels as Record<string, string>;
-  assert.equal(statuses.science, "placed");
+  assert.equal(statuses.science, "provisional");
   assert.equal(levels.science, "2");
 });
 

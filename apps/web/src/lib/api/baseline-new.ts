@@ -713,16 +713,25 @@ export interface DiscoveryProgressResult {
   discovery: DiscoveryBundleCoverage;
 }
 
-/** BX02 per-subject placement status. SEL/Speech are never banded. */
-export type BaselinePlacementStatus = "placed" | "insufficient_items" | "not_measured" | "observation";
+/** BX02 / C5 per-subject placement status. SEL/Speech are never banded. */
+export type BaselinePlacementStatus =
+  | "sufficient"
+  | "provisional"
+  | "insufficient_items"
+  | "not_measured"
+  | "deferred"
+  | "observation"
+  | "placed";
 
 export interface BaselinePlacement {
   subjectKey: string;
   tutorSlug: string | null;
   status: BaselinePlacementStatus;
+  reason?: string | null;
   deliveryBand: string | null;
   confidence: number | null;
   itemsSeen: number;
+  measuredInLanguage?: string | null;
 }
 
 /** K1: recorded when a school-grade baseline replaced the PreK observational interim. */

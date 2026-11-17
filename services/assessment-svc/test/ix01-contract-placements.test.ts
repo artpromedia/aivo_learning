@@ -81,13 +81,15 @@ before(async () => {
     INSERT INTO learners (id, tenant_id, user_id, parent_id, name, grade_level, curriculum_alignment)
     VALUES (${learnerId}, ${tenantId}, ${userId}, ${parentId}, 'IX01 Placed Learner', '4', ${JSON.stringify({
       grade_band: "4",
-      delivery_levels: { math: "3", reading: "4" },
-      // One subject per status so every enum member crosses the wire.
+      delivery_levels: { math: "3", reading: "4", science: "4" },
+      // One subject per status so every enum member crosses the wire (including legacy "placed" derived to sufficient/provisional on read).
       delivery_levels_status: {
         math: "placed",
         reading: "placed",
+        science: "placed",
         writing: "insufficient_items",
         coding: "not_measured",
+        geography: "deferred",
         social: "observation",
         speech: "not_measured",
       },
@@ -109,12 +111,13 @@ before(async () => {
        true, 'verbal', 'independent', 'touch_select', '{}'::jsonb, now())
   `);
   // The profile state a finalized run writes: per-subject measurements with
-  // standardError (confidence source) and evidence counts (itemsSeen source).
+  // standardError (confidence source), sufficiency facts, and evidence counts.
   await db.execute(sql`
     INSERT INTO learner_profiles (tenant_id, learner_id, subject_estimates, baseline_completed_at)
     VALUES (${tenantId}, ${learnerId}, ${JSON.stringify({
       math: { basis: "estimated", standardError: 0.28, independentCount: 7, supportedCount: 2 },
       reading: { basis: "estimated", standardError: 0.32, independentCount: 6, supportedCount: 2 },
+      science: { basis: "estimated", standardError: 0.64, independentCount: 4, supportedCount: 0 },
       writing: { basis: "floor", standardError: null, independentCount: 2, supportedCount: 0 },
     })}::jsonb, now())
   `);
@@ -144,7 +147,7 @@ after(async () => {
   await app?.close?.();
 });
 
-test("placements route answers the frozen envelope + row shape (IX01 ↔ BX02)", { skip: SKIP }, async () => {
+test("placements route answers the frozen envelope + row shape (IX01 ↔ BX02 / C5)", { skip: SKIP }, async () => {
   const res = await app.inject({
     method: "GET",
     url: `/api/baseline/${learnerId}/placements`,
@@ -154,14 +157,13 @@ test("placements route answers the frozen envelope + row shape (IX01 ↔ BX02)",
   const body = res.json() as typeof FIXTURE_BASELINE_PLACEMENTS;
 
   // Envelope: exactly the fixture's keys — learnerId, gradeBand,
-  // baselineCompletedAt, placements. (No runItemCap: the route never sends
-  // one; the fixture must not grow one either.)
+  // baselineCompletedAt, placements, etc.
   assertSameShape(body as never, FIXTURE_BASELINE_PLACEMENTS as never, "envelope");
   assert.equal(body.learnerId, learnerId);
   assert.equal(body.gradeBand, "4");
   assert.equal(typeof body.baselineCompletedAt, "string", "a completed baseline carries its ISO instant");
 
-  // Rows: every row carries exactly the fixture row's six keys with the
+  // Rows: every row carries exactly the fixture row's keys with the
   // fixture's primitive shapes, and the status enum is CLOSED.
   const fixtureRow = FIXTURE_BASELINE_PLACEMENTS.placements[0]!;
   assert.ok(body.placements.length >= FIXTURE_BASELINE_PLACEMENTS.placements.length, "route covers at least the fixture's subjects");
@@ -177,7 +179,9 @@ test("placements route answers the frozen envelope + row shape (IX01 ↔ BX02)",
       assert.equal(row.confidence, null, row.subjectKey);
     }
     // Confidence exists only on θ-measured rows.
-    if (row.status !== "placed") assert.equal(row.confidence, null, row.subjectKey);
+    if (row.status !== "sufficient" && row.status !== "provisional") {
+      assert.equal(row.confidence, null, row.subjectKey);
+    }
   }
 
   // Every fixture subject answers (the route emits one row per tutor subject).
@@ -185,17 +189,22 @@ test("placements route answers the frozen envelope + row shape (IX01 ↔ BX02)",
   for (const p of FIXTURE_BASELINE_PLACEMENTS.placements) {
     assert.ok(served.has(p.subjectKey), `missing subject row: ${p.subjectKey}`);
   }
-  // All four statuses actually crossed the wire in this seeding.
+  // All six statuses actually crossed the wire in this seeding.
   const statuses = new Set(body.placements.map((p) => p.status));
   for (const s of BASELINE_PLACEMENT_STATUSES) assert.ok(statuses.has(s), `status never served: ${s}`);
 
-  // The seeded bands and the enrolled-grade backfill rule hold.
+  // Pre-C5 "placed" rows derive cleanly to sufficient vs provisional from subject_estimates.
   const by = Object.fromEntries(body.placements.map((p) => [p.subjectKey, p]));
-  assert.equal(by.math!.status, "placed");
+  assert.equal(by.math!.status, "sufficient");
+  assert.equal(by.math!.reason, null);
   assert.equal(by.math!.deliveryBand, "3");
   assert.equal(typeof by.math!.confidence, "number");
   assert.equal(by.math!.itemsSeen, 9, "independent + supported counts");
+  assert.equal(by.science!.status, "provisional");
+  assert.equal(by.science!.reason, "se_above_stop");
   assert.equal(by.writing!.status, "insufficient_items");
+  assert.equal(by.writing!.reason, "below_min_items");
   assert.equal(by.writing!.deliveryBand, "4", "backfill serves the enrolled grade");
   assert.equal(by.coding!.status, "not_measured");
+  assert.equal(by.geography!.status, "deferred");
 });

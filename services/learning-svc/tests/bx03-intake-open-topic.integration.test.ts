@@ -350,7 +350,7 @@ test("IX02: a GENERATED placement probe still writes the subject's starting band
   const grade = "3";
   const { learner, token } = await seedLearner(grade, {
     levels: { math: grade, coding: grade },
-    statuses: { math: "placed", coding: "not_measured" },
+    statuses: { math: "sufficient", coding: "not_measured" },
   });
   const headers = { authorization: `Bearer ${token}` };
   process.env.AIVO_LESSON_SCRIPT_MODE = "llm_preferred";
@@ -389,10 +389,11 @@ test("IX02: a GENERATED placement probe still writes the subject's starting band
 
     const [after] = await db.select({ curriculumAlignment: learners.curriculumAlignment }).from(learners).where(eq(learners.id, learner.id));
     const alignment = (after.curriculumAlignment ?? {}) as any;
-    assert.equal(alignment.delivery_levels_status?.coding, "placed", JSON.stringify(alignment));
+    assert.equal(alignment.delivery_levels_status?.coding, "provisional", JSON.stringify(alignment));
+    assert.equal(alignment.delivery_levels_reason?.coding, "placement_probe");
     assert.equal(alignment.delivery_levels_source_by_subject?.coding, "placement_probe");
     assert.equal(typeof alignment.delivery_levels?.coding, "string");
-    assert.equal(alignment.delivery_levels_status?.math, "placed", "a θ-measured band is never touched by a probe");
+    assert.equal(alignment.delivery_levels_status?.math, "sufficient", "a θ-measured band is never touched by a probe");
   } finally {
     delete process.env.AIVO_LESSON_SCRIPT_MODE;
   }

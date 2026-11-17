@@ -48,15 +48,33 @@ export function BaselineResult({
       const level = tr(d.primary.key, d.primary.values);
       return parent ? t("parentPlaced", { tutor, level }) : t("placed", { tutor, level });
     }
+    if (row.kind === "provisional" && row.band) {
+      const d = describeLevel({ deliveryBand: row.band, gradeBand: null }, "learner");
+      const level = tr(d.primary.key, d.primary.values);
+      return parent ? t("parentProvisional", { tutor, level }) : t("provisional", { tutor, level });
+    }
+    if (row.kind === "deferred") {
+      return parent ? t("parentDeferred", { tutor }) : t("deferred", { tutor });
+    }
     if (row.kind === "observation") return parent ? t("parentObservation", { tutor }) : t("observation", { tutor });
     return parent ? t("parentFinding", { tutor }) : t("finding", { tutor });
   };
   const detail = (row: StartingLevel): string | null => {
     if (!parent || !target) return null;
-    if (row.kind === "placed" && row.band) {
+    if ((row.kind === "placed" || row.kind === "provisional") && row.band) {
       return row.band === target ? tpa("onTrackLine", { target }) : tpa("subjectLine", { target, delivery: row.band });
     }
-    return t("workingToward", { target });
+    const base = t("workingToward", { target });
+    if (row.kind === "finding" && row.status === "insufficient_items" && row.reason) {
+      const reasonCopy =
+        row.reason === "no_independent_evidence"
+          ? t("parentInsufficientNoEvidence")
+          : row.reason === "below_min_items"
+            ? t("parentInsufficientFewItems")
+            : null;
+      return reasonCopy ? `${base} — ${reasonCopy}` : base;
+    }
+    return base;
   };
 
   return (
@@ -84,7 +102,7 @@ export function BaselineResult({
                   style={[s.row, shell ? { backgroundColor: shell.tint, borderColor: shell.border } : null]}
                 >
                   <View style={s.rowIcon} accessibilityElementsHidden importantForAccessibility="no">
-                    <Icon name={row.kind === "placed" ? "stages" : "notes"} size={20} color={C.ink} strokeWidth={1.75} />
+                    <Icon name={row.kind === "placed" || row.kind === "provisional" ? "stages" : "notes"} size={20} color={C.ink} strokeWidth={1.75} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.rowText}>{line(row, tutor)}</Text>

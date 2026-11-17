@@ -766,7 +766,8 @@ test("B11-8 a placement probe establishes the subject's level with source placem
 
   const [learnerNow] = await db.select({ curriculumAlignment: dbm.learners.curriculumAlignment }).from(dbm.learners).where(orm.eq(dbm.learners.id, fam.learnerId));
   const alignment = (learnerNow.curriculumAlignment ?? {}) as Record<string, any>;
-  assert.equal(alignment.delivery_levels_status?.coding, "placed");
+  assert.equal(alignment.delivery_levels_status?.coding, "provisional");
+  assert.equal(alignment.delivery_levels_reason?.coding, "placement_probe");
   assert.equal(alignment.delivery_levels_source_by_subject?.coding, "placement_probe", "the level is labelled as a coarse probe, never as a measured placement");
   assert.equal(typeof alignment.delivery_levels?.coding, "string");
   assert.ok(alignment.delivery_levels_updated_at);

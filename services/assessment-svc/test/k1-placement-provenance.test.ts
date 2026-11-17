@@ -167,11 +167,11 @@ test("K1: after a school-grade finalize the same learner answers measuredBand K 
     at: finalizedAt.toISOString(),
     prekObservationStatuses: { math: "observed_independent", reading: "emerging" },
   });
-  assert.equal(body.deliveryLevelsStatus.math, "placed");
-  assert.equal(body.deliveryLevelsStatus.reading, "placed");
+  assert.equal(body.deliveryLevelsStatus.math, "sufficient");
+  assert.equal(body.deliveryLevelsStatus.reading, "sufficient");
   assert.equal(body.deliveryLevelsStatus.coding, "not_measured");
   const byKey = Object.fromEntries(body.placements.map((p: any) => [p.subjectKey, p]));
-  assert.equal(byKey.math.status, "placed");
+  assert.equal(byKey.math.status, "sufficient");
   assert.equal(byKey.math.deliveryBand, "K");
 
   // learnerIsPrek reads false → a PreK observation recorded now does not write the alignment.

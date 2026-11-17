@@ -42,11 +42,18 @@ test("probeBandFromAccuracy: coarse, clamped, and refuses thin evidence", () => 
 
 test("placementProbeFor fires only on status-marked backfills, in lesson mode", () => {
   const alignment = {
-    delivery_levels: { coding: "3", math: "2" },
-    delivery_levels_status: { coding: "not_measured", math: "placed" },
+    delivery_levels: { coding: "3", math: "2", writing: "4", science: "3" },
+    delivery_levels_status: {
+      coding: "not_measured",
+      math: "sufficient",
+      writing: "provisional",
+      science: "deferred",
+    },
   };
   assert.deepEqual(placementProbeFor(alignment, "coding", "lesson"), { subjectKey: "coding", reason: "not_measured" });
   assert.equal(placementProbeFor(alignment, "math", "lesson"), null);
+  assert.equal(placementProbeFor(alignment, "writing", "lesson"), null);
+  assert.equal(placementProbeFor(alignment, "science", "lesson"), null);
   assert.equal(placementProbeFor(alignment, "coding", "homework"), null);
   assert.equal(placementProbeFor({}, "coding", "lesson"), null, "pre-BX02 learners (no status map) get no probe");
 });
@@ -72,7 +79,7 @@ async function boot() {
 before(async () => { if (SKIP) return; await boot(); });
 after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
 
-test("Pixel (coding, 0 bank items) serves a labelled probe; completion writes delivery_levels.coding", { skip: SKIP }, async () => {
+test("Pixel (coding, 0 bank items) serves a labelled probe; completion writes provisional delivery_levels.coding", { skip: SKIP }, async () => {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
@@ -135,7 +142,8 @@ test("Pixel (coding, 0 bank items) serves a labelled probe; completion writes de
 
   const [learnerNow] = await db.select({ curriculumAlignment: learners.curriculumAlignment }).from(learners).where(eq(learners.id, learner.id));
   const now = (learnerNow.curriculumAlignment ?? {}) as Record<string, any>;
-  assert.equal(now.delivery_levels_status?.coding, "placed", JSON.stringify(now));
+  assert.equal(now.delivery_levels_status?.coding, "provisional", JSON.stringify(now));
+  assert.equal(now.delivery_levels_reason?.coding, "placement_probe", JSON.stringify(now));
   assert.equal(now.delivery_levels_source_by_subject?.coding, "placement_probe");
   assert.equal(typeof now.delivery_levels?.coding, "string");
 });

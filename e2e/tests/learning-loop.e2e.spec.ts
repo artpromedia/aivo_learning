@@ -554,13 +554,13 @@ test.describe("the learning loop — real services, one family", () => {
     const coding = placementOf(view, "coding");
 
     expect(view.gradeBand).toBe("5");
-    expect(reading.status, JSON.stringify(reading)).toBe("placed");
+    expect(["sufficient", "provisional"]).toContain(reading.status);
     // The operational policy is enrollment-relative. Keep the below-grade
     // promise without activating the unapproved ladder-policy cutover.
     readingBand = String(reading.deliveryBand);
     expect(bandNum(readingBand), `reading placed at ${JSON.stringify(reading)}`).toBeGreaterThanOrEqual(2);
     expect(bandNum(readingBand), `reading placed at ${JSON.stringify(reading)}`).toBeLessThan(5);
-    expect(math.status, JSON.stringify(math)).toBe("placed");
+    expect(["sufficient", "provisional"]).toContain(math.status);
     expect(math.deliveryBand, `math placed at ${JSON.stringify(math)}`).toBe("5");
     // The order-independence check above assumes the engine's subject-balance
     // floor of four administered math items; itemsSeen counts at least those.
@@ -572,7 +572,7 @@ test.describe("the learning loop — real services, one family", () => {
     // above reading for the reading band to be the band Sage serves and the
     // reading raise to move it.
     const writing = placementOf(view, "writing");
-    expect(writing.status, JSON.stringify(writing)).toBe("placed");
+    expect(["sufficient", "provisional"]).toContain(writing.status);
     expect(bandNum(String(writing.deliveryBand)), `writing placed at ${JSON.stringify(writing)} must not undercut reading ${readingBand}`).toBeGreaterThanOrEqual(bandNum(readingBand));
 
     // REALITY (recorded deviation from the brief's "science insufficient"):
@@ -581,7 +581,7 @@ test.describe("the learning loop — real services, one family", () => {
     // never finalize science as "insufficient_items" — it is PLACED, from an
     // all-wrong answer script, at a below-grade band. The honest promise this
     // lane holds is: science measured, below grade.
-    expect(science.status, JSON.stringify(science)).toBe("placed");
+    expect(["sufficient", "provisional"]).toContain(science.status);
     expect(science.itemsSeen).toBeGreaterThanOrEqual(4);
     expect(Number(science.deliveryBand === "K" ? 0 : science.deliveryBand)).toBeLessThan(5);
 
@@ -923,7 +923,7 @@ test.describe("the learning loop — real services, one family", () => {
     const alignment = rows[0].curriculum_alignment ?? {};
     const band = alignment.delivery_levels?.coding;
     expect(typeof band, `coding band written: ${JSON.stringify(alignment.delivery_levels)}`).toBe("string");
-    expect(alignment.delivery_levels_status?.coding, `alignment after the probe: ${JSON.stringify(alignment)}`).toBe("placed");
+    expect(alignment.delivery_levels_status?.coding, `alignment after the probe: ${JSON.stringify(alignment)}`).toBe("provisional");
     expect(alignment.delivery_levels_source_by_subject?.coding, `alignment after the probe: ${JSON.stringify(alignment)}`).toBe("placement_probe");
 
     await snap(page, "10-pixel-placement-probe", "Pixel probe writes the coding starting band (source placement_probe)", {

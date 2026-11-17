@@ -30,6 +30,7 @@ import { learners, brainStates } from "@aivo/db";
 import {
   DELIVERY_POLICY_V2_VERSION,
   DELIVERY_POLICY_VERSION,
+  assessEvidenceSufficiency,
   canonicalSubjectKey,
   deliveryLevelFromTheta,
   deliveryLevelsFromThetas,
@@ -48,23 +49,33 @@ import {
 export const IGNORED_DELIVERY_LEVEL_KEYS: ReadonlySet<string> = new Set(["social", "speech"]);
 
 /**
- * BX02 item 1/4 — what one finalize knows about each tutor subject:
- *   placed             a θ-derived band exists (this run or carried forward);
+ * BX02 item 1/4 & C5 — what one finalize knows about each tutor subject:
+ *   sufficient         a θ-derived band meeting evidence sufficiency floors
+ *                      (sufficient items, SE ≤ 0.5, ≥ 2 skills, converged,
+ *                      not floor/ceiling bound);
+ *   provisional        a band exists (high SE, single skill, bound-pinned,
+ *                      placement probe, or legacy row without sufficiency);
  *   insufficient_items the bank holds items for the subject but too few (or
  *                      too little evidence) for a defensible placement — the
- *                      persisted band is the ENROLLED grade, honestly labelled;
+ *                      persisted band is the ENROLLED grade, honestly labelled
+ *                      with a `delivery_levels_reason` distinguishing 0 answers
+ *                      from 1..3 answers;
  *   not_measured       the bank holds no items for the subject at all — same
  *                      enrolled-grade band, same honest label;
+ *   deferred           placement is deferred (no baseline for grade or section
+ *                      deferred by adult / awaiting external evidence);
  *   observation        SEL/Speech evidence from governed observations (never
  *                      a θ, never a band in delivery_levels).
- * Consumers (the placements read, learning-svc's placement probe) tell the
- * measured bands apart from the enrolled-grade backfills through
- * `delivery_levels_status`, never by comparing band values.
+ * Consumers (the placements read, learning-svc's placement probe, grade-target)
+ * tell the measured bands apart from the provisional / deferred / backfill
+ * rows through `delivery_levels_status`, never by comparing band values.
  */
 export const SUBJECT_PLACEMENT_STATUSES = [
-  "placed",
+  "sufficient",
+  "provisional",
   "insufficient_items",
   "not_measured",
+  "deferred",
   "observation",
 ] as const;
 export type SubjectPlacementStatus = (typeof SUBJECT_PLACEMENT_STATUSES)[number];
@@ -198,19 +209,25 @@ export function buildBaselineAlignmentPatch(opts: {
   /** Env override for tests; defaults to process.env. */
   env?: Record<string, string | undefined>;
   /**
-   * BX02 item 1/4 — per-subject placement statuses. When present, EVERY
+   * BX02 item 1/4 & C5 — per-subject placement statuses. When present, EVERY
    * academic tutor subject gets an entry in `delivery_levels` (measured band,
-   * or the enrolled grade for insufficient_items / not_measured) plus its
-   * status in `delivery_levels_status`; SEL/Speech get a status only.
-   *   bankSubjectItemCounts  canonical key → items the serving snapshot holds;
-   *   placementFloor         items a defensible per-subject placement needs;
-   *   observationSubjects    canonical SEL/Speech keys with governed evidence.
+   * or the enrolled grade for insufficient_items / not_measured / deferred)
+   * plus its status in `delivery_levels_status` and reason in
+   * `delivery_levels_reason`; SEL/Speech get a status only.
    * Absent (legacy callers) → no status machinery, byte-identical output.
    */
   placement?: {
     bankSubjectItemCounts: Record<string, number>;
     placementFloor: number;
     observationSubjects?: readonly string[];
+    subjectSufficiency?: Record<
+      string,
+      { level?: string; reasons?: readonly string[]; independentCount?: number }
+    >;
+    subjectDetails?: Record<
+      string,
+      { state?: string; reason?: string | null; itemsIndependent?: number }
+    >;
   };
 }): AlignmentPatchResult {
   const base: Record<string, unknown> =
@@ -336,29 +353,90 @@ export function buildBaselineAlignmentPatch(opts: {
     }
   }
 
-  // BX02 item 1/4 — per-subject placement statuses: every academic tutor
-  // subject answers with a band AND an honest status; SEL/Speech answer with
-  // observation/not_measured (status only, never a band — contract §1.2).
+  // BX02 item 1/4 & C5 — per-subject placement statuses: every academic tutor
+  // subject answers with a band AND an honest status (`sufficient`,
+  // `provisional`, `insufficient_items` with reason, `not_measured`, or
+  // `deferred`); SEL/Speech answer with `observation` / `deferred` /
+  // `not_measured` (status only, never a band — contract §1.2).
   if (opts.placement) {
     const priorStatuses =
       base.delivery_levels_status && typeof base.delivery_levels_status === "object"
         ? ({ ...(base.delivery_levels_status as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+    const priorReasons =
+      base.delivery_levels_reason && typeof base.delivery_levels_reason === "object"
+        ? ({ ...(base.delivery_levels_reason as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+    const sourceBySubject =
+      base.delivery_levels_source_by_subject && typeof base.delivery_levels_source_by_subject === "object"
+        ? (base.delivery_levels_source_by_subject as Record<string, unknown>)
         : {};
     const levelsNow =
       alignment.delivery_levels && typeof alignment.delivery_levels === "object"
         ? ({ ...(alignment.delivery_levels as Record<string, unknown>) } as Record<string, unknown>)
         : {};
     const statuses: Record<string, SubjectPlacementStatus> = {};
+    const reasons: Record<string, string | null> = {};
     const measuredNow = new Set(Object.keys(deliveryLevels ?? {}));
+    const sufficiencyMap = opts.placement.subjectSufficiency ?? {};
+    const detailsMap = opts.placement.subjectDetails ?? {};
     for (const key of ACADEMIC_PLACEMENT_SUBJECT_KEYS) {
+      const suf = sufficiencyMap[key];
+      const detail = detailsMap[key];
+      if (measuredNow.has(key)) {
+        if (suf?.level === "provisional") {
+          statuses[key] = "provisional";
+          reasons[key] = suf.reasons?.[0] ?? "provisional";
+        } else {
+          statuses[key] = "sufficient";
+          reasons[key] = null;
+        }
+        continue;
+      }
       const measuredBefore =
-        priorStatuses[key] === "placed" && typeof levelsNow[key] === "string";
-      if (measuredNow.has(key) || measuredBefore) {
-        statuses[key] = "placed";
+        (priorStatuses[key] === "sufficient" ||
+          priorStatuses[key] === "provisional" ||
+          priorStatuses[key] === "placed") &&
+        typeof levelsNow[key] === "string";
+      if (measuredBefore) {
+        if (sourceBySubject[key] === "placement_probe" || priorStatuses[key] === "provisional") {
+          statuses[key] = "provisional";
+          reasons[key] =
+            typeof priorReasons[key] === "string"
+              ? (priorReasons[key] as string)
+              : sourceBySubject[key] === "placement_probe"
+                ? "placement_probe"
+                : "provisional";
+        } else if (suf?.level === "provisional") {
+          statuses[key] = "provisional";
+          reasons[key] = suf.reasons?.[0] ?? "provisional";
+        } else {
+          statuses[key] = "sufficient";
+          reasons[key] = null;
+        }
+        continue;
+      }
+      if (detail?.state === "deferred") {
+        statuses[key] = "deferred";
+        reasons[key] = detail.reason ?? "deferred_by_adult";
+        if (typeof levelsNow[key] !== "string") levelsNow[key] = gradeBand;
         continue;
       }
       const count = opts.placement.bankSubjectItemCounts[key] ?? 0;
-      statuses[key] = count > 0 ? "insufficient_items" : "not_measured";
+      if (count > 0) {
+        statuses[key] = "insufficient_items";
+        const zeroIndependent =
+          detail?.itemsIndependent === 0 ||
+          suf?.level === "not_assessed" ||
+          suf?.independentCount === 0;
+        reasons[key] = zeroIndependent
+          ? (detail?.state === "insufficient" && detail.reason ? detail.reason : null) ??
+            "no_independent_evidence"
+          : suf?.reasons?.[0] ?? "below_min_items";
+      } else {
+        statuses[key] = "not_measured";
+        reasons[key] = detail?.reason ?? "no_items_in_bank";
+      }
       // The honest backfill: the subject is served at the enrolled grade and
       // SAYS SO (status), so a tutor is never silently blocked — and the
       // lesson shell's placement probe knows to find the real level.
@@ -366,10 +444,21 @@ export function buildBaselineAlignmentPatch(opts: {
     }
     const observed = new Set(opts.placement.observationSubjects ?? []);
     for (const key of IGNORED_DELIVERY_LEVEL_KEYS) {
-      statuses[key] = observed.has(key) ? "observation" : "not_measured";
+      const detail = detailsMap[key];
+      if (observed.has(key)) {
+        statuses[key] = "observation";
+        reasons[key] = null;
+      } else if (detail?.state === "deferred") {
+        statuses[key] = "deferred";
+        reasons[key] = detail.reason ?? "deferred_by_adult";
+      } else {
+        statuses[key] = "not_measured";
+        reasons[key] = detail?.reason ?? null;
+      }
     }
     alignment.delivery_levels = levelsNow;
     alignment.delivery_levels_status = { ...priorStatuses, ...statuses };
+    alignment.delivery_levels_reason = { ...priorReasons, ...reasons };
     alignment.delivery_levels_floor = opts.placement.placementFloor;
   }
 
@@ -485,11 +574,19 @@ export async function applyBaselineDeliveryLevel(
     /** BX02 item 7 — see buildBaselineAlignmentPatch. */
     ladder?: Readonly<AuthoredGradeLadder> | null;
     env?: Record<string, string | undefined>;
-    /** BX02 item 1/4 — see buildBaselineAlignmentPatch. */
+    /** BX02 item 1/4 & C5 — see buildBaselineAlignmentPatch. */
     placement?: {
       bankSubjectItemCounts: Record<string, number>;
       placementFloor: number;
       observationSubjects?: readonly string[];
+      subjectSufficiency?: Record<
+        string,
+        { level?: string; reasons?: readonly string[]; independentCount?: number }
+      >;
+      subjectDetails?: Record<
+        string,
+        { state?: string; reason?: string | null; itemsIndependent?: number }
+      >;
     };
   },
 ): Promise<AlignmentPatchResult | { ok: false; reason: "learner_not_found" | "write_failed" }> {
@@ -579,4 +676,256 @@ export async function applyBaselineDeliveryLevel(
     );
     return { ok: false, reason: "write_failed" };
   }
+}
+
+export interface StoredSubjectEstimateLike {
+  basis?: string;
+  standardError?: number | null;
+  independentCount?: number;
+  supportedCount?: number;
+  floorBound?: boolean;
+  ceilingBound?: boolean;
+  converged?: boolean;
+  distinctSkills?: number;
+  sufficiency?: { level?: string; reasons?: readonly string[] } | null;
+}
+
+export interface SubjectCoverageDetail {
+  state?: string;
+  reason?: string | null;
+  itemsIndependent?: number;
+}
+
+/** Extract per-canonical-subject coverage details from a DiscoveryBundleCoverage object. */
+export function placementDetailsFromCoverage(
+  coverage: unknown,
+): Record<string, SubjectCoverageDetail> {
+  const out: Record<string, SubjectCoverageDetail> = {};
+  if (!coverage || typeof coverage !== "object") return out;
+  const areas = (coverage as { areas?: unknown }).areas;
+  if (!Array.isArray(areas)) return out;
+  for (const area of areas as Array<Record<string, unknown>>) {
+    const key = area?.key;
+    if (key === "math") {
+      out.math = {
+        state: typeof area.state === "string" ? area.state : undefined,
+        reason: typeof area.reason === "string" ? area.reason : null,
+        itemsIndependent: typeof area.itemsIndependent === "number" ? area.itemsIndependent : undefined,
+      };
+    } else if (key === "ela" && Array.isArray(area.subdomains)) {
+      for (const sub of area.subdomains as Array<Record<string, unknown>>) {
+        if (sub?.key === "reading" || sub?.key === "writing") {
+          out[sub.key] = {
+            state: typeof sub.state === "string" ? sub.state : undefined,
+            reason: typeof sub.reason === "string" ? sub.reason : null,
+            itemsIndependent: typeof sub.itemsIndependent === "number" ? sub.itemsIndependent : undefined,
+          };
+        }
+      }
+    } else if (key === "sel") {
+      out.social = {
+        state: typeof area.state === "string" ? area.state : undefined,
+        reason: typeof area.reason === "string" ? area.reason : null,
+        itemsIndependent: typeof area.itemsIndependent === "number" ? area.itemsIndependent : undefined,
+      };
+    } else if (key === "speech") {
+      out.speech = {
+        state: typeof area.state === "string" ? area.state : undefined,
+        reason: typeof area.reason === "string" ? area.reason : null,
+        itemsIndependent: typeof area.itemsIndependent === "number" ? area.itemsIndependent : undefined,
+      };
+    }
+  }
+  return out;
+}
+
+function sufficiencyOfEstimate(
+  est: StoredSubjectEstimateLike | undefined,
+): { level: string; reasons: readonly string[] } | null {
+  if (!est) return null;
+  if (est.sufficiency && typeof est.sufficiency.level === "string") {
+    return {
+      level: est.sufficiency.level,
+      reasons: Array.isArray(est.sufficiency.reasons) ? est.sufficiency.reasons : [],
+    };
+  }
+  if (typeof est.converged === "boolean" && typeof est.distinctSkills === "number") {
+    return assessEvidenceSufficiency({
+      basis: (est.basis as "estimated" | "floor" | "insufficient" | "prior_only") ?? "prior_only",
+      independentCount: est.independentCount ?? 0,
+      standardError: est.standardError ?? null,
+      floorBound: Boolean(est.floorBound),
+      ceilingBound: Boolean(est.ceilingBound),
+      converged: est.converged,
+      distinctSkills: est.distinctSkills,
+    });
+  }
+  const ind = est.independentCount ?? 0;
+  if (est.basis === "prior_only" || ind === 0) {
+    return { level: "not_assessed", reasons: ["no_independent_evidence"] };
+  }
+  if (est.basis !== "estimated" || ind < 4) {
+    return { level: "insufficient", reasons: ["below_min_items"] };
+  }
+  if (est.standardError === null || est.standardError === undefined || !Number.isFinite(est.standardError)) {
+    return { level: "provisional", reasons: ["no_standard_error"] };
+  }
+  if (est.standardError > 0.5) {
+    return { level: "provisional", reasons: ["se_above_stop"] };
+  }
+  return { level: "sufficient", reasons: [] };
+}
+
+/**
+ * C5 — Derive the authoritative placement status and machine reason from the
+ * stored measurement record (`subject_estimates`), deferral marker, Discovery
+ * coverage, and alignment status without requiring a second database migration.
+ */
+export function derivePlacementStatusAndReason(opts: {
+  subjectKey: string;
+  nonAcademic: boolean;
+  alignment: Record<string, unknown>;
+  estimate?: StoredSubjectEstimateLike;
+  coverageDetail?: SubjectCoverageDetail;
+  baselineCompletedAt?: Date | string | null;
+}): { status: SubjectPlacementStatus; reason: string | null } {
+  const { subjectKey, nonAcademic, alignment, estimate, coverageDetail, baselineCompletedAt } = opts;
+  const statuses =
+    alignment.delivery_levels_status && typeof alignment.delivery_levels_status === "object"
+      ? (alignment.delivery_levels_status as Record<string, unknown>)
+      : {};
+  const alignmentReasons =
+    alignment.delivery_levels_reason && typeof alignment.delivery_levels_reason === "object"
+      ? (alignment.delivery_levels_reason as Record<string, unknown>)
+      : {};
+  const levels =
+    alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+      ? (alignment.delivery_levels as Record<string, unknown>)
+      : {};
+  const sourceBySubject =
+    alignment.delivery_levels_source_by_subject &&
+    typeof alignment.delivery_levels_source_by_subject === "object"
+      ? (alignment.delivery_levels_source_by_subject as Record<string, unknown>)
+      : {};
+  const stored = typeof statuses[subjectKey] === "string" ? (statuses[subjectKey] as string) : null;
+  const storedReason =
+    typeof alignmentReasons[subjectKey] === "string" ? (alignmentReasons[subjectKey] as string) : null;
+
+  if (nonAcademic) {
+    if (stored === "observation") return { status: "observation", reason: storedReason ?? null };
+    if (stored === "deferred" || coverageDetail?.state === "deferred") {
+      return {
+        status: "deferred",
+        reason: storedReason ?? coverageDetail?.reason ?? "deferred_by_adult",
+      };
+    }
+    return {
+      status: "not_measured",
+      reason: storedReason ?? coverageDetail?.reason ?? null,
+    };
+  }
+
+  const probeSource = sourceBySubject[subjectKey] === "placement_probe";
+  if (probeSource) {
+    return { status: "provisional", reason: storedReason ?? "placement_probe" };
+  }
+
+  const deferralRaw =
+    alignment.placement_deferral && typeof alignment.placement_deferral === "object"
+      ? (alignment.placement_deferral as Record<string, unknown>)
+      : null;
+  const deferralActive =
+    deferralRaw &&
+    (deferralRaw.status === "deferred" || deferralRaw.status === "baseline_due") &&
+    !baselineCompletedAt;
+  const deferralReason =
+    deferralRaw && typeof deferralRaw.reason === "string"
+      ? deferralRaw.reason
+      : "bank_cannot_measure_grade";
+
+  if (stored === "deferred") {
+    return {
+      status: "deferred",
+      reason: storedReason ?? coverageDetail?.reason ?? deferralReason,
+    };
+  }
+  if (coverageDetail?.state === "deferred") {
+    return {
+      status: "deferred",
+      reason: coverageDetail.reason ?? "deferred_by_adult",
+    };
+  }
+  if (
+    deferralActive &&
+    stored !== "sufficient" &&
+    stored !== "provisional" &&
+    stored !== "placed"
+  ) {
+    return { status: "deferred", reason: deferralReason };
+  }
+
+  const suf = sufficiencyOfEstimate(estimate);
+  if (stored === "sufficient") {
+    if (suf?.level === "provisional") {
+      return { status: "provisional", reason: suf.reasons[0] ?? storedReason ?? "provisional" };
+    }
+    return { status: "sufficient", reason: null };
+  }
+  if (stored === "provisional") {
+    return { status: "provisional", reason: storedReason ?? suf?.reasons[0] ?? "provisional" };
+  }
+  if (stored === "placed") {
+    if (suf?.level === "sufficient") return { status: "sufficient", reason: null };
+    if (suf?.level === "provisional") {
+      return { status: "provisional", reason: suf.reasons[0] ?? "provisional" };
+    }
+    if (suf?.level === "insufficient" || suf?.level === "not_assessed") {
+      return { status: "insufficient_items", reason: suf.reasons[0] ?? "below_min_items" };
+    }
+    return { status: "provisional", reason: "no_measurement_record" };
+  }
+  if (stored === "insufficient_items" || (!stored && estimate && estimate.basis !== "estimated")) {
+    const ind = estimate?.independentCount ?? coverageDetail?.itemsIndependent ?? 0;
+    if (ind === 0) {
+      return {
+        status: "insufficient_items",
+        reason:
+          storedReason ??
+          (coverageDetail?.state === "insufficient" ? coverageDetail.reason : null) ??
+          "no_independent_evidence",
+      };
+    }
+    return {
+      status: "insufficient_items",
+      reason: storedReason ?? suf?.reasons[0] ?? "below_min_items",
+    };
+  }
+  if (stored === "not_measured") {
+    return {
+      status: "not_measured",
+      reason: storedReason ?? coverageDetail?.reason ?? "no_items_in_bank",
+    };
+  }
+
+  // No status stored (pre-BX02 rows): derive honestly from levels + estimate + coverage.
+  if (typeof levels[subjectKey] === "string") {
+    if (suf?.level === "sufficient") return { status: "sufficient", reason: null };
+    if (suf?.level === "provisional") {
+      return { status: "provisional", reason: suf.reasons[0] ?? "provisional" };
+    }
+    return { status: "provisional", reason: "no_measurement_record" };
+  }
+  if (coverageDetail?.state === "insufficient") {
+    return {
+      status: "insufficient_items",
+      reason: coverageDetail.reason ?? "no_independent_evidence",
+    };
+  }
+  if (suf && (suf.level === "insufficient" || suf.level === "not_assessed")) {
+    return { status: "insufficient_items", reason: suf.reasons[0] ?? "no_independent_evidence" };
+  }
+  return {
+    status: "not_measured",
+    reason: coverageDetail?.reason ?? "no_items_in_bank",
+  };
 }

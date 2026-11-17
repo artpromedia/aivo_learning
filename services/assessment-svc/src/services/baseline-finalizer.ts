@@ -78,7 +78,7 @@ import {
   type LoadedBaselineReadiness,
 } from "./baseline-readiness.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
-import { applyBaselineDeliveryLevel } from "./curriculum-alignment.js";
+import { applyBaselineDeliveryLevel, placementDetailsFromCoverage } from "./curriculum-alignment.js";
 import { buildBaselineDecisionRecord } from "./baseline-decision-provenance.js";
 import { resolveBaselineSnapshot, sessionSnapshotParams } from "./baseline-bank-provider.js";
 import {
@@ -905,10 +905,11 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // BX02 item 7: a ladder bank records BOTH policies' bands; the
         // AIVO_DELIVERY_POLICY flag decides which one serves (default v1).
         ladder: authoredGradeLadderFor(snapshot.bankId, snapshot.bankVersion),
-        // BX02 item 1/4: every academic tutor subject gets a band + honest
-        // status (placed / insufficient_items / not_measured); SEL/Speech get
-        // observation when governed evidence exists. The counts come from the
-        // SERVING snapshot — what this learner could actually have been asked.
+        // BX02 item 1/4 & C5: every academic tutor subject gets a band + honest
+        // status (`sufficient` / `provisional` / `insufficient_items` with
+        // reason / `not_measured` / `deferred`); SEL/Speech get `observation` /
+        // `deferred` / `not_measured`. The counts come from the SERVING
+        // snapshot — what this learner could actually have been asked.
         placement: {
           bankSubjectItemCounts: (() => {
             const counts: Record<string, number> = {};
@@ -923,6 +924,17 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
             ...(validatedSelProfile ? ["social"] : []),
             ...(validatedSpeechProfile ? ["speech"] : []),
           ],
+          subjectSufficiency: Object.fromEntries(
+            Object.entries(measured).map(([key, m]) => [
+              key,
+              {
+                level: m.record.sufficiency.level,
+                reasons: m.record.sufficiency.reasons,
+                independentCount: m.record.independentCount,
+              },
+            ]),
+          ),
+          subjectDetails: placementDetailsFromCoverage(discoveryCoverage),
         },
       });
       const patch =

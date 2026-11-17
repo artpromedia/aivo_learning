@@ -139,7 +139,7 @@ test("PI-03: unmeasured subject backfill in delivery_levels_status returns align
       grade_band: "6",
       delivery_level: "5",
       delivery_levels: { math: "5", science: "6" },
-      delivery_levels_status: { math: "placed", science: "not_measured" },
+      delivery_levels_status: { math: "sufficient", science: "not_measured" },
     },
     learnerGradeLevel: "6",
     subject: "Science",
@@ -148,6 +148,77 @@ test("PI-03: unmeasured subject backfill in delivery_levels_status returns align
     ok: true,
     gradeTarget: "6",
     deliveryLevel: "6",
+    source: "alignment_partial",
+  });
+});
+
+test("C5: provisional and deferred subjects never resolve as alignment_subject", () => {
+  const provisional = resolveGradeTargets({
+    alignment: {
+      grade_band: "6",
+      delivery_level: "5",
+      delivery_levels: { coding: "3" },
+      delivery_levels_status: { coding: "provisional" },
+    },
+    learnerGradeLevel: "6",
+    subject: "Coding",
+  });
+  assert.deepEqual(provisional, {
+    ok: true,
+    gradeTarget: "6",
+    deliveryLevel: "3",
+    source: "alignment_partial",
+  });
+
+  const umbrellaMixed = resolveGradeTargets({
+    alignment: {
+      grade_band: "6",
+      delivery_level: "5",
+      delivery_levels: { reading: "4", writing: "2" },
+      delivery_levels_status: { reading: "sufficient", writing: "provisional" },
+    },
+    learnerGradeLevel: "6",
+    subject: "Reading & Writing",
+  });
+  assert.deepEqual(umbrellaMixed, {
+    ok: true,
+    gradeTarget: "6",
+    deliveryLevel: "2",
+    source: "alignment_partial",
+  });
+
+  const deferredSubject = resolveGradeTargets({
+    alignment: {
+      grade_band: "6",
+      delivery_level: "5",
+      delivery_levels: { math: "2" },
+      delivery_levels_status: { math: "deferred" },
+    },
+    learnerGradeLevel: "6",
+    subject: "Mathematics",
+  });
+  assert.deepEqual(deferredSubject, {
+    ok: true,
+    gradeTarget: "6",
+    deliveryLevel: "6",
+    source: "alignment_partial",
+  });
+
+  const deferredRun = resolveGradeTargets({
+    alignment: {
+      grade_band: "9",
+      delivery_level: "5",
+      delivery_levels: { math: "5" },
+      delivery_levels_status: { math: "sufficient" },
+      placement_deferral: { status: "deferred" },
+    },
+    learnerGradeLevel: "9",
+    subject: "Mathematics",
+  });
+  assert.deepEqual(deferredRun, {
+    ok: true,
+    gradeTarget: "9",
+    deliveryLevel: "9",
     source: "alignment_partial",
   });
 });
