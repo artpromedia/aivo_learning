@@ -949,6 +949,34 @@ function collectDocs(truth) {
 }
 
 /**
+ * Hosted-provider AGENT certifications that scripts/check-model-scorecards.mjs
+ * requires under docs/quality/model-scorecards/. Such a scorecard certifies an
+ * agent's behaviour on a disclosed hosted provider; it promotes no open-weight
+ * program model to a traffic stage, so it does not contradict the truth file's
+ * HOLD. The exemption is closed: the modelId must be listed here, the file must
+ * sit at its canonical path, and it must name the hosted provider it was
+ * measured on and its post-image execution mode. Anything else in that
+ * directory (and every registry fixture) still counts as a binding.
+ */
+export const HOSTED_AGENT_CERTIFICATION_MODEL_IDS = Object.freeze(["tutor-agent"]);
+const SELF_HOSTED_PROVIDER_RE = /aivo|runpod|vllm|self[-_ ]?hosted|local/i;
+
+export function isHostedAgentCertification(rel, doc) {
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) return false;
+  if (!HOSTED_AGENT_CERTIFICATION_MODEL_IDS.includes(doc.modelId)) return false;
+  if (typeof doc.modelVersion !== "string" || !doc.modelVersion) return false;
+  if (rel !== `docs/quality/model-scorecards/${doc.modelId}@${doc.modelVersion}.json`) return false;
+  if (Array.isArray(doc.deployments) || Array.isArray(doc.bindings)) return false;
+  const source = doc.source && typeof doc.source === "object" ? doc.source : null;
+  const provider = source && source.provider && typeof source.provider === "object" ? source.provider : null;
+  if (!provider || typeof provider.name !== "string" || !provider.name.trim()) return false;
+  if (SELF_HOSTED_PROVIDER_RE.test(provider.name) || SELF_HOSTED_PROVIDER_RE.test(String(provider.model ?? ""))) {
+    return false;
+  }
+  return source.executionMode === "post-image-http";
+}
+
+/**
  * Scan deployment manifests and registry fixtures for declared traffic-stage
  * bindings. We look at JSON fixtures under known registry/scorecard locations
  * and YAML manifests under infra/k8s/. Each returned binding names its source.
@@ -983,6 +1011,7 @@ function collectTrafficBindings() {
         return;
       }
       const rel = path.relative(ROOT, full).split(path.sep).join("/");
+      if (isHostedAgentCertification(rel, doc)) return;
       const candidates = Array.isArray(doc)
         ? doc
         : doc && Array.isArray(doc.deployments)
@@ -1122,6 +1151,31 @@ export function runSelfTest() {
     ),
     null,
   );
+
+  // Hosted-provider agent certification scoping
+  {
+    const rel = "docs/quality/model-scorecards/tutor-agent@agentic-v1.json";
+    const good = {
+      modelId: "tutor-agent",
+      modelVersion: "agentic-v1",
+      stage: "production",
+      passed: true,
+      source: { executionMode: "post-image-http", provider: { name: "anthropic", model: "anthropic/x" } },
+    };
+    const cases = [
+      ["hosted-agent-cert-exempt", rel, good, true],
+      ["hosted-agent-cert-unlisted-model", "docs/quality/model-scorecards/aivo-tutor@1.json", { ...good, modelId: "aivo-tutor", modelVersion: "1" }, false],
+      ["hosted-agent-cert-wrong-path", "services/model-serving-svc/tests/fixtures/x.json", good, false],
+      ["hosted-agent-cert-no-provider", rel, { ...good, source: { executionMode: "post-image-http" } }, false],
+      ["hosted-agent-cert-self-hosted", rel, { ...good, source: { ...good.source, provider: { name: "aivo-vllm" } } }, false],
+      ["hosted-agent-cert-pre-image", rel, { ...good, source: { ...good.source, executionMode: "pre-image" } }, false],
+      ["hosted-agent-cert-carries-bindings", rel, { ...good, bindings: [{ stage: "production" }] }, false],
+    ];
+    for (const [name, r, doc, want] of cases) {
+      if (isHostedAgentCertification(r, doc) !== want) problems.push(`${name}: expected ${want}`);
+      else detail.push(`ok  ${name}: ${want ? "exempt" : "still a binding"}`);
+    }
+  }
 
   // Doc claims
   expect(

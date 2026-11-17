@@ -113,8 +113,11 @@ data:
   AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
   # Teacher-only Nova topic browser / generated TeachingStudio preview: the
-  # code default is ON outside production; production stays dark until enabled.
-  AIVO_FEATURE_TEACHER_TEACHING_PREVIEW: "false"
+  # code default is ON outside production. ON in production (owner decision
+  # 2026-11-17): the page is teacher-only, renders from the static
+  # @aivo/lesson-shell package and calls no backend, model or migration.
+  # Set "false" to turn it off.
+  AIVO_FEATURE_TEACHER_TEACHING_PREVIEW: "true"
   # Planning Assistant program (dark launch; kill switches derive as
   # AIVO_KILL_<NAME> and are honored by the base resolver).
   AIVO_FEATURE_PLANNING_ASSISTANT: "false"

@@ -396,9 +396,9 @@ or shows any enabled tutor other than `passed`.
 - **Baseline certification evidence:** `main` build run `43884430886` (job
   `133387331754`, commit `d4c36e9e`) sealed a `post-image-http` agent scorecard
   under `AIVO_CERTIFICATION_SERVING=auto` on the disclosed interim Anthropic
-  model because owned GPU serving was unavailable. All 14 tutors passed 7/7 live
-  scenarios each against the 0.75 threshold with zero hard fails (`pixel` and
-  `atlas` scored 0.857; the other twelve scored 1.0). Every merge to `main`
+  model because owned GPU serving was unavailable. All 14 tutors passed the 0.75
+  threshold over seven live scenarios each with zero hard fails (`pixel` and
+  `atlas` scored 0.857, six of seven; the other twelve scored 1.0). Every merge to `main`
   re-certifies against its new image digests automatically in `Build & Publish
   Artifacts` → `agent-certification.yml`.
 - **Committed configuration (`infra/k8s/base/enterprise/feature-flags-configmap.yaml`,

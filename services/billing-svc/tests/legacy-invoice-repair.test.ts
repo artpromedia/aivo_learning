@@ -144,7 +144,11 @@ test("dry run writes nothing; --apply repairs; a second --apply writes nothing",
     // Ids and counts only: no amounts or customer ids in the report.
     const serialized = JSON.stringify(dry);
     assert.equal(serialized.includes("cus_d7"), false);
-    assert.equal(serialized.includes("3999"), false);
+    // The fixture amount (3999) may only appear as a JSON number or as an
+    // amount-named field. A bare substring test also matched the random hex
+    // ids the report is made of (a row UUID containing "3999").
+    assert.equal(/[:\[,]\s*3999(?![0-9.])/.test(serialized), false);
+    assert.equal(/amount/i.test(serialized), false);
     // Nothing was written.
     assert.equal(await subStatus(pastDue.id), "paid");
     assert.equal((await invPaidAt(openStamped.id))?.toISOString(), receiverClock.toISOString());

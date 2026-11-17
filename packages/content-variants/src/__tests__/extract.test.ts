@@ -392,6 +392,18 @@ describe("content packs", () => {
     expect(roleOf(unit, "title")).toBe("out_of_scope");
     expect(roleOf(unit, "levelAdaptations.STANDARD.responseModes[0]")).toBe("fixed");
   });
+
+  it("phoneme notation is fixed and an unclaimed-level reason is pack metadata", () => {
+    const pack = {
+      ...MATH_PACK,
+      unclaimedLevels: { PRE_SYMBOLIC: "Needs letters to stand for sounds." },
+      activities: MATH_PACK.activities.map((a, i) => (i === 0 ? { ...a, targetPhonemes: ["/f/", "/r/"] } : a)),
+    };
+    const unit = extractPackUnit(pack, OPTIONS);
+    expect(roleOf(unit, "activities[#math-k-01].targetPhonemes[0]")).toBe("fixed");
+    expect(roleOf(unit, "unclaimedLevels.PRE_SYMBOLIC")).toBe("out_of_scope");
+    expect(unit.fields.some((f) => f.role === "unclassified")).toBe(false);
+  });
 });
 
 describe("scenes", () => {
