@@ -37,6 +37,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/stage-engine": "workspace:*",
+    "@aivo/scratch-pad": "workspace:*",
     "@aivo/tutor-surface-protocol": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
     "@aivo/content-pack": "workspace:*",

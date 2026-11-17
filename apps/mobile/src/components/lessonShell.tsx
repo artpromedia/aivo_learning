@@ -37,6 +37,7 @@ import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
 import { BridgeToolNative } from "@mobile/components/BridgeToolNative";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
+import { StageScratchpadNative } from "@mobile/components/learner-stage/StageScratchpadNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
 import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
 import { BandActivityNative, isNativeBandActivityKind } from "@mobile/components/stage/band/BandActivityNative";
@@ -78,6 +79,8 @@ export function PrimaryCtaLabel({ label }: { label: string }) {
 // ---------------------------------------------------------------------------
 
 export interface StepActivityProps {
+  /** The gated lesson stage uses typed-input scratch work; legacy callers retain InkCanvasNative. */
+  learnerStageV1?: boolean;
   step: Step;
   /** Teach steps: the learner's usable profile-interest slug (null = none / not read). */
   teachingInterest?: string | null;
@@ -390,6 +393,7 @@ export function StepActivity(rawProps: StepActivityProps) {
       }
       return <SceneFallbackCard {...props} />;
     case "ink":
+      if (props.learnerStageV1 && step.scene) return <StageInkActivityNative {...props} />;
       // Real free-draw ink natively (react-native-svg + the core touch
       // responder, the ScratchPadCanvasNative pattern). Unscored by contract:
       // ink scenes carry `answer: { kind: "none" }`, so "I'm done ✨" submits
@@ -413,6 +417,15 @@ export function StepActivity(rawProps: StepActivityProps) {
     default:
       return <UnknownActivityCard {...props} surface="step" kind={stepKind} />;
   }
+}
+
+/** Unscored authored ink scene: the explicit Done keeps its installed acknowledge contract. */
+function StageInkActivityNative(props: StepActivityProps) {
+  const t = useTranslations("learnerStageCanvas");
+  const stage = useTranslations("learnerStageRuntime");
+  const [open, setOpen] = React.useState(false);
+  const preferences = { theme: "light", band: "middle", reducedMotion: true, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: "ltr" } as const;
+  return <View><Pressable accessibilityRole="button" accessibilityLabel={t("scratchpad")} onPress={() => setOpen(true)} style={{ minHeight: 56, minWidth: 56 }}><Text style={{ color: C.ink, fontFamily: "DMSans_400Regular", fontSize: 16, lineHeight: 24 }}>{t("scratchpad")}</Text></Pressable><StageScratchpadNative open={open} onClose={() => setOpen(false)} preferences={preferences} />{props.step.scene?.answer.kind === "none" && <Pressable accessibilityRole="button" accessibilityLabel={stage("submit")} onPress={() => void props.onAnswer({ sceneResponse: {} }, "tap")} style={{ minHeight: 56, minWidth: 56 }}><Text style={{ color: C.ink, fontFamily: "DMSans_400Regular", fontSize: 16, lineHeight: 24 }}>{stage("submit")}</Text></Pressable>}</View>;
 }
 
 function promptFor(step: Step, renderProfile: RenderProfile | null): string {

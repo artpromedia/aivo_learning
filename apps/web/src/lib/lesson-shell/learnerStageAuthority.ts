@@ -12,6 +12,17 @@ export function stageAttemptAnswer(command: Pick<StageCommand, "payload">): { re
   if (command.payload.kind === "attempt" && command.payload.response.kind === "voice-ref") return { response: { saidAloud: true }, inputMode: "voice", speech: { attemptId: command.payload.response.attemptId, digest: command.payload.response.digest } };
   return { response: stageChoiceResponse(command) };
 }
+export function stageAnswerSubmission(command: Pick<StageCommand, "payload">): { response: Record<string, unknown>; domainResponse?: { schema: string; value: unknown }; inputMode?: "voice"; speech?: { attemptId: string; digest: string } } {
+  if (command.payload.kind === "attempt" && command.payload.response.kind === "manipulation") {
+    const response = command.payload.response;
+    if (response.operations.some((op) => op.kind !== "place" || !op.operationId)) throw new StageAuthorityError("unsupported", false);
+    const value = { version: 1, surfaceId: response.surfaceId, operations: response.operations, ...(response.answerText !== undefined ? { answerText: response.answerText } : {}) };
+    // Include the semantic value in canonicalAnswerInput as well as the domain envelope:
+    // the installed pending-attempt store must distinguish two different spatial answers.
+    return { response: { spatial: value }, domainResponse: { schema: "learner-spatial@v1", value } };
+  }
+  return stageAttemptAnswer(command);
+}
 export function stageAttemptReceipt(command: Pick<StageCommand, "ref" | "commandId">, result: AnswerResponse): StageReceipt {
   if (!["correct", "incorrect", "support", "accepted", "recorded"].includes(result.result) || typeof result.advance !== "boolean") throw new StageAuthorityError("conflict", false);
   const receipt = result.receipt;

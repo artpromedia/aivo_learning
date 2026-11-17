@@ -1518,6 +1518,12 @@ importers:
       '@aivo/lesson-media':
         specifier: workspace:*
         version: link:../lesson-media
+      '@aivo/scratch-pad':
+        specifier: workspace:*
+        version: link:../scratch-pad
+      '@aivo/stage-engine':
+        specifier: workspace:*
+        version: link:../stage-engine
       '@aivo/stage-ui':
         specifier: workspace:*
         version: link:../stage-ui

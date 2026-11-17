@@ -1,5 +1,6 @@
 import { AttemptEvidenceSchema, StageCompletionReceiptSchema as CompletionReceiptSchema, LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, WorkspaceDraftSchema } from "@aivo/tutor-surface-protocol";
 import type { CommandStatus, CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, StageCommand, StageEvent, StagePhase, Verdict, Workspace, WorkspaceDraft } from "./events.js";
+import { spatialDraftValid } from "./spatial.js";
 
 export interface LearnerStageState {
   phase: StagePhase;
@@ -32,7 +33,7 @@ export function draftFitsWorkspace(draft: WorkspaceDraft, workspace: Workspace):
   switch (draft.kind) {
     case "selection": return workspace.kind === "choices" && draft.ids.every((id) => workspace.options.some((option) => option.id === id));
     case "text": return workspace.kind === "text" && draft.value.length <= workspace.maxLength;
-    case "spatial": return workspace.kind === "spatial" || workspace.kind === "fraction-bar";
+    case "spatial": return (workspace.kind === "spatial" || workspace.kind === "fraction-bar") && (!workspace.scene || spatialDraftValid(workspace.scene, draft));
     case "ink": return workspace.kind === "ink" && workspace.purpose === draft.purpose;
     case "speech": return workspace.kind === "speech" && workspace.audioPolicy === "permitted";
     case "registered-studio": return workspace.kind === "registered-studio" && workspace.rendererKey === draft.rendererKey;

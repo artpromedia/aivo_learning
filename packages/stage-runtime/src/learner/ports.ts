@@ -1,8 +1,11 @@
 import type { CommandStatus, StageCommand, StageEvent, StageReceipt } from "./events.js";
 import type { LearnerStageState } from "./machine.js";
 import type { AttemptEvidence, LearnerStageCapabilities, Workspace, WorkspaceDraft } from "@aivo/tutor-surface-protocol";
+import type { SpatialCuePort, SpatialEffectPreferences } from "./spatial.js";
 
 export interface LearnerStageRenderContext {
+  /** Optional cosmetic cues; semantic announcements remain owned by the renderer. */
+  spatialEffects?: { port: Omit<SpatialCuePort, "announce">; preferences: SpatialEffectPreferences };
   state: LearnerStageState;
   updateDraft(draft: WorkspaceDraft): void;
   submit(): void;

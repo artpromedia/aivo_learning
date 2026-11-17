@@ -48,8 +48,49 @@ explicit submit, public dispatch). No extension owns a second draft/advance loop
 Both `LearnerStageWorkspace` implementations are inserted at the activity slot,
 preserving authored stimulus/visuals alongside the projected interaction, Focus,
 break, recovery and chat gates mounted around it. The v1 authority codec migrates
-only choice responses: new codecs must preserve installed answer pins and
+choice responses by default: new codecs must preserve installed answer pins and
 negotiate scoped receipts before enabling additional projected workspaces.
+
+## Prompt 04: spatial input and scratch work
+
+`ink.ts` and `spatial.ts` export the normalized input policy, bounded vector
+drafts, stable semantic placement/replay, content letterboxing, and snap/motion
+constants. Web and Native use the same `useSpatialWorkspace` surface hook and
+`LEARNER_SPATIAL_PARITY_SCENES` fixtures for `fraction-bar`, `regrouping`,
+`prism_faces`, and `sequence_board`. Renderers mount through the existing
+workspace extension slots; a supplied extension still takes precedence.
+
+The served `ClientStep.domainTask` schema is `learner-spatial@v1`, with a strict
+`payload.scene: SpatialScene`. Projection requires `spatialWorkspaceV1`,
+`inputKinds: ["manipulation"]`, and scoped attempt receipts from the authority.
+The default advertised capabilities remain unchanged. Unknown schemas or absent
+capabilities stay on the compatible player. Do not enable production rollout
+until the server contract and physical input evidence are verified.
+
+Moves use stable served object/target IDs and a unique operation ID. Repeated
+delivery reuses that ID. Pointer samples and work notes never enter the reducer,
+journal, telemetry, or transport. The authored policy currently permits only
+memory-scoped raw ink; closing and reopening the scratchpad, changing layout,
+backgrounding, or a compatible scaffold retain it while the problem remains
+mounted. Account/tenant/learner/session/problem changes purge that local scope.
+Unsubmitted raw work does not survive process termination. No legacy ownership
+or problem mapping is inferred.
+
+Done keeps local typed entry. Only Check dispatches `ATTEMPT_SUBMITTED`; the
+codec passes semantic operations and confirmed text in the existing
+`domainResponse: {schema: "learner-spatial@v1", value}` envelope. The semantic
+value is also present in `response.spatial` so the installed pending-attempt
+store binds a retry to the same input and command ID. Installed authority pins,
+receipt validation and journal recovery remain authoritative. A local move or
+stroke never claims Saved; the surface labels memory-only work explicitly.
+Recognition returns `needs_confirmation/unavailable`, never a local verdict.
+
+Native exposes a labeled finger path until Pencil/S Pen traces pass. The local
+Expo view uses UIKit typed/coalesced touches and Android tool/history data for
+future dev-build verification; module registration alone never enables pen
+capability. Optional placement effects use `context.spatialEffects` and the
+preference-aware shared port; default players emit one semantic live status and
+no cosmetic audio/haptics.
 
 ## Prompt 05: audio / coach slots
 

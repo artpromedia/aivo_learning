@@ -6,3 +6,5 @@ export * from "./effects.js";
 export * from "./recognition.js";
 export * from "./audio.js";
 export * from "./speech.js";
+export * from "./ink.js";
+export * from "./spatial.js";

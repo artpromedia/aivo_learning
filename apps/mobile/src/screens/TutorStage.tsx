@@ -49,6 +49,7 @@ import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueSto
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
+import { StageScratchpadNative } from "@mobile/components/learner-stage/StageScratchpadNative";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
@@ -449,6 +450,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // D1: the in-lesson scratch surface and the response-method sheet open
   // OVER the step. Neither ever navigates away from the lesson.
   const [scratchOpen, setScratchOpen] = React.useState(false);
+  const stageHelpRef = React.useRef<View>(null);
   const [methodOpen, setMethodOpen] = React.useState(false);
   /**
    * Methods an adult configured in the learner's synced accessibility
@@ -662,7 +664,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       <LessonShellHeader
         tutor={shellTutor}
         narrow={!wide}
-        sessionState={chipState}
+        sessionState={session.stagePresentation?.eligible && session.step?.domainTask?.schema === "learner-spatial@v1" ? null : chipState}
         sessionLabel={chipLabel}
         onExit={exitAndSave}
       >
@@ -1067,7 +1069,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     // Tutor domain tasks (D02/D03 + comprehension-language): same panel and
     // same answer wire as web's LessonShellClient — the response travels as
     // answer.domainResponse and only the server's receipt is rendered.
-    const domainPanel = step.domainTask ? (
+    const domainPanel = step.domainTask && !session.stagePresentation?.eligible ? (
       <DomainTaskPanel
         key={`domain-${step.id}`}
         step={step}
@@ -1103,6 +1105,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {session.stagePresentation?.eligible ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity
         key={step.id}
+        learnerStageV1={stageEnabled}
         step={step}
         learnerAgeBand={resolution.ageBand}
         hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
@@ -1403,7 +1406,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // lesson session (the same per-session keying web's ScratchpadOverlay
   // uses for localStorage). On-device only, never graded, never synced.
   const scratchSheet =
-    scratchOpen && inLesson && session.sessionId ? (
+    stageEnabled && inLesson && session.sessionId ? <StageScratchpadNative key={JSON.stringify([currentUser?.userId, currentUser?.tenantId, learnerId, session.sessionId, session.step?.id])} open={scratchOpen} onClose={() => setScratchOpen(false)} preferences={stagePreferences} returnFocus={stageHelpRef} /> : scratchOpen && inLesson && session.sessionId ? (
       <HomeworkScratchpadSheet
         assignmentId={session.sessionId}
         onClose={() => setScratchOpen(false)}
@@ -1503,7 +1506,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].ink, fontFamily: "DMSans_400Regular" }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
-    actions: <><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
+    actions: <><StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
   }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}

@@ -6,7 +6,8 @@ import { type AttemptEvidence, createCommandJournal, createLearnerStageControlle
 import type { StageCommand, StageReceipt } from "@aivo/tutor-surface-protocol";
 import { useLessonSession } from "./useLessonSession";
 import { createBrowserStageJournalStorage } from "./stageJournalStorage";
-import { stageAttemptAnswer, stageAttemptReceipt, stageChoiceResponse } from "./learnerStageAuthority";
+import { stageAttemptReceipt, stageAnswerSubmission } from "./learnerStageAuthority";
+import { stageDraftEvidence } from "@aivo/stage-runtime/learner";
 import { answerLessonShellStep } from "@/lib/api/lesson-shell";
 import { responseInputMode } from "./responseMethod";
 
@@ -57,8 +58,8 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
         const ref = current.sessionId && current.step && current.planVersion !== null ? { sessionId: current.sessionId, problemId: current.step.id, revision: current.planVersion } : null;
         if (signal.aborted || !sameLessonRef(ref, command.ref)) throw new StageAuthorityError("conflict", false);
         const binding = command.authority;
-        const wire = stageAttemptAnswer(command);
-        const result = await current.answer(wire.response, wire.inputMode ?? binding?.inputMode ?? "tap", { commandId: command.commandId, hintsUsed: binding?.hintsUsed, commandPins: binding ? { supportsRevision: binding.supportsRevision, planVersion: binding.planVersion, profileRevisionId: binding.profileRevisionId } : undefined, ...(wire.speech ? { speech: wire.speech } : {}) });
+        const submission = stageAnswerSubmission(command);
+        const result = await current.answer(submission.response, submission.inputMode ?? binding?.inputMode ?? "tap", { domainResponse: submission.domainResponse, commandId: command.commandId, hintsUsed: binding?.hintsUsed, commandPins: binding ? { supportsRevision: binding.supportsRevision, planVersion: binding.planVersion, profileRevisionId: binding.profileRevisionId } : undefined, ...(submission.speech ? { speech: submission.speech } : {}) });
         if (signal.aborted) throw new StageAuthorityError("conflict", false);
         if (!result || !("result" in result)) throw new StageAuthorityError("unavailable", true);
         return stageAttemptReceipt(command, result);
@@ -69,8 +70,8 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
         if (sameLessonRef(ref, command.ref)) return null;
         if (signal.aborted || command.ref.sessionId !== current.sessionId) throw new StageAuthorityError("conflict", false);
         const binding = command.authority;
-        const wire = stageAttemptAnswer(command);
-        const result = await answerLessonShellStep(command.ref.sessionId, { stepId: command.ref.problemId, response: wire.response, hintsUsed: binding?.hintsUsed ?? 0, inputMode: wire.inputMode ?? binding?.inputMode ?? "tap", clientEventId: command.commandId, ...(wire.speech ? { speech: wire.speech } : {}), ...(binding ? { pins: { planVersion: binding.planVersion, supportsRevision: binding.supportsRevision, profileRevisionId: binding.profileRevisionId } } : {}) });
+        const submission = stageAnswerSubmission(command);
+        const result = await answerLessonShellStep(command.ref.sessionId, { stepId: command.ref.problemId, ...submission, hintsUsed: binding?.hintsUsed ?? 0, inputMode: submission.inputMode ?? binding?.inputMode ?? "tap", clientEventId: command.commandId, ...(binding ? { pins: { planVersion: binding.planVersion, supportsRevision: binding.supportsRevision, profileRevisionId: binding.profileRevisionId } } : {}) });
         if (signal.aborted) throw new StageAuthorityError("conflict", false);
         if (result.status !== "success" || !result.data) throw new StageAuthorityError("unavailable", result.status === "error" && ["NETWORK", "SVC_500", "SVC_502", "SVC_503", "SVC_504"].includes(result.error?.code ?? ""));
         return stageAttemptReceipt(command, result.data);
@@ -97,11 +98,12 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
   const submission = React.useMemo(() => ({ active: false }), [controller]);
   const submit = async () => {
     const current = controller.getSnapshot();
-    if (submission.active || !eligible || current.pending || current.draft?.kind !== "selection" || !current.draft.ids.length || !current.snapshot || !authority.online) return;
+    if (submission.active || !eligible || current.pending || !current.snapshot || !authority.online || current.interactions.length) return;
+    const evidence = stageDraftEvidence(current.snapshot.workspace, current.draft);
+    if (!evidence) return;
     submission.active = true;
     try {
-      const evidence = { kind: "selection" as const, surfaceId: current.draft.surfaceId, ids: current.draft.ids };
-      const response = stageChoiceResponse({ payload: { kind: "attempt", response: evidence } });
+      const { response } = stageAnswerSubmission({ payload: { kind: "attempt", response: evidence } });
       const remembered = await authority.pendingAttemptCommandId(response);
       if (activeOwner.current !== owner || latest.current.sessionId !== current.snapshot.ref.sessionId || controller.getSnapshot().draft !== current.draft || !sameLessonRef(controller.getSnapshot().snapshot?.ref, current.snapshot.ref)) return;
       const commandId = remembered ?? options.commandId?.() ?? crypto.randomUUID();

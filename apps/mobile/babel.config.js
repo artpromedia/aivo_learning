@@ -61,6 +61,9 @@ module.exports = function babelConfig(api) {
             // Pure scoring functions; its only runtime dependency is the already-aliased intelligence contract.
             "@aivo/scoring": "../../packages/scoring/src/index",
             "@aivo/lesson-media": "../../packages/lesson-media/src/index",
+            "@aivo/scratch-pad/canvas-reducer": "../../packages/scratch-pad/src/canvas-reducer",
+            "@aivo/scratch-pad/stroke-model": "../../packages/scratch-pad/src/stroke-model",
+            "@aivo/scratch-pad/types": "../../packages/scratch-pad/src/types",
             "@aivo/scratch-pad": "../../packages/scratch-pad/src/index",
             "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
             "@aivo/accessibility-contract": "../../packages/accessibility-contract/src/index",

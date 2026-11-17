@@ -27,6 +27,8 @@ export interface LessonHeaderProps {
    * the catalog string for `sessionState`.
    */
   sessionLabel?: string;
+  /** Memory-only workspace owns its local durability notice. */
+  hideSessionState?: boolean;
   onExit: () => void;
   exiting?: boolean;
   /** Sound-cue toggle (every cue optional; a muted run is fully playable). */
@@ -58,6 +60,7 @@ export function LessonHeader({
   minutesLeft,
   sessionState,
   sessionLabel,
+  hideSessionState,
   onExit,
   exiting,
   soundMuted,
@@ -107,7 +110,7 @@ export function LessonHeader({
           >
             {t("stageOf", { current: stageIndex + 1, total: 6 })}
           </span>
-          <SessionChip state={sessionState} label={sessionLabel ?? t(`session.${sessionState}`)} />
+          {!hideSessionState && <SessionChip state={sessionState} label={sessionLabel ?? t(`session.${sessionState}`)} />}
           {onToggleSound && (
             <button
               type="button"

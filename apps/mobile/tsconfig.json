@@ -44,6 +44,7 @@
       "@aivo/scratch-pad": [
         "../../packages/scratch-pad/src/index"
       ],
+      "@aivo/scratch-pad/*": ["../../packages/scratch-pad/src/*"],
       "@aivo/lesson-shell/client": [
         "../../packages/lesson-shell/src/client"
       ],

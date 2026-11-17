@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { AnswerResponse } from "@aivo/lesson-shell/client";
 import type { StageCommand } from "@aivo/tutor-surface-protocol";
-import { stageAttemptReceipt, stageChoiceResponse } from "../learnerStageAuthority";
+import { stageAnswerSubmission, stageAttemptReceipt, stageChoiceResponse } from "../learnerStageAuthority";
 
 const command: StageCommand = { commandId: "operation", ref: { sessionId: "session", problemId: "problem", revision: 0 }, payload: { kind: "attempt", response: { kind: "selection", surfaceId: "surface", ids: ["option:1"] } } };
 const result = { result: "correct", advance: true, receipt: { receiptId: "receipt", lessonSessionId: "session", stepId: "problem", attemptKey: "operation" } } as AnswerResponse;
@@ -16,4 +16,18 @@ it("does not infer correctness from an unreadable response", () => {
 it("rejects absent, malformed and cross-scope receipts and unknown outcomes", () => {
   for (const invalid of [{ ...result, receipt: undefined }, { ...result, result: "invented" }, { ...result, advance: undefined }, { ...result, receipt: { ...result.receipt, attemptKey: "another-operation" } }, { ...result, receipt: { ...result.receipt, stepId: "another-problem" } }]) expect(() => stageAttemptReceipt(command, invalid as AnswerResponse)).toThrow("conflict");
   expect(() => stageChoiceResponse({ ...command, payload: { kind: "attempt", response: { kind: "selection", surfaceId: "surface", ids: [] } } })).toThrow("unsupported");
+});
+it("preserves choice and speech wire answers through the spatial-aware adapter", () => {
+  expect(stageAnswerSubmission(command)).toEqual({ response: { choiceIndex: 1 } });
+  const speech = { attemptId: "speech-attempt", digest: "a".repeat(64) };
+  expect(stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "voice-ref", surfaceId: "surface", ...speech } } })).toEqual({ response: { saidAloud: true }, inputMode: "voice", speech });
+});
+it("keeps typed spatial confirmation and operation identity in both answer envelopes", () => {
+  const operations = [{ kind: "place" as const, objectId: "half", targetId: "fourths", operationId: "move-1" }];
+  const value = { version: 1, surfaceId: "surface", operations, answerText: "2" };
+  expect(stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "manipulation", surfaceId: "surface", operations, answerText: "2" } } })).toEqual({ response: { spatial: value }, domainResponse: { schema: "learner-spatial@v1", value } });
+});
+it("rejects empty selection and spatial operations without delivery identity", () => {
+  expect(() => stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "selection", surfaceId: "surface", ids: [] } } })).toThrow("unsupported");
+  expect(() => stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "manipulation", surfaceId: "surface", operations: [{ kind: "place", objectId: "half", targetId: "fourths" }] } } })).toThrow("unsupported");
 });

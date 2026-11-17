@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
+import { stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
 import { LessonShellClient, type LessonShellClientProps } from "../lesson-shell/LessonShellClient";
 import type { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { useLearnerStageSession } from "@/lib/lesson-shell/useLearnerStageSession";
@@ -73,7 +73,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const { state } = presentation;
   const pending = !!state.pending;
   const next = !!state.outcome?.advance;
-  const choice = state.draft?.kind === "selection" ? state.draft.ids[0] : undefined;
+  const ready = snapshot ? !!stageDraftEvidence(snapshot.workspace, state.draft) && !state.interactions.length : false;
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
   const policy = snapshot ? resolveCapturePolicy({ organizationEnabled: consented, consented, online: authority.online, engineSupported: media.port.capabilities(snapshot.locale).capture, workspace: snapshot.workspace, servedLocale: snapshot.locale, serviceLocales: capabilities?.languages ?? null, purpose: "assessed-speech", policyVersion: capabilities?.policyVersion ?? null }) : null;
   const capture = snapshot?.workspace.kind === "speech" && policy ? <StageSpeechCapture capture={media.capture} stage={snapshot.ref} policy={policy} surfaceId={snapshot.workspace.surfaceId} minimumTarget={frame.minimumTarget} onEvidence={(submission) => { void presentation.submitSpeech(submission).then((sent) => { if (!sent) media.capture.release(submission.commandId); }); }} /> : null;
@@ -89,6 +89,6 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
     promptAudio: <StageAudioButton audio={media.audio} stage={ref} guidance={guidance[0] ?? null} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} context={playContext} />,
     workspace: <>{frame.slots.workspace}{capture}</>,
     coach: pending || state.interactions.length ? null : <>{companion}{frame.slots.coach}{coach}</>,
-    actions: <><div className={styles.tools}>{frame.slots.actions}</div><StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={!next && (!choice || !authority.online)} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
+    actions: <><div className={styles.tools}>{frame.slots.actions}</div><StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={!next && (!ready || !authority.online)} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
   }} />;
 }

@@ -11,7 +11,9 @@ export type StageEvent =
   | { type: "PATCH_RECEIVED"; patch: ScaffoldPatchV1 }
   | { type: "PATCH_ACCEPTED"; patchId: string }
   | { type: "INTERACTION_STARTED"; ref: LessonRef; interactionId: string; kind: "gesture" | "composition" }
-  | { type: "GESTURE_SETTLED"; ref: LessonRef; gestureId: string; outcome: "cancelled" | "moved" | "ink" }
+  | { type: "GESTURE_SETTLED"; ref: LessonRef; gestureId: string; outcome: "cancelled" }
+  | { type: "GESTURE_SETTLED"; ref: LessonRef; gestureId: string; outcome: "moved"; move?: import("@aivo/tutor-surface-protocol").SpatialMove }
+  | { type: "GESTURE_SETTLED"; ref: LessonRef; gestureId: string; outcome: "ink"; draftVersion?: number }
   | { type: "COMPOSITION_SETTLED"; ref: LessonRef; interactionId: string }
   | { type: "WALKTHROUGH_STEP_ADVANCED"; ref: LessonRef; cueId: string }
   | { type: "COMPLETION_REQUESTED"; ref: LessonRef; completionOpId: string }
