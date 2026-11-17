@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "tutor-svc",
   "producedBy": "services/tutor-svc/tests/k12-7-agent-plan-paths.test.ts",
-  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
   "workingTree": "clean",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
+  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "AIVO_DRAFT_TUTOR_CONTENT": "deny",
     "AIVO_FEATURE_TUTOR_AGENTIC_MODE": null,
@@ -14,12 +14,28 @@
     "NODE_ENV": null
   },
   "observed": {
-    "openDefect": {
-      "id": "D-10",
+    "d10SupportedContext": {
       "segmentPhaseWithoutCriterion": "prerequisite_check",
-      "http": 422,
-      "code": "outcome_invalid",
-      "error": "outcome record failed contract validation: insufficient_mastery_signal"
+      "http": 200,
+      "supportedContextObservations": [
+        {
+          "phase": "prerequisite_check",
+          "planId": "id-1",
+          "result": "demonstrated",
+          "skillId": "aivo.math.prek.subitize-to-three",
+          "segmentId": "seg-1-prerequisite_check",
+          "observedAt": "<timestamp>",
+          "planVersion": 1,
+          "objectiveRole": "prerequisite_probe",
+          "observationId": "id-2",
+          "signalSources": [
+            "adult_observation"
+          ],
+          "evidenceChannel": "supported"
+        }
+      ],
+      "masteryEvidenceCount": 0,
+      "criteriaMet": false
     },
     "plan": {
       "pack": {
@@ -47,7 +63,7 @@
       {
         "eventType": "tutor.prek_probe_observations",
         "audience": "assessment-svc",
-        "idempotencyKey": "prek-probe:id-1:aivo.math.prek.subitize-to-three",
+        "idempotencyKey": "prek-probe:id-3:aivo.math.prek.subitize-to-three",
         "observations": [
           {
             "skillId": "aivo.math.prek.subitize-to-three",

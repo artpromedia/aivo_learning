@@ -1,0 +1,84 @@
+{
+  "receipt": "acceptance-teacher-assigned-objective-steering",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts",
+  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
+  "workingTree": "clean",
+  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "assignedObjective": {
+      "standardCode": "5.G.A.1",
+      "skillIds": [
+        "ccss-math.5.G.A.1"
+      ],
+      "objectiveText": "Graph points on the coordinate plane",
+      "targetGrade": "6"
+    },
+    "served": {
+      "templateId": "nova.coordinate-plane.v1",
+      "graphSkillIds": [
+        "ccss-math.5.G.A.1"
+      ],
+      "servedRole": "target",
+      "objectiveBinding": {
+        "state": "bound",
+        "reason": null,
+        "teacherAlignment": "on",
+        "matchedSkillIds": [
+          "ccss-math.5.G.A.1"
+        ],
+        "classClaimAllowed": true
+      },
+      "lessonGoal": {
+        "goal": "Graph points on the coordinate plane",
+        "kind": "objective",
+        "warmUp": null,
+        "role": "target",
+        "supports": [
+          "visuals"
+        ],
+        "bridgeKind": null,
+        "plannedSessions": null
+      }
+    },
+    "decision": {
+      "selectedSkillId": "ccss-math.5.G.A.1",
+      "reasonCodes": [
+        "canonical-target-focus",
+        "canonical-target-below-window",
+        "topological-order-first-eligible"
+      ]
+    },
+    "alignmentOff": {
+      "objectiveBinding": {
+        "state": "disabled_by_policy",
+        "reason": "teacher_alignment_off",
+        "teacherAlignment": "off",
+        "matchedSkillIds": [
+          "ccss-math.5.G.A.1"
+        ],
+        "classClaimAllowed": false
+      },
+      "selectedSkillId": "ccss-math.6.EE.B.5"
+    },
+    "unmappedSkill": {
+      "objectiveBinding": {
+        "state": "unbound",
+        "reason": "no_graph_skill_match",
+        "teacherAlignment": "on",
+        "matchedSkillIds": [],
+        "classClaimAllowed": false
+      },
+      "selectedSkillId": "ccss-math.6.EE.B.5"
+    }
+  }
+}

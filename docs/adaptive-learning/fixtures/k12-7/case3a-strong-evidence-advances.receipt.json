@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "learning-svc",
   "producedBy": "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts",
-  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
   "workingTree": "clean",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
+  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "NODE_ENV": null,
     "AIVO_LESSON_SCRIPT_MODE": null,
@@ -55,16 +55,13 @@
       "lessonGoal": {
         "goal": "Solve x + a = b by taking the same amount from both sides.",
         "kind": "practice",
-        "warmUp": "Numbers as hops on a number line",
+        "warmUp": null,
         "role": "unbound",
         "supports": [
           "visuals"
         ],
-        "bridgeKind": "foundation",
-        "plannedSessions": {
-          "low": 2,
-          "high": 3
-        }
+        "bridgeKind": null,
+        "plannedSessions": null
       }
     }
   }

@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "tutor-svc",
   "producedBy": "services/tutor-svc/tests/k12-7-k-lessons-objective.test.ts",
-  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
   "workingTree": "clean",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
+  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "AIVO_DRAFT_TUTOR_CONTENT": "deny",
     "NODE_ENV": null

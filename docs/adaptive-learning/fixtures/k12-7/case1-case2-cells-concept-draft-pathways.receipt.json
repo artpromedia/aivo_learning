@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "learning-svc",
   "producedBy": "services/learning-svc/tests/k12-7-science-bridge.integration.test.ts",
-  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
   "workingTree": "clean",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
+  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "NODE_ENV": null,
     "AIVO_LESSON_SCRIPT_MODE": null,
@@ -43,6 +43,7 @@
           "correctCount": 2
         }
       ],
+      "prerequisiteState": null,
       "lessonGoal": {
         "goal": "Plant and animal cell parts and their jobs",
         "kind": "objective",
@@ -103,6 +104,7 @@
         }
       ],
       "masteryAfter": {
+        "ngss.MS-LS1-1.g6": 100,
         "aivo.sci.cells.parts-functions": 64
       },
       "evidence": [
@@ -143,6 +145,14 @@
           "correctCount": 0
         }
       ],
+      "prerequisiteState": {
+        "status": "served_bridge",
+        "unservedSkillIds": [],
+        "servedSkillIds": [
+          "aivo.sci.structure-function",
+          "aivo.sci.boundary-idea"
+        ]
+      },
       "lessonGoal": {
         "goal": "Plant and animal cell parts and their jobs",
         "kind": "objective",
@@ -207,6 +217,10 @@
       "stepIds": [
         "cl1",
         "cl2",
+        "pre-function-check~prereq-teach",
+        "pre-function-check~prereq-check",
+        "pre-boundary-check~prereq-teach",
+        "pre-boundary-check~prereq-check",
         "cl3",
         "cl4",
         "cl5",
@@ -232,11 +246,28 @@
         }
       ],
       "masteryAfter": {
+        "ngss.MS-LS1-1.g6": 100,
+        "aivo.sci.boundary-idea": 100,
+        "aivo.sci.structure-function": 100,
         "aivo.sci.cells.parts-functions": 64
       },
       "evidence": [
         {
           "skillId": "ngss.MS-LS1-1.g6",
+          "standardCode": null,
+          "outcome": "mastered_with_support",
+          "attempted": 1,
+          "correct": 1
+        },
+        {
+          "skillId": "aivo.sci.structure-function",
+          "standardCode": null,
+          "outcome": "mastered_with_support",
+          "attempted": 1,
+          "correct": 1
+        },
+        {
+          "skillId": "aivo.sci.boundary-idea",
           "standardCode": null,
           "outcome": "mastered_with_support",
           "attempted": 1,
@@ -250,54 +281,13 @@
           "correct": 7
         }
       ],
-      "helpTrailOnCl7": [
-        {
-          "action": "alternate_explanation",
-          "reasonCodes": [
-            "reviewed-alternate"
-          ],
-          "disposition": "in_place"
-        },
-        {
-          "action": "concrete_example",
-          "reasonCodes": [
-            "previous-explanation-not-helpful",
-            "representation:concrete_example"
-          ],
-          "disposition": "inserted"
-        },
-        {
-          "action": "diagram_model",
-          "reasonCodes": [
-            "previous-explanation-not-helpful",
-            "representation:diagram_model"
-          ],
-          "disposition": "inserted"
-        },
-        {
-          "action": "smaller_chunks",
-          "reasonCodes": [
-            "previous-explanation-not-helpful",
-            "representation:smaller_chunks"
-          ],
-          "disposition": "inserted"
-        },
-        {
-          "action": "adult_help",
-          "reasonCodes": [
-            "previous-explanation-not-helpful",
-            "item-reteach-bound"
-          ],
-          "disposition": "in_place"
-        }
-      ],
       "nextSessionFrontier": {
         "version": 2,
-        "status": "teach_prerequisite"
+        "status": "diagnose"
       }
     },
     "findings": {
-      "D-5 (open)": "the frontier's teach decision is persisted and labelled (goal-card warm-up) but the served steps are identical and the prerequisite branch is unreachable through /adapt",
+      "D-5 (fixed in this change)": "prepare injects bundle prerequisite teach/check steps before the learn stage, credits bridge skills on completion, and advances Session 2 off teach_prerequisite",
       "D-2 (fixed in this change)": "durable evidence is keyed by aivo.sci.cells.parts-functions"
     }
   }

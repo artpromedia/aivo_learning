@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "learning-svc",
   "producedBy": "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts",
-  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
   "workingTree": "clean",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
+  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "NODE_ENV": null,
     "AIVO_LESSON_SCRIPT_MODE": null,
@@ -39,6 +39,7 @@
         "at": "<timestamp>",
         "passed": true,
         "stepId": "ba6",
+        "practice": "guided",
         "diagnosis": "modality_mismatch",
         "skillCode": "6.EE.B.7 — Solve one-step equations",
         "recheckStepId": "ba6~recheck"
@@ -52,9 +53,9 @@
     "recheck": {
       "sameItemAsFailedCheck": true,
       "result": "correct",
-      "practice": null,
-      "masteryDelta": 12
+      "practice": "guided",
+      "masteryDelta": 3
     },
-    "observedLimit": "D-6: verbatim re-check after a revealed key is recorded as independent evidence"
+    "observedLimit": "D-6: no alternate form exists for nova.balance-equations.v1; verbatim re-check after reveal is classified guided"
   }
 }

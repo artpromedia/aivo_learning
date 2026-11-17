@@ -4,9 +4,9 @@
   "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
   "service": "learning-svc",
   "producedBy": "services/learning-svc/tests/k12-7-evidence-pathways.integration.test.ts",
-  "gitSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+  "gitSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
   "workingTree": "clean",
-  "database": "PostgreSQL at 127.0.0.1:5432/aivo_coord — local, migrated from the repository journal, synthetic rows only",
+  "database": "PostgreSQL at localhost:5432/aivo_template — local, migrated from the repository journal, synthetic rows only",
   "flags": {
     "NODE_ENV": null,
     "AIVO_LESSON_SCRIPT_MODE": null,
@@ -42,6 +42,13 @@
             }
           ]
         },
+        "prerequisiteState": {
+          "status": "gap_known_unserved",
+          "unservedSkillIds": [
+            "ccss-math.HSF.IF.B.4"
+          ],
+          "servedSkillIds": []
+        },
         "bridge": [
           {
             "skillId": "ccss-math.HSF.IF.B.4",
@@ -72,7 +79,7 @@
           "ccss-math.HSF.IF.B.4",
           "ccss-math.HSA.REI.C.6"
         ],
-        "contractDigest": "sha256:52754b3916da4a92b30ee3f1e21265cd35fa0a88f0eab1323bef4858c2bde04c",
+        "contractDigest": "sha256:b7bdae85a95ebb2aadbd0e77659fe47205b22875070ca81fa1a531577a35ec53",
         "templateId": "nova.linear-functions.v1",
         "lessonVersion": 1,
         "stepIds": [
@@ -126,6 +133,7 @@
             }
           ]
         },
+        "prerequisiteState": null,
         "bridge": [
           {
             "skillId": "ccss-math.HSF.IF.B.4",
@@ -150,7 +158,7 @@
         "contractBridgeSkills": [
           "ccss-math.HSF.IF.B.4"
         ],
-        "contractDigest": "sha256:2e1a412632dfde19a8a0a7aa9e770b1c81c3c9470fd28302c71f9b184876e50a",
+        "contractDigest": "sha256:35a149656788afdd39662b82a3476df629b3fefbcfe7c51ccaadc9f648347657",
         "templateId": "nova.linear-functions.v1",
         "lessonVersion": 1,
         "stepIds": [
@@ -195,6 +203,7 @@
           "status": "clear",
           "items": []
         },
+        "prerequisiteState": null,
         "bridge": [],
         "lessonGoal": {
           "goal": "Build a function modeling a relationship",
@@ -208,7 +217,7 @@
           "plannedSessions": null
         },
         "contractBridgeSkills": [],
-        "contractDigest": "sha256:d0a631a0cab4778d12430f707cbab763f215045a34f344bc598e0ca61251ad2d",
+        "contractDigest": "sha256:2cc520214ea005fa88702353024d7017c7b330be3fac3a0615174d91f061e38a",
         "templateId": "nova.linear-functions.v1",
         "lessonVersion": 1,
         "stepIds": [
@@ -270,19 +279,16 @@
         "lessonGoal": {
           "goal": "Find the slope and intercept of the line through two given points.",
           "kind": "practice",
-          "warmUp": "Add, subtract, and multiply polynomials · Choose forms of expressions to reveal properties",
+          "warmUp": null,
           "role": "unbound",
           "supports": [
             "visuals"
           ],
-          "bridgeKind": "foundation",
-          "plannedSessions": {
-            "low": 4,
-            "high": 6
-          }
+          "bridgeKind": null,
+          "plannedSessions": null
         }
       }
     },
-    "observedLimit": "D-5: frontier, bridge, goal-card warm-up and contract differ; the served steps do not (no reviewed lesson teaches the prerequisite)"
+    "observedLimit": "no reviewed lesson teaches HSF.IF.B.4; prepare surfaces prerequisiteState.status = gap_known_unserved"
   }
 }
