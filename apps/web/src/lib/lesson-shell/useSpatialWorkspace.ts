@@ -69,7 +69,7 @@ export function useSpatialWorkspace(context: LearnerStageRenderContext, scene: S
     cancel(id: string) { const ref = active.current.get(id); if (!ref) return; active.current.delete(id); latest.current.context.dispatch({ type: "GESTURE_SETTLED", ref, gestureId: id, outcome: "cancelled" }); },
     done() { remember(); update(operations, entry.trim()); setWriting(false); setStatus("answerReady"); },
     undo() { const previous = history.current.pop(); if (!previous) return; setInk(previous.ink); update(previous.operations, previous.answerText); setEntry(previous.answerText ?? ""); setStatus("undone"); },
-    clear() { remember(); setInk(EMPTY_INK); setNote(""); setStatus("localOnly"); },
+    clear() { remember(); latest.current.ink = EMPTY_INK; setInk(EMPTY_INK); update([], ""); setEntry(""); setNote(""); select(null); setPlacement(null); setStatus("localOnly"); },
     canUndo: history.current.length > 0,
     enabled: !context.state.pending && !context.state.outcome?.advance && (!context.state.interruption || context.state.interruption === "offline"),
   };
