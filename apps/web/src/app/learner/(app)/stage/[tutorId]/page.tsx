@@ -92,6 +92,8 @@ export default async function TutorStagePage({
   // deep-linked assignment / intake / holiday item, an exact resume of a
   // saved lesson-shell session, and a targeted topic or graph-skill link
   // (O3) stay on the lesson shell, which teaches what the link names.
+  const parsedAssignmentVersion =
+    assignmentVersion && Number.isInteger(Number(assignmentVersion)) ? Number(assignmentVersion) : undefined;
   const plainLesson = isPlainLessonEntry({
     mode,
     holidayItem,
@@ -107,7 +109,18 @@ export default async function TutorStagePage({
         <KStageSwitch
           learnerId={user.id}
           tutorKey={tutorId}
-          kStage={<KStageClient learnerId={user.id} tutorKey={tutorId} learnerName={user.name ?? undefined} homeHref="/learner" />}
+          assignmentId={assignmentId}
+          assignmentVersion={parsedAssignmentVersion}
+          kStage={
+            <KStageClient
+              learnerId={user.id}
+              tutorKey={tutorId}
+              assignmentId={assignmentId}
+              assignmentVersion={parsedAssignmentVersion}
+              learnerName={user.name ?? undefined}
+              homeHref="/learner"
+            />
+          }
           fallback={lessonShell}
         />
       ) : (

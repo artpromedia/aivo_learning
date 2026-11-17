@@ -43,6 +43,8 @@ import {
 export interface KStageNativeProps {
   learnerId: string;
   tutorKey: string;
+  assignmentId?: string;
+  assignmentVersion?: number;
   learnerName?: string;
   onHome: () => void;
   /** Receipt polling interval (tests shorten it). */
@@ -58,7 +60,15 @@ type Phase =
 
 const DEFAULT_POLL_MS = 3000;
 
-export function KStageNative({ learnerId, tutorKey, learnerName, onHome, pollMs = DEFAULT_POLL_MS }: KStageNativeProps) {
+export function KStageNative({
+  learnerId,
+  tutorKey,
+  assignmentId,
+  assignmentVersion,
+  learnerName,
+  onHome,
+  pollMs = DEFAULT_POLL_MS,
+}: KStageNativeProps) {
   const t = useTranslations("learner.kindergarten");
   const tLesson = useTranslations("learner.lesson");
   const tutorLabel = tutorKey.charAt(0).toUpperCase() + tutorKey.slice(1);
@@ -78,7 +88,10 @@ export function KStageNative({ learnerId, tutorKey, learnerName, onHome, pollMs 
     let live = true;
     setPhase({ kind: "loading" });
     setNotice(null);
-    void openKLesson({ learnerId, tutorKey }).then((res) => {
+    const openInput = assignmentId
+      ? { learnerId, tutorKey, assignmentId, ...(assignmentVersion !== undefined ? { assignmentVersion } : {}) }
+      : { learnerId, tutorKey };
+    void openKLesson(openInput).then((res) => {
       if (!live) return;
       if (res.status === "success" && res.data && res.data.firstStepId) {
         setPhase({ kind: "lesson", session: res.data, stepId: res.data.firstStepId });
@@ -89,7 +102,7 @@ export function KStageNative({ learnerId, tutorKey, learnerName, onHome, pollMs 
     return () => {
       live = false;
     };
-  }, [learnerId, tutorKey, attempt]);
+  }, [learnerId, tutorKey, assignmentId, assignmentVersion, attempt]);
 
   React.useEffect(() => {
     let live = true;

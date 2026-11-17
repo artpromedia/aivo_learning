@@ -2431,7 +2431,9 @@
         "emerging": "Beginnend",
         "observed_independent": "Allein beobachtet"
       },
-      "skip": "Erst einmal überspringen"
+      "skip": "Erst einmal überspringen",
+      "adultSaysSounds": "Ein Erwachsener spricht die Laute bei dieser Aufgabe laut vor.",
+      "hearLabel": "Anhören: {label}"
     }
   },
   "domain": {

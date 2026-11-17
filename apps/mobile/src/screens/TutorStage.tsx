@@ -1533,22 +1533,30 @@ const s = StyleSheet.create({
 });
 
 /**
- * K2 stage switch (web `KStageSwitch` parity). A plain lesson launch asks
- * tutor-svc's eligibility route — the same canonical context / planning
+ * K2 stage switch (web `KStageSwitch` parity). A lesson-mode launch
+ * (including a teacher `assignmentId`, which tutor-svc resolves server-side)
+ * asks tutor-svc's eligibility route — the same canonical context / planning
  * band the open resolves, creating nothing — and renders the kindergarten
- * stage when the learner's planning band is K. Homework mode and every
- * deep-linked entry (assignment, intake, holiday item) keep the lesson
- * shell; so does a failed eligibility read (the K path is only ever taken
- * on a positive server answer).
+ * stage when eligible. Homework mode and intake / holiday deep links keep the
+ * lesson shell; so does a failed eligibility read (the K path is only ever
+ * taken on a positive server answer).
  */
 export function TutorStage() {
   const { setScreen, currentUser, stageTutor } = useApp();
   const intent = useRouteIntent("stage");
   const learnerId = currentUser?.userId ?? null;
+  const rawAssignmentId = intent?.params?.assignmentId ?? intent?.query?.assignmentId;
+  const assignmentId = typeof rawAssignmentId === "string" && rawAssignmentId.trim() ? rawAssignmentId.trim() : undefined;
+  const rawAssignmentVersion = intent?.params?.assignmentVersion ?? intent?.query?.assignmentVersion;
+  const assignmentVersion =
+    typeof rawAssignmentVersion === "number" && Number.isInteger(rawAssignmentVersion)
+      ? rawAssignmentVersion
+      : typeof rawAssignmentVersion === "string" && rawAssignmentVersion.trim() && Number.isInteger(Number(rawAssignmentVersion))
+        ? Number(rawAssignmentVersion)
+        : undefined;
   const plainLesson =
     intent?.mode !== "homework" &&
     !(intent?.params?.intakeId ?? intent?.query?.intakeId) &&
-    !(intent?.params?.assignmentId ?? intent?.query?.assignmentId) &&
     !intent?.query?.holidayItem;
   const [eligible, setEligible] = React.useState<boolean | null>(plainLesson && learnerId ? null : false);
   React.useEffect(() => {
@@ -1558,14 +1566,17 @@ export function TutorStage() {
     }
     let live = true;
     setEligible(null);
-    void getKLessonEligibility(learnerId, stageTutor).then((res) => {
+    const req = assignmentId
+      ? getKLessonEligibility(learnerId, stageTutor, { assignmentId, assignmentVersion })
+      : getKLessonEligibility(learnerId, stageTutor);
+    void req.then((res) => {
       if (!live) return;
       setEligible(res.status === "success" && res.data?.eligible === true);
     });
     return () => {
       live = false;
     };
-  }, [plainLesson, learnerId, stageTutor]);
+  }, [plainLesson, learnerId, stageTutor, assignmentId, assignmentVersion]);
   if (eligible === null) {
     return <View accessibilityState={{ busy: true }} testID="k-stage-switch-pending" />;
   }
@@ -1576,6 +1587,8 @@ export function TutorStage() {
         <KStageNative
           learnerId={learnerId}
           tutorKey={stageTutor}
+          assignmentId={assignmentId}
+          assignmentVersion={assignmentVersion}
           learnerName={currentUser?.firstName ?? currentUser?.name ?? undefined}
           onHome={() => setScreen("home")}
         />

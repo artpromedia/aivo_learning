@@ -35,6 +35,7 @@ export type KStoredResult = KStepResultKind | "skipped";
 export interface KChoice {
   id: string;
   label: string;
+  readAloudSuppressed?: boolean;
 }
 
 export interface KAsset {
@@ -118,17 +119,50 @@ function variantOf(activity: Activity, level: KFunctioningLevel) {
   return activity.adaptations?.variants?.[level];
 }
 
-/** The distinct `value`s of a match / drag_drop activity, in first-appearance order → bins. */
+/** The distinct `value`s of a match / drag_drop activity in natural order, independent of the first card → bins. */
 export function binsOf(activity: Pick<Activity, "choices">): KChoice[] {
+  const seen = new Set<string>();
   const values: string[] = [];
   for (const c of activity.choices ?? []) {
-    if (typeof c.value === "string" && c.value.length > 0 && !values.includes(c.value)) values.push(c.value);
+    if (typeof c.value === "string" && c.value.length > 0 && !seen.has(c.value)) {
+      seen.add(c.value);
+      values.push(c.value);
+    }
   }
+  values.sort(
+    (a, b) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" }) || (a < b ? -1 : a > b ? 1 : 0),
+  );
   return values.map((value, i) => ({ id: `bin-${i + 1}`, label: value }));
 }
 
-/** Letter-sound / decoding items are never read aloud (the construct IS reading them). */
-export function readAloudSuppressedFor(activity: Pick<Activity, "tags" | "skillId">, pack: Pick<ContentPack, "skillGraphRefs">): boolean {
+const PHONEME_SLASH_RE = /(?:^|[\s(\x27"—-])\/[a-zA-Z]{1,4}(?:_[a-zA-Z])?\/(?=[\s.,!?;:)\x27"—-]|$)/;
+
+/** Phoneme slash notation (`/s/ … /n/`) must never be sent to a device voice. */
+export function containsPhonemeNotation(text: string): boolean {
+  return PHONEME_SLASH_RE.test(text);
+}
+
+/** Whether a label is a printed word/letter card that must not be read aloud when testing print/decoding. */
+export function isPrintTargetLabel(label: string): boolean {
+  const s = label.trim();
+  if (!s) return false;
+  if (/^[a-z]{1,8}$/.test(s)) return true;
+  if (/\b[a-zA-Z](?:-[a-zA-Z]){1,}\b/.test(s)) return true;
+  if (/^[a-zA-Z](?:,\s*[a-zA-Z]){1,}$/.test(s)) return true;
+  if (
+    /^(?:The card [a-zA-Z](?:-[a-zA-Z])+|[a-zA-Z](?:-[a-zA-Z])+ card|Letter card [a-zA-Z]\b|Letter [a-zA-Z]\b|Card [A-Z0-9]+\b|(?:Uppercase|Lowercase) [a-zA-Z]\b)/i.test(
+      s,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function isPhonicsOrPrintSubdomain(
+  activity: Pick<Activity, "tags" | "skillId">,
+  pack: Pick<ContentPack, "skillGraphRefs">,
+): boolean {
   if ((activity.tags ?? []).includes("construct:decoding")) return true;
   for (const graphId of pack.skillGraphRefs) {
     const graph = getSeedGraph(graphId);
@@ -137,6 +171,34 @@ export function readAloudSuppressedFor(activity: Pick<Activity, "tags" | "skillI
     if (sub.startsWith("phonics") || sub.startsWith("print-concepts") || sub.startsWith("print_concepts")) return true;
   }
   return false;
+}
+
+/** Deterministic Fisher-Yates shuffle seeded per (sessionId, stepId). */
+export function shuffleSeeded<T>(items: readonly T[], seed: string): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = parseInt(sha256Hex(`${seed}:${i}`).slice(0, 8), 16) % (i + 1);
+    const tmp = out[i]!;
+    out[i] = out[j]!;
+    out[j] = tmp;
+  }
+  return out;
+}
+
+/**
+ * Step-level read-aloud hold: narrowed away from teaching/unscored steps
+ * (`instruction`, `reteach`, `narration`) and from non-print phonics items;
+ * reserved for explicit decoding cards (`construct:decoding` on scored phases).
+ * Individual print-target cards also carry `choice.readAloudSuppressed`.
+ */
+export function readAloudSuppressedFor(
+  activity: Pick<Activity, "tags" | "skillId" | "phase" | "type">,
+  _pack: Pick<ContentPack, "skillGraphRefs">,
+): boolean {
+  if (activity.phase === "instruction" || activity.phase === "reteach" || kInteractionOf(activity) === "narration") {
+    return false;
+  }
+  return (activity.tags ?? []).includes("construct:decoding");
 }
 
 function resolveAssets(
@@ -200,11 +262,23 @@ export function projectKStep(
   planVersion: number,
   dropped: KProjection["droppedAssets"] = [],
   stepId = `${segment.segmentId}:${activity.id}`,
+  sessionId?: string,
 ): KStep {
   const variant = variantOf(activity, level);
   const interaction = kInteractionOf(activity);
-  const choices: KChoice[] = (activity.choices ?? []).map((c) => ({ id: c.id, label: c.label }));
   const phase: KPhase = activity.phase ?? "instruction";
+  const stepSuppressed = readAloudSuppressedFor(activity, pack);
+  const inPhonicsOrPrint = isPhonicsOrPrintSubdomain(activity, pack);
+  const isScoredPhase = phase !== "instruction" && phase !== "reteach" && interaction !== "narration";
+  const rawChoices = activity.choices ?? [];
+  const orderedChoices =
+    activity.fixedOrder === true || rawChoices.length <= 1
+      ? rawChoices
+      : shuffleSeeded(rawChoices, `${sessionId ?? `plan:${planVersion}`}:${stepId}`);
+  const choices: KChoice[] = orderedChoices.map((c) => {
+    const suppressChoice = stepSuppressed || (isScoredPhase && inPhonicsOrPrint && isPrintTargetLabel(c.label));
+    return suppressChoice ? { id: c.id, label: c.label, readAloudSuppressed: true } : { id: c.id, label: c.label };
+  });
   const step: KStep = {
     stepId,
     taskId: activity.id,
@@ -217,11 +291,22 @@ export function projectKStep(
     assets: resolveAssets(activity, pack, dropped),
     choices,
   };
-  if (interaction === "drag_drop") step.bins = binsOf(activity);
+  if (interaction === "drag_drop") {
+    const promptTargetsSpokenBin = /to the spoken word/i.test(step.prompt);
+    step.bins = binsOf(activity).map((bin) => {
+      const suppressBin =
+        stepSuppressed ||
+        (isScoredPhase &&
+          inPhonicsOrPrint &&
+          !promptTargetsSpokenBin &&
+          isPrintTargetLabel(bin.label));
+      return suppressBin ? { ...bin, readAloudSuppressed: true } : bin;
+    });
+  }
   if ((level === "NON_VERBAL" || level === "LOW_VERBAL") && activity.type === "tap" && choices.length >= 2) {
     step.countTargets = choices.map((c) => ({ ...c }));
   }
-  if (readAloudSuppressedFor(activity, pack)) step.readAloudSuppressed = true;
+  if (stepSuppressed) step.readAloudSuppressed = true;
   return step;
 }
 
@@ -238,6 +323,7 @@ export function projectKSteps(
   plan: Pick<TutorLearningPlanV2, "segments" | "planVersion" | "objective">,
   pack: Pick<ContentPack, "activities" | "assets" | "levelAdaptations" | "skillGraphRefs">,
   level: KFunctioningLevel,
+  sessionId?: string,
 ): KProjection {
   const activities = new Map(pack.activities.map((a) => [a.id, a]));
   const dropped: KProjection["droppedAssets"] = [];
@@ -248,7 +334,7 @@ export function projectKSteps(
       const activity = activities.get(ref);
       if (!activity || cited.has(activity.id)) continue;
       cited.add(activity.id);
-      const step = projectKStep(segment, activity, pack, level, plan.planVersion, dropped);
+      const step = projectKStep(segment, activity, pack, level, plan.planVersion, dropped, `${segment.segmentId}:${activity.id}`, sessionId);
       sequence.push({
         step,
         segmentId: segment.segmentId,
@@ -274,7 +360,7 @@ export function projectKSteps(
       (a) => a.skillId === skillId && a.phase === "reteach" && !cited.has(a.id) && servesLevel(a, level),
     );
     if (!reteach) continue;
-    const step = projectKStep(concept, reteach, pack, level, plan.planVersion, dropped, `reteach:${reteach.id}`);
+    const step = projectKStep(concept, reteach, pack, level, plan.planVersion, dropped, `reteach:${reteach.id}`, sessionId);
     const served: KServedStep = {
       step,
       segmentId: concept.segmentId,
@@ -392,7 +478,11 @@ export function nextStepAfter(
     const firstUnserved = projection.sequence.find((s) => !history.servedStepIds.has(s.step.stepId));
     return firstUnserved?.step.stepId ?? null;
   }
-  if (result === "incorrect" || result === "support") {
+  if (
+    (result === "incorrect" || result === "support") &&
+    current.step.interaction !== "draw" &&
+    current.step.interaction !== "narration"
+  ) {
     if (RETEACH_ROUTED_PHASES.has(current.step.phase) && current.activity.phase !== "reteach") {
       const reteach = projection.reteachBySkill.get(current.skillId);
       if (reteach && reteach.step.stepId !== current.step.stepId && !history.servedStepIds.has(reteach.step.stepId)) {

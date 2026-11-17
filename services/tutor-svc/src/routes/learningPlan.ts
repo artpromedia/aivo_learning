@@ -527,7 +527,7 @@ export interface PlanCompositionOptions {
    * lesson-run binding; the composer plans exactly this objective or refuses
    * (`no_usable_content`), it never substitutes another.
    */
-  serverObjective?: { skillIds: readonly string[]; source: "service_assigned" } | null;
+  serverObjective?: { skillIds: readonly string[]; source: "service_assigned" | "teacher_assigned" } | null;
   /**
    * K12-7: when no objective is bound, assigned or requested, derive it
    * across the WHOLE exact-band candidate tier instead of from the first
@@ -688,7 +688,7 @@ export async function composeAndPersistPlanForSession(
   // learning-svc's persisted plan row — never the client's body and never an
   // objective the planner picks on its own (the tutor model is told it).
   let objectiveSkillIds: string[] | undefined;
-  let objectiveSource: "lesson_run" | "service_assigned" | "request" | "k_rotation" | "derived" = "derived";
+  let objectiveSource: "lesson_run" | "service_assigned" | "teacher_assigned" | "request" | "k_rotation" | "derived" = "derived";
   const composeFor = (candidate: PlanContentPackCandidate, objective: string[] | undefined) =>
     composeLearningPlan({
       tutorKey: tutorKey as never,

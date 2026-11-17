@@ -124,7 +124,7 @@ describe("teaching-runtime/v1 (web-local)", () => {
         ? correctAnswerFor(st)
         : st.kind === "speak"
           ? { spoken: true }
-          : st.kind === "type"
+          : (st.kind as string) === "type"
             ? { text: "answer" }
             : {};
       const r = await postAnswer(sessionId, { stepId: st.id, response: ans, hintsUsed: 0, inputMode: "tap", clientEventId: `d6-pre-${i}` });

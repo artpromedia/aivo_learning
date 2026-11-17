@@ -107,6 +107,59 @@ describe("KLessonStep", () => {
     expect(q("k-draw-unavailable")).not.toBeNull();
     expect(q("k-submit")!.disabled).toBe(true);
   });
+
+  it("C7: speaks eligible choices and bins without selecting/placing, holds print-target choices, and never passes phoneme slashes to TTS", async () => {
+    const onSpeak = vi.fn();
+    r = await renderWithIntl(
+      <KLessonStep
+        onSkip={() => {}}
+        step={step({
+          interaction: "drag_drop",
+          phase: "independent_practice",
+          choices: [
+            { id: "c-print", label: "dog", readAloudSuppressed: true },
+            { id: "c-pic", label: "A fish" },
+          ],
+          bins: [{ id: "b1", label: "Short o" }],
+        })}
+        tutorName="Sage"
+        onSubmit={vi.fn()}
+        onContinue={() => {}}
+        onSpeak={onSpeak}
+      />,
+    );
+    expect(q("k-speak-choice-c-print")).toBeNull();
+    expect(q("k-speak-choice-c-pic")).not.toBeNull();
+    expect(q("k-speak-bin-b1")).not.toBeNull();
+    await click("k-speak-choice-c-pic");
+    await click("k-speak-bin-b1");
+    expect(onSpeak).toHaveBeenNthCalledWith(1, "A fish");
+    expect(onSpeak).toHaveBeenNthCalledWith(2, "Short o");
+    expect(q("k-item-c-pic")!.getAttribute("aria-pressed")).toBe("false");
+    r.unmount();
+
+    const phonemeSpeak = vi.fn();
+    r = await renderWithIntl(
+      <KLessonStep
+        onSkip={() => {}}
+        step={step({
+          prompt: "Blend the sounds /s/ /u/ /n/.",
+          choices: [{ id: "c1", label: "sun" }, { id: "c2", label: "/m/" }],
+        })}
+        tutorName="Sage"
+        onSubmit={vi.fn()}
+        onContinue={() => {}}
+        onSpeak={phonemeSpeak}
+      />,
+    );
+    expect(q("k-phoneme-adult-note")).not.toBeNull();
+    expect(q("k-speak-choice-c2")).toBeNull();
+    expect(r.container.textContent).not.toContain("Hear it again");
+    expect(phonemeSpeak).not.toHaveBeenCalled();
+    await click("k-speak-choice-c1");
+    expect(phonemeSpeak).toHaveBeenCalledTimes(1);
+    expect(phonemeSpeak).toHaveBeenCalledWith("sun");
+  });
 });
 
 describe("KLessonStep voice-only items", () => {

@@ -405,9 +405,17 @@ describe("K2 stage switch", () => {
     expect(screen.getByTestId("response-control")).toBeTruthy();
   });
 
+  test("a lesson-mode teacher assignment asks eligibility with assignmentId and mounts KStageNative on positive answer", () => {
+    mockKEligibility = { status: "success", data: { eligible: true } };
+    mockRouteIntent = { params: { assignmentId: "a-1", assignmentVersion: 2 } };
+    render(<TutorStage />);
+    expect(eligibility()).toHaveBeenCalledWith("learner-1", "nova", { assignmentId: "a-1", assignmentVersion: 2 });
+    expect(screen.getByTestId("k-stage-native").props.children).toBe("learner-1:nova");
+    expect(screen.queryByTestId("response-control")).toBeNull();
+  });
+
   test.each([
     ["homework mode", { mode: "homework", params: { assignmentId: "a-1" }, query: { mode: "homework" } }],
-    ["a deep-linked assignment", { params: { assignmentId: "a-1" } }],
     ["a deep-linked intake", { query: { intakeId: "i-1" } }],
     ["a holiday item", { query: { holidayItem: "h-1" } }],
   ])("%s never asks eligibility and stays on the lesson shell", (_label, intent) => {

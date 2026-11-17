@@ -2431,7 +2431,9 @@
         "emerging": "萌芽",
         "observed_independent": "看到能独立完成"
       },
-      "skip": "先跳过"
+      "skip": "先跳过",
+      "adultSaysSounds": "这一题由大人把发音大声读出来。",
+      "hearLabel": "听 {label}"
     }
   },
   "domain": {

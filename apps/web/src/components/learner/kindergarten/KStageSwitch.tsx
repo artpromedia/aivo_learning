@@ -15,25 +15,30 @@ import { getKLessonEligibility } from "@/lib/api/k-lessons";
 export interface KStageSwitchProps {
   learnerId: string;
   tutorKey: string;
+  assignmentId?: string;
+  assignmentVersion?: number;
   /** The kindergarten stage, rendered when eligible. */
   kStage: React.ReactNode;
   /** The lesson shell, rendered otherwise (and on a failed read). */
   fallback: React.ReactNode;
 }
 
-export function KStageSwitch({ learnerId, tutorKey, kStage, fallback }: KStageSwitchProps) {
+export function KStageSwitch({ learnerId, tutorKey, assignmentId, assignmentVersion, kStage, fallback }: KStageSwitchProps) {
   const [eligible, setEligible] = React.useState<boolean | null>(null);
   React.useEffect(() => {
     let live = true;
     setEligible(null);
-    void getKLessonEligibility(learnerId, tutorKey).then((res) => {
+    const req = assignmentId
+      ? getKLessonEligibility(learnerId, tutorKey, { assignmentId, assignmentVersion })
+      : getKLessonEligibility(learnerId, tutorKey);
+    void req.then((res) => {
       if (!live) return;
       setEligible(res.status === "success" && res.data?.eligible === true);
     });
     return () => {
       live = false;
     };
-  }, [learnerId, tutorKey]);
+  }, [learnerId, tutorKey, assignmentId, assignmentVersion]);
   if (eligible === null) return <div aria-busy="true" data-testid="k-stage-switch-pending" />;
   return <>{eligible ? kStage : fallback}</>;
 }

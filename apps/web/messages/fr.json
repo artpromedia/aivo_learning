@@ -5907,7 +5907,9 @@
         "emerging": "Émergent",
         "observed_independent": "Vu en autonomie"
       },
-      "skip": "Passer pour l'instant"
+      "skip": "Passer pour l'instant",
+      "adultSaysSounds": "Un adulte prononce les sons à voix haute pour celle-ci.",
+      "hearLabel": "Écouter {label}"
     }
   },
   "parent": {

@@ -6,6 +6,7 @@ import {
   EMPTY_WORK,
   addTouch,
   canSubmit,
+  containsPhonemeNotation,
   distinctTouched,
   feedbackFor,
   isTaskChanged,
@@ -62,6 +63,12 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
   const voiceOnly = step.interaction === "voice" && !useVoiceCapture && step.choices.length === 0;
   const select = (choiceId: string) => setWork((w) => ({ ...w, selectedChoiceId: choiceId }));
   const ready = canSubmit(step, work) && !busy;
+  const promptHasPhonemes = containsPhonemeNotation(step.prompt);
+  const anyItemHasPhonemes =
+    !step.readAloudSuppressed &&
+    [...step.choices, ...(step.bins ?? [])].some((x) => !x.readAloudSuppressed && containsPhonemeNotation(x.label));
+  const canSpeakItem = (item: { label: string; readAloudSuppressed?: boolean }) =>
+    Boolean(onSpeak) && !step.readAloudSuppressed && !item.readAloudSuppressed && !containsPhonemeNotation(item.label);
 
   async function submit() {
     if (!canSubmit(step, work) || busy) return;
@@ -103,11 +110,24 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
             <View style={[s.warn, { marginTop: 8 }]} testID="k-read-aloud-held">
               <Text style={s.noteText}>{t("readAloudHeld")}</Text>
             </View>
-          ) : onSpeak ? (
-            <Pressable accessibilityRole="button" style={[s.pill, { marginTop: 8, alignSelf: "flex-start" }]} onPress={() => onSpeak(step.prompt)}>
-              <Text style={s.pillText}>{t("hearAgain")}</Text>
-            </Pressable>
-          ) : null}
+          ) : promptHasPhonemes ? (
+            <View style={[s.warn, { marginTop: 8 }]} testID="k-phoneme-adult-note">
+              <Text style={s.noteText}>{t("adultSaysSounds")}</Text>
+            </View>
+          ) : (
+            <>
+              {onSpeak ? (
+                <Pressable accessibilityRole="button" style={[s.pill, { marginTop: 8, alignSelf: "flex-start" }]} onPress={() => onSpeak(step.prompt)}>
+                  <Text style={s.pillText}>{t("hearAgain")}</Text>
+                </Pressable>
+              ) : null}
+              {anyItemHasPhonemes ? (
+                <View style={[s.warn, { marginTop: 8 }]} testID="k-phoneme-adult-note">
+                  <Text style={s.noteText}>{t("adultSaysSounds")}</Text>
+                </View>
+              ) : null}
+            </>
+          )}
         </View>
       </View>
 
@@ -169,35 +189,59 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
         <View style={{ gap: 12 }}>
           <View style={s.row}>
             {step.choices.map((item) => (
-              <Pressable
-                key={item.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected: heldItem === item.id }}
-                disabled={Boolean(outcome)}
-                testID={`k-item-${item.id}`}
-                style={[s.choice, heldItem === item.id && s.choiceOn]}
-                onPress={() => setHeldItem(item.id)}
-              >
-                <Text style={s.choiceText}>{item.label}{work.placements[item.id] ? " ✓" : ""}</Text>
-              </Pressable>
+              <View key={item.id} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: heldItem === item.id }}
+                  disabled={Boolean(outcome)}
+                  testID={`k-item-${item.id}`}
+                  style={[s.choice, heldItem === item.id && s.choiceOn]}
+                  onPress={() => setHeldItem(item.id)}
+                >
+                  <Text style={s.choiceText}>{item.label}{work.placements[item.id] ? " ✓" : ""}</Text>
+                </Pressable>
+                {canSpeakItem(item) ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("hearLabel", { label: item.label })}
+                    testID={`k-speak-choice-${item.id}`}
+                    style={s.pill}
+                    onPress={() => onSpeak?.(item.label)}
+                  >
+                    <Text style={s.pillText}>🔊</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             ))}
           </View>
           <View style={{ flexDirection: "row", gap: 10 }}>
             {(step.bins ?? []).map((bin) => (
-              <Pressable
-                key={bin.id}
-                accessibilityRole="button"
-                disabled={!heldItem || Boolean(outcome)}
-                testID={`k-bin-${bin.id}`}
-                style={s.bin}
-                onPress={() => {
-                  if (!heldItem) return;
-                  setWork((w) => ({ ...w, placements: { ...w.placements, [heldItem]: bin.id } }));
-                  setHeldItem(null);
-                }}
-              >
-                <Text style={s.h}>{bin.label}</Text>
-              </Pressable>
+              <View key={bin.id} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!heldItem || Boolean(outcome)}
+                  testID={`k-bin-${bin.id}`}
+                  style={[s.bin, { flex: 1 }]}
+                  onPress={() => {
+                    if (!heldItem) return;
+                    setWork((w) => ({ ...w, placements: { ...w.placements, [heldItem]: bin.id } }));
+                    setHeldItem(null);
+                  }}
+                >
+                  <Text style={s.h}>{bin.label}</Text>
+                </Pressable>
+                {canSpeakItem(bin) ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("hearLabel", { label: bin.label })}
+                    testID={`k-speak-bin-${bin.id}`}
+                    style={s.pill}
+                    onPress={() => onSpeak?.(bin.label)}
+                  >
+                    <Text style={s.pillText}>🔊</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             ))}
           </View>
           <View style={s.row}>
@@ -211,17 +255,29 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
       {["multiple_choice", "tap", "voice"].includes(step.interaction) && step.choices.length ? (
         <View style={s.row}>
           {step.choices.map((c) => (
-            <Pressable
-              key={c.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: work.selectedChoiceId === c.id, disabled: Boolean(outcome) }}
-              disabled={Boolean(outcome)}
-              testID={`k-choice-${c.id}`}
-              style={[s.choice, work.selectedChoiceId === c.id && s.choiceOn]}
-              onPress={() => select(c.id)}
-            >
-              <Text style={s.choiceText}>{c.label}</Text>
-            </Pressable>
+            <View key={c.id} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: work.selectedChoiceId === c.id, disabled: Boolean(outcome) }}
+                disabled={Boolean(outcome)}
+                testID={`k-choice-${c.id}`}
+                style={[s.choice, work.selectedChoiceId === c.id && s.choiceOn]}
+                onPress={() => select(c.id)}
+              >
+                <Text style={s.choiceText}>{c.label}</Text>
+              </Pressable>
+              {canSpeakItem(c) ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t("hearLabel", { label: c.label })}
+                  testID={`k-speak-choice-${c.id}`}
+                  style={s.pill}
+                  onPress={() => onSpeak?.(c.label)}
+                >
+                  <Text style={s.pillText}>🔊</Text>
+                </Pressable>
+              ) : null}
+            </View>
           ))}
         </View>
       ) : null}

@@ -111,7 +111,7 @@ Owner: the subject's curriculum owner.
 | `ela-1-foundations-fall-2026` | No recorded audio for the oral-blending sounds: an adult or a device voice supplies them. No braille or large-print path for the word cards and story cards | Curriculum-reading with the accessibility owner |
 | `ela-1-foundations-fall-2026`, `ela-2-foundations-fall-2026` | Answer choices of the connected-text items and the grade-2 bin names are not decodable-controlled and must be heard; no surface was confirmed to speak them (C7) | sage renderer owner |
 | every grade-2 pack with a prerequisite probe | A learner who misses the grade-1 probe simply continues: the grade-2 pack carries no reteach for the grade-1 skill, and nothing routes the learner to the grade-1 pack. `ccss-ela.1.RF.2a`, `ccss-ela.1.RF.3g` and the kindergarten prerequisites are not probed at all | Runtime owner (planner) with the curriculum owners |
-| all new packs | Every support a variant names (tap to count, drag to trade, snap, enlarge on touch, hear again) is unverified on a real surface | Renderer owners |
+| all K and K12-7 packs (48 packs) | **1,689 distinct `supports` strings** returned by `projectKStep` are unread/unimplemented by both K renderers (`KLessonStep.tsx` and `KLessonStepNative.tsx`), aside from per-choice/per-bin `hearLabel` and the `adultSaysSounds` phoneme note added in Round 2. Full list: [`docs/curriculum/k12-7/k-unimplemented-supports.md`](./k-unimplemented-supports.md). | Renderer owners |
 
 ## E. Not executed in this work
 

@@ -50,6 +50,8 @@ import {
 export interface KStageClientProps {
   learnerId: string;
   tutorKey: string;
+  assignmentId?: string;
+  assignmentVersion?: number;
   /** Shown to the facilitator on PRE_SYMBOLIC steps. */
   learnerName?: string;
   /** Where "Back to Today" goes. */
@@ -68,7 +70,15 @@ type Phase =
 const DEFAULT_POLL_MS = 3000;
 const INK_COLORS: readonly [string, string] = ["#4c1d95", "#ea580c"];
 
-export function KStageClient({ learnerId, tutorKey, learnerName, homeHref = "/learner", pollMs = DEFAULT_POLL_MS }: KStageClientProps) {
+export function KStageClient({
+  learnerId,
+  tutorKey,
+  assignmentId,
+  assignmentVersion,
+  learnerName,
+  homeHref = "/learner",
+  pollMs = DEFAULT_POLL_MS,
+}: KStageClientProps) {
   const t = useTranslations("learner.kindergarten");
   const tLesson = useTranslations("learner.lesson");
   const tutorLabel = tutorKey.charAt(0).toUpperCase() + tutorKey.slice(1);
@@ -93,7 +103,10 @@ export function KStageClient({ learnerId, tutorKey, learnerName, homeHref = "/le
     let live = true;
     setPhase({ kind: "loading" });
     setNotice(null);
-    void openKLesson({ learnerId, tutorKey }).then((res) => {
+    const openInput = assignmentId
+      ? { learnerId, tutorKey, assignmentId, ...(assignmentVersion !== undefined ? { assignmentVersion } : {}) }
+      : { learnerId, tutorKey };
+    void openKLesson(openInput).then((res) => {
       if (!live) return;
       if (res.status === "success" && res.data) {
         const session = res.data;
@@ -109,7 +122,7 @@ export function KStageClient({ learnerId, tutorKey, learnerName, homeHref = "/le
     return () => {
       live = false;
     };
-  }, [learnerId, tutorKey, attempt]);
+  }, [learnerId, tutorKey, assignmentId, assignmentVersion, attempt]);
 
   // The device's speech state (baseline-access-states/1): the step decides tap vs talk from it.
   React.useEffect(() => {

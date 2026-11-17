@@ -9797,7 +9797,9 @@
         "emerging": "Emerging",
         "observed_independent": "Seen on their own"
       },
-      "skip": "Skip for now"
+      "skip": "Skip for now",
+      "adultSaysSounds": "An adult says the sounds out loud for this one.",
+      "hearLabel": "Hear {label}"
     }
   },
   "lesson": {

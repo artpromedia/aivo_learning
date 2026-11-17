@@ -123,12 +123,25 @@ describe("KStageClient", () => {
     expect(q("k-lesson-complete")).not.toBeNull();
     // Pending delivery → "saving"; the receipt poll flips it to saved.
     expect(q("k-save-saving")).not.toBeNull();
-    expect(r.container.textContent).toContain("You did 2 on your own");
+    expect(r.container.textContent).toContain("You did 1 on your own");
     await act(async () => { await new Promise((res) => setTimeout(res, 30)); });
     await flush();
     expect(api.getKLessonReceipt).toHaveBeenCalledWith("sess-1");
     expect(q("k-save-saved")).not.toBeNull();
     expect(r.intlErrors).toEqual([]);
+  });
+
+  it("forwards assignmentId and assignmentVersion to openKLesson when launched from a teacher assignment", async () => {
+    const steps = [step("1")];
+    api.openKLesson.mockResolvedValue({ status: "success", data: session(steps) });
+    r = await renderWithIntl(<KStageClient learnerId="learner-1" tutorKey="nova" assignmentId="assign-7" assignmentVersion={3} pollMs={5} />);
+    await flush();
+    expect(api.openKLesson).toHaveBeenCalledWith({
+      learnerId: "learner-1",
+      tutorKey: "nova",
+      assignmentId: "assign-7",
+      assignmentVersion: 3,
+    });
   });
 
   it("reloads the steps on 409 SURFACE_TASK_CHANGED and serves the new task version", async () => {

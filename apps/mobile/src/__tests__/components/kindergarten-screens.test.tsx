@@ -116,4 +116,52 @@ describe("K native screens", () => {
     expect(ui.getByTestId("k-review-already")).toBeTruthy();
     expect(ui.queryByTestId("k-review-confirm")).toBeNull();
   });
+
+  it("C7: speaks choices and bins without selecting, holds print-target choices, and never passes phoneme slashes to TTS", () => {
+    const onSpeak = jest.fn();
+    const ui = render(
+      <KLessonStepNative
+        onSkip={() => {}}
+        step={step({
+          interaction: "drag_drop",
+          phase: "independent_practice",
+          choices: [
+            { id: "c-print", label: "dog", readAloudSuppressed: true },
+            { id: "c-pic", label: "A fish" },
+          ],
+          bins: [{ id: "b1", label: "Short o" }],
+        })}
+        tutorName="Sage"
+        onSubmit={jest.fn()}
+        onContinue={() => {}}
+        onSpeak={onSpeak}
+      />,
+    );
+    expect(ui.queryByTestId("k-speak-choice-c-print")).toBeNull();
+    fireEvent.press(ui.getByTestId("k-speak-choice-c-pic"));
+    fireEvent.press(ui.getByTestId("k-speak-bin-b1"));
+    expect(onSpeak).toHaveBeenNthCalledWith(1, "A fish");
+    expect(onSpeak).toHaveBeenNthCalledWith(2, "Short o");
+
+    const phSpeak = jest.fn();
+    const ph = render(
+      <KLessonStepNative
+        onSkip={() => {}}
+        step={step({
+          prompt: "Blend /s/ /u/ /n/.",
+          choices: [{ id: "c1", label: "sun" }, { id: "c2", label: "/n/" }],
+        })}
+        tutorName="Sage"
+        onSubmit={jest.fn()}
+        onContinue={() => {}}
+        onSpeak={phSpeak}
+      />,
+    );
+    expect(ph.getByTestId("k-phoneme-adult-note")).toBeTruthy();
+    expect(ph.queryByTestId("k-speak-choice-c2")).toBeNull();
+    expect(ph.queryByText("hearAgain")).toBeNull();
+    expect(phSpeak).not.toHaveBeenCalled();
+    fireEvent.press(ph.getByTestId("k-speak-choice-c1"));
+    expect(phSpeak).toHaveBeenCalledWith("sun");
+  });
 });

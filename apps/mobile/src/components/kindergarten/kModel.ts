@@ -24,6 +24,15 @@ export type KFunctioningLevel = "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_V
 export interface KChoice {
   id: string;
   label: string;
+  /** Read-aloud is suppressed for this specific printed word/letter card. */
+  readAloudSuppressed?: boolean;
+}
+
+const PHONEME_SLASH_RE = /(?:^|[\s(\x27"—-])\/[a-zA-Z]{1,4}(?:_[a-zA-Z])?\/(?=[\s.,!?;:)\x27"—-]|$)/;
+
+/** Phoneme slash notation (`/s/ … /n/`) must never be sent to a device voice. */
+export function containsPhonemeNotation(text: string): boolean {
+  return PHONEME_SLASH_RE.test(text);
 }
 
 export interface KAsset {
@@ -166,9 +175,11 @@ export interface KOutcome {
   supported: boolean;
 }
 
-/** Only unaided correct steps count as "on your own"; guided steps never do. */
+/** Only unaided correct steps on independent/transfer/summative steps count as "on your own"; guided, instruction, and reteach steps never do. */
 export function independentCorrectCount(outcomes: KOutcome[]): number {
-  return outcomes.filter((o) => o.result === "correct" && !o.supported && o.phase !== "guided_practice").length;
+  return outcomes.filter(
+    (o) => o.result === "correct" && !o.supported && o.phase !== "guided_practice" && o.phase !== "instruction" && o.phase !== "reteach",
+  ).length;
 }
 
 /** The completion screen never says "saved" before every hop is delivered. */

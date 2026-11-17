@@ -121,16 +121,37 @@ export function deliveryStateFor(state: KServerDeliveryState | null | undefined)
   }
 }
 
-export async function getKLessonEligibility(learnerId: ID, tutorKey: string): Promise<Result<KLessonEligibility>> {
+export interface KLessonAssignmentRef {
+  assignmentId?: string;
+  assignmentVersion?: number;
+}
+
+export async function getKLessonEligibility(
+  learnerId: ID,
+  tutorKey: string,
+  assignment?: KLessonAssignmentRef,
+): Promise<Result<KLessonEligibility>> {
+  const qs = new URLSearchParams({ learnerId, tutorKey });
+  if (assignment?.assignmentId) {
+    qs.set("assignmentId", assignment.assignmentId);
+    if (typeof assignment.assignmentVersion === "number" && Number.isInteger(assignment.assignmentVersion)) {
+      qs.set("assignmentVersion", String(assignment.assignmentVersion));
+    }
+  }
   return viaService<KLessonEligibility, KLessonEligibility>(
     "tutor",
-    `/api/tutor/k-lessons/eligibility?learnerId=${enc(learnerId)}&tutorKey=${enc(tutorKey)}`,
+    `/api/tutor/k-lessons/eligibility?${qs.toString()}`,
     (w) => w,
     () => unavailable<KLessonEligibility>(),
   );
 }
 
-export async function openKLesson(input: { learnerId: ID; tutorKey: string }): Promise<Result<KLessonSession>> {
+export async function openKLesson(input: {
+  learnerId: ID;
+  tutorKey: string;
+  assignmentId?: string;
+  assignmentVersion?: number;
+}): Promise<Result<KLessonSession>> {
   return viaServiceWrite<KLessonSession, KLessonSession>(
     "tutor",
     "/api/tutor/k-lessons/open",

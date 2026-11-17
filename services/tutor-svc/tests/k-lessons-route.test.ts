@@ -26,12 +26,22 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
-import { getSeededPack, type Activity, type ContentPack } from "@aivo/content-pack";
+import { SEEDED_PACKS, getSeededPack, type Activity, type ContentPack } from "@aivo/content-pack";
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { composeLearningPlan } from "../src/agent/planner.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
-import { projectKSteps, scoreKAnswer, nextStepAfter, titleSettingPart } from "../src/lib/k-lesson-steps.js";
+import {
+  binsOf,
+  containsPhonemeNotation,
+  isPrintTargetLabel,
+  nextStepAfter,
+  projectKStep,
+  projectKSteps,
+  readAloudSuppressedFor,
+  scoreKAnswer,
+  titleSettingPart,
+} from "../src/lib/k-lesson-steps.js";
 import { K_SUMMATIVE_REVIEW_INTAKE_PATH, kSummativeIdempotencyKey } from "../src/lib/k-summative-intake.js";
 import { deliverTutorOutboxRow, learningSvcBaseUrl } from "../src/lib/outbox-drain.js";
 import { readKLessonShellGate } from "../src/lib/k-lesson-shell-gates.js";
@@ -326,8 +336,8 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
         }
         if (served.activity.type === "match") {
           assert.equal(served.step.interaction, "drag_drop");
-          const values = [...new Set(served.activity.choices!.map((c) => c.value))];
-          assert.deepEqual(served.step.bins!.map((b) => b.label), values);
+          const expectedBins = binsOf(served.activity).map((b) => b.label);
+          assert.deepEqual(served.step.bins!.map((b) => b.label), expectedBins);
         }
         // Inline SVG assets are served only with a verified checksum.
         for (const asset of served.step.assets) {
@@ -347,11 +357,13 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     // A match answer scores only when every item sits in the bin equal to its value.
     const match = kPack.activities.find((a) => a.type === "match")!;
     const fake = { step: { interaction: "drag_drop" } as never, activity: match } as never;
-    const values = [...new Set(match.choices!.map((c) => c.value!))];
+    const sortedBins = binsOf(match);
+    const binByValue = new Map(sortedBins.map((b) => [b.label, b.id]));
     const right: Record<string, string> = {};
-    for (const c of match.choices!) right[c.id] = `bin-${values.indexOf(c.value!) + 1}`;
+    for (const c of match.choices!) right[c.id] = binByValue.get(c.value!)!;
     assert.deepEqual(scoreKAnswer(fake, { placements: right }), { ok: true, isCorrect: true });
-    const wrong = { ...right, [match.choices![0]!.id]: `bin-${((values.indexOf(match.choices![0]!.value!) + 1) % values.length) + 1}` };
+    const wrongBinId = sortedBins.find((b) => b.id !== right[match.choices![0]!.id])!.id;
+    const wrong = { ...right, [match.choices![0]!.id]: wrongBinId };
     assert.deepEqual(scoreKAnswer(fake, { placements: wrong }), { ok: true, isCorrect: false });
     // Voice is never pretended; draw is rubric-only support.
     assert.equal(scoreKAnswer({ step: { interaction: "voice" } as never, activity: match } as never, { choiceId: "x" }).ok, false);
@@ -539,7 +551,9 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     const r = await call("POST", `/api/tutor/k-lessons/${sessionId}/complete`);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     assert.equal(r.body.status, "completed");
-    const scoredRows = (await h.db.select().from(h.t.tutorKStepAnswers).where(eq(h.t.tutorKStepAnswers.sessionId, sessionId))).filter((x: any) => x.result !== "skipped");
+    const scoredRows = (await h.db.select().from(h.t.tutorKStepAnswers).where(eq(h.t.tutorKStepAnswers.sessionId, sessionId))).filter(
+      (x: any) => x.result !== "skipped" && x.interaction !== "draw" && x.interaction !== "narration",
+    );
     assert.equal(r.body.outcomes.length, scoredRows.length, "one outcome per scored attempt, skipped steps excluded");
     for (const o of r.body.outcomes) {
       assert.deepEqual(Object.keys(o).sort(), ["phase", "result", "stepId", "supported"]);
@@ -763,7 +777,9 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     assert.equal(r.body.skills.length, 1);
     const skill = r.body.skills[0];
     const rows = await h.db.select().from(h.t.tutorKStepAnswers).where(eq(h.t.tutorKStepAnswers.learnerId, h.kLearnerId));
-    const scored = rows.filter((x: any) => x.result !== "skipped");
+    const scored = rows.filter(
+      (x: any) => x.result !== "skipped" && x.interaction !== "draw" && x.interaction !== "narration",
+    );
     const independent = scored.filter((x: any) => x.result === "correct" && !x.supported && ["independent_practice", "transfer", "summative"].includes(x.phase)).length;
     const supported = scored.filter((x: any) => x.result === "correct" && (x.supported || x.phase === "guided_practice")).length;
     assert.equal(skill.skillId, skillId);
@@ -853,5 +869,322 @@ describe("K3 intake delivery and routing (no database)", () => {
     const summative = projection.sequence.find((s) => s.step.phase === "summative")!;
     assert.equal(nextStepAfter(projection, summative, "incorrect", none), projection.sequence[summative.order! + 1]?.step.stepId ?? null, "a summative never routes to reteach");
     assert.equal(nextStepAfter(projection, guided, "skipped", none), projection.sequence[guided.order! + 1]!.step.stepId, "a skip never routes");
+    // C3 / C7a: draw and narration never route to reteach even on support/incorrect.
+    const fakeDraw = { ...guided, step: { ...guided.step, interaction: "draw" as const }, activity: { ...guided.activity, type: "draw" as const } };
+    const fakeNarration = { ...guided, step: { ...guided.step, interaction: "narration" as const }, activity: { ...guided.activity, type: "narration" as const } };
+    assert.equal(nextStepAfter(projection, fakeDraw, "support", none), projection.sequence[guided.order! + 1]!.step.stepId);
+    assert.equal(nextStepAfter(projection, fakeNarration, "incorrect", none), projection.sequence[guided.order! + 1]!.step.stepId);
+  });
+});
+
+describe("C2 / C7 / C7a K projection, shuffle, natural bins, and read-aloud rules (no database)", () => {
+  it("C2: shuffles choices per (sessionId, stepId), preserves fixedOrder, sorts bins naturally, and scores by id across every K and K12-7 pack", () => {
+    const targetPacks = Object.values(SEEDED_PACKS).filter(
+      (p) =>
+        p.gradeBand === "K" ||
+        [
+          "coding-1-depth-fall-2026",
+          "coding-2-depth-fall-2026",
+          "social-studies-1-fall-2026",
+          "social-studies-2-fall-2026",
+          "ela-1-foundations-fall-2026",
+          "ela-2-foundations-fall-2026",
+          "writing-1-fall-2026",
+          "writing-2-fall-2026",
+          "math-1-fall-2026",
+          "math-2-fall-2026",
+        ].includes(p.id),
+    );
+    assert.ok(targetPacks.length >= 48, `expected K + all 10 K12-7 packs, found ${targetPacks.length}`);
+    let testedMc = 0;
+    let testedMatch = 0;
+    let sawPositionShift = false;
+    for (const pack of targetPacks) {
+      for (const a of pack.activities) {
+        const seg = { segmentId: "seg-test", phase: "practice", skillId: a.skillId, activityRefs: [a.id] } as any;
+        const stepA = projectKStep(seg, a, pack, "STANDARD", 1, [], `seg-test:${a.id}`, "sess-alpha");
+        const stepA2 = projectKStep(seg, a, pack, "STANDARD", 1, [], `seg-test:${a.id}`, "sess-alpha");
+        assert.deepEqual(stepA.choices, stepA2.choices, `${pack.id}/${a.id}: same session+step shuffle is deterministic`);
+        if (a.type === "multiple_choice" || a.type === "tap") {
+          const choices = a.choices ?? [];
+          const hasCorrect = choices.some((c) => c.correct === true);
+          const hasWrong = choices.some((c) => !c.correct);
+          if (hasCorrect && hasWrong) {
+            testedMc += 1;
+            const correctId = choices.find((c) => c.correct === true)!.id;
+            const wrongId = choices.find((c) => !c.correct)!.id;
+            assert.deepEqual(scoreKAnswer({ step: stepA, activity: a }, { choiceId: correctId }), { ok: true, isCorrect: true });
+            assert.deepEqual(scoreKAnswer({ step: stepA, activity: a }, { choiceId: wrongId }), { ok: true, isCorrect: false });
+          }
+          if (choices.length >= 3) {
+            const orders = new Set(
+              ["sess-1", "sess-2", "sess-3", "sess-4", "sess-5", "sess-6"].map((sid) =>
+                projectKStep(seg, a, pack, "STANDARD", 1, [], `seg-test:${a.id}`, sid).choices.map((c) => c.id).join(","),
+              ),
+            );
+            if (a.fixedOrder) {
+              assert.equal(orders.size, 1, `${pack.id}/${a.id}: fixedOrder preserves authored order`);
+            } else if (orders.size > 1) {
+              sawPositionShift = true;
+            }
+          }
+        }
+        if (a.type === "match" || a.type === "drag_drop") {
+          const bins = stepA.bins ?? [];
+          if (bins.length >= 2 && (a.choices ?? []).every((c) => typeof c.value === "string" && c.value.length > 0)) {
+            testedMatch += 1;
+            const byLabel = new Map(bins.map((b) => [b.label, b.id]));
+            const right = Object.fromEntries(a.choices!.map((c) => [c.id, byLabel.get(c.value!)!]));
+            assert.deepEqual(scoreKAnswer({ step: stepA, activity: a }, { placements: right }), { ok: true, isCorrect: true });
+            const wrongBin = bins.find((b) => b.id !== right[a.choices![0]!.id])!.id;
+            assert.deepEqual(
+              scoreKAnswer({ step: stepA, activity: a }, { placements: { ...right, [a.choices![0]!.id]: wrongBin } }),
+              { ok: true, isCorrect: false },
+            );
+          }
+        }
+      }
+    }
+    assert.ok(testedMc >= 20, `scored ${testedMc} MC/tap items by id`);
+    assert.ok(testedMatch >= 5, `scored ${testedMatch} match/drag_drop items by id`);
+    assert.ok(sawPositionShift, "session-seeded shuffle varies choice order across sessions");
+    // Explicit fixedOrder check:
+    const fixedAct: Activity = {
+      id: "fixed-seq",
+      skillId: "s",
+      phase: "independent_practice",
+      type: "multiple_choice",
+      prompt: "Order?",
+      fixedOrder: true,
+      choices: [
+        { id: "c1", label: "First", correct: true },
+        { id: "c2", label: "Second" },
+        { id: "c3", label: "Third" },
+      ],
+    };
+    const fixedStep = projectKStep(
+      { segmentId: "seg", phase: "practice", skillId: "s", activityRefs: ["fixed-seq"] } as any,
+      fixedAct,
+      { assets: [], levelAdaptations: {}, skillGraphRefs: [] },
+      "STANDARD",
+      1,
+      [],
+      "seg:fixed-seq",
+      "any-session",
+    );
+    assert.deepEqual(fixedStep.choices.map((c) => c.id), ["c1", "c2", "c3"]);
+  });
+
+  it("C7: phoneme regex matches slash tokens without false positives on fractions/pairs, and read-aloud hold narrows to scored print/decoding targets", () => {
+    for (const yes of ["Say /s/ /u/ /n/.", "Which starts with /sh/?", "Sound out -/a/", "Listen: (/oo/)"]) {
+      assert.equal(containsPhonemeNotation(yes), true, yes);
+    }
+    for (const no of ["Half is 2/4", "Measure 5/8 inch", "Choose bear/pear", "Words like in / on / under"]) {
+      assert.equal(containsPhonemeNotation(no), false, no);
+    }
+    assert.equal(isPrintTargetLabel("dog"), true);
+    assert.equal(isPrintTargetLabel("h-a-t card"), true);
+    assert.equal(isPrintTargetLabel("Letter card D"), true);
+    assert.equal(isPrintTargetLabel("A fish"), false);
+
+    const elaK = getSeededPack("ela-k-fall-2026")!;
+    assert.ok(elaK);
+    assert.equal(
+      readAloudSuppressedFor({ tags: ["construct:decoding"], skillId: "ccss-ela.K.RF.3a", phase: "instruction", type: "narration" }, elaK),
+      false,
+      "instruction narration never holds read-aloud",
+    );
+    assert.equal(
+      readAloudSuppressedFor({ tags: ["construct:decoding"], skillId: "ccss-ela.K.RF.3a", phase: "reteach", type: "multiple_choice" }, elaK),
+      false,
+      "reteach never holds read-aloud",
+    );
+    assert.equal(
+      readAloudSuppressedFor({ tags: ["construct:decoding"], skillId: "ccss-ela.K.RF.3a", phase: "independent_practice", type: "multiple_choice" }, elaK),
+      true,
+      "scored construct:decoding holds read-aloud",
+    );
+    const rf3a = elaK.activities.find((a) => a.id.includes("rf-3a") && a.phase === "independent_practice" && (a.choices?.length ?? 0) >= 2);
+    if (rf3a) {
+      const s = projectKStep({ segmentId: "seg", phase: "practice", skillId: rf3a.skillId, activityRefs: [rf3a.id] } as any, rf3a, elaK, "STANDARD", 1);
+      assert.notEqual(s.readAloudSuppressed, true, "rf-3a picture/sound prompt itself is not suppressed");
+    }
+    const rf3cMatch = elaK.activities.find((a) => a.id === "ela-k-rf-3c-match");
+    if (rf3cMatch) {
+      const s = projectKStep({ segmentId: "seg", phase: "practice", skillId: rf3cMatch.skillId, activityRefs: [rf3cMatch.id] } as any, rf3cMatch, elaK, "STANDARD", 1);
+      assert.ok(s.choices.some((c) => c.readAloudSuppressed === true), "printed sight-word cards hold read-aloud");
+      assert.ok((s.bins ?? []).every((b) => b.readAloudSuppressed !== true), "spoken-word bins allow read-aloud");
+    }
+  });
+});
+
+describe("G-K1 & C3 & C7a server enforcement (real Postgres)", { skip: SKIP }, () => {
+  it("G-K1: resolves teacher assignmentId server-side for a LEARNER caller and refuses non-cohort / withdrawn / version-conflict / unmapped without creating a session", async () => {
+    const pack = getSeededPack("math-k-fall-2026")!;
+    const skills = [...new Set(pack.activities.filter((a) => a.skillId && a.phase === "summative").map((a) => a.skillId))];
+    assert.ok(skills.length >= 2, `need >= 2 skills in math-k-fall-2026, got ${skills.length}`);
+    const targetSkill = skills[1]!;
+
+    const [activeAssign] = await h.db
+      .insert(h.t.teacherLessonAssignments)
+      .values({
+        tenantId: h.tenantId,
+        teacherId: h.parentId,
+        title: "K Teacher Target",
+        subject: "math",
+        status: "active",
+        learnerIds: [h.kLearnerId],
+        version: 2,
+        objectiveSnapshot: { skillIds: [targetSkill] },
+      } as any)
+      .returning();
+    const [withdrawnAssign] = await h.db
+      .insert(h.t.teacherLessonAssignments)
+      .values({
+        tenantId: h.tenantId,
+        teacherId: h.parentId,
+        title: "Withdrawn",
+        subject: "math",
+        status: "withdrawn",
+        learnerIds: [h.kLearnerId],
+        version: 1,
+        objectiveSnapshot: { skillIds: [targetSkill] },
+      } as any)
+      .returning();
+    const [unmappedAssign] = await h.db
+      .insert(h.t.teacherLessonAssignments)
+      .values({
+        tenantId: h.tenantId,
+        teacherId: h.parentId,
+        title: "Unmapped",
+        subject: "math",
+        status: "active",
+        learnerIds: [h.kLearnerId],
+        version: 1,
+        objectiveSnapshot: { skillIds: ["nonexistent.k.skill"] },
+      } as any)
+      .returning();
+
+    try {
+      asKLearner();
+      const eligOk = await call(
+        "GET",
+        `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova&assignmentId=${activeAssign.id}&assignmentVersion=2`,
+      );
+      assert.equal(eligOk.status, 200);
+      assert.equal(eligOk.body.eligible, true);
+
+      const openOk = await call("POST", "/api/tutor/k-lessons/open", {
+        learnerId: h.kLearnerId,
+        tutorKey: "nova",
+        assignmentId: activeAssign.id,
+        assignmentVersion: 2,
+        objectiveSkillIds: [skills[0]!], // ignored for non-service caller; server reads assignment snapshot
+      });
+      assert.equal(openOk.status, 200, JSON.stringify(openOk.body));
+      assert.equal(openOk.body.skill.skillId, targetSkill);
+      const audits = await h.db
+        .select()
+        .from(h.t.auditEvents)
+        .where(eq(h.t.auditEvents.resourceId, openOk.body.sessionId));
+      const openAudit = audits.find((a: any) => a.eventType === "TUTOR_K_LESSON_OPENED");
+      assert.equal(openAudit?.details?.objectiveSource, "teacher_assigned");
+      assert.equal(openAudit?.details?.assignmentId, activeAssign.id);
+      assert.equal(openAudit?.details?.assignmentVersion, 2);
+
+      // Refusals create zero sessions.
+      const beforeSessions = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+      for (const [label, body, expectedStatus, expectedCode] of [
+        ["version_conflict", { learnerId: h.kLearnerId, tutorKey: "nova", assignmentId: activeAssign.id, assignmentVersion: 1 }, 409, "assignment_changed"],
+        ["withdrawn", { learnerId: h.kLearnerId, tutorKey: "nova", assignmentId: withdrawnAssign.id }, 409, "assignment_withdrawn"],
+        ["unmapped", { learnerId: h.kLearnerId, tutorKey: "nova", assignmentId: unmappedAssign.id }, 409, "objective_unmapped"],
+        ["not_found", { learnerId: h.kLearnerId, tutorKey: "nova", assignmentId: "00000000-0000-4000-8000-000000000099" }, 404, "assignment_not_found"],
+      ] as const) {
+        const res = await call("POST", "/api/tutor/k-lessons/open", body as any);
+        assert.equal(res.status, expectedStatus, `${label}: ${JSON.stringify(res.body)}`);
+        assert.equal(res.body.code, expectedCode, label);
+      }
+      // Not in cohort (another learner).
+      await h.db
+        .update(h.t.teacherLessonAssignments)
+        .set({ learnerIds: ["00000000-0000-4000-8000-000000000088"] })
+        .where(eq(h.t.teacherLessonAssignments.id, activeAssign.id));
+      const notCohortElig = await call(
+        "GET",
+        `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova&assignmentId=${activeAssign.id}`,
+      );
+      assert.equal(notCohortElig.body.eligible, false);
+      assert.equal(notCohortElig.body.assignmentGate, "not_in_cohort");
+      const notCohortOpen = await call("POST", "/api/tutor/k-lessons/open", {
+        learnerId: h.kLearnerId,
+        tutorKey: "nova",
+        assignmentId: activeAssign.id,
+      });
+      assert.equal(notCohortOpen.status, 404);
+      assert.equal(notCohortOpen.body.code, "not_in_cohort");
+
+      const afterSessions = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+      assert.equal(afterSessions.length, beforeSessions.length, "refused assignment opens create zero sessions");
+    } finally {
+      await h.db.delete(h.t.teacherLessonAssignments).where(eq(h.t.teacherLessonAssignments.id, activeAssign.id));
+      await h.db.delete(h.t.teacherLessonAssignments).where(eq(h.t.teacherLessonAssignments.id, withdrawnAssign.id));
+      await h.db.delete(h.t.teacherLessonAssignments).where(eq(h.t.teacherLessonAssignments.id, unmappedAssign.id));
+    }
+  });
+
+  it("C3 & C7a: draw and narration answers record zero mastery evidence, zero receipt claims, zero progress attempts, and zero reteach", async () => {
+    // Open a K lesson on the real pack, then record one narration + one synthetic draw row in that session before completion
+    // and prove neither emits outcomes, receipt claims, mastery evidence, or progress feed attempts.
+    asKLearner();
+    const opened = await call("POST", "/api/tutor/k-lessons/open", { learnerId: h.kLearnerId, tutorKey: "nova" });
+    assert.equal(opened.status, 200, JSON.stringify(opened.body));
+    const sid = opened.body.sessionId as string;
+    const seq = opened.body.steps as Step[];
+    const narr = seq.find((s) => s.interaction === "narration");
+    assert.ok(narr, "pack lesson carries a narration step");
+    const narrAns = await call("POST", answerUrl(sid, narr!.stepId), submission(narr!, {}));
+    assert.equal(narrAns.status, 200);
+    assert.equal(narrAns.body.result, "correct");
+
+    // Insert a persisted draw attempt for this session/step to verify observationsOf / outcomesOf / progress ignore interaction='draw'.
+    const drawTarget = seq.find((s) => s.interaction !== "narration")!;
+    await h.db.insert(h.t.tutorKStepAnswers).values({
+      tenantId: h.tenantId,
+      learnerId: h.kLearnerId,
+      sessionId: sid,
+      planId: opened.body.planId,
+      planVersion: opened.body.planVersion,
+      stepId: `${drawTarget.stepId}:draw-check`,
+      activityId: drawTarget.taskId,
+      contentPackId: "math-k-fall-2026",
+      contentPackVersion: "1.0.0",
+      skillId: opened.body.skill.skillId,
+      phase: "independent_practice",
+      interaction: "draw",
+      attemptNo: 1,
+      result: "support",
+      supported: false,
+      response: {},
+      responseDigest: "0".repeat(64),
+    } as any);
+
+    const complete = await call("POST", `/api/tutor/k-lessons/${sid}/complete`);
+    assert.equal(complete.status, 200, JSON.stringify(complete.body));
+    assert.deepEqual(complete.body.outcomes, [], "narration and draw produce zero scored completion outcomes");
+    const [rec] = await h.db.select().from(h.t.tutorOutcomeRecords).where(eq(h.t.tutorOutcomeRecords.sessionId, sid));
+    assert.equal(rec.document.masteryEvidence.length, 0, "no mastery evidence emitted from narration or draw");
+    const claims = await h.db
+      .select()
+      .from(h.t.tutorOutcomeReceiptClaims)
+      .where(eq(h.t.tutorOutcomeReceiptClaims.outcomeRecordId, rec.id));
+    assert.equal(claims.length, 0, "no receipt claims emitted from narration or draw");
+
+    const { loadCompletedKSkills } = await import("../src/routes/kLessons.js");
+    const completedSkills = await loadCompletedKSkills(h.db, {
+      tenantId: h.tenantId,
+      learnerId: h.kLearnerId,
+      tutorSku: "AGENT_NOVA",
+    });
+    assert.equal(completedSkills.has(opened.body.skill.skillId), false, "narration/draw-only session does not mark skill completed");
   });
 });

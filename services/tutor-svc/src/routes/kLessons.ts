@@ -27,6 +27,7 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   learners,
   lookupGoverningProfile,
+  teacherLessonAssignments,
   tutorKStepAnswers,
   tutorKTryAtHomeAcks,
   tutorLearningPlans,
@@ -34,7 +35,7 @@ import {
 } from "@aivo/db";
 import type { ContentPack } from "@aivo/content-pack";
 import { getSeededPack } from "@aivo/content-pack";
-import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
+import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import type { TutorLearningPlanV2 } from "@aivo/aivo-intelligence-contracts";
 import { refusalForLookup } from "../lib/instructional-context.js";
 import {
@@ -161,6 +162,128 @@ interface LoadedKLesson {
   projection: KProjection;
 }
 
+const NON_EVIDENCE_INTERACTIONS = new Set(["draw", "narration"]);
+const ASSIGNMENT_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type TeacherAssignmentResolution =
+  | { ok: true; assignmentId: string; assignmentVersion: number; skillIds: string[] }
+  | { ok: false; status: 404 | 409; code: string; body: Record<string, unknown> };
+
+/**
+ * G-K1: resolve a learner's `assignmentId` (+ optional `assignmentVersion`)
+ * server-side from `teacher_lesson_assignments`, mirroring
+ * `learning-svc/src/services/assignment-entry.ts` and `lesson-run-objective.ts`.
+ * A client-supplied skill list is never consulted.
+ */
+async function resolveTeacherAssignmentObjective(
+  db: any,
+  scope: { tenantId: string; learnerId: string; assignmentId: string; assignmentVersion?: number },
+  def: TutorDefinition,
+): Promise<TeacherAssignmentResolution> {
+  if (!ASSIGNMENT_UUID_RE.test(scope.assignmentId)) {
+    return {
+      ok: false,
+      status: 404,
+      code: "assignment_not_found",
+      body: { error: "Teacher assignment not found", code: "assignment_not_found" },
+    };
+  }
+  const [assignment] = (await db
+    .select()
+    .from(teacherLessonAssignments)
+    .where(and(eq(teacherLessonAssignments.id, scope.assignmentId), eq(teacherLessonAssignments.tenantId, scope.tenantId)))
+    .limit(1)) as Array<typeof teacherLessonAssignments.$inferSelect>;
+  if (!assignment) {
+    return {
+      ok: false,
+      status: 404,
+      code: "assignment_not_found",
+      body: { error: "Teacher assignment not found", code: "assignment_not_found" },
+    };
+  }
+  const cohort = Array.isArray(assignment.learnerIds) ? (assignment.learnerIds as string[]) : [];
+  if (!cohort.includes(scope.learnerId)) {
+    return {
+      ok: false,
+      status: 404,
+      code: "not_in_cohort",
+      body: { error: "Learner is not in the assignment cohort", code: "not_in_cohort" },
+    };
+  }
+  if (assignment.status === "withdrawn") {
+    return {
+      ok: false,
+      status: 409,
+      code: "assignment_withdrawn",
+      body: { error: "Teacher assignment has been withdrawn", code: "assignment_withdrawn" },
+    };
+  }
+  if (assignment.status !== "active") {
+    return {
+      ok: false,
+      status: 404,
+      code: "assignment_not_found",
+      body: { error: "Teacher assignment is not active", code: "assignment_not_found" },
+    };
+  }
+  if (typeof scope.assignmentVersion === "number" && scope.assignmentVersion !== assignment.version) {
+    return {
+      ok: false,
+      status: 409,
+      code: "assignment_changed",
+      body: {
+        error: "Teacher assignment version changed",
+        code: "assignment_changed",
+        currentVersion: assignment.version,
+      },
+    };
+  }
+  const snap = (assignment.objectiveSnapshot ?? null) as Record<string, unknown> | null;
+  const rawIds = Array.isArray(snap?.skillIds)
+    ? snap.skillIds
+    : typeof snap?.skillId === "string"
+      ? [snap.skillId]
+      : typeof snap?.graphSkillId === "string"
+        ? [snap.graphSkillId]
+        : [];
+  const candidates = [
+    ...new Set(rawIds.filter((x): x is string => typeof x === "string" && x.length > 0 && x.length <= 200)),
+  ].slice(0, 4);
+  if (candidates.length === 0) {
+    return {
+      ok: false,
+      status: 409,
+      code: "objective_unmapped",
+      body: {
+        error: "Teacher assignment has no mapped objective skill ids",
+        code: "objective_unmapped",
+        reason: "no_target_skill",
+      },
+    };
+  }
+  const known = new Set(graphsForDefinition(def).flatMap((g) => g.skills.map((sk) => sk.id)));
+  const unknown = candidates.filter((id) => !known.has(id));
+  if (unknown.length > 0) {
+    return {
+      ok: false,
+      status: 409,
+      code: "objective_unmapped",
+      body: {
+        error: `the assigned objective is outside ${def.id}'s skill graphs (${unknown.join(", ")})`,
+        code: "objective_unmapped",
+        reason: "skill_not_in_tutor_graphs",
+        skillIds: unknown,
+      },
+    };
+  }
+  return {
+    ok: true,
+    assignmentId: assignment.id,
+    assignmentVersion: assignment.version,
+    skillIds: candidates,
+  };
+}
+
 /**
  * The plan, its pinned pack and the step projection for a session. `null`
  * when no plan is bound (the open refused) or the pinned content is gone
@@ -173,7 +296,7 @@ async function loadKLesson(db: any, request: FastifyRequest, session: any): Prom
   const pack = await resolvePinnedContentPackWithCms(db, plan.tutorKey, plan.provenance.contentPackRefs[0]);
   if (!pack) return { error: "content_unavailable" };
   const level: KFunctioningLevel = isKFunctioningLevel(session.functioningLevel) ? session.functioningLevel : "STANDARD";
-  const projection = projectKSteps(plan, pack, level);
+  const projection = projectKSteps(plan, pack, level, session.id);
   if (projection.droppedAssets.length > 0) {
     tutorRouteLog.logger.warn(
       { sessionId: session.id, planId: plan.planId, dropped: projection.droppedAssets },
@@ -193,7 +316,7 @@ async function loadAnswers(db: any, sessionId: string): Promise<AnswerRow[]> {
 
 function outcomesOf(rows: AnswerRow[]): KOutcome[] {
   return rows
-    .filter((r) => r.result !== "skipped")
+    .filter((r) => r.result !== "skipped" && !NON_EVIDENCE_INTERACTIONS.has(r.interaction))
     .map((r) => ({ stepId: r.stepId, phase: r.phase, result: r.result as KStoredResult, supported: r.supported }));
 }
 
@@ -367,7 +490,7 @@ function supportedFor(served: KServedStep, rows: AnswerRow[]): boolean {
 function observationsOf(loaded: LoadedKLesson, rows: AnswerRow[]): SegmentObservationInput[] {
   const out: SegmentObservationInput[] = [];
   for (const row of rows) {
-    if (row.result === "skipped") continue;
+    if (row.result === "skipped" || NON_EVIDENCE_INTERACTIONS.has(row.interaction)) continue;
     const served = loaded.projection.byId.get(row.stepId);
     if (!served) continue;
     const mode = served.responseMode ? RESPONSE_MODE_METHOD[served.responseMode] : undefined;
@@ -446,15 +569,21 @@ export async function loadCompletedKSkills(
     objectiveBySession.set(plan.sessionId, set);
   }
   const answers = (await db
-    .select({ sessionId: tutorKStepAnswers.sessionId, skillId: tutorKStepAnswers.skillId, result: tutorKStepAnswers.result })
+    .select({
+      sessionId: tutorKStepAnswers.sessionId,
+      skillId: tutorKStepAnswers.skillId,
+      result: tutorKStepAnswers.result,
+      interaction: tutorKStepAnswers.interaction,
+    })
     .from(tutorKStepAnswers)
     .where(and(eq(tutorKStepAnswers.tenantId, scope.tenantId), eq(tutorKStepAnswers.learnerId, scope.learnerId)))) as Array<{
     sessionId: string;
     skillId: string;
     result: string;
+    interaction: string;
   }>;
   for (const row of answers) {
-    if (row.result === "skipped") continue;
+    if (row.result === "skipped" || NON_EVIDENCE_INTERACTIONS.has(row.interaction)) continue;
     const at = completedBySession.get(row.sessionId);
     if (at === undefined || !objectiveBySession.get(row.sessionId)?.has(row.skillId)) continue;
     if ((out.get(row.skillId) ?? -Infinity) < at) out.set(row.skillId, at);
@@ -552,6 +681,14 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const q = (request.query ?? {}) as Record<string, unknown>;
     const learnerId = typeof q.learnerId === "string" ? q.learnerId : "";
     const tutorKey = typeof q.tutorKey === "string" ? q.tutorKey : "";
+    const assignmentId = typeof q.assignmentId === "string" && q.assignmentId.trim() ? q.assignmentId.trim() : undefined;
+    const rawVersion =
+      typeof q.assignmentVersion === "string" && q.assignmentVersion.trim()
+        ? Number(q.assignmentVersion)
+        : typeof q.assignmentVersion === "number"
+          ? q.assignmentVersion
+          : undefined;
+    const assignmentVersion = typeof rawVersion === "number" && Number.isInteger(rawVersion) ? rawVersion : undefined;
     if (!learnerId || !tutorKey) return reply.code(400).send({ error: "learnerId and tutorKey required" });
     const resolved = await resolveKBand(request, reply, learnerId, tutorKey);
     if (!resolved) return;
@@ -571,9 +708,19 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const shellGate = kCandidate
       ? await lessonShellGate({ tenantId: resolved.tenantId, learnerId, tutorKey })
       : null;
+    let assignmentGate: string | undefined;
+    if (kCandidate && shellGate?.kind === "clear" && assignmentId) {
+      const assignmentRes = await resolveTeacherAssignmentObjective(
+        db,
+        { tenantId: resolved.tenantId, learnerId, assignmentId, assignmentVersion },
+        resolved.def,
+      );
+      if (!assignmentRes.ok) assignmentGate = assignmentRes.code;
+    }
     return {
-      eligible: kCandidate && shellGate?.kind === "clear",
+      eligible: kCandidate && shellGate?.kind === "clear" && !assignmentGate,
       ...(shellGate && shellGate.kind !== "clear" ? { lessonShellGate: shellGate.kind } : {}),
+      ...(assignmentGate ? { assignmentGate } : {}),
       entitled,
       profileState: resolved.brainFetch.state,
       planningBand: resolved.planningBand.band,
@@ -651,20 +798,23 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const negotiated = negotiation.negotiated;
     if (resolved.trusted.gradeBand) (brainContext as Record<string, unknown>).grade_band = resolved.trusted.gradeBand;
 
-    // K12-7: where this lesson's objective comes from.
-    //   - ASSIGNED: only a service caller may name one (`objectiveSkillIds`),
+    // K12-7 / G-K1: where this lesson's objective comes from.
+    //   - SERVICE ASSIGNED: only a service caller may name one (`objectiveSkillIds`),
     //     and only skills in this tutor's own graphs. A learner's or a
-    //     parent's body never selects the objective: the field is ignored and
-    //     recorded as ignored. An assigned skill outside the graphs is a typed
-    //     refusal before anything is created; one no pack in the band group
-    //     can close is the planner's typed `no_usable_content` below — never
-    //     a silently different lesson.
+    //     parent's body never selects `objectiveSkillIds`: the field is ignored and
+    //     recorded as ignored.
+    //   - TEACHER ASSIGNED (G-K1): any authorized caller may pass `assignmentId`
+    //     (+ optional `assignmentVersion`), which is resolved SERVER-SIDE from
+    //     `teacher_lesson_assignments` (membership, active status, version, mapped
+    //     objective in this tutor's skill graphs) before anything is created.
     //   - otherwise DERIVED across the exact-K packs, past the skills this
     //     learner already completed a K lesson for (tutor-svc's own answer
     //     rows; the same rows the K4 progress feed reads). Nothing here moves
     //     mastery.
     const requestedObjective = body.objectiveSkillIds;
     let assignedObjective: string[] | null = null;
+    let objectiveSource: "service_assigned" | "teacher_assigned" | "derived_k_rotation" = "derived_k_rotation";
+    let assignmentMeta: { assignmentId: string; assignmentVersion: number } | null = null;
     const ignoredOverrides = [...resolved.trusted.ignored];
     if (requestedObjective !== undefined) {
       if (!resolved.isService) {
@@ -687,7 +837,28 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
           });
         }
         assignedObjective = ids;
+        objectiveSource = "service_assigned";
       }
+    }
+    const assignmentId = typeof body.assignmentId === "string" && body.assignmentId.trim() ? body.assignmentId.trim() : undefined;
+    const rawAssignVersion =
+      typeof body.assignmentVersion === "number" && Number.isInteger(body.assignmentVersion)
+        ? body.assignmentVersion
+        : typeof body.assignmentVersion === "string" && body.assignmentVersion.trim() && Number.isInteger(Number(body.assignmentVersion))
+          ? Number(body.assignmentVersion)
+          : undefined;
+    if (!assignedObjective && assignmentId) {
+      const assignmentRes = await resolveTeacherAssignmentObjective(
+        db,
+        { tenantId, learnerId, assignmentId, assignmentVersion: rawAssignVersion },
+        def,
+      );
+      if (!assignmentRes.ok) {
+        return reply.code(assignmentRes.status).send(assignmentRes.body);
+      }
+      assignedObjective = assignmentRes.skillIds;
+      objectiveSource = "teacher_assigned";
+      assignmentMeta = { assignmentId: assignmentRes.assignmentId, assignmentVersion: assignmentRes.assignmentVersion };
     }
     const tutorSku = TUTOR_KEY_TO_SKU_LOCAL[tutorKey] ?? `AGENT_${tutorKey.toUpperCase()}`;
     const completedAt = assignedObjective ? null : await loadCompletedKSkills(db, { tenantId, learnerId, tutorSku });
@@ -721,7 +892,9 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       composed = await composeAndPersistPlanForSession(db, request, session, {}, {
         planningBand: K_BAND,
         planningBandSource: planningBand.source,
-        serverObjective: assignedObjective ? { skillIds: assignedObjective, source: "service_assigned" } : null,
+        serverObjective: assignedObjective
+          ? { skillIds: assignedObjective, source: objectiveSource === "teacher_assigned" ? "teacher_assigned" : "service_assigned" }
+          : null,
         rotation: completedAt ? { completedAt } : null,
       });
     } catch (err) {
@@ -766,7 +939,8 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         planningBandSource: planningBand.source,
         steps: loaded.projection.sequence.length,
         reteachSteps: loaded.projection.steps.length - loaded.projection.sequence.length,
-        objectiveSource: assignedObjective ? "service_assigned" : "derived_k_rotation",
+        objectiveSource,
+        ...(assignmentMeta ?? {}),
         ...(ignoredOverrides.length > 0 ? { ignoredClientOverrides: ignoredOverrides } : {}),
       },
     });
@@ -1086,6 +1260,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     }>();
     const INDEPENDENT_PHASES = new Set(["independent_practice", "transfer", "summative"]);
     for (const row of rows) {
+      if (NON_EVIDENCE_INTERACTIONS.has(row.interaction)) continue;
       let entry = bySkill.get(row.skillId);
       if (!entry) {
         const tutorKey = tutorKeyByPlan.get(row.planId) ?? "";

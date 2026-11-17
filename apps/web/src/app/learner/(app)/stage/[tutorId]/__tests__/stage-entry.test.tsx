@@ -33,9 +33,36 @@ vi.mock("@/components/learner/lesson-shell/LessonShellClient", () => ({
     />
   ),
 }));
-vi.mock("@/components/learner/kindergarten/KStageClient", () => ({ KStageClient: () => <div data-testid="k-stage" /> }));
+vi.mock("@/components/learner/kindergarten/KStageClient", () => ({
+  KStageClient: (props: { assignmentId?: string; assignmentVersion?: number }) => (
+    <div
+      data-testid="k-stage"
+      data-assignment-id={props.assignmentId ?? ""}
+      data-assignment-version={props.assignmentVersion ?? ""}
+    />
+  ),
+}));
 vi.mock("@/components/learner/kindergarten/KStageSwitch", () => ({
-  KStageSwitch: ({ fallback }: { fallback: React.ReactNode }) => <div data-testid="k-switch">{fallback}</div>,
+  KStageSwitch: ({
+    assignmentId,
+    assignmentVersion,
+    kStage,
+    fallback,
+  }: {
+    assignmentId?: string;
+    assignmentVersion?: number;
+    kStage: React.ReactNode;
+    fallback: React.ReactNode;
+  }) => (
+    <div
+      data-testid="k-switch"
+      data-assignment-id={assignmentId ?? ""}
+      data-assignment-version={assignmentVersion ?? ""}
+    >
+      {kStage}
+      {fallback}
+    </div>
+  ),
 }));
 
 import TutorStagePage from "../page";
@@ -50,6 +77,15 @@ describe("learner stage entry and the kindergarten switch (O3)", () => {
   it("a bare launch asks the K switch", async () => {
     const html = await render({});
     expect(html).toContain('data-testid="k-switch"');
+  });
+
+  it("G-K1: a lesson-mode assignmentId forwards through the K switch to KStageClient; homework stays on the lesson shell", async () => {
+    const html = await render({ assignmentId: "assign-1", assignmentVersion: "3" });
+    expect(html).toContain('data-testid="k-switch"');
+    expect(html).toContain('data-assignment-id="assign-1"');
+    expect(html).toContain('data-assignment-version="3"');
+    const hw = await render({ mode: "homework", assignmentId: "assign-1" });
+    expect(hw).not.toContain('data-testid="k-switch"');
   });
 
   it.each([

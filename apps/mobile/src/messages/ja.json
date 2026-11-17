@@ -2431,7 +2431,9 @@
         "emerging": "芽生え",
         "observed_independent": "ひとりでできるのを確認"
       },
-      "skip": "いまはとばす"
+      "skip": "いまはとばす",
+      "adultSaysSounds": "この問題は、おとなの人が音を声に出して読み上げます。",
+      "hearLabel": "{label} を聞く"
     }
   },
   "domain": {

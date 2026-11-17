@@ -251,6 +251,12 @@ export interface Activity {
    * is the only escape hatch the validator accepts.
    */
   freeForm?: boolean;
+  /**
+   * When `true`, `choices` / cards have a meaningful fixed order (e.g. a
+   * sequence or ordered set) and runtimes must preserve authored order
+   * rather than shuffling them per session.
+   */
+  fixedOrder?: boolean;
   /** Asset references; ids must resolve to entries in `pack.assets`. */
   assetRefs?: string[];
   difficulty: DifficultyLevel;

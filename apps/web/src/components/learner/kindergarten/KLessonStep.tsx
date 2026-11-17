@@ -15,6 +15,7 @@ import {
   K_STAGES,
   addTouch,
   canSubmit,
+  containsPhonemeNotation,
   distinctTouched,
   feedbackFor,
   isTaskChanged,
@@ -69,6 +70,12 @@ export function KLessonStep(props: KLessonStepProps) {
   // A free-response voice item has nothing to tap; without capture it can only be skipped.
   const voiceOnly = step.interaction === "voice" && !useVoiceCapture && step.choices.length === 0;
   const select = (choiceId: string) => setWork((w) => ({ ...w, selectedChoiceId: choiceId }));
+  const promptHasPhonemes = containsPhonemeNotation(step.prompt);
+  const anyItemHasPhonemes =
+    !step.readAloudSuppressed &&
+    [...step.choices, ...(step.bins ?? [])].some((x) => !x.readAloudSuppressed && containsPhonemeNotation(x.label));
+  const canSpeakItem = (item: { label: string; readAloudSuppressed?: boolean }) =>
+    Boolean(onSpeak) && !step.readAloudSuppressed && !item.readAloudSuppressed && !containsPhonemeNotation(item.label);
 
   async function submit() {
     if (!canSubmit(step, work) || busy) return;
@@ -108,11 +115,20 @@ export function KLessonStep(props: KLessonStepProps) {
           <p>{step.prompt}</p>
           {step.readAloudSuppressed ? (
             <p className="mt-2 rounded-xl bg-amber-100 p-2 text-base" data-testid="k-read-aloud-held">{t("readAloudHeld")}</p>
-          ) : onSpeak ? (
-            <button type="button" className="mt-2 rounded-full bg-violet-100 px-3 py-1 text-sm font-bold text-violet-700" onClick={() => onSpeak(step.prompt)}>
-              {t("hearAgain")}
-            </button>
-          ) : null}
+          ) : promptHasPhonemes ? (
+            <p className="mt-2 rounded-xl bg-amber-100 p-2 text-base" data-testid="k-phoneme-adult-note">{t("adultSaysSounds")}</p>
+          ) : (
+            <>
+              {onSpeak ? (
+                <button type="button" className="mt-2 rounded-full bg-violet-100 px-3 py-1 text-sm font-bold text-violet-700" onClick={() => onSpeak(step.prompt)}>
+                  {t("hearAgain")}
+                </button>
+              ) : null}
+              {anyItemHasPhonemes ? (
+                <p className="mt-2 rounded-xl bg-amber-100 p-2 text-base" data-testid="k-phoneme-adult-note">{t("adultSaysSounds")}</p>
+              ) : null}
+            </>
+          )}
         </div>
       </div>
 
@@ -173,36 +189,60 @@ export function KLessonStep(props: KLessonStepProps) {
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap justify-center gap-3">
             {step.choices.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={heldItem === item.id}
-                data-testid={`k-item-${item.id}`}
-                disabled={Boolean(outcome)}
-                className={cn(BIG, "bg-white", heldItem === item.id ? "border-violet-600 bg-violet-50" : "border-[#FBF1DE]")}
-                onClick={() => setHeldItem(item.id)}
-              >
-                {item.label}
-                {work.placements[item.id] ? " ✓" : ""}
-              </button>
+              <div key={item.id} className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={heldItem === item.id}
+                  data-testid={`k-item-${item.id}`}
+                  disabled={Boolean(outcome)}
+                  className={cn(BIG, "bg-white", heldItem === item.id ? "border-violet-600 bg-violet-50" : "border-[#FBF1DE]")}
+                  onClick={() => setHeldItem(item.id)}
+                >
+                  {item.label}
+                  {work.placements[item.id] ? " ✓" : ""}
+                </button>
+                {canSpeakItem(item) ? (
+                  <button
+                    type="button"
+                    data-testid={`k-speak-choice-${item.id}`}
+                    aria-label={t("hearLabel", { label: item.label })}
+                    className="rounded-full bg-violet-100 px-3 py-2 text-sm font-bold text-violet-700"
+                    onClick={() => onSpeak?.(item.label)}
+                  >
+                    🔊
+                  </button>
+                ) : null}
+              </div>
             ))}
           </div>
           <div className="flex gap-3">
             {(step.bins ?? []).map((bin) => (
-              <button
-                key={bin.id}
-                type="button"
-                data-testid={`k-bin-${bin.id}`}
-                disabled={!heldItem || Boolean(outcome)}
-                className="min-h-[96px] flex-1 rounded-3xl border-[3px] border-dashed border-[#F8C4A0] bg-[#FFFCF4] text-lg font-bold"
-                onClick={() => {
-                  if (!heldItem) return;
-                  setWork((w) => ({ ...w, placements: { ...w.placements, [heldItem]: bin.id } }));
-                  setHeldItem(null);
-                }}
-              >
-                {bin.label}
-              </button>
+              <div key={bin.id} className="flex flex-1 items-center gap-1.5">
+                <button
+                  type="button"
+                  data-testid={`k-bin-${bin.id}`}
+                  disabled={!heldItem || Boolean(outcome)}
+                  className="min-h-[96px] flex-1 rounded-3xl border-[3px] border-dashed border-[#F8C4A0] bg-[#FFFCF4] text-lg font-bold"
+                  onClick={() => {
+                    if (!heldItem) return;
+                    setWork((w) => ({ ...w, placements: { ...w.placements, [heldItem]: bin.id } }));
+                    setHeldItem(null);
+                  }}
+                >
+                  {bin.label}
+                </button>
+                {canSpeakItem(bin) ? (
+                  <button
+                    type="button"
+                    data-testid={`k-speak-bin-${bin.id}`}
+                    aria-label={t("hearLabel", { label: bin.label })}
+                    className="rounded-full bg-violet-100 px-3 py-2 text-sm font-bold text-violet-700"
+                    onClick={() => onSpeak?.(bin.label)}
+                  >
+                    🔊
+                  </button>
+                ) : null}
+              </div>
             ))}
           </div>
           <div className="flex justify-center gap-3">
@@ -216,17 +256,29 @@ export function KLessonStep(props: KLessonStepProps) {
       {["multiple_choice", "tap", "voice"].includes(step.interaction) && step.choices.length ? (
         <div className="flex flex-wrap justify-center gap-3" role="group">
           {step.choices.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={work.selectedChoiceId === c.id}
-              data-testid={`k-choice-${c.id}`}
-              disabled={Boolean(outcome)}
-              className={cn(BIG, "bg-white", work.selectedChoiceId === c.id ? "border-violet-600 bg-violet-50" : "border-[#FBF1DE]")}
-              onClick={() => select(c.id)}
-            >
-              {c.label}
-            </button>
+            <div key={c.id} className="flex items-center gap-1.5">
+              <button
+                type="button"
+                aria-pressed={work.selectedChoiceId === c.id}
+                data-testid={`k-choice-${c.id}`}
+                disabled={Boolean(outcome)}
+                className={cn(BIG, "bg-white", work.selectedChoiceId === c.id ? "border-violet-600 bg-violet-50" : "border-[#FBF1DE]")}
+                onClick={() => select(c.id)}
+              >
+                {c.label}
+              </button>
+              {canSpeakItem(c) ? (
+                <button
+                  type="button"
+                  data-testid={`k-speak-choice-${c.id}`}
+                  aria-label={t("hearLabel", { label: c.label })}
+                  className="rounded-full bg-violet-100 px-3 py-2 text-sm font-bold text-violet-700"
+                  onClick={() => onSpeak?.(c.label)}
+                >
+                  🔊
+                </button>
+              ) : null}
+            </div>
           ))}
         </div>
       ) : null}

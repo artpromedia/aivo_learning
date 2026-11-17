@@ -2431,7 +2431,9 @@
         "emerging": "ناشئ",
         "observed_independent": "شوهد يفعلها بنفسه"
       },
-      "skip": "تخطَّ الآن"
+      "skip": "تخطَّ الآن",
+      "adultSaysSounds": "ينطق شخص بالغ الأصوات بصوت عالٍ في هذا السؤال.",
+      "hearLabel": "استماع إلى {label}"
     }
   },
   "domain": {

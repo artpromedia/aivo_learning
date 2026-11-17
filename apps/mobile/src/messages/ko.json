@@ -2431,7 +2431,9 @@
         "emerging": "싹트는 중",
         "observed_independent": "혼자 하는 모습 확인"
       },
-      "skip": "지금은 건너뛰기"
+      "skip": "지금은 건너뛰기",
+      "adultSaysSounds": "이 문제는 어른이 소리를 소리 내어 읽어 주어요.",
+      "hearLabel": "{label} 듣기"
     }
   },
   "domain": {

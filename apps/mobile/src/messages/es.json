@@ -2431,7 +2431,9 @@
         "emerging": "Emergente",
         "observed_independent": "Visto haciéndolo solo"
       },
-      "skip": "Saltar por ahora"
+      "skip": "Saltar por ahora",
+      "adultSaysSounds": "Un adulto dice los sonidos en voz alta para esta pregunta.",
+      "hearLabel": "Escuchar {label}"
     }
   },
   "domain": {

@@ -12,11 +12,12 @@ describe("isPlainLessonEntry", () => {
     expect(isPlainLessonEntry({ mode: "lesson" })).toBe(true);
   });
 
-  it("homework mode and deep-linked holiday / intake / assignment entries stay on the lesson shell", () => {
+  it("homework mode and deep-linked holiday / intake entries stay on the lesson shell; lesson-mode assignmentId asks the K switch", () => {
     expect(isPlainLessonEntry({ mode: "homework" })).toBe(false);
+    expect(isPlainLessonEntry({ mode: "homework", assignmentId: "a1" })).toBe(false);
     expect(isPlainLessonEntry({ holidayItem: "h1" })).toBe(false);
     expect(isPlainLessonEntry({ intakeId: "i1" })).toBe(false);
-    expect(isPlainLessonEntry({ assignmentId: "a1" })).toBe(false);
+    expect(isPlainLessonEntry({ assignmentId: "a1" })).toBe(true);
   });
 
   it("an exact resume of a saved lesson-shell session stays on the lesson shell", () => {
