@@ -128,6 +128,9 @@ const ALLOW_PATH_SUFFIXES = [
   // for an audit event to describe beyond "a batch of the app's own
   // telemetry was accepted."
   "apps/web/src/app/api/learner-analytics/route.ts",
+  // Validated transport only; speech-eval-svc/routes/attempts.ts appends
+  // SPEECH_ATTEMPT_RECORDED to the hash-chained audit_events on persistence.
+  "apps/web/src/app/api/learner/stage/speech-attempts/route.ts",
   // Stateless compute / inference RPCs — recognize/analyze/evaluate return a
   // computed result and persist no durable record of their own.
   "services/math-recognizer-svc/src/routes/recognize.ts",

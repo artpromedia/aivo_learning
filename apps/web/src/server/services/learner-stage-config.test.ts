@@ -24,4 +24,11 @@ describe("server learner stage configuration", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }));
     expect(await learnerStageEnabled({ role: "learner", tenantId: "a", accessToken: "token" })).toBe(false);
   });
+  it("never lets the local default resurrect a tenant refusal or a non-OK identity response", async () => {
+    vi.stubEnv("AIVO_FEATURE_LEARNER_STAGE_V1", "true");
+    for (const response of [{ ok: true, json: async () => ({ flags: { learnerStageV1: false } }) }, { ok: false }]) {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+      expect(await learnerStageEnabled({ role: "learner", tenantId: "a", accessToken: "token" })).toBe(false);
+    }
+  });
 });
