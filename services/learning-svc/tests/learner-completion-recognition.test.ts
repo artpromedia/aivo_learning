@@ -152,12 +152,18 @@ test("quarantined completion is durably practice/ineligible, emits no award and 
   const sessionId = await prepare(fam);
   const session = await row(sessionId);
   const { servedContentVersion } = await import("../src/services/mastery-observation-contract.js");
-  const version = servedContentVersion(session.sessionData.lessonShell.lesson.steps);
+  const steps = session.sessionData.lessonShell.lesson.steps;
+  const sharedVersion = servedContentVersion(steps);
+  steps[0] = { ...steps[0], prompt: `${steps[0].prompt} (${sessionId})` };
+  await db.update(schema.lessonSessions).set({ sessionData: session.sessionData }).where(orm.eq(schema.lessonSessions.id, sessionId));
+  const version = servedContentVersion(steps);
+  assert.notEqual(version, sharedVersion);
   const [incident] = await db.insert(schema.learningCorrectionIncidents).values({ incidentKey: randomUUID(), kind: "wrong_answer_key", status: "identified",
     affectedRef: { contentVersion: version }, servingWindowStart: new Date(), reason: "test", openedBy: "test", openedByRole: "PLATFORM_ADMIN" }).returning();
   const [quarantine] = await db.insert(schema.contentServingQuarantines).values({ incidentId: incident.id, scopeKind: "content_version", scopeValue: version,
     status: "active", reason: "test", createdBy: "test", savedWorkPolicy: "keep_saved_work" }).returning();
   try {
+    await prepare(await family(), false);
     const echoCount = echoes.length;
     const result = await complete(fam, sessionId);
     assert.equal(result.status, 200, JSON.stringify(result.body));
