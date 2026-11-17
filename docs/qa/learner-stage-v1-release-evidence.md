@@ -37,8 +37,8 @@ An implementation's capability default is not physical release approval.
 | Web/mobile typechecks and web build | passed | P08 part 2, exit 0; no generated preview tsconfig changes retained | [TBD: app platform] |
 | New browser learning-loop lane | passed | fixture: three cases passed; strengthened flag-on case also passed. Real prepare/answer/adapt/complete; controlled identity flags and Today projection | [TBD: web QA] |
 | Full combined learning-loop lane | passed | fixture: 13 passed, exit 0, on `f526a4115`; includes the original ten service tests, not only three new browser tests | [TBD: service QA] |
-| Full web suite | failed | 1086 files / 11835 tests passed, 3 failed, 11 files / 37 tests skipped; exit 1. Exact errors below. Promotion blocked | [TBD: web runtime QA] |
-| Native pure suite / Maestro CI provisioning | failed | 1442 passed / 3 failed, exit 1; guards report missing stage workflow fixture variables and journey mapping; preflight integration also required | [TBD: native CI] |
+| Full web suite | passed | PR follow-up: 1089 files / 11838 tests passed, 11 files / 37 tests skipped; exit 0. Historical errors and fixes below; not device certification | [TBD: web runtime QA] |
+| Native pure suite / Maestro CI wiring | passed | PR follow-up: 1448 passed, 0 failed, exit 0; includes three new selected-stage fixture-input validation cases. Actual cohort values/device execution still unverified | [TBD: native CI] |
 | Native component suite | passed | fixture: 307 suites / 3791 tests passed, exit 0; not a physical-device run | [TBD: native QA] |
 | Automated redesign accessibility | passed | fixture: Chromium axe/interaction lane, 14 passed in P08 part 2; not screen-reader certification | [TBD: accessibility] |
 | Native Maestro syntax/IDs/transport audit | passed | static only: `npm --prefix apps/mobile run audit:e2e`, exit 0 | [TBD: native QA] |
@@ -234,8 +234,8 @@ approved relationships, build digests and device enrollment are **TBD**; this is
 | Native ink/spatial and authored fraction scene | device-proof-pending | [TBD: iOS + Android input owners]: physical pen/palm/cancel proof; native spatial stays finger-only meanwhile |
 | Aggregate perf sink / SLO harness | device-proof-pending | [TBD: observability + privacy + perf]: approved instrumentation, sink and independent measurement method |
 | Staging cohort / build / credentials / device pool | not-enabled | [TBD: release engineering + QA]: provision exact artifacts and fixture-only devices via approved operators |
-| Native Maestro CI fixture wiring / journey planner | failed | [TBD: native CI + fixture service]: provide the three real server-derived stage fixture values, preflight them and declare the new flow's journey/read-write domains; no dummy secrets or test weakening |
-| Web reconnect checks | failed | [TBD: web runtime QA]: investigate full-suite failures below, including async adapter readiness; no production cause or flake diagnosis is claimed from a null DOM query alone |
+| Native Maestro cohort fixture provisioning | device-proof-pending | [TBD: native CI + fixture service]: wiring/planner/presence checks now pass; configure and verify the three genuine cohort fixture variables against the intended staging learner before opt-in execution. No defaults or server flag enabled |
+| Web reconnect checks | passed | fixture: real lazy-renderer readiness waits retain reconnect/verdict/focus/dedup assertions; main controls and final full web suite pass. Physical latency remains a separate pending gate |
 | All tutor/domain serving and entry coverage | device-proof-pending | [TBD: curriculum QA + product]: complete served inventory, five-domain mapping and exact receipt proofs |
 
 ## Fixture visual/report evidence descriptions
@@ -313,7 +313,7 @@ Stage-ui has no test script; its build and relevant dependent frame/host fixture
 in the prior accepted checks. Tailwind v4 candidate build is **not-enabled**, per the explicit
 P01 decision, rather than silently treated as passed.
 
-### Failed checks and required next action
+### Historical failed checks from the original part 3 run
 
 Web full-suite errors (verbatim excerpts; no production cause or flake diagnosis asserted):
 
@@ -345,7 +345,7 @@ or isolated rerun was performed; no runtime code, CI configuration or tests were
 in this documentation step. The full suite ran once. Existing jsdom canvas/React test-act warnings
 are not physical rendering evidence or a diagnosis of these failures.
 
-**Next action:** owners [TBD: native CI + fixture service] and [TBD: web runtime QA] must close
+**Original next action:** owners [TBD: native CI + fixture service] and [TBD: web runtime QA] must close
 the lane-integration/reconnect failures before any cohort promotion: provision genuine stage
 fixtures and their preflight/journey metadata, and diagnose renderer readiness/reconnect assertions
 without hiding a behavioral regression. Keep the cohort and advanced capabilities held meanwhile.
@@ -356,4 +356,62 @@ without hiding a behavioral regression. Keep the cohort and advanced capabilitie
 actual staging app, physical devices, named cohort, credentials and build IDs are not provisioned;
 owner [TBD: release engineering + device QA]. Manual/physical and SLO cases above are also NOT RUN.
 No claim of a fresh complete DoD pass, staging deployment, device certification or production
-readiness is made. Failed gates remain failed in the sign-off matrix.
+readiness is made. The PR preflight follow-up below supersedes the historical failed-check record;
+device, staging, served-inventory and SLO gates remain held independently.
+
+### PR preflight follow-up: provenance and fixes
+
+All six originally reported failures are branch-introduced, not left as main failures.
+The three web test files and three native guard files were unchanged versus `origin/main`;
+their inputs changed: `StepActivity.tsx` gained lazy renderer imports, and this branch added
+`learner-stage-v1.yaml`. Baseline controls used a detached worktree at
+`origin/main` = `d4c36e9e94054ec3c614f195da79e800829a0281`, Node 24.22.2 and the existing installed
+dependency/package-build directories (reused via symlinks, not a fresh main dependency build).
+Main's three web suites: `Test Files 3 passed (3)`, `Tests 14 passed (14)`, exit 0.
+Main's three native guard suites: `tests 92`, `pass 92`, `fail 0`, exit 0.
+
+| Original failing check | One-line cause / repair |
+|---|---|
+| `AttemptSyncStates.fix4` code-grid online reconnect | Eager-mount assumption races the newly lazy CodeGrid; wait for its real controls before clicking, and for lazy RhythmPads before echoing |
+| `AttemptSyncStates.fix8` restored Stage verdict | Fixed 1250ms sleep starts before the lazy StageScene mounts; wait for its actual instruction control, retaining receipt/verdict/dedup assertions |
+| `d01-learning-probe-reconnect` Stage-owned retry | Same lazy StageScene/load-beat race; observe instruction readiness rather than assuming elapsed time means mounted |
+| Native `e2e-coverage`: every fixture supplied by workflow | New flow referenced three absent workflow inputs; bridge explicit `vars.MAESTRO_STAGE_*` to all jobs, with selected-flow preflight rejecting absent/blank values and no defaults |
+| Native `e2e-journey-groups`: every flow mapped | New flow lacked ownership; assign it to existing `learner-work` progress/focus/entitlement writes and parent-locale reads |
+| Native `e2e-plan`: PR overflow ordering/cap | Planner failed closed on that same unmapped flow before packing; mapping repairs planning without weakening its assertions |
+
+The initial reruns additionally exposed the same cold-render readiness assumption in
+`AttemptSyncStates.fix1` and `AttemptSyncStates` (both also pass on main: 15 and 16 tests,
+respectively). Matching load-beat helpers in the related fix7 / verify6–8 fixtures were updated
+too. No reconnect, verdict, pending-attempt, focus or evidence-dedup assertion was removed;
+no production renderer, flag, journal or server authority changed.
+
+`stage-fixture-inputs.mjs` checks selected stage flows separately from default suite filtering,
+which intentionally excludes flag-gated flows. Three new pure tests cover ordinary/empty lanes,
+missing or blank values, and complete explicit configuration. Values are never printed by that
+validator. Operator-provided cohort task/option IDs and live staging behavior are not certified
+by the presence checks. Earlier interrupted web attempts are diagnostic only, not full-suite passes.
+
+Latest native command: `npm --prefix apps/mobile test`:
+
+```text
+ℹ tests 1448
+ℹ pass 1448
+ℹ fail 0
+FIXED_MOBILE_VERIFIED_EXIT=0
+```
+
+Latest full web command:
+`NODE_OPTIONS=--max-old-space-size=10240 pnpm --filter @aivo/web test --maxWorkers=4 --minWorkers=4`:
+
+```text
+Test Files  1089 passed | 11 skipped (1100)
+     Tests  11838 passed | 37 skipped (11875)
+FIXED_WEB_VERIFIED_EXIT=0
+```
+
+Workflow syntax: `pnpm ci:workflow-lint` (`actionlint`), exit 0. Final diagnostic log descriptions:
+`p08-final/fixed-web-verified.log`, `fixed-mobile-verified.log`, `main-web-reconnect.log`,
+`main-native-guards.log`, `main-web-fix1.log`, `main-web-syncstates.log` in the operator artifact
+bundle, not committed logs. Prior unchanged successful checks were not needlessly repeated.
+The six automated failures are closed; staging fixture provisioning/execution, physical devices,
+accessibility, served coverage, live rollback and measured SLOs still block release promotion.

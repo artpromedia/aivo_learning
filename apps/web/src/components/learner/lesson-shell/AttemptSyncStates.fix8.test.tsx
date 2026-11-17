@@ -33,6 +33,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { pendingAttemptStorageKey } from "@/lib/lesson-shell/pendingAttemptStore";
 import * as React from "react";
 import { act } from "react";
+import { waitFor } from "@testing-library/react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ClientStep, Lesson, RenderProfile, Step } from "@aivo/lesson-shell";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
@@ -275,10 +276,9 @@ async function mountStageToInstruction() {
   });
   await settle();
   await settle();
-  await act(async () => {
-    await new Promise((r) => setTimeout(r, 1250));
-  });
-  expect(letsGoButton(), "the Stage reached its instruction beat").toBeTruthy();
+  await waitFor(() => {
+    expect(letsGoButton(), "the Stage reached its instruction beat").toBeTruthy();
+  }, { timeout: 10000 });
 }
 
 async function letsGo() {

@@ -196,6 +196,7 @@ export const JOURNEY_GROUPS = {
     flows: [
       "learner-lesson-complete",
       "learner-stage-today",
+      "learner-stage-v1",
       // P04: finishes a lesson of learner alpha's (through an airplane-mode
       // loss, a kill/relaunch and the reconnect) — the same progress write.
       "learner-lesson-complete-recovery",
