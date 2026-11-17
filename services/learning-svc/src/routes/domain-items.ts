@@ -78,7 +78,7 @@ function itemIssues(row: { itemKey: string; version: number; schema: string; con
   return taskSupport.length > 0 ? { error: "invalid_task_support_item" as const, issues: taskSupport } : null;
 }
 
-const LOOSE = { additionalProperties: true } as const;
+const LOOSE = { type: "object", properties: {}, additionalProperties: true } as const;
 
 /** A row as the drizzle select returns it: the bank row plus its catalogue columns (0385). */
 type DomainItemAdminRow = DomainItemRow & {

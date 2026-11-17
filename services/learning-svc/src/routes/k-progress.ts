@@ -12,7 +12,7 @@ import type { FastifyInstance } from "fastify";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { buildKProgress, type KProgressDeps } from "../services/k-progress.js";
 
-const LOOSE = { type: "object", additionalProperties: true } as const;
+const LOOSE = { type: "object", properties: {}, additionalProperties: true } as const;
 const SUBJECT_RE = /^[a-z][a-z-]{0,40}$/;
 
 export function registerKProgressRoutes(app: FastifyInstance, db: any, deps: KProgressDeps = {}): void {

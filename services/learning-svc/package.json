@@ -42,6 +42,7 @@
     "@aivo/security": "workspace:*",
     "@aivo/serving-coverage": "workspace:*",
     "@aivo/skill-graphs": "workspace:*",
+    "@aivo/tutor-surface-protocol": "workspace:*",
     "@aws-sdk/client-s3": "^3.750.0",
     "@fastify/cors": "^11.0.0",
     "@fastify/swagger": "^9.6.0",

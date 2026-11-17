@@ -135,6 +135,7 @@ function makeDb(opts: {
     subject: "Mathematics",
     tutorSku: "ADDON_TUTOR_MATH",
     status: opts.status ?? "IN_PROGRESS",
+    completedAt: opts.status === "COMPLETED" ? new Date("2026-03-01T10:02:00Z") : null,
     startedAt: shell.startedAt,
     sessionData: shell.sessionData,
     masteryAfter: {},
@@ -146,9 +147,10 @@ function makeDb(opts: {
   const brainRow = { id: "brain-1", masteryLevels: { math: 40 }, scaffoldLevels: {}, version: 1 };
   const committed: RecordedWrite[] = [];
   let failuresLeft = opts.failOutboxInserts ?? 0;
+  let winnerRow: Record<string, any> | null = null;
 
   const rowsFor = (name: string): any[] => {
-    if (name === "lesson_sessions") return [sessionRow];
+    if (name === "lesson_sessions") return [winnerRow ?? sessionRow];
     if (name === "learners")
       return [{ tenantId: TENANT_ID, name: "Maya Atomic", gradeLevel: "3", curriculumAlignment: {} }];
     if (name === "brain_states") return [brainRow];
@@ -163,6 +165,7 @@ function makeDb(opts: {
             const rows = rowsFor(tableName(table));
             const chain: any = {
               where: () => chain,
+              leftJoin: () => chain,
               orderBy: () => chain,
               // C04: the completion claim re-reads the session row under
               // SELECT … FOR UPDATE inside the transaction.
@@ -234,7 +237,9 @@ function makeDb(opts: {
       (w) => w.kind === "update" && w.table === "lesson_sessions" && w.values?.status === "COMPLETED",
     );
     if (claim && !opts.claimReturnsEmpty && result?.claimed !== false) {
-      sessionRow.status = "COMPLETED";
+      Object.assign(sessionRow, claim.values);
+    } else if (opts.claimReturnsEmpty) {
+      winnerRow = { ...sessionRow, status: "COMPLETED", completedAt: new Date("2026-03-01T10:02:00Z") };
     }
     return result;
   };
@@ -283,6 +288,7 @@ describe("F05: lesson-shell completion is one transaction", () => {
       const retry = await complete(app);
       assert.equal(retry.statusCode, 200, retry.payload);
       assert.equal(retry.json().status, "COMPLETED");
+      assert.equal(retry.json().learnerRecognition.receipt.completedAt, sessionRow.completedAt.toISOString());
       assert.ok(retry.json().summary, "summary present on the retry response");
       assert.equal(sessionRow.status, "COMPLETED");
 

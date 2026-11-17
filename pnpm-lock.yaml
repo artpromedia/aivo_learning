@@ -2679,6 +2679,9 @@ importers:
       '@aivo/skill-graphs':
         specifier: workspace:*
         version: link:../../packages/skill-graphs
+      '@aivo/tutor-surface-protocol':
+        specifier: workspace:*
+        version: link:../../packages/tutor-surface-protocol
       '@aws-sdk/client-s3':
         specifier: ^3.750.0
         version: 3.1073.0
