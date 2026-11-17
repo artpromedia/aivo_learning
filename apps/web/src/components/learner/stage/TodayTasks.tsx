@@ -6,12 +6,14 @@ import { useLocale, useTranslations } from "next-intl";
 import type { TodayTask } from "@aivo/tutor-surface-protocol";
 import type { TodayTasksProps } from "@/lib/today-task-props";
 export type { TodayTasksProps } from "@/lib/today-task-props";
-import { ReadAloudButton } from "@/components/learner/ReadAloudButton";
+import { StageAudioButton } from "./StageAudioControls";
+import { sharedWebStageAudio } from "./webMediaPort";
 import { StageAction } from "./StageAction";
 import styles from "./TodayTasks.module.css";
 import { openHelp } from "@/lib/help";
 
 
+const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
 export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", secondary }: TodayTasksProps) {
   const t = useTranslations("todayTasks");
   const tStage = useTranslations("learnerStage");
@@ -32,7 +34,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
   return <section data-learner-stage="" data-theme={theme} data-testid="today-tasks" aria-labelledby="today-heading" className={styles.root} style={{ "--today-target": `${Math.max(56, minimumTarget)}px` } as React.CSSProperties}>
     <header className={styles.header}><h1 id="today-heading">{t("title")}</h1>
-      <ReadAloudButton label={t("replay")} text={primary?.title ?? t("title")} size={Math.max(56, minimumTarget)} />
+      <StageAudioButton audio={sharedWebStageAudio().audio} stage={TODAY_AUDIO_STAGE} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: (primary?.title ?? t("title")).slice(0, 600), captionText: (primary?.title ?? t("title")).slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
     </header>
     <div className={styles.status} role="status" aria-live="polite">
       {failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : null}

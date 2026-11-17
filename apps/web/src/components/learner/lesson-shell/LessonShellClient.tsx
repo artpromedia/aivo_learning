@@ -980,7 +980,8 @@ export function LessonShellClient({
   const attemptPending = view.attemptSync?.phase === "pending";
   const readAloudWithSweep = (text: string) => {
     view.readAloud(text);
-    startSweep(promptText.split(/\s+/).filter(Boolean).length);
+    // Learner stage v1 owns read-aloud highlighting from confirmed engine events; the timed sweep is legacy-only.
+    if (!view.stagePresentation?.eligible) startSweep(promptText.split(/\s+/).filter(Boolean).length);
   };
   /**
    * "Say it again": replays THIS step, prompt first and then its read-aloud

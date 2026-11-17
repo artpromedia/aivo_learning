@@ -1,12 +1,16 @@
 "use client";
 
+import * as React from "react";
 import { Volume2 } from "lucide-react";
+import { useLocale } from "next-intl";
+import { sharedWebStageAudio, speakThroughStageOwner } from "@/components/learner/stage/webMediaPort";
 
 /**
  * Round read-aloud button (Aivo redesign W1 §7.1.2), extracted from
  * LearnerHomeV2 so the Today plan surface reuses the same control instead of
- * duplicating it. Honest by construction: when speech synthesis is
- * unavailable it does nothing louder than silence and never fakes audio state.
+ * duplicating it. Playback goes through the single learner audio owner, so it
+ * never overlaps lesson audio; the playing/unavailable state is the engine's
+ * real one, never faked.
  */
 export function ReadAloudButton({
   label,
@@ -17,23 +21,26 @@ export function ReadAloudButton({
   text: string;
   size?: number;
 }) {
+  const locale = useLocale();
+  const audio = sharedWebStageAudio().audio;
+  const state = React.useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
+  const mine = state.text === text.trim().slice(0, 600);
+  const playing = mine && (state.status === "starting" || state.status === "waiting" || state.status === "playing");
+  const unavailable = mine && state.status === "unavailable";
   return (
     <button
       type="button"
       aria-label={label}
-      onClick={() => {
-        try {
-          window.speechSynthesis?.speak(new SpeechSynthesisUtterance(text));
-        } catch {
-          // Speech synthesis unavailable — silent, never fabricated audio.
-        }
-      }}
+      aria-pressed={playing}
+      data-status={mine ? state.status : "idle"}
+      onClick={() => { if (playing) audio.stop(); else speakThroughStageOwner(text, locale); }}
       className="grid shrink-0 place-items-center rounded-full bg-white"
       style={{
         width: size,
         height: size,
         border: "1.5px solid var(--learner-warm-control-border)",
         fontSize: size >= 64 ? 26 : 19,
+        opacity: unavailable ? 0.6 : 1,
       }}
     >
       <Volume2 aria-hidden className="size-5 text-ink" />

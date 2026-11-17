@@ -1,0 +1,15 @@
+.audio { display: inline-flex; flex-shrink: 0; align-items: center; gap: var(--stage-geometry-gap); }
+.audioButton { display: inline-grid; place-items: center; border-radius: 999px; }
+.audioButton[data-status="playing"] { background: var(--stage-color-accent); color: var(--stage-color-onAccent); }
+.caption { white-space: inherit; }
+.caption mark, .caption[data-emphasis="segment"] { background: color-mix(in srgb, var(--stage-color-accent) 22%, transparent); color: inherit; border-radius: 4px; }
+.status { font-size: var(--stage-type-control); line-height: var(--stage-type-controlLine); min-height: 1lh; overflow-wrap: anywhere; }
+.capture { display: flex; flex-direction: column; gap: var(--stage-geometry-gap); }
+.captureRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--stage-geometry-gap); }
+.recording { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: var(--stage-type-control); }
+.dot { width: 14px; height: 14px; border-radius: 999px; background: var(--stage-color-danger, currentColor); }
+.companion { display: flex; flex-direction: column; gap: var(--stage-geometry-gap); }
+.guidance { font-size: var(--stage-type-body); line-height: var(--stage-type-bodyLine); animation: crossfade var(--stage-motion-panel) var(--stage-motion-easing); overflow-wrap: anywhere; }
+.companionActions { display: flex; flex-wrap: wrap; gap: var(--stage-geometry-gap); }
+@keyframes crossfade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .guidance { animation: none; } }
