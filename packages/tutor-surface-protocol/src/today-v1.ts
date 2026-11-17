@@ -19,7 +19,7 @@ export const TodayTargetSchema = z.discriminatedUnion("kind", [
   target({ kind: z.literal("resume"), tutorId, sessionId: TodayIdSchema }),
   target({ kind: z.literal("lesson"), tutorId, lessonId: TodayIdSchema.optional() }),
   target({ kind: z.literal("assignment"), tutorId, assignmentId: TodayIdSchema, assignmentVersion: z.number().int().positive() }),
-  target({ kind: z.literal("homework"), assignmentId: TodayIdSchema }),
+  target({ kind: z.literal("homework"), assignmentId: TodayIdSchema.optional() }),
   target({ kind: z.literal("holiday"), tutorId, holidayItemId: TodayIdSchema }),
   target({ kind: z.literal("targeted"), tutorId, graphSkillId: TodayIdSchema }),
   target({ kind: z.literal("classwork"), itemId: TodayIdSchema }),

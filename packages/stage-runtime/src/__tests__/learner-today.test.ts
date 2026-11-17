@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TodayTask, TodayTasksVM } from "@aivo/tutor-surface-protocol";
-import { beginTodayRequest, createTodayLaunch, hydrateTodayCache, initialTodayState, missionToToday, reduceToday, resolveTodaySources, selectTodayTasks, todayTargetHref } from "./today.js";
+import { beginTodayRequest, createTodayLaunch, hydrateTodayCache, initialTodayState, missionToToday, reduceToday, resolveTodaySources, selectTodayTasks, todayTargetHref } from "../learner/today.js";
 
 const scope = { accountId: "account", tenantId: "tenant", learnerId: "learner" };
 const now = new Date("2026-11-16T12:00:00Z");
@@ -32,10 +32,13 @@ describe("canonical Today selection", () => {
     expect(todayTargetHref({ kind: "holiday", tutorId, holidayItemId: "h" })).toContain("holidayItem=h");
     expect(todayTargetHref({ kind: "targeted", tutorId, graphSkillId: "g" })).toContain("graphSkillId=g");
   });
-  it("does not reconstruct a homework identity from a due time", () => {
-    const vm = missionToToday({ kind: "homeworkFirst", title: null, tutorSlug: null, resumeSessionId: null, estimatedMinutesRemaining: null, dueAt: now.toISOString() }, now.toISOString(), { lesson: "Lesson", browse: "Browse" });
-    expect(vm.primary).toBeNull();
-    expect(vm.availability).toBe("partial");
+  it("opens the homework collection without reconstructing an assignment identity from a due time", () => {
+    const vm = missionToToday({ kind: "homeworkFirst", title: null, tutorSlug: null, resumeSessionId: null, estimatedMinutesRemaining: null, dueAt: now.toISOString() }, now.toISOString(), { lesson: "Lesson", browse: "Browse", homework: "My work" });
+    expect(vm.primary).toMatchObject({ title: "My work", target: { kind: "homework" }, dueAt: now.toISOString(), state: "ready" });
+    expect(vm.primary!.target).not.toHaveProperty("assignmentId");
+    expect(todayTargetHref(vm.primary!.target)).toBe("/learner/homework");
+    expect(todayTargetHref({ kind: "homework", assignmentId: "real-assignment" })).toBe("/learner/homework/real-assignment");
+    expect(vm.availability).toBe("live");
   });
 });
 

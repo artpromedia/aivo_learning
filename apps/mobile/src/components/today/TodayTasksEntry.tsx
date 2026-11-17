@@ -24,7 +24,7 @@ export function TodayTasksEntry({ scope }: { scope: TodayScope }) {
     stopSpeaking();
     navigate(resolved.intent.screen, { intent: resolved.intent, stageTutor: resolved.intent.params.tutorId });
   };
-  const today = useTodayTasks(scope, { lesson: t("start"), browse: t("browse"), discovery: t("discovery") }, go, todayHintCache);
+  const today = useTodayTasks(scope, { lesson: t("start"), browse: t("browse"), discovery: t("discovery"), homework: t("work") }, go, todayHintCache);
   React.useEffect(() => () => stopSpeaking(), []);
   return <View style={{ flex: 1, minHeight: 0 }}><ClassroomLearnerBanner /><TodayTasks vm={today.vm}
     onActivate={today.activate} onTaskFocus={today.selectTask} onRefresh={today.reload} onChoose={today.choose} choices={today.choices} choiceBusy={today.choiceBusy}

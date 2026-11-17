@@ -24,7 +24,7 @@ export function TodayTasksEntry({ scope, holidayPlans, classroomLiveSessions, le
   const presentation = useLearnerPresentation(scope.learnerId);
   const highContrast = useMediaFlag("(prefers-contrast: more)", false);
   const home = presentation.homePresentation({ narrow: false });
-  const today = useTodayTasks(scope, { lesson: t("start"), browse: t("browse"), discovery: t("discovery") }, (href) => router.push(href), browserTodayCache);
+  const today = useTodayTasks(scope, { lesson: t("start"), browse: t("browse"), discovery: t("discovery"), homework: t("work") }, (href) => router.push(href), browserTodayCache);
   const shown = useRef<string | null>(null);
   useEffect(() => {
     const task = today.vm?.primary;

@@ -10,7 +10,7 @@ import { todayCommandId } from "@/lib/today-command";
 import type { TodayHintCache } from "@/lib/today-cache";
 import { READ_TIMEOUT_MS } from "@/lib/api/wire/timeout";
 
-export function useTodayTasks(scope: TodayScope, labels: { lesson: string; browse: string; discovery: string }, navigate: (href: string, target: TodayTarget) => void, cache?: TodayHintCache) {
+export function useTodayTasks(scope: TodayScope, labels: { lesson: string; browse: string; discovery: string; homework?: string }, navigate: (href: string, target: TodayTarget) => void, cache?: TodayHintCache) {
   const key = todayScopeKey(scope);
   const [state, setState] = useState(() => initialTodayState(scope));
   const current = useRef(state);

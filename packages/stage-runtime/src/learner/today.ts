@@ -15,7 +15,7 @@ export function todayTargetHref(input: TodayTarget): string | null {
     case "resume": return stage(target.tutorId, { resume: target.sessionId });
     case "lesson": return stage(target.tutorId, target.lessonId ? { lessonId: target.lessonId } : {});
     case "assignment": return stage(target.tutorId, { assignmentId: target.assignmentId, assignmentVersion: String(target.assignmentVersion), entrySource: "teacher_assigned" });
-    case "homework": return `/learner/homework/${encodeURIComponent(target.assignmentId)}`;
+    case "homework": return target.assignmentId ? `/learner/homework/${encodeURIComponent(target.assignmentId)}` : "/learner/homework";
     case "holiday": return stage(target.tutorId, { holidayItem: target.holidayItemId });
     case "targeted": return stage(target.tutorId, { graphSkillId: target.graphSkillId });
     case "classwork": return `/learner/classwork/${encodeURIComponent(target.itemId)}`;
@@ -55,7 +55,7 @@ export function missionToToday(input: {
   kind: "continue" | "homeworkFirst" | "start" | "chooseTutor";
   tutorSlug: string | null; resumeSessionId: string | null; lessonId?: string | null;
   title: string | null; estimatedMinutesRemaining: number | null; dueAt: string | null;
-}, asOf: string, labels: { lesson: string; browse: string }): TodayTasksVM {
+}, asOf: string, labels: { lesson: string; browse: string; homework?: string }): TodayTasksVM {
   input = TodayMissionSourceSchema.parse(input);
   let task: TodayTask | null = null;
   if (input.kind === "continue" && input.tutorSlug && input.resumeSessionId) {
@@ -67,6 +67,9 @@ export function missionToToday(input: {
     const parsed = TodayTaskSchema.safeParse({ id: `lesson:${input.tutorSlug}`, title: input.title ?? labels.lesson,
       target: { kind: "lesson", tutorId: input.tutorSlug, ...(input.lessonId ? { lessonId: input.lessonId } : {}) }, state: "ready" });
     if (parsed.success) task = parsed.data;
+  } else if (input.kind === "homeworkFirst") {
+    task = { id: "homework", title: input.title ?? labels.homework ?? labels.lesson, target: { kind: "homework" }, state: "ready",
+      ...(input.dueAt ? { dueAt: input.dueAt } : {}) };
   } else if (input.kind === "chooseTutor") {
     task = { id: "browse", title: labels.browse, target: { kind: "browse" }, state: "ready" };
   }
