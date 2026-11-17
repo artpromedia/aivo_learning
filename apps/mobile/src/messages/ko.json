@@ -1093,6 +1093,86 @@
     }
   },
   "learner": {
+    "recognition": {
+      "ceremony": {
+        "title": "나의 배움",
+        "local": "이 기기에 저장됨; 나중에 동기화돼요",
+        "saving": "학습 내용을 저장하고 있어요.",
+        "resume": "저장을 마치려면 수업으로 돌아가세요.",
+        "pending": "별을 저장하고 있어요",
+        "mastered": "이 학습 목표를 익혔어요.",
+        "practicePending": "연습을 마쳤어요. 학습 증거는 아직 확인 중이에요.",
+        "practice": "연습을 마쳤어요.",
+        "stars": "노력 별: {count}",
+        "xp": "경험치: {count}점",
+        "card": "컬렉션에 지식 카드가 있어요.",
+        "avatar": "컬렉션에 아바타 선택지가 있어요.",
+        "done": "완료",
+        "more": "다른 선택",
+        "review": "복습",
+        "collection": "컬렉션",
+        "receipt": "완료 세부 정보"
+      },
+      "collection": {
+        "title": "내 컬렉션",
+        "empty": "획득한 카드와 아바타 선택지가 여기에 나타나요.",
+        "explorer": "탐험가 모자 잠금 해제",
+        "rainbow": "무지개 머리띠 잠금 해제",
+        "crown": "별 왕관 잠금 해제",
+        "avatar": "아바타 선택지 잠금 해제",
+        "family": "가족이 보낸 메시지: {preset}",
+        "teacher": "선생님이 보낸 메시지: {preset}"
+      },
+      "stamps": {
+        "title": "응원 보내기",
+        "loading": "완료한 세션을 불러오는 중…",
+        "error": "전송하지 못했어요. 같은 메시지를 다시 보내 보세요.",
+        "retry": "다시 시도",
+        "empty": "아직 대상이 되는 완료 세션이 없어요.",
+        "session": "{date}에 완료한 세션",
+        "sent": "메시지를 보냈어요"
+      },
+      "presets": {
+        "kept-going": "계속 노력했어요",
+        "used-a-strategy": "전략을 사용했어요",
+        "great-effort": "정말 노력했어요",
+        "finished-practice": "연습을 마쳤어요"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "단위분수",
+          "body": "전체를 똑같이 나눈 것 중 한 부분이 단위분수예요."
+        },
+        "equal-groups": {
+          "title": "같은 크기의 묶음",
+          "body": "곱셈은 같은 크기의 묶음에 있는 전체 수를 세어요."
+        },
+        "fraction-sums": {
+          "title": "분수의 덧셈",
+          "body": "분모가 같은 분수는 분자를 더해서 계산해요."
+        },
+        "place-value": {
+          "title": "자릿값",
+          "body": "숫자의 값은 수 안에서의 위치에 따라 달라져요."
+        },
+        "central-idea": {
+          "title": "중심 생각",
+          "body": "중심 생각은 글의 중요한 세부 내용을 연결해요."
+        },
+        "claim-evidence": {
+          "title": "주장과 근거",
+          "body": "근거는 글에 나온 사실로 주장을 뒷받침해요."
+        },
+        "narrator-voice": {
+          "title": "서술자의 목소리",
+          "body": "서술자의 관점에 따라 이야기를 전하는 방식이 달라져요."
+        },
+        "context-clues": {
+          "title": "문맥 단서",
+          "body": "주변 낱말이 낯선 낱말을 이해하는 데 도움이 돼요."
+        }
+      }
+    },
     "lesson": {
       "teaching": {
         "fromInterests": "좋아하는 것에서 골랐어요",

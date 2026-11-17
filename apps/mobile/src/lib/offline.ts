@@ -43,6 +43,7 @@ import { purgeLearningExperienceDurableStores } from "@mobile/lib/learning-exper
 import { flushLearningExperienceOfflineOperations } from "@mobile/lib/learning-experience/operationAdapter";
 import { purgeMobileHomeworkScratchpads } from "@mobile/components/homeworkJourney";
 import { purgeTeachingStudioState, setTeachingStudioAccount } from "@mobile/lib/teachingStudioState";
+import { purgeRecognitionMarkers, setRecognitionAccount } from "@mobile/lib/recognitionStorage";
 import { todayHintCache } from "./todayCache";
 
 /**
@@ -67,6 +68,7 @@ export function setDurableAccount(accountId: string | null): void {
   }
   durableAccount = accountId;
   setTeachingStudioAccount(accountId);
+  setRecognitionAccount(accountId);
 }
 
 export function currentDurableAccount(): string | null {
@@ -218,6 +220,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       purgeLearningExperienceDurableStores(accountId),
       purgeMobileHomeworkScratchpads(accountId),
       purgeTeachingStudioState(accountId),
+      purgeRecognitionMarkers(accountId),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );
 }

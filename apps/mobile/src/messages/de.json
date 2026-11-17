@@ -1093,6 +1093,86 @@
     }
   },
   "learner": {
+    "recognition": {
+      "ceremony": {
+        "title": "Dein Lernen",
+        "local": "Auf diesem Gerät gespeichert; wird synchronisiert",
+        "saving": "Deine Arbeit wird gespeichert.",
+        "resume": "Kehre zur Lektion zurück, um das Speichern abzuschließen.",
+        "pending": "Deine Sterne werden gespeichert",
+        "mastered": "Du hast dieses Lernziel gemeistert.",
+        "practicePending": "Du hast die Übung abgeschlossen; die Lernnachweise werden noch geprüft.",
+        "practice": "Du hast die Übung abgeschlossen.",
+        "stars": "Fleißsterne: {count}",
+        "xp": "Erfahrungspunkte: {count}",
+        "card": "Eine Wissenskarte ist in deiner Sammlung.",
+        "avatar": "Eine Avatar-Auswahl ist in deiner Sammlung.",
+        "done": "Fertig",
+        "more": "Weitere Optionen",
+        "review": "Rückblick",
+        "collection": "Sammlung",
+        "receipt": "Abschlussdetails"
+      },
+      "collection": {
+        "title": "Meine Sammlung",
+        "empty": "Hier erscheinen deine verdienten Karten und Avatar-Optionen.",
+        "explorer": "Entdeckerhut freigeschaltet",
+        "rainbow": "Regenbogen-Stirnband freigeschaltet",
+        "crown": "Sternenkrone freigeschaltet",
+        "avatar": "Avatar-Option freigeschaltet",
+        "family": "Eine Nachricht von deiner Familie: {preset}",
+        "teacher": "Eine Nachricht von deiner Lehrkraft: {preset}"
+      },
+      "stamps": {
+        "title": "Ermutigung senden",
+        "loading": "Abgeschlossene Sitzungen werden geladen…",
+        "error": "Das wurde nicht gesendet. Versuche dieselbe Nachricht erneut.",
+        "retry": "Erneut versuchen",
+        "empty": "Noch keine berechtigten abgeschlossenen Sitzungen.",
+        "session": "Sitzung abgeschlossen am {date}",
+        "sent": "Nachricht gesendet"
+      },
+      "presets": {
+        "kept-going": "Drangeblieben",
+        "used-a-strategy": "Eine Strategie genutzt",
+        "great-effort": "Toller Einsatz",
+        "finished-practice": "Übung abgeschlossen"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "Stammbrüche",
+          "body": "Ein gleich großer Teil eines Ganzen ist ein Stammbruch."
+        },
+        "equal-groups": {
+          "title": "Gleich große Gruppen",
+          "body": "Multiplikation zählt die Gesamtzahl in gleich großen Gruppen."
+        },
+        "fraction-sums": {
+          "title": "Brüche addieren",
+          "body": "Bei Brüchen mit gleichem Nenner werden die Zähler addiert."
+        },
+        "place-value": {
+          "title": "Stellenwert",
+          "body": "Der Wert einer Ziffer hängt von ihrer Stelle in der Zahl ab."
+        },
+        "central-idea": {
+          "title": "Zentrale Aussage",
+          "body": "Eine zentrale Aussage verbindet die wichtigen Einzelheiten eines Textes."
+        },
+        "claim-evidence": {
+          "title": "Behauptungen und Belege",
+          "body": "Belege stützen eine Behauptung mit Fakten aus dem Text."
+        },
+        "narrator-voice": {
+          "title": "Erzählstimme",
+          "body": "Die Perspektive der erzählenden Person prägt, wie eine Geschichte erzählt wird."
+        },
+        "context-clues": {
+          "title": "Kontexthinweise",
+          "body": "Benachbarte Wörter können ein unbekanntes Wort erklären."
+        }
+      }
+    },
     "lesson": {
       "teaching": {
         "fromInterests": "passend zu dem, was du magst",

@@ -1093,6 +1093,86 @@
     }
   },
   "learner": {
+    "recognition": {
+      "ceremony": {
+        "title": "Tu aprendizaje",
+        "local": "Guardado en este dispositivo; se sincronizará",
+        "saving": "Guardando tu trabajo.",
+        "resume": "Vuelve a la lección para terminar de guardar.",
+        "pending": "Guardando tus estrellas",
+        "mastered": "Dominaste este objetivo de aprendizaje.",
+        "practicePending": "Terminaste la práctica; aún se están revisando las evidencias de aprendizaje.",
+        "practice": "Terminaste la práctica.",
+        "stars": "Estrellas por esfuerzo: {count}",
+        "xp": "Experiencia: {count} puntos",
+        "card": "Hay una tarjeta de conocimiento en tu colección.",
+        "avatar": "Hay una opción de avatar en tu colección.",
+        "done": "Listo",
+        "more": "Más opciones",
+        "review": "Repasar",
+        "collection": "Colección",
+        "receipt": "Detalles de finalización"
+      },
+      "collection": {
+        "title": "Mi colección",
+        "empty": "Aquí aparecerán tus tarjetas y opciones de avatar obtenidas.",
+        "explorer": "Sombrero de explorador desbloqueado",
+        "rainbow": "Cinta arcoíris desbloqueada",
+        "crown": "Corona de estrellas desbloqueada",
+        "avatar": "Opción de avatar desbloqueada",
+        "family": "Una nota de tu familia: {preset}",
+        "teacher": "Una nota de tu docente: {preset}"
+      },
+      "stamps": {
+        "title": "Enviar ánimo",
+        "loading": "Cargando sesiones completadas…",
+        "error": "No se envió. Vuelve a intentar con la misma nota.",
+        "retry": "Reintentar",
+        "empty": "Aún no hay sesiones completadas que cumplan los requisitos.",
+        "session": "Sesión completada el {date}",
+        "sent": "Nota enviada"
+      },
+      "presets": {
+        "kept-going": "Seguiste adelante",
+        "used-a-strategy": "Usaste una estrategia",
+        "great-effort": "Gran esfuerzo",
+        "finished-practice": "Terminaste la práctica"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "Fracciones unitarias",
+          "body": "Una parte igual de un todo es una fracción unitaria."
+        },
+        "equal-groups": {
+          "title": "Grupos iguales",
+          "body": "La multiplicación cuenta el total de grupos iguales."
+        },
+        "fraction-sums": {
+          "title": "Sumar fracciones",
+          "body": "Las fracciones con el mismo denominador se suman combinando sus numeradores."
+        },
+        "place-value": {
+          "title": "Valor posicional",
+          "body": "El valor de una cifra depende de su posición en un número."
+        },
+        "central-idea": {
+          "title": "Idea central",
+          "body": "Una idea central conecta los detalles importantes de un texto."
+        },
+        "claim-evidence": {
+          "title": "Afirmaciones y evidencias",
+          "body": "Las evidencias respaldan una afirmación con hechos del texto."
+        },
+        "narrator-voice": {
+          "title": "La voz del narrador",
+          "body": "El punto de vista del narrador da forma a cómo se cuenta una historia."
+        },
+        "context-clues": {
+          "title": "Pistas de contexto",
+          "body": "Las palabras cercanas pueden ayudar a explicar una palabra desconocida."
+        }
+      }
+    },
     "lesson": {
       "teaching": {
         "fromInterests": "elegida según lo que te gusta",

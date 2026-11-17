@@ -1093,6 +1093,86 @@
     }
   },
   "learner": {
+    "recognition": {
+      "ceremony": {
+        "title": "あなたの学び",
+        "local": "この端末に保存済みです。後で同期します",
+        "saving": "取り組みを保存しています。",
+        "resume": "保存を完了するにはレッスンに戻ってください。",
+        "pending": "スターを保存しています",
+        "mastered": "この学習目標を習得しました。",
+        "practicePending": "練習が終わりました。学習の記録はまだ確認中です。",
+        "practice": "練習が終わりました。",
+        "stars": "がんばりのスター：{count}",
+        "xp": "経験値：{count}ポイント",
+        "card": "コレクションに知識カードが入りました。",
+        "avatar": "コレクションにアバターの選択肢が入りました。",
+        "done": "完了",
+        "more": "その他の操作",
+        "review": "振り返る",
+        "collection": "コレクション",
+        "receipt": "完了の詳細"
+      },
+      "collection": {
+        "title": "自分のコレクション",
+        "empty": "獲得したカードやアバターの選択肢がここに表示されます。",
+        "explorer": "探検家の帽子を獲得",
+        "rainbow": "虹色のヘッドバンドを獲得",
+        "crown": "星の王冠を獲得",
+        "avatar": "アバターの選択肢を獲得",
+        "family": "家族からのメッセージ：{preset}",
+        "teacher": "先生からのメッセージ：{preset}"
+      },
+      "stamps": {
+        "title": "励ましを送る",
+        "loading": "完了したセッションを読み込み中…",
+        "error": "送信できませんでした。同じメッセージでもう一度お試しください。",
+        "retry": "再試行",
+        "empty": "対象になる完了済みセッションはまだありません。",
+        "session": "{date}に完了したセッション",
+        "sent": "メッセージを送信しました"
+      },
+      "presets": {
+        "kept-going": "あきらめずに続けたね",
+        "used-a-strategy": "作戦を使ったね",
+        "great-effort": "よくがんばったね",
+        "finished-practice": "練習が終わったね"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "単位分数",
+          "body": "全体を等しく分けたうちの一つが単位分数です。"
+        },
+        "equal-groups": {
+          "title": "同じ数のグループ",
+          "body": "かけ算は同じ数ずつのグループの合計を求めます。"
+        },
+        "fraction-sums": {
+          "title": "分数の足し算",
+          "body": "分母が同じ分数は分子を足して計算します。"
+        },
+        "place-value": {
+          "title": "位の値",
+          "body": "数字の値は数の中の位置によって変わります。"
+        },
+        "central-idea": {
+          "title": "中心となる考え",
+          "body": "中心となる考えは文章の大切な内容を結びつけます。"
+        },
+        "claim-evidence": {
+          "title": "主張と根拠",
+          "body": "根拠は文章中の事実を使って主張を支えます。"
+        },
+        "narrator-voice": {
+          "title": "語り手の声",
+          "body": "語り手の視点によって物語の伝え方が変わります。"
+        },
+        "context-clues": {
+          "title": "文脈の手がかり",
+          "body": "近くの言葉が知らない言葉を理解する手がかりになります。"
+        }
+      }
+    },
     "lesson": {
       "teaching": {
         "fromInterests": "すきなものからえらんだよ",

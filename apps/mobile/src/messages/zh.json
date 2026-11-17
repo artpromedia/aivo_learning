@@ -1093,6 +1093,86 @@
     }
   },
   "learner": {
+    "recognition": {
+      "ceremony": {
+        "title": "你的学习",
+        "local": "已保存在此设备上；稍后将同步",
+        "saving": "正在保存你的学习内容。",
+        "resume": "请返回课程以完成保存。",
+        "pending": "正在保存你的星星",
+        "mastered": "你已掌握这个学习目标。",
+        "practicePending": "你已完成练习；学习证据仍在核查中。",
+        "practice": "你已完成练习。",
+        "stars": "努力之星：{count}",
+        "xp": "经验值：{count}点",
+        "card": "你的收藏中有一张知识卡。",
+        "avatar": "你的收藏中有一个头像选项。",
+        "done": "完成",
+        "more": "更多选项",
+        "review": "复习",
+        "collection": "收藏",
+        "receipt": "完成详情"
+      },
+      "collection": {
+        "title": "我的收藏",
+        "empty": "你获得的卡片和头像选项会显示在这里。",
+        "explorer": "已解锁探险家帽子",
+        "rainbow": "已解锁彩虹发带",
+        "crown": "已解锁星星王冠",
+        "avatar": "已解锁头像选项",
+        "family": "来自家人的留言：{preset}",
+        "teacher": "来自老师的留言：{preset}"
+      },
+      "stamps": {
+        "title": "发送鼓励",
+        "loading": "正在加载已完成的学习记录…",
+        "error": "未能发送。请重试发送同一条留言。",
+        "retry": "重试",
+        "empty": "暂无符合条件的已完成学习记录。",
+        "session": "于{date}完成的学习",
+        "sent": "留言已发送"
+      },
+      "presets": {
+        "kept-going": "坚持下来了",
+        "used-a-strategy": "运用了策略",
+        "great-effort": "非常努力",
+        "finished-practice": "完成了练习"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "单位分数",
+          "body": "把整体平均分成若干份，其中的一份就是单位分数。"
+        },
+        "equal-groups": {
+          "title": "相等的组",
+          "body": "乘法可以计算每组数量相同时的总数。"
+        },
+        "fraction-sums": {
+          "title": "分数加法",
+          "body": "分母相同的分数相加时，将分子相加。"
+        },
+        "place-value": {
+          "title": "数位值",
+          "body": "一个数字的值取决于它在数中的位置。"
+        },
+        "central-idea": {
+          "title": "中心思想",
+          "body": "中心思想将文章中的重要细节联系起来。"
+        },
+        "claim-evidence": {
+          "title": "观点与证据",
+          "body": "证据用文中的事实支持观点。"
+        },
+        "narrator-voice": {
+          "title": "叙述者的声音",
+          "body": "叙述者的视角会影响故事的讲述方式。"
+        },
+        "context-clues": {
+          "title": "上下文线索",
+          "body": "附近的词语可以帮助理解陌生的词语。"
+        }
+      }
+    },
     "lesson": {
       "teaching": {
         "fromInterests": "根据你喜欢的东西挑选",
