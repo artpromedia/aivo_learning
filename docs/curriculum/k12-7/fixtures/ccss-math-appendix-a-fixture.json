@@ -1,0 +1,62 @@
+{
+  "kind": "aivo.k12-framework-retrieval-fixture/1",
+  "framework": "CCSS-Math-Appendix-A",
+  "title": "Common Core State Standards for Mathematics — Appendix A: Designing High School Mathematics Courses based on the Common Core State Standards",
+  "authority": {
+    "jurisdiction": "US",
+    "framework": "CCSS-M",
+    "publisher": "Common Core State Standards Initiative (NGA Center / CCSSO)",
+    "officialPortalUrl": "https://www.thecorestandards.org/Math/"
+  },
+  "retrieved": false,
+  "fixtureLabel": "LABELLED_UNRETRIEVED_SOURCE_FIXTURE",
+  "note": "Official Appendix A source retrieval failed under the environment's non-interactive HTTP client without solving anti-bot challenges or substituting unofficial mirrors. Per K12-7 convention, no course, unit, split, (+) status, or page/table assignment is invented here; entries below remain empty until an authorized official Appendix A document is retrieved.",
+  "retrievalAttempt": {
+    "attemptedAt": "2026-11-17T02:25:21Z",
+    "client": "curl",
+    "probes": [
+      {
+        "url": "https://www.thecorestandards.org/Math/",
+        "status": 511,
+        "detail": "HTTP/2 511 Network Authentication Required with set-cookie pow_nc=... and retry-after: 5 (automated proof-of-work anti-bot gate; not solved per non-bypass policy)"
+      },
+      {
+        "url": "https://www.thecorestandards.org/read-the-standards/",
+        "status": 511,
+        "detail": "HTTP/2 511 Network Authentication Required with set-cookie pow_nc=... and retry-after: 5 (automated proof-of-work anti-bot gate; not solved per non-bypass policy)"
+      },
+      {
+        "url": "https://www.thecorestandards.org/assets/CCSSI_Mathematics_Appendix_A.pdf",
+        "status": 301,
+        "redirectTarget": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+        "redirectStatus": 200,
+        "detail": "Redirects to the main CCSS Mathematics Standards PDF (K-12 standards text), which does not contain Appendix A pathway/unit tables"
+      },
+      {
+        "url": "https://www.thecorestandards.org/wp-content/uploads/Math_Appendix_A.pdf",
+        "status": 404,
+        "detail": "HTTP/2 404 Not Found"
+      },
+      {
+        "url": "https://www.thecorestandards.org/wp-content/uploads/2023/09/CCSSI_Mathematics_Appendix_A.pdf",
+        "status": 404,
+        "detail": "HTTP/2 404 Not Found"
+      },
+      {
+        "url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Appendix_A.pdf",
+        "status": 404,
+        "detail": "HTTP/2 404 Not Found"
+      },
+      {
+        "url": "https://corestandards.org/wp-content/uploads/2023/09/Mathematics_Appendix_A.pdf",
+        "status": 404,
+        "detail": "HTTP/2 404 Not Found"
+      }
+    ]
+  },
+  "pathways": [
+    "Traditional (Algebra I, Geometry, Algebra II)",
+    "Integrated (Mathematics I, Mathematics II, Mathematics III)"
+  ],
+  "mappings": {}
+}

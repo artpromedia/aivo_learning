@@ -264,6 +264,8 @@
     "k12:measurement-scope:check": "pnpm --dir services/assessment-svc exec tsx ../../scripts/curriculum/k12-7-measurement-scope.mjs --check",
     "k12:fixtures": "pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-sequence-fixtures.mjs",
     "k12:fixtures:check": "pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-sequence-fixtures.mjs --check",
+    "k12:hs-math-courses": "node scripts/curriculum/k12-7-hs-math-course-inventory.mjs",
+    "k12:hs-math-courses:check": "node scripts/curriculum/k12-7-hs-math-course-inventory.mjs --check",
     "k12:test": "node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs",
     "audit:serving-coverage-sync": "node scripts/ci/check-serving-coverage-sync.mjs",
     "assessment:bank:candidates": "pnpm --filter @aivo/assessment-svc exec tsx scripts/generate-bank-candidates.ts",
