@@ -39,8 +39,8 @@
     "prepare": "tsc",
     "test": "vitest run",
     "api:dump": "node scripts/dump-openapi.mjs",
-    "api:generate": "pnpm run api:dump && openapi-typescript openapi/learning-svc.json -o src/learning-svc.ts && openapi-typescript openapi/iep-svc.json -o src/iep-svc.ts && openapi-typescript openapi/identity-svc.json -o src/identity-svc.ts && openapi-typescript openapi/family-svc.json -o src/family-svc.ts && openapi-typescript openapi/admin-svc.json -o src/admin-svc.ts && openapi-typescript openapi/tutor-svc.json -o src/tutor-svc.ts && openapi-typescript openapi/billing-svc.json -o src/billing-svc.ts && openapi-typescript openapi/comms-svc.json -o src/comms-svc.ts",
-    "api:check": "pnpm run api:generate && node scripts/check-generated.mjs openapi src/learning-svc.ts src/iep-svc.ts src/identity-svc.ts src/family-svc.ts src/admin-svc.ts src/tutor-svc.ts src/billing-svc.ts src/comms-svc.ts"
+    "api:generate": "pnpm run api:dump && openapi-typescript openapi/iep-svc.json -o src/iep-svc.ts && openapi-typescript openapi/identity-svc.json -o src/identity-svc.ts && openapi-typescript openapi/family-svc.json -o src/family-svc.ts && openapi-typescript openapi/admin-svc.json -o src/admin-svc.ts && openapi-typescript openapi/tutor-svc.json -o src/tutor-svc.ts && openapi-typescript openapi/billing-svc.json -o src/billing-svc.ts && openapi-typescript openapi/comms-svc.json -o src/comms-svc.ts",
+    "api:check": "pnpm run api:generate && node scripts/check-generated.mjs openapi src/iep-svc.ts src/identity-svc.ts src/family-svc.ts src/admin-svc.ts src/tutor-svc.ts src/billing-svc.ts src/comms-svc.ts"
   },
   "dependencies": {
     "zod": "^3.24.1"

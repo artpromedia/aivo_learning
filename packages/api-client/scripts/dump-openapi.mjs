@@ -39,10 +39,6 @@ const REPO_ROOT = path.resolve(HERE, "..", "..", "..");
 
 const SERVICES = [
   {
-    name: "learning-svc",
-    modulePath: path.join(REPO_ROOT, "services", "learning-svc", "dist", "index.js"),
-  },
-  {
     name: "iep-svc",
     // Imports the BUILT service (tsc output) — `pnpm --filter @aivo/iep-svc
     // build` must have run first, same precondition the README states for

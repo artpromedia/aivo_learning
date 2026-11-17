@@ -37,7 +37,7 @@ import { extractAuth } from "../lib/tenant.js";
 import { requireLearnerRelationshipAccess } from "../lib/learning-experience.js";
 import { contentFactsFor, taskSupportBindingEnabled } from "../services/task-support/runtime.js";
 
-const LOOSE = { type: "object", properties: {}, additionalProperties: true } as const;
+const LOOSE = { type: "object", additionalProperties: true } as const;
 const GRADE_BANDS = new Set(["K-2", "3-5", "6-8", "9-12"]);
 
 export function registerTaskSupportRoutes(app: FastifyInstance, db: any): void {
