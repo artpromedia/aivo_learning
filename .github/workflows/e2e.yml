@@ -612,6 +612,9 @@ jobs:
       - name: Install root (lockfile-pinned — the launcher runs the services from source)
         run: pnpm install --frozen-lockfile
 
+      - name: Build learner-stage browser dependencies
+        run: pnpm --filter '@aivo/web^...' build
+
       - name: Learning loop — real services (blocking)
         run: pnpm e2e:learning-loop
 

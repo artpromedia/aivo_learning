@@ -76,7 +76,7 @@ import { StepVisualView } from "./StepVisualView";
 import { WorkedModelView } from "./WorkedModelView";
 import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
-import { StageScratchpad } from "../stage/StageScratchpad";
+import { StageScratchpad } from "../stage/DeferredScratchpad";
 import { SupportTray } from "./SupportTray";
 import { RepresentationControls } from "./RepresentationControls";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";

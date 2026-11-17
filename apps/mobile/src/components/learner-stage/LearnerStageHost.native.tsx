@@ -7,7 +7,6 @@ import { RADIUS } from "@mobile/theme";
 import type { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { LearnerStageFrame } from "./LearnerStageFrame.native";
 import { StageAction } from "./StageAction.native";
-import { SpatialWorkspaceNative } from "./SpatialWorkspaceNative";
 import { resolveCapturePolicy, stageAudioGuidance } from "@aivo/stage-runtime/learner";
 import { readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { getStageSpeechCapabilities, type StageSpeechCapabilities } from "@/lib/api/stage-speech";
@@ -15,6 +14,12 @@ import { StageAudioButtonNative, StageAudioStatusNative, StageCaptionNative, Sta
 import { CompanionGuidanceNative } from "./CompanionGuidanceNative";
 import { bindStageSpeechRoutes } from "./nativeMediaPort";
 import { ScaffoldCoach } from "./ScaffoldCoach.native";
+
+function SpatialWorkspaceNative(props: React.ComponentProps<typeof import("./SpatialWorkspaceNative").SpatialWorkspaceNative>) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { SpatialWorkspaceNative: Workspace } = require("./SpatialWorkspaceNative") as typeof import("./SpatialWorkspaceNative");
+  return <Workspace {...props} />;
+}
 
 const ExtensionSlots = React.createContext<LearnerStageExtensionSlots<React.ReactNode>>({});
 const WorkspaceFocus = React.createContext<React.RefObject<View | null> | null>(null);

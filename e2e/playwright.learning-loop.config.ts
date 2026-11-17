@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 /**
  * LEARNING LOOP config (IX02).
  *
- * Runs ONLY tests/learning-loop.e2e.spec.ts: the product promise walked
+ * Runs the baseline learning-loop and learner-stage-v1 browser specs: the product promise walked
  * end-to-end against the real services — the golden-journey baseline stack
  * (utils/baseline-stack/launcher.ts) extended with engagement-svc (BX04) and
  * a LOCAL ai-svc double (fake generator, model "aivo-educore") — one shared
@@ -23,7 +23,9 @@ process.env.E2E_LEARNING_LOOP_STACK ??= "1";
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /learning-loop\.e2e\.spec\.ts/,
+  outputDir: "./test-results/learning-loop",
+  testMatch: ["learning-loop.e2e.spec.ts", "learning-loop/learner-stage-v1.e2e.spec.ts"],
+  use: { launchOptions: process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {} },
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,

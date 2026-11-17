@@ -1,27 +1,30 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import { interestSlugForTeachingVariant, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type AnswerRequest, type AnswerResponse, type AnswerReveal, type ClientLesson, type ClientStep, type RenderProfile, type ResponseMethod, type TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
-import { CodeGrid } from "../stage/CodeGrid";
-import { InkPanel } from "../stage/InkPanel";
-import { RhythmPads } from "../stage/RhythmPads";
-import { StageScene } from "../stage/StageScene";
 import { BandActivity, isWebBandActivityKind } from "../stage/band";
 import { ScienceActivity } from "../stage/band/science";
 import { ChoiceGrid } from "./ChoiceGrid";
 import { IntakePanel } from "./IntakePanel";
 import { MovePanel } from "./MovePanel";
 import { OrderList } from "./OrderList";
-import { SpeakPanel } from "./SpeakPanel";
 import { TeachPanel } from "./TeachPanel";
-import { getTeachingStudioForSegment } from "./teaching/domains/registry";
-import { ServerCursorBridge } from "./teaching/ServerCursorBridge";
+
 import { UnknownActivityFallback } from "./UnknownActivityFallback";
 import { WelcomeCard } from "./WelcomeCard";
+
+const CodeGrid = dynamic(() => import("../stage/CodeGrid").then((module) => module.CodeGrid), { ssr: false });
+const InkPanel = dynamic(() => import("../stage/InkPanel").then((module) => module.InkPanel), { ssr: false });
+const RhythmPads = dynamic(() => import("../stage/RhythmPads").then((module) => module.RhythmPads), { ssr: false });
+const StageScene = dynamic(() => import("../stage/StageScene").then((module) => module.StageScene), { ssr: false });
+const SpeakPanel = dynamic(() => import("./SpeakPanel").then((module) => module.SpeakPanel), { ssr: false });
+
+const DeferredTeachingStudio = React.lazy(() => import("./DeferredTeachingStudio").then((module) => ({ default: module.DeferredTeachingStudio })));
 
 export interface StepActivityProps {
   /** The WIRE step (`projectLessonForClient`): no key, no scene scoring rule. */
@@ -207,49 +210,8 @@ export function StepActivity({
           placementDeferred={placementDeferred}
         />
       );
-    case "teach":
-      // teaching-segment/v1: a renderable demonstration mounts the studio;
-      // anything else (absent, unknown kind) keeps the authored chunks. A
-      // server teaching-program step (teaching-program/v1 `teachingModel`)
-      // keeps its own worked-model player in TeachPanel, so the
-      // demonstration is never shown twice.
-      if (!step.teachingModel && isRenderableTeachingSegment(step.teaching)) {
-        const Studio = getTeachingStudioForSegment(step.teaching);
-        if (Studio) {
-          const cursorKey = sessionId ? `aivo.teaching.${sessionId}.${step.id}` : null;
-          // teaching-runtime/v1: the server's picture (its pick or the
-          // learner's saved choice) wins over the client-side interest read.
-          const serverPicture = teaching?.teachingVariant ?? null;
-          const interestSlug = serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : (teachingInterest ?? null);
-          return (
-          <ServerCursorBridge
-            cursorKey={cursorKey}
-            stepId={step.id}
-            segmentId={step.teaching.segmentId ?? null}
-            serverCursor={teaching?.teachingCursor}
-            serverVariant={serverPicture}
-            onTeachingEvent={onTeachingEvent}
-          >
-          <Studio
-            segment={step.teaching}
-            tutor={tutor}
-            interestSlug={interestSlug}
-            teachingVariantSource={serverPicture?.source}
-            serverVariant={serverPicture?.variantId}
-            allowPictureChange={!hidePicturePicker}
-            largeText={largeText}
-            reducedMotion={!!reducedMotion || !!renderProfile?.reducedMotion}
-            awaitingNext={awaitingNext}
-            cursorKey={cursorKey}
-            onSpeak={speak ? (text) => speak(text) : undefined}
-            onDone={() => void onAnswer({ acknowledged: true }, pickMode)}
-          />
-          </ServerCursorBridge>
-          );
-        }
-      }
-      return (
-        <TeachPanel
+    case "teach": {
+      const fallback = (<TeachPanel
           step={step}
           tutor={tutor}
           chunking={!!renderProfile?.chunking}
@@ -257,8 +219,25 @@ export function StepActivity({
           awaitingNext={awaitingNext}
           onSpeak={speak ? (text) => speak(text) : undefined}
           onDone={() => void onAnswer({ acknowledged: true }, pickMode)}
-        />
-      );
+        />);
+      if (!step.teachingModel && isRenderableTeachingSegment(step.teaching)) {
+        const cursorKey = sessionId ? `aivo.teaching.${sessionId}.${step.id}` : null;
+        const serverPicture = teaching?.teachingVariant ?? null;
+        const interestSlug = serverPicture ? interestSlugForTeachingVariant(serverPicture.variantId) : (teachingInterest ?? null);
+        return <React.Suspense fallback={null}><DeferredTeachingStudio
+          fallback={fallback}
+          bridge={{ cursorKey, stepId: step.id, segmentId: step.teaching.segmentId ?? null, serverCursor: teaching?.teachingCursor, serverVariant: serverPicture, onTeachingEvent }}
+          segment={step.teaching} tutor={tutor} interestSlug={interestSlug}
+          teachingVariantSource={serverPicture?.source} serverVariant={serverPicture?.variantId}
+          allowPictureChange={!hidePicturePicker} largeText={largeText}
+          reducedMotion={!!reducedMotion || !!renderProfile?.reducedMotion}
+          awaitingNext={awaitingNext} cursorKey={cursorKey}
+          onSpeak={speak ? (text) => speak(text) : undefined}
+          onDone={() => void onAnswer({ acknowledged: true }, pickMode)}
+        /></React.Suspense>;
+      }
+      return fallback;
+    }
     case "checkin":
     case "reflect":
       return (

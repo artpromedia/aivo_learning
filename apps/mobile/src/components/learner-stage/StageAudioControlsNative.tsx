@@ -36,7 +36,7 @@ export function useNativeStageMedia(createPort: (recorder: () => NativeRecorder 
   return { ...media, assistive };
 }
 const useAudio = (audio: StageAudioController) => React.useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
-const useCapture = (capture: StageCaptureController) => React.useSyncExternalStore(capture.subscribe, capture.getSnapshot, capture.getSnapshot);
+export const useCapture = (capture: StageCaptureController) => React.useSyncExternalStore(capture.subscribe, capture.getSnapshot, capture.getSnapshot);
 
 export function StageAudioButtonNative({ audio, stage, guidance, preferences, minimumTarget, context, actionId = "stage-audio-replay" }: { audio: StageAudioController; stage: StageIdentity | null; guidance: AudioGuidance | null; preferences: StagePreferences; minimumTarget?: number; context?: Omit<AudioPlayContext, "explicit">; actionId?: string }) {
   const t = useTranslations("stageAudio");
@@ -67,23 +67,8 @@ export function StageAudioStatusNative({ audio, style }: { audio: StageAudioCont
   const message = kind === "waiting" ? t("waiting") : kind === "unavailable" ? t("unavailable") : kind === "start-timeout" ? t("startTimeout") : kind === "paused" && state.status === "paused" ? t("paused") : kind === "restricted" ? t("restricted") : "";
   return <Text style={style} testID="stage-audio-status" accessibilityLiveRegion="polite">{message}</Text>;
 }
-const REASON_KEY: Partial<Record<CaptureReason, string>> = { "permission-denied": "captureDenied", "no-microphone": "captureNoMic", "no-consent": "captureNoConsent", revoked: "captureNoConsent", offline: "captureOffline", "service-unavailable": "captureService", "policy-unavailable": "captureService", construct: "captureConstruct" };
-export function StageSpeechCaptureNative({ capture, stage, policy, surfaceId, preferences, minimumTarget, style, onEvidence }: { capture: StageCaptureController; stage: StageIdentity; policy: CapturePolicy; surfaceId: string; preferences: StagePreferences; minimumTarget?: number; style: object; onEvidence: (submission: NonNullable<ReturnType<StageCaptureController["takeEvidence"]>>) => void }) {
-  const t = useTranslations("stageAudio");
-  const state = useCapture(capture);
-  React.useEffect(() => { capture.reset(stage); }, [capture, stage]);
-  const unavailable = state.status === "unavailable" || policy.kind === "disabled";
-  const reason = state.status === "unavailable" ? state.reason : policy.kind === "disabled" ? policy.reason : null;
-  const message = unavailable ? `${t(REASON_KEY[reason ?? "interrupted"] ?? "captureUnavailable")} ${t("captureFallback")}`
-    : state.status === "requesting-permission" ? t("requesting") : state.status === "processing" ? t("processing") : state.status === "review" ? (state.transcript ? t("review", { text: state.transcript }) : t("reviewNoText")) : state.status === "cancelled" ? t("cancelled") : "";
-  const action = (id: string, label: string, onPress: () => void | Promise<void>, primary = false, disabled = false) => <StageAction actionId={id} label={label} primary={primary} disabled={disabled} preferences={preferences} minimumTarget={minimumTarget} onPress={onPress}>{label}</StageAction>;
-  return <View testID="stage-speech-capture" accessibilityValue={{ text: unavailable ? "unavailable" : state.status }} style={{ gap: T.geometry.gap }}>
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: T.geometry.gap, alignItems: "center" }}>
-      {["idle", "cancelled", "unavailable", "submitted"].includes(state.status) && action("stage-record", t("record"), () => capture.record(stage, policy), true, policy.kind === "disabled" || state.status === "submitted")}
-      {state.status === "recording" && <><Text testID="stage-recording-indicator" style={[style, { fontWeight: "700" }]}>● {t("recording")}</Text>{action("stage-record-stop", t("stopRecording"), () => capture.stop(), true)}</>}
-      {["requesting-permission", "recording", "processing"].includes(state.status) && action("stage-record-cancel", t("cancel"), () => capture.cancel())}
-      {state.status === "review" && <>{action("stage-record-use", t("useRecording"), () => { const submission = capture.takeEvidence(surfaceId); if (submission) onEvidence(submission); }, true)}{action("stage-record-again", t("recordAgain"), () => capture.cancel())}</>}
-    </View>
-    <Text style={style} accessibilityLiveRegion="polite">{message}</Text>
-  </View>;
+export function StageSpeechCaptureNative(props: React.ComponentProps<typeof import("./StageSpeechCaptureNative").StageSpeechCaptureNative>) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { StageSpeechCaptureNative: Capture } = require("./StageSpeechCaptureNative") as typeof import("./StageSpeechCaptureNative");
+  return <Capture {...props} />;
 }

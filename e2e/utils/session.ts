@@ -78,6 +78,10 @@ function sealSession(payload: unknown): string {
   return `${header}.${body}.${sig}`;
 }
 
+export function mintTokenCookie(userId: string, tenantId: string, accessToken: string): string {
+  return `aivo_session=${sealSession({ userId, tenantId, role: "learner", accessToken })}`;
+}
+
 export function mintCookie(role: Role, userId: string = SEEDED[role], name?: string): string {
   return `aivo_session=${sealSession({ userId, role, ...(name ? { name } : {}) })}`;
 }

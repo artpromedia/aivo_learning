@@ -3,8 +3,10 @@ import { useTranslations } from "next-intl";
 import { stageInputKind, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
 import type { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { StageAction } from "./StageAction";
-import { SpatialWorkspace } from "./SpatialWorkspace";
+import dynamic from "next/dynamic";
 import styles from "./LearnerStageHost.module.css";
+
+const SpatialWorkspace = dynamic(() => import("./SpatialWorkspace").then((module) => module.SpatialWorkspace), { ssr: false });
 
 export const ExtensionSlots = React.createContext<LearnerStageExtensionSlots<React.ReactNode>>({});
 export function LearnerStageWorkspace({ authority, minimumTarget }: { authority: ReturnType<typeof useLessonSession>; minimumTarget?: number }) {

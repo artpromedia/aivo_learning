@@ -34,7 +34,7 @@ export function LearnerStageHost({ extensions = {}, ...props }: LessonShellClien
     const locale = opts?.lang && /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(opts.lang) ? opts.lang : guidance[0]?.segment.locale ?? "en";
     media.audio.play(stage, authored ?? { cueId: "support", segment: { id: "support", locale, text: value, captionText: value, source: "tts" }, availability: permitted ? "manual" : "restricted", a11yLabel: value.slice(0, 300) }, { ...context, explicit: true });
   }, [media]);
-  const useSession = React.useCallback((options: Parameters<typeof useLearnerStageSession>[0]) => useLearnerStageSession({ ...options, stageSpeak }), [stageSpeak]);
+  const useSession = React.useMemo(() => function useStageSession(options: Parameters<typeof useLearnerStageSession>[0]) { return useLearnerStageSession({ ...options, stageSpeak }); }, [stageSpeak]);
   const value = React.useMemo(() => ({ media, consented: props.realSpeechCapture === true, binding }), [media, props.realSpeechCapture]);
   return <StageMediaContext.Provider value={value}><ExtensionSlots.Provider value={extensions}><LessonShellClient {...props} useSession={useSession} StageFrame={LearnerStageHostFrame} /></ExtensionSlots.Provider></StageMediaContext.Provider>;
 }

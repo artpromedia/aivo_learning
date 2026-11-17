@@ -49,7 +49,7 @@ import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueSto
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
-import { StageScratchpadNative } from "@mobile/components/learner-stage/StageScratchpadNative";
+import { StageScratchpadNative } from "@mobile/components/learner-stage/DeferredScratchpadNative";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";

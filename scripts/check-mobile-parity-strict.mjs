@@ -54,6 +54,7 @@
  *   .sweep/findings-check-mobile-parity-strict.json.
  */
 import fs from "node:fs";
+import { stageParityFindings } from "./learner-stage-guardrails.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -796,7 +797,7 @@ function isReadShaped(method) {
 // ---------------------------------------------------------------------------
 // Findings collector.
 // ---------------------------------------------------------------------------
-const findings = [];
+const findings = stageParityFindings();
 function pushFinding(severity, file, line, message, evidence) {
   findings.push({
     severity,

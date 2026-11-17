@@ -45,7 +45,8 @@ describe("stage audio controls", () => {
     const policy = { kind: "enabled" as const, purpose: "assessed-speech" as const, locale: "en", policyVersion: "v" };
     wrap(<StageSpeechCapture capture={capture} stage={stage} policy={policy} surfaceId="say" onEvidence={vi.fn()} />);
     expect(p.begin).not.toHaveBeenCalled();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Record" })); });
+    const record = await screen.findByRole("button", { name: "Record" });
+    await act(async () => { fireEvent.click(record); });
     expect(p.begin).toHaveBeenCalledTimes(1);
     const captureId = (p.begin.mock.calls[0] as unknown[])[1] as string;
     p.emit({ type: "CAPTURE_STATE", stage, captureId, state: "recording" });
@@ -56,10 +57,10 @@ describe("stage audio controls", () => {
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByRole("status").textContent).toContain("The microphone is turned off for Aivo. You can tap or type your answer instead.");
   });
-  it("disabled policy shows the honest unavailable state without a microphone request", () => {
+  it("disabled policy shows the honest unavailable state without a microphone request", async () => {
     const p = port(); const capture = createStageCapture({ port: p.media, clock, newCommandId: () => "cmd" });
     wrap(<StageSpeechCapture capture={capture} stage={stage} policy={{ kind: "disabled", reason: "no-consent" }} surfaceId="say" onEvidence={vi.fn()} />);
-    expect((screen.getByRole("button", { name: "Record" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((await screen.findByRole("button", { name: "Record" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole("status").textContent).toContain("Recording isn't turned on for you.");
     expect(p.begin).not.toHaveBeenCalled();
   });
