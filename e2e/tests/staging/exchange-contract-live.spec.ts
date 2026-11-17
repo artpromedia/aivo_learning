@@ -419,10 +419,26 @@ test.describe("learner-memory", () => {
         });
         await expect(page.getByRole("button", { name: /E2ELearnerB/ })).toBeVisible();
 
-        await page.getByRole("button", { name: /E2ELearnerA/ }).click();
-        await expect(page, `[${journey}] choosing learner must navigate to /signin/learner`).toHaveURL(
+        // The tile is server-rendered and visible before React attaches its
+        // handler, so a click that lands in that window does nothing (first
+        // staging run: clicked ~0.1 s after the document arrived, ~0.3 s
+        // before the page's first client fetch; no navigation in 15 s).
+        // Click until the navigation happens. A click only counts once the
+        // handler runs, and after the navigation the tile is gone.
+        await expect(async () => {
+          if (!/\/signin\/learner/.test(page.url())) {
+            await page.getByRole("button", { name: /E2ELearnerA/ }).click({ timeout: 5_000 });
+          }
+          await expect(page).toHaveURL(/\/signin\/learner/, { timeout: 5_000 });
+        }, `[${journey}] choosing learner must navigate to /signin/learner`).toPass({ timeout: 30_000 });
+        // The learner sign-in must hold for a signed-in parent, not flash by
+        // on the way to /parent/home: the PIN pad renders and the URL stays.
+        await expect(
+          page.getByRole("button", { name: "5", exact: true }),
+          `[${journey}] a signed-in parent must be served the learner PIN pad`,
+        ).toBeVisible({ timeout: 15_000 });
+        await expect(page, `[${journey}] /signin/learner must not redirect a signed-in parent`).toHaveURL(
           /\/signin\/learner/,
-          { timeout: 15_000 },
         );
 
         const rawMemory = await page.evaluate(

@@ -14,7 +14,14 @@ export const dynamic = "force-dynamic";
 
 export default async function LearnerSigninPage() {
   const user = await getCurrentUser();
-  if (user) redirect(roleHome(user.role));
+  // A signed-in LEARNER has nothing to do here and goes to the learner home.
+  // A signed-in ADULT stays: the context chooser's learner tile ("Continue to
+  // the learner sign-in") sends a parent here to hand the device to a learner
+  // at the tile + PIN gate, which is why redirectForwardIfSignedIn
+  // (lib/auth/route-guard.ts) is deliberately not applied to this route.
+  // Redirecting every signed-in user bounced that parent to /parent/home, so
+  // the tile never reached the screen it names.
+  if (user?.role === "learner") redirect(roleHome(user.role));
 
   const t = await getTranslations("auth.profile");
   // Real per-device learner-profile registry (F-07): the httpOnly device cookie remembers which
