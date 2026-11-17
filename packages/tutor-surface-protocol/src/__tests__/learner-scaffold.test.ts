@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, LEARNER_FRACTION_WALKTHROUGH } from "../learner-stage-fixtures.js";
+import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema } from "../learner-stage-v1.js";
+
+describe("adaptation fixtures", () => {
+  it.each(LEARNER_ADAPTATION_SNAPSHOTS)("parses snapshot $ref.problemId", (snapshot) => {
+    expect(LearnerSnapshotV1Schema.parse(snapshot)).toEqual(snapshot);
+  });
+  it.each(LEARNER_ADAPTATION_PATCHES)("parses patch $patchId", (patch) => {
+    expect(ScaffoldPatchV1Schema.parse(patch)).toEqual(patch);
+  });
+  it.each([...LEARNER_ADAPTATION_SNAPSHOTS, ...LEARNER_ADAPTATION_PATCHES])("isolates public copy %#", (fixture) => {
+    const json = JSON.stringify(fixture);
+    expect(json).not.toMatch(/"correct"|"answerKey"|"expectedAnswer"|"rubric"|<[^>]+>/i);
+    const copy = [
+      ...(fixture.prompt ?? []).map((cue) => cue.text),
+      ...("walkthrough" in fixture ? fixture.walkthrough ?? [] : []).map((step) => step.cue.text),
+      ...(fixture.workspace?.kind === "choices" ? fixture.workspace.options.map((option) => option.label) : []),
+    ];
+    for (const text of copy) expect(text).not.toMatch(/correct\s*(?:index|answer)|answer\s*key|option:[01]|<|>/i);
+  });
+  it("requires advancing revisions, explicit maps, and unique authored steps", () => {
+    const patch = LEARNER_FRACTION_WALKTHROUGH;
+    for (const invalid of [
+      { ...patch, revision: patch.baseRevision }, { ...patch, draftPolicy: "map" },
+      { ...patch, walkthrough: undefined }, { ...patch, walkthrough: [] },
+      { ...patch, walkthrough: [patch.walkthrough![0], patch.walkthrough![0]] },
+      { ...patch, support: "hint", exposesAnswer: true },
+      { ...patch, workspace: { kind: "unknown-surface", surfaceId: "x" } },
+      { ...patch, workspace: { kind: "unknown-renderer", rendererKey: "remote-html", surfaceId: "x" } },
+      { ...patch, provenance: { ...patch.provenance, internalProfile: {} } },
+    ]) expect(ScaffoldPatchV1Schema.safeParse(invalid).success).toBe(false);
+  });
+  it("parses scoped unavailable receipts and refuses extra internal data", () => {
+    const receipt = { kind: "support-unavailable", commandId: "help", ref: LEARNER_ADAPTATION_SNAPSHOTS[0].ref, reason: "offline", practiceOnly: true };
+    expect(StageReceiptSchema.safeParse(receipt).success).toBe(true);
+    expect(StageReceiptSchema.safeParse({ ...receipt, profile: {} }).success).toBe(false);
+  });
+});

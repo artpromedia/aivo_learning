@@ -74,10 +74,19 @@ export const ScaffoldPatchV1Schema = z.object({
   decisionId: id, support: z.enum(["access", "hint", "representation", "worked-example", "walkthrough"]),
   prompt: cues.optional(), narration: NarrationSchema.optional(), workspace: WorkspaceSchema.optional(),
   draftPolicy: z.enum(["retain", "map", "park"]),
+  provenance: z.object({
+    source: z.enum(["authored-variant", "deterministic-representation", "generated-safe-fallback"]),
+    policyId: id, accommodationRevision: id.nullable().optional(), requestId: id, stepId: id,
+    basePlanVersion: revision, structural: z.boolean(),
+  }).strict().optional(),
+  exposesAnswer: z.boolean().optional(), parentConcept: id.optional(), anchors: z.array(id).max(64).optional(),
   draftMap: z.array(z.object({ from: id, to: id }).strict()).max(128).optional(),
   walkthrough: z.array(z.object({ id, cue: TextCueSchema, sceneId: id.optional() }).strict()).min(1).max(32).optional(),
 }).strict().superRefine((patch, ctx) => {
   if (patch.revision <= patch.baseRevision) ctx.addIssue({ code: "custom", message: "revision must advance" });
+  if (patch.support === "walkthrough" && !patch.walkthrough) ctx.addIssue({ code: "custom", message: "walkthrough steps required" });
+  if (patch.walkthrough && new Set(patch.walkthrough.map((step) => step.id)).size !== patch.walkthrough.length) ctx.addIssue({ code: "custom", message: "walkthrough step ids must be unique" });
+  if (patch.exposesAnswer && patch.support !== "worked-example" && patch.support !== "walkthrough") ctx.addIssue({ code: "custom", message: "answer exposure requires a model" });
   if (patch.draftPolicy === "map" && !patch.draftMap?.length) ctx.addIssue({ code: "custom", message: "explicit draft mapping required" });
 });
 export const CompletionReceiptSchema = z.object({
@@ -105,6 +114,7 @@ export const StageReceiptSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("attempt"), result: StageResultSchema }).strict(),
   z.object({ kind: z.literal("completion"), completionOpId: id, receipt: CompletionReceiptSchema }).strict(),
   z.object({ kind: z.literal("support"), commandId: id, patch: ScaffoldPatchV1Schema }).strict(),
+  z.object({ kind: z.literal("support-unavailable"), commandId: id, ref: LessonRefSchema, reason: z.enum(["material-unavailable", "policy-refused", "required-support-unmet", "offline", "stale"]), practiceOnly: z.boolean() }).strict(),
 ]);
 export const UnsupportedStageSchema = z.object({
   kind: z.literal("unsupported"), reason: z.enum(["renderer", "capability", "receipt", "policy"]),

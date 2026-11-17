@@ -57,6 +57,15 @@ operation, background and active narration. Capture stays consent-gated.
 
 ## Prompt 06: patch application
 
+Use scoped `SUPPORT_REQUESTED` once per outstanding problem decision.
+`SUPPORT_UNAVAILABLE` preserves work and reports policy/offline truth.
+`REPRESENTATION_ACCEPTED` accepts offered work; `PRACTICE_REQUESTED` returns
+from a walkthrough, restoring only compatible same-problem parked drafts.
+Answer-modeling patches set `recheckRequired`; practice is not independent mastery.
+Patch provenance is public policy/request metadata only. Decision IDs dedupe
+alongside patch IDs. Required access support queues ahead of advisory support,
+but never interrupts an active interaction or submitted attempt.
+
 Dispatch `PATCH_RECEIVED` only after server envelope/asset/policy validation.
 Patches require matching session, problem, base revision and a new patch ID.
 They queue during evaluation, composition and gestures. `retain` must fit the

@@ -41,6 +41,7 @@ export function createStageEffects(ports: StageEffectsPorts) {
       case "attempt": return command.payload.kind === "attempt" && sameLessonRef(receipt.result.ref, command.ref) && receipt.result.commandId === command.commandId;
       case "completion": return command.payload.kind === "complete" && receipt.completionOpId === command.payload.completionOpId && receipt.receipt.sessionId === command.ref.sessionId;
       case "support": return command.payload.kind === "request-support" && receipt.commandId === command.commandId && receipt.patch.sessionId === command.ref.sessionId && receipt.patch.problemId === command.ref.problemId && receipt.patch.baseRevision === command.ref.revision;
+      case "support-unavailable": return command.payload.kind === "request-support" && receipt.commandId === command.commandId && sameLessonRef(receipt.ref, command.ref);
     }
   };
   const run = async (command: StageCommand, reconcile = false): Promise<boolean> => {
@@ -74,6 +75,7 @@ export function createStageEffects(ports: StageEffectsPorts) {
         case "attempt": dispatch({ type: "VERDICT_RECEIVED", ...receipt.result }); break;
         case "completion": dispatch({ type: "COMPLETION_CONFIRMED", completionOpId: receipt.completionOpId, receipt: receipt.receipt }); break;
         case "support": dispatch({ type: "COMMAND_STATUS_CHANGED", commandId: command.commandId, status: "acknowledged" }); dispatch({ type: "PATCH_RECEIVED", patch: receipt.patch }); break;
+        case "support-unavailable": dispatch({ type: "SUPPORT_UNAVAILABLE", ref: receipt.ref, commandId: receipt.commandId, reason: receipt.reason, practiceOnly: receipt.practiceOnly }); break;
       }
       return true;
     } catch (error) {

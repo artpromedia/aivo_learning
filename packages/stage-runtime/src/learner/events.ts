@@ -10,6 +10,11 @@ export type StageEvent =
   | { type: "VERDICT_RECEIVED"; ref: LessonRef; commandId: string; verdict: Verdict; receiptId: string; advance?: boolean }
   | { type: "PATCH_RECEIVED"; patch: ScaffoldPatchV1 }
   | { type: "PATCH_ACCEPTED"; patchId: string }
+  | { type: "SUPPORT_REQUESTED"; ref: LessonRef; commandId: string; reason: "learner-help" | "verified-difficulty" | "required-support" }
+  | { type: "REPRESENTATION_ACCEPTED"; ref: LessonRef; patchId: string }
+  | { type: "PRACTICE_REQUESTED"; ref: LessonRef }
+  | { type: "WALKTHROUGH_STEP_RETREATED"; ref: LessonRef; cueId: string }
+  | { type: "SUPPORT_UNAVAILABLE"; ref: LessonRef; commandId: string; reason: "material-unavailable" | "policy-refused" | "required-support-unmet" | "offline" | "stale"; practiceOnly: boolean }
   | { type: "INTERACTION_STARTED"; ref: LessonRef; interactionId: string; kind: "gesture" | "composition" }
   | { type: "GESTURE_SETTLED"; ref: LessonRef; gestureId: string; outcome: "cancelled" | "moved" | "ink" }
   | { type: "COMPOSITION_SETTLED"; ref: LessonRef; interactionId: string }
