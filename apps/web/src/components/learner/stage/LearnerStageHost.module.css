@@ -1,5 +1,8 @@
 .workspace { display: flex; flex-direction: column; gap: var(--stage-geometry-gap); min-height: 100%; }
 .tools { display: flex; flex: 1 1 260px; flex-wrap: wrap; align-items: center; gap: var(--stage-geometry-gap); min-width: min(100%, 260px); }
+.tools > header { position: static; flex: 1 1 300px; min-width: 0; background: var(--stage-color-card); }
+.tools > header > div, .tools > header > div > div:last-child { flex-wrap: wrap; min-width: 0; padding-inline: 0; }
+.tools > header > div > div:last-child { flex-shrink: 1; max-width: 100%; margin-inline-start: 0; }
 .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--stage-geometry-gap); padding: var(--stage-geometry-gap); }
 .options > div { border: 1px solid transparent; border-radius: var(--radius-lg); padding: 4px; }
 .options > div[data-selected="true"] { border-color: var(--stage-color-accent); }
