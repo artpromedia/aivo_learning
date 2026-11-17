@@ -42,7 +42,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     {primary ? <article className={styles.primary} data-testid="today-primary">
       <div className={styles.identity}>
         <div className={pictureFirst ? `${styles.art} ${styles.pictureArt}` : styles.art}>{artwork(primary)}</div>
-        <div className={styles.details}>{!pictureFirst && primary.target.kind === "resume" && <span className={styles.resume}>{t("resume")}</span>}<h2 className={pictureFirst ? styles.srOnly : styles.taskTitle} tabIndex={pictureFirst ? undefined : 0}>{primary.title}</h2></div>
+        <div className={styles.details}><h2 className={pictureFirst ? styles.srOnly : styles.taskTitle} tabIndex={pictureFirst ? undefined : 0}>{primary.title}</h2></div>
       </div>
       {taskAction(primary, true)}
     </article> : <article className={styles.primary} data-testid="today-empty">
@@ -57,10 +57,12 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     </div>
     {failure && primary && <StageAction actionId="today-recover" label={t("retry")} minimumTarget={minimumTarget} onPress={onRefresh}>{t("retry")}</StageAction>}
     {syncPending && <div className={styles.sync} role="status"><p>{t("sync")}</p><StageAction actionId="today-sync" label={t("retry")} minimumTarget={minimumTarget} onPress={onRetrySync}>{t("retry")}</StageAction></div>}
+    <div className={styles.footer}>
     {!pictureFirst && <nav className={styles.secondary} aria-label={t("more")}>
       <Link href="/learner/work">{t("work")}</Link><Link href="/learner/calm">{t("calm")}</Link>
     </nav>}
     <StageAction actionId="today-more" label={t("more")} expanded={more} controls="today-more-tasks" minimumTarget={minimumTarget} onPress={() => setMore((value) => !value)}>{t("more")}</StageAction>
+    </div>
     <div id="today-more-tasks" hidden={!more} className={styles.moreContent}>
       {more && <>
       {pictureFirst && primary && <h2>{primary.title}</h2>}

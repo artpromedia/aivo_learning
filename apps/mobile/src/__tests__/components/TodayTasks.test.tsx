@@ -4,9 +4,22 @@ import { act, fireEvent, render } from "@testing-library/react-native";
 import { createTodayLaunch } from "@aivo/stage-runtime/learner/today";
 import { TodayTasks } from "@mobile/components/learner-stage/TodayTasks";
 import { todayFixture } from "./TodayTasks.fixture";
+import * as ReactNative from "react-native";
 
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key, useLocale: () => ({ locale: "en" }) }));
 const props = () => ({ vm: todayFixture, choices: {}, onActivate: jest.fn(), onRefresh: jest.fn(), onChoose: jest.fn(), onRetrySync: jest.fn(), onNavigate: jest.fn() });
+
+test("native short landscape keeps the primary compact with one Continue label", () => {
+  const previous = ReactNative.Dimensions.get("window");
+  ReactNative.Dimensions.set({ window: { width: 1024, height: 768, scale: 1, fontScale: 1 } });
+  try {
+    const view = render(<TodayTasks {...props()} />);
+    expect(StyleSheet.flatten(view.getByTestId("today-primary").props.style).flexDirection).toBe("row");
+    expect(view.getAllByText("resume")).toHaveLength(1);
+    expect(view.getByTestId("today-more")).toBeTruthy();
+    expect(StyleSheet.flatten(view.getByTestId("today-start-resume-nova").props.style).minHeight).toBeGreaterThanOrEqual(64);
+  } finally { act(() => { ReactNative.Dimensions.set({ window: previous }); }); }
+});
 
 test("native shows two picture cards, a civil date and preserves further tasks in disclosure", async () => {
   const task = todayFixture.additional[0];

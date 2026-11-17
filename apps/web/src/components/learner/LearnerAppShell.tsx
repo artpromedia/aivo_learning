@@ -118,6 +118,7 @@ export function LearnerAppShell({
     <LearnerPresentationContext.Provider value={presentation}>
       <StageLayoutContext.Provider value={setStageOnly}>
       <div
+        data-learner-shell=""
         className={`${getLearnerShellThemeClasses(workspaceTheme)} font-rounded text-ink ${
           bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
         }`}

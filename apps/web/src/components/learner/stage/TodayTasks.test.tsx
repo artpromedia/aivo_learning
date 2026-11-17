@@ -12,6 +12,11 @@ afterEach(cleanup);
 const props = (): TodayTasksProps => ({ vm: todayFixture, choices: {}, onActivate: vi.fn(), onRefresh: vi.fn(), onChoose: vi.fn(), onRetrySync: vi.fn() });
 
 describe("Today tasks", () => {
+  it("shows Continue only as the primary action, not as a duplicate resume badge", () => {
+    render(<TodayTasks {...props()} />);
+    expect(screen.getAllByText("resume")).toHaveLength(1);
+    expect(screen.getByTestId("today-start-resume-nova").textContent).toBe("resume");
+  });
   it("keeps cache provenance visible while showing measured refresh status", () => {
     render(<TodayTasks {...props()} vm={{ ...todayFixture, availability: "cached" }} pending />);
     expect(screen.getByText("cached")).toBeTruthy();

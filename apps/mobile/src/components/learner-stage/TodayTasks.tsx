@@ -18,7 +18,8 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const { locale } = useLocale();
   const [more, setMore] = React.useState(false);
   const [retryShown, setRetryShown] = React.useState(false);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const compact = width >= 768 && height <= 820;
   const insets = React.useContext(SafeAreaInsetsContext);
   const palette = T.themes[theme];
   const primary = vm?.primary;
@@ -33,7 +34,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     {!(choices[task.id]?.length) && button({ testID: `today-choice-retry-${task.id}` }, t("retry"), onRefresh)}
   </View> : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} preferences={preferences} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
   const text = { color: palette.ink, fontFamily: FONT.body, fontSize: T.type.control, lineHeight: T.type.controlLine };
-  const panel = { backgroundColor: palette.card, borderColor: theme === "high-contrast" ? palette.ink : `${palette.ink}2e`, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
+  const panel = { backgroundColor: palette.card, borderColor: theme === "high-contrast" ? palette.ink : `${palette.ink}2e`, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 && !compact ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
   const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"))}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
   return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
@@ -42,19 +43,21 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
       <StageAudioButtonNative actionId="today-replay" audio={sharedNativeStageAudio()} stage={TODAY_AUDIO_STAGE} preferences={preferences} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: (primary?.title ?? t("title")).slice(0, 600), captionText: (primary?.title ?? t("title")).slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
 
     </View>
-    {primary ? <View testID="today-primary" style={panel}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
-        <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst ? 96 : width >= 768 ? 128 : 112)}</View>
-        {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}>{primary.target.kind === "resume" && <Text style={{ ...text, alignSelf: "flex-start", backgroundColor: palette.background, padding: T.geometry.compactInset, borderRadius: RADIUS.card }}>{t("resume")}</Text>}<Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
+    {primary ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
+      <View style={{ flex: compact ? 1 : undefined, flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
+        <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst || compact ? 96 : width >= 768 ? 128 : 112)}</View>
+        {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
       </View>
-      {action(primary, true)}
-    </View> : <View style={{ ...panel, minHeight: 200 }}><Text style={text}>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</Text>{(retryShown || !loading || pending) && button({ testID: "today-refresh" }, t("retry"), () => { setRetryShown(true); onRefresh(); }, true)}</View>}
-    {!pictureFirst && !!vm?.additional.length && <View style={{ flexDirection: "row", gap: T.geometry.gap }}>{vm.additional.slice(0, 2).map((task) => <View key={task.id} style={{ ...panel, flex: 1, minWidth: 0, padding: T.geometry.compactInset }}><View style={{ alignItems: "center", backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(task, 80)}</View><Text accessibilityRole="header" style={{ ...text, flex: 1 }}>{task.title}</Text>{action(task)}</View>)}{vm.additional.length === 1 && <View style={{ flex: 1 }} />}</View>}
+      <View style={compact ? { width: "28%" } : undefined}>{action(primary, true)}</View>
+    </View> : <View style={{ ...panel, minHeight: 200 }}><Text style={text}>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</Text><View style={compact ? { width: "28%" } : undefined}>{(retryShown || !loading || pending) && button({ testID: "today-refresh" }, t("retry"), () => { setRetryShown(true); onRefresh(); }, true)}</View></View>}
+    {!pictureFirst && !!vm?.additional.length && <View style={{ flexDirection: "row", gap: T.geometry.gap }}>{vm.additional.slice(0, 2).map((task) => <View key={task.id} style={{ ...panel, flex: 1, minWidth: 0, padding: T.geometry.compactInset, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}><View style={{ alignItems: "center", backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(task, compact ? 64 : 80)}</View><View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, flex: 1 }}>{task.title}</Text>{action(task)}</View></View>)}{vm.additional.length === 1 && <View style={{ flex: 1 }} />}</View>}
     {(failure || pending || workAttention || vm?.availability === "partial" || vm?.availability === "cached") && <Text style={text} accessibilityLiveRegion="polite">{failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : ""}{pending && !failure ? ` ${t("pending")}` : ""}{workAttention ? ` ${t("workStatus")}` : ""}</Text>}
     {failure && primary ? button({ testID: "today-recover" }, t("retry"), onRefresh) : null}
     {syncPending && <View style={{ gap: T.geometry.gap }}><Text style={text} accessibilityLiveRegion="polite">{t("sync")}</Text>{button({ testID: "today-sync" }, t("retry"), onRetrySync)}</View>}
-    {width >= 768 && !pictureFirst ? nav : null}
-    {button({ testID: "today-more" }, t("more"), () => setMore((value) => !value), false, false, more)}
+    <View style={{ flexDirection: compact ? "row" : "column", gap: T.geometry.gap }}>
+      {width >= 768 && !pictureFirst ? <View style={{ flex: compact ? 2 : undefined }}>{nav}</View> : null}
+      <View style={{ flex: compact ? 1 : undefined }}>{button({ testID: "today-more" }, t("more"), () => setMore((value) => !value), false, false, more)}</View>
+    </View>
     {more && <View accessibilityLabel={t("more")} style={{ gap: T.geometry.gap }}>
       {pictureFirst && primary && <Text style={text}>{primary.title}</Text>}
       {width < 768 || pictureFirst ? nav : null}
