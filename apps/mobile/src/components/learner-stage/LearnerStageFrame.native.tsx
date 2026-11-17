@@ -16,9 +16,11 @@ export function LearnerStageFrame({ slots, preferences, onEvent }: FrameProps<Re
   React.useEffect(() => { onEvent({ type: "LOCAL_LAYOUT_CHANGED", mode }); }, [mode, onEvent]);
   const inset = mode === "landscape" ? T.geometry.inset : T.geometry.compactInset;
   const panel = { backgroundColor: palette.card, borderColor: palette.border, borderWidth: 1, padding: T.geometry.gap };
-  return <KeyboardAvoidingView testID="learner-stage-frame" behavior={Platform.OS === "ios" ? "padding" : "height"}
+  return <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1, minHeight: 0 }}>
+    <View testID="learner-stage-frame"
     style={{ flex: 1, minHeight: 0, backgroundColor: palette.background, padding: inset,
       paddingTop: Math.max(inset, insets?.top ?? 0), paddingBottom: Math.max(inset, insets?.bottom ?? 0),
+      paddingLeft: Math.max(inset, insets?.left ?? 0), paddingRight: Math.max(inset, insets?.right ?? 0),
       gap: T.geometry.gap, direction: preferences.dir }}>
     <View style={{ flexDirection: "row", minHeight: T.geometry.header, maxHeight: "30%", backgroundColor: palette.card, gap: T.geometry.gap }}>
       {slots.exit}
@@ -30,5 +32,6 @@ export function LearnerStageFrame({ slots, preferences, onEvent }: FrameProps<Re
     </View>
     <ScrollView testID="learner-stage-actions" style={{ flexGrow: 0, maxHeight: "35%", minHeight: T.geometry.actions, backgroundColor: palette.card }}
       contentContainerStyle={{ flexDirection: "row", flexWrap: "wrap", gap: T.geometry.gap }} keyboardShouldPersistTaps="handled">{slots.actions}</ScrollView>
+    </View>
   </KeyboardAvoidingView>;
 }

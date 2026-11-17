@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Text, StyleSheet } from "react-native";
 import { render, fireEvent, act } from "@testing-library/react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LearnerStageFrame } from "@mobile/components/learner-stage/LearnerStageFrame.native";
 import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
 import type { StagePreferences } from "../../../../../packages/stage-ui/src/learner-stage-types";
@@ -15,6 +16,10 @@ test("frame retains prompt, local workspace, persistent actions and exit", () =>
 test("empty workspace still has exit and action slots", () => {
   const result = render(<LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: null, workspace: null, exit: <Text>Exit</Text>, actions: <Text>Retry</Text> }} />);
   expect(result.getByText("Retry")).toBeTruthy();
+});
+test("keeps all four safe-area edges clear, including landscape notches", () => {
+  const result = render(<SafeAreaInsetsContext.Provider value={{ top: 40, bottom: 30, left: 60, right: 50 }}><LearnerStageFrame preferences={preferences} onEvent={jest.fn()} slots={{ prompt: <Text>Prompt</Text>, workspace: null, exit: <Text>Exit</Text>, actions: <Text>Next</Text> }} /></SafeAreaInsetsContext.Provider>);
+  expect(StyleSheet.flatten(result.getByTestId("learner-stage-frame").props.style)).toMatchObject({ paddingTop: 40, paddingBottom: 30, paddingLeft: 60, paddingRight: 50 });
 });
 test("one accepted activation remains busy until settled", async () => {
   let resolve!: () => void;
