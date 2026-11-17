@@ -36,6 +36,7 @@ export function createNativeMediaPort({ recorder, upload = uploadStageSpeechAtte
   const emit = (signal: PlaybackSignal | CaptureSignal) => listeners.forEach((listener) => listener(signal));
   let playing: { id: string; release?: () => void } | null = null;
   let active: { stage: StageIdentity; captureId: string; policy: Extract<CapturePolicy, { kind: "enabled" }>; recorder: NativeRecorder } | null = null;
+  let pending: typeof active = null;
   const halt = (id: string) => {
     if (playing?.id !== id) return;
     const current = playing;
@@ -81,15 +82,22 @@ export function createNativeMediaPort({ recorder, upload = uploadStageSpeechAtte
       if (policy.kind !== "enabled") return unavailable(policy.reason === "no-consent" ? "no-consent" : policy.reason === "offline" ? "offline" : "unsupported");
       const rec = speechCaptureBuild() && policy.purpose === "assessed-speech" ? recorder?.() ?? null : null;
       if (!rec) return unavailable("unsupported");
+      const capture = { stage, captureId, policy, recorder: rec };
+      pending = capture;
       emit({ type: "CAPTURE_STATE", stage, captureId, state: "requesting-permission" });
       const permission = await requestMicrophonePermission();
-      if (permission !== "granted") return unavailable(permission === "denied" ? "permission-denied" : "no-microphone");
+      if (pending !== capture) return;
+      if (permission !== "granted") { pending = null; return unavailable(permission === "denied" ? "permission-denied" : "no-microphone"); }
+      const release = async () => { await discard(rec); if (!active && !pending) await expoAudio()?.setAudioModeAsync?.({ allowsRecording: false }); };
       try {
         await expoAudio()?.setAudioModeAsync?.({ allowsRecording: true, playsInSilentMode: true });
+        if (pending !== capture) { await release(); return; }
         await rec.prepareToRecordAsync();
+        if (pending !== capture) { await release(); return; }
         rec.record();
-      } catch { return unavailable("interrupted"); }
-      active = { stage, captureId, policy, recorder: rec };
+      } catch { const current = pending === capture; if (current) pending = null; await release(); if (current) unavailable("interrupted"); return; }
+      pending = null;
+      active = capture;
       emit({ type: "CAPTURE_STATE", stage, captureId, state: "recording" });
     },
     async stopCapture(captureId, submission) {
@@ -113,6 +121,11 @@ export function createNativeMediaPort({ recorder, upload = uploadStageSpeechAtte
       emit({ type: "SPEECH_RECEIPT_READY", stage, captureId, commandId: submission.commandId, receipt: outcome.result.receipt, transcript: outcome.result.transcript });
     },
     cancelCapture(captureId) {
+      if (pending?.captureId === captureId) {
+        const capture = pending;
+        pending = null;
+        emit({ type: "CAPTURE_STATE", stage: capture.stage, captureId, state: "cancelled" });
+      }
       const capture = active;
       if (!capture || capture.captureId !== captureId) return;
       active = null;
