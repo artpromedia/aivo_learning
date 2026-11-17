@@ -26,6 +26,7 @@ export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget =
       gap: T.geometry.gap, direction: preferences.dir }}>
     <View style={{ flexDirection: "row", alignItems: "center", minHeight: T.geometry.header, backgroundColor: palette.card, borderRadius: RADIUS.card, gap: T.geometry.gap }}>
       {slots.exit}
+      {slots.promptAudio}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: promptExpanded }} onPress={() => setPromptExpanded((value) => !value)} style={{ flex: 1, minWidth: Math.max(T.geometry.target, minimumTarget), minHeight: Math.max(T.geometry.target, minimumTarget), justifyContent: "center" }}><Text numberOfLines={1}>{slots.prompt}</Text></Pressable>
       {slots.progress}
     </View>

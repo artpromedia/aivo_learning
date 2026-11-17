@@ -6,11 +6,13 @@ import type { TodayTask } from "@aivo/tutor-surface-protocol";
 import type { TodayTasksProps } from "@/lib/today-task-props";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { RADIUS, FONT } from "@mobile/theme";
-import { speak } from "@mobile/speak";
 import { TodayTutorArt } from "./TodayTutorArt";
+import { StageAudioButtonNative } from "./StageAudioControlsNative";
+import { sharedNativeStageAudio } from "./nativeMediaPort";
 import { Icon } from "@mobile/icons";
 import { StageAction } from "./StageAction.native";
 
+const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
 export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", secondary, onNavigate }: Omit<TodayTasksProps, "secondary"> & { secondary?: React.ReactNode; onNavigate: (path: string) => void }) {
   const t = useTranslations("todayTasks");
   const { locale } = useLocale();
@@ -37,7 +39,8 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
     <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
       <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...text, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}</View>
-      {button({ testID: "today-replay" }, t("replay"), () => speak(primary?.title ?? t("title")))}
+      <StageAudioButtonNative actionId="today-replay" audio={sharedNativeStageAudio()} stage={TODAY_AUDIO_STAGE} preferences={preferences} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: (primary?.title ?? t("title")).slice(0, 600), captionText: (primary?.title ?? t("title")).slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
+
     </View>
     {primary ? <View testID="today-primary" style={panel}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>

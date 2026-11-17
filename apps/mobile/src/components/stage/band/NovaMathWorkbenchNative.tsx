@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import * as Speech from "expo-speech";
+import { speakStageText } from "../stageSpeech";
 import Svg, { Line, Rect, Circle, Path, Text as SvgText } from "react-native-svg";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import { createNovaDraft, novaReduce, novaResponse, type NovaDraft, type NovaAction, type NovaMathActivity } from "@aivo/content-pack/nova-math";
@@ -35,7 +35,7 @@ export function NovaMathWorkbenchNative({activity,register,disabled,onSubmit,pro
   return <View testID="nova-workbench-native" style={{padding:tokens.pad,gap:tokens.gap,backgroundColor:C.card}}>
     <Text accessibilityRole="header" style={{...base,fontSize:tokens.typePrompt}}>{t(`tools.${activity.model.tool}`)}</Text>
     <Text style={base}>{prompt ?? t("instruction")}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel={t("hear")} style={control} onPress={()=>{void Speech.stop();Speech.speak(prompt ?? t("instruction"),{language:locale});}}><Text style={base}>{t("hear")}</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={t("hear")} style={control} onPress={()=>speakStageText(prompt ?? t("instruction"),{language:locale})}><Text style={base}>{t("hear")}</Text></Pressable>
     <Text accessibilityLiveRegion="polite" style={base}>{t(board.summary.key,board.summary.values)}</Text>
     {vectors.length>0 && <>
       <View testID={elapsedRuler?"nova-elapsed-ruler":undefined} onLayout={event=>{const width=event.nativeEvent.layout.width;if(width>0&&Number.isFinite(width))setDiagramWidth(width);}} style={{width:"100%"}}>

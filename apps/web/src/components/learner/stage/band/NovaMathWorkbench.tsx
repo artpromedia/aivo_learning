@@ -7,6 +7,7 @@ import { parseLocaleNumber } from "@aivo/lesson-shell/client";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { WorkbenchFrame } from "../kit/WorkbenchFrame";
 import { controlStyle, targetStyle } from "../kit/kitStyles";
+import { speakThroughStageOwner } from "../webMediaPort";
 
 export interface NovaMathWorkbenchProps {
   activity: NovaMathActivity;
@@ -60,7 +61,7 @@ export function NovaMathWorkbench({ activity, register, level = "STANDARD", lowS
   return <WorkbenchFrame register={register} title={t(`tools.${activity.model.tool}`)}>
     <div data-testid="nova-workbench" data-tool={activity.model.tool} data-low-stimulation={lowStimulation || undefined} style={{display:"grid",gap:`var(--register-${register}-gap)`, minWidth:0,overflowWrap:"anywhere"}}>
       <p>{instruction}</p>
-      {<button type="button" style={buttonStyle} onClick={() => {if(readAloud){readAloud(instruction);return;}if(typeof window !== "undefined" && "speechSynthesis" in window){window.speechSynthesis.cancel();const speech=new SpeechSynthesisUtterance(instruction);speech.lang=locale;window.speechSynthesis.speak(speech);}}}>{t("hear")}</button>}
+      {<button type="button" style={buttonStyle} onClick={() => {if(readAloud){readAloud(instruction);return;}speakThroughStageOwner(instruction, locale);}}>{t("hear")}</button>}
       <p role="status" aria-live="polite" aria-atomic="true">{t(board.summary.key, board.summary.values)}</p>
       {(level === "NON_VERBAL" || level === "PRE_SYMBOLIC") && selected && <div role="group" aria-label={t("scan")} style={{display:"flex",flexWrap:"wrap",gap:`var(--register-${register}-gap)`}}>
         <span aria-live="polite">{selected.label}</span>

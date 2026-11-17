@@ -7,6 +7,8 @@ export type StagePreferences = Readonly<{
 }>;
 export type FrameSlots<Node> = Readonly<{
   prompt: Node; workspace: Node; coach?: Node; actions: Node; exit: Node; progress?: Node;
+  /** Speaker/replay for the instruction, rendered beside it outside the disclosure. */
+  promptAudio?: Node;
 }>;
 export type FrameEvent =
   | { type: "EXIT_REQUESTED" }

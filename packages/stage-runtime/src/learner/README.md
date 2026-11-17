@@ -61,6 +61,17 @@ read-aloud. Media failure must not block input,
 support, stop, break or exit. Suppress optional cues for quiet mode, screen-reader
 operation, background and active narration. Capture stays consent-gated.
 
+Implemented by `audio.ts` / `speech.ts` over the `MediaPort` in `ports.ts`.
+`createStageAudio` owns one playback generation (`playbackId`) per stage; replay,
+problem switch, sign-out or another claimed scope (`claimAudioScope`) stops the
+previous one and its callbacks are ignored. 500 ms without `AUDIO_STARTED` shows
+waiting; 1500 ms cancels the generation and keeps Replay. Engine boundaries map to
+grapheme-safe spans; without them the whole segment is emphasised between confirmed
+start/end. `restricted` guidance (the `readAloudPermitted` guard) never reaches a port.
+`createStageCapture` records only from an explicit Record, caps at 20 s, accepts one
+`speech-attempt-receipt@v1` scoped to the stage/capture/attempt key, and returns
+`voice-ref` evidence once for the explicit Submit. Dictation yields only text.
+
 ## Prompt 06: patch application
 
 Dispatch `PATCH_RECEIVED` only after server envelope/asset/policy validation.

@@ -138,3 +138,42 @@ export function parseLearnerStageEnvelope(value: unknown): LearnerStageEnvelope 
     return result.success ? result.data : null;
   } catch { return null; }
 }
+
+const stageLocale = z.string().min(2).max(40).regex(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
+const segmentFields = { id, locale: stageLocale, text: text.refine((value) => value.length <= 600, "segment too long"), captionText: text.refine((value) => value.length <= 600, "segment too long") };
+export const AudioSegmentSchema = z.discriminatedUnion("source", [
+  z.object({ ...segmentFields, source: z.literal("tts") }).strict(),
+  z.object({ ...segmentFields, source: z.literal("authored-media"), mediaAssetId: id }).strict(),
+]);
+export const AudioGuidanceSchema = z.object({
+  cueId: id, segment: AudioSegmentSchema, availability: z.enum(["manual", "profile-auto", "restricted"]),
+  a11yLabel: text.refine((value) => value.length <= 300, "label too long"),
+}).strict();
+export const CapturePurposeSchema = z.enum(["assessed-speech", "dictation"]);
+export const CapturePolicySchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("enabled"), purpose: CapturePurposeSchema, locale: stageLocale, policyVersion: id }).strict(),
+  z.object({ kind: z.literal("disabled"), reason: z.enum(["no-consent", "offline", "policy-unavailable", "unsupported", "construct"]) }).strict(),
+]);
+export const SpeechAttemptReceiptSchema = z.object({ version: z.literal("speech-attempt-receipt@v1"), attemptId: id, digest }).strict();
+export const SPEECH_CAPTURE_MIME_TYPES = ["audio/webm", "audio/mp4", "audio/m4a", "audio/aac", "audio/wav"] as const;
+/** 20 s of compressed speech is far below this; providers may accept less. */
+export const SPEECH_CAPTURE_MAX_BYTES = 1_000_000;
+export const SPEECH_CAPTURE_MAX_MS = 20_000;
+/** Learner-bound stage capture upload. The learner is taken from the authenticated session, never from this body. */
+export const StageSpeechAttemptRequestSchema = z.object({
+  ref: LessonRefSchema, commandId: id, purpose: z.literal("assessed-speech"), locale: stageLocale,
+  mimeType: z.enum(SPEECH_CAPTURE_MIME_TYPES),
+  audioBase64: z.string().min(16).max(Math.ceil(SPEECH_CAPTURE_MAX_BYTES / 3) * 4).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+}).strict();
+export const StageSpeechAttemptResultSchema = z.object({
+  ref: LessonRefSchema, commandId: id, status: z.enum(["accepted", "uncertain", "unavailable"]),
+  receipt: SpeechAttemptReceiptSchema, transcript: z.string().max(2000).nullable(),
+}).strict();
+
+export type AudioSegment = z.infer<typeof AudioSegmentSchema>;
+export type AudioGuidance = z.infer<typeof AudioGuidanceSchema>;
+export type CapturePurpose = z.infer<typeof CapturePurposeSchema>;
+export type CapturePolicy = z.infer<typeof CapturePolicySchema>;
+export type SpeechAttemptReceipt = z.infer<typeof SpeechAttemptReceiptSchema>;
+export type StageSpeechAttemptRequest = z.infer<typeof StageSpeechAttemptRequestSchema>;
+export type StageSpeechAttemptResult = z.infer<typeof StageSpeechAttemptResultSchema>;

@@ -547,7 +547,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"] },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string } },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Request a response method; it becomes current only after acknowledgement.
@@ -753,7 +753,7 @@ function isAttemptKeyReused(error: { code?: string; message?: string; details?: 
  */
 function pendingAttemptAnswerArgs(
   record: PendingAttempt,
-): { response: Record<string, unknown>; inputMode: AnswerRequest["inputMode"]; opts?: { hintsUsed?: number } } | null {
+): { response: Record<string, unknown>; inputMode: AnswerRequest["inputMode"]; opts?: { hintsUsed?: number; speech?: { attemptId: string; digest: string } } } | null {
   if (typeof record.inputMode !== "string") return null;
   const mode = answerRequestSchema.shape.inputMode.safeParse(record.inputMode);
   if (!mode.success) return null;
@@ -768,7 +768,7 @@ function pendingAttemptAnswerArgs(
   return {
     response: response as Record<string, unknown>,
     inputMode: mode.data,
-    ...(record.hintsUsed !== undefined ? { opts: { hintsUsed: record.hintsUsed } } : {}),
+    ...(record.hintsUsed !== undefined || record.speech ? { opts: { ...(record.hintsUsed !== undefined ? { hintsUsed: record.hintsUsed } : {}), ...(record.speech ? { speech: record.speech } : {}) } } : {}),
   };
 }
 
@@ -1197,6 +1197,8 @@ export function useLessonSession(options: {
   enabled?: boolean;
   /** `opts.lang` forces a voice locale (target-language words keep their own voice). */
   speak?: (text: string, opts?: { lang?: string }) => void;
+  /** Learner stage v1: the stage audio owner performs automatic read-aloud, so this hook's auto effect stands down. */
+  stageOwnsAudio?: () => boolean;
   /**
    * True only when a REAL capture consent is recorded for this learner,
    * the same org-flag ∧ consent signal the shell's mic switch
@@ -1303,6 +1305,7 @@ export function useLessonSession(options: {
     mode = "lesson",
     enabled = true,
     speak,
+    stageOwnsAudio,
     captureConsent = false,
     presentationEnabled = false,
     explainerSurface = "web",
@@ -2219,7 +2222,7 @@ export function useLessonSession(options: {
   // TTS path. The simplified wording follows the same rule as the visible
   // prompt: a reading re-presentation speaks the simplePrompt it shows.
   React.useEffect(() => {
-    if (!step || !speak || status !== "inStep") return;
+    if (!step || !speak || status !== "inStep" || stageOwnsAudio?.()) return;
     if (!renderProfile?.readAloudAuto && !step.presentation?.autoReadAloud) return;
     const simplified = renderProfile?.simplifiedCopy || step.presentation?.simplifiedText;
     const text = step.readAloud ?? (simplified ? step.simplePrompt ?? step.prompt : step.prompt);
@@ -2453,7 +2456,7 @@ export function useLessonSession(options: {
   }, [sessionId, step]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"] }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"]; speech?: { attemptId: string; digest: string } }) => {
       const scope = authorityScope.current;
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
@@ -2501,6 +2504,8 @@ export function useLessonSession(options: {
           inputMode,
           hintsUsed: Math.max(revealedHints.length, opts?.hintsUsed ?? 0),
         };
+        // B10: only the receipt reference rides on the record; raw speech/transcript never do.
+        if (opts?.speech) pendingAttemptRef.current.speech = { attemptId: opts.speech.attemptId, digest: opts.speech.digest };
         // Remembered BEFORE the request leaves: the lost-response window
         // opens the moment it is sent, and a restart inside it must find it.
         await writePendingAttemptSafely(pendingStoreRef.current, sessionId, pendingAttemptRef.current);
@@ -2551,6 +2556,7 @@ export function useLessonSession(options: {
           // mid-session profile change is attributed, never back-applied.
           ...(opts?.commandPins ? { pins: opts.commandPins } : supportsRef.current ? { pins: { supportsRevision: supportsRef.current.revision } } : {}),
           ...(opts?.taskBinding ? { taskBinding: opts.taskBinding } : {}),
+          ...(opts?.speech ? { speech: { attemptId: opts.speech.attemptId, digest: opts.speech.digest } } : {}),
         });
         if (scope !== authorityScope.current) return answerNotSent("no_session");
         if (result.status !== "success" || !result.data) {

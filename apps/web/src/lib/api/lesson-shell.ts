@@ -365,6 +365,8 @@ export function answerLessonShellStep(
     domainResponse?: { schema: string; value: unknown };
     /** task-support@v1: required for NOVA-WP / LANG-SENT / LANG-TENSE steps. */
     taskBinding?: TaskBinding;
+    /** B10 §2.3: a verified speech-attempt receipt; only `attemptId`/`digest`, never raw audio. */
+    speech?: AnswerRequest["speech"];
   },
 ): Promise<Result<AnswerResponse>> {
   const id = encodeURIComponent(sessionId);
