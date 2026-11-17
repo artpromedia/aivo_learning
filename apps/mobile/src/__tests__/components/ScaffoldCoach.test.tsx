@@ -36,6 +36,8 @@ test("short landscape gives the coach full window height beside the retained wor
   await act(async () => {});
   expect(StyleSheet.flatten(view.getByTestId("stage-host-layout").props.style).flexDirection).toBe("row");
   const coach = view.getByTestId("stage-host-coach");
+  expect(StyleSheet.flatten(coach.props.style)).toMatchObject({ width: "44%", flexBasis: "44%", flexGrow: 0, flexShrink: 0, minWidth: T.geometry.target * 4 });
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-workspace").props.style)).toMatchObject({ width: "56%", flexBasis: "56%", flexGrow: 0, flexShrink: 1, minWidth: 0 });
   expect(within(coach).getByTestId("stage-coach-cue")).toBeTruthy();
   expect(within(coach).getByTestId("stage-coach-replay")).toBeTruthy();
   expect(within(coach).getByTestId("stage-coach-return")).toBeTruthy();
