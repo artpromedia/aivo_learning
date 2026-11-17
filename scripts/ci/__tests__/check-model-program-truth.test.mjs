@@ -30,6 +30,7 @@ import {
   collectFourResultFacts,
   collectNotApplicableFacts,
   collectTrainingFacts,
+  isHostedAgentCertification,
   runSelfTest,
   syntheticStockNotApplicable,
   syntheticTrainingProof,
@@ -258,4 +259,18 @@ test("the committed truth file spells out no hold marker; quoting one fails the 
   const run = runGate(t, truth);
   assert.equal(run.status, 1, run.stdout);
   assert.match(run.stdout, /TRUTH-MARKER-LITERAL/);
+});
+
+test("the committed tutor-agent scorecard is a hosted-provider agent certification, not a program-model binding", () => {
+  const rel = "docs/quality/model-scorecards/tutor-agent@agentic-v1.json";
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
+  assert.equal(isHostedAgentCertification(rel, doc), true);
+  // The exemption is closed: another model id, another location, or a
+  // self-hosted provider is still a production binding under HOLD.
+  assert.equal(isHostedAgentCertification(rel.replace("tutor-agent", "aivo-tutor"), { ...doc, modelId: "aivo-tutor" }), false);
+  assert.equal(isHostedAgentCertification("packages/aivo-intelligence-contracts/fixtures/x.json", doc), false);
+  assert.equal(
+    isHostedAgentCertification(rel, { ...doc, source: { ...doc.source, provider: { name: "aivo-vllm" } } }),
+    false,
+  );
 });
