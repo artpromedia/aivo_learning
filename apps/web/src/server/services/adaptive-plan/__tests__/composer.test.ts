@@ -340,6 +340,16 @@ describe("E2 project work in the one workload path", () => {
     availableMinutes: 60, restDays: [], offlineDays: [], truncated: false, assignments: [], completed: [], projectWork,
   });
 
+  it("makes a due required assignment primary ahead of an optional lesson", async () => {
+    await seedCompletedLesson(db, { tenantId: TENANT_A, learnerId: LEARNER_A, completedAt: daysAgo(1) });
+    dayContextMock.value = { ...context([]), assignments: [{ id: "due-work", assignmentId: "assignment", version: 2,
+      title: "Required fractions", subject: "math", dueAt: NOW.toISOString(), minutes: 10, required: true }] };
+    const { plan } = await readTodayPlan(db, actorA, NOW);
+    expect(plan.items.some((item) => item.target.kind === "lesson")).toBe(true);
+    expect(plan.workload.requiredIds).toContain("due-work");
+    expect(plan.todayTasks.primary).toMatchObject({ id: "due-work", target: { kind: "assignment", assignmentId: "assignment", assignmentVersion: 2 } });
+  });
+
   it("plans a project milestone once, under its stable identity, and consumes its time once", async () => {
     // A duplicated identity (e.g. a stale mirror) never doubles the work or its minutes.
     dayContextMock.value = context([item, { ...item }]);

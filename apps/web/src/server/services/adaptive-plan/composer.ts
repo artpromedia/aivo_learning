@@ -833,7 +833,8 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
       ...(item.estMinutes ? { durationMinutes: item.estMinutes } : {}) })),
   ];
   const available = (task: TodayTask) => task.state === "ready" || task.state === "in-progress";
-  const primary = tasks.find((task) => task.target.kind === "resume" && available(task))
+  const primary = workload.requiredIds.map((id) => tasks.find((task) => task.id === id && available(task))).find(Boolean)
+    ?? tasks.find((task) => task.target.kind === "resume" && available(task))
     ?? visible.map((item) => tasks.find((task) => task.id === item.id && available(task))).find(Boolean) ?? null;
   const todayTasks = TodayTasksVMSchema.parse({ schemaVersion: 1, source: "plan", planId: planRow.id, civilDay: planDate,
     civilDayEndsAt: dayWindow.end.toISOString(), timeZone: timezone, asOf: now.toISOString(), primary,
