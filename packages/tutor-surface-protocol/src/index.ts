@@ -1,3 +1,4 @@
+export * from "./learner-recognition-v1.js";
 export type {
   TodayTarget, TodayTask, TodayTasksVM, TodayEvent,
 } from "./today-v1.js";
