@@ -1837,7 +1837,7 @@ export function useLessonSession(options: {
     return true;
   }, []);
   stageBinding.current = sessionId && step ? { sessionId, problemId: step.id, revision: planVersion ?? 0 } : null;
-  presentationOwned.current = presentationEnabled && !!learnerStageCapabilities?.scopedAttemptReceipts && planVersion !== null && isLearnerStageStep(step) && responseMethod !== "voice" && responseMethod !== "move";
+  presentationOwned.current = presentationEnabled && !!learnerStageCapabilities?.scopedAttemptReceipts && planVersion !== null && isLearnerStageStep(step, learnerStageCapabilities) && responseMethod !== "voice" && responseMethod !== "move";
   React.useEffect(() => {
     setAgentSurface((surface) => surface?.binding && (surface.binding.sessionId !== stageBinding.current?.sessionId || surface.binding.problemId !== stageBinding.current?.problemId || surface.binding.revision !== stageBinding.current?.revision) ? null : surface);
   }, [sessionId, step?.id, planVersion]);

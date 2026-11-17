@@ -18,7 +18,8 @@ export interface LearnerStagePresentation {
   durable: boolean;
   returning?: boolean;
   updateDraft(draft: WorkspaceDraft): void;
-  submit(): void;
+  /** `"voice"` marks a talk-to-type transcript on a speech surface; it is still text, never acoustic evidence. */
+  submit(mode?: "voice" | "type"): void;
   /** Explicit Submit of a server-issued speech receipt; `commandId` is the key the recording was uploaded under. */
   submitSpeech(submission: { commandId: string; evidence: Extract<AttemptEvidence, { kind: "voice-ref" }> }): Promise<boolean>;
   next(): void;
@@ -151,18 +152,19 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
     })();
   }, [activeBridge, authority.step, authority.awaitingNext, authority.answer, owner]);
   const submission = React.useMemo(() => ({ active: false }), [controller]);
-  const submit = async () => {
+  const submit = async (mode?: "voice" | "type") => {
     const current = controller.getSnapshot();
     if (submission.active || bridgeRef.current || !eligible || current.pending || !current.snapshot || !authority.online || current.interactions.length) return;
     const evidence = stageDraftEvidence(current.snapshot.workspace, current.draft);
     if (!evidence) return;
     submission.active = true;
     try {
-      const { response } = stageAnswerSubmission({ payload: { kind: "attempt", response: evidence } });
+      const inputMode = evidence.kind === "text" && current.snapshot.workspace.kind === "speech" ? mode === "voice" ? "voice" : "type" : responseInputMode(authority.responseMethod);
+      const { response } = stageAnswerSubmission({ payload: { kind: "attempt", response: evidence }, authority: { inputMode } });
       const remembered = await authority.pendingAttemptCommandId(response);
       if (activeOwner.current !== owner || latest.current.sessionId !== current.snapshot.ref.sessionId || controller.getSnapshot().draft !== current.draft || !sameLessonRef(controller.getSnapshot().snapshot?.ref, current.snapshot.ref)) return;
       const commandId = remembered ?? options.commandId?.() ?? crypto.randomUUID();
-      controller.dispatch({ type: "ATTEMPT_SUBMITTED", ref: current.snapshot.ref, commandId, evidence, authority: { planVersion: current.snapshot.ref.revision, ...(authority.supports ? { supportsRevision: authority.supports.revision } : {}), hintsUsed: authority.revealedHints.length, inputMode: responseInputMode(authority.responseMethod) } });
+      controller.dispatch({ type: "ATTEMPT_SUBMITTED", ref: current.snapshot.ref, commandId, evidence, authority: { planVersion: current.snapshot.ref.revision, ...(authority.supports ? { supportsRevision: authority.supports.revision } : {}), hintsUsed: authority.revealedHints.length, inputMode } });
       const command = controller.getSnapshot().pending?.command;
       if (command?.commandId === commandId) await effects.current?.run(command);
     } catch {

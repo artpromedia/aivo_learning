@@ -13,3 +13,4 @@
 .companionActions { display: flex; flex-wrap: wrap; gap: var(--stage-geometry-gap); }
 @keyframes crossfade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .guidance { animation: none; } }
+.typed { width: 100%; min-height: var(--stage-geometry-target, 56px); padding: 12px; border: 2px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: var(--stage-type-body); line-height: var(--stage-type-bodyLine); }

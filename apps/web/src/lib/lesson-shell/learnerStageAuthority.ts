@@ -1,5 +1,5 @@
 import type { AnswerResponse } from "@aivo/lesson-shell/client";
-import { StageAuthorityError } from "@aivo/stage-runtime/learner";
+import { SPEECH_SAID_ALOUD, StageAuthorityError } from "@aivo/stage-runtime/learner";
 import type { StageCommand, StageReceipt } from "@aivo/tutor-surface-protocol";
 import { StageReceiptSchema } from "@aivo/tutor-surface-protocol";
 import { ScaffoldPatchV1Schema } from "@aivo/tutor-surface-protocol";
@@ -45,11 +45,24 @@ export function stageChoiceResponse(command: Pick<StageCommand, "payload">): { c
   return { choiceIndex: Number(command.payload.response.ids[0].slice(7)) };
 }
 /** Wire answer for a stage attempt: a choice index, or a verified speech receipt reference (B10 §2.3; never audio or transcript). */
-export function stageAttemptAnswer(command: Pick<StageCommand, "payload">): { response: Record<string, unknown>; inputMode?: "voice"; speech?: { attemptId: string; digest: string } } {
-  if (command.payload.kind === "attempt" && command.payload.response.kind === "voice-ref") return { response: { saidAloud: true }, inputMode: "voice", speech: { attemptId: command.payload.response.attemptId, digest: command.payload.response.digest } };
-  return { response: stageChoiceResponse(command) };
+type StageAnswerCommand = Pick<StageCommand, "payload"> & { authority?: Pick<NonNullable<StageCommand["authority"]>, "inputMode"> };
+/**
+ * Speech-surface alternatives (B10 typed_fallback): typed text, talk-to-type dictation (`transcript`,
+ * text only) and the self-attested "said it out loud". None carries a receipt, so none is acoustic evidence.
+ */
+function speechAlternativeAnswer(command: StageAnswerCommand): { response: Record<string, unknown>; inputMode?: "voice" | "type" } | null {
+  if (command.payload.kind !== "attempt") return null;
+  const response = command.payload.response;
+  if (!response.surfaceId.endsWith(":speech")) return null;
+  if (response.kind === "text") return command.authority?.inputMode === "voice" ? { response: { transcript: response.value }, inputMode: "voice" } : { response: { text: response.value }, inputMode: "type" };
+  if (response.kind === "selection" && response.ids.length === 1 && response.ids[0] === SPEECH_SAID_ALOUD) return { response: { saidAloud: true } };
+  return null;
 }
-export function stageAnswerSubmission(command: Pick<StageCommand, "payload">): { response: Record<string, unknown>; domainResponse?: { schema: string; value: unknown }; inputMode?: "voice"; speech?: { attemptId: string; digest: string } } {
+export function stageAttemptAnswer(command: StageAnswerCommand): { response: Record<string, unknown>; inputMode?: "voice" | "type"; speech?: { attemptId: string; digest: string } } {
+  if (command.payload.kind === "attempt" && command.payload.response.kind === "voice-ref") return { response: { saidAloud: true }, inputMode: "voice", speech: { attemptId: command.payload.response.attemptId, digest: command.payload.response.digest } };
+  return speechAlternativeAnswer(command) ?? { response: stageChoiceResponse(command) };
+}
+export function stageAnswerSubmission(command: StageAnswerCommand): { response: Record<string, unknown>; domainResponse?: { schema: string; value: unknown }; inputMode?: "voice" | "type"; speech?: { attemptId: string; digest: string } } {
   if (command.payload.kind === "attempt" && command.payload.response.kind === "manipulation") {
     const response = command.payload.response;
     if (response.operations.some((op) => op.kind !== "place" || !op.operationId)) throw new StageAuthorityError("unsupported", false);

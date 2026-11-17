@@ -16,6 +16,7 @@ import { getStageSpeechCapabilities, type StageSpeechCapabilities } from "@/lib/
 import { resolveCapturePolicy, stageAudioGuidance } from "@aivo/stage-runtime/learner";
 import { CompanionGuidance } from "./CompanionGuidance";
 import { StageAudioButton, StageAudioStatus, StageCaption, StageSpeechCapture, useStageMedia, type StageMedia } from "./StageAudioControls";
+import { StageSpeechAlternatives } from "./StageSpeechAlternatives";
 import type { AudioGuidance, StageIdentity } from "@aivo/tutor-surface-protocol";
 import type { AudioPlayContext } from "@aivo/stage-runtime/learner";
 
@@ -64,6 +65,8 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one automatic read per served problem revision
   }, [refKey, media]);
   const speechStep = snapshot?.workspace.kind === "speech";
+  const dictated = React.useRef<string | null>(null);
+  React.useEffect(() => { dictated.current = null; }, [refKey]);
   const [capabilities, setCapabilities] = React.useState<StageSpeechCapabilities | null>(null);
   React.useEffect(() => {
     if (!speechStep || !consented) return;
@@ -80,6 +83,8 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
   const policy = snapshot ? resolveCapturePolicy({ organizationEnabled: consented, consented, online: authority.online, engineSupported: media.port.capabilities(snapshot.locale).capture, workspace: snapshot.workspace, servedLocale: snapshot.locale, serviceLocales: capabilities?.languages ?? null, purpose: "assessed-speech", policyVersion: capabilities?.policyVersion ?? null }) : null;
   const capture = snapshot?.workspace.kind === "speech" && policy ? <StageSpeechCapture capture={media.capture} stage={snapshot.ref} policy={policy} surfaceId={snapshot.workspace.surfaceId} minimumTarget={frame.minimumTarget} onEvidence={(submission) => { void presentation.submitSpeech(submission).then((sent) => { if (!sent) media.capture.release(submission.commandId); }); }} /> : null;
+  const alternatives = snapshot?.workspace.kind === "speech" ? <StageSpeechAlternatives key={refKey} stage={snapshot.ref} surfaceId={snapshot.workspace.surfaceId} locale={snapshot.locale} draft={state.draft} consented={consented} disabled={pending || next} minimumTarget={frame.minimumTarget} onDraft={presentation.updateDraft} dictatedRef={dictated} /> : null;
+  const submitDraft = () => presentation.submit(state.draft?.kind === "text" && dictated.current !== null && state.draft.value.trim() === dictated.current.trim() ? "voice" : "type");
   const companion = snapshot ? <CompanionGuidance text={state.outcome ? ta("guidanceAfter") : state.phase === "paused" ? ta("guidancePaused") : ta("guidance")} allowedActions={snapshot.allowedActions}
     onRepeat={permitted && guidance[0] ? () => { media.audio.play(snapshot.ref, guidance[0], { explicit: true, ...playContext }); } : undefined}
     onShow={() => frame.onEvent({ type: "HELP_REQUESTED", actionId: "companion-show" })}
@@ -91,8 +96,8 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   return <LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot && promptText ? <StageCaption audio={media.audio} text={promptText} cueId={guidance.length === 1 ? guidance[0].cueId : null} /> : frame.slots.prompt,
     promptAudio: <StageAudioButton audio={media.audio} stage={ref} guidance={guidance[0] ?? null} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} context={playContext} />,
-    workspace: <>{frame.slots.workspace}{capture}</>,
+    workspace: <>{frame.slots.workspace}{capture}{alternatives}</>,
     coach: scaffold || (!pending && !state.interactions.length && (companion || frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach presentation={presentation} onReplay={(cue) => { if (ref) media.audio.play(ref, { cueId: cue.id, segment: { id: cue.id, locale: cue.lang, text: cue.text, captionText: cue.text, source: "tts" }, availability: permitted ? "manual" : "restricted", a11yLabel: cue.text.slice(0, 300) }, { ...playContext, explicit: true }); }} reducedMotion={frame.preferences.reducedMotion} early={frame.preferences.band === "early"} />}{!pending && !state.interactions.length && <>{companion}{frame.slots.coach}{coach}</>}</> : null,
-    actions: <><div className={styles.tools}>{frame.slots.actions}</div>{snapshot?.allowedActions.includes("help") && <StageAction actionId="stage-help" label={ts("help")} disabled={pending || !authority.online || state.phase === "walkthrough"} onPress={() => presentation.requestSupport()}>{ts("help")}</StageAction>}<StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={state.phase === "walkthrough" || (!next && (!ready || !authority.online))} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
+    actions: <><div className={styles.tools}>{frame.slots.actions}</div>{snapshot?.allowedActions.includes("help") && <StageAction actionId="stage-help" label={ts("help")} disabled={pending || !authority.online || state.phase === "walkthrough"} onPress={() => presentation.requestSupport()}>{ts("help")}</StageAction>}<StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={state.phase === "walkthrough" || (!next && (!ready || !authority.online))} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : submitDraft}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
   }} />;
 }
