@@ -692,6 +692,23 @@ export interface PrekObserver {
   userId: string | null;
 }
 
+/** Protocol revisions recorded on new rows (migration 0415; historical rows may be NULL). */
+export const PREK_OBSERVATION_PROTOCOL_REVISION = "prek-observation/1" as const;
+export const K_OBSERVATION_PROTOCOL_REVISION = "k-observation/1" as const;
+
+export function defaultProtocolRevisionForBand(gradeBand: ObservationGradeBand): string {
+  return gradeBand === "K" ? K_OBSERVATION_PROTOCOL_REVISION : PREK_OBSERVATION_PROTOCOL_REVISION;
+}
+
+export function formatObservationConsentBasisRef(consent: {
+  id: string;
+  policyVersion?: string | null;
+}): string {
+  const base = `consent:${consent.id}`;
+  const ref = consent.policyVersion ? `${base}:v${consent.policyVersion}` : base;
+  return ref.slice(0, 160);
+}
+
 export interface RecordPrekObservationsInput {
   tenantId: string;
   learnerId: string;
@@ -700,11 +717,17 @@ export interface RecordPrekObservationsInput {
   observations: readonly ResolvedPrekObservation[];
   /** PRE_K (default) or K (K6). Every observation's protocol must be of this band. */
   gradeBand?: ObservationGradeBand;
+  /** Protocol revision in force at recording time (migration 0415). */
+  protocolRevision?: string | null;
+  /** Consent basis reference in force at recording time (migration 0415). */
+  consentBasisRef?: string | null;
   now?: Date;
 }
 
 export interface RecordPrekObservationsResult {
   gradeBand: ObservationGradeBand;
+  protocolRevision: string | null;
+  consentBasisRef: string | null;
   recorded: number;
   deduped: number;
   /** Every subject touched by this batch, with its derived status (this band only) AFTER the write. */
@@ -789,6 +812,8 @@ export async function recordPrekObservations(
 ): Promise<RecordPrekObservationsResult> {
   const now = input.now ?? new Date();
   const gradeBand = input.gradeBand ?? DEFAULT_OBSERVATION_GRADE_BAND;
+  const protocolRevision = input.protocolRevision ?? defaultProtocolRevisionForBand(gradeBand);
+  const consentBasisRef = input.consentBasisRef ?? null;
   const offBand = input.observations.find((o) => o.protocol.gradeBand !== gradeBand);
   if (offBand) {
     throw new Error(`observation protocol ${offBand.protocol.skillId} is ${offBand.protocol.gradeBand}, not ${gradeBand}`);
@@ -845,6 +870,8 @@ export async function recordPrekObservations(
             sessionRef: o.sessionRef,
             activityRef: o.activityRef,
             note: o.note,
+            protocolRevision,
+            consentBasisRef,
             idempotencyKey: o.idempotencyKey,
             observedAt: o.observedAt,
             recordedAt: now,
@@ -888,6 +915,14 @@ export async function recordPrekObservations(
       }
     }
 
-    return { gradeBand, recorded, deduped: input.observations.length - recorded, statuses, alignmentUpdated };
+    return {
+      gradeBand,
+      protocolRevision,
+      consentBasisRef,
+      recorded,
+      deduped: input.observations.length - recorded,
+      statuses,
+      alignmentUpdated,
+    };
   });
 }

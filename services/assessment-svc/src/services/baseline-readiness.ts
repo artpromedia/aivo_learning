@@ -1392,19 +1392,27 @@ const toDate = (v: unknown): Date | null => (v == null ? null : new Date(v as st
  */
 export const BASELINE_GUARDIAN_CONSENT_TYPE = "child_data_collection";
 
+export interface ActiveGuardianConsent {
+  id: string;
+  consentType: string;
+  policyVersion: string | null;
+  method: string | null;
+  effectiveFrom: Date | string | null;
+  effectiveUntil: Date | string | null;
+}
+
 /**
- * True iff an active guardian consent for `child_data_collection` exists for
- * this learner (latest row wins; granted, not revoked, inside its effective
- * window). No record — or an unreadable one — reads as NO consent: the gate
- * fails closed, exactly like the web BFF's pre-collection gate.
+ * Resolve the effective guardian consent record for `child_data_collection`
+ * (latest row wins; granted, not revoked, inside its effective window). No
+ * record — or an unreadable one — reads as NO consent (returns null).
  */
-export async function hasActiveGuardianConsent(
+export async function resolveActiveGuardianConsent(
   db: any,
   learner: { id: string; userId?: string | null },
   now: Date = new Date(),
-): Promise<boolean> {
+): Promise<ActiveGuardianConsent | null> {
   const subjectIds = [learner.id, learner.userId].filter(Boolean) as string[];
-  if (subjectIds.length === 0) return false;
+  if (subjectIds.length === 0) return null;
   const rows = await db
     .select()
     .from(consents)
@@ -1417,10 +1425,31 @@ export async function hasActiveGuardianConsent(
     .orderBy(desc(consents.createdAt))
     .limit(1);
   const latest = rows[0];
-  if (!latest || !latest.granted || latest.revokedAt) return false;
-  if (latest.effectiveFrom && new Date(latest.effectiveFrom) > now) return false;
-  if (latest.effectiveUntil && new Date(latest.effectiveUntil) < now) return false;
-  return true;
+  if (!latest || !latest.granted || latest.revokedAt) return null;
+  if (latest.effectiveFrom && new Date(latest.effectiveFrom) > now) return null;
+  if (latest.effectiveUntil && new Date(latest.effectiveUntil) < now) return null;
+  return {
+    id: String(latest.id),
+    consentType: String(latest.consentType),
+    policyVersion: latest.policyVersion ? String(latest.policyVersion) : null,
+    method: latest.method ? String(latest.method) : null,
+    effectiveFrom: latest.effectiveFrom ?? null,
+    effectiveUntil: latest.effectiveUntil ?? null,
+  };
+}
+
+/**
+ * True iff an active guardian consent for `child_data_collection` exists for
+ * this learner (latest row wins; granted, not revoked, inside its effective
+ * window). No record — or an unreadable one — reads as NO consent: the gate
+ * fails closed, exactly like the web BFF's pre-collection gate.
+ */
+export async function hasActiveGuardianConsent(
+  db: any,
+  learner: { id: string; userId?: string | null },
+  now: Date = new Date(),
+): Promise<boolean> {
+  return (await resolveActiveGuardianConsent(db, learner, now)) !== null;
 }
 
 /**

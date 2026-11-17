@@ -5860,7 +5860,8 @@
         "question": "{name} 做了什么?",
         "save": "保存我看到的",
         "saved": "已保存。",
-        "unavailable": "这里暂时还不能记录。请老师来记录。"
+        "unavailable": "这里暂时还不能记录。请老师来记录。",
+        "consentRequired": "监护人需要先记录数据收集同意，然后才能保存观察记录。"
       },
       "ladder": {
         "independent": "自己完成",

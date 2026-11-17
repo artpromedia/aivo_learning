@@ -9750,7 +9750,8 @@
         "question": "What did {name} do?",
         "save": "Save what I saw",
         "saved": "Saved.",
-        "unavailable": "This one can't be recorded here yet. Ask your teacher to record it."
+        "unavailable": "This one can't be recorded here yet. Ask your teacher to record it.",
+        "consentRequired": "A guardian needs to record data-collection consent before observations can be saved."
       },
       "ladder": {
         "independent": "Did it on their own",

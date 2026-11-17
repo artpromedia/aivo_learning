@@ -2384,7 +2384,8 @@
         "question": "¿Qué hizo {name}?",
         "save": "Guardar lo que vi",
         "saved": "Guardado.",
-        "unavailable": "Esto aún no se puede registrar aquí. Pide a su maestra que lo registre."
+        "unavailable": "Esto aún no se puede registrar aquí. Pide a su maestra que lo registre.",
+        "consentRequired": "Un tutor debe registrar el consentimiento de recopilación de datos antes de poder guardar observaciones."
       },
       "ladder": {
         "independent": "Lo hizo solo",

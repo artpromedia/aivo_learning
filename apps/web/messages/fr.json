@@ -5860,7 +5860,8 @@
         "question": "Qu'a fait {name} ?",
         "save": "Enregistrer ce que j'ai vu",
         "saved": "Enregistré.",
-        "unavailable": "Cela ne peut pas encore être noté ici. Demandez à l'enseignant de le noter."
+        "unavailable": "Cela ne peut pas encore être noté ici. Demandez à l'enseignant de le noter.",
+        "consentRequired": "Un tuteur doit enregistrer son consentement à la collecte de données avant de pouvoir enregistrer des observations."
       },
       "ladder": {
         "independent": "L'a fait tout seul",

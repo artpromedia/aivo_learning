@@ -5860,7 +5860,8 @@
         "question": "Was hat {name} gemacht?",
         "save": "Speichern, was ich gesehen habe",
         "saved": "Gespeichert.",
-        "unavailable": "Das kann hier noch nicht erfasst werden. Bitten Sie die Lehrkraft, es zu erfassen."
+        "unavailable": "Das kann hier noch nicht erfasst werden. Bitten Sie die Lehrkraft, es zu erfassen.",
+        "consentRequired": "Eine erziehungsberechtigte Person muss zuerst der Datenerfassung zustimmen, bevor Beobachtungen gespeichert werden können."
       },
       "ladder": {
         "independent": "Allein geschafft",

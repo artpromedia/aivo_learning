@@ -51,13 +51,17 @@ import type { AssessmentAuditEventType } from "../lib/audit.js";
 import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { resolveActiveGuardianConsent } from "../services/baseline-readiness.js";
 import {
   IDEMPOTENCY_KEY_RE,
+  K_OBSERVATION_PROTOCOL_REVISION,
   PREK_OBSERVATION_LEVELS,
+  PREK_OBSERVATION_PROTOCOL_REVISION,
   PREK_SUBJECT_STATUSES,
   PrekIdempotencyConflictError,
   derivePrekStatuses,
   factOfRow,
+  formatObservationConsentBasisRef,
   loadPrekObservations,
   prekNextSteps,
   recordPrekObservations,
@@ -93,6 +97,7 @@ const K_ADULT_SOURCES: readonly PrekObservationSource[] = ["facilitator_observat
 interface ObservationSurface {
   path: string;
   gradeBand: ObservationGradeBand;
+  protocolRevision: string;
   tag: string;
   label: string;
   sources: readonly PrekObservationSource[];
@@ -104,6 +109,7 @@ interface ObservationSurface {
 const PREK_SURFACE: ObservationSurface = {
   path: PREK_OBSERVATIONS_PATH,
   gradeBand: "PRE_K",
+  protocolRevision: PREK_OBSERVATION_PROTOCOL_REVISION,
   tag: "PreK Observation",
   label: "PreK",
   sources: ADULT_SOURCES,
@@ -115,6 +121,7 @@ const PREK_SURFACE: ObservationSurface = {
 const K_SURFACE: ObservationSurface = {
   path: K_OBSERVATIONS_PATH,
   gradeBand: "K",
+  protocolRevision: K_OBSERVATION_PROTOCOL_REVISION,
   tag: "K Observation",
   label: "kindergarten",
   sources: K_ADULT_SOURCES,
@@ -225,6 +232,8 @@ function registerObservationSurface(app: FastifyInstance, db: any, surface: Obse
       learnerId: { type: "string" },
       gradeBand: { type: "string" },
       source: { type: "string" },
+      protocolRevision: { type: ["string", "null"] },
+      consentBasisRef: { type: ["string", "null"] },
       recorded: { type: "integer" },
       deduped: { type: "boolean" },
       dedupedCount: { type: "integer" },
@@ -295,6 +304,32 @@ function registerObservationSurface(app: FastifyInstance, db: any, surface: Obse
 
       const source: PrekObservationSource = body.source ?? surface.defaultSource;
       const now = new Date();
+      const activeConsent = await resolveActiveGuardianConsent(db, learner, now);
+      if (!activeConsent) {
+        await emitAssessmentAudit({
+          db,
+          request: req as any,
+          eventType: "OBSERVATION_CONSENT_BLOCKED",
+          tenantId: learner.tenantId,
+          learnerId: learner.id,
+          resourceType: "guardian_consent",
+          details: {
+            gradeBand: surface.gradeBand,
+            protocolRevision: surface.protocolRevision,
+            source,
+            observerRole: decision.observer.role,
+          },
+        });
+        return reply.code(409).send({
+          error: "guardian_consent_required",
+          code: "guardian_consent_required",
+          action: "record_consent",
+          retryable: false,
+          gradeBand: surface.gradeBand,
+        });
+      }
+      const consentBasisRef = formatObservationConsentBasisRef(activeConsent);
+
       const validated = validatePrekObservations(body.observations, {
         batchKey,
         now,
@@ -311,6 +346,8 @@ function registerObservationSurface(app: FastifyInstance, db: any, surface: Obse
           observer: decision.observer,
           source,
           gradeBand: surface.gradeBand,
+          protocolRevision: surface.protocolRevision,
+          consentBasisRef,
           observations: validated.resolved,
           now,
         });
@@ -331,6 +368,8 @@ function registerObservationSurface(app: FastifyInstance, db: any, surface: Obse
           resourceType: "prek_observation_evidence",
           details: {
             gradeBand: surface.gradeBand,
+            protocolRevision: result.protocolRevision,
+            consentBasisRef: result.consentBasisRef,
             source,
             observerRole: decision.observer.role,
             recorded: result.recorded,
@@ -345,6 +384,8 @@ function registerObservationSurface(app: FastifyInstance, db: any, surface: Obse
         learnerId: learner.id,
         gradeBand: surface.gradeBand,
         source,
+        protocolRevision: result.protocolRevision,
+        consentBasisRef: result.consentBasisRef,
         recorded: result.recorded,
         deduped: replay,
         dedupedCount: result.deduped,
@@ -483,6 +524,31 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
       if (!learner || learner.tenantId !== body.tenantId) return reply.code(404).send({ error: "learner_not_found" });
 
       const now = new Date();
+      const activeConsent = await resolveActiveGuardianConsent(db, learner, now);
+      if (!activeConsent) {
+        await emitAssessmentAudit({
+          db,
+          request: req as any,
+          eventType: "OBSERVATION_CONSENT_BLOCKED",
+          tenantId: learner.tenantId,
+          learnerId: learner.id,
+          resourceType: "guardian_consent",
+          details: {
+            gradeBand: "PRE_K",
+            protocolRevision: PREK_OBSERVATION_PROTOCOL_REVISION,
+            source: body.source,
+            observerRole: "system_probe",
+          },
+        });
+        return reply.code(409).send({
+          error: "guardian_consent_required",
+          code: "guardian_consent_required",
+          action: "record_consent",
+          retryable: false,
+        });
+      }
+      const consentBasisRef = formatObservationConsentBasisRef(activeConsent);
+
       const validated = validatePrekObservations(body.observations, {
         batchKey: `prek-probe:${body.sessionRef}`,
         now,
@@ -497,6 +563,8 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
           learnerId: learner.id,
           observer: { role: "system_probe", userId: null },
           source: body.source,
+          protocolRevision: PREK_OBSERVATION_PROTOCOL_REVISION,
+          consentBasisRef,
           observations: validated.resolved,
           now,
         });
@@ -508,6 +576,8 @@ export async function registerPrekObservationRoutes(app: FastifyInstance): Promi
       }
       return reply.code(200).send({
         learnerId: learner.id,
+        protocolRevision: result.protocolRevision,
+        consentBasisRef: result.consentBasisRef,
         recorded: result.recorded,
         deduped: result.recorded === 0,
         dedupedCount: result.deduped,

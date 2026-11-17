@@ -468,3 +468,53 @@ test("db: statuses and the GET summary are derived over K rows only; PreK rows o
   });
   assert.equal(asStranger.statusCode, 403);
 });
+
+test("db(A2): K facilitator observations require effective guardian consent and stamp k-observation/1 + consentBasisRef", { skip: SKIP }, async () => {
+  const { tenants, users, learners, consents, prekObservationEvidence } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { signJWT } = await import("@aivo/security");
+
+  const stamp = `a2-k-${Date.now()}`;
+  const [tenant] = await db.insert(tenants).values({ name: stamp, type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "parent", role: "PARENT", email: `${stamp}@test.local` } as any)
+    .returning();
+  const [learnerUser] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "kid", role: "LEARNER", email: `${stamp}-kid@test.local` } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: tenant.id, userId: learnerUser.id, parentId: parent.id, name: "K Kid", gradeLevel: "K" } as any)
+    .returning();
+  const parentToken = await signJWT({ sub: parent.id, role: "PARENT", tenantId: tenant.id } as any);
+
+  const blocked = await post(
+    K_PATH,
+    parentToken,
+    { learnerId: learner.id, observations: [{ skillId: K.countTo100, level: "independent" }] },
+    "a2-k-blocked",
+  );
+  assert.equal(blocked.statusCode, 409, blocked.body);
+  assert.equal(blocked.json().code, "guardian_consent_required");
+  assert.equal(blocked.json().action, "record_consent");
+  assert.equal(blocked.json().retryable, false);
+
+  const none = await db.select().from(prekObservationEvidence).where(eq(prekObservationEvidence.learnerId, learner.id));
+  assert.equal(none.length, 0);
+
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId: learner.id, tenantId: tenant.id, parentId: parent.id });
+  const [consentRow] = await db.select().from(consents).where(eq(consents.subjectId, learner.id));
+
+  const ok = await post(
+    K_PATH,
+    parentToken,
+    { learnerId: learner.id, observations: [{ skillId: K.countTo100, level: "independent" }] },
+    "a2-k-ok",
+  );
+  assert.equal(ok.statusCode, 201, ok.body);
+  assert.equal(ok.json().protocolRevision, "k-observation/1");
+  assert.ok(String(ok.json().consentBasisRef).startsWith(`consent:${consentRow.id}`));
+});

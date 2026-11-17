@@ -111,6 +111,8 @@ export type AssessmentAuditEventType =
   | "PREK_OBSERVATIONS_RECORDED"
   // K6: kindergarten facilitator observations (same table, grade_band K; never the alignment).
   | "K_OBSERVATIONS_RECORDED"
+  // A2: PreK / K observation recording refused because effective guardian consent is missing.
+  | "OBSERVATION_CONSENT_BLOCKED"
   | "PROFILE_REVISION_REJECTED"
   | "IEP_EVALUATION_EVIDENCE_SUMMARIZED"
   // Care-team baseline readiness (ADR 0014): requirement policy lifecycle +

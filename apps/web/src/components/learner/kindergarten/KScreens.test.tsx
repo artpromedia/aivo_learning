@@ -219,6 +219,19 @@ describe("K completion, facilitator, parent and teacher screens", () => {
     expect(q("k-facilitator-saved")).not.toBeNull();
   });
 
+  it("shows a non-retryable consent alert when guardian consent is missing", async () => {
+    for (const error of ["guardian_consent_required", "COPPA_CONSENT_REQUIRED"]) {
+      const onSave = vi.fn(async () => ({ ok: false as const, status: 409, error }));
+      r = await renderWithIntl(<KFacilitatorObservation learnerName="Maya" setup="Make two piles." onSave={onSave} />);
+      await click("k-ladder-independent");
+      await click("k-facilitator-save");
+      expect(q("k-facilitator-consent-required")).not.toBeNull();
+      expect(q("k-facilitator-save")).toBeNull();
+      expect(q("k-ladder-independent")!.disabled).toBe(true);
+      r.unmount();
+    }
+  });
+
   it("renders each parent section independently and keeps PreK separate", async () => {
     r = await renderWithIntl(
       <KParentProgress
@@ -257,6 +270,9 @@ describe("K completion, facilitator, parent and teacher screens", () => {
   it("every web locale carries every K key", async () => {
     for (const locale of WEB_LOCALES) {
       const messages = await messagesFor(locale);
+      const fac = (messages as { learner?: { kindergarten?: { facilitator?: Record<string, unknown> } } }).learner?.kindergarten?.facilitator;
+      expect(typeof fac?.consentRequired, locale).toBe("string");
+      expect(String(fac?.consentRequired ?? "").length, locale).toBeGreaterThan(0);
       const one = await renderWithIntl(
         <>
           <KLessonStep onSkip={() => {}} step={step({ interaction: "voice", countTargets: [{ id: "a", label: "a" }] })} tutorName="Nova" onSubmit={vi.fn()} onContinue={() => {}} onSpeak={() => {}} onHelp={() => {}} />

@@ -2384,7 +2384,8 @@
         "question": "O que {name} fez?",
         "save": "Salvar o que vi",
         "saved": "Salvo.",
-        "unavailable": "Isto ainda não pode ser registrado aqui. Peça à professora para registrar."
+        "unavailable": "Isto ainda não pode ser registrado aqui. Peça à professora para registrar.",
+        "consentRequired": "Um responsável precisa registrar o consentimento para coleta de dados antes que as observações possam ser salvas."
       },
       "ladder": {
         "independent": "Fez sozinho",

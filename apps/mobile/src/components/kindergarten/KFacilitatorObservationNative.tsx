@@ -14,10 +14,15 @@ export interface KFacilitatorObservationNativeProps {
   onSave?: (level: KLadderLevel) => Promise<KResult<unknown>>;
 }
 
+function isConsentRequiredError(error?: string): boolean {
+  if (!error) return false;
+  return error.toLowerCase() === "guardian_consent_required" || error.toUpperCase() === "COPPA_CONSENT_REQUIRED";
+}
+
 export function KFacilitatorObservationNative({ learnerName, setup, onSave }: KFacilitatorObservationNativeProps) {
   const t = useTranslations("learner.kindergarten");
   const [level, setLevel] = React.useState<KLadderLevel | null>(null);
-  const [state, setState] = React.useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [state, setState] = React.useState<"idle" | "saving" | "saved" | "failed" | "consent_required">("idle");
 
   if (!onSave) {
     return (
@@ -32,9 +37,16 @@ export function KFacilitatorObservationNative({ learnerName, setup, onSave }: KF
     if (!level || !onSave) return;
     setState("saving");
     const r = await onSave(level);
-    setState(r.ok ? "saved" : "failed");
+    if (r.ok) {
+      setState("saved");
+    } else if (isConsentRequiredError(r.error)) {
+      setState("consent_required");
+    } else {
+      setState("failed");
+    }
   }
-  const canSave = Boolean(level) && state !== "saving";
+  const locked = state === "saved" || state === "consent_required";
+  const canSave = Boolean(level) && state !== "saving" && !locked;
 
   return (
     <View style={s.page} testID="k-facilitator">
@@ -46,8 +58,8 @@ export function KFacilitatorObservationNative({ learnerName, setup, onSave }: KF
           <Pressable
             key={l}
             accessibilityRole="radio"
-            accessibilityState={{ checked: level === l, disabled: state === "saved" }}
-            disabled={state === "saved"}
+            accessibilityState={{ checked: level === l, disabled: locked }}
+            disabled={locked}
             testID={`k-ladder-${l}`}
             style={[s.option, level === l && s.optionOn]}
             onPress={() => setLevel(l)}
@@ -57,9 +69,14 @@ export function KFacilitatorObservationNative({ learnerName, setup, onSave }: KF
         ))}
       </View>
       {state === "failed" ? <View style={s.warn} accessibilityRole="alert"><Text style={s.noteText}>{t("submitFailed")}</Text></View> : null}
+      {state === "consent_required" ? (
+        <View style={s.warn} accessibilityRole="alert" testID="k-facilitator-consent-required">
+          <Text style={s.noteText}>{t("facilitator.consentRequired")}</Text>
+        </View>
+      ) : null}
       {state === "saved" ? (
         <View style={s.ok} testID="k-facilitator-saved"><Text style={s.noteText}>{t("facilitator.saved")}</Text></View>
-      ) : (
+      ) : state === "consent_required" ? null : (
         <Pressable accessibilityRole="button" accessibilityState={{ disabled: !canSave }} disabled={!canSave} testID="k-facilitator-save" style={[s.cta, !canSave && s.ctaOff]} onPress={() => void save()}>
           <Text style={s.ctaText}>{state === "failed" ? t("retry") : t("facilitator.save")}</Text>
         </Pressable>

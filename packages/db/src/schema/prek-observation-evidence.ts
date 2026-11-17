@@ -86,6 +86,10 @@ export const prekObservationEvidence = pgTable(
     activityRef: varchar("activity_ref", { length: 128 }),
     /** The only free text; bounded. */
     note: varchar("note", { length: PREK_OBSERVATION_NOTE_MAX }),
+    /** Observation protocol revision in force when recorded (0415; NULL on pre-0415 rows). */
+    protocolRevision: varchar("protocol_revision", { length: 64 }),
+    /** Reference to the active consent record in force when recorded (0415; NULL on pre-0415 rows). */
+    consentBasisRef: varchar("consent_basis_ref", { length: 160 }),
     /** Unique per tenant — a replay inserts nothing. */
     idempotencyKey: varchar("idempotency_key", { length: 200 }).notNull(),
     observedAt: timestamp("observed_at", { withTimezone: true }).notNull(),

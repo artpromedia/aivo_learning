@@ -57,6 +57,10 @@ export interface RecordObservationsResult {
   statuses: Record<string, ObservationSubjectStatus>;
   /** Always false for K rows: facilitator observations never write the alignment. */
   alignmentUpdated: boolean;
+  /** Protocol revision stamped server-side on new observations (migration 0415). */
+  protocolRevision?: string;
+  /** Consent basis reference stamped server-side when active consent is on file. */
+  consentBasisRef?: string;
 }
 
 export interface ObservationSkillSummary {
@@ -111,6 +115,10 @@ export const OBSERVATIONS_INVALID = "observations_invalid";
 export const ADULT_OBSERVER_REQUIRED = "adult_observer_required";
 /** 409: the idempotency key was reused with a different learner / skill / level. */
 export const IDEMPOTENCY_KEY_CONFLICT = "idempotency_key_conflict";
+/** 409: no active guardian data-collection consent is on file for this learner. */
+export const GUARDIAN_CONSENT_REQUIRED = "guardian_consent_required";
+/** 409: BFF consent-gate equivalent of GUARDIAN_CONSENT_REQUIRED. */
+export const COPPA_CONSENT_REQUIRED = "COPPA_CONSENT_REQUIRED";
 
 function unavailable<T>(): Promise<Result<T>> {
   return Promise.resolve({
@@ -119,12 +127,42 @@ function unavailable<T>(): Promise<Result<T>> {
   } as Result<T>);
 }
 
+function candidateErrorCodes(error: { code?: string; message?: string; details?: Record<string, unknown> }): string[] {
+  const details = error.details;
+  const nestedError =
+    details && typeof details.error === "object" && details.error
+      ? (details.error as { code?: unknown }).code
+      : undefined;
+  return [
+    error.code,
+    error.message,
+    details?.code,
+    typeof details?.error === "string" ? details.error : undefined,
+    nestedError,
+  ].filter((v): v is string => typeof v === "string" && v.length > 0);
+}
+
 /** Re-label the generic SVC_<status> with the service's own stable code so callers can branch. */
 function relabel<T>(res: Result<T>): Result<T> {
   if (res.status !== "error" || !res.error) return res;
-  const served = res.error.message;
-  if (served === OBSERVATIONS_INVALID || served === ADULT_OBSERVER_REQUIRED || served === IDEMPOTENCY_KEY_CONFLICT) {
-    return { status: "error", error: { ...res.error, code: served } };
+  const candidates = candidateErrorCodes(res.error);
+  if (
+    candidates.some(
+      (c) =>
+        c.toLowerCase() === GUARDIAN_CONSENT_REQUIRED ||
+        c.toUpperCase() === COPPA_CONSENT_REQUIRED,
+    )
+  ) {
+    return { status: "error", error: { ...res.error, code: GUARDIAN_CONSENT_REQUIRED } };
+  }
+  const matched = candidates.find(
+    (c) =>
+      c === OBSERVATIONS_INVALID ||
+      c === ADULT_OBSERVER_REQUIRED ||
+      c === IDEMPOTENCY_KEY_CONFLICT,
+  );
+  if (matched) {
+    return { status: "error", error: { ...res.error, code: matched } };
   }
   return res;
 }
@@ -157,6 +195,35 @@ export async function recordKObservation(
   const res = await viaServiceWrite<RecordObservationsResult, RecordObservationsResult>(
     "assessment",
     "/api/assessment/k/observations",
+    {
+      method: "POST",
+      body: {
+        learnerId,
+        ...(options.source ? { source: options.source } : {}),
+        ...(options.sessionRef ? { sessionRef: options.sessionRef } : {}),
+        observations: batch,
+      },
+      headers: options.idempotencyKey ? { "idempotency-key": options.idempotencyKey } : undefined,
+    },
+    (w) => w,
+    () => unavailable<RecordObservationsResult>(),
+  );
+  return relabel(res);
+}
+
+/**
+ * Record one or more PreK adult observations (`prek-observation/1`).
+ * Requires active guardian consent server-side; maps 409 consent refusals to `guardian_consent_required`.
+ */
+export async function recordPrekObservation(
+  learnerId: ID,
+  observations: KObservationInput | KObservationInput[],
+  options: { source?: KObservationSource; sessionRef?: string; idempotencyKey?: string } = {},
+): Promise<Result<RecordObservationsResult>> {
+  const batch = Array.isArray(observations) ? observations : [observations];
+  const res = await viaServiceWrite<RecordObservationsResult, RecordObservationsResult>(
+    "assessment",
+    "/api/assessment/prek/observations",
     {
       method: "POST",
       body: {

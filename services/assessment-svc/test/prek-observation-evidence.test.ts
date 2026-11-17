@@ -588,3 +588,116 @@ test("db: the observational baseline stays not_measured without evidence and der
   assert.equal(kRecord.statusCode, 201, kRecord.body);
   assert.equal(kRecord.json().alignmentUpdated, false);
 });
+
+test("db(A2): missing or revoked guardian consent is refused with 409 guardian_consent_required and writes nothing; consented rows record protocolRevision + consentBasisRef; historical NULL rows keep reading", { skip: SKIP }, async () => {
+  const { tenants, users, learners, consents, prekObservationEvidence, auditEvents } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+  const { signJWT } = await import("@aivo/security");
+
+  const stamp = `a2-prek-${Date.now()}`;
+  const [tenant] = await db.insert(tenants).values({ name: stamp, type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "parent", role: "PARENT", email: `${stamp}@test.local` } as any)
+    .returning();
+  const [learnerUser] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "kid", role: "LEARNER", email: `${stamp}-kid@test.local` } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: tenant.id, userId: learnerUser.id, parentId: parent.id, name: "PreK Kid", gradeLevel: "PreK" } as any)
+    .returning();
+  const parentToken = await signJWT({ sub: parent.id, role: "PARENT", tenantId: tenant.id } as any);
+
+  const payload = {
+    learnerId: learner.id,
+    observations: [{ skillId: MATH.subitize, level: "independent" }],
+  };
+
+  // Without guardian consent: refused with 409, nothing inserted, audit logged.
+  const noConsent = await record(parentToken, payload, "a2-no-consent");
+  assert.equal(noConsent.statusCode, 409, noConsent.body);
+  assert.equal(noConsent.json().error, "guardian_consent_required");
+  assert.equal(noConsent.json().code, "guardian_consent_required");
+  assert.equal(noConsent.json().action, "record_consent");
+  assert.equal(noConsent.json().retryable, false);
+
+  const rowsBefore = await db.select().from(prekObservationEvidence).where(eq(prekObservationEvidence.learnerId, learner.id));
+  assert.equal(rowsBefore.length, 0);
+
+  // Internal intake also refuses without consent.
+  const internalNoConsent = await app.inject({
+    method: "POST",
+    url: "/api/assessment/internal/prek-observations",
+    headers: { "x-service-token": SERVICE_TOKEN, "x-internal-service": "tutor-svc" },
+    payload: {
+      tenantId: tenant.id,
+      learnerId: learner.id,
+      source: "first_lesson_probe",
+      sessionRef: "a2-sess-1",
+      observations: [{ skillId: MATH.subitize, level: "independent" }],
+    },
+  });
+  assert.equal(internalNoConsent.statusCode, 409, internalNoConsent.body);
+  assert.equal(internalNoConsent.json().code, "guardian_consent_required");
+
+  // Historical row inserted with NULL protocol_revision / consent_basis_ref keeps reading.
+  await db.insert(prekObservationEvidence).values({
+    tenantId: tenant.id,
+    learnerId: learner.id,
+    graphId: "k12w5-prek-math",
+    skillId: MATH.oneEach,
+    subject: "math",
+    gradeBand: "PRE_K",
+    level: "prompted",
+    observerRole: "PARENT",
+    observerUserId: parent.id,
+    source: "adult_observation",
+    protocolRevision: null,
+    consentBasisRef: null,
+    idempotencyKey: `a2-hist-${stamp}`,
+    observedAt: new Date("2026-10-01T10:00:00Z"),
+  } as any);
+
+  const histSummary = await app.inject({
+    method: "GET",
+    url: `/api/assessment/prek/observations?learnerId=${learner.id}`,
+    headers: { authorization: `Bearer ${parentToken}` },
+  });
+  assert.equal(histSummary.statusCode, 200, histSummary.body);
+  assert.equal(histSummary.json().evidenceCount, 1);
+  assert.equal(histSummary.json().statuses.math, "emerging");
+
+  // Grant consent -> recording succeeds and stamps protocolRevision + consentBasisRef.
+  const { grantGuardianConsent } = await import("./helpers/guardian-consent.js");
+  await grantGuardianConsent(db, { learnerId: learner.id, tenantId: tenant.id, parentId: parent.id });
+  const [consentRow] = await db
+    .select()
+    .from(consents)
+    .where(eq(consents.subjectId, learner.id));
+  assert.ok(consentRow);
+
+  const ok = await record(parentToken, payload, "a2-with-consent");
+  assert.equal(ok.statusCode, 201, ok.body);
+  assert.equal(ok.json().protocolRevision, "prek-observation/1");
+  assert.ok(String(ok.json().consentBasisRef).startsWith(`consent:${consentRow.id}`));
+
+  const rowsAfter = await db.select().from(prekObservationEvidence).where(eq(prekObservationEvidence.learnerId, learner.id));
+  assert.equal(rowsAfter.length, 2);
+  const recordedRow = rowsAfter.find((r: any) => r.skillId === MATH.subitize);
+  assert.equal(recordedRow.protocolRevision, "prek-observation/1");
+  assert.equal(recordedRow.consentBasisRef, ok.json().consentBasisRef);
+
+  // Revoke consent -> subsequent recording is refused again.
+  await db.update(consents).set({ revokedAt: new Date() }).where(eq(consents.id, consentRow.id));
+  const afterRevoke = await record(parentToken, { learnerId: learner.id, observations: [{ skillId: MATH.touchCount, level: "independent" }] }, "a2-after-revoke");
+  assert.equal(afterRevoke.statusCode, 409, afterRevoke.body);
+  assert.equal(afterRevoke.json().code, "guardian_consent_required");
+
+  const audits = await db
+    .select({ eventType: auditEvents.eventType })
+    .from(auditEvents)
+    .where(sql`${auditEvents.details}->>'learnerId' = ${learner.id}`);
+  assert.ok(audits.some((a: any) => a.eventType === "OBSERVATION_CONSENT_BLOCKED"));
+});

@@ -102,6 +102,17 @@ describe("K native screens", () => {
     expect(parent.getByText("progress.prekNote")).toBeTruthy();
   });
 
+  it("shows a non-retryable consent alert on mobile when guardian consent is missing", async () => {
+    for (const error of ["guardian_consent_required", "COPPA_CONSENT_REQUIRED"]) {
+      const onSave = jest.fn(async () => ({ ok: false as const, status: 409, error }));
+      const fac = render(<KFacilitatorObservationNative learnerName="Maya" setup="Make two piles." onSave={onSave} />);
+      fireEvent.press(fac.getByTestId("k-ladder-independent"));
+      await act(async () => { fireEvent.press(fac.getByTestId("k-facilitator-save")); });
+      await waitFor(() => expect(fac.getByTestId("k-facilitator-consent-required")).toBeTruthy());
+      expect(fac.queryByTestId("k-facilitator-save")).toBeNull();
+    }
+  });
+
   it("confirms a rubric only when complete and shows a concurrent decision read-only", async () => {
     const levels = [1, 2, 3].map((n) => ({ score: n as 1 | 2 | 3, label: `L${n}`, descriptor: "" }));
     const onDecide = jest.fn(async () => ({ ok: false as const, status: 409, decidedBy: "Ms. Lee" }));
