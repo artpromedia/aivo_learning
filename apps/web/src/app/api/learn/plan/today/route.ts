@@ -15,6 +15,7 @@ import { NextResponse } from "next/server";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { readTodayPlan } from "@/server/services/adaptive-plan/composer";
+import { TodayTasksVMSchema } from "@aivo/tutor-surface-protocol";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,6 @@ export async function GET() {
     }
     const db = await getDb();
     const { plan } = await readTodayPlan(db, auth.actor, new Date());
-    return ok({ state: plan.sourceState, data: plan, asOf: plan.asOf });
+    return ok({ state: plan.sourceState, data: { ...plan, todayTasks: TodayTasksVMSchema.parse(plan.todayTasks) }, asOf: plan.asOf });
   });
 }

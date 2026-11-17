@@ -1420,6 +1420,9 @@
   --stage-type-bodyLine: 27px;
   --stage-type-control: 16px;
   --stage-type-controlLine: 24px;
+  --stage-type-todayTitle: 28px;
+  --stage-type-todayTitleLine: 34px;
+  --stage-type-todayCompactTitleLine: 28px;
   --stage-motion-press: 90ms;
   --stage-motion-panel: 180ms;
   --stage-motion-reduced: 80ms;

@@ -1,4 +1,24 @@
 {
+  "todayTasks": {
+    "title": "Aufgaben für heute",
+    "start": "Starten",
+    "resume": "Weiter",
+    "choose": "Wähle deine nächste Lektion",
+    "more": "Weitere Aufgaben",
+    "retry": "Erneut versuchen",
+    "unavailable": "Prüfen wir deine Aufgaben noch einmal.",
+    "pending": "Aufgaben werden geprüft…",
+    "partial": "Einige Aufgaben konnten nicht geprüft werden.",
+    "cached": "Gespeicherte Aufgaben · {date}",
+    "sync": "Dein Start wird bei Verbindung synchronisiert.",
+    "work": "Meine Aufgaben",
+    "browse": "Tutor wählen",
+    "calm": "Pause machen",
+    "empty": "Gerade gibt es nichts zu starten.",
+    "discovery": "Bereit für die Entdeckung",
+    "replay": "Vorlesen",
+    "workStatus": "Einige Schulaufgaben brauchen Aufmerksamkeit. Du findest sie unter Meine Aufgaben."
+  },
   "learnerStage": { "exit": "Speichern und beenden", "help": "Hilfe", "next": "Weiter" },
   "teachingRuntime": {
     "pictureChosenForYou": "Ein Bild wurde für dich ausgewählt.",

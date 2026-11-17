@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
 import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { todayHintCache } from "@mobile/lib/todayCache";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 import { noteScreenContext } from "@mobile/crashReport";
@@ -829,6 +830,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!interceptNav({ kind: "role_switch", targetScreen: null })) return;
     const ok = await authSetActiveRole(r, availableRoles);
     if (ok) {
+      if (currentUser) await todayHintCache.purge(currentUser.userId);
       // A role switch starts at the selected role's home — it may not restore
       // even the NEW role's persisted trail, let alone the old role's.
       authority.current.beginSession("role_switch");
@@ -840,7 +842,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       void clearPendingLink();
       void clearPendingInviteToken();
     }
-  }, [authRole, availableRoles, resetNav, interceptNav, resetLearnerSelection]);
+  }, [authRole, availableRoles, currentUser, resetNav, interceptNav, resetLearnerSelection]);
 
   const value = React.useMemo<AppState>(
     () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),

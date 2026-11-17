@@ -18,7 +18,7 @@ import { authorize, ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
-import { isTutorKey, prepareShellSession } from "@/server/services/lesson-shell/store";
+import { ExactResumeUnavailable, isTutorKey, prepareShellSession } from "@/server/services/lesson-shell/store";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
@@ -28,7 +28,7 @@ const Body = z.object({
   learnerId: z.string().min(1),
   tutorSlug: z.string().min(1),
   mode: z.enum(["lesson", "homework"]).optional(),
-  resumeSessionId: z.string().optional(),
+  resumeSessionId: z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/).optional(),
   startFresh: z.boolean().optional(),
   // Objective-pinning entries learning-svc validates and binds (teacher
   // assignment, confirmed homework intake, holiday-plan item, resolved
@@ -36,11 +36,12 @@ const Body = z.object({
   // honestly — zod would otherwise strip them and the fallback would serve
   // an ordinary lesson in place of the pinned objective.
   entrySource: z.string().optional(),
-  assignmentId: z.string().optional(),
-  assignmentVersion: z.number().optional(),
+  assignmentId: z.string().min(1).max(200).optional(),
+  assignmentVersion: z.number().int().positive().optional(),
   intakeId: z.string().optional(),
   holidayPlanItemId: z.string().optional(),
   conceptId: z.string().optional(),
+  objectiveGraphSkillId: z.string().min(1).max(200).optional(),
 });
 
 const PINNED_ENTRY_FIELDS = [
@@ -50,6 +51,7 @@ const PINNED_ENTRY_FIELDS = [
   "intakeId",
   "holidayPlanItemId",
   "conceptId",
+  "objectiveGraphSkillId",
 ] as const;
 
 export async function POST(req: Request) {
@@ -68,15 +70,22 @@ export async function POST(req: Request) {
       return fail("FORBIDDEN", "No access to this learner", 403);
     }
 
-    const response = await prepareShellSession(db, auth.actor, {
-      learnerId: body.learnerId,
-      tutorSlug: body.tutorSlug,
-      mode: body.mode === "homework" ? "homework" : "lesson",
-      resumeSessionId: body.resumeSessionId,
-      startFresh: body.startFresh,
-      intakeId: body.intakeId,
-      pinnedEntryFields: PINNED_ENTRY_FIELDS.filter((f) => body[f] !== undefined),
-    });
-    return ok(response);
+    try {
+      const response = await prepareShellSession(db, auth.actor, {
+        learnerId: body.learnerId,
+        tutorSlug: body.tutorSlug,
+        mode: body.mode === "homework" ? "homework" : "lesson",
+        resumeSessionId: body.resumeSessionId,
+        startFresh: body.startFresh,
+        intakeId: body.intakeId,
+        pinnedEntryFields: PINNED_ENTRY_FIELDS.filter((f) => body[f] !== undefined),
+      });
+      return ok(response);
+    } catch (error) {
+      if (error instanceof ExactResumeUnavailable) {
+        return NextResponse.json({ error: "resume_unavailable", code: "resume_unavailable", resumeUnavailable: error.resumeUnavailable }, { status: 409 });
+      }
+      throw error;
+    }
   });
 }

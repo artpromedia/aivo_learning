@@ -1,4 +1,24 @@
 {
+  "todayTasks": {
+    "title": "Tareas de hoy",
+    "start": "Empezar",
+    "resume": "Continuar",
+    "choose": "Elige tu próxima lección",
+    "more": "Más tareas",
+    "retry": "Intentar de nuevo",
+    "unavailable": "Revisemos tus tareas otra vez.",
+    "pending": "Revisando tus tareas…",
+    "partial": "No se pudieron revisar algunas tareas.",
+    "cached": "Tareas guardadas · {date}",
+    "sync": "Tu inicio se sincronizará cuando haya conexión.",
+    "work": "Mi trabajo",
+    "browse": "Elige un tutor",
+    "calm": "Tomar un descanso",
+    "empty": "No hay nada que empezar ahora.",
+    "discovery": "Prepárate con Descubrimiento",
+    "replay": "Leer en voz alta",
+    "workStatus": "Algunas tareas escolares necesitan atención. Las encontrarás en Mi trabajo."
+  },
   "learnerStage": { "exit": "Guardar y salir", "help": "Ayuda", "next": "Siguiente" },
   "teachingRuntime": {
     "pictureChosenForYou": "Elegimos una imagen para ti.",

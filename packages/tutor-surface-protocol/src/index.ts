@@ -1,4 +1,9 @@
 export type {
+  TodayTarget, TodayTask, TodayTasksVM, TodayEvent,
+} from "./today-v1.js";
+export { TodayIdSchema, TodayMissionSourceSchema, TodayTargetSchema, TodayTaskSchema, TodayTasksVMSchema, TodayEventSchema } from "./today-v1.js";
+
+export type {
   TutorSurfaceCommand,
   TutorSurfaceCommandType,
   LearnerSurfaceSpec,

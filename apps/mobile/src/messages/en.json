@@ -1,4 +1,24 @@
 {
+  "todayTasks": {
+    "title": "Today's tasks",
+    "start": "Start",
+    "resume": "Continue",
+    "choose": "Choose your next lesson",
+    "more": "More tasks",
+    "retry": "Try again",
+    "unavailable": "Let's check your tasks again.",
+    "pending": "Checking your tasks…",
+    "partial": "Some tasks could not be checked.",
+    "cached": "Saved tasks · {date}",
+    "sync": "Your start will sync when connected.",
+    "work": "My work",
+    "browse": "Choose a tutor",
+    "calm": "Take a break",
+    "empty": "Nothing to start right now.",
+    "discovery": "Get ready with Discovery",
+    "replay": "Read aloud",
+    "workStatus": "Some school work needs attention. You can find it in My work."
+  },
   "learnerStage": { "exit": "Save & exit", "help": "Help", "next": "Next" },
   "teachingRuntime": {
     "pictureChosenForYou": "Picture chosen for you.",

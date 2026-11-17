@@ -21,4 +21,5 @@ export type FrameProps<Node> = Readonly<{
 export type StageActionProps<Node> = Readonly<{
   actionId: string; children: Node; label: string; primary?: boolean; disabled?: boolean;
   minimumTarget?: number; onPress: (intent: PressIntent) => void | Promise<void>;
+  onFocus?: () => void; expanded?: boolean; controls?: string;
 }>;

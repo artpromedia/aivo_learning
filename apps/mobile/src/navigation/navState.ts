@@ -85,7 +85,7 @@ export interface NavigateOptions {
 const entry = (screen: string, o: NavigateOptions = {}): NavEntry => ({
   screen,
   detail: o.detail ?? null,
-  stageTutor: o.stageTutor ?? null,
+  stageTutor: o.stageTutor ?? (o.intent?.screen === "stage" ? o.intent.params.tutorId ?? null : null),
   intent: o.intent ?? null,
 });
 

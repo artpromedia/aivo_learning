@@ -1461,6 +1461,10 @@ export function useLessonSession(options: {
   );
   /** P04: the next prepare was requested explicitly by the surface (start()). */
   const explicitStartRef = React.useRef(Boolean(initialResumeSessionId));
+  React.useEffect(() => {
+    startOptsRef.current = initialResumeSessionId ? { resumeSessionId: initialResumeSessionId } : {};
+    explicitStartRef.current = Boolean(initialResumeSessionId);
+  }, [initialResumeSessionId]);
   const stepsSinceBreakRef = React.useRef(0);
   const busyRef = React.useRef(false);
   /** C04: the attempt in flight or awaiting a retry. ONE attempt key per
@@ -2177,7 +2181,7 @@ export function useLessonSession(options: {
     return () => {
       cancelled = true;
     };
-  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId, openTopic]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId, openTopic, initialResumeSessionId]);
 
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an

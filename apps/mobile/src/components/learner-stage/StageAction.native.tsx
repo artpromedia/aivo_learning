@@ -6,7 +6,7 @@ import { RADIUS } from "@mobile/theme";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import type { PressIntent } from "../../../../../packages/stage-ui/src/learner-stage-types";
 
-export function StageAction({ actionId, children, label, primary, disabled, minimumTarget, onPress, preferences }: StageActionProps<React.ReactNode> & { preferences: StagePreferences }) {
+export function StageAction({ actionId, children, label, primary, disabled, minimumTarget, onPress, onFocus, expanded, preferences }: StageActionProps<React.ReactNode> & { preferences: StagePreferences }) {
   const pending = React.useRef(false);
   const [busy, setBusy] = React.useState(false);
   const [focused, setFocused] = React.useState(false);
@@ -17,8 +17,8 @@ export function StageAction({ actionId, children, label, primary, disabled, mini
       try { await onPress({ actionId, source }); }
       finally { pending.current = false; setBusy(false); }
   };
-  return <ScanTarget asChild enabled={!disabled} onActivate={() => void activate("assistive")} label={label} radius={RADIUS.lg}><Pressable testID={actionId} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, busy }}
-    disabled={disabled} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onPress={() => activate("unknown")} style={({ pressed }) => ({ minWidth: Math.max(T.geometry.target, minimumTarget ?? 0),
+  return <ScanTarget asChild enabled={!disabled} onActivate={() => void activate("assistive")} label={label} radius={RADIUS.lg}><Pressable testID={actionId} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, busy, expanded }}
+    disabled={disabled} onFocus={() => { setFocused(true); onFocus?.(); }} onBlur={() => setFocused(false)} onPress={() => activate("unknown")} style={({ pressed }) => ({ minWidth: Math.max(T.geometry.target, minimumTarget ?? 0),
       minHeight: Math.max(primary && preferences.band === "early" ? T.geometry.earlyPrimary : T.geometry.target, minimumTarget ?? 0),
       paddingHorizontal: T.geometry.compactInset, justifyContent: "center", alignItems: "center", borderWidth: 2,
       borderRadius: RADIUS.lg, borderColor: palette.border, backgroundColor: primary ? palette.accent : palette.card,

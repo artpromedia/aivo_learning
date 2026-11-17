@@ -1,4 +1,24 @@
 {
+  "todayTasks": {
+    "title": "今日のタスク",
+    "start": "はじめる",
+    "resume": "つづける",
+    "choose": "次のレッスンをえらぶ",
+    "more": "ほかのタスク",
+    "retry": "もう一度",
+    "unavailable": "タスクをもう一度確認しましょう。",
+    "pending": "タスクを確認しています…",
+    "partial": "確認できないタスクがあります。",
+    "cached": "保存されたタスク · {date}",
+    "sync": "接続すると開始の記録を同期します。",
+    "work": "自分の課題",
+    "browse": "チューターをえらぶ",
+    "calm": "休けいする",
+    "empty": "今は始めるタスクがありません。",
+    "discovery": "ディスカバリーで準備しよう",
+    "replay": "読み上げる",
+    "workStatus": "確認が必要な学校の課題があります。「自分の課題」で確認できます。"
+  },
   "learnerStage": { "exit": "保存して終了", "help": "ヘルプ", "next": "次へ" },
   "teachingRuntime": {
     "pictureChosenForYou": "あなたに合わせて画像を選びました。",

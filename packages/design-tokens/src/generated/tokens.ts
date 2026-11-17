@@ -1018,6 +1018,9 @@ export const LEARNER_STAGE_TOKENS = {
     bodyLine: 27,
     control: 16,
     controlLine: 24,
+    todayTitle: 28,
+    todayTitleLine: 34,
+    todayCompactTitleLine: 28,
   },
   motion: {
     press: 90,

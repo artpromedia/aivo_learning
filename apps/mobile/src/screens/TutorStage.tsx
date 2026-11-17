@@ -154,8 +154,9 @@ function newClientEventId(): string {
  * is; otherwise — and in homework mode or on any deep-linked entry — this
  * lesson shell renders unchanged.
  */
-function LessonTutorStage() {
-  const { setScreen, currentUser, authRole, stageTutor, navigate } = useApp();
+function LessonTutorStage({ tutorId }: { tutorId?: string }) {
+  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate } = useApp();
+  const stageTutor = tutorId ?? storedTutor;
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
@@ -170,6 +171,8 @@ function LessonTutorStage() {
   // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.
   const intent = useRouteIntent("stage");
+  const resumeSessionId = intent?.query?.resume || undefined;
+  const graphSkillId = intent?.query?.graphSkillId || undefined;
   const sessionMode: "lesson" | "homework" = intent?.mode === "homework" ? "homework" : "lesson";
   // D05 assigned / homework entry: the deep link carries the entry
   // provenance; the server validates and binds.
@@ -273,6 +276,8 @@ function LessonTutorStage() {
     tutorSlug: stageTutor,
     mode: sessionMode,
     holidayPlanItemId,
+    resumeSessionId,
+    objectiveGraphSkillId: graphSkillId,
     entrySource,
     assignmentId,
     assignmentVersion,
@@ -1556,15 +1561,18 @@ const s = StyleSheet.create({
  * shell; so does a failed eligibility read (the K path is only ever taken
  * on a positive server answer).
  */
-export function TutorStage() {
-  const { setScreen, currentUser, stageTutor } = useApp();
+export function TutorStage({ tutorId }: { tutorId?: string }) {
+  const { setScreen, currentUser, stageTutor: storedTutor } = useApp();
   const intent = useRouteIntent("stage");
+  const stageTutor = tutorId ?? intent?.params?.tutorId ?? storedTutor;
   const learnerId = currentUser?.userId ?? null;
   const plainLesson =
     intent?.mode !== "homework" &&
     !(intent?.params?.intakeId ?? intent?.query?.intakeId) &&
     !(intent?.params?.assignmentId ?? intent?.query?.assignmentId) &&
-    !intent?.query?.holidayItem;
+    !intent?.query?.holidayItem &&
+    !intent?.query?.resume &&
+    !intent?.query?.graphSkillId;
   const [eligible, setEligible] = React.useState<boolean | null>(plainLesson && learnerId ? null : false);
   React.useEffect(() => {
     if (!plainLesson || !learnerId) {
@@ -1597,5 +1605,5 @@ export function TutorStage() {
       </View>
     );
   }
-  return <LessonTutorStage />;
+  return <LessonTutorStage tutorId={stageTutor} />;
 }

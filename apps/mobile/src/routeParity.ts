@@ -99,7 +99,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // preserved in the intent and consumed by TutorStage. ?coLearningSessionId
     // carries a grown-up's co-learning offer, consumed by the stage's
     // CoLearningLearnerPanel (accept / decline).
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem", "intakeId", "assignmentId", "assignmentVersion", "coLearningSessionId"] },
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "resume", "holidayItem", "intakeId", "assignmentId", "assignmentVersion", "graphSkillId", "coLearningSessionId"] },
     // Tutor discovery (Aivo redesign W1 §7.3). ?all=1 is the always-open
     // full-catalog view — the query travels in the intent and Tutors uses it
     // to bypass the profile-gated collapse, exactly like the web route.

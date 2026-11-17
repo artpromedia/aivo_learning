@@ -1,0 +1,169 @@
+import { TodayMissionSourceSchema, TodayTargetSchema, TodayTasksVMSchema, TodayTaskSchema } from "@aivo/tutor-surface-protocol";
+import type { TodayEvent, TodayTarget, TodayTask, TodayTasksVM } from "@aivo/tutor-surface-protocol";
+
+export type TodayScope = Readonly<{ accountId: string; tenantId: string; learnerId: string }>;
+export const todayScopeKey = (scope: TodayScope) => JSON.stringify([scope.accountId, scope.tenantId, scope.learnerId]);
+const eligible = (task: TodayTask) => task.state === "ready" || task.state === "in-progress";
+
+export function todayTargetHref(input: TodayTarget): string | null {
+  const target = TodayTargetSchema.parse(input);
+  const stage = (tutor: string, query: Record<string, string> = {}) => {
+    const suffix = new URLSearchParams(query).toString();
+    return `/learner/stage/${encodeURIComponent(tutor)}${suffix ? `?${suffix}` : ""}`;
+  };
+  switch (target.kind) {
+    case "resume": return stage(target.tutorId, { resume: target.sessionId });
+    case "lesson": return stage(target.tutorId, target.lessonId ? { lessonId: target.lessonId } : {});
+    case "assignment": return stage(target.tutorId, { assignmentId: target.assignmentId, assignmentVersion: String(target.assignmentVersion), entrySource: "teacher_assigned" });
+    case "homework": return `/learner/homework/${encodeURIComponent(target.assignmentId)}`;
+    case "holiday": return stage(target.tutorId, { holidayItem: target.holidayItemId });
+    case "targeted": return stage(target.tutorId, { graphSkillId: target.graphSkillId });
+    case "classwork": return `/learner/classwork/${encodeURIComponent(target.itemId)}`;
+    case "review": return `/learner/review/${encodeURIComponent(target.checkId)}`;
+    case "discovery": return "/learner/baseline";
+    case "browse": return "/learner/stages";
+    case "calm": return "/learner/calm";
+    case "choice": return null;
+  }
+}
+
+export function selectTodayTasks(vm: TodayTasksVM, requiredPriority: readonly string[] = []): TodayTasksVM {
+  const all = [vm.primary, ...vm.additional].filter((task): task is TodayTask => task !== null);
+  const unique = all.filter((task, index) => all.findIndex((candidate) => candidate.id === task.id) === index);
+  const primary = requiredPriority.map((id) => unique.find((task) => task.id === id && eligible(task))).find(Boolean)
+    ?? unique.find((task) => task.target.kind === "resume" && eligible(task))
+    ?? unique.find(eligible) ?? null;
+  return { ...vm, primary, additional: unique.filter((task) => task.id !== primary?.id) };
+}
+
+export function resolveTodaySources(input: {
+  plan: TodayTasksVM | null; mission: TodayTasksVM | null;
+  discovery?: TodayTask | null; discoveryAsOf?: string; requiredPriority?: readonly string[];
+}): TodayTasksVM | null {
+  const plan = input.plan ? selectTodayTasks(input.plan, input.requiredPriority) : null;
+  const mission = input.mission ? selectTodayTasks(input.mission) : null;
+  const selected = plan?.primary && (plan.availability === "live" || plan.availability === "partial") ? plan : mission?.primary ? mission : plan ?? mission;
+  if (!selected && input.discovery && eligible(input.discovery) && input.discoveryAsOf) return TodayTasksVMSchema.parse({
+    schemaVersion: 1, source: "mission", planId: null, civilDay: null, civilDayEndsAt: null, timeZone: null,
+    asOf: input.discoveryAsOf, primary: input.discovery, additional: [], availability: "live",
+  });
+  if (!selected || !input.discovery || !eligible(input.discovery)) return selected;
+  return { ...selected, primary: input.discovery, additional: [selected.primary, ...selected.additional].filter((task): task is TodayTask => task !== null && task.id !== input.discovery?.id) };
+}
+
+export function missionToToday(input: {
+  kind: "continue" | "homeworkFirst" | "start" | "chooseTutor";
+  tutorSlug: string | null; resumeSessionId: string | null; lessonId?: string | null;
+  title: string | null; estimatedMinutesRemaining: number | null; dueAt: string | null;
+}, asOf: string, labels: { lesson: string; browse: string }): TodayTasksVM {
+  input = TodayMissionSourceSchema.parse(input);
+  let task: TodayTask | null = null;
+  if (input.kind === "continue" && input.tutorSlug && input.resumeSessionId) {
+    const parsed = TodayTaskSchema.safeParse({ id: `resume:${input.resumeSessionId}`, title: input.title ?? labels.lesson,
+      target: { kind: "resume", tutorId: input.tutorSlug, sessionId: input.resumeSessionId }, state: "in-progress",
+      ...(input.estimatedMinutesRemaining ? { durationMinutes: input.estimatedMinutesRemaining } : {}) });
+    if (parsed.success) task = parsed.data;
+  } else if (input.kind === "start" && input.tutorSlug) {
+    const parsed = TodayTaskSchema.safeParse({ id: `lesson:${input.tutorSlug}`, title: input.title ?? labels.lesson,
+      target: { kind: "lesson", tutorId: input.tutorSlug, ...(input.lessonId ? { lessonId: input.lessonId } : {}) }, state: "ready" });
+    if (parsed.success) task = parsed.data;
+  } else if (input.kind === "chooseTutor") {
+    task = { id: "browse", title: labels.browse, target: { kind: "browse" }, state: "ready" };
+  }
+  return TodayTasksVMSchema.parse({ schemaVersion: 1, source: "mission", planId: null, civilDay: null,
+    civilDayEndsAt: null, timeZone: null, asOf, primary: task, additional: [], availability: task ? "live" : "partial" });
+}
+
+export interface TodayState {
+  readonly scope: string;
+  readonly generation: number;
+  readonly requestId: string | null;
+  readonly vm: TodayTasksVM | null;
+  readonly pending: boolean;
+  readonly selectedTaskId: string | null;
+  readonly commandId: string | null;
+  readonly failure: "unavailable" | "timeout" | "permission" | "stale" | "offline" | null;
+}
+export function initialTodayState(scope: TodayScope): TodayState {
+  return { scope: todayScopeKey(scope), generation: 0, requestId: null, vm: null, pending: false, selectedTaskId: null, commandId: null, failure: null };
+}
+export function beginTodayRequest(state: TodayState, scope: TodayScope): TodayState {
+  const key = todayScopeKey(scope);
+  const generation = state.generation + 1;
+  return { ...(key === state.scope ? state : initialTodayState(scope)), generation, requestId: `today:${generation}`, pending: true, failure: null };
+}
+export function reduceToday(state: TodayState, event: TodayEvent): TodayState {
+  switch (event.type) {
+    case "SOURCE_READY":
+      if (event.requestId !== state.requestId) return state;
+      return { ...state, vm: event.vm, pending: false, failure: null };
+    case "SOURCE_FAILED":
+      if (event.requestId !== state.requestId) return state;
+      return { ...state, vm: state.vm ? { ...state.vm, availability: "unavailable" } : null, pending: false, failure: event.reason };
+    case "TASK_ACTIVATED":
+      if (state.commandId) return state;
+      return { ...state, selectedTaskId: event.taskId, commandId: event.commandId, failure: null };
+    case "DESTINATION_RESOLVED":
+      return event.commandId === state.commandId ? { ...state, failure: null } : state;
+    case "ACTIVATION_REJECTED":
+      return event.commandId === state.commandId ? { ...state, commandId: null, failure: event.reason } : state;
+    case "ACCOUNT_CHANGED":
+      return { ...state, generation: state.generation + 1, vm: null, requestId: null, pending: false, selectedTaskId: null, commandId: null, failure: null };
+    case "RETRY_REQUESTED": return { ...state, failure: null };
+  }
+}
+
+export function createTodayLaunch(options: {
+  commandId: () => string;
+  navigate: (href: string, target: TodayTarget) => void;
+  record: (planId: string, taskId: string, commandId: string) => Promise<unknown>;
+  onSync?: (pending: boolean) => void;
+}) {
+  let command: { id: string; planId: string; taskId: string } | null = null;
+  let locked = false;
+  const sync = async () => {
+    if (!command) return;
+    const accepted = command;
+    options.onSync?.(true);
+    try { await options.record(accepted.planId, accepted.taskId, accepted.id); options.onSync?.(false); }
+    catch { /* A retry retains the accepted operation identity. */ }
+  };
+  return {
+    activate(task: TodayTask, vm: TodayTasksVM) {
+      if (locked || !eligible(task) || vm.availability === "cached" || vm.availability === "unavailable") return false;
+      const href = todayTargetHref(task.target);
+      if (!href) return false;
+      locked = true;
+      const id = options.commandId();
+      if (vm.planId && task.target.kind !== "discovery") command = { id, planId: vm.planId, taskId: task.id };
+      try { options.navigate(href, task.target); } catch { locked = false; return false; }
+      void sync();
+      return id;
+    },
+    retrySync: sync,
+  };
+}
+
+export const TODAY_MISSION_STALE_MS = 24 * 60 * 60 * 1000;
+export const TODAY_MISSION_MAX_AGE_MS = 7 * TODAY_MISSION_STALE_MS;
+export interface TodayCache {
+  readonly owner: TodayScope;
+  readonly expiresAt: string;
+  readonly vm: TodayTasksVM;
+}
+export function hydrateTodayCache(input: unknown, scope: TodayScope, now: Date,
+  verifiedResume: (target: Extract<TodayTarget, { kind: "resume" }>) => boolean): TodayTasksVM | null {
+  if (!input || typeof input !== "object") return null;
+  const cache = input as Partial<TodayCache>;
+  if (!cache.owner || todayScopeKey(cache.owner) !== todayScopeKey(scope)) return null;
+  const parsed = TodayTasksVMSchema.safeParse(cache.vm);
+  if (!parsed.success || !cache.expiresAt) return null;
+  const expires = Date.parse(cache.expiresAt);
+  const asOf = Date.parse(parsed.data.asOf);
+  if (!Number.isFinite(expires) || expires <= now.getTime() || asOf > now.getTime() || now.getTime() - asOf > TODAY_MISSION_MAX_AGE_MS) return null;
+  const tasks = [parsed.data.primary, ...parsed.data.additional].filter((task): task is NonNullable<typeof task> =>
+    task !== null && task.target.kind === "resume" && eligible(task) && verifiedResume(task.target));
+  const hints = tasks.map(({ id, title, target, state }) => ({ id, title, target, state }));
+  return { ...parsed.data, availability: "cached", primary: hints[0] ?? null,
+    additional: hints.slice(1), civilDay: null, civilDayEndsAt: null, timeZone: null };
+}

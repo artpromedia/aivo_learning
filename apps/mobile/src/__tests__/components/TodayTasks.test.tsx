@@ -1,0 +1,57 @@
+import * as React from "react";
+import { StyleSheet } from "react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { createTodayLaunch } from "@aivo/stage-runtime/learner/today";
+import { TodayTasks } from "@mobile/components/learner-stage/TodayTasks";
+import { todayFixture } from "./TodayTasks.fixture";
+
+jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key, useLocale: () => ({ locale: "en" }) }));
+const props = () => ({ vm: todayFixture, choices: {}, onActivate: jest.fn(), onRefresh: jest.fn(), onChoose: jest.fn(), onRetrySync: jest.fn(), onNavigate: jest.fn() });
+
+test("native preserves cache provenance during measured refresh and never calls it empty", () => {
+  const view = render(<TodayTasks {...props()} vm={{ ...todayFixture, availability: "cached" }} pending />);
+  expect(view.getByText("cached pending")).toBeTruthy();
+  view.rerender(<TodayTasks {...props()} vm={{ ...todayFixture, primary: null, availability: "cached" }} />);
+  expect(view.getByText("unavailable")).toBeTruthy();
+});
+
+test("native uses the identical exact destination and repeat-tap command", async () => {
+  const navigate = jest.fn();
+  let settle!: () => void;
+  const record = jest.fn(() => new Promise<void>((done) => { settle = done; }));
+  const launch = createTodayLaunch({ commandId: () => "command-fixture", navigate, record });
+  const view = render(<TodayTasks {...props()} onActivate={(task) => { launch.activate(task, todayFixture); }} />);
+  for (let i = 0; i < 20; i += 1) await act(async () => {
+    fireEvent.press(view.getByTestId("today-start-resume-nova"));
+    await new Promise((done) => setTimeout(done, 10));
+  });
+  expect(navigate).toHaveBeenCalledTimes(1);
+  expect(navigate.mock.calls[0][0]).toBe("/learner/stage/nova?resume=session-nova-exact");
+  expect(record).toHaveBeenCalledWith("plan-today-fixture", "resume-nova", "command-fixture");
+  expect(record).toHaveBeenCalledTimes(1);
+  settle();
+});
+test("native keeps school work accessible and honors the selected 96dp minimum", async () => {
+  const input = props();
+  const view = render(<TodayTasks {...input} minimumTarget={96} pictureFirst />);
+  expect(StyleSheet.flatten(view.getByTestId("today-start-resume-nova").props.style).minHeight).toBe(96);
+  await act(async () => fireEvent.press(view.getByTestId("today-more")));
+  expect(view.getByTestId("today-more").props.accessibilityState.expanded).toBe(true);
+  await act(async () => fireEvent.press(view.getByTestId("today-start-assignment-1")));
+  expect(input.onActivate).toHaveBeenCalledWith(todayFixture.additional[0]);
+});
+test("native empty/error recovery and cached state never offer an unverified offline start", async () => {
+  const input = props();
+  const view = render(<TodayTasks {...input} vm={{ ...todayFixture, primary: null, additional: [] }} />);
+  expect(view.getByText("empty")).toBeTruthy();
+  view.rerender(<TodayTasks {...input} vm={null} failure="unavailable" />);
+  const retry = view.getByTestId("today-refresh");
+  await act(async () => fireEvent.press(view.getByTestId("today-refresh")));
+  expect(input.onRefresh).toHaveBeenCalledTimes(1);
+  view.rerender(<TodayTasks {...input} vm={null} loading />);
+  expect(view.getByTestId("today-refresh")).toBe(retry);
+  view.rerender(<TodayTasks {...input} />);
+  expect(view.getByTestId("today-start-resume-nova")).toBe(retry);
+  view.rerender(<TodayTasks {...input} vm={{ ...todayFixture, availability: "cached" }} />);
+  expect(view.getByTestId("today-start-resume-nova").props.accessibilityState.disabled).toBe(true);
+});

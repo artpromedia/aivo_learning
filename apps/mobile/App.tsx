@@ -214,7 +214,7 @@ function ScreenBody({ screen, children }: { screen: string; children: React.Reac
 /** Learner app · header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
  *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
 function LearnerApp({ tablet }: { tablet: boolean }) {
-  const { screen, currentUser, setScreen } = useApp();
+  const { screen, currentUser, setScreen, stageTutor } = useApp();
   const { theme, setPresentationMode } = useLearnerProfile();
   // Aivo redesign W1 §6: nav placement comes from the SHARED presentation
   // contract driven by the REAL learner profile (same read as the web
@@ -285,7 +285,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
-    case "stage": case "tutor": body = <TutorStage />; break;
+    case "stage": case "tutor": body = <TutorStage tutorId={stageTutor} />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     case "link-recovery": body = <LinkRecovery />; break;
     case "web-handoff": body = <WebHandoff />; break;

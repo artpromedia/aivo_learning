@@ -84,6 +84,9 @@ import {
   type CachedMission,
 } from "@/components/learner/home/missionCache";
 import type { LearnerHomePresentation } from "@/components/home/contract";
+import type { TodayScope } from "@aivo/stage-runtime/learner/today";
+import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
+import { TodayTasksEntry } from "./today/TodayTasksEntry";
 
 /** Canonical tutor display name from the registry (never a hand-written map). */
 const tutorName = (tutorId: string) => getTutorShell(tutorId)?.name ?? tutorId;
@@ -151,7 +154,12 @@ function useOnline(): boolean {
 // 48px round read-aloud button (W1 §7.1.2) — extracted to ./ReadAloudButton,
 // shared with the Today plan surface.
 
-export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: string; name: string; holidayPlans?: boolean }) {
+export function LearnerHomeV2(props: { userId: string; name: string; holidayPlans?: boolean; todayScope?: TodayScope }) {
+  const enabled = useLearnerStageFlag(false, JSON.stringify(props.todayScope ?? null));
+  return enabled && props.todayScope ? <TodayTasksEntry scope={props.todayScope} holidayPlans={props.holidayPlans} /> : <LegacyLearnerHomeV2 {...props} />;
+}
+
+function LegacyLearnerHomeV2({ userId, name, holidayPlans = false }: { userId: string; name: string; holidayPlans?: boolean }) {
   const t = useTranslations("learner.home");
   const th = useTranslations("home.common");
   const tSafe = useTranslations("learner.safeUnknown");

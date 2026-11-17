@@ -24,6 +24,7 @@ import {
   flushLearnerAnalytics,
 } from "@/lib/learner-analytics";
 import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
+import { purgeBrowserTodayHints } from "@/lib/today-cache";
 import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
 import { AivoLogo } from "@/components/brand/AivoLogo";
@@ -179,6 +180,7 @@ export function LearnerAppShell({
                   release screen (/learner/exit), never a one-tap bypass. */}
               <Link
                 href="/learner/exit"
+                onClick={purgeBrowserTodayHints}
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-orange-700 hover:bg-surface"
               >
                 <LogOut className="size-4" aria-hidden /> {tShell("signOut")}

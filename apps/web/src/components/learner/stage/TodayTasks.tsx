@@ -1,0 +1,70 @@
+"use client";
+import { useState } from "react";
+import { BookOpen, Compass } from "lucide-react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import type { TodayTask } from "@aivo/tutor-surface-protocol";
+import type { TodayTasksProps } from "@/lib/today-task-props";
+export type { TodayTasksProps } from "@/lib/today-task-props";
+import { ReadAloudButton } from "@/components/learner/ReadAloudButton";
+import { StageAction } from "./StageAction";
+import styles from "./TodayTasks.module.css";
+import { openHelp } from "@/lib/help";
+
+
+export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", secondary }: TodayTasksProps) {
+  const t = useTranslations("todayTasks");
+  const tStage = useTranslations("learnerStage");
+  const locale = useLocale();
+  const [more, setMore] = useState(false);
+  const [retryShown, setRetryShown] = useState(false);
+  const primary = vm?.primary;
+  const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
+  const canStart = (task: TodayTask) => (task.state === "ready" || task.state === "in-progress") && vm?.availability !== "cached" && vm?.availability !== "unavailable";
+  const taskAction = (task: TodayTask, main = false) => task.target.kind === "choice" ? (
+    <div className={styles.choice} aria-busy={choiceBusy}>
+      {(choices[task.id] ?? []).map((choice) => <StageAction key={choice.id} actionId={`today-choice-${choice.id}`} label={choice.title}
+        primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={choiceBusy || !canStart(task)}
+        onFocus={() => onTaskFocus?.(task.id)} onPress={() => onChoose(task, choice.id)}>{choice.title}</StageAction>)}
+      {!(choices[task.id]?.length) && <StageAction actionId={`today-choice-retry-${task.id}`} label={t("retry")} minimumTarget={minimumTarget} onPress={onRefresh}>{t("retry")}</StageAction>}
+    </div>
+  ) : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main}
+    minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
+  return <section data-learner-stage="" data-theme={theme} data-testid="today-tasks" aria-labelledby="today-heading" className={styles.root} style={{ "--today-target": `${Math.max(56, minimumTarget)}px` } as React.CSSProperties}>
+    <header className={styles.header}><h1 id="today-heading">{t("title")}</h1>
+      <ReadAloudButton label={t("replay")} text={primary?.title ?? t("title")} size={Math.max(56, minimumTarget)} />
+    </header>
+    <div className={styles.status} role="status" aria-live="polite">
+      {failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : null}
+      {pending && !failure && <span>{t("pending")}</span>}
+      {workAttention && <p>{t("workStatus")}</p>}
+    </div>
+    {primary ? <article className={styles.primary} data-testid="today-primary">
+      <div className={styles.identity}>
+        {"tutorId" in primary.target ? <img className={styles.avatar} src={`/images/tutors/${primary.target.tutorId}.png`} alt="" />
+          : primary.target.kind === "discovery" ? <Compass aria-hidden className={styles.avatar} /> : <BookOpen aria-hidden className={styles.avatar} />}
+        <h2 className={pictureFirst ? styles.srOnly : styles.taskTitle} tabIndex={pictureFirst ? undefined : 0}>{primary.title}</h2>
+      </div>
+      {taskAction(primary, true)}
+    </article> : <article className={styles.primary} data-testid="today-empty">
+      <div className={styles.identity}><BookOpen aria-hidden className={styles.avatar} /><p>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</p></div>
+      {(retryShown || !loading || pending) && <StageAction actionId="today-refresh" label={t("retry")} primary minimumTarget={Math.max(minimumTarget, 64)} onPress={() => { setRetryShown(true); onRefresh(); }}>{t("retry")}</StageAction>}
+    </article>}
+    {failure && primary && <StageAction actionId="today-recover" label={t("retry")} minimumTarget={minimumTarget} onPress={onRefresh}>{t("retry")}</StageAction>}
+    {syncPending && <div className={styles.sync} role="status"><p>{t("sync")}</p><StageAction actionId="today-sync" label={t("retry")} minimumTarget={minimumTarget} onPress={onRetrySync}>{t("retry")}</StageAction></div>}
+    {!pictureFirst && <nav className={styles.secondary} aria-label={t("more")}>
+      <Link href="/learner/work">{t("work")}</Link><Link href="/learner/calm">{t("calm")}</Link>
+    </nav>}
+    <StageAction actionId="today-more" label={t("more")} expanded={more} controls="today-more-tasks" minimumTarget={minimumTarget} onPress={() => setMore((value) => !value)}>{t("more")}</StageAction>
+    <div id="today-more-tasks" hidden={!more} className={styles.moreContent}>
+      {more && <>
+      {pictureFirst && primary && <h2>{primary.title}</h2>}
+      <nav className={styles.moreLinks} aria-label={t("more")}><Link href="/learner/work">{t("work")}</Link><Link href="/learner/calm">{t("calm")}</Link></nav>
+      {(vm?.additional ?? []).map((task) => <article key={task.id} className={styles.task}><h2>{task.title}</h2>{taskAction(task)}</article>)}
+      <Link href="/learner/stages" className={styles.more}>{t("browse")}</Link>
+      <StageAction actionId="today-help" label={tStage("help")} minimumTarget={minimumTarget} onPress={openHelp}>{tStage("help")}</StageAction>
+      {secondary}
+      </>}
+    </div>
+  </section>;
+}

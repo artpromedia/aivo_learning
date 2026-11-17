@@ -43,6 +43,7 @@ import { purgeLearningExperienceDurableStores } from "@mobile/lib/learning-exper
 import { flushLearningExperienceOfflineOperations } from "@mobile/lib/learning-experience/operationAdapter";
 import { purgeMobileHomeworkScratchpads } from "@mobile/components/homeworkJourney";
 import { purgeTeachingStudioState, setTeachingStudioAccount } from "@mobile/lib/teachingStudioState";
+import { todayHintCache } from "./todayCache";
 
 /**
  * P04: the signed-in account the durable learner stores belong to. The
@@ -59,6 +60,7 @@ let durableAccount: string | null = null;
 export function setDurableAccount(accountId: string | null): void {
   const previousAccountId = durableAccount;
   if (previousAccountId && accountId && previousAccountId !== accountId) {
+    void todayHintCache.purge(previousAccountId);
     void purgeLearningExperienceDurableStores(previousAccountId).catch(() => undefined);
     void purgeMobileHomeworkScratchpads(previousAccountId).catch(() => undefined);
     void purgeTeachingStudioState(previousAccountId).catch(() => undefined);
@@ -199,6 +201,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
     [
       outbox.purgeAccount(accountId),
       lessonCache.clear(),
+      accountId ? todayHintCache.purge(accountId) : Promise.resolve(),
       iepCanonicalCache.clear(),
       secureKeyValueStore.removeItem(IEP_CREATE_DRAFT_KEY).catch(() => undefined),
       assessmentSubmitOutbox.purgeForSignOut(accountId),

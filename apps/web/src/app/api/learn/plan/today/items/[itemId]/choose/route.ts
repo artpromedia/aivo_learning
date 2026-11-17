@@ -13,6 +13,7 @@ import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import type { StoredPlanItem } from "@/server/services/adaptive-plan/composer";
+import { planOperationIsCurrent, replayPlanOperation, validPlanOperation } from "@/server/services/adaptive-plan/operations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,10 +32,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
     } catch {
       return fail("VALIDATION", "Body must be JSON", 400);
     }
-    if (!body.planId || !body.choiceId) {
+    if (!body || typeof body.planId !== "string" || typeof body.choiceId !== "string") {
       return fail("VALIDATION", "planId and choiceId are required", 400);
     }
 
+    const operation = { planId: body.planId, itemId, clientOpId: body.clientOpId, eventType: "chosen" as const, choiceId: body.choiceId };
+    if (!validPlanOperation(operation)) return fail("VALIDATION", "Invalid operation identity", 400);
     const db = await getDb();
     const [plan] = await db
       .select()
@@ -47,8 +50,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
         ),
       );
     if (!plan) return fail("STALE_PLAN", "That plan is no longer current", 409);
+    const replay = await replayPlanOperation(db, auth.actor, operation);
+    if (replay) return replay;
+    if (!(await planOperationIsCurrent(db, auth.actor, plan.id))) return fail("STALE_PLAN", "The original learner day has ended", 409);
     const item = (plan.itemsJson as StoredPlanItem[]).find((i) => i.id === itemId);
-    if (!item) return fail("STALE_PLAN", "That item is not on the current plan", 409);
+    if (!item || item.state === "completed" || item.state === "unavailable") return fail("STALE_PLAN", "That item is not on the current plan", 409);
     if (item.sourceType !== "choice" || !(item.candidates ?? []).includes(body.choiceId)) {
       return fail("VALIDATION", "That choice is not one of the offered options", 400);
     }
@@ -66,20 +72,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
       })
       .onConflictDoNothing()
       .returning();
-    const event =
-      inserted[0] ??
-      (
-        await db
-          .select()
-          .from(s.webAdaptivePlanEvents)
-          .where(
-            and(
-              eq(s.webAdaptivePlanEvents.tenantId, auth.actor.tenantId),
-              eq(s.webAdaptivePlanEvents.clientOpId, body.clientOpId ?? ""),
-            ),
-          )
-      )[0];
-    if (!event) return fail("CONFLICT", "Could not record the choice", 409);
+    const event = inserted[0];
+    if (!event) return (await replayPlanOperation(db, auth.actor, operation)) ?? fail("CONFLICT", "Could not record the command", 409);
     if (inserted.length > 0) {
       // Hash-chained audit trail row for the ledger insert above; an
       // idempotent replay writes nothing and therefore audits nothing.

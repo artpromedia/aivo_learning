@@ -6,6 +6,11 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./learner/today": {
+      "types": "./dist/learner/today.d.ts",
+      "import": "./dist/learner/today.js",
+      "default": "./dist/learner/today.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
@@ -22,6 +27,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/tutor-surface-protocol": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/stage-ui": "workspace:*"

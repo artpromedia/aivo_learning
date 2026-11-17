@@ -1,4 +1,24 @@
 {
+  "todayTasks": {
+    "title": "今天的任务",
+    "start": "开始",
+    "resume": "继续",
+    "choose": "选择下一节课",
+    "more": "更多任务",
+    "retry": "重试",
+    "unavailable": "让我们再次查看你的任务。",
+    "pending": "正在查看你的任务…",
+    "partial": "部分任务暂时无法查看。",
+    "cached": "已保存的任务 · {date}",
+    "sync": "连接网络后将同步你的开始记录。",
+    "work": "我的作业",
+    "browse": "选择导师",
+    "calm": "休息一下",
+    "empty": "现在没有可以开始的任务。",
+    "discovery": "通过探索做好准备",
+    "replay": "朗读",
+    "workStatus": "有些学校作业需要关注。你可以在“我的作业”中找到它们。"
+  },
   "learnerStage": { "exit": "保存并退出", "help": "帮助", "next": "下一步" },
   "teachingRuntime": {
     "pictureChosenForYou": "已为你选择图片。",
