@@ -20,6 +20,7 @@ export * as i18nSvc from "./i18n-svc.js";
 export * as identitySvc from "./identity-svc.js";
 export * as iepSvc from "./iep-svc.js";
 export * as integrationsSvc from "./integrations-svc.js";
+export * as learningSvc from "./learning-svc.js";
 export * as researchSvc from "./research-svc.js";
 export * as statusPageSvc from "./status-page-svc.js";
 export * as tutorSvc from "./tutor-svc.js";
