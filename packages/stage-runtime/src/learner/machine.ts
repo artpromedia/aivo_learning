@@ -66,7 +66,7 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
     }
     case "DRAFT_UPDATED": {
       if (!sameLessonRef(ref, event.ref) || state.pending || state.outcome?.advance || state.interruption || !WorkspaceDraftSchema.safeParse(event.draft).success || !draftFitsWorkspace(event.draft, state.snapshot!.workspace)) return state;
-      return { ...state, draft: event.draft, phase: "working", outcome: null };
+      return { ...state, draft: event.draft, phase: state.phase === "walkthrough" || state.phase === "scaffolding" ? state.phase : "working", outcome: null };
     }
     case "ATTEMPT_SUBMITTED": {
       if (!sameLessonRef(ref, event.ref) || state.pending || state.outcome?.advance || state.interruption || !state.snapshot?.allowedActions.includes("submit") || !AttemptEvidenceSchema.safeParse(event.evidence).success || event.evidence.surfaceId !== state.snapshot.workspace.surfaceId) return state;

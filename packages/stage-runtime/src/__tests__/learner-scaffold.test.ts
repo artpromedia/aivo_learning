@@ -9,6 +9,16 @@ const ready = () => reduce(reduce(initialLearnerStageState(), { type: "SNAPSHOT_
 const receive = (state: ReturnType<typeof ready>, patch = hint) => reduce(state, { type: "PATCH_RECEIVED", patch });
 
 describe("scaffold continuity", () => {
+  it("keeps active support navigation available while the learner edits a compatible answer", () => {
+    const state = receive(ready(), { ...hint, support: "walkthrough", walkthrough: walkthrough.walkthrough });
+    const edited = reduce(state, { type: "DRAFT_UPDATED", ref: state.snapshot!.ref, draft: { ...draft, ids: ["right"] } });
+    expect(edited.phase).toBe("walkthrough");
+    expect(reduce(edited, { type: "PRACTICE_REQUESTED", ref: edited.snapshot!.ref })).toMatchObject({ phase: "working", draft: { ids: ["right"] } });
+    const offered = receive(ready(), representation);
+    const retained = reduce(offered, { type: "DRAFT_UPDATED", ref, draft: { ...draft, ids: ["right"] } });
+    expect(retained.phase).toBe("scaffolding");
+    expect(reduce(retained, { type: "PRACTICE_REQUESTED", ref }).patches).toEqual([]);
+  });
   it("lets a learner decline an offered view without changing their answer", () => {
     const offered = receive(ready(), representation);
     const kept = reduce(offered, { type: "PRACTICE_REQUESTED", ref });
