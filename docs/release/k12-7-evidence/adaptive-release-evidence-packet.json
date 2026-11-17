@@ -1,10 +1,10 @@
 {
  "schema": "aivo.adaptive-release-evidence-packet/v1",
- "generatedAt": "2026-11-16T19:35:37.495Z",
+ "generatedAt": "2026-11-17T05:23:20.556Z",
  "authority": "Evidence record for the adaptive learning release scope. It is not a production GO: the P11 production certificate is the only artifact that can claim one. It cannot report a qualified row without certificate journey evidence for this exact candidate.",
  "identity": {
   "candidate": {
-   "sha": "4b2500e6c96e2608a5b4f586db4e49ed97e23ab3",
+   "sha": "0ab0a6dc10a82497e3a8578bb94cf626286eb8ec",
    "dirtyWorkingTree": false,
    "final": true
   },
@@ -79,10 +79,10 @@
       "where": "services/learning-svc/src/services/concepts/registry.ts"
      },
      "staging": {
-      "value": "allow (unset, NODE_ENV=staging)",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/learning-svc/src/services/concepts/registry.ts"
+      "value": "deny",
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-staging.yaml:108"
      }
     },
     {
@@ -239,58 +239,58 @@
       "where": "services/learning-svc/src/lib/downstream.ts"
      },
      "staging": {
-      "value": "true (unset, NODE_ENV=staging)",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/learning-svc/src/lib/downstream.ts"
+      "value": "false",
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-staging.yaml:110"
      }
     },
     {
      "flag": "AIVO_FEATURE_TUTOR_AGENTIC_MODE",
      "service": "tutor-svc",
      "production": {
-      "value": "false",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts"
+      "value": "true",
+      "source": "explicit",
+      "via": "mounted_configmap",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:84"
      },
      "staging": {
-      "value": "false",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts"
+      "value": "true",
+      "source": "explicit",
+      "via": "mounted_configmap",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:84"
      }
     },
     {
      "flag": "TUTOR_AGENTIC_ENABLED",
      "service": "tutor-svc",
      "production": {
-      "value": "unset (off)",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/tutor-svc/src/agent/eval-gate.ts"
+      "value": "1",
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:62"
      },
      "staging": {
-      "value": "unset (off)",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/tutor-svc/src/agent/eval-gate.ts"
+      "value": "1",
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:49"
      }
     },
     {
      "flag": "AGENT_ENABLED_TUTORS",
      "service": "tutor-svc",
      "production": {
-      "value": "unset (no tutor enabled)",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/tutor-svc/src/agent/tutor-controls.ts"
+      "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-production-tutor-svc.yaml:63"
      },
      "staging": {
-      "value": "unset (no tutor enabled)",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/tutor-svc/src/agent/tutor-controls.ts"
+      "value": "nova,sage,spark,chrono,pixel,echo,harmony,atlas,cadence,vigor,lingua,forge,compass,muse",
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-staging-tutor-svc.yaml:50"
      }
     },
     {
@@ -303,10 +303,10 @@
       "where": "services/tutor-svc/src/content-packs/draft-supplements.ts"
      },
      "staging": {
-      "value": "allow (unset, NODE_ENV=staging)",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/tutor-svc/src/content-packs/draft-supplements.ts"
+      "value": "deny",
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-staging.yaml:109"
      }
     },
     {
@@ -348,13 +348,13 @@
       "value": "true",
       "source": "explicit",
       "via": "mounted_configmap",
-      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:75"
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:78"
      },
      "staging": {
       "value": "true",
       "source": "explicit",
       "via": "mounted_configmap",
-      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:75"
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:78"
      }
     },
     {
@@ -362,15 +362,15 @@
      "service": "assessment-svc",
      "production": {
       "value": "reviewed_bank",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/assessment-svc/src/services/baseline-item-mode.ts"
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-production-assessment-svc.yaml:32"
      },
      "staging": {
       "value": "reviewed_bank",
-      "source": "code_default",
-      "via": "code_default",
-      "where": "services/assessment-svc/src/services/baseline-item-mode.ts"
+      "source": "explicit",
+      "via": "helm_env",
+      "where": "infra/helm/aivo-service/values-staging-assessment-svc.yaml:25"
      }
     },
     {
@@ -474,12 +474,12 @@
     {
      "route": "tutor_agent_plan",
      "production": {
-      "enabled": false,
-      "detail": "the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
+      "enabled": true,
+      "detail": "AIVO_FEATURE_TUTOR_AGENTIC_MODE, TUTOR_AGENTIC_ENABLED and AGENT_ENABLED_TUTORS are set in the committed configuration; the evidence gate still requires a sealed scorecard bound to the running image at boot"
      },
      "staging": {
-      "enabled": false,
-      "detail": "the agentic tutor surface is off in the committed staging configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
+      "enabled": true,
+      "detail": "AIVO_FEATURE_TUTOR_AGENTIC_MODE, TUTOR_AGENTIC_ENABLED and AGENT_ENABLED_TUTORS are set in the committed configuration; the evidence gate still requires a sealed scorecard bound to the running image at boot"
      }
     },
     {
@@ -534,20 +534,20 @@
   "gates": {
    "source": {
     "file": "gate-results.json",
-    "sha256": "21bc828bcb3684c363d693fa14e956be7f3146cabf3c9896c4d2cd8ef152a885"
+    "sha256": "a730ea59a663040eda6949d7f0b04fc0615b9be6afc506a062f0000cdb4725b1"
    },
    "environment": {
     "kind": "local",
     "runId": null,
-    "node": "v22.23.4",
+    "node": "v24.22.2",
     "database": {
-     "host": "127.0.0.1",
+     "host": "localhost",
      "port": "5432",
-     "database": "aivo_coord"
+     "database": "aivo_template"
     }
    },
    "candidate": {
-    "sha": "4b2500e6c96e2608a5b4f586db4e49ed97e23ab3",
+    "sha": "0ab0a6dc10a82497e3a8578bb94cf626286eb8ec",
     "dirtyWorkingTree": false
    },
    "matchesPacketCandidate": true,
@@ -584,7 +584,7 @@
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 364,
+     "seconds": 279,
      "counts": null,
      "reason": null,
      "logSha256": "9295b941b12466c79f6183de7f56c12541bf2e7dcbf033584081c609170173c0"
@@ -604,7 +604,7 @@
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 10,
+     "seconds": 9,
      "counts": null,
      "reason": null,
      "logSha256": "a44307dd16af41a587f6bcde7c08d5d54ceb8814fac9a9ccf206bbe36d0c422c"
@@ -614,10 +614,10 @@
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 9,
+     "seconds": 8,
      "counts": null,
      "reason": null,
-     "logSha256": "e4965325516f0868d71947d8f5d29649596c61c7b5910b943305aae8052c58d7"
+     "logSha256": "a967fe87080d5651ab2437195e994d97725dc235e2a62dff6c5cd7d0f8328492"
     },
     {
      "id": "k12-prek-sheet-check",
@@ -665,14 +665,9 @@
      "status": "passed",
      "exitCode": 0,
      "seconds": 1,
-     "counts": {
-      "runner": "node:test",
-      "passed": 23,
-      "failed": 0,
-      "skipped": 0
-     },
+     "counts": null,
      "reason": null,
-     "logSha256": "98270d3a2f2aec2e3e44f0e5240beafdc049c05520e7479552e74a2508ac404e"
+     "logSha256": "3f8bf0fcfcd11e8d1986f53373c7103753ef0f3f4d8834c4482cb929baa8c64a"
     },
     {
      "id": "cross-domain-coverage-check",
@@ -699,7 +694,7 @@
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 2,
+     "seconds": 1,
      "counts": null,
      "reason": null,
      "logSha256": "a74c149e269a33f1f18e37224865f9023a4f2e13fc91baed53eab7c4ea6428f6"
@@ -729,7 +724,7 @@
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 6,
+     "seconds": 5,
      "counts": null,
      "reason": null,
      "logSha256": "41f0949516e81209c060a53fe79ebbf6db67522eceeafd14b1a3f361845fece9"
@@ -740,51 +735,46 @@
      "status": "passed",
      "exitCode": 0,
      "seconds": 0,
-     "counts": {
-      "runner": "node:test",
-      "passed": 11,
-      "failed": 0,
-      "skipped": 0
-     },
+     "counts": null,
      "reason": null,
-     "logSha256": "76b1c690eff3e40800b301b245ecaef578ddd3daa07acc12701ccdebb173dc58"
+     "logSha256": "f4b63c8bc93fd4bbd344d1982973f56de1a1e7fc6052003cbb4d80d8dcf0228d"
     },
     {
      "id": "k12-7-verify-coding-1-depth",
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "3e4af49053d40142d06daf80da4ead5fe5cbb7331e3f6125a313743d9fe443f3"
+     "logSha256": "a450cc1b8d7534e7d16397b8bf3946fb016dc1ca49f9ce9ac9ff900158a2001b"
     },
     {
      "id": "k12-7-verify-coding-2-depth",
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "ed6b7bbe864a7e2aba3f48a7d668805cb17502450228a551583d65277fd3dc0a"
+     "logSha256": "a7d5571813e67ff5a345dbbb4deeba5f6831bc3063a2e8e961832c72cef01a38"
     },
     {
      "id": "k12-7-verify-social-studies-1",
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "457f4ab2bf6433005a78f5c7d5572a5b917654b548b21aed101219995b4c368c"
+     "logSha256": "1f831650e07fbaa271a525209df9cd66cd3334968d876a09b4d6975ccaab645e"
     },
     {
      "id": "k12-7-verify-social-studies-2",
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
      "logSha256": "c52fbdff8cd88396d891dffe947e279555ee8e0b09c75d634734c3ba6b237243"
@@ -794,10 +784,10 @@
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "ab637d834bb8501fade962031a6e70b12abfb2f5f0d37a284c3bf0c987800d6b"
+     "logSha256": "69de666e629f63cf3c9cde9a476c76b1be29883c7e1675a65b86f677c938daf2"
     },
     {
      "id": "k12-7-verify-math-2",
@@ -807,14 +797,14 @@
      "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "f2c2e62a31584710fa111084b953870d1ad2856bcd6571d70cf2139f794fdf6d"
+     "logSha256": "e42f295fe83bb464b9456f12b6cd848fa197290e286c980c0adaf6ee1a0bb4b7"
     },
     {
      "id": "k12-7-verify-writing-1",
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
      "logSha256": "bb7a1581b03d2e07853aabfdd0232bd41ff28dd038b2d68fcb26c19809f46a9b"
@@ -824,10 +814,10 @@
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "80e292716eb0e09de2e8c9b8f4e824b6c7bcc32d39b53c37ba62a3ec688fbaa2"
+     "logSha256": "c3669d3ec0b78f2ccc038d885c85983ad7a180c400c5f09960fd0deff33ce4e4"
     },
     {
      "id": "k12-7-verify-ela-1-foundations",
@@ -837,32 +827,32 @@
      "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "1c59487460f50fcd339f8069048cff71564541102005be47d56e97061521fe36"
+     "logSha256": "e017581e477ddd0cca7c9a44495994b60cc69764e5fd7416d2680982b7fc03df"
     },
     {
      "id": "k12-7-verify-ela-2-foundations",
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
+     "seconds": 4,
      "counts": null,
      "reason": null,
-     "logSha256": "1eff61a772bee379b42de643043e67d913204b609f41b3ff290ff33f82e101cd"
+     "logSha256": "c8c2802699590f111c05de0668a25c5c91632b9cfa46d6df77145051a7c16b95"
     },
     {
      "id": "content-pack-tests",
      "lane": "curriculum",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 38,
+     "seconds": 61,
      "counts": {
       "runner": "vitest",
-      "passed": 1233,
+      "passed": 1238,
       "failed": 0,
       "skipped": 0
      },
      "reason": null,
-     "logSha256": "1d4f428d43769d179ee57dc287a782e466413a75311ffcd37d48b308085ba4d9"
+     "logSha256": "4ec45d4e5ca278e87b3f92df1ef93b6e94b2323c6697d4cafed3d845f7c9d832"
     },
     {
      "id": "assessment-bank-validate",
@@ -889,7 +879,7 @@
      "lane": "assessment",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 2,
+     "seconds": 3,
      "counts": null,
      "reason": null,
      "logSha256": "0bf6170498a231fe83cb9f08ab69e5c1860cc94365b03dfccddcdd3428df0504"
@@ -899,7 +889,7 @@
      "lane": "assessment",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 2,
+     "seconds": 1,
      "counts": null,
      "reason": null,
      "logSha256": "3eaabfcffc626191acd31ed6e1cd01dd6ca71c3a4ff35237166235c4f350995c"
@@ -909,40 +899,30 @@
      "lane": "assessment",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 22,
-     "counts": {
-      "runner": "node:test",
-      "passed": 43,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 42,
+     "counts": null,
      "reason": null,
-     "logSha256": "38af3decedeb8e99e917f5abba17942516ce8b178bc66b85212f1ebe1bb7cea3"
+     "logSha256": "673c29fe8e64af913f9d9ae52eaa9cd8bbccdf403e24225f1dde8d138050743d"
     },
     {
      "id": "assessment-bank-validate-v3",
      "lane": "assessment",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 4,
+     "seconds": 5,
      "counts": null,
      "reason": null,
-     "logSha256": "00b3a76a27cc601f0e1801453b662b8a221418f08236d2dff3862d3e7a4e7deb"
+     "logSha256": "476502790f79fc2450c96fada6fa954a8738d073f93efcc1f77e0527e7cb05e6"
     },
     {
      "id": "assessment-svc-k12-7-placement",
      "lane": "assessment",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 15,
-     "counts": {
-      "runner": "node:test",
-      "passed": 13,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 30,
+     "counts": null,
      "reason": null,
-     "logSha256": "136339ae66a0f01194a063fdef5b3400086402311e986f3cfde71512af42be72"
+     "logSha256": "190dc4d9ccd4a2bccc1664ec2c93531668a5951da1918a15cc55799e4a4c2d71"
     },
     {
      "id": "web-baseline-bank-refusals",
@@ -957,67 +937,47 @@
       "skipped": 0
      },
      "reason": null,
-     "logSha256": "f020defe689fff6648492c475cbb0c2a2711634ba8c702758b56a93a09430303"
+     "logSha256": "7381696ba03cfa69d5719e069fb8b3a2682cc7137cdd61a1aea97a7111904462"
     },
     {
      "id": "tutor-svc-k12-7-pack-loops",
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 5,
-     "counts": {
-      "runner": "node:test",
-      "passed": 54,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 6,
+     "counts": null,
      "reason": null,
-     "logSha256": "c3e78decb8b1e10de5ee012ac03ce48e316cb488684834118906447131e3386f"
+     "logSha256": "f4a3611130aa8cf96e411f38299774d0628e59aaa5ce2713b3ef5b0622fa39ca"
     },
     {
      "id": "tutor-svc-k12-7-routes",
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 10,
-     "counts": {
-      "runner": "node:test",
-      "passed": 14,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 17,
+     "counts": null,
      "reason": null,
-     "logSha256": "ac23ea8431de3b91286cd4aee93b23a571e27126e11d80715bb3619ad46430b7"
+     "logSha256": "003215bdbfe731a8506a50202850c834b1091d135bae467e44221c87fdeb946f"
     },
     {
      "id": "learning-svc-k12-7-decision-path",
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 27,
-     "counts": {
-      "runner": "node:test",
-      "passed": 23,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 63,
+     "counts": null,
      "reason": null,
-     "logSha256": "d22112fbe34469f7f7bd6b9fc198c6d8e103ab7cded6f8c0f0393499dec879c3"
+     "logSha256": "9bed45119a3248be464a9b06142ec77a87ea9356e71871fd7e6b2b17c7bf6330"
     },
     {
      "id": "tutor-svc-content-binding",
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 11,
-     "counts": {
-      "runner": "node:test",
-      "passed": 240,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 25,
+     "counts": null,
      "reason": null,
-     "logSha256": "7f59c7da02261ed6f190fa8407237c4d085512506c2833949f28a79107028501"
+     "logSha256": "d3965b04e1a094ec3becaeafd05ca3697c679a291c5f12671dd08fb83e18c52d"
     },
     {
      "id": "tutor-svc-runtime-band-matrix-check",
@@ -1034,7 +994,7 @@
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 7,
+     "seconds": 8,
      "counts": null,
      "reason": null,
      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -1044,7 +1004,7 @@
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 12,
+     "seconds": 14,
      "counts": null,
      "reason": null,
      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -1064,80 +1024,60 @@
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 81,
+     "seconds": 100,
      "counts": null,
      "reason": null,
-     "logSha256": "5c9e5130f75c56377ee78b587b939f5d50c8003cb3da941e3be031fc84637c33"
+     "logSha256": "8c833c86d1fb55761a5601be0e3ce6091e2b3cbf1a67972ac3a9ee4ed71e2dc6"
     },
     {
      "id": "tutor-svc-suite",
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 176,
-     "counts": {
-      "runner": "node:test",
-      "passed": 1897,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 441,
+     "counts": null,
      "reason": null,
-     "logSha256": "665551e1e1f56bb02f9037d9f101b60f24323127e5e4dc7b347864852524e787"
+     "logSha256": "2c935f390788c04f25f236d20b0d8d7583e9c93a6b0f79fad66838aa0343c08a"
     },
     {
      "id": "learning-svc-suite",
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 684,
-     "counts": {
-      "runner": "node:test",
-      "passed": 1372,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 1616,
+     "counts": null,
      "reason": null,
-     "logSha256": "e3fd8a01cb547ecfc4805976aabf35ceae4a08fbfa51545c7db141039cabc3c5"
+     "logSha256": "7410dbde8cba1b990bdd5fdf93313230a81d14c29a18a25ec2b1171d2cacb233"
     },
     {
      "id": "assessment-svc-suite",
      "lane": "assessment",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 262,
-     "counts": {
-      "runner": "node:test",
-      "passed": 939,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 696,
+     "counts": null,
      "reason": null,
-     "logSha256": "7f693fc5e52fe2fce032b8d3c45b54a72d956b41d4d7a78ee3c66503984edffc"
+     "logSha256": "ef9226c2b3a316aa9624bae8ad330b4be1bb0fdbabe408a4232455567ca1f706"
     },
     {
      "id": "db-certification-manifest-check",
      "lane": "runtime",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 0,
+     "seconds": 1,
      "counts": null,
      "reason": null,
-     "logSha256": "010d573be4247abac181d84c1a728af939bd3b18691a34e3c1bd807631b70dc0"
+     "logSha256": "f564432bc7600f05f717156461f8e4cdf701f33d55bc08488ff1c849f4c143b7"
     },
     {
      "id": "release-certificate-test",
      "lane": "release",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 75,
-     "counts": {
-      "runner": "node:test",
-      "passed": 417,
-      "failed": 0,
-      "skipped": 0
-     },
+     "seconds": 116,
+     "counts": null,
      "reason": null,
-     "logSha256": "76f77ce658bb995a9f30e0b82937f629a006e6af51421735c3b4bb07dced9a07"
+     "logSha256": "90f6e077c9be189fb827f1030d37157a94ec5eecd8ebe6448e6f82405ed68c98"
     },
     {
      "id": "adaptive-scope-test",
@@ -1145,14 +1085,9 @@
      "status": "passed",
      "exitCode": 0,
      "seconds": 1,
-     "counts": {
-      "runner": "node:test",
-      "passed": 63,
-      "failed": 0,
-      "skipped": 0
-     },
+     "counts": null,
      "reason": null,
-     "logSha256": "9a3a890451af0b763a5924fd3f5d943a13cc4be88e68294e35e84157a42a56e8"
+     "logSha256": "6305312de45b271d297dfdda40d23089cbc1d6464e289436050d85c995e3eb0f"
     },
     {
      "id": "adaptive-scope-check",
@@ -1162,7 +1097,7 @@
      "seconds": 1,
      "counts": null,
      "reason": null,
-     "logSha256": "9273e60f14bfa97849359e7fe1d550e762f1ff5d4f4f3cafe98fd1873e4bb70a"
+     "logSha256": "ccf948113ac702f70206f95b7fd7fd14bfd4f624f664f3cf03115744027b9901"
     },
     {
      "id": "adaptive-runtime-policy-check",
@@ -1179,7 +1114,7 @@
      "lane": "release",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 4,
+     "seconds": 3,
      "counts": null,
      "reason": null,
      "logSha256": "dc55073ac719153b2cee3e4acb7fc67d1215294f51b8cbcd164e8130c347ce68"
@@ -1199,10 +1134,10 @@
      "lane": "release",
      "status": "passed",
      "exitCode": 0,
-     "seconds": 32,
+     "seconds": 25,
      "counts": null,
      "reason": null,
-     "logSha256": "45a26edf8b60e8765cb2334c6db90a0f0a0ce06555f8dafe8bd63c5135e43612"
+     "logSha256": "5223b60e53e5edd09a31db8150280badffa6dc3ec8ce03f3b000f38d161da49d"
     }
    ],
    "notSelected": []
@@ -1227,7 +1162,7 @@
       "kind": "seeded",
       "version": "2.1.0",
       "gradeBand": "1",
-      "contentDigest": "72e2407099a5bef908788f058014a31c5f6870531416ada94bf799be9b4dbff6",
+      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -1238,7 +1173,7 @@
       "kind": "seeded",
       "version": "2.1.0",
       "gradeBand": "2",
-      "contentDigest": "9ecb9be292dd7a1bf05998d2495126b2ad312b884f51e0948d7e9af16c0c62c1",
+      "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -1315,7 +1250,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "1",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -1326,7 +1261,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "2",
-      "contentDigest": "6a22cc4160a1855353f4faa8a9ec11cfb3b48915235681122ba259b516005f7a",
+      "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -1381,7 +1316,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "1",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -1392,7 +1327,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "2",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -1403,7 +1338,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "1",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -1414,7 +1349,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "2",
-      "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -2657,7 +2592,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "1",
-      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -2668,7 +2603,7 @@
       "kind": "seeded",
       "version": "1.0.0",
       "gradeBand": "2",
-      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
+      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
       "reviewOfRecord": {
        "kind": "owner_attested",
        "date": "2026-11-16"
@@ -3573,6 +3508,11 @@
        "constructed": 18609,
        "multiple_choice": 201
       },
+      "byCalibrationStatus": {
+       "provisionally_calibrated": 18810,
+       "field_calibrated": 0,
+       "uncalibrated": 0
+      },
       "byBlocker": {
        "constructed_response_not_storable": 18609,
        "content_rejected_or_revised": 0,
@@ -3580,7 +3520,7 @@
        "graph_skill_unresolved": 0,
        "import_guard_refused": 0,
        "no_assessment_reviewer_adjudication": 18810,
-       "no_irt_parameters": 18810,
+       "no_irt_parameters": 0,
        "no_subject_specialist_review": 18810,
        "reviews_not_independent": 0,
        "subject_not_importable": 684
@@ -3631,7 +3571,7 @@
       "graph_skill_unresolved": 0,
       "import_guard_refused": 0,
       "no_assessment_reviewer_adjudication": 18810,
-      "no_irt_parameters": 18810,
+      "no_irt_parameters": 0,
       "no_subject_specialist_review": 18810,
       "reviews_not_independent": 0,
       "subject_not_importable": 684
@@ -5150,8 +5090,8 @@
      "out_of_scope": 0,
      "blocked": 2,
      "mapped": 1,
-     "authored": 10,
-     "provisionally_usable": 0,
+     "authored": 9,
+     "provisionally_usable": 1,
      "qualified": 0
     },
     "outOfScope": 5
@@ -5169,63 +5109,63 @@
      "status": "authored",
      "objectives": 206,
      "reviewedPlannerComplete": 206,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "declare a practice or entry-check mode with repository evidence on this route"
     },
     {
      "id": "seq.k.kindergarten-lessons.k-route",
-     "status": "authored",
+     "status": "provisionally_usable",
      "objectives": 341,
      "reviewedPlannerComplete": 341,
-     "next": "execute this route's suites against a real database or real services with a per-suite record (for a tutor-svc route: add the service to the database certification)"
+     "next": "clear rights, accept the measurement and execute the candidate journey"
     },
     {
      "id": "seq.k.coding.csta-1a",
      "status": "authored",
      "objectives": 18,
      "reviewedPlannerComplete": 18,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "bind the route to these objectives for the enrolled grades (see the reason for what is missing)"
     },
     {
      "id": "seq.k.social-studies.c3-k2",
      "status": "authored",
      "objectives": 80,
      "reviewedPlannerComplete": 80,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "bind the route to these objectives for the enrolled grades (see the reason for what is missing)"
     },
     {
      "id": "seq.g1-2.math.numeracy-ladder",
      "status": "authored",
      "objectives": 7,
      "reviewedPlannerComplete": 7,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "declare a practice or entry-check mode with repository evidence on this route"
     },
     {
      "id": "seq.g1-2.math.measurement-geometry",
      "status": "authored",
      "objectives": 4,
      "reviewedPlannerComplete": 4,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "declare a practice or entry-check mode with repository evidence on this route"
     },
     {
      "id": "seq.g1-2.reading.first-unit",
      "status": "authored",
      "objectives": 7,
      "reviewedPlannerComplete": 7,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "declare a practice or entry-check mode with repository evidence on this route"
     },
     {
      "id": "seq.g1-2.reading.foundations",
      "status": "authored",
      "objectives": 7,
      "reviewedPlannerComplete": 7,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "declare a practice or entry-check mode with repository evidence on this route"
     },
     {
      "id": "seq.g1-2.writing.first-units",
      "status": "authored",
      "objectives": 6,
      "reviewedPlannerComplete": 6,
-     "next": "enable the route in the committed production configuration through its own certification, or name a route that is on"
+     "next": "declare a practice or entry-check mode with repository evidence on this route"
     },
     {
      "id": "seq.g3-5.math.ccss",
@@ -5255,351 +5195,351 @@
  "traces": {
   "receipts": [
    {
+    "path": "docs/adaptive-learning/fixtures/k12-7/acceptance-teacher-assigned-objective-steering.receipt.json",
+    "sha256": "6ee2e1efd4c87e1f3016a8f4fe1288b90782ef108d78b748533bde8b458d7874",
+    "case": "acceptance-teacher-assigned-objective-steering",
+    "evidenceClass": "ci-local-synthetic",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
+    "matchesCandidate": false,
+    "recordedOnCleanTree": true,
+    "runtimeCodeChangedSince": false
+   },
+   {
     "path": "docs/adaptive-learning/fixtures/k12-7/case1-case2-cells-concept-draft-pathways.receipt.json",
-    "sha256": "bf3b6e94658b70dada9081f7b2e1f2a2cc5f0aa99345a324754b08e4d210d1b3",
+    "sha256": "d15daef3876866a056333641694912502da5ed5fea46994a6d8e4d8bb427a551",
     "case": "case1-case2-cells-concept-draft-pathways",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case1-same-objective-different-evidence.receipt.json",
-    "sha256": "5b1a54075524f963ea96fd3248528a8e5652585892e270c1357ffd02cce83087",
+    "sha256": "4c4c4ef35e03e2bd739bd2fde70321b916909decacd0ff63a97583903db89c57",
     "case": "case1-same-objective-different-evidence",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case2-grade7-science-exact-case-unavailable.receipt.json",
-    "sha256": "4e7998087819885fc3e7a4bfbffee1feaa2916213b4cfc1fabff47179e526f56",
+    "sha256": "6d6aea52b75c14544c7d5ff01c615b9e19852676cc603677745ca80341b0bb71",
     "case": "case2-grade7-science-exact-case-unavailable",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case2-grade7-science-reviewed-bridge-and-return.receipt.json",
-    "sha256": "30091b427c14ad220052b4e94f9dcb4ce35e61c9664e55c926a782fd0b4c1655",
+    "sha256": "d61cb899d76f8c7a69447781b6784f2f40a2e7bcd602d11edcb314272e14db17",
     "case": "case2-grade7-science-reviewed-bridge-and-return",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case2-tutor-bridge-unavailable-refused.receipt.json",
-    "sha256": "32ebe7f477e023db11b42b843bab69bdca5910e8d66f6b0f6b60ea518cad9319",
+    "sha256": "0e37fa357f545ad146582bc1b5499fe56abdf8348d4757a38fe964acaff68051",
     "case": "case2-tutor-bridge-unavailable-refused",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case2-tutor-grade7-science-exact-case-unavailable.receipt.json",
-    "sha256": "5663adb6d6f727782d438ac95cc0248e4815d7b0cd53e0007f61adf77604cef6",
+    "sha256": "2ecf02788f40f7701abc36d335e6c5d16be25f3c020b4e8e4218c0956096fdef",
     "case": "case2-tutor-grade7-science-exact-case-unavailable",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case2-tutor-reviewed-science-bridge-and-return.receipt.json",
-    "sha256": "89c81e0d67032fa06b15523993de7f912582e95291782611fb320ba6aef1a550",
+    "sha256": "9aab42d978985676dee24863e01410ce199bbed9ee1522cda22f3cc262c31a68",
     "case": "case2-tutor-reviewed-science-bridge-and-return",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case3a-strong-evidence-advances.receipt.json",
-    "sha256": "60b09b4d681f7b198fffaf926b375f76051811f2c266a0e995b1957263ff6425",
+    "sha256": "921d043ecdeec29d28d420860b5144d9d3cd0f387927ecba83f4b7f19c6d7a48",
     "case": "case3a-strong-evidence-advances",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case3b-failed-check-reteach.receipt.json",
-    "sha256": "210bdaf4b3e2390472bbd4b1aa0954ad26b22e74aa2a818fc43fde3764fae30d",
+    "sha256": "b71bf15f562a2f26a514e34c46fcb8ebb4092fa979c12e9a82dec0e57aee3bcc",
     "case": "case3b-failed-check-reteach",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case3b-fresh-form-draft-concept.receipt.json",
-    "sha256": "7bc009c305f3edd7a9ce3488bc2a50a8437b5d806df3b4b2056c338e68b2c6a3",
+    "sha256": "0f8060d3b681271f3bdb020f5a8e933995f6d97215a10c6f11300c6c5869294d",
     "case": "case3b-fresh-form-draft-concept",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case3c-stale-mastery-retention.receipt.json",
-    "sha256": "7aea5ed7e77fa2a0f1eecff9b602fdec3df5d1501dd6acba14a8c7c5369acf92",
+    "sha256": "5b780c7f2d75014ecad14a81850af67e279f36c6d25a1021af05fb299b4b352a",
     "case": "case3c-stale-mastery-retention",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case4-prek-observation-ladder.receipt.json",
-    "sha256": "e52403f6b02fb7ffdbe79e03df7d8c88c0ccc45ec3ca2a3d2883ed787db5a80d",
+    "sha256": "893fd9aa39caffe856d88711940ff898da77d43086b417ba27dc068b7c58ba25",
     "case": "case4-prek-observation-ladder",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-exact-objective-k-middle-hs.receipt.json",
-    "sha256": "62bd7def8b79c5882f1cf75ec2f51038a153fb84087e170e4f3f0c46e919de5d",
+    "sha256": "92684a0faa935878341178cd8ddf45fbfaa8e2cee32700c0c4adc81297a25f44",
     "case": "case5-exact-objective-k-middle-hs",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-incomplete-objective.receipt.json",
-    "sha256": "2b0260d0c2e90c451785a7925274e8f03ade6912a14da751e4fd0a594c5b84a8",
+    "sha256": "ab5fc4e54abfc5ae515fcc03bdbf61ac66f419a5a1756b52d47b1321050c6afc",
     "case": "case5-incomplete-objective",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-anchored-band-objectives-service-assigned.receipt.json",
-    "sha256": "61e484964dfafb9293380bfe73c795af19a729dea7893b8597f0c6a032b8a3cf",
+    "sha256": "372ad4eb0ac1ab5e91e04fd29fdbdd2bbba87f723d7d3814ca8066e3e64ded51",
     "case": "case5-k-anchored-band-objectives-service-assigned",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-gap-anchored-grade1-objective.receipt.json",
-    "sha256": "7e07148a72c8ab0d94674c0c975163d746f9ccba72538e49609b7e4838220ed7",
+    "sha256": "7e2a612c60109a3c3df704a9aba028513ac6f005e6d0d89ba992fc8ccd75f8da",
     "case": "case5-k-gap-anchored-grade1-objective",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-reach-per-tutor.receipt.json",
-    "sha256": "2dc8b90264d5b586e00af18cb2d6a4bf8288a0545a8e7dcae96ab8ea1a5aeb69",
+    "sha256": "09d8755f1bff0570ba6f2fa35c7ea2b7d713e467875b4f9095c70a5998304f71",
     "case": "case5-k-lessons-reach-per-tutor",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-rotation-full-cycle.receipt.json",
-    "sha256": "f07d2d19e797049141f424c407116ea3f4b90289409929c4694d18e006d800a2",
+    "sha256": "c2a1944e5593c6b2d6b57595927e7beec9ed53f4081dd88dc26f98dd5000450d",
     "case": "case5-k-lessons-rotation-full-cycle",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-rotation-two-sessions.receipt.json",
-    "sha256": "7a9598adb9b5df8b95fa1cb639e5a39e451e1a4aca168824e1bec660f7ab013c",
+    "sha256": "d39e4cc8b766f4998dddfe17d5402d77403ddd235d71276b7256d067f60d52df",
     "case": "case5-k-lessons-rotation-two-sessions",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-service-assigned-objective.receipt.json",
-    "sha256": "05b8e20ebb568acd4e57ce84e3035586a2c73ff19c14b076d3862ea0913bbb14",
+    "sha256": "0c43df1189dbeffed1e01c02857b3448b8424353907bad29c02bbe777ed2477e",
     "case": "case5-k-lessons-service-assigned-objective",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case6-assignment-revision-recovery.receipt.json",
-    "sha256": "5f5c1e32c54f66db1ecf860ae3d0be17d1b9f4640d404eb8fdd97078a2558569",
+    "sha256": "338aaa0121fc22bcfd978028b4ce03926844cb00b9d3bc5787892aba2aeacc1d",
     "case": "case6-assignment-revision-recovery",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case6-pause-resume-content-version.receipt.json",
-    "sha256": "900c41a3d9c9eb13e42f332efbef35276425c114bb2149c9e735d6810b7b36d5",
+    "sha256": "27efa9e387370990045b62abefda96223b46557aebca0c413770be4b1b2d71da",
     "case": "case6-pause-resume-content-version",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case6-permission-change-recovery.receipt.json",
-    "sha256": "fd1c44e8989108a2ae582cba3084fa7b7b8284a608c630d6cc110b23e6b73e5f",
+    "sha256": "16ae2971076f8da67f9f4c7c90609c92435f4a5248bd554e2b5304bff2f3aa2c",
     "case": "case6-permission-change-recovery",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case6-stale-retry-cannot-overwrite.receipt.json",
-    "sha256": "aedb7006eb28ce4860c0386c1679a5e6cc9d234f1023f7e0aa788e9fa4d822a7",
+    "sha256": "556eb62aaf705696467381fa2fce196a7704b240890e40b3c56c63f4899d1625",
     "case": "case6-stale-retry-cannot-overwrite",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-draft-concept-denied.receipt.json",
-    "sha256": "166fef8369542f6f653813115da7c2f732f90ce5938b8f7efa6696519b506600",
+    "sha256": "7a434c2395a7a53d59c22b07f9ddb17a1e8aae50a3678d71345d222a3304bc6b",
     "case": "case7-draft-concept-denied",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-bridge.receipt.json",
-    "sha256": "60666286ae4fc278b0f57fbfec43ebae791208a7f6fa0ba0494098f81a1da782",
+    "sha256": "8610c91d481415bc9c05d056bd3c62753aa707021e9e3b72b43bf924de8952f7",
     "case": "case7-evidence-scope-bridge",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-target.receipt.json",
-    "sha256": "c2771f5c0d4567e275af23945fa0f398a234ede691abf1cc3c8f29e20f911a67",
+    "sha256": "78b782c818b44fd77bab74f6b722c8448ac5241691a04de43423ac5eb62f2b0a",
     "case": "case7-evidence-scope-target",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-unbound-bridge-only.receipt.json",
-    "sha256": "44af225d149d966395bca42da4bf88c3d1f745c5c77bc8d3c1f888a5c293c26c",
+    "sha256": "a47b6ad6dec7247c23314a702c8110d7fe67f79f202cff06d0d99a58be75928f",
     "case": "case7-evidence-scope-unbound-bridge-only",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-unbound-validated.receipt.json",
-    "sha256": "37cff036accd2f828b666216936c923d5015e850b8f706ea9e8a0d438318aaa1",
+    "sha256": "54da6f537bfff7404d4cb7cb97fcb72180b17795520cdb31ca5b68f09126f301",
     "case": "case7-evidence-scope-unbound-validated",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-hub-serve-authority-withdrawn.receipt.json",
-    "sha256": "2bdb09abfef910db1384c3bb62019bff1e46d66a0f26591623d0d4376f3a5d7f",
+    "sha256": "faa6f92b6abd5649cb18839566d8ad27c7a7562a376e6dae193adf0b76636687",
     "case": "case7-hub-serve-authority-withdrawn",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-hub-serve-governed-placement.receipt.json",
-    "sha256": "e6572a548a0ff6299559ddf79c3e22ce0e57e707a202aaf5c6ba2d91fedbd408",
+    "sha256": "c4c75a0aecd42af8ae1fc35663b54ed6d7d909091e6060e45a269e49c235ad16",
     "case": "case7-hub-serve-governed-placement",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/case7-required-support-unavailable.receipt.json",
-    "sha256": "2933088d1e4874ddb7833c52baaf8df2376bb9b0f2d14adf763617954e13172f",
+    "sha256": "2951bf1f98f2f11ed3342d1e67ac0833af6f6c2fafeb73fcffcfdcc08d608a79",
     "case": "case7-required-support-unavailable",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/cross-path-shared-objective-side-by-side.receipt.json",
-    "sha256": "15d09d1943e7300f62e49e757e919cf69474187e6d26cb3fde05eace01773b57",
+    "sha256": "ccec6a016e6d078dc631bd96e2caf53c451ba49af567bb052800086c93491fe7",
     "case": "cross-path-shared-objective-side-by-side",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
-    "matchesCandidate": false,
-    "recordedOnCleanTree": true,
-    "runtimeCodeChangedSince": false
-   },
-   {
-    "path": "docs/adaptive-learning/fixtures/k12-7/observation-teacher-assigned-objective-not-steering.receipt.json",
-    "sha256": "dd1476d80f0bad903c517f4f6cb451f6237021e7398a2fb1362d25fa9455ca32",
-    "case": "observation-teacher-assigned-objective-not-steering",
-    "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
    },
    {
     "path": "docs/adaptive-learning/fixtures/k12-7/production-gate-agent-session-open.receipt.json",
-    "sha256": "5daa3f32d4d5bfe23b130912b0cba075757b6093b732366c9a6035e534dbde94",
+    "sha256": "02e7dd26e9e7d72c92312063f49f7cd4aa974740b71d1154512a5a575fcabdd4",
     "case": "production-gate-agent-session-open",
     "evidenceClass": "ci-local-synthetic",
-    "recordedAtSha": "e90d07066384f3892fc3e780ee3fd94529a13748",
+    "recordedAtSha": "1dc7d288d759b5c0549221cb00298002df2f79ca",
     "matchesCandidate": false,
     "recordedOnCleanTree": true,
     "runtimeCodeChangedSince": false
@@ -5643,8 +5583,12 @@
  "operations": {
   "runbook": "docs/release/k12-7-rollout-and-rollback.md",
   "dataChanges": {
-   "migrationsSinceBase": [],
-   "note": "no schema migration is added by this candidate; content packs ship in code and are reverted by reverting the commit"
+   "migrationsSinceBase": [
+    "packages/db/drizzle/0415_prek_observation_consent.sql",
+    "packages/db/drizzle/down/0415_prek_observation_consent.down.sql",
+    "packages/db/drizzle/meta/_journal.json"
+   ],
+   "note": "each migration listed needs its reviewed down file (pnpm --filter @aivo/db run db:check:down)"
   },
   "blockers": [
    {
@@ -5674,17 +5618,12 @@
     "row": "seq.prek.play-lessons.tutor-agent",
     "status": "authored",
     "owner": "early-childhood curriculum owner with the assessment owner (observation protocols)",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "declare a practice or entry-check mode with repository evidence on this route",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "early-childhood curriculum owner with the assessment owner (observation protocols)",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "rights_not_cleared",
@@ -5700,15 +5639,10 @@
    },
    {
     "row": "seq.k.kindergarten-lessons.k-route",
-    "status": "authored",
+    "status": "provisionally_usable",
     "owner": "kindergarten curriculum owners (per subject) with the tutor-svc K lessons owner",
-    "next": "execute this route's suites against a real database or real services with a per-suite record (for a tutor-svc route: add the service to the database certification)",
+    "next": "clear rights, accept the measurement and execute the candidate journey",
     "open": [
-     {
-      "code": "provisional_evidence_class_insufficient",
-      "owner": "platform / CI owner with the runtime owner",
-      "detail": "the declared evidence is ci-job-conclusion: supplementary only — it does not show which suites ran or whether a case skipped. A provisional mode needs at least one of deployed, deployed-device, ci-real-service, ci-real-db"
-     },
      {
       "code": "rights_not_cleared",
       "owner": "release owner",
@@ -5730,17 +5664,12 @@
     "row": "seq.k.coding.csta-1a",
     "status": "authored",
     "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "bind the route to these objectives for the enrolled grades (see the reason for what is missing)",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-coding (subject specialist) with pixel renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "level_not_bound",
@@ -5778,17 +5707,12 @@
     "row": "seq.k.social-studies.c3-k2",
     "status": "authored",
     "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "bind the route to these objectives for the enrolled grades (see the reason for what is missing)",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "route_not_bound",
@@ -5816,17 +5740,12 @@
     "row": "seq.g1-2.math.numeracy-ladder",
     "status": "authored",
     "owner": "curriculum-math (subject specialist) with nova renderer owner",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "declare a practice or entry-check mode with repository evidence on this route",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-math (subject specialist) with nova renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "measurement_not_accepted",
@@ -5844,17 +5763,12 @@
     "row": "seq.g1-2.math.measurement-geometry",
     "status": "authored",
     "owner": "curriculum-math (subject specialist) with nova renderer owner",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "declare a practice or entry-check mode with repository evidence on this route",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-math (subject specialist) with nova renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "measurement_not_accepted",
@@ -5872,17 +5786,12 @@
     "row": "seq.g1-2.reading.first-unit",
     "status": "authored",
     "owner": "curriculum-reading (subject specialist) with sage renderer owner",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "declare a practice or entry-check mode with repository evidence on this route",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-reading (subject specialist) with sage renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "measurement_not_accepted",
@@ -5900,17 +5809,12 @@
     "row": "seq.g1-2.reading.foundations",
     "status": "authored",
     "owner": "curriculum-reading (subject specialist) with sage renderer owner",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "declare a practice or entry-check mode with repository evidence on this route",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-reading (subject specialist) with sage renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "measurement_not_accepted",
@@ -5928,17 +5832,12 @@
     "row": "seq.g1-2.writing.first-units",
     "status": "authored",
     "owner": "curriculum-writing (subject specialist) with sage renderer owner",
-    "next": "enable the route in the committed production configuration through its own certification, or name a route that is on",
+    "next": "declare a practice or entry-check mode with repository evidence on this route",
     "open": [
      {
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-writing (subject specialist) with sage renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "measurement_not_accepted",
@@ -5967,11 +5866,6 @@
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-math (subject specialist) with nova renderer owner",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "level_not_bound",
@@ -6012,11 +5906,6 @@
       "detail": "lesson_shell_prepare: measured enforce-mode prepare for spark at grade 7 is E (needs S, objective-bound serve)"
      },
      {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
-     },
-     {
       "code": "level_not_bound",
       "owner": "curriculum-science (subject specialist) with spark renderer owner",
       "detail": "tutor_agent_plan: 71 objective(s) do not bind a loop at STANDARD (first: u.science.aivo.science-practices.6.compute-from-data)"
@@ -6053,11 +5942,6 @@
       "code": "provisional_mode_undeclared",
       "owner": "curriculum-math (high-school course owner)",
       "detail": "no practice or entry-check mode is declared for this row"
-     },
-     {
-      "code": "route_not_enabled",
-      "owner": "runtime owner",
-      "detail": "tutor_agent_plan: the agentic tutor surface is off in the committed production configuration (AIVO_FEATURE_TUTOR_AGENTIC_MODE is not set; TUTOR_AGENTIC_ENABLED is not set; AGENT_ENABLED_TUTORS is not set). It is the only route that serves the objective-bound pack loop for every grade band, and it stays off until live-agent certification seals a scorecard for the deployed image digests (docs/quality/agent-certification.md)"
      },
      {
       "code": "level_not_bound",
@@ -6130,31 +6014,23 @@
  "claims": [
   {
    "claim": "audience-k12",
-   "state": "advertised",
+   "state": "withdrawn",
    "surfaces": [
     "web"
    ],
-   "decision": "hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names",
+   "decision": "withdrawn",
    "qualifiedSequenceRows": 0,
-   "pendingChange": {
-    "claim": "audience-k12",
-    "change": "withdrawn",
-    "reference": "PR #449 commit 5c3c093e4 (narrows public copy in ten locales and withdraws the claim); lands with #449, not cherry-picked here because it depends on #449's earlier commits"
-   }
+   "pendingChange": null
   },
   {
    "claim": "subject-count-16",
-   "state": "advertised",
+   "state": "withdrawn",
    "surfaces": [
     "web"
    ],
-   "decision": "hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names",
+   "decision": "withdrawn",
    "qualifiedSequenceRows": 0,
-   "pendingChange": {
-    "claim": "subject-count-16",
-    "change": "withdrawn",
-    "reference": "PR #449 commit 5c3c093e4"
-   }
+   "pendingChange": null
   },
   {
    "claim": "functioning-levels",
@@ -6178,213 +6054,205 @@
   },
   {
    "claim": "assistive-technology-tested-combos",
-   "state": "advertised",
+   "state": "withdrawn",
    "surfaces": [
     "web"
    ],
-   "decision": "hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names",
+   "decision": "withdrawn",
    "qualifiedSequenceRows": 0,
-   "pendingChange": {
-    "claim": "assistive-technology-tested-combos",
-    "change": "withdrawn",
-    "reference": "PR #449 commit 5c3c093e4"
-   }
+   "pendingChange": null
   },
   {
    "claim": "audience-neurodivergent",
-   "state": "advertised",
+   "state": "withdrawn",
    "surfaces": [
     "web"
    ],
-   "decision": "hold: advertised over scope that is not qualified — narrow the copy and withdraw the claim, or qualify every row it names",
+   "decision": "withdrawn",
    "qualifiedSequenceRows": 0,
-   "pendingChange": {
-    "claim": "audience-neurodivergent",
-    "change": "withdrawn",
-    "reference": "PR #449 commit 5c3c093e4"
-   }
+   "pendingChange": null
   }
  ],
  "files": [
   {
+   "path": "docs/adaptive-learning/fixtures/k12-7/acceptance-teacher-assigned-objective-steering.receipt.json",
+   "sha256": "6ee2e1efd4c87e1f3016a8f4fe1288b90782ef108d78b748533bde8b458d7874",
+   "bytes": 2547
+  },
+  {
    "path": "docs/adaptive-learning/fixtures/k12-7/case1-case2-cells-concept-draft-pathways.receipt.json",
-   "sha256": "bf3b6e94658b70dada9081f7b2e1f2a2cc5f0aa99345a324754b08e4d210d1b3",
-   "bytes": 8468
+   "sha256": "d15daef3876866a056333641694912502da5ed5fea46994a6d8e4d8bb427a551",
+   "bytes": 8333
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case1-same-objective-different-evidence.receipt.json",
-   "sha256": "5b1a54075524f963ea96fd3248528a8e5652585892e270c1357ffd02cce83087",
-   "bytes": 8608
+   "sha256": "4c4c4ef35e03e2bd739bd2fde70321b916909decacd0ff63a97583903db89c57",
+   "bytes": 8696
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case2-grade7-science-exact-case-unavailable.receipt.json",
-   "sha256": "4e7998087819885fc3e7a4bfbffee1feaa2916213b4cfc1fabff47179e526f56",
-   "bytes": 3869
+   "sha256": "6d6aea52b75c14544c7d5ff01c615b9e19852676cc603677745ca80341b0bb71",
+   "bytes": 3872
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case2-grade7-science-reviewed-bridge-and-return.receipt.json",
-   "sha256": "30091b427c14ad220052b4e94f9dcb4ce35e61c9664e55c926a782fd0b4c1655",
-   "bytes": 7790
+   "sha256": "d61cb899d76f8c7a69447781b6784f2f40a2e7bcd602d11edcb314272e14db17",
+   "bytes": 7793
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case2-tutor-bridge-unavailable-refused.receipt.json",
-   "sha256": "32ebe7f477e023db11b42b843bab69bdca5910e8d66f6b0f6b60ea518cad9319",
-   "bytes": 1895
+   "sha256": "0e37fa357f545ad146582bc1b5499fe56abdf8348d4757a38fe964acaff68051",
+   "bytes": 1898
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case2-tutor-grade7-science-exact-case-unavailable.receipt.json",
-   "sha256": "5663adb6d6f727782d438ac95cc0248e4815d7b0cd53e0007f61adf77604cef6",
-   "bytes": 1597
+   "sha256": "2ecf02788f40f7701abc36d335e6c5d16be25f3c020b4e8e4218c0956096fdef",
+   "bytes": 1600
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case2-tutor-reviewed-science-bridge-and-return.receipt.json",
-   "sha256": "89c81e0d67032fa06b15523993de7f912582e95291782611fb320ba6aef1a550",
-   "bytes": 7026
+   "sha256": "9aab42d978985676dee24863e01410ce199bbed9ee1522cda22f3cc262c31a68",
+   "bytes": 7029
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case3a-strong-evidence-advances.receipt.json",
-   "sha256": "60b09b4d681f7b198fffaf926b375f76051811f2c266a0e995b1957263ff6425",
-   "bytes": 2166
+   "sha256": "921d043ecdeec29d28d420860b5144d9d3cd0f387927ecba83f4b7f19c6d7a48",
+   "bytes": 2084
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case3b-failed-check-reteach.receipt.json",
-   "sha256": "210bdaf4b3e2390472bbd4b1aa0954ad26b22e74aa2a818fc43fde3764fae30d",
-   "bytes": 1946
+   "sha256": "b71bf15f562a2f26a514e34c46fcb8ebb4092fa979c12e9a82dec0e57aee3bcc",
+   "bytes": 2015
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case3b-fresh-form-draft-concept.receipt.json",
-   "sha256": "7bc009c305f3edd7a9ce3488bc2a50a8437b5d806df3b4b2056c338e68b2c6a3",
-   "bytes": 1553
+   "sha256": "0f8060d3b681271f3bdb020f5a8e933995f6d97215a10c6f11300c6c5869294d",
+   "bytes": 1399
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case3c-stale-mastery-retention.receipt.json",
-   "sha256": "7aea5ed7e77fa2a0f1eecff9b602fdec3df5d1501dd6acba14a8c7c5369acf92",
-   "bytes": 2122
+   "sha256": "5b780c7f2d75014ecad14a81850af67e279f36c6d25a1021af05fb299b4b352a",
+   "bytes": 2125
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case4-prek-observation-ladder.receipt.json",
-   "sha256": "e52403f6b02fb7ffdbe79e03df7d8c88c0ccc45ec3ca2a3d2883ed787db5a80d",
-   "bytes": 2777
+   "sha256": "893fd9aa39caffe856d88711940ff898da77d43086b417ba27dc068b7c58ba25",
+   "bytes": 3256
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-exact-objective-k-middle-hs.receipt.json",
-   "sha256": "62bd7def8b79c5882f1cf75ec2f51038a153fb84087e170e4f3f0c46e919de5d",
-   "bytes": 11453
+   "sha256": "92684a0faa935878341178cd8ddf45fbfaa8e2cee32700c0c4adc81297a25f44",
+   "bytes": 11456
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-incomplete-objective.receipt.json",
-   "sha256": "2b0260d0c2e90c451785a7925274e8f03ade6912a14da751e4fd0a594c5b84a8",
-   "bytes": 1230
+   "sha256": "ab5fc4e54abfc5ae515fcc03bdbf61ac66f419a5a1756b52d47b1321050c6afc",
+   "bytes": 1233
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-anchored-band-objectives-service-assigned.receipt.json",
-   "sha256": "61e484964dfafb9293380bfe73c795af19a729dea7893b8597f0c6a032b8a3cf",
-   "bytes": 5485
+   "sha256": "372ad4eb0ac1ab5e91e04fd29fdbdd2bbba87f723d7d3814ca8066e3e64ded51",
+   "bytes": 5488
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-gap-anchored-grade1-objective.receipt.json",
-   "sha256": "7e07148a72c8ab0d94674c0c975163d746f9ccba72538e49609b7e4838220ed7",
-   "bytes": 1597
+   "sha256": "7e2a612c60109a3c3df704a9aba028513ac6f005e6d0d89ba992fc8ccd75f8da",
+   "bytes": 1600
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-reach-per-tutor.receipt.json",
-   "sha256": "2dc8b90264d5b586e00af18cb2d6a4bf8288a0545a8e7dcae96ab8ea1a5aeb69",
-   "bytes": 5158
+   "sha256": "09d8755f1bff0570ba6f2fa35c7ea2b7d713e467875b4f9095c70a5998304f71",
+   "bytes": 5161
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-rotation-full-cycle.receipt.json",
-   "sha256": "f07d2d19e797049141f424c407116ea3f4b90289409929c4694d18e006d800a2",
-   "bytes": 1834
+   "sha256": "c2a1944e5593c6b2d6b57595927e7beec9ed53f4081dd88dc26f98dd5000450d",
+   "bytes": 1837
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-rotation-two-sessions.receipt.json",
-   "sha256": "7a9598adb9b5df8b95fa1cb639e5a39e451e1a4aca168824e1bec660f7ab013c",
-   "bytes": 2290
+   "sha256": "d39e4cc8b766f4998dddfe17d5402d77403ddd235d71276b7256d067f60d52df",
+   "bytes": 2293
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case5-k-lessons-service-assigned-objective.receipt.json",
-   "sha256": "05b8e20ebb568acd4e57ce84e3035586a2c73ff19c14b076d3862ea0913bbb14",
-   "bytes": 1289
+   "sha256": "0c43df1189dbeffed1e01c02857b3448b8424353907bad29c02bbe777ed2477e",
+   "bytes": 1292
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case6-assignment-revision-recovery.receipt.json",
-   "sha256": "5f5c1e32c54f66db1ecf860ae3d0be17d1b9f4640d404eb8fdd97078a2558569",
-   "bytes": 1499
+   "sha256": "338aaa0121fc22bcfd978028b4ce03926844cb00b9d3bc5787892aba2aeacc1d",
+   "bytes": 1380
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case6-pause-resume-content-version.receipt.json",
-   "sha256": "900c41a3d9c9eb13e42f332efbef35276425c114bb2149c9e735d6810b7b36d5",
-   "bytes": 3111
+   "sha256": "27efa9e387370990045b62abefda96223b46557aebca0c413770be4b1b2d71da",
+   "bytes": 3114
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case6-permission-change-recovery.receipt.json",
-   "sha256": "fd1c44e8989108a2ae582cba3084fa7b7b8284a608c630d6cc110b23e6b73e5f",
-   "bytes": 1427
+   "sha256": "16ae2971076f8da67f9f4c7c90609c92435f4a5248bd554e2b5304bff2f3aa2c",
+   "bytes": 1515
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case6-stale-retry-cannot-overwrite.receipt.json",
-   "sha256": "aedb7006eb28ce4860c0386c1679a5e6cc9d234f1023f7e0aa788e9fa4d822a7",
-   "bytes": 1335
+   "sha256": "556eb62aaf705696467381fa2fce196a7704b240890e40b3c56c63f4899d1625",
+   "bytes": 1338
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-draft-concept-denied.receipt.json",
-   "sha256": "166fef8369542f6f653813115da7c2f732f90ce5938b8f7efa6696519b506600",
-   "bytes": 1406
+   "sha256": "7a434c2395a7a53d59c22b07f9ddb17a1e8aae50a3678d71345d222a3304bc6b",
+   "bytes": 1409
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-bridge.receipt.json",
-   "sha256": "60666286ae4fc278b0f57fbfec43ebae791208a7f6fa0ba0494098f81a1da782",
-   "bytes": 2831
+   "sha256": "8610c91d481415bc9c05d056bd3c62753aa707021e9e3b72b43bf924de8952f7",
+   "bytes": 2834
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-target.receipt.json",
-   "sha256": "c2771f5c0d4567e275af23945fa0f398a234ede691abf1cc3c8f29e20f911a67",
-   "bytes": 2486
+   "sha256": "78b782c818b44fd77bab74f6b722c8448ac5241691a04de43423ac5eb62f2b0a",
+   "bytes": 2489
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-unbound-bridge-only.receipt.json",
-   "sha256": "44af225d149d966395bca42da4bf88c3d1f745c5c77bc8d3c1f888a5c293c26c",
-   "bytes": 3174
+   "sha256": "a47b6ad6dec7247c23314a702c8110d7fe67f79f202cff06d0d99a58be75928f",
+   "bytes": 3177
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-evidence-scope-unbound-validated.receipt.json",
-   "sha256": "37cff036accd2f828b666216936c923d5015e850b8f706ea9e8a0d438318aaa1",
-   "bytes": 2770
+   "sha256": "54da6f537bfff7404d4cb7cb97fcb72180b17795520cdb31ca5b68f09126f301",
+   "bytes": 2688
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-hub-serve-authority-withdrawn.receipt.json",
-   "sha256": "2bdb09abfef910db1384c3bb62019bff1e46d66a0f26591623d0d4376f3a5d7f",
-   "bytes": 1051
+   "sha256": "faa6f92b6abd5649cb18839566d8ad27c7a7562a376e6dae193adf0b76636687",
+   "bytes": 1054
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-hub-serve-governed-placement.receipt.json",
-   "sha256": "e6572a548a0ff6299559ddf79c3e22ce0e57e707a202aaf5c6ba2d91fedbd408",
-   "bytes": 1627
+   "sha256": "c4c75a0aecd42af8ae1fc35663b54ed6d7d909091e6060e45a269e49c235ad16",
+   "bytes": 1630
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/case7-required-support-unavailable.receipt.json",
-   "sha256": "2933088d1e4874ddb7833c52baaf8df2376bb9b0f2d14adf763617954e13172f",
-   "bytes": 2379
+   "sha256": "2951bf1f98f2f11ed3342d1e67ac0833af6f6c2fafeb73fcffcfdcc08d608a79",
+   "bytes": 2303
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/cross-path-shared-objective-side-by-side.receipt.json",
-   "sha256": "15d09d1943e7300f62e49e757e919cf69474187e6d26cb3fde05eace01773b57",
-   "bytes": 9723
-  },
-  {
-   "path": "docs/adaptive-learning/fixtures/k12-7/observation-teacher-assigned-objective-not-steering.receipt.json",
-   "sha256": "dd1476d80f0bad903c517f4f6cb451f6237021e7398a2fb1362d25fa9455ca32",
-   "bytes": 1841
+   "sha256": "ccec6a016e6d078dc631bd96e2caf53c451ba49af567bb052800086c93491fe7",
+   "bytes": 9726
   },
   {
    "path": "docs/adaptive-learning/fixtures/k12-7/production-gate-agent-session-open.receipt.json",
-   "sha256": "5daa3f32d4d5bfe23b130912b0cba075757b6093b732366c9a6035e534dbde94",
-   "bytes": 993
+   "sha256": "02e7dd26e9e7d72c92312063f49f7cd4aa974740b71d1154512a5a575fcabdd4",
+   "bytes": 996
   },
   {
    "path": "docs/adaptive-learning/k12-7-runtime-flags.json",
-   "sha256": "f72a32fab79eb08cf3275771a5d0dbe1dbaaeef39958966d848376b59b98e7b1",
-   "bytes": 37598
+   "sha256": "bd1aa05e87e78aaae4c38a135f5128b5de5541851aceacec781b0ef3c0f4ed50",
+   "bytes": 36322
   },
   {
    "path": "docs/assessment/k12-7-placement-inventory.json",
@@ -6393,38 +6261,38 @@
   },
   {
    "path": "docs/curriculum/k12-5/objective-depth-ledger.json",
-   "sha256": "db55aee262b72d9941a3215f9e8c24c9c4d62761c9e26459b4f8ac9afab75a0e",
-   "bytes": 802219
+   "sha256": "c609906f7a5a8f7e69d2e77669f9232f45e2e115d807783df775a88995d79361",
+   "bytes": 802540
   },
   {
    "path": "docs/curriculum/k12-7/work-order.json",
-   "sha256": "251319df66261e94ca901ea905dc3c7ee629bf5ce6371eb512e925e2de0aa19c",
+   "sha256": "c27b65334f5b62b0a0b223382c3a32627892f627f3a2b2775581d0081a7a203a",
    "bytes": 48133
   },
   {
    "path": "docs/curriculum/k12-coverage-report.json",
-   "sha256": "e940a9b3492e959aba1cdc0548a659d50865a3c7b0528ba0fa81ee545edad316",
+   "sha256": "e659a82e10ad84f3dfe84121899fdf729eebb8e5c4f8b211fcd3b783a2b041f7",
    "bytes": 592107
   },
   {
    "path": "docs/release/adaptive-learning-scope.source.json",
-   "sha256": "7f43415c0a3254b04ec882b5d37f29cdfc917b4bd02cbe761596079d7fee3274",
-   "bytes": 33035
+   "sha256": "57b92e20b328ef5874735e907aaef05a8f725b667f0810240c725c8ddddf56e7",
+   "bytes": 32381
   },
   {
    "path": "docs/release/adaptive-runtime-policy.json",
-   "sha256": "c19934bffbd224dd78a003c240c78d268f9b8ef768842585a9f3bb3da9c31cba",
-   "bytes": 26709
+   "sha256": "b72d8f005fc4c2b8605d8cb8d6fac95116a06a933573084abce4e6935a3da7e8",
+   "bytes": 26570
   },
   {
    "path": "docs/release/k12-7-rollout-and-rollback.md",
-   "sha256": "21daca9b501ca9ce8937ecfedd28d45040998cefe803afae8b4861d1de95362d",
-   "bytes": 10780
+   "sha256": "5762fa9145a159752a5541666421536c1306f9f999e73a498dfc88b237a4828f",
+   "bytes": 11755
   },
   {
    "path": "docs/release/launch-coverage-matrix.json",
-   "sha256": "d4536289a9d6bc967c2b1b01fa84928a87c29746b2ae337282c7c5d4008ee857",
-   "bytes": 26124
+   "sha256": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
+   "bytes": 25875
   },
   {
    "path": "docs/release/lesson-coverage-register.json",
@@ -6448,8 +6316,8 @@
   },
   {
    "path": "packages/item-bank/data/assessment-bank-v3-review/handoff.json",
-   "sha256": "1a1008645aba6d98b5c687acbb83729232e8a9db29919b0020b5f60779a8deb9",
-   "bytes": 38106
+   "sha256": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
+   "bytes": 40408
   },
   {
    "path": "packages/item-bank/data/assessment-bank-v3/bank.json",
@@ -6459,7 +6327,7 @@
  ],
  "seal": {
   "algorithm": "sha256",
-  "digest": "4a5617b898c7d9ed01c00e0ec6bbf950cb0c14972416b4db686d245e25402a90",
+  "digest": "9cdc3ab2156bdbe893e36a6501ac9fdc44509134d2fa79b56d15b3d079390864",
   "note": "hash-only: tamper-evident and traceable to the candidate; not proof of who produced it"
  }
 }

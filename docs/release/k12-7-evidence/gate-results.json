@@ -2,21 +2,21 @@
  "schema": "aivo.adaptive-gate-results/v1",
  "authority": "Informational record of commands executed on one machine. It is not a production GO, not a CI verdict for the candidate unless environment.kind is \"ci\", and not evidence about any deployed environment, simulator or device.",
  "candidate": {
-  "sha": "4b2500e6c96e2608a5b4f586db4e49ed97e23ab3",
+  "sha": "0ab0a6dc10a82497e3a8578bb94cf626286eb8ec",
   "dirtyWorkingTree": false
  },
  "environment": {
   "kind": "local",
   "runId": null,
-  "node": "v22.23.4",
+  "node": "v24.22.2",
   "database": {
-   "host": "127.0.0.1",
+   "host": "localhost",
    "port": "5432",
-   "database": "aivo_coord"
+   "database": "aivo_template"
   }
  },
- "startedAt": "2026-11-16T19:03:13.906Z",
- "finishedAt": "2026-11-16T19:35:30.062Z",
+ "startedAt": "2026-11-17T03:53:57.765Z",
+ "finishedAt": "2026-11-17T05:22:11.018Z",
  "summary": {
   "selected": 57,
   "passed": 57,
@@ -74,7 +74,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 364,
+   "seconds": 279,
    "counts": null,
    "log": {
     "file": "logs/k12-quality.log",
@@ -114,7 +114,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 10,
+   "seconds": 9,
    "counts": null,
    "log": {
     "file": "logs/k12-coverage-check.log",
@@ -134,14 +134,14 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 9,
+   "seconds": 8,
    "counts": null,
    "log": {
     "file": "logs/k12-depth-check.log",
-    "sha256": "e4965325516f0868d71947d8f5d29649596c61c7b5910b943305aae8052c58d7",
+    "sha256": "a967fe87080d5651ab2437195e994d97725dc235e2a62dff6c5cd7d0f8328492",
     "bytes": 113,
     "tail": [
-     "✓ k12-5 objective-depth ledger fresh (683/4428 complete, 0 loop-bound, 132 partial, 3613 mapping-only, 0 gaps)"
+     "✓ k12-5 objective-depth ledger fresh (683/4428 complete, 0 loop-bound, 133 partial, 3612 mapping-only, 0 gaps)"
     ]
    },
    "proves": "objective-depth ledger and work orders fresh (reviewed planner coverage)"
@@ -245,23 +245,18 @@
    "exitCode": 0,
    "timedOut": false,
    "seconds": 1,
-   "counts": {
-    "runner": "node:test",
-    "passed": 23,
-    "failed": 0,
-    "skipped": 0
-   },
+   "counts": null,
    "log": {
     "file": "logs/k12-test.log",
-    "sha256": "98270d3a2f2aec2e3e44f0e5240beafdc049c05520e7479552e74a2508ac404e",
-    "bytes": 4501,
+    "sha256": "3f8bf0fcfcd11e8d1986f53373c7103753ef0f3f4d8834c4482cb929baa8c64a",
+    "bytes": 1897,
     "tail": [
-     "# pass 23",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 100.143103"
+     "ℹ pass 23",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 265.375115"
     ]
    },
    "proves": "curriculum gate self-tests (planted defects fail)"
@@ -319,7 +314,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 2,
+   "seconds": 1,
    "counts": null,
    "log": {
     "file": "logs/curriculum-state-claims.log",
@@ -379,7 +374,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 6,
+   "seconds": 5,
    "counts": null,
    "log": {
     "file": "logs/k12-7-fixtures-check.log",
@@ -400,23 +395,18 @@
    "exitCode": 0,
    "timedOut": false,
    "seconds": 0,
-   "counts": {
-    "runner": "node:test",
-    "passed": 11,
-    "failed": 0,
-    "skipped": 0
-   },
+   "counts": null,
    "log": {
     "file": "logs/k12-7-tooling-tests.log",
-    "sha256": "76b1c690eff3e40800b301b245ecaef578ddd3daa07acc12701ccdebb173dc58",
-    "bytes": 3186,
+    "sha256": "f4b63c8bc93fd4bbd344d1982973f56de1a1e7fc6052003cbb4d80d8dcf0228d",
+    "bytes": 1341,
     "tail": [
-     "# pass 11",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 129.183651"
+     "ℹ pass 11",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 136.5883"
     ]
    },
    "proves": "the band-sequence, work-order and review-of-record rules behave as documented on fixtures"
@@ -429,11 +419,11 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-coding-1-depth.log",
-    "sha256": "3e4af49053d40142d06daf80da4ead5fe5cbb7331e3f6125a313743d9fe443f3",
+    "sha256": "a450cc1b8d7534e7d16397b8bf3946fb016dc1ca49f9ce9ac9ff900158a2001b",
     "bytes": 1810,
     "tail": [
      "  csta.depth.1.DA.05: 7/7 phases",
@@ -454,11 +444,11 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-coding-2-depth.log",
-    "sha256": "ed6b7bbe864a7e2aba3f48a7d668805cb17502450228a551583d65277fd3dc0a",
+    "sha256": "a7d5571813e67ff5a345dbbb4deeba5f6831bc3063a2e8e961832c72cef01a38",
     "bytes": 2044,
     "tail": [
      "    SUPPORTED: bound (prerequisite_check[csta.depth.1.DA.05] > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
@@ -479,11 +469,11 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-social-studies-1.log",
-    "sha256": "457f4ab2bf6433005a78f5c7d5572a5b917654b548b21aed101219995b4c368c",
+    "sha256": "1f831650e07fbaa271a525209df9cd66cd3334968d876a09b4d6975ccaab645e",
     "bytes": 2236,
     "tail": [
      "    STANDARD: bound (prerequisite_check > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
@@ -504,7 +494,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-social-studies-2.log",
@@ -529,11 +519,11 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-math-1.log",
-    "sha256": "ab637d834bb8501fade962031a6e70b12abfb2f5f0d37a284c3bf0c987800d6b",
+    "sha256": "69de666e629f63cf3c9cde9a476c76b1be29883c7e1675a65b86f677c938daf2",
     "bytes": 3647,
     "tail": [
      "    STANDARD: bound (prerequisite_check > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
@@ -558,7 +548,7 @@
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-math-2.log",
-    "sha256": "f2c2e62a31584710fa111084b953870d1ad2856bcd6571d70cf2139f794fdf6d",
+    "sha256": "e42f295fe83bb464b9456f12b6cd848fa197290e286c980c0adaf6ee1a0bb4b7",
     "bytes": 3987,
     "tail": [
      "    LOW_VERBAL: bound (prerequisite_check > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
@@ -574,12 +564,12 @@
   {
    "id": "k12-7-verify-writing-1",
    "lane": "curriculum",
-   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-1-fall-2026.ts writing1Fall2026 sage --expect-unbound ccss-writing.1.L.2a@PRE_SYMBOLIC,ccss-writing.1.L.2b@PRE_SYMBOLIC,ccss-writing.1.W.1@PRE_SYMBOLIC,ccss-writing.1.W.5.topic-focus@PRE_SYMBOLIC",
+   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-1-fall-2026.ts writing1Fall2026 sage",
    "cwd": ".",
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-writing-1.log",
@@ -599,16 +589,16 @@
   {
    "id": "k12-7-verify-writing-2",
    "lane": "curriculum",
-   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-2-fall-2026.ts writing2Fall2026 sage --expect-unbound ccss-writing.2.W.1.reasons-closure@NON_VERBAL,ccss-writing.2.W.1.reasons-closure@PRE_SYMBOLIC,ccss-writing.2.L.2a@PRE_SYMBOLIC",
+   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-2-fall-2026.ts writing2Fall2026 sage --expect-unbound ccss-writing.2.W.1.reasons-closure@NON_VERBAL",
    "cwd": ".",
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-writing-2.log",
-    "sha256": "80e292716eb0e09de2e8c9b8f4e824b6c7bcc32d39b53c37ba62a3ec688fbaa2",
+    "sha256": "c3669d3ec0b78f2ccc038d885c85983ad7a180c400c5f09960fd0deff33ce4e4",
     "bytes": 2092,
     "tail": [
      "    NON_VERBAL: bound (prerequisite_check[ccss-writing.1.L.2a] > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
@@ -624,7 +614,7 @@
   {
    "id": "k12-7-verify-ela-1-foundations",
    "lane": "curriculum",
-   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts ela1FoundationsFall2026 sage --expect-unbound ccss-ela.1.RF.2b@PRE_SYMBOLIC,ccss-ela.1.RF.3b@PRE_SYMBOLIC,ccss-ela.1.RF.3c@PRE_SYMBOLIC,ccss-ela.1.RF.4a@PRE_SYMBOLIC",
+   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts ela1FoundationsFall2026 sage",
    "cwd": ".",
    "status": "passed",
    "exitCode": 0,
@@ -633,7 +623,7 @@
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-ela-1-foundations.log",
-    "sha256": "1c59487460f50fcd339f8069048cff71564541102005be47d56e97061521fe36",
+    "sha256": "e017581e477ddd0cca7c9a44495994b60cc69764e5fd7416d2680982b7fc03df",
     "bytes": 3540,
     "tail": [
      "    SUPPORTED: bound (prerequisite_check[ccss-ela.1.RF.3b] > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
@@ -649,21 +639,21 @@
   {
    "id": "k12-7-verify-ela-2-foundations",
    "lane": "curriculum",
-   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts ela2FoundationsFall2026 sage --expect-unbound ccss-ela.2.RF.3a@PRE_SYMBOLIC,ccss-ela.2.RF.3b@PRE_SYMBOLIC",
+   "command": "pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts ela2FoundationsFall2026 sage",
    "cwd": ".",
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
+   "seconds": 4,
    "counts": null,
    "log": {
     "file": "logs/k12-7-verify-ela-2-foundations.log",
-    "sha256": "1eff61a772bee379b42de643043e67d913204b609f41b3ff290ff33f82e101cd",
-    "bytes": 2057,
+    "sha256": "c8c2802699590f111c05de0668a25c5c91632b9cfa46d6df77145051a7c16b95",
+    "bytes": 2140,
     "tail": [
-     "    LOW_VERBAL: bound (prerequisite_check[ccss-ela.1.RF.3c] > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
      "    NON_VERBAL: bound (prerequisite_check[ccss-ela.1.RF.3c] > concept > context > worked_example > guided_practice > independent_practice > application > transfer > reflection)",
      "    PRE_SYMBOLIC: intentionally unbound (the pack does not claim this level for this skill)",
+     "  ccss-ela.1.RF.2a: prerequisite probe (formative check only) for ccss-ela.2.RF.3a",
      "  ccss-ela.1.RF.3c: prerequisite probe (formative check only) for ccss-ela.2.RF.3a, ccss-ela.2.RF.3b",
      "",
      "✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 2 intentionally unbound pair(s); no bank-prompt reuse."
@@ -679,24 +669,24 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 38,
+   "seconds": 61,
    "counts": {
     "runner": "vitest",
-    "passed": 1233,
+    "passed": 1238,
     "failed": 0,
     "skipped": 0
    },
    "log": {
     "file": "logs/content-pack-tests.log",
-    "sha256": "1d4f428d43769d179ee57dc287a782e466413a75311ffcd37d48b308085ba4d9",
-    "bytes": 369,
+    "sha256": "4ec45d4e5ca278e87b3f92df1ef93b6e94b2323c6697d4cafed3d845f7c9d832",
+    "bytes": 2450,
     "tail": [
-     "",
+     " ✓ src/__tests__/locale-certification.test.ts (3 tests) 4ms",
      "",
      " Test Files  30 passed (30)",
-     "      Tests  1233 passed (1233)",
-     "   Start at  19:10:45",
-     "   Duration  36.56s (transform 31.09s, setup 0ms, import 71.55s, tests 7.92s, environment 3ms)"
+     "      Tests  1238 passed (1238)",
+     "   Start at  03:56:26",
+     "   Duration  59.64s (transform 15.83s, setup 0ms, import 48.70s, tests 5.97s, environment 2ms)"
     ]
    },
    "proves": "every seeded pack clears validateContentPack and the publish floor; PreK and K contract tests"
@@ -754,7 +744,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 2,
+   "seconds": 3,
    "counts": null,
    "log": {
     "file": "logs/k12-7-v3-handoff-check.log",
@@ -774,7 +764,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 2,
+   "seconds": 1,
    "counts": null,
    "log": {
     "file": "logs/k12-7-measurement-scope-check.log",
@@ -794,24 +784,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 22,
-   "counts": {
-    "runner": "node:test",
-    "passed": 43,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 42,
+   "counts": null,
    "log": {
     "file": "logs/k12-7-v3-handoff-tests.log",
-    "sha256": "38af3decedeb8e99e917f5abba17942516ce8b178bc66b85212f1ebe1bb7cea3",
-    "bytes": 10938,
+    "sha256": "673c29fe8e64af913f9d9ae52eaa9cd8bbccdf403e24225f1dde8d138050743d",
+    "bytes": 4916,
     "tail": [
-     "# pass 43",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 21526.019327"
+     "ℹ pass 44",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 41327.641169"
     ]
    },
    "proves": "handoff rules and the importer's v3 path: invalid revisions refused, zero accepted is a no-op, v1/v2 hashes unchanged"
@@ -824,12 +809,12 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 4,
+   "seconds": 5,
    "counts": null,
    "log": {
     "file": "logs/assessment-bank-validate-v3.log",
-    "sha256": "00b3a76a27cc601f0e1801453b662b8a221418f08236d2dff3862d3e7a4e7deb",
-    "bytes": 3170,
+    "sha256": "476502790f79fc2450c96fada6fa954a8738d073f93efcc1f77e0527e7cb05e6",
+    "bytes": 3257,
     "tail": [
      "  6-8                    4815    52   4763   4815      0       0      0",
      "  9-12                   4743     3   4740   4743      0       0      0",
@@ -849,24 +834,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 15,
-   "counts": {
-    "runner": "node:test",
-    "passed": 13,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 30,
+   "counts": null,
    "log": {
     "file": "logs/assessment-svc-k12-7-placement.log",
-    "sha256": "136339ae66a0f01194a063fdef5b3400086402311e986f3cfde71512af42be72",
-    "bytes": 41183,
+    "sha256": "190dc4d9ccd4a2bccc1664ec2c93531668a5951da1918a15cc55799e4a4c2d71",
+    "bytes": 40227,
     "tail": [
-     "# pass 13",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 13987.538171"
+     "ℹ pass 13",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 29496.810421"
     ]
    },
    "proves": "placement bank selection preserves every subject pool across versions, refuses with typed states, keeps pins, and counts only eligible evidence, against a real database"
@@ -888,11 +868,11 @@
    },
    "log": {
     "file": "logs/web-baseline-bank-refusals.log",
-    "sha256": "f020defe689fff6648492c475cbb0c2a2711634ba8c702758b56a93a09430303",
-    "bytes": 493,
+    "sha256": "7381696ba03cfa69d5719e069fb8b3a2682cc7137cdd61a1aea97a7111904462",
+    "bytes": 512,
     "tail": [
-     "   Start at  19:12:08",
-     "   Duration  468ms (transform 86ms, setup 0ms, collect 114ms, tests 6ms, environment 0ms, prepare 77ms)",
+     "   Start at  04:05:07",
+     "   Duration  428ms (transform 89ms, setup 0ms, collect 103ms, tests 4ms, environment 0ms, prepare 77ms)",
      "",
      "",
      "--- stderr ---",
@@ -909,24 +889,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 5,
-   "counts": {
-    "runner": "node:test",
-    "passed": 54,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 6,
+   "counts": null,
    "log": {
     "file": "logs/tutor-svc-k12-7-pack-loops.log",
-    "sha256": "c3e78decb8b1e10de5ee012ac03ce48e316cb488684834118906447131e3386f",
-    "bytes": 20049,
+    "sha256": "f4a3611130aa8cf96e411f38299774d0628e59aaa5ce2713b3ef5b0622fa39ca",
+    "bytes": 8944,
     "tail": [
-     "# pass 54",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 4728.401629"
+     "ℹ pass 54",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 4958.458829"
     ]
    },
    "proves": "the ten K-anchored band objectives and the grade 1-2 math loops bind through the real resolver and planner with production content flags; prerequisite probes; review of record"
@@ -939,24 +914,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 10,
-   "counts": {
-    "runner": "node:test",
-    "passed": 14,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 17,
+   "counts": null,
    "log": {
     "file": "logs/tutor-svc-k12-7-routes.log",
-    "sha256": "ac23ea8431de3b91286cd4aee93b23a571e27126e11d80715bb3619ad46430b7",
-    "bytes": 13553,
+    "sha256": "003215bdbfe731a8506a50202850c834b1091d135bae467e44221c87fdeb946f",
+    "bytes": 11048,
     "tail": [
-     "# pass 14",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 9189.193699"
+     "ℹ pass 18",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 16347.504417"
     ]
    },
    "proves": "kindergarten lesson route: objective rotation, a service-assigned objective planned exactly (each of the ten K-anchored objectives from its own grade's pack), a learner or parent body never selects; tutor plan paths typed, against a real database"
@@ -969,24 +939,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 27,
-   "counts": {
-    "runner": "node:test",
-    "passed": 23,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 63,
+   "counts": null,
    "log": {
     "file": "logs/learning-svc-k12-7-decision-path.log",
-    "sha256": "d22112fbe34469f7f7bd6b9fc198c6d8e103ab7cded6f8c0f0393499dec879c3",
-    "bytes": 234331,
+    "sha256": "9bed45119a3248be464a9b06142ec77a87ea9356e71871fd7e6b2b17c7bf6330",
+    "bytes": 235500,
     "tail": [
-     "# pass 23",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 25955.012897"
+     "ℹ pass 23",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 61976.633361"
     ]
    },
    "proves": "lesson shell: evidence is credited to the skill the lesson taught, the hub and prepare agree on governed placement and withdrawn authority, the science bridge returns to its target, replay and stale retries have one effect, against a real database"
@@ -999,24 +964,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 11,
-   "counts": {
-    "runner": "node:test",
-    "passed": 240,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 25,
+   "counts": null,
    "log": {
     "file": "logs/tutor-svc-content-binding.log",
-    "sha256": "7f59c7da02261ed6f190fa8407237c4d085512506c2833949f28a79107028501",
-    "bytes": 69142,
+    "sha256": "d3965b04e1a094ec3becaeafd05ca3697c679a291c5f12671dd08fb83e18c52d",
+    "bytes": 36050,
     "tail": [
-     "# pass 240",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 10116.169956"
+     "ℹ pass 240",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 24625.784533"
     ]
    },
    "proves": "band-group resolution, draft honesty contract, K12-4 ledger, PreK binding and coverage gates still hold with the new packs"
@@ -1049,7 +1009,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 7,
+   "seconds": 8,
    "counts": null,
    "log": {
     "file": "logs/tutor-svc-typecheck.log",
@@ -1069,7 +1029,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 12,
+   "seconds": 14,
    "counts": null,
    "log": {
     "file": "logs/learning-svc-typecheck.log",
@@ -1109,14 +1069,14 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 81,
+   "seconds": 100,
    "counts": null,
    "log": {
     "file": "logs/learning-svc-coverage-matrix-check.log",
-    "sha256": "5c9e5130f75c56377ee78b587b939f5d50c8003cb3da941e3be031fc84637c33",
-    "bytes": 1116827,
+    "sha256": "8c833c86d1fb55761a5601be0e3ce6091e2b3cbf1a67972ac3a9ee4ed71e2dc6",
+    "bytes": 1116819,
     "tail": [
-     "enforce muse×12: E {\"status\":\"empty_curriculum\",\"asOf\":\"2026-11-16T19:14:53.422Z\",\"etag\":\"1c56747a59622762\",\"languageState\":{\"requestedLocale\":\"en\",\"servedLocale\":\"en\",\"fallbackApplied\":false,\"fallbackReason\":null,\"machineTranslated\":false,\"direction\":\"ltr\",\"source\":\"default\",\"clientLocale\":null},\"tutor\":{\"slug\":\"muse\",\"name\":\"Muse\",\"emoji\":\"🎨\",\"subject\":\"Art\",\"color\":\"#A855F7\",\"tint\":\"#FAF5FF\",\"border\":\"#E9D5FF\",\"promise\":\"There's no wrong way to make art.\",\"shell\":\"Art studio\",\"shellName\":\"Art studio\"},\"stateContext\":{\"reason\":\"no_lesson_for_grade\",\"subject\":\"Art\"}}",
+     "enforce muse×12: E {\"status\":\"empty_curriculum\",\"asOf\":\"2026-11-17T04:19:48.892Z\",\"etag\":\"f16a07b679a56f3b\",\"languageState\":{\"requestedLocale\":\"en\",\"servedLocale\":\"en\",\"fallbackApplied\":false,\"fallbackReason\":null,\"machineTranslated\":false,\"direction\":\"ltr\",\"source\":\"default\",\"clientLocale\":null},\"tutor\":{\"slug\":\"muse\",\"name\":\"Muse\",\"emoji\":\"🎨\",\"subject\":\"Art\",\"color\":\"#A855F7\",\"tint\":\"#FAF5FF\",\"border\":\"#E9D5FF\",\"promise\":\"There's no wrong way to make art.\",\"shell\":\"Art studio\",\"shellName\":\"Art studio\"},\"stateContext\":{\"reason\":\"no_lesson_for_grade\",\"subject\":\"Art\"}}",
      "coverage-matrix check OK: servedRole=target 56 (baseline 56), S cells 82",
      "",
      "--- stderr ---",
@@ -1134,24 +1094,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 176,
-   "counts": {
-    "runner": "node:test",
-    "passed": 1897,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 441,
+   "counts": null,
    "log": {
     "file": "logs/tutor-svc-suite.log",
-    "sha256": "665551e1e1f56bb02f9037d9f101b60f24323127e5e4dc7b347864852524e787",
-    "bytes": 865205,
+    "sha256": "2c935f390788c04f25f236d20b0d8d7583e9c93a6b0f79fad66838aa0343c08a",
+    "bytes": 576572,
     "tail": [
-     "# pass 1897",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 175052.774357"
+     "ℹ pass 1919",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 439636.798789"
     ]
    },
    "proves": "the whole tutor-svc suite against a real database: nothing else in the service regressed under the registered packs, the kindergarten route change or the pinned-pack resolver"
@@ -1164,24 +1119,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 684,
-   "counts": {
-    "runner": "node:test",
-    "passed": 1372,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 1616,
+   "counts": null,
    "log": {
     "file": "logs/learning-svc-suite.log",
-    "sha256": "e3fd8a01cb547ecfc4805976aabf35ceae4a08fbfa51545c7db141039cabc3c5",
-    "bytes": 3585005,
+    "sha256": "7410dbde8cba1b990bdd5fdf93313230a81d14c29a18a25ec2b1171d2cacb233",
+    "bytes": 3429547,
     "tail": [
-     "# pass 1357",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 657403.460206"
+     "ℹ pass 1358",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 1583530.500578"
     ]
    },
    "proves": "the whole learning-svc suite against a real database: nothing else in the lesson shell regressed under the evidence-scope and hub-parity fixes"
@@ -1194,24 +1144,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 262,
-   "counts": {
-    "runner": "node:test",
-    "passed": 939,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 696,
+   "counts": null,
    "log": {
     "file": "logs/assessment-svc-suite.log",
-    "sha256": "7f693fc5e52fe2fce032b8d3c45b54a72d956b41d4d7a78ee3c66503984edffc",
-    "bytes": 1669118,
+    "sha256": "ef9226c2b3a316aa9624bae8ad330b4be1bb0fdbabe408a4232455567ca1f706",
+    "bytes": 1513536,
     "tail": [
-     "# pass 939",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 259040.591199"
+     "ℹ pass 944",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 692685.166338"
     ]
    },
    "proves": "the whole assessment-svc suite against a real database: nothing else in placement regressed under the bank-selection rule and typed refusals"
@@ -1224,14 +1169,14 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 0,
+   "seconds": 1,
    "counts": null,
    "log": {
     "file": "logs/db-certification-manifest-check.log",
-    "sha256": "010d573be4247abac181d84c1a728af939bd3b18691a34e3c1bd807631b70dc0",
-    "bytes": 172,
+    "sha256": "f564432bc7600f05f717156461f8e4cdf701f33d55bc08488ff1c849f4c143b7",
+    "bytes": 187,
     "tail": [
-     "[db-certification] manifest matches source discovery (family-svc: 136, iep-svc: 45, web: 10, learning-svc: 122, integration-svc: 26, assessment-svc: 62 required DB suites)"
+     "[db-certification] manifest matches source discovery (family-svc: 136, iep-svc: 45, web: 10, learning-svc: 122, integration-svc: 26, assessment-svc: 62, tutor-svc: 49 required DB suites)"
     ]
    },
    "proves": "every database-marked suite of a certified service is a required suite in the certification manifest"
@@ -1244,24 +1189,19 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 75,
-   "counts": {
-    "runner": "node:test",
-    "passed": 417,
-    "failed": 0,
-    "skipped": 0
-   },
+   "seconds": 116,
+   "counts": null,
    "log": {
     "file": "logs/release-certificate-test.log",
-    "sha256": "76f77ce658bb995a9f30e0b82937f629a006e6af51421735c3b4bb07dced9a07",
-    "bytes": 111048,
+    "sha256": "90f6e077c9be189fb827f1030d37157a94ec5eecd8ebe6448e6f82405ed68c98",
+    "bytes": 47207,
     "tail": [
-     "# pass 417",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 74820.309908"
+     "ℹ pass 417",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 115045.344632"
     ]
    },
    "proves": "production certificate, launch coverage and public-scope claim gates"
@@ -1275,23 +1215,18 @@
    "exitCode": 0,
    "timedOut": false,
    "seconds": 1,
-   "counts": {
-    "runner": "node:test",
-    "passed": 63,
-    "failed": 0,
-    "skipped": 0
-   },
+   "counts": null,
    "log": {
     "file": "logs/adaptive-scope-test.log",
-    "sha256": "9a3a890451af0b763a5924fd3f5d943a13cc4be88e68294e35e84157a42a56e8",
-    "bytes": 15962,
+    "sha256": "6305312de45b271d297dfdda40d23089cbc1d6464e289436050d85c995e3eb0f",
+    "bytes": 6626,
     "tail": [
-     "# pass 63",
-     "# fail 0",
-     "# cancelled 0",
-     "# skipped 0",
-     "# todo 0",
-     "# duration_ms 328.563041"
+     "ℹ pass 64",
+     "ℹ fail 0",
+     "ℹ cancelled 0",
+     "ℹ skipped 0",
+     "ℹ todo 0",
+     "ℹ duration_ms 583.459983"
     ]
    },
    "proves": "release scope rows cannot claim more than their evidence; the tracked matrix is fresh"
@@ -1308,10 +1243,10 @@
    "counts": null,
    "log": {
     "file": "logs/adaptive-scope-check.log",
-    "sha256": "9273e60f14bfa97849359e7fe1d550e762f1ff5d4f4f3cafe98fd1873e4bb70a",
-    "bytes": 202,
+    "sha256": "ccf948113ac702f70206f95b7fd7fd14bfd4f624f664f3cf03115744027b9901",
+    "bytes": 201,
     "tail": [
-     "adaptive learning scope: 4428 objectives; structural 698, reviewed planner 683, journeys 0; sequence rows out_of_scope 0, blocked 2, mapped 1, authored 10, provisionally_usable 0, qualified 0 — fresh"
+     "adaptive learning scope: 4428 objectives; structural 698, reviewed planner 683, journeys 0; sequence rows out_of_scope 0, blocked 2, mapped 1, authored 9, provisionally_usable 1, qualified 0 — fresh"
     ]
    },
    "proves": "release scope matrix fresh; denominator whole; no qualified row from a static run"
@@ -1344,7 +1279,7 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 4,
+   "seconds": 3,
    "counts": null,
    "log": {
     "file": "logs/lesson-coverage-register-check.log",
@@ -1389,18 +1324,14 @@
    "status": "passed",
    "exitCode": 0,
    "timedOut": false,
-   "seconds": 32,
+   "seconds": 25,
    "counts": null,
    "log": {
     "file": "logs/public-claims-per-change.log",
-    "sha256": "45a26edf8b60e8765cb2334c6db90a0f0a0ce06555f8dafe8bd63c5135e43612",
-    "bytes": 1448,
+    "sha256": "5223b60e53e5edd09a31db8150280badffa6dc3ec8ce03f3b000f38d161da49d",
+    "bytes": 104,
     "tail": [
      "check-public-claims — 267 public files, 27 registry records",
-     "[unqualified] advertised claim audience-k12 rests on unqualified slices (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web, all-subjects-9-12-en-web, non-english-languages-web) — a release fails on it (--release) and the production certificate HOLDs on it until the slices qualify or the copy is narrowed and the claim withdrawn",
-     "[unqualified] advertised claim subject-count-16 rests on unqualified slices (math-3-5-en-us-ccss-web, math-k-2-en-authored-web, math-6-8-en-us-ccss-web, reading-writing-k-8-en-us-ccss-web, other-subjects-prek-8-en-web) — a release fails on it (--release) and the production certificate HOLDs on it until the slices qualify or the copy is narrowed and the claim withdrawn",
-     "[unqualified] advertised claim assistive-technology-tested-combos rests on unqualified slices (assistive-technology-web-mobile) — a release fails on it (--release) and the production certificate HOLDs on it until the slices qualify or the copy is narrowed and the claim withdrawn",
-     "[unqualified] advertised claim audience-neurodivergent rests on unqualified slices (neurodivergent-profiles-web) — a release fails on it (--release) and the production certificate HOLDs on it until the slices qualify or the copy is narrowed and the claim withdrawn",
      "PASS — 0 findings (P0:0 P1:0 P2:0 P3:0)"
     ]
    },

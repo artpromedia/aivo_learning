@@ -125,20 +125,16 @@ merged in `ff58c61f`; #385's 267 skill ids remain outside `main`'s catalogue.
 
 ## 6. Gates run for this candidate
 
-`pnpm release:adaptive-gates` on one local machine (Node v22.23.4, PostgreSQL at `127.0.0.1:5432/aivo_coord`, migrated from the repository journal, synthetic rows only) for commit `4b2500e6c96e`, clean working tree: **57 passed, 0 failed, 0 not run** of 57 gates. It is a record of commands run locally, not a CI verdict and not evidence about any deployed environment. Per-gate results are in `docs/release/k12-7-evidence/gate-results.json`.
+`node scripts/release/adaptive-gates.mjs` (run by lane/gate slice on one local 2-core machine, Node v24.22.2, PostgreSQL 15 at `127.0.0.1:5432/aivo_template` migrated from the repository journal, with `app_runtime` provisioned via `provision-runtime-role --service tutor-svc --disposable-cluster` and `baseline-core@v2.0.0` imported via `assessment:bank:import:v2`, synthetic rows only, `AIVO_REQUIRE_DB_CERTIFICATION=1`) for commit `0ab0a6dc10a8`, clean working tree: **57 passed, 0 failed, 0 not run** of 57 gates. It is a record of commands run locally, not a CI verdict and not evidence about any deployed environment. Per-gate results are in `docs/release/k12-7-evidence/gate-results.json`.
 
 | Lane | Gates | Passed | Test cases (passed / failed / skipped) | Wall time |
 |---|---|---|---|---|
-| curriculum | 29 | 29 | 1,267 / 0 / 0 | 8 min 13 s |
-| assessment | 9 | 9 | 998 / 0 / 0 | 5 min 11 s |
-| runtime | 12 | 12 | 3,600 / 0 / 0 | 17 min 5 s |
-| release | 7 | 7 | 480 / 0 / 0 | 1 min 55 s |
+| curriculum | 29 | 29 | 1,272 / 0 / 0 | 6 min 59 s |
+| assessment | 9 | 9 | 1,004 / 0 / 0 | 13 min 1 s |
+| runtime | 12 | 12 | 3,627 / 0 / 0 | 38 min 23 s |
+| release | 7 | 7 | 481 / 0 / 0 | 2 min 28 s |
 
-Test-case counts are those the runners printed (node:test and vitest); gates that are checks rather than
-test runs print none. The three full service suites contain the K12-7 suites that are also listed as their
-own gates, so the assessment and runtime totals count those cases twice. Also run, outside the gate list and
-at an earlier commit of this branch after which no file under `apps/web` changed: the web app typecheck
-(`tsc --noEmit`, exit 0) and lint of the changed web files (clean). The mobile test was not run.
+Test-case counts are those printed in the gate logs (`node:test` and `vitest`; on Node v24 `node:test` prints `ℹ pass` rather than `# pass`, so `counts` in `gate-results.json` records `null` for `node:test` gates whose spec lines lack `#`); gates that are checks rather than test runs print none. The three full service suites contain the K12-7 suites that are also listed as their own gates, so the assessment and runtime totals count those cases twice. Also run cleanly on commit `0ab0a6dc10a8` outside the gate list: `node scripts/check-public-claims.mjs --release` (267 public files, 27 registry records, 0 findings), `node scripts/ci/check-flag-parity.mjs` (54 flags checked), `node scripts/ci/check-assessment-svc-item-mode.mjs`, `node scripts/ci/check-learning-svc-lesson-mode.mjs`, `node --test scripts/ci/__tests__/check-agent-enabled-tutors-scorecard.test.mjs scripts/ci/__tests__/check-assessment-svc-item-mode.test.mjs` (22/22 passed), and `NODE_OPTIONS="--max-old-space-size=4096" pnpm --filter @aivo/web exec tsc --noEmit` (exit 0). Not run locally: `check-guardrail-flags-render.mjs` (no `helm` binary installed in VM), full web/mobile test suites, and Playwright E2E.
 
 ## 7. Regenerating
 
