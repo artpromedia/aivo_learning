@@ -95,7 +95,7 @@ it.each(Object.entries(FLOW_TRACES))("host replays the full %s semantic fixture 
 
 it("unknown Studio content keeps the supplied compatible player, without initializing an extension", () => {
   const view = authority();
-  view.stagePresentation!.state = { ...view.stagePresentation!.state, snapshot: { ...snapshot, workspace: { kind: "registered-studio", surfaceId: "studio", rendererKey: "unknown", rendererVersion: 1 } } };
+  view.stagePresentation!.state = { ...view.stagePresentation!.state, snapshot: { ...snapshot, workspace: { kind: "registered-studio", surfaceId: "studio", rendererKey: "unknown", rendererVersion: 1 } } as unknown as typeof snapshot };
   const result = render(<LearnerStageHostFrame authority={view} preferences={preferences} slots={slots} onEvent={vi.fn()} />);
   expect(result.queryByTestId("learner-stage-runtime")).toBeNull();
   expect(result.getByLabelText("Legacy draft")).toBeTruthy();
