@@ -35,8 +35,9 @@ export function createNativeMediaPort({ recorder, upload = uploadStageSpeechAtte
   const listeners = new Set<(signal: PlaybackSignal | CaptureSignal) => void>();
   const emit = (signal: PlaybackSignal | CaptureSignal) => listeners.forEach((listener) => listener(signal));
   let playing: { id: string; release?: () => void } | null = null;
-  let active: { stage: StageIdentity; captureId: string; policy: Extract<CapturePolicy, { kind: "enabled" }>; recorder: NativeRecorder } | null = null;
-  let pending: typeof active = null;
+  type Capture = { stage: StageIdentity; captureId: string; policy: Extract<CapturePolicy, { kind: "enabled" }>; recorder: NativeRecorder };
+  let active: Capture | null = null;
+  let pending: Capture | null = null;
   const halt = (id: string) => {
     if (playing?.id !== id) return;
     const current = playing;
