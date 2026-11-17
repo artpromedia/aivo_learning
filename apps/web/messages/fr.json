@@ -5426,6 +5426,12 @@
     "recognition": {
       "ceremony": {
         "title": "Ton apprentissage",
+        "completedAtLabel": "Date de fin",
+        "outcomeLabel": "Résultat",
+        "starsLabel": "Étoiles d’effort",
+        "xpLabel": "Points d’expérience",
+        "cardsLabel": "Cartes de connaissances",
+        "avatarsLabel": "Éléments d’avatar débloqués",
         "local": "Enregistré sur cet appareil ; sera synchronisé",
         "saving": "Enregistrement de ton travail.",
         "resume": "Retourne à ta leçon pour terminer l’enregistrement.",

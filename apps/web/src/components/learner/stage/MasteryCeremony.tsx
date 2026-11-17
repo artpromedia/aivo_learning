@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import type { CeremonyState } from "@aivo/tutor-surface-protocol";
 import { LEARNER_STAGE_TOKENS } from "@aivo/design-tokens";
@@ -23,6 +23,7 @@ export function MasteryCeremony({ state, accountId, quiet = false, reducedMotion
   state: CeremonyState; accountId: string; quiet?: boolean; reducedMotion?: boolean; minimumTarget?: number; early?: boolean; showXp?: boolean;
 }) {
   const t = useTranslations("learner.recognition.ceremony");
+  const locale = useLocale();
   const router = useRouter();
   const heading = React.useRef<HTMLHeadingElement>(null);
   const headingId = React.useId();
@@ -72,7 +73,16 @@ export function MasteryCeremony({ state, accountId, quiet = false, reducedMotion
       {sessionId && <Link href={`/learner/lessons/${encodeURIComponent(sessionId)}`}>{t("review")}</Link>}
       <Link href="/learner/rewards">{t("collection")}</Link>
     </nav>
-    {receipt && <details><summary>{t("receipt")}</summary><pre className={styles.receipt} tabIndex={0} aria-label={t("receipt")}>{JSON.stringify(state.kind === "granted" ? { receipt, grant: state.grant } : { receipt, grant: state.kind === "received" ? state.grant : undefined }, null, 2)}</pre></details>}
+    {receipt && <details><summary>{t("receipt")}</summary><dl className={styles.receipt} aria-label={t("receipt")}>
+      <div><dt>{t("completedAtLabel")}</dt><dd>{new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(receipt.completedAt))}</dd></div>
+      <div><dt>{t("outcomeLabel")}</dt><dd>{outcome}</dd></div>
+      {state.kind === "granted" && <>
+        <div><dt>{t("starsLabel")}</dt><dd>{state.grant.effortStars}</dd></div>
+        {showXp && state.grant.xpAwarded !== undefined && <div><dt>{t("xpLabel")}</dt><dd>{state.grant.xpAwarded}</dd></div>}
+        <div><dt>{t("cardsLabel")}</dt><dd>{state.grant.earnedCardIds.length}</dd></div>
+        <div><dt>{t("avatarsLabel")}</dt><dd>{state.grant.avatarUnlockIds.length}</dd></div>
+      </>}
+    </dl></details>}
   </section>;
 }
 

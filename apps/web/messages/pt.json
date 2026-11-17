@@ -5426,6 +5426,12 @@
     "recognition": {
       "ceremony": {
         "title": "Sua aprendizagem",
+        "completedAtLabel": "Concluído em",
+        "outcomeLabel": "Resultado",
+        "starsLabel": "Estrelas de esforço",
+        "xpLabel": "Pontos de experiência",
+        "cardsLabel": "Cartões de conhecimento",
+        "avatarsLabel": "Itens de avatar desbloqueados",
         "local": "Salvo neste dispositivo; será sincronizado",
         "saving": "Salvando seu trabalho.",
         "resume": "Volte à aula para terminar de salvar.",

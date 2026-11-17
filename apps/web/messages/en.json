@@ -9316,6 +9316,12 @@
     "recognition": {
       "ceremony": {
         "title": "Your learning",
+        "completedAtLabel": "Completed at",
+        "outcomeLabel": "Outcome",
+        "starsLabel": "Effort stars",
+        "xpLabel": "Experience points",
+        "cardsLabel": "Knowledge cards",
+        "avatarsLabel": "Avatar unlocks",
         "local": "Saved on this device; will sync",
         "saving": "Saving your work.",
         "resume": "Return to your lesson to finish saving.",

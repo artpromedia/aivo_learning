@@ -5426,6 +5426,12 @@
     "recognition": {
       "ceremony": {
         "title": "あなたの学び",
+        "completedAtLabel": "完了日時",
+        "outcomeLabel": "結果",
+        "starsLabel": "がんばりの星",
+        "xpLabel": "経験値",
+        "cardsLabel": "知識カード",
+        "avatarsLabel": "解放したアバターアイテム",
         "local": "この端末に保存済みです。後で同期します",
         "saving": "取り組みを保存しています。",
         "resume": "保存を完了するにはレッスンに戻ってください。",

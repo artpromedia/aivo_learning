@@ -5426,6 +5426,12 @@
     "recognition": {
       "ceremony": {
         "title": "你的学习",
+        "completedAtLabel": "完成时间",
+        "outcomeLabel": "学习结果",
+        "starsLabel": "努力之星",
+        "xpLabel": "经验值",
+        "cardsLabel": "知识卡片",
+        "avatarsLabel": "已解锁的虚拟形象物品",
         "local": "已保存在此设备上；稍后将同步",
         "saving": "正在保存你的学习内容。",
         "resume": "请返回课程以完成保存。",

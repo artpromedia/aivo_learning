@@ -6,7 +6,9 @@
 .panel :focus-visible { outline: var(--stage-geometry-focusWidth) solid var(--stage-color-border); outline-offset: var(--stage-geometry-focusOffset); }
 .panel[data-quiet="true"] *, .panel[data-reduced-motion="true"] * { animation: none !important; transition: none !important; }
 .crossfade { animation: crossfade var(--stage-motion-panel) var(--stage-motion-easing) both; }
-.receipt { overflow: auto; white-space: pre-wrap; max-height: 40vh; }
+.receipt { display: grid; gap: var(--stage-geometry-gap); }
+.receipt dt { font-weight: 700; }
+.receipt dd { margin: 0; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes crossfade { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 767px) { .panel { padding: var(--stage-geometry-compactInset); } .panel h1 { font-size: var(--stage-type-prompt); line-height: var(--stage-type-earlyBodyLine); } }

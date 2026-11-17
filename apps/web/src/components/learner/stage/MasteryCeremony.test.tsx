@@ -10,7 +10,7 @@ import { recognitionFixture as fixture } from "./recognition.fixture";
 
 const navigate = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: navigate }) }));
-vi.mock("next-intl", () => ({ useTranslations: () => (key: string, vars?: Record<string, unknown>) => {
+vi.mock("next-intl", () => ({ useLocale: () => "en", useTranslations: () => (key: string, vars?: Record<string, unknown>) => {
   let text = messages.learner.recognition.ceremony[key as keyof typeof messages.learner.recognition.ceremony];
   for (const [k, v] of Object.entries(vars ?? {})) text = text.replace(`{${k}}`, String(v));
   return text;
@@ -31,7 +31,7 @@ describe("Mastery ceremony", () => {
   ])("renders %j honestly with an immediate stable exit", async (state, outcome) => {
     render(<MasteryCeremony accountId="account" state={state} showXp />);
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
-    expect(screen.getByText(outcome)).toBeTruthy();
+    expect(screen.getAllByText(outcome).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "Review" }).getAttribute("href")).toBe("/learner/lessons/session-one");
     expect(screen.getByRole("link", { name: "Collection" }).getAttribute("href")).toBe("/learner/rewards");
     expect(screen.queryByText(/mastered/i)).toBeNull();
@@ -74,8 +74,14 @@ describe("Mastery ceremony", () => {
   });
   it("uses mastery copy only for a mastered receipt and exposes the receipt", async () => {
     render(<MasteryCeremony accountId="account" state={{ ...granted, receipt: { ...fixture.receipt, masteryStatus: "mastered" } }} />);
-    expect(screen.getByText("You mastered this learning goal.")).toBeTruthy();
-    expect(screen.getByLabelText("Completion details").textContent).toContain(fixture.receipt.completionId);
+    expect(screen.getAllByText("You mastered this learning goal.").length).toBeGreaterThan(0);
+    const details = screen.getByLabelText("Completion details");
+    expect(details.tagName).toBe("DL");
+    expect(details.textContent).toContain("Completed at");
+    expect(details.textContent).toContain(new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(fixture.receipt.completedAt)));
+    expect(details.textContent).not.toContain(fixture.receipt.completionId);
+    expect(details.textContent).not.toContain(fixture.receipt.sessionId);
+    expect(details.textContent).not.toContain("Experience points");
     expect(screen.queryByText("Experience: 21 XP")).toBeNull();
     await flush();
   });
@@ -85,5 +91,21 @@ describe("Mastery ceremony", () => {
     await flush();
     expect(view.container.querySelector("section")?.className).not.toContain("crossfade");
     expect(screen.getByText("Effort stars: 2")).toBeTruthy();
+  });
+  it("shows granted counts and optional XP without card or avatar IDs", async () => {
+    render(<MasteryCeremony accountId="account" state={{ ...granted, grant: { ...granted.grant, earnedCardIds: ["unit-fractions"], avatarUnlockIds: ["explorer-hat"] } }} showXp />);
+    const details = screen.getByLabelText("Completion details");
+    expect(details.querySelectorAll("dt").length).toBe(6);
+    expect(Array.from(details.querySelectorAll("dd")).slice(2).map((item) => item.textContent)).toEqual(["2", "21", "1", "1"]);
+    expect(details.textContent).not.toContain("unit-fractions");
+    expect(details.textContent).not.toContain("explorer-hat");
+    await flush();
+  });
+  it("does not invent counts for pending or ineligible receipts", async () => {
+    const view = render(<MasteryCeremony accountId="account" state={{ kind: "received", receipt: fixture.receipt, grant: "pending" }} />);
+    expect(screen.getByLabelText("Completion details").querySelectorAll("dt").length).toBe(2);
+    view.rerender(<MasteryCeremony accountId="account" state={{ kind: "received", receipt: fixture.receipt, grant: "ineligible" }} />);
+    expect(screen.getByLabelText("Completion details").querySelectorAll("dt").length).toBe(2);
+    await flush();
   });
 });
