@@ -27,6 +27,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { waitFor } from "@testing-library/react";
 import type { Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { LearnerPresentationMode } from "@aivo/learner-ui/presentation";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
@@ -360,6 +361,15 @@ async function click(el: Element) {
   await act(async () => {});
 }
 
+async function hearModelButton() {
+  let button: HTMLButtonElement | undefined;
+  await waitFor(() => {
+    button = Array.from(host.querySelectorAll("button")).find((el) => el.textContent?.includes("Hear it"));
+    expect(button).toBeTruthy();
+  }, { timeout: 10000 });
+  return button!;
+}
+
 describe("lesson shell: strict Focus card lifecycle", () => {
   it("opens on a blocked exit and stays put while the session is genuinely protected", async () => {
     await render();
@@ -389,8 +399,7 @@ describe("lesson shell: strict Focus card lifecycle", () => {
     const readAloud = vi.fn();
     const speakStep = { ...guided, kind: "speak", micSeed: "hola" } as unknown as Step;
     await render(makeView({ step: speakStep, targetLanguage: "es", readAloud }));
-    const hearButton = Array.from(host.querySelectorAll("button"))
-      .find((button) => button.textContent?.includes("Hear it"));
+    const hearButton = await hearModelButton();
     expect(hearButton).toBeTruthy();
     await click(hearButton!);
     expect(readAloud).toHaveBeenCalledWith("hola", { lang: "es" });
@@ -399,8 +408,7 @@ describe("lesson shell: strict Focus card lifecycle", () => {
   it("stops model speech it started when the session and step change", async () => {
     const speakStep = { ...guided, kind: "speak", micSeed: "hola" } as unknown as Step;
     await render(makeView({ step: speakStep }));
-    const hearButton = Array.from(host.querySelectorAll("button"))
-      .find((button) => button.textContent?.includes("Hear it"));
+    const hearButton = await hearModelButton();
     expect(hearButton).toBeTruthy();
     await click(hearButton!);
     await render(makeView({ step: speakStep, sessionId: "sess-2" }));
