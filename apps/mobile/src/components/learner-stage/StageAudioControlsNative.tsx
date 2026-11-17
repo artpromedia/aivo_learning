@@ -1,8 +1,8 @@
 import * as React from "react";
 import { AccessibilityInfo, AppState, Text, View } from "react-native";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
-import { createStageAudio, createStageCapture, type AudioPlayContext, type CaptureReason, type MediaPort, type StageAudioController, type StageCaptureController } from "@aivo/stage-runtime/learner";
-import type { AudioGuidance, CapturePolicy, StageIdentity } from "@aivo/tutor-surface-protocol";
+import { createStageAudio, createStageCapture, type AudioPlayContext, type MediaPort, type StageAudioController, type StageCaptureController } from "@aivo/stage-runtime/learner";
+import type { AudioGuidance, StageIdentity } from "@aivo/tutor-surface-protocol";
 import * as Crypto from "expo-crypto";
 import { useTranslations } from "@mobile/i18n";
 import type { StagePreferences } from "../../../../../packages/stage-ui/src/learner-stage-types";

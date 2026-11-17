@@ -16,8 +16,8 @@ jest.mock("@/lib/api/completion-recognition", () => ({ getStampTargets: jest.fn(
 jest.mock("@/lib/api/learner-recognition", () => ({ getLearnerRecognition: jest.fn(async () => ({ status: "success", data: { quietMode: false } })) }));
 jest.mock("expo-crypto", () => ({ randomUUID: () => "447f759f-d5ec-53dd-a9ee-5d7b67855963" }));
 jest.mock("@mobile/i18n", () => ({ useLocale: () => ({ locale: "en" }), useTranslations: (ns: string) => (key: string, vars?: Record<string, unknown>) => {
-  let value: any = require("../../messages/en.json");
-  for (const part of `${ns}.${key}`.split(".")) value = value?.[part];
+  let value: unknown = require("../../messages/en.json");
+  for (const part of `${ns}.${key}`.split(".")) value = value !== null && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined;
   if (typeof value !== "string") throw new Error(`Missing message ${ns}.${key}`);
   for (const [name, replacement] of Object.entries(vars ?? {})) value = value.replace(`{${name}}`, String(replacement));
   return value;
@@ -149,7 +149,7 @@ test("receipt disclosure shows localized fields and counts without identities, a
 });
 test("composer sends once on double taps, reuses command on retry and handles already-sent", async () => {
   jest.mocked(getStampTargets).mockResolvedValue(targets);
-  let finish!: (value: any) => void;
+  let finish!: (value: Awaited<ReturnType<typeof sendRecognitionStamp>>) => void;
   jest.mocked(sendRecognitionStamp).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))
     .mockResolvedValueOnce({ status: "error", error: { code: "SVC_409", message: "sent", details: { error: "stamp_already_sent" } } });
   const view = render(<AdultStampComposer learnerId="learner" />);

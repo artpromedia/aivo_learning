@@ -106,7 +106,6 @@ export function LearnerStageWorkspace({ authority, preferences, minimumTarget }:
   const snapshot = state.snapshot;
   const pending = !!state.pending;
   const next = !!state.outcome?.advance;
-  const ready = snapshot ? !!stageDraftEvidence(snapshot.workspace, state.draft) && !state.interactions.length : false;
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
   const inputKind = snapshot ? stageInputKind(snapshot.workspace) : null;
   const choice = state.draft?.kind === "selection" ? state.draft.ids[0] : null;

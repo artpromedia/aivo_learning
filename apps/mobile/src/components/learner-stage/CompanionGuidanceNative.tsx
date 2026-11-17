@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Animated, Text, View } from "react-native";
+import { Animated, View } from "react-native";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { LearnerSnapshotV1 } from "@aivo/tutor-surface-protocol";
 import { useTranslations } from "@mobile/i18n";
