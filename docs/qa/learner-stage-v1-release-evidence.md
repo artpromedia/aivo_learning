@@ -13,6 +13,10 @@ An implementation's capability default is not physical release approval.
   evidence-only commits do not change the tested runtime. Reuse unchanged passing checks with their
   original provenance rather than implying they were freshly executed.
 - Baseline merge-base: `d4c36e9e94054ec3c614f195da79e800829a0281`.
+- Migration delta versus fetched `origin/main`: one numbered forward migration,
+  `0415_learner_completion_recognition.sql`, with a matching down script; main ends at 0414.
+  It adds recognition grants/cards/stamps and avatar acquisition fields. No migration is run
+  backward as part of these checks.
 - Local tools: Node 24.22.2; Next 15.5.28 / React 19 web; standalone Playwright 1.63.0,
   local Chromium 156.0.8078.47 executable. Native dependency pins: Expo ~54.0.37,
   RN 0.81.5, app-owned React 19.1.0. These are not installed device OS/build attestations.
@@ -32,8 +36,10 @@ An implementation's capability default is not physical release approval.
 | Capability and scaffold/adapt guardrails | passed | fixture/static: seven guard tests; adaptive no-bypass command exit 0 | [TBD: learning runtime] |
 | Web/mobile typechecks and web build | passed | P08 part 2, exit 0; no generated preview tsconfig changes retained | [TBD: app platform] |
 | New browser learning-loop lane | passed | fixture: three cases passed; strengthened flag-on case also passed. Real prepare/answer/adapt/complete; controlled identity flags and Today projection | [TBD: web QA] |
-| Full combined learning-loop lane | not-enabled | Final DoD execution record below; do not substitute three new tests for the full lane | [TBD: service QA] |
-| Full web and native suites | not-enabled | Final DoD execution record below; prior focused tests are not a full-suite claim | [TBD: web/native QA] |
+| Full combined learning-loop lane | passed | fixture: 13 passed, exit 0, on `f526a4115`; includes the original ten service tests, not only three new browser tests | [TBD: service QA] |
+| Full web suite | failed | 1086 files / 11835 tests passed, 3 failed, 11 files / 37 tests skipped; exit 1. Exact errors below. Promotion blocked | [TBD: web runtime QA] |
+| Native pure suite / Maestro CI provisioning | failed | 1442 passed / 3 failed, exit 1; guards report missing stage workflow fixture variables and journey mapping; preflight integration also required | [TBD: native CI] |
+| Native component suite | passed | fixture: 307 suites / 3791 tests passed, exit 0; not a physical-device run | [TBD: native QA] |
 | Automated redesign accessibility | passed | fixture: Chromium axe/interaction lane, 14 passed in P08 part 2; not screen-reader certification | [TBD: accessibility] |
 | Native Maestro syntax/IDs/transport audit | passed | static only: `npm --prefix apps/mobile run audit:e2e`, exit 0 | [TBD: native QA] |
 | Staging Maestro on physical iPad and Android | device-proof-pending | NOT RUN: no provisioned staging app/device/fixture credentials or build IDs in this handoff | [TBD: iOS QA + Android QA] |
@@ -52,17 +58,19 @@ Source of truth: [capability matrix and eligibility](../../packages/stage-runtim
 Renderer version is **1**; unknown `registered-studio` key/version fails closed through the
 [registry contract](../../packages/tutor-surface-protocol/src/index.ts). The stage Studio allowlist
 is initially empty; legacy teaching Studio support is not permission to enable a stage renderer.
+The two native contract columns reuse shared native-host/semantic fixture results; they are not
+separate iOS and Android OS executions.
 
-| Capability | next-web contract | ios-tablet contract | android-tablet contract | Physical / release evidence and permitted posture |
+| Capability | next-web fixture contract | ios-tablet fixture contract | android-tablet fixture contract | Physical / release evidence and permitted posture |
 |---|---|---|---|---|
-| core / choice | passed (fixture) | passed (fixture) | passed (fixture) | device-proof-pending; core rollout still requires approved tenant/cohort and exact scope/content/version |
-| numeric / ink-ref | passed (fixture) | passed (fixture) | passed (fixture) | device-proof-pending; ink remains excluded by default, no stylus certification |
-| spatial / manipulation | passed (fixture) | passed (fixture) | passed (fixture) | device-proof-pending; capability-gated, native finger-only; an authored scene is required, not just fraction-bar metadata |
-| read-aloud playback | passed (fixture) | passed (fixture) | passed (fixture) | not-enabled by default; exception only for explicit `readAloudPlaybackServed === true`, approved construct/locale and existing audio owner; OS voices pending |
+| core / choice | passed | passed | passed | device-proof-pending; core rollout still requires approved tenant/cohort and exact scope/content/version |
+| numeric / ink-ref | passed | passed | passed | device-proof-pending; ink remains excluded by default, no stylus certification |
+| spatial / manipulation | passed | passed | passed | device-proof-pending; capability-gated, native finger-only; an authored scene is required, not just fraction-bar metadata |
+| read-aloud playback | passed | passed | passed | not-enabled by default; exception only for explicit `readAloudPlaybackServed === true`, approved construct/locale and existing audio owner; OS voices pending |
 | read-aloud capture | not-enabled | not-enabled | not-enabled | not-enabled; `READ_ALOUD_CAPTURE_STATUS`, no recording permission change |
-| speech-eval | passed (fixture unavailable/fallback) | passed (fixture unavailable/fallback) | passed (fixture unavailable/fallback) | device-proof-pending; assessed speech step is **not yet served**, no enabled recording/assessment claim |
-| scaffold | passed (fixture) | passed (fixture) | passed (fixture) | device-proof-pending; browser proves real revision-bound patch with selected draft and mount retained; native traces/component proof only |
-| recognition | passed (fixture) | passed (fixture) | passed (fixture) | device-proof-pending; server completion receipt/projection verified, not a new browser ceremony/device certification; scoped completion remains disabled |
+| speech-eval | passed | passed | passed | device-proof-pending; fixture unavailable/fallback contract only. Assessed speech step is **not yet served**, no enabled recording/assessment claim |
+| scaffold | passed | passed | passed | device-proof-pending; browser proves real revision-bound patch with selected draft and mount retained; native traces/component proof only |
+| recognition | passed | passed | passed | device-proof-pending; server completion receipt/projection verified, not a new browser ceremony/device certification; scoped completion remains disabled |
 
 The code's release defaults are `passed` for core/scaffold/recognition, `device-proof-pending`
 for ink/spatial/speech-eval, and `not-enabled` for read-aloud. Those defaults cannot substitute for
@@ -74,9 +82,12 @@ the release evidence column above. No flag is added to bypass capability evidenc
 |---|---|---|
 | Today → exact resume `/learner/stage/nova?resume=<session>` | passed | fixture: returned session and prepare request both match selected run; wrong → patch → correct recheck. Remaining lesson and receipt use authenticated HTTP, not a claim of full UI ceremony |
 | Flag off / kill → installed legacy stage | passed | fixture: actual authored legacy prompt visible and new runtime absent |
-| Plain K / facilitator / Discovery routes | device-proof-pending | preserved contracts/route checks; no new physical or per-enabled-tutor journey proof |
-| Targeted curriculum, homework intake, assignment + version, holiday | device-proof-pending | typed bindings retained; full served web/native session pairs and receipt checks not certified by Today fixture |
-| Review / receipt / recognition | passed | fixture contracts and authoritative receipt; device UI and no-cross-account receipt lookup still pending |
+| Plain K / facilitator / Discovery routes | device-proof-pending | preserved contracts/route checks: normal stage `/learner/stage/<tutor>`; Discovery `/learner/baseline`, browse `/learner/stages`; no new physical or per-enabled-tutor journey proof |
+| Targeted curriculum, homework intake, assignment + version, holiday | device-proof-pending | stage query `graphSkillId`; homework task `/learner/homework/<assignmentId>` with intake bound separately at prepare; assignment stage query `assignmentId`, `assignmentVersion`, `entrySource=teacher_assigned`; holiday stage query `holidayItem`. Full served web/native pairs not certified by Today fixture |
+| Review / receipt / recognition | passed | Today `/learner/review/<checkId>`; ceremony review `/learner/lessons/<sessionId>`; fixture contracts and authoritative receipt only, device UI/no-cross-account receipt lookup pending |
+
+Use the [typed destination mapping](../../packages/stage-runtime/src/learner/today.ts) for encoding
+and exact parameter semantics; URL appearance alone is not a returned-session or receipt proof.
 
 | Grade band | Math (Nova) | Requested domain slots D1–D5 | Other enabled tutor domains / renderer modes |
 |---|---|---|---|
@@ -172,7 +183,10 @@ approved relationships, build digests and device enrollment are **TBD**; this is
    rolling/restarting all replicas so their environment and caches agree. Global feature default
    stays false. Read back `GET /api/users/me/flags` with the actual fixture learner, then web
    `GET /api/learner/stage-config`; verify effective true, tenant identity, eligible renderer v1,
-   approved scope/content, and advanced capabilities still excluded. Native reads identity flags.
+   approved scope/content, and advanced capabilities still excluded. Native imports the shared
+   [stage-config helper](../../apps/web/src/lib/api/learner-stage.ts) via its web-source alias;
+   verify its configured API origin and effective stage-config response too, not a presumed
+   direct native-to-identity flag call.
 5. Run the actual staging Maestro flow on both devices with the provisioned server session at
    its final choice and `MAESTRO_STAGE_TASK_ID`, `MAESTRO_STAGE_WRONG_OPTION`,
    `MAESTRO_STAGE_CORRECT_OPTION`, approved auth fixture inputs. For fallback repeat against the
@@ -211,15 +225,17 @@ approved relationships, build digests and device enrollment are **TBD**; this is
 
 | Item | EvidenceStatus / disposition | Required owner and unblock |
 |---|---|---|
-| Legacy call sites / fallback entry adapters | not-enabled (removal) | [TBD: web + native leads]: enabled inventory and cold/active rollback proof; retain LessonShellClient, TutorStage, LearnerAppLayout and published links/offline formats |
-| `lastLessonRewards.ts` | not-enabled (removal) | [TBD: engagement + identity]: migrate all references to scoped receipt lookup and pass no-cross-account fixture first |
+| Legacy call sites / fallback entry adapters | not-enabled | [TBD: web + native leads]: enabled inventory and cold/active rollback proof; retain LessonShellClient, TutorStage, LearnerAppLayout and published links/offline formats |
+| `lastLessonRewards.ts` | not-enabled | [TBD: engagement + identity]: migrate all references to scoped receipt lookup and pass no-cross-account fixture first |
 | `scopedCompletionReceipts: false` | not-enabled | [TBD: runtime + learning service]: journal-owned completion reconciliation; ceremony receipt reuse is not that capability |
-| `SessionMachine.ts` / `useSessionFlow.ts` | not-enabled (removal) | [TBD: shared runtime]: account for and replace all web/native imports before deletion |
+| `SessionMachine.ts` / `useSessionFlow.ts` | not-enabled | [TBD: shared runtime]: account for and replace all web/native imports before deletion |
 | Tailwind v4 | not-enabled | [TBD: design systems]: stay on **v3.4.17**, per P01 audit/accepted decision; no v4 candidate build claimed, migration deferred |
 | Served assessed speech step | not-enabled | [TBD: speech/content + privacy]: authored served construct, consent/locale/provider/permission policy and physical proof before enabling |
 | Native ink/spatial and authored fraction scene | device-proof-pending | [TBD: iOS + Android input owners]: physical pen/palm/cancel proof; native spatial stays finger-only meanwhile |
 | Aggregate perf sink / SLO harness | device-proof-pending | [TBD: observability + privacy + perf]: approved instrumentation, sink and independent measurement method |
 | Staging cohort / build / credentials / device pool | not-enabled | [TBD: release engineering + QA]: provision exact artifacts and fixture-only devices via approved operators |
+| Native Maestro CI fixture wiring / journey planner | failed | [TBD: native CI + fixture service]: provide the three real server-derived stage fixture values, preflight them and declare the new flow's journey/read-write domains; no dummy secrets or test weakening |
+| Web reconnect checks | failed | [TBD: web runtime QA]: investigate full-suite failures below, including async adapter readiness; no production cause or flake diagnosis is claimed from a null DOM query alone |
 | All tutor/domain serving and entry coverage | device-proof-pending | [TBD: curriculum QA + product]: complete served inventory, five-domain mapping and exact receipt proofs |
 
 ## Fixture visual/report evidence descriptions
@@ -247,8 +263,97 @@ must attach the retained fixture artifact bundle to a release record; images are
 
 ## Final DoD execution record
 
-Pending closure: record actual command, exit, source SHA and result here after execution.
-Carry forward unchanged P08 part 2 checks explicitly rather than relabeling old passes as new runs.
-Staging device command remains **NOT RUN**:
-`maestro test apps/mobile/.maestro/flows/learner-stage-v1.yaml` — actual staging app, device,
-cohort, credentials and build IDs are not provisioned; owner [TBD: release engineering + device QA].
+### New full-suite executions
+
+Executed once from documentation revision **`f526a411584779a7ced5e17c3a03a25cdfa7053d`**,
+whose runtime source is identical to `7c7eb66ed`. Subsequent evidence corrections are documentation
+only. Environment: Node 24.22.2 on Linux x86-64, local Chromium executable noted above, no
+physical device or staging build ID. The local PostgreSQL 16 fixture cluster/services started
+successfully and were stopped after the learning-loop run; no production service was contacted.
+Retained fixture log descriptions: `p08-final/web-full.log`, `mobile-pure.log`,
+`mobile-components.log`, `lesson-shell-full.log`, `learning-loop.log` (operator artifact bundle,
+not committed repository files).
+
+| Actual command | Exit | Printed result / EvidenceStatus |
+|---|---|---|
+| `NODE_OPTIONS=--max-old-space-size=10240 pnpm --filter @aivo/web test --maxWorkers=2 --minWorkers=2` | 1 | `Test Files 3 failed \| 1086 passed \| 11 skipped (1100)`; `Tests 3 failed \| 11835 passed \| 37 skipped (11875)` — failed |
+| `npm --prefix apps/mobile test` | 1 | `ℹ tests 1445`; `ℹ pass 1442`; `ℹ fail 3` — failed |
+| `npm --prefix apps/mobile run test:components -- --runInBand` | 0 | `Test Suites: 307 passed, 307 total`; `Tests: 3791 passed, 3791 total` — passed (fixture) |
+| `pnpm --filter @aivo/lesson-shell test --maxWorkers=2 --minWorkers=2` | 0 | `Test Files 245 passed (245)`; `Tests 21371 passed (21371)` — passed (fixture) |
+| `pnpm -C e2e test:learning-loop` | 0 | `13 passed (4.3m)` — passed (fixture) |
+
+The learning-loop invocation used an owned local `E2E_BASELINE_DATABASE_URL` and
+`E2E_CHROMIUM_PATH`, through the existing baseline-stack/auth harness. Original service journey:
+baseline/readiness → Sage bound lesson → authoritative completion/XP → approved level raise →
+next band → Pixel placement probe. These are local fixtures, not newly enabled Stage journeys
+for every tutor/domain.
+
+### Reused passes with unchanged inputs — NOT fresh invocations
+
+The following DoD items are accounted for by accepted prior results, **not** asserted to have
+been rerun on `f526a4115` or on the evidence-only final commit. P08 part 2's final runtime is
+`7c7eb66ed`; no app/package/script/config input to these checks changed in part 3.
+
+| DoD command / equivalent | Earlier exit | Prior result and provenance |
+|---|---|---|
+| `pnpm ci:design-system` | 0 | P08 part 2 design-system gate passed |
+| `pnpm route:audit` | 0 | P08 part 2 `PASS: total=0 P0=0 P1=0 P2=0 P3=0` |
+| `pnpm mobile:parity:strict` | 0 | P08 part 2 `PASS: total=0 P0=0 P1=0 P2=0 P3=0` |
+| `pnpm check:mobile-web-parity` | 0 | P08 part 2 `Mobile/web parity check passed.` |
+| `pnpm lessonrun:audit` | 0 | P08 part 2 `PASS: total=0 P0=0 P1=0 P2=0 P3=0` |
+| `pnpm learner:safety` | 0 | P08 part 2 `PASS: total=0 P0=0 P1=0 P2=0 P3=0` |
+| `pnpm --filter @aivo/web typecheck` | 0 | P08 part 2 no diagnostics |
+| `NODE_OPTIONS=--max-old-space-size=10240 pnpm --filter @aivo/web build` | 0 | P08 part 2 final build; route figures above |
+| Shared `@aivo/tutor-surface-protocol` / `@aivo/stage-runtime` suites | 0 | P08 part 1: 74 / 157 passed, reused because package sources/dependencies are unchanged since that check; lesson-shell dependent suite freshly run above |
+| `npm --prefix apps/mobile run typecheck` (same standalone local `tsc --noEmit`) | 0 | P08 part 2 no diagnostics |
+| `npm --prefix apps/mobile run audit:e2e` | 0 | P08 part 2 static Maestro audit: 242 catalog assertions / 100 non-machine-checkable patterns, no hardcoded credentials; does NOT supersede the newly failed native CI-coverage guards |
+| `pnpm -C e2e test:learner-redesign-a11y` | 0 | P08 part 2 `14 passed (1.6m)`; Chromium fixture only |
+
+Stage-ui has no test script; its build and relevant dependent frame/host fixtures were covered
+in the prior accepted checks. Tailwind v4 candidate build is **not-enabled**, per the explicit
+P01 decision, rather than silently treated as passed.
+
+### Failed checks and required next action
+
+Web full-suite errors (verbatim excerpts; no production cause or flake diagnosis asserted):
+
+```text
+FAIL src/components/learner/lesson-shell/AttemptSyncStates.fix4.test.tsx
+TypeError: Cannot read properties of null (reading 'click')
+  AttemptSyncStates.fix4.test.tsx:490:38
+  buttonByLabel(`Add ${dir} step`)!.click();
+
+FAIL src/components/learner/lesson-shell/AttemptSyncStates.fix8.test.tsx
+AssertionError: the Stage reached its instruction beat: expected undefined to be truthy
+  AttemptSyncStates.fix8.test.tsx:281:68
+
+FAIL src/components/learner/lesson-shell/d01-learning-probe-reconnect.test.tsx
+AssertionError: the Stage reached its instruction beat: expected undefined to be truthy
+  d01-learning-probe-reconnect.test.tsx:299:60
+```
+
+Native pure-test errors (verbatim excerpts):
+
+```text
+AssertionError [ERR_ASSERTION]: flows read fixtures the workflow never provides: MAESTRO_STAGE_CORRECT_OPTION, MAESTRO_STAGE_TASK_ID, MAESTRO_STAGE_WRONG_OPTION — add them to mobile-e2e.yml (an env block, or a GITHUB_ENV derive/adopt step) AND the seed-preflight validation
+AssertionError [ERR_ASSERTION]: declare these flows in e2e-journey-groups.mjs: learner-stage-v1
+Error: unmapped flows (declare a journey group + mutation/read domains in e2e-journey-groups.mjs): learner-stage-v1 (on-disk unmapped: learner-stage-v1)
+```
+
+These are current observed failures, not labelled unrelated/preexisting. No base-branch comparison
+or isolated rerun was performed; no runtime code, CI configuration or tests were changed/weakened
+in this documentation step. The full suite ran once. Existing jsdom canvas/React test-act warnings
+are not physical rendering evidence or a diagnosis of these failures.
+
+**Next action:** owners [TBD: native CI + fixture service] and [TBD: web runtime QA] must close
+the lane-integration/reconnect failures before any cohort promotion: provision genuine stage
+fixtures and their preflight/journey metadata, and diagnose renderer readiness/reconnect assertions
+without hiding a behavioral regression. Keep the cohort and advanced capabilities held meanwhile.
+
+### Not run
+
+`maestro test apps/mobile/.maestro/flows/learner-stage-v1.yaml` — **device-proof-pending / NOT RUN**:
+actual staging app, physical devices, named cohort, credentials and build IDs are not provisioned;
+owner [TBD: release engineering + device QA]. Manual/physical and SLO cases above are also NOT RUN.
+No claim of a fresh complete DoD pass, staging deployment, device certification or production
+readiness is made. Failed gates remain failed in the sign-off matrix.
