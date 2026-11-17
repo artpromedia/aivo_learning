@@ -68,7 +68,7 @@ separate iOS and Android OS executions.
 | spatial / manipulation | passed | passed | passed | device-proof-pending; capability-gated, native finger-only; an authored scene is required, not just fraction-bar metadata |
 | read-aloud playback | passed | passed | passed | not-enabled by default; exception only for explicit `readAloudPlaybackServed === true`, approved construct/locale and existing audio owner; OS voices pending |
 | read-aloud capture | not-enabled | not-enabled | not-enabled | not-enabled; `READ_ALOUD_CAPTURE_STATUS`, no recording permission change |
-| speech-eval | passed | passed | passed | device-proof-pending; fixture unavailable/fallback contract only. Assessed speech step is **not yet served**, no enabled recording/assessment claim |
+| speech-eval | passed | passed | passed | device-proof-pending; plain speak steps now project to a `speech` surface behind `learnerStageV1` with typed / talk-to-type (web) / self-attested alternatives recorded as `typed_fallback`. Record stays unavailable unless org flag + server-read consent + live provider language + capture build all hold; no physical recording/assessment claim |
 | scaffold | passed | passed | passed | device-proof-pending; browser proves real revision-bound patch with selected draft and mount retained; native traces/component proof only |
 | recognition | passed | passed | passed | device-proof-pending; server completion receipt/projection verified, not a new browser ceremony/device certification; scoped completion remains disabled |
 
@@ -230,7 +230,7 @@ approved relationships, build digests and device enrollment are **TBD**; this is
 | `scopedCompletionReceipts: false` | not-enabled | [TBD: runtime + learning service]: journal-owned completion reconciliation; ceremony receipt reuse is not that capability |
 | `SessionMachine.ts` / `useSessionFlow.ts` | not-enabled | [TBD: shared runtime]: account for and replace all web/native imports before deletion |
 | Tailwind v4 | not-enabled | [TBD: design systems]: stay on **v3.4.17**, per P01 audit/accepted decision; no v4 candidate build claimed, migration deferred |
-| Served assessed speech step | not-enabled | [TBD: speech/content + privacy]: authored served construct, consent/locale/provider/permission policy and physical proof before enabling |
+| Served assessed speech step | device-proof-pending | Projection, alternatives and server-read native consent are implemented behind `learnerStageV1`; [TBD: speech/content + privacy]: live provider binding, capture-build distribution and physical microphone proof before enabling assessed capture |
 | Native ink/spatial and authored fraction scene | device-proof-pending | [TBD: iOS + Android input owners]: physical pen/palm/cancel proof; native spatial stays finger-only meanwhile |
 | Aggregate perf sink / SLO harness | device-proof-pending | [TBD: observability + privacy + perf]: approved instrumentation, sink and independent measurement method |
 | Staging cohort / build / credentials / device pool | not-enabled | [TBD: release engineering + QA]: provision exact artifacts and fixture-only devices via approved operators |

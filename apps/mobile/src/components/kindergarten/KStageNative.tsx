@@ -26,6 +26,8 @@ import {
 } from "@/lib/api/k-lessons";
 import { recordKObservation } from "@/lib/api/k-observations";
 import { KLessonStepNative } from "./KLessonStepNative";
+import { KInkSurfaceNative } from "./KInkSurfaceNative";
+import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 import { KLessonCompleteNative } from "./KLessonCompleteNative";
 import { KFacilitatorObservationNative } from "./KFacilitatorObservationNative";
 import { kStyles as s } from "./kStyles";
@@ -66,6 +68,9 @@ export function KStageNative({ learnerId, tutorKey, learnerName, onHome, pollMs 
   const [voiceState, setVoiceState] = React.useState<KVoiceState | null>(null);
   const [notice, setNotice] = React.useState<string | null>(null);
   const [attempt, setAttempt] = React.useState(0);
+  // Draw items get the shared finger-ink renderer only behind learnerStageV1; otherwise the honest unavailable note stays.
+  const [inkEnabled, setInkEnabled] = React.useState(false);
+  React.useEffect(() => { let live = true; void getLearnerStageEnabled().then((enabled) => { if (live) setInkEnabled(enabled); }).catch(() => undefined); return () => { live = false; }; }, []);
   const alive = React.useRef(true);
   React.useEffect(() => {
     alive.current = true;
@@ -252,6 +257,7 @@ export function KStageNative({ learnerId, tutorKey, learnerName, onHome, pollMs 
         onSkip={(id) => void onSkip(id)}
         onTaskChanged={onTaskChanged}
         onSpeak={(text) => speak(text)}
+        inkSurface={inkEnabled && step.interaction === "draw" ? (onStrokesChange) => <KInkSurfaceNative label={step.prompt} onStrokesChange={onStrokesChange} /> : undefined}
       />
       {notice ? <Text style={[s.warn, s.noteText]} accessibilityRole="alert">{notice}</Text> : null}
     </View>

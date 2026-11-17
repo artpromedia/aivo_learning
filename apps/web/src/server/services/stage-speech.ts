@@ -47,12 +47,14 @@ export async function submitStageSpeechAttempt(actor: StageSpeechActor | null, r
   return result.success ? { status: 200, body: result.data } : refuse(502, "upload-failed");
 }
 
-export interface StageSpeechCapabilities { policyVersion: string | null; languages: string[] }
+/** `consented` is the org flag AND the learner's recorded speech_capture consent, read server-side for every client. */
+export interface StageSpeechCapabilities { policyVersion: string | null; languages: string[]; consented: boolean }
 /** `/capabilities` governs assessed language support: only `live` languages on a bound, non-mock provider are offered. */
 export async function readStageSpeechCapabilities(actor: StageSpeechActor | null, deps: Omit<StageSpeechDeps, "consented"> & { consented(tenantId: string, learnerId: string): Promise<boolean> }): Promise<{ status: number; body: StageSpeechCapabilities | { reason: string } }> {
   if (!actor || actor.role !== "learner") return { status: 401, body: { reason: "unauthorized" } };
-  const none = { status: 200, body: { policyVersion: null, languages: [] } };
-  if (!deps.captureEnabled || !actor.tenantId || !(await deps.consented(actor.tenantId, actor.userId))) return none;
+  const consented = deps.captureEnabled && !!actor.tenantId && await deps.consented(actor.tenantId, actor.userId);
+  const none = { status: 200, body: { policyVersion: null, languages: [], consented } };
+  if (!consented) return none;
   if (!deps.baseUrl) return none;
   const token = await deps.token();
   if (!token) return none;
@@ -63,6 +65,6 @@ export async function readStageSpeechCapabilities(actor: StageSpeechActor | null
     if (body.mode !== "live" || body.provider?.bound !== true || typeof body.scoringMethod?.id !== "string" || typeof body.scoringMethod.version !== "string") return none;
     const languages = (body.languages ?? []).filter((entry) => entry.state === "live" && typeof entry.language === "string").map((entry) => entry.language as string).slice(0, 64);
     const policyVersion = `${body.scoringMethod.id}@${body.scoringMethod.version}`.replace(/[^A-Za-z0-9_.:-]/g, "-").slice(0, 160);
-    return { status: 200, body: { policyVersion, languages } };
+    return { status: 200, body: { policyVersion, languages, consented } };
   } catch { return none; }
 }

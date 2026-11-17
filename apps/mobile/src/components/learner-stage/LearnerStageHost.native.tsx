@@ -14,6 +14,7 @@ import { StageAudioButtonNative, StageAudioStatusNative, StageCaptionNative, Sta
 import { CompanionGuidanceNative } from "./CompanionGuidanceNative";
 import { bindStageSpeechRoutes } from "./nativeMediaPort";
 import { ScaffoldCoach } from "./ScaffoldCoach.native";
+import { StageSpeechAlternativesNative } from "./StageSpeechAlternativesNative";
 
 function SpatialWorkspaceNative(props: React.ComponentProps<typeof import("./SpatialWorkspaceNative").SpatialWorkspaceNative>) {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -63,12 +64,14 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
   const speechStep = snapshot?.workspace.kind === "speech";
   const [capabilities, setCapabilities] = React.useState<StageSpeechCapabilities | null>(null);
   React.useEffect(() => {
-    if (!speechStep || !captureConsented) return;
+    // The server reads org flag + per-learner speech_capture consent; the Expo screen has no other consent signal.
+    if (!speechStep) return;
     let live = true;
     void getStageSpeechCapabilities().then((value) => { if (live) setCapabilities(value); });
     return () => { live = false; };
-  }, [speechStep, captureConsented]);
-  React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); }, [authority.online, media]);
+  }, [speechStep]);
+  const consented = captureConsented || capabilities?.consented === true;
+  React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); else media.capture.restore("offline"); }, [authority.online, media]);
   if (!presentation?.eligible || !supported) return <LearnerStageFrame {...frame} />;
   const { state } = presentation;
   const pending = !!state.pending || !!presentation.returning;
@@ -80,8 +83,9 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
   const coach = extensions.coach?.(context);
   const scaffold = state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
   const target = frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget;
-  const policy = snapshot ? resolveCapturePolicy({ organizationEnabled: captureConsented, consented: captureConsented, online: authority.online, engineSupported: media.port.capabilities(snapshot.locale).capture, workspace: snapshot.workspace, servedLocale: snapshot.locale, serviceLocales: capabilities?.languages ?? null, purpose: "assessed-speech", policyVersion: capabilities?.policyVersion ?? null }) : null;
+  const policy = snapshot ? resolveCapturePolicy({ organizationEnabled: consented, consented, online: authority.online, engineSupported: media.port.capabilities(snapshot.locale).capture, workspace: snapshot.workspace, servedLocale: snapshot.locale, serviceLocales: capabilities?.languages ?? null, purpose: "assessed-speech", policyVersion: capabilities?.policyVersion ?? null }) : null;
   const capture = snapshot?.workspace.kind === "speech" && policy ? <StageSpeechCaptureNative capture={media.capture} stage={snapshot.ref} policy={policy} surfaceId={snapshot.workspace.surfaceId} preferences={frame.preferences} minimumTarget={frame.minimumTarget} style={text} onEvidence={(submission) => { void presentation.submitSpeech(submission).then((sent) => { if (!sent) media.capture.release(submission.commandId); }); }} /> : null;
+  const alternatives = snapshot?.workspace.kind === "speech" ? <StageSpeechAlternativesNative key={refKey} surfaceId={snapshot.workspace.surfaceId} locale={snapshot.locale} draft={state.draft} disabled={pending || next} preferences={frame.preferences} minimumTarget={frame.minimumTarget} style={text} onDraft={presentation.updateDraft} /> : null;
   const companion = snapshot ? <CompanionGuidanceNative text={state.outcome ? ta("guidanceAfter") : state.phase === "paused" ? ta("guidancePaused") : ta("guidance")} allowedActions={snapshot.allowedActions} preferences={frame.preferences} minimumTarget={frame.minimumTarget} style={text}
     onRepeat={permitted && guidance[0] ? () => { media.audio.play(snapshot.ref, guidance[0], { explicit: true, ...playContext }); } : undefined}
     onShow={() => frame.onEvent({ type: "HELP_REQUESTED", actionId: "companion-show" })}
@@ -91,9 +95,9 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
   return <WorkspaceFocus.Provider value={workspace}><ExtensionSlots.Provider value={extensions}><LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot ? <StageCaptionNative audio={media.audio} text={snapshot.prompt.map((cue) => cue.text).join(" ")} style={promptStyle} /> : frame.slots.prompt,
     promptAudio: <StageAudioButtonNative audio={media.audio} stage={ref} guidance={guidance[0] ?? null} preferences={frame.preferences} minimumTarget={target} context={playContext} />,
-    workspace: <>{frame.slots.workspace}{capture}</>,
+    workspace: <>{frame.slots.workspace}{capture}{alternatives}</>,
     coach: scaffold || (!pending && !state.interactions.length && (companion || frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach presentation={presentation} onReplay={(cue) => { if (ref) media.audio.play(ref, { cueId: cue.id, segment: { id: cue.id, locale: cue.lang, text: cue.text, captionText: cue.text, source: "tts" }, availability: permitted ? "manual" : "restricted", a11yLabel: cue.text.slice(0, 300) }, { ...playContext, explicit: true }); }} preferences={frame.preferences} onReturnFocus={() => { const node = findNodeHandle(workspace.current); if (node != null) AccessibilityInfo.setAccessibilityFocus(node); }} />}{!pending && !state.interactions.length && <>{companion}{frame.slots.coach}{coach}</>}</> : null,
-    actions: <>{frame.slots.actions}{snapshot?.allowedActions.includes("help") && <StageAction focusRef={helpFocusRef} actionId="stage-help" label={ts("help")} preferences={frame.preferences} minimumTarget={frame.preferences.band === "early" ? 64 : 56} disabled={pending || !authority.online || state.phase === "walkthrough"} onPress={presentation.requestSupport}>{ts("help")}</StageAction>}<StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary preferences={frame.preferences} busy={pending} disabled={state.phase === "walkthrough" || (!next && (!ready || !authority.online))} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && state.pending?.command.payload.kind !== "request-support" && <StageAction preferences={frame.preferences} actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
+    actions: <>{frame.slots.actions}{snapshot?.allowedActions.includes("help") && <StageAction focusRef={helpFocusRef} actionId="stage-help" label={ts("help")} preferences={frame.preferences} minimumTarget={frame.preferences.band === "early" ? 64 : 56} disabled={pending || !authority.online || state.phase === "walkthrough"} onPress={presentation.requestSupport}>{ts("help")}</StageAction>}<StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary preferences={frame.preferences} busy={pending} disabled={state.phase === "walkthrough" || (!next && (!ready || !authority.online))} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : () => presentation.submit()}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && state.pending?.command.payload.kind !== "request-support" && <StageAction preferences={frame.preferences} actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
   }} /></ExtensionSlots.Provider></WorkspaceFocus.Provider>;
 }
 

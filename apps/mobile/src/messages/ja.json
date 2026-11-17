@@ -104,7 +104,17 @@
     "guidancePaused": "ゆっくりでいいよ。準備ができたら戻ってきてね。",
     "repeat": "もう一度聞く",
     "show": "見せて",
-    "break": "休憩する"
+    "break": "休憩する",
+    "alternatives": "ほかのこたえかた",
+    "typeLabel": "いったことをかいてね",
+    "saidAloud": "こえにだしていった",
+    "saidAloudChosen": "こえにだしていえたね。じゅんびができたら「おくる」をおしてね。",
+    "dictate": "はなしてにゅうりょく",
+    "dictateStop": "はなすのをやめる",
+    "dictating": "きいています… ことばがもじになります。",
+    "dictationNote": "はなしてにゅうりょくは、ことばをもじにします。ろくおんのチェックではありません。",
+    "dictationUnavailable": "ここでは、はなしてにゅうりょくはつかえません。かくか、タップしてね。",
+    "dictationDenied": "マイクがオフなので、はなしてにゅうりょくはきけません。"
   },
   "todayTasks": {
     "greeting": "こんにちは",

@@ -104,7 +104,17 @@
     "guidancePaused": "천천히 해도 괜찮아요. 준비되면 돌아오세요.",
     "repeat": "다시 듣기",
     "show": "보여 줘",
-    "break": "쉬기"
+    "break": "쉬기",
+    "alternatives": "다른 방법으로 답하기",
+    "typeLabel": "말한 것을 써 보세요",
+    "saidAloud": "소리 내어 말했어요",
+    "saidAloudChosen": "소리 내어 말했어요. 준비되면 보내기를 누르세요.",
+    "dictate": "말로 입력하기",
+    "dictateStop": "말하기 멈추기",
+    "dictating": "듣고 있어요… 말한 내용이 글자로 나타나요.",
+    "dictationNote": "말로 입력하기는 말을 글자로 바꿔요. 녹음 확인이 아니에요.",
+    "dictationUnavailable": "여기서는 말로 입력하기를 쓸 수 없어요. 쓰거나 눌러서 답해 보세요.",
+    "dictationDenied": "마이크가 꺼져 있어서 말로 입력하기가 들을 수 없어요."
   },
   "todayTasks": {
     "greeting": "안녕하세요",

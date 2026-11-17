@@ -104,7 +104,17 @@
     "guidancePaused": "Sem pressa. Volte quando estiver pronto.",
     "repeat": "Ouvir de novo",
     "show": "Mostre-me",
-    "break": "Fazer uma pausa"
+    "break": "Fazer uma pausa",
+    "alternatives": "Outras formas de responder",
+    "typeLabel": "Escreva o que você disse",
+    "saidAloud": "Eu falei em voz alta",
+    "saidAloudChosen": "Você falou em voz alta. Toque em Enviar quando estiver pronto.",
+    "dictate": "Falar para escrever",
+    "dictateStop": "Parar de falar",
+    "dictating": "Ouvindo… suas palavras vão aparecer como texto.",
+    "dictationNote": "Falar para escrever transforma suas palavras em texto. Não é uma verificação de gravação.",
+    "dictationUnavailable": "Falar para escrever não está disponível aqui. Você pode escrever ou tocar.",
+    "dictationDenied": "O microfone está desligado, então falar para escrever não pode ouvir."
   },
   "todayTasks": {
     "greeting": "Olá",

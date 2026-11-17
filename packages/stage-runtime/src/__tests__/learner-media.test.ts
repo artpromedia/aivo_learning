@@ -245,6 +245,11 @@ describe("stage speech capture", () => {
     media.emit({ type: "CAPTURE_STATE", stage, captureId: media.begins[1], state: "recording" });
     capture.revoke("revoked");
     expect(capture.getSnapshot()).toMatchObject({ status: "unavailable", reason: "revoked" });
+    capture.restore("offline");
+    expect(capture.getSnapshot()).toMatchObject({ status: "unavailable", reason: "revoked" });
+    capture.revoke("offline");
+    capture.restore("offline");
+    expect(capture.getSnapshot()).toMatchObject({ status: "idle", reason: null });
     expect(capture.takeEvidence("say")).toBeNull();
     expect(media.cancels).toContain(media.begins[1]);
   });

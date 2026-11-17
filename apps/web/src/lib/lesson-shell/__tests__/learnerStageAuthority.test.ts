@@ -38,3 +38,11 @@ it("validates support receipts and rejects cross-session/problem/base-revision p
   expect(stageSupportReceipt(command, { kind: "support-unavailable", reason: "required-support-unmet", practiceOnly: true })).toMatchObject({ kind: "support-unavailable", ref: command.ref, practiceOnly: true });
   expect(() => stageSupportReceipt(command, { kind: "support-unavailable", reason: "invented" })).toThrow("conflict");
 });
+it("maps speech-surface alternatives to typed_fallback answers without a receipt", () => {
+  const typed = { kind: "text" as const, surfaceId: "say:speech", value: "hola" };
+  expect(stageAnswerSubmission({ payload: { kind: "attempt", response: typed } })).toEqual({ response: { text: "hola" }, inputMode: "type" });
+  expect(stageAnswerSubmission({ payload: { kind: "attempt", response: typed }, authority: { inputMode: "voice" } })).toEqual({ response: { transcript: "hola" }, inputMode: "voice" });
+  expect(stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "selection", surfaceId: "say:speech", ids: ["said-aloud"] } } })).toEqual({ response: { saidAloud: true } });
+  for (const answer of [stageAnswerSubmission({ payload: { kind: "attempt", response: typed } }), stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "selection", surfaceId: "say:speech", ids: ["said-aloud"] } } })]) expect(answer).not.toHaveProperty("speech");
+  expect(() => stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "text", surfaceId: "surface", value: "x" } } })).toThrow("unsupported");
+});

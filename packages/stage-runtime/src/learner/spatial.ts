@@ -1,4 +1,5 @@
 import { fitStageScale, STAGE_WIDTH, STAGE_HEIGHT } from "@aivo/stage-engine/geometry";
+import { speechAlternativeEvidence } from "./speech-alternatives.js";
 import { SpatialMoveSchema, type SpatialMove, type SpatialScene, type SemanticOperation, type WorkspaceDraft, type Workspace, type AttemptEvidence } from "@aivo/tutor-surface-protocol";
 import type { StageIdentity } from "./events.js";
 export type { SpatialMove, SpatialScene };
@@ -76,6 +77,7 @@ export function spatialDraftValid(scene: SpatialScene, draft: WorkspaceDraft | n
 }
 export function stageDraftEvidence(workspace: Workspace, draft: WorkspaceDraft | null): AttemptEvidence | null {
   if (!draft || draft.surfaceId !== workspace.surfaceId) return null;
+  if (workspace.kind === "speech") return speechAlternativeEvidence(workspace, draft);
   if (draft.kind === "selection" && workspace.kind === "choices" && draft.ids.length && draft.ids.every((id) => workspace.options.some((o) => o.id === id))) return { kind: "selection", surfaceId: draft.surfaceId, ids: draft.ids };
   if (draft.kind !== "spatial" || (workspace.kind !== "spatial" && workspace.kind !== "fraction-bar") || !workspace.scene || !spatialDraftValid(workspace.scene, draft)) return null;
   if (workspace.scene.answer && (!draft.answerText?.trim() || draft.answerText.length > workspace.scene.answer.maxLength)) return null;

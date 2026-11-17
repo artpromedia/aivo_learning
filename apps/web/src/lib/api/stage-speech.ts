@@ -18,13 +18,13 @@ export async function uploadStageSpeechAttempt(body: StageSpeechAttemptRequest, 
   return { ok: true, result: parsed.data };
 }
 
-export interface StageSpeechCapabilities { policyVersion: string | null; languages: string[] }
+export interface StageSpeechCapabilities { policyVersion: string | null; languages: string[]; consented: boolean }
 /** Assessed capture is offered only for `live` languages reported by `/capabilities`; any failure reads as unavailable. */
 export async function getStageSpeechCapabilities(signal?: AbortSignal): Promise<StageSpeechCapabilities> {
   try {
     const response = await fetch(apiUrl("/api/learner/stage/speech-attempts"), { headers: authHeaders(), cache: "no-store", credentials: "same-origin", signal });
-    if (!response.ok) return { policyVersion: null, languages: [] };
+    if (!response.ok) return { policyVersion: null, languages: [], consented: false };
     const body = await response.json() as Partial<StageSpeechCapabilities>;
-    return { policyVersion: typeof body.policyVersion === "string" ? body.policyVersion : null, languages: Array.isArray(body.languages) ? body.languages.filter((value): value is string => typeof value === "string").slice(0, 64) : [] };
-  } catch { return { policyVersion: null, languages: [] }; }
+    return { policyVersion: typeof body.policyVersion === "string" ? body.policyVersion : null, languages: Array.isArray(body.languages) ? body.languages.filter((value): value is string => typeof value === "string").slice(0, 64) : [], consented: body.consented === true };
+  } catch { return { policyVersion: null, languages: [], consented: false }; }
 }

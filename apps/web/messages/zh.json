@@ -104,7 +104,17 @@
     "guidancePaused": "慢慢来。准备好了再回来。",
     "repeat": "再听一次",
     "show": "给我看看",
-    "break": "休息一下"
+    "break": "休息一下",
+    "alternatives": "其他回答方式",
+    "typeLabel": "写下你说的话",
+    "saidAloud": "我已经大声说了",
+    "saidAloudChosen": "你已经大声说了。准备好后点击提交。",
+    "dictate": "说话输入",
+    "dictateStop": "停止说话",
+    "dictating": "正在听… 你的话会变成文字。",
+    "dictationNote": "说话输入会把你的话变成文字，不是录音检查。",
+    "dictationUnavailable": "这里不能使用说话输入。你可以打字或点按作答。",
+    "dictationDenied": "麦克风已关闭，所以说话输入无法收听。"
   },
   "todayTasks": {
     "greeting": "你好",
