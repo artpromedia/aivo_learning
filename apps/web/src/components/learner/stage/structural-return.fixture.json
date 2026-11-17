@@ -984,7 +984,7 @@
       },
       "hintsUsed": 0,
       "inputMode": "tap",
-      "clientEventId": "cd4f2000-ff0a-4317-95f2-afa8454f9a7a",
+      "clientEventId": "00000000-0000-4000-8000-000000000001",
       "clientMs": 150557,
       "pins": {
         "supportsRevision": 1,
@@ -1013,8 +1013,8 @@
         "receiptId": "408a3b32-0760-4f02-8b59-bfeaf226fe5b",
         "lessonSessionId": "6543a422-cef2-434e-8ee9-b55a211fc47f",
         "stepId": "n3",
-        "attemptKey": "cd4f2000-ff0a-4317-95f2-afa8454f9a7a",
-        "clientEventId": "cd4f2000-ff0a-4317-95f2-afa8454f9a7a:verdict",
+        "attemptKey": "00000000-0000-4000-8000-000000000001",
+        "clientEventId": "00000000-0000-4000-8000-000000000001:verdict",
         "eventType": "answer_incorrect",
         "recordedAt": "2026-11-17T13:05:06.347Z"
       },
@@ -1918,7 +1918,7 @@
       },
       "hintsUsed": 1,
       "inputMode": "tap",
-      "clientEventId": "a1c0967e-b8fa-4b1a-a232-1f5e8fc03e03",
+      "clientEventId": "00000000-0000-4000-8000-000000000002",
       "clientMs": 253282,
       "pins": {
         "supportsRevision": 1
@@ -1946,8 +1946,8 @@
         "receiptId": "5d30ab84-c3be-49a8-8d43-ef0e5b6ca255",
         "lessonSessionId": "6543a422-cef2-434e-8ee9-b55a211fc47f",
         "stepId": "n3~a1-diagram",
-        "attemptKey": "a1c0967e-b8fa-4b1a-a232-1f5e8fc03e03",
-        "clientEventId": "a1c0967e-b8fa-4b1a-a232-1f5e8fc03e03:verdict",
+        "attemptKey": "00000000-0000-4000-8000-000000000002",
+        "clientEventId": "00000000-0000-4000-8000-000000000002:verdict",
         "eventType": "response_submitted",
         "recordedAt": "2026-11-17T13:06:54.151Z"
       },
