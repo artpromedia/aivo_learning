@@ -1,4 +1,18 @@
 {
+  "learnerStageRuntime": {
+    "submit": "检查我的答案",
+    "checking": "正在检查…",
+    "recover": "查看状态",
+    "recovery": "你的答案可能已经送达。再次尝试前请先查看状态。",
+    "offline": "你已离线。可以查看学习内容，但答案不会发送。",
+    "correct": "答案已检查",
+    "retry": "试试其他答案",
+    "accepted-unscored": "已收到答案",
+    "unreadable": "我们无法读取。你的学习内容仍在这里。",
+    "park": "保留学习内容并更改视图",
+    "parked": "之前的学习内容会单独保留。",
+    "workspace": "答题空间"
+  },
   "todayTasks": {
     "title": "今天的任务",
     "start": "开始",

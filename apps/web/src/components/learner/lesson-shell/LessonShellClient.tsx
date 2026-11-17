@@ -1,6 +1,7 @@
 "use client";
 
 import { LearnerStageFrame } from "../stage/LearnerStageFrame";
+import { PreservedActivity } from "../stage/PreservedActivity";
 import { StageAction } from "../stage/StageAction";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 
@@ -69,6 +70,7 @@ import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
+import { LearnerStageWorkspace } from "../stage/LearnerStageWorkspace";
 import { StepVisualView } from "./StepVisualView";
 import { WorkedModelView } from "./WorkedModelView";
 import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
@@ -150,6 +152,8 @@ function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; ch
 }
 
 export interface LessonShellClientProps {
+  useSession?: typeof useLessonSession;
+  StageFrame?: React.ComponentType<React.ComponentProps<typeof LearnerStageFrame> & { authority: ReturnType<typeof useLessonSession> }>;
   learnerStageV1?: boolean;
   learnerId: string;
   scoringActor?: { actorId: string; actorRole?: string; tenantId: string };
@@ -208,6 +212,8 @@ export function LessonShellClient({
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
   learnerStageV1 = false,
+  useSession = useLessonSession,
+  StageFrame = LearnerStageFrame,
 }: LessonShellClientProps) {
   const [stageEnabled, setStageEnabled] = React.useState(learnerStageV1);
   React.useEffect(() => {
@@ -244,7 +250,7 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const view = useSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, presentationEnabled: stageEnabled, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, resumeSessionId, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
   const engagementStatusKey = {
     idle: null,
     queued: "savedWillSync",
@@ -1187,7 +1193,7 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+        {view.stagePresentation?.eligible ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
           <StepActivity
             key={step.id}
             step={step}
@@ -1279,7 +1285,7 @@ export function LessonShellClient({
         />
       )}
 
-      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && (
+      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && (
         <div className="mt-4">
           <FeedbackBanner
             phase={view.phase}
@@ -1324,6 +1330,29 @@ export function LessonShellClient({
     </div>
   );
 
+  const binding = view.agentSurface?.binding;
+  const agentSupport = view.agentSurface && (!binding || (binding.sessionId === view.sessionId && binding.problemId === step.id && binding.revision === (view.planVersion ?? 0))) ? (
+    <DomainSurfaceSlot
+                surface={view.agentSurface}
+                tutor={tutor}
+                reducedMotion={reducedMotion}
+                onDismiss={view.dismissAgentSurface}
+                onCapture={(response) =>
+                  view.stageEvent("stage_answer_submit", {
+                    agentSurface: true,
+                    surface: view.agentSurface?.surfaceType ?? "",
+                    response: describeResponse(response),
+                  })
+                }
+                context={{
+                  learnerId,
+                  ...scoringActor,
+                  lessonSessionId: view.sessionId ?? undefined,
+                  tutorKey: tutorSlug,
+                }}
+              />
+  ) : null;
+
   return (
     // AAC scan root (WS5): when the learner's prefs enable switch scanning,
     // every registered target inside the shell (choices, "Next") joins ONE
@@ -1349,7 +1378,7 @@ export function LessonShellClient({
           : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
       }}
     >
-      {stageEnabled ? <LearnerStageFrame
+      {stageEnabled ? <StageFrame authority={view}
         minimumTarget={shellPresentation.vars.hitTarget}
         preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: reducedMotion, soundEnabled: !sound.muted, hapticsEnabled: false, dir: locale === "ar" ? "rtl" : "ltr" }}
         onEvent={(event) => { if (event.type === "EXIT_REQUESTED") void handleExit(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }}
@@ -1358,8 +1387,8 @@ export function LessonShellClient({
           progress: showStepCounter ? <span data-testid={LESSON_IDS.stepCounter} aria-label={t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}>{view.stepIndex + 1} / {lesson.steps.length}</span> : null,
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
-          coach: null,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{view.awaitingNext && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          coach: agentSupport,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
@@ -1451,33 +1480,7 @@ export function LessonShellClient({
                 <LearnerUiIcon name="backpack" className="size-4" /> {t("homeworkBanner")}
               </div>
             )}
-            {/* Agent-presented surface (accepted present_surface, spec §2):
-                replaces the STEP AREA only, roadmap, support toolbar and
-                talk bar stay exactly where they are. "Back to my step"
-                returns to the same untouched step. */}
-            {view.agentSurface ? (
-              <DomainSurfaceSlot
-                surface={view.agentSurface}
-                tutor={tutor}
-                reducedMotion={reducedMotion}
-                onDismiss={view.dismissAgentSurface}
-                onCapture={(response) =>
-                  view.stageEvent("stage_answer_submit", {
-                    agentSurface: true,
-                    surface: view.agentSurface?.surfaceType ?? "",
-                    response: describeResponse(response),
-                  })
-                }
-                context={{
-                  learnerId,
-                  ...scoringActor,
-                  lessonSessionId: view.sessionId ?? undefined,
-                  tutorKey: tutorSlug,
-                }}
-              />
-            ) : (
-              canvas
-            )}
+            <PreservedActivity activity={canvas} support={agentSupport} />
 
             {/* "Ask about this step": a secondary action, not a universal
                 composer. Answers stay on the step (canonical answer API);

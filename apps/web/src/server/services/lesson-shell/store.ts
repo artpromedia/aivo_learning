@@ -22,6 +22,7 @@
  */
 import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import {
+  LEARNER_STAGE_CAPABILITIES,
   composeLesson,
   deriveAdaptationProfile,
   getTemplatesForTutor,
@@ -679,6 +680,8 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         localExplainersEnabled() && resumed.explainer ? localExplainerDescriptor(resumed.explainer) : null;
       return state("ready", {
         sessionId: row.id,
+        learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
+        planVersion: resumed.state.adaptive?.planVersion ?? 0,
         lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
         stepIndex: resumed.state.stepIndex,
         renderProfile: resumed.renderProfile,
@@ -867,6 +870,8 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const freshExplainer = sessionData.explainer ? localExplainerDescriptor(sessionData.explainer) : null;
   return state("ready", {
     sessionId: session.id,
+    learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
+    planVersion: shellState.adaptive?.planVersion ?? 0,
     // The stored lesson (sessionData.lesson) keeps every answer key because
     // the answer route grades from it; the learner client only ever receives
     // the projection (A06). Same rule on resume and GET. The render profile

@@ -1,4 +1,18 @@
 {
+  "learnerStageRuntime": {
+    "submit": "Check my answer",
+    "checking": "Checking…",
+    "recover": "Check status",
+    "recovery": "Your answer may have arrived. Check its status before trying again.",
+    "offline": "You're offline. You can review your work; answers aren't being sent.",
+    "correct": "Answer checked",
+    "retry": "Try another answer",
+    "accepted-unscored": "Answer received",
+    "unreadable": "We couldn't read that. Your work is still here.",
+    "park": "Keep my work and change view",
+    "parked": "Your earlier work is kept separately.",
+    "workspace": "Answer workspace"
+  },
   "todayTasks": {
     "title": "Today's tasks",
     "start": "Start",

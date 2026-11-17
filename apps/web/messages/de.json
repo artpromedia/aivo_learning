@@ -1,4 +1,18 @@
 {
+  "learnerStageRuntime": {
+    "submit": "Meine Antwort prüfen",
+    "checking": "Wird geprüft…",
+    "recover": "Status prüfen",
+    "recovery": "Deine Antwort ist vielleicht angekommen. Prüfe den Status, bevor du es erneut versuchst.",
+    "offline": "Du bist offline. Du kannst deine Arbeit ansehen; Antworten werden nicht gesendet.",
+    "correct": "Antwort geprüft",
+    "retry": "Versuche eine andere Antwort",
+    "accepted-unscored": "Antwort erhalten",
+    "unreadable": "Das konnten wir nicht lesen. Deine Arbeit ist noch hier.",
+    "park": "Arbeit behalten und Ansicht ändern",
+    "parked": "Deine frühere Arbeit wird getrennt aufbewahrt.",
+    "workspace": "Antwortbereich"
+  },
   "todayTasks": {
     "title": "Aufgaben für heute",
     "start": "Starten",

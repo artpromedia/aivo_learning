@@ -1124,6 +1124,9 @@ importers:
       '@aivo/scoring':
         specifier: workspace:*
         version: link:../scoring
+      '@aivo/tutor-surface-protocol':
+        specifier: workspace:*
+        version: link:../tutor-surface-protocol
       zod:
         specifier: ^3.24.1
         version: 3.25.76

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 378 | 289 | 738 |
+| apps/web | 378 | 289 | 735 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 296 |
-| **Repo** | **474 + 108 screens** | **316** | **1809** |
+| **Repo** | **474 + 108 screens** | **316** | **1806** |
 
 ## apps/web
 
@@ -195,7 +195,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/settings` | learner | — |
 | `/learner/setup` | learner | getLearner (service → services/family-svc) |
 | `/learner/special-needs` | learner | getSlpDetail (next-local → web-bff)<br>getSpecialNeeds (next-local → web-bff)<br>recordSpecialNeeds (next-local → web-bff) |
-| `/learner/stage/[tutorId]` | learner | autosaveScratchPad (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearner (service → services/family-svc)<br>getLearnerActiveFocusSession (next-local → web-bff)<br>getLessonStageSession (service → services/learning-svc)<br>reconcileBrowserFocusSession (next-local → web-bff)<br>requestBrowserFocusRelease (next-local → web-bff)<br>settleBrowserFocusSession (next-local → web-bff)<br>startBrowserFocusSession (next-local → web-bff)<br>submitScratchPad (service → services/learning-svc)<br>tutorTurn (next-local → web-bff) |
+| `/learner/stage/[tutorId]` | learner | getLearner (service → services/family-svc)<br>getLearnerActiveFocusSession (next-local → web-bff)<br>getLessonStageSession (service → services/learning-svc)<br>reconcileBrowserFocusSession (next-local → web-bff)<br>requestBrowserFocusRelease (next-local → web-bff)<br>settleBrowserFocusSession (next-local → web-bff)<br>startBrowserFocusSession (next-local → web-bff)<br>tutorTurn (next-local → web-bff) |
 | `/learner/stages` | learner | getLearner (service → services/family-svc)<br>getLearnerLevels (service → services/engagement-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | `/learner/stages/[tutorId]` | learner | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc) |
 | `/learner/surfaces` | learner | answerMathSurface (service → services/learning-svc)<br>autosaveScratchPad (service → services/learning-svc)<br>captureSurface (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearnerSurfaces (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc) |

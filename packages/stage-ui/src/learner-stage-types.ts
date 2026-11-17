@@ -19,7 +19,7 @@ export type FrameProps<Node> = Readonly<{
   slots: FrameSlots<Node>; preferences: StagePreferences; onEvent: (event: FrameEvent) => void;
 }>;
 export type StageActionProps<Node> = Readonly<{
-  actionId: string; children: Node; label: string; primary?: boolean; disabled?: boolean;
+  actionId: string; children: Node; label: string; primary?: boolean; disabled?: boolean; busy?: boolean; selected?: boolean;
   minimumTarget?: number; onPress: (intent: PressIntent) => void | Promise<void>;
   onFocus?: () => void; expanded?: boolean; controls?: string;
 }>;

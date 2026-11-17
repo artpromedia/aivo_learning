@@ -1,4 +1,18 @@
 {
+  "learnerStageRuntime": {
+    "submit": "Verificar minha resposta",
+    "checking": "Verificando…",
+    "recover": "Verificar status",
+    "recovery": "Sua resposta pode ter chegado. Verifique o status antes de tentar novamente.",
+    "offline": "Você está offline. Pode revisar seu trabalho; as respostas não estão sendo enviadas.",
+    "correct": "Resposta verificada",
+    "retry": "Tente outra resposta",
+    "accepted-unscored": "Resposta recebida",
+    "unreadable": "Não conseguimos ler isso. Seu trabalho continua aqui.",
+    "park": "Manter meu trabalho e mudar a visualização",
+    "parked": "Seu trabalho anterior é mantido separadamente.",
+    "workspace": "Espaço de resposta"
+  },
   "todayTasks": {
     "title": "Tarefas de hoje",
     "start": "Começar",

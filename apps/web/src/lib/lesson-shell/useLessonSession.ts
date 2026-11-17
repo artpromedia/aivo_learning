@@ -12,6 +12,10 @@
  * per-step feedback presentation state. Components render it purely.
  */
 import * as React from "react";
+import { isLearnerStageStep } from "@aivo/lesson-shell/client";
+import { LearnerStageCapabilitiesSchema, type LearnerStageCapabilities, type LessonRef } from "@aivo/tutor-surface-protocol";
+import type { LearnerStagePresentation } from "./useLearnerStageSession";
+import { stageAttemptReceipt } from "./learnerStageAuthority";
 import type { LessonSupportsWire, SupportDeliveryReport, SupportReconcileResponse } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
@@ -265,6 +269,8 @@ export function reconcileNotice(res: Result<SupportReconcileResponse>): Supports
 }
 
 export interface LessonSessionView {
+  stagePresentation?: LearnerStagePresentation;
+  learnerStageCapabilities?: LearnerStageCapabilities | null;
   representations: RepresentationState;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
@@ -514,7 +520,7 @@ export interface LessonSessionView {
    * step"), on advance and on re-prepare, a stale surface never chases
    * the learner forward.
    */
-  agentSurface: { surfaceType: string; spec: Record<string, unknown> } | null;
+  agentSurface: { surfaceType: string; spec: Record<string, unknown>; binding?: LessonRef } | null;
 }
 
 export function clientTimingForStep(
@@ -526,6 +532,7 @@ export function clientTimingForStep(
 }
 
 export interface LessonSessionActions {
+  pendingAttemptCommandId: (response: Record<string, unknown>) => Promise<string | null>;
   requestRepresentation: (kind: RepresentationKind) => Promise<void>;
   retryRepresentation: () => Promise<void>;
   dismissRepresentation: () => void;
@@ -538,7 +545,7 @@ export interface LessonSessionActions {
      * and a local literal union here is what used to refuse them.
      */
     inputMode: AnswerRequest["inputMode"],
-    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding },
+    opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"] },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
    * Request a response method; it becomes current only after acknowledgement.
@@ -656,6 +663,7 @@ export function applyReplacementSteps(lesson: Lesson, stepIndex: number, replace
 
 /** C04: an agent observation awaiting (re)delivery. */
 interface DeferredObservation {
+  binding?: LessonRef;
   agent: { sessionRoute: string; agentSessionId: string };
   observation: AgentObservationInput;
   /** The shell step index the observation was sent for (applier guard). */
@@ -1195,6 +1203,7 @@ export function useLessonSession(options: {
    * BEFORE mounting. Default false, never assumed.
    */
   captureConsent?: boolean;
+  presentationEnabled?: boolean;
   /** Playback surface for explainer engagement events (default "web"). */
   explainerSurface?: "web" | "phone" | "tablet" | "pad";
   /**
@@ -1293,6 +1302,7 @@ export function useLessonSession(options: {
     enabled = true,
     speak,
     captureConsent = false,
+    presentationEnabled = false,
     explainerSurface = "web",
     queueExplainerEvent,
     queueShellEvent,
@@ -1336,6 +1346,8 @@ export function useLessonSession(options: {
   const [contentProvenance, setContentProvenance] = React.useState<ContentProvenance | null>(null);
   const [renderProfile, setRenderProfile] = React.useState<RenderProfile | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
+  const authorityScope = React.useRef("");
+  authorityScope.current = JSON.stringify([engagementAccountId ?? learnerId, engagementTenantId, learnerId, sessionId]);
   const [stepIndex, setStepIndex] = React.useState(0);
   const [phase, setPhase] = React.useState<StepPhase>("idle");
   const [feedback, setFeedback] = React.useState<string | null>(null);
@@ -1363,6 +1375,9 @@ export function useLessonSession(options: {
   const [contentVersion, setContentVersion] = React.useState<string | null>(null);
   const [contentStatus, setContentStatus] = React.useState<PrepareLessonResponse["contentStatus"] | null>(null);
   const [planVersion, setPlanVersion] = React.useState<number | null>(null);
+  const [learnerStageCapabilities, setLearnerStageCapabilities] = React.useState<LearnerStageCapabilities | null>(null);
+  const presentationOwned = React.useRef(false);
+  const stageBinding = React.useRef<LessonRef | null>(null);
   const [taskSupport, setTaskSupport] = React.useState<TaskSupportResumeState | null>(null);
   const [teaching, setTeaching] = React.useState<TeachingWire | null>(null);
   // task-support@v1 §16: after a stale binding / draft conflict, re-read the
@@ -1613,7 +1628,10 @@ export function useLessonSession(options: {
           // present_surface: the slot mounts through the shell's EXISTING
           // surface renderer path (DomainSurfaceSlot → TutorSurfaceRenderer);
           // guards already passed inside the pure applier.
-          presentSurface: setAgentSurface,
+          presentSurface: (surface) => {
+            const binding = stageBinding.current;
+            if (binding) setAgentSurface({ ...surface, binding });
+          },
         },
       );
       lastAgentApplicationRef.current = { seq: decision.seq, ...application };
@@ -1725,6 +1743,7 @@ export function useLessonSession(options: {
       // lost-response retry or duplicate delivery replays the same id),
       // never for a step the learner already left, never for an agent
       // session that is no longer the open one. Refusals apply nothing.
+      if (entry.binding && (!stageBinding.current || entry.binding.sessionId !== stageBinding.current.sessionId || entry.binding.problemId !== stageBinding.current.problemId || entry.binding.revision !== stageBinding.current.revision)) return;
       agentDecisionApplierRef.current.applyOnce(
         decision,
         {
@@ -1781,7 +1800,7 @@ export function useLessonSession(options: {
           : Math.max(0, Math.round((Date.now() - stepStartedAtRef.current) / 1000)),
       });
       if (!observation) return;
-      const entry: DeferredObservation = { agent, observation, stepIndex: args.stepIndex, attempts: 0 };
+      const entry: DeferredObservation = { agent, observation, stepIndex: args.stepIndex, attempts: 0, ...(stageBinding.current ? { binding: { ...stageBinding.current } } : {}) };
       void flushDeferredObservations()
         .then(() => deliverObservation(entry))
         .catch(() => {});
@@ -1790,6 +1809,11 @@ export function useLessonSession(options: {
   );
 
   const step = lesson?.steps[stepIndex] ?? null;
+  stageBinding.current = sessionId && step ? { sessionId, problemId: step.id, revision: planVersion ?? 0 } : null;
+  presentationOwned.current = presentationEnabled && !!learnerStageCapabilities?.scopedAttemptReceipts && planVersion !== null && isLearnerStageStep(step) && responseMethod !== "voice" && responseMethod !== "move";
+  React.useEffect(() => {
+    setAgentSurface((surface) => surface?.binding && (surface.binding.sessionId !== stageBinding.current?.sessionId || surface.binding.problemId !== stageBinding.current?.problemId || surface.binding.revision !== stageBinding.current?.revision) ? null : surface);
+  }, [sessionId, step?.id, planVersion]);
   const engagement = useLessonEngagementLifecycle({
     accountId: engagementAccountId ?? learnerId,
     tenantId: engagementTenantId,
@@ -2016,6 +2040,8 @@ export function useLessonSession(options: {
       setEntryProgress(data.progress ?? null);
       setRenderProfile(data.renderProfile ?? null);
       setStepIndex(data.stepIndex ?? 0);
+      const stageCapabilities = LearnerStageCapabilitiesSchema.safeParse(data.learnerStageCapabilities);
+      setLearnerStageCapabilities(stageCapabilities.success ? stageCapabilities.data : null);
       setStars(data.shellState?.stars ?? 0);
       setMasteryStart(data.shellState?.masteryStart ?? 50);
       setMasteryEst(data.shellState?.masteryEst ?? data.shellState?.masteryStart ?? 50);
@@ -2207,6 +2233,7 @@ export function useLessonSession(options: {
    * instead of flashing the saving state.
    */
   const finishLesson = React.useCallback((sid: string, opts?: { background?: boolean }): Promise<void> => {
+    const scope = authorityScope.current;
     if (!opts?.background) setStatus("saving");
     if (completionInFlightRef.current) return completionInFlightRef.current;
     const run = (async () => {
@@ -2228,6 +2255,7 @@ export function useLessonSession(options: {
       if (opts?.background) setCompletionSync((prev) => (prev && prev.sessionId === sid ? { ...prev, inFlight: true } : prev));
       else setCompletionSync(null);
       const done = await completeLessonShellSession(sid).catch(() => null);
+      if (scope !== authorityScope.current) return;
       if (done && done.status === "success" && done.data) {
         // The server's summary IS the confirmation: only now the celebration.
         setSummary(done.data.summary);
@@ -2412,8 +2440,17 @@ export function useLessonSession(options: {
     setStepIndex(nextIndex);
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
 
+  const pendingAttemptCommandId = React.useCallback(async (response: Record<string, unknown>) => {
+    const scope = authorityScope.current;
+    if (!sessionId || !step) return null;
+    const pending = pendingAttemptRef.current ?? await pendingStoreRef.current.read(sessionId);
+    if (scope !== authorityScope.current) return null;
+    return pending?.stepId === step.id && pending.input === canonicalAnswerInput({ stepId: step.id, response }) ? pending.clientEventId : null;
+  }, [sessionId, step]);
+
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding; commandId?: string; commandPins?: AnswerRequest["pins"] }) => {
+      const scope = authorityScope.current;
       // Fix 7: consumed on entry whatever happens next, so the mark never
       // leaks onto a later send.
       const hookResend = hookResendRef.current;
@@ -2449,7 +2486,7 @@ export function useLessonSession(options: {
         const clientEventId =
           pendingAttempt && pendingAttempt.stepId === step.id && pendingAttempt.input === input
             ? pendingAttempt.clientEventId
-            : eid();
+            : opts?.commandId ?? eid();
         // D01 §1 (fix 6): the request metadata rides on the record (not on
         // the key's binding) so a fresh instance can resend the SAME attempt
         // by itself after a tab restore / app restart.
@@ -2508,9 +2545,10 @@ export function useLessonSession(options: {
           ...(opts?.domainResponse ? { domainResponse: opts.domainResponse } : {}),
           // Pin the support plan the learner was actually rendering, so a
           // mid-session profile change is attributed, never back-applied.
-          ...(supportsRef.current ? { pins: { supportsRevision: supportsRef.current.revision } } : {}),
+          ...(opts?.commandPins ? { pins: opts.commandPins } : supportsRef.current ? { pins: { supportsRevision: supportsRef.current.revision } } : {}),
           ...(opts?.taskBinding ? { taskBinding: opts.taskBinding } : {}),
         });
+        if (scope !== authorityScope.current) return answerNotSent("no_session");
         if (result.status !== "success" || !result.data) {
           // D01 §1 (fix 4): the learner discarded THIS attempt while it was
           // on the wire ("Change my answer" during the reconnect resend) and
@@ -2571,9 +2609,10 @@ export function useLessonSession(options: {
           // the work as awaiting verification, never as a win.
           return null;
         }
+        const verdict: AnswerResponse = result.data;
+        if (opts?.commandId) stageAttemptReceipt({ commandId: opts.commandId, ref: { sessionId, problemId: step.id, revision: opts.commandPins?.planVersion ?? 0 } }, verdict);
         pendingAttemptRef.current = null;
         void writePendingAttemptSafely(pendingStoreRef.current, sessionId, null);
-        const verdict: AnswerResponse = result.data;
         const interpretation = verdict.responseInterpretation;
         const uninterpretableNumber =
           interpretation?.version === "numeric-interpretation/v1" &&
@@ -2747,6 +2786,7 @@ export function useLessonSession(options: {
   // as awaiting on prepare/resume (`attemptResendTick`) — the hook may have
   // mounted online, so no flip would otherwise keep the card's promise.
   React.useEffect(() => {
+    if (presentationOwned.current) return;
     if (!online) return;
     const sync = attemptSyncRef.current;
     const resendable =
@@ -3237,6 +3277,7 @@ export function useLessonSession(options: {
 
   return {
     ...representationActions,
+    learnerStageCapabilities,
     status,
     systemState,
     placementDeferral,
@@ -3316,6 +3357,7 @@ export function useLessonSession(options: {
     agentEndEarlyOffer,
     agentSurface,
     start,
+    pendingAttemptCommandId,
     answer,
     setResponseMethod,
     next,

@@ -99,6 +99,7 @@ import {
   planContinuation,
   HOMEWORK_TEMPLATE,
   projectLessonForClient,
+  LEARNER_STAGE_CAPABILITIES,
   projectStepsForClient,
   projectSummaryForAudience,
   recordHint,
@@ -1794,6 +1795,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // Honest language state on EVERY outcome: what the learner should be
         // taught in, what we could actually serve, and whether those differ.
         languageState,
+        ...(status === "ready" && typeof extra?.planVersion === "number" ? { learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES } : {}),
         tutor: {
           slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
           color: identity.color, tint: identity.tint, border: identity.border,

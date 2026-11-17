@@ -19,7 +19,7 @@ import { isTaskSupportSchema, readAloudPermitted } from "@/lib/comprehension-lan
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
-import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { useLearnerStageSession as useLessonSession } from "@/lib/lesson-shell/useLearnerStageSession";
 import { getKLessonEligibility } from "@/lib/api/k-lessons";
 import { KStageNative } from "@mobile/components/kindergarten";
 import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
@@ -58,7 +58,9 @@ import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
-import { LearnerStageFrame } from "@mobile/components/learner-stage/LearnerStageFrame.native";
+import { LearnerStageHost, LearnerStageWorkspace } from "@mobile/components/learner-stage/LearnerStageHost.native";
+import { createNativeStageJournalStorage } from "@mobile/lib/stageJournalStorage";
+import * as StageCrypto from "expo-crypto";
 import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 import type { StagePreferences } from "../../../../packages/stage-ui/src/learner-stage-types";
@@ -271,7 +273,11 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       },
     };
   }, [learnerId, stageTutor, sessionMode]);
+  const stageJournalStorage = React.useMemo(() => stageEnabled ? createNativeStageJournalStorage(JSON.stringify([currentUser?.userId ?? "", currentUser?.tenantId, learnerId])) : undefined, [stageEnabled, currentUser?.tenantId, learnerId, currentUser?.userId]);
   const session = useLessonSession({
+    presentationEnabled: stageEnabled,
+    protectedJournalStorage: stageJournalStorage,
+    commandId: StageCrypto.randomUUID,
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
     mode: sessionMode,
@@ -306,7 +312,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     engagementLifecycleStore: chunkedSecureKeyValueStore,
     engagementLifecycleMaxEvents: 120,
     engagementLifecycleIsAccountActive: isDurableEngagementAccountActive,
-    engagementAccountId: currentDurableAccount() ?? "",
+    engagementAccountId: currentUser?.userId ?? "",
     engagementTenantId: currentUser?.tenantId,
   });
   const serverRealizedTeaching = Boolean(session.lesson?.teaching?.realization);
@@ -686,6 +692,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     </View>
   );
 
+  const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
   let body: React.ReactNode;
   let stageCoach: React.ReactNode = null;
   if (session.status === "loading") {
@@ -1086,7 +1093,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+      {session.stagePresentation?.eligible ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity
         key={step.id}
         step={step}
@@ -1136,7 +1143,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     // (the learner's retry or the reconnect's) is never a second assertive
     // "did not save" beside a card that says nothing.
     const attemptCardCoversFailure = !sceneOwnsAnswerFailure && session.attemptSync != null;
-    const feedback = (
+    const feedback = session.stagePresentation?.eligible ? null : (
       <>
         <AttemptSyncCard
           state={session.attemptSync}
@@ -1483,14 +1490,13 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {scratchSheet}
     </>
   );
-  const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
-  return stageEnabled && inLesson ? <LearnerStageFrame minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
+  return stageEnabled && inLesson ? <LearnerStageHost authority={session} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     prompt: <Text style={{ fontFamily: "DMSans_400Regular", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
     workspace: column,
     progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].ink, fontFamily: "DMSans_400Regular" }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
-    actions: <><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
+    actions: <><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
   }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}

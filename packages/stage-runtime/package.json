@@ -6,6 +6,11 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./learner": {
+      "types": "./dist/learner/index.d.ts",
+      "import": "./dist/learner/index.js",
+      "default": "./dist/learner/index.js"
+    },
     "./learner/today": {
       "types": "./dist/learner/today.d.ts",
       "import": "./dist/learner/today.js",

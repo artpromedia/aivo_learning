@@ -1,4 +1,18 @@
 {
+  "learnerStageRuntime": {
+    "submit": "내 답 확인하기",
+    "checking": "확인 중…",
+    "recover": "상태 확인",
+    "recovery": "답이 도착했을 수 있어요. 다시 시도하기 전에 상태를 확인하세요.",
+    "offline": "오프라인이에요. 학습 내용은 볼 수 있지만 답은 전송되지 않아요.",
+    "correct": "답을 확인했어요",
+    "retry": "다른 답을 골라 보세요",
+    "accepted-unscored": "답을 받았어요",
+    "unreadable": "읽을 수 없었어요. 학습 내용은 여기에 있어요.",
+    "park": "학습 내용을 유지하고 보기 변경",
+    "parked": "이전 학습 내용은 따로 보관돼요.",
+    "workspace": "답변 공간"
+  },
   "todayTasks": {
     "title": "오늘의 과제",
     "start": "시작",

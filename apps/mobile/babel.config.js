@@ -12,6 +12,7 @@ module.exports = function babelConfig(api) {
           alias: {
             "@aivo/tutor-surface-protocol": "../../packages/tutor-surface-protocol/src/index",
             "@aivo/stage-runtime/learner/today": "../../packages/stage-runtime/src/learner/today",
+            "@aivo/stage-runtime/learner": "../../packages/stage-runtime/src/learner/index",
             "@": "../../apps/web/src",
             "@messages": "../../apps/web/messages",
             "@assets": "../../apps/web/public/assets",

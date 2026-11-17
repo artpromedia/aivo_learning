@@ -227,6 +227,30 @@ describe("useLessonSession — applied switch_modality (auditory)", () => {
 });
 
 describe("useLessonSession — applied present_surface", () => {
+  it("exposes the existing operation only for the identical pending answer", async () => {
+    await mountAndPrepare();
+    let release!: (value: typeof correctVerdict) => void;
+    api.answerLessonShellStep.mockImplementation(() => new Promise((resolve) => { release = resolve; }));
+    let sending!: ReturnType<View["answer"]>;
+    await act(async () => {
+      sending = view.answer({ choiceIndex: 0 }, "tap");
+      await vi.waitFor(() => expect(api.answerLessonShellStep).toHaveBeenCalled());
+    });
+    const operation = api.answerLessonShellStep.mock.calls[0][1].clientEventId;
+    expect(await view.pendingAttemptCommandId({ choiceIndex: 0 })).toBe(operation);
+    expect(await view.pendingAttemptCommandId({ choiceIndex: 1 })).toBeNull();
+    await act(async () => { release(correctVerdict); await sending; });
+  });
+
+  it("does not install an unscoped pilot verdict into the legacy score or feedback", async () => {
+    await mountAndPrepare();
+    const mastery = view.masteryEst;
+    await act(async () => { await expect(view.answer({ choiceIndex: 0 }, "tap", { commandId: "pilot-operation" })).rejects.toThrow("conflict"); });
+    expect(view.awaitingNext).toBe(false);
+    expect(view.masteryEst).toBe(mastery);
+    expect(view.feedback).toBeNull();
+    expect(view.lastAnswer).toBeNull();
+  });
   const spec = { prompt: "Pick one", choices: [{ id: "a", label: "A" }] };
 
   it("sets view.agentSurface and announces through agentStatus; dismiss returns to the step", async () => {
@@ -236,7 +260,7 @@ describe("useLessonSession — applied present_surface", () => {
     await mountAndPrepare();
     await answerAndDeliverDecision();
 
-    expect(view.agentSurface).toEqual({ surfaceType: "choice_grid", spec });
+    expect(view.agentSurface).toEqual({ surfaceType: "choice_grid", spec, binding: { sessionId: view.sessionId, problemId: guided.id, revision: view.planVersion ?? 0 } });
     expect(view.agentStatus?.kind).toBe("present_surface");
 
     // "Back to my step": the same untouched step is back on stage.

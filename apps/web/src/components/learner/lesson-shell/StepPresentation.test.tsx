@@ -13,8 +13,7 @@
  *     pinned in lib/lesson-shell/__tests__/switchModalityAutoRead);
  *  4. one SR line per applied re-presentation: "Same idea, new way to try
  *     it: {modality}" (real en.json copy);
- *  5. an agent-presented surface replaces the STEP AREA only — the support
- *     toolbar stays.
+ *  5. an agent-presented surface retains the activity and support toolbar.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -263,7 +262,7 @@ describe("step presentation rendering (applied switch_modality)", () => {
     expect(host.textContent).toContain("Same idea, new way to try it: listening");
   });
 
-  it("an agent-presented surface replaces the step area only — the Support control stays", () => {
+  it("an agent-presented surface retains the mounted step and Support control", () => {
     render(
       makeView({
         agentSurface: {
@@ -273,8 +272,7 @@ describe("step presentation rendering (applied switch_modality)", () => {
       }),
     );
     expect(host.querySelector('[data-testid="domain-surface-slot"]')).toBeTruthy();
-    // The step's own activity is off stage while the surface is up…
-    expect(host.textContent).not.toContain(guided.prompt);
+    expect(host.textContent).toContain(guided.prompt);
     // …but the consolidated Support control (W2 §4.7 tray FAB) is untouched.
     expect(host.textContent).toContain("Support");
   });

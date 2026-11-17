@@ -1,4 +1,18 @@
 {
+  "learnerStageRuntime": {
+    "submit": "答えを確認する",
+    "checking": "確認中…",
+    "recover": "状況を確認",
+    "recovery": "答えは届いているかもしれません。もう一度試す前に状況を確認してください。",
+    "offline": "オフラインです。学習内容は確認できますが、答えは送信されません。",
+    "correct": "答えを確認しました",
+    "retry": "別の答えを試す",
+    "accepted-unscored": "答えを受け取りました",
+    "unreadable": "読み取れませんでした。学習内容はここに残っています。",
+    "park": "学習内容を残して表示を変える",
+    "parked": "前の学習内容は別に保存されています。",
+    "workspace": "解答スペース"
+  },
   "todayTasks": {
     "title": "今日のタスク",
     "start": "はじめる",

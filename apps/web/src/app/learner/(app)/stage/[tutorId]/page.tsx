@@ -6,7 +6,7 @@ import { getCurrentUser, getSession } from "@/lib/auth/session";
 import { getDb } from "@/server/db/client";
 import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync";
-import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShellClient";
+import { LearnerStageHost } from "@/components/learner/stage/LearnerStageHost";
 import { KStageClient } from "@/components/learner/kindergarten/KStageClient";
 import { KStageSwitch } from "@/components/learner/kindergarten/KStageSwitch";
 import { isPlainLessonEntry } from "@/components/learner/kindergarten/stageRouting";
@@ -61,7 +61,7 @@ export default async function TutorStagePage({
   const openTopic = typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined;
   const targetGraphSkillId = typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined;
   const lessonShell = (
-    <LessonShellClient
+    <LearnerStageHost
       learnerStageV1={await learnerStageEnabled(session)}
       learnerId={user.id}
       scoringActor={user.tenantId && session ? { actorId: session.impersonator?.userId ?? session.userId, actorRole: user.role, tenantId: user.tenantId } : undefined}
