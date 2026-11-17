@@ -32,6 +32,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/stage-engine": "workspace:*",
+    "@aivo/scratch-pad": "workspace:*",
     "@aivo/tutor-surface-protocol": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",

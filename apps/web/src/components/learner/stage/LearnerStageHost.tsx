@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
+import { stageDraftEvidence, type LearnerStageExtensionSlots } from "@aivo/stage-runtime/learner";
 import { LessonShellClient, type LessonShellClientProps } from "../lesson-shell/LessonShellClient";
 import type { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { useLearnerStageSession } from "@/lib/lesson-shell/useLearnerStageSession";
@@ -24,12 +24,12 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const snapshot = state.snapshot;
   const pending = !!state.pending;
   const next = !!state.outcome?.advance;
-  const choice = state.draft?.kind === "selection" ? state.draft.ids[0] : undefined;
+  const ready = snapshot ? !!stageDraftEvidence(snapshot.workspace, state.draft) && !state.interactions.length : false;
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
   const coach = extensions.coach?.(context);
   return <LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot?.prompt.map((cue) => cue.text).join(" ") ?? frame.slots.prompt,
     coach: pending || state.interactions.length || !(frame.slots.coach || coach) ? null : <>{frame.slots.coach}{coach}</>,
-    actions: <><div className={styles.tools}>{frame.slots.actions}</div><StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={!next && (!choice || !authority.online)} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
+    actions: <><div className={styles.tools}>{frame.slots.actions}</div><StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={!next && (!ready || !authority.online)} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
   }} />;
 }

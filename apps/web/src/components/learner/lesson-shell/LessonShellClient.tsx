@@ -75,6 +75,7 @@ import { StepVisualView } from "./StepVisualView";
 import { WorkedModelView } from "./WorkedModelView";
 import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
+import { StageScratchpad } from "../stage/StageScratchpad";
 import { SupportTray } from "./SupportTray";
 import { RepresentationControls } from "./RepresentationControls";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
@@ -1170,7 +1171,7 @@ export function LessonShellClient({
         {accessBarrierKeys.length > 0 && <AccessBarrierNotice supportKeys={accessBarrierKeys} supports={view.supports} />}
         {/* D02/D03: the step's versioned domain activity (registry-keyed,
             honest "general practice" note for an unknown schema). */}
-        {step.domainTask ? (
+        {step.domainTask && !view.stagePresentation?.eligible ? (
           <DomainTaskPanel
             step={step}
             register={presentationHandle.ageBand ?? registerFallbackForContentBand("k5")}
@@ -1388,7 +1389,7 @@ export function LessonShellClient({
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{view.awaitingNext && !view.stagePresentation?.eligible && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
@@ -1573,7 +1574,8 @@ export function LessonShellClient({
         onChoose={(method) => void view.setResponseMethod(method)}
       />
 
-      {scratchOpen && view.sessionId && (
+      {stageEnabled && view.sessionId && <StageScratchpad key={JSON.stringify([scoringActor?.actorId, scoringActor?.actorRole, scoringActor?.tenantId, learnerId, view.sessionId, step.id])} open={scratchOpen} onClose={() => setScratchOpen(false)} preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, dir: locale === "ar" ? "rtl" : "ltr" }} />}
+      {!stageEnabled && scratchOpen && view.sessionId && (
         <ScratchpadOverlay
           sessionId={view.sessionId}
           reducedMotion={reducedMotion}

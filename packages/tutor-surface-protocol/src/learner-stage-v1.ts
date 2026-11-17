@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SpatialSceneSchema } from "./learner-input.js";
 
 const id = z.string().min(1).max(160).regex(/^[A-Za-z0-9_.:-]+$/);
 const text = z.string().min(1).max(8000).refine((value) => !/<\/?[a-z!]|javascript:|data:|<svg/i.test(value), "plain text required");
@@ -28,14 +29,14 @@ export const WorkspaceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("choices"), surfaceId: id, options: z.array(z.object({ id, label: text }).strict()).min(2).max(32) }).strict(),
   z.object({ kind: z.literal("text"), surfaceId: id, maxLength: z.number().int().positive().max(8000), purpose: z.enum(["answer", "reflection"]) }).strict(),
   z.object({ kind: z.literal("instruction"), surfaceId: id }).strict(),
-  z.object({ kind: z.literal("fraction-bar"), surfaceId: id, wholeId: id, divisions: z.array(z.number().int().positive().max(100)).min(1).max(32), transferKey: id }).strict(),
-  z.object({ kind: z.literal("spatial"), surfaceId: id, sceneId: id, transferKey: id }).strict(),
+  z.object({ kind: z.literal("fraction-bar"), surfaceId: id, wholeId: id, divisions: z.array(z.number().int().positive().max(100)).min(1).max(32), transferKey: id, scene: SpatialSceneSchema.optional() }).strict(),
+  z.object({ kind: z.literal("spatial"), surfaceId: id, sceneId: id, transferKey: id, scene: SpatialSceneSchema.optional() }).strict(),
   z.object({ kind: z.literal("ink"), surfaceId: id, templateId: id, purpose: z.enum(["scratch", "answer"]) }).strict(),
   z.object({ kind: z.literal("speech"), surfaceId: id, audioPolicy: z.enum(["permitted", "alternative-required"]), alternateSurfaceId: id.optional() }).strict(),
   z.object({ kind: z.literal("registered-studio"), surfaceId: id, rendererKey: id, rendererVersion: z.number().int().positive().max(1000) }).strict(),
 ]);
 export const SemanticOperationSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("place"), objectId: id, targetId: id, x: point.optional(), y: point.optional() }).strict(),
+  z.object({ kind: z.literal("place"), objectId: id, targetId: id, x: point.optional(), y: point.optional(), operationId: id.optional() }).strict(),
   z.object({ kind: z.literal("remove"), objectId: id }).strict(),
   z.object({ kind: z.literal("order"), objectIds: z.array(id).max(128) }).strict(),
   z.object({ kind: z.literal("set-value"), objectId: id, value: z.number().finite().min(-1000000).max(1000000) }).strict(),
@@ -45,14 +46,14 @@ const digest = z.string().regex(/^[a-f0-9]{64}$/);
 export const AttemptEvidenceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("selection"), surfaceId: id, ids: z.array(id).min(1).max(32) }).strict(),
   z.object({ kind: z.literal("text"), surfaceId: id, value: z.string().max(8000) }).strict(),
-  z.object({ kind: z.literal("manipulation"), surfaceId: id, operations }).strict(),
+  z.object({ kind: z.literal("manipulation"), surfaceId: id, operations, answerText: z.string().max(400).optional() }).strict(),
   z.object({ kind: z.literal("ink-ref"), surfaceId: id, attemptId: id, digest }).strict(),
   z.object({ kind: z.literal("voice-ref"), surfaceId: id, attemptId: id, digest }).strict(),
 ]);
 export const WorkspaceDraftSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("selection"), surfaceId: id, ids: z.array(id).max(32) }).strict(),
   z.object({ kind: z.literal("text"), surfaceId: id, value: z.string().max(8000) }).strict(),
-  z.object({ kind: z.literal("spatial"), surfaceId: id, operations }).strict(),
+  z.object({ kind: z.literal("spatial"), surfaceId: id, operations, answerText: z.string().max(400).optional() }).strict(),
   z.object({ kind: z.literal("ink"), surfaceId: id, purpose: z.enum(["scratch", "answer"]), attemptId: id, digest }).strict(),
   z.object({ kind: z.literal("speech"), surfaceId: id, attemptId: id, digest }).strict(),
   z.object({ kind: z.literal("registered-studio"), surfaceId: id, rendererKey: id, operations }).strict(),
@@ -62,6 +63,7 @@ export const LearnerStageCapabilitiesSchema = z.object({
   inputKinds: z.array(z.enum(["selection", "text", "manipulation", "ink-ref", "voice-ref"])).max(5),
   responseModes: z.array(z.enum(["tap", "type", "pen", "voice", "aac", "switch", "partner", "look"])).max(8),
   scopedAttemptReceipts: z.boolean(), scopedCompletionReceipts: z.boolean(),
+  spatialWorkspaceV1: z.boolean().optional(),
 }).strict();
 export const LearnerSnapshotV1Schema = z.object({
   version: z.literal(1), ref: LessonRefSchema, position: z.number().int().nonnegative().max(10000), skillId: id,
