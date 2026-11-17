@@ -682,7 +682,7 @@ function LessonTutorStage() {
   );
 
   let body: React.ReactNode;
-  let stageCoach: React.ReactNode = header;
+  let stageCoach: React.ReactNode = null;
   if (session.status === "loading") {
     body = (
       <View style={s.gate}>
@@ -1238,7 +1238,7 @@ function LessonTutorStage() {
         onKeepGoing={agentOffer === "break" ? session.declineAgentBreak : session.declineAgentEndEarly}
       />
     ) : null;
-    stageCoach = <>{header}<LessonLiveRail step={session.step} lesson={session.lesson} tutor={shellTutor} renderProfile={session.renderProfile} aacSlot={aacStrip} /></>;
+    stageCoach = <LessonLiveRail step={session.step} lesson={session.lesson} tutor={shellTutor} renderProfile={session.renderProfile} aacSlot={aacStrip} />;
     body = (
       <View style={[s.composition, stageEnabled || compact ? s.compositionCompact : s.compositionWide]}>
         {!stageEnabled && <View
@@ -1479,12 +1479,13 @@ function LessonTutorStage() {
     </>
   );
   const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
-  return stageEnabled && inLesson ? <LearnerStageFrame preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
+  return stageEnabled && inLesson ? <LearnerStageFrame minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     prompt: <Text style={{ fontFamily: "DMSans_400Regular", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
     workspace: column,
+    progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].ink, fontFamily: "DMSans_400Regular" }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
-    actions: <><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}</>,
+    actions: <><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
   }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}

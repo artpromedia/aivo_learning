@@ -47,7 +47,11 @@ export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget =
       style={{ "--stage-access-target": `${minimumTarget}px`, "--stage-workspace": `${T.geometry.workspacePercent}fr`, "--stage-coach": `${T.geometry.coachPercent}fr` } as React.CSSProperties}>
       <header className={styles.header}>
         <div className={styles.exit}>{slots.exit}</div>
-        <div id="learner-stage-prompt" className={styles.prompt}>{slots.prompt}</div>
+        <details className={styles.prompt}>
+          <summary id="learner-stage-prompt">{slots.prompt}</summary>
+          <div className={styles.fullPrompt} tabIndex={0}>{slots.prompt}</div>
+        </details>
+        {slots.progress != null && <div className={styles.progress}>{slots.progress}</div>}
       </header>
       <div className={styles.board}>
         <div className={styles.workspace} tabIndex={0}>{slots.workspace}</div>

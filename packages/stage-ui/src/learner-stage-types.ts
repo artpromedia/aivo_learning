@@ -6,7 +6,7 @@ export type StagePreferences = Readonly<{
   soundEnabled: boolean; hapticsEnabled: boolean; dir: "ltr" | "rtl";
 }>;
 export type FrameSlots<Node> = Readonly<{
-  prompt: Node; workspace: Node; coach?: Node; actions: Node; exit: Node;
+  prompt: Node; workspace: Node; coach?: Node; actions: Node; exit: Node; progress?: Node;
 }>;
 export type FrameEvent =
   | { type: "EXIT_REQUESTED" }

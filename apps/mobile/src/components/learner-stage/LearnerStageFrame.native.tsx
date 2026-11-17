@@ -1,13 +1,15 @@
 import * as React from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import type { FrameMode, FrameProps } from "../../../../../packages/stage-ui/src/learner-stage-types";
 import { StageLayoutContext } from "./StageLayoutContext";
+import { C, RADIUS } from "@mobile/theme";
 
-export function LearnerStageFrame({ slots, preferences, onEvent }: FrameProps<React.ReactNode>) {
+export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget = 0 }: FrameProps<React.ReactNode> & { minimumTarget?: number }) {
   const { width, height, fontScale } = useWindowDimensions();
   const setStageOnly = React.useContext(StageLayoutContext);
+  const [promptExpanded, setPromptExpanded] = React.useState(false);
   React.useEffect(() => { setStageOnly(true); return () => setStageOnly(false); }, [setStageOnly]);
   const insets = React.useContext(SafeAreaInsetsContext);
   const mode: FrameMode = fontScale >= 2 || height < 400 ? "reflow"
@@ -15,17 +17,19 @@ export function LearnerStageFrame({ slots, preferences, onEvent }: FrameProps<Re
   const palette = T.themes[preferences.theme];
   React.useEffect(() => { onEvent({ type: "LOCAL_LAYOUT_CHANGED", mode }); }, [mode, onEvent]);
   const inset = mode === "landscape" ? T.geometry.inset : T.geometry.compactInset;
-  const panel = { backgroundColor: palette.card, borderColor: palette.border, borderWidth: 1, padding: T.geometry.gap };
+  const panel = { backgroundColor: palette.card, borderColor: preferences.theme === "high-contrast" ? palette.border : C.divider, borderWidth: 1, borderRadius: RADIUS.card, padding: T.geometry.gap };
   return <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1, minHeight: 0 }}>
     <View testID="learner-stage-frame"
     style={{ flex: 1, minHeight: 0, backgroundColor: palette.background, padding: inset,
       paddingTop: Math.max(inset, insets?.top ?? 0), paddingBottom: Math.max(inset, insets?.bottom ?? 0),
       paddingLeft: Math.max(inset, insets?.left ?? 0), paddingRight: Math.max(inset, insets?.right ?? 0),
       gap: T.geometry.gap, direction: preferences.dir }}>
-    <View style={{ flexDirection: "row", minHeight: T.geometry.header, maxHeight: "30%", backgroundColor: palette.card, gap: T.geometry.gap }}>
+    <View style={{ flexDirection: "row", alignItems: "center", minHeight: T.geometry.header, backgroundColor: palette.card, borderRadius: RADIUS.card, gap: T.geometry.gap }}>
       {slots.exit}
-      <ScrollView style={{ flex: 1 }} accessibilityRole="header">{slots.prompt}</ScrollView>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: promptExpanded }} onPress={() => setPromptExpanded((value) => !value)} style={{ flex: 1, minWidth: Math.max(T.geometry.target, minimumTarget), minHeight: Math.max(T.geometry.target, minimumTarget), justifyContent: "center" }}><Text numberOfLines={1}>{slots.prompt}</Text></Pressable>
+      {slots.progress}
     </View>
+    {promptExpanded && <ScrollView style={{ flexGrow: 0, maxHeight: "30%", backgroundColor: palette.card }}>{slots.prompt}</ScrollView>}
     <View style={{ flex: 1, minHeight: 0, flexDirection: mode === "landscape" ? "row" : "column", gap: T.geometry.gap }}>
       <ScrollView testID="learner-stage-workspace" keyboardShouldPersistTaps="handled" style={{ ...panel, flex: mode === "landscape" && slots.coach ? T.geometry.workspacePercent : 1 }}>{slots.workspace}</ScrollView>
       {slots.coach != null && <ScrollView style={{ ...panel, flex: mode === "landscape" ? T.geometry.coachPercent : 1 }}>{slots.coach}</ScrollView>}

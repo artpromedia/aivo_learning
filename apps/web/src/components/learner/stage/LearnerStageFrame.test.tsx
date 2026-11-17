@@ -22,7 +22,9 @@ describe("LearnerStageFrame", () => {
     const frame = host.querySelector("section")!;
     expect(frame.dir).toBe("rtl");
     expect(frame.getAttribute("aria-labelledby")).toBe("learner-stage-prompt");
-    expect(frame.querySelector("header")!.textContent).toBe("Exitمرحبا");
+    expect(frame.querySelector("header button")!.textContent).toBe("Exit");
+    expect(frame.querySelector("summary")!.textContent).toBe("مرحبا");
+    expect(frame.querySelector("details")!.open).toBe(false);
     expect(frame.querySelector("aside")!.textContent).toBe("Coach");
     expect(frame.querySelector("footer")!.textContent).toBe("Next");
     expect(document.documentElement.style.overflow).toBe("hidden");
@@ -32,6 +34,16 @@ describe("LearnerStageFrame", () => {
       slots={{ prompt: "", workspace: null, exit: <button>Exit</button>, actions: <button>Retry</button> }} />));
     expect(host.querySelector("aside")).toBeNull();
     expect(host.querySelectorAll("button")).toHaveLength(2);
+  });
+  it("places progress in the same header and exposes the full prompt on disclosure", async () => {
+    await act(async () => root.render(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
+      slots={{ prompt: "A complete long prompt", progress: "2 / 11", workspace: null, exit: <button>Exit</button>, actions: null }} />));
+    expect(host.querySelector("header")!.textContent).toContain("2 / 11");
+    const disclosure = host.querySelector("details")!;
+    await act(async () => disclosure.querySelector("summary")!.click());
+    expect(disclosure.open).toBe(true);
+    expect(disclosure.querySelector("div")!.textContent).toBe("A complete long prompt");
+    expect(host.querySelector("aside")).toBeNull();
   });
   it("ignores an identical in-flight activation without blocking exit", async () => {
     let resolve!: () => void;
