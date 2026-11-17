@@ -14,6 +14,7 @@
     "workspace": "Espace de réponse"
   },
   "todayTasks": {
+    "greeting": "Bonjour",
     "title": "Les tâches du jour",
     "start": "Commencer",
     "resume": "Continuer",

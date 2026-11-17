@@ -14,6 +14,7 @@
     "workspace": "مساحة الإجابة"
   },
   "todayTasks": {
+    "greeting": "مرحبًا",
     "title": "مهام اليوم",
     "start": "ابدأ",
     "resume": "متابعة",

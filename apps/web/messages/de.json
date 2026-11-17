@@ -14,6 +14,7 @@
     "workspace": "Antwortbereich"
   },
   "todayTasks": {
+    "greeting": "Hallo",
     "title": "Aufgaben für heute",
     "start": "Starten",
     "resume": "Weiter",

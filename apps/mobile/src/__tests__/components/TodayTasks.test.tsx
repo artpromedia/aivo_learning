@@ -8,6 +8,19 @@ import { todayFixture } from "./TodayTasks.fixture";
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key, useLocale: () => ({ locale: "en" }) }));
 const props = () => ({ vm: todayFixture, choices: {}, onActivate: jest.fn(), onRefresh: jest.fn(), onChoose: jest.fn(), onRetrySync: jest.fn(), onNavigate: jest.fn() });
 
+test("native shows two picture cards, a civil date and preserves further tasks in disclosure", async () => {
+  const task = todayFixture.additional[0];
+  const view = render(<TodayTasks {...props()} vm={{ ...todayFixture, availability: "partial", additional: [task, { ...task, id: "second", title: "Second task" }, { ...task, id: "third", title: "Third task" }] }} />);
+  expect(view.getByText("Monday, November 16")).toBeTruthy();
+  expect(view.getByText(todayFixture.primary!.title)).toBeTruthy();
+  expect(view.getByText("Second task")).toBeTruthy();
+  expect(view.queryByText("Third task")).toBeNull();
+  await act(async () => fireEvent.press(view.getByTestId("today-more")));
+  expect(view.getByText("Third task")).toBeTruthy();
+  view.rerender(<TodayTasks {...props()} vm={{ ...todayFixture, civilDay: null }} />);
+  expect(view.queryByText("Monday, November 16")).toBeNull();
+});
+
 test("native preserves cache provenance during measured refresh and never calls it empty", () => {
   const view = render(<TodayTasks {...props()} vm={{ ...todayFixture, availability: "cached" }} pending />);
   expect(view.getByText("cached pending")).toBeTruthy();
@@ -35,6 +48,7 @@ test("native keeps school work accessible and honors the selected 96dp minimum",
   const input = props();
   const view = render(<TodayTasks {...input} minimumTarget={96} pictureFirst />);
   expect(StyleSheet.flatten(view.getByTestId("today-start-resume-nova").props.style).minHeight).toBe(96);
+  expect(view.queryByTestId("today-start-assignment-1")).toBeNull();
   await act(async () => fireEvent.press(view.getByTestId("today-more")));
   expect(view.getByTestId("today-more").props.accessibilityState.expanded).toBe(true);
   await act(async () => fireEvent.press(view.getByTestId("today-start-assignment-1")));

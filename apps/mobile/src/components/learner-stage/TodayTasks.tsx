@@ -7,7 +7,7 @@ import type { TodayTasksProps } from "@/lib/today-task-props";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { RADIUS, FONT } from "@mobile/theme";
 import { speak } from "@mobile/speak";
-import { TutorTileBox } from "@mobile/components/TutorTile";
+import { TodayTutorArt } from "./TodayTutorArt";
 import { Icon } from "@mobile/icons";
 import { StageAction } from "./StageAction.native";
 
@@ -20,6 +20,8 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const insets = React.useContext(SafeAreaInsetsContext);
   const palette = T.themes[theme];
   const primary = vm?.primary;
+  const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
+  const artwork = (task: TodayTask, size: number) => "tutorId" in task.target ? <TodayTutorArt tutorId={task.target.tutorId} size={size} /> : <Icon name={task.target.kind === "calm" ? "calm" : "resources"} size={size} color={palette.ink} />;
   const preferences = { theme, band: "middle" as const, reducedMotion: true, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: locale === "ar" ? "rtl" as const : "ltr" as const };
   const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
   const canStart = (task: TodayTask) => (task.state === "ready" || task.state === "in-progress") && vm?.availability !== "cached" && vm?.availability !== "unavailable";
@@ -29,22 +31,23 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     {!(choices[task.id]?.length) && button({ testID: `today-choice-retry-${task.id}` }, t("retry"), onRefresh)}
   </View> : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} preferences={preferences} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
   const text = { color: palette.ink, fontFamily: FONT.body, fontSize: T.type.control, lineHeight: T.type.controlLine };
-  const panel = { backgroundColor: palette.card, borderColor: palette.border, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
+  const panel = { backgroundColor: palette.card, borderColor: theme === "high-contrast" ? palette.ink : `${palette.ink}2e`, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
   const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"))}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
   return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
     <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
-      <Text accessibilityRole="header" style={{ ...text, flex: 1, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>
+      <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...text, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}</View>
       {button({ testID: "today-replay" }, t("replay"), () => speak(primary?.title ?? t("title")))}
     </View>
-    {(failure || pending || workAttention || vm?.availability === "partial" || vm?.availability === "cached") && <Text style={text} accessibilityLiveRegion="polite">{failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : ""}{pending && !failure ? ` ${t("pending")}` : ""}{workAttention ? ` ${t("workStatus")}` : ""}</Text>}
-    {primary ? <View testID="today-primary" style={{ ...panel, minHeight: 200, ...(width >= 768 ? { maxHeight: 264 } : {}) }}>
-      <ScrollView style={{ flexShrink: 1 }}><View style={{ flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
-        {"tutorId" in primary.target ? <TutorTileBox tutorKey={primary.target.tutorId} size={80} /> : <Icon name="book" size={64} color={palette.ink} />}
-        {!pictureFirst && <Text accessibilityRole="header" style={{ ...text, flex: 1, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text>}
-      </View></ScrollView>
+    {primary ? <View testID="today-primary" style={panel}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
+        <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst ? 96 : width >= 768 ? 128 : 112)}</View>
+        {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}>{primary.target.kind === "resume" && <Text style={{ ...text, alignSelf: "flex-start", backgroundColor: palette.background, padding: T.geometry.compactInset, borderRadius: RADIUS.card }}>{t("resume")}</Text>}<Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
+      </View>
       {action(primary, true)}
     </View> : <View style={{ ...panel, minHeight: 200 }}><Text style={text}>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</Text>{(retryShown || !loading || pending) && button({ testID: "today-refresh" }, t("retry"), () => { setRetryShown(true); onRefresh(); }, true)}</View>}
+    {!pictureFirst && !!vm?.additional.length && <View style={{ flexDirection: "row", gap: T.geometry.gap }}>{vm.additional.slice(0, 2).map((task) => <View key={task.id} style={{ ...panel, flex: 1, minWidth: 0, padding: T.geometry.compactInset }}><View style={{ alignItems: "center", backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(task, 80)}</View><Text accessibilityRole="header" style={{ ...text, flex: 1 }}>{task.title}</Text>{action(task)}</View>)}{vm.additional.length === 1 && <View style={{ flex: 1 }} />}</View>}
+    {(failure || pending || workAttention || vm?.availability === "partial" || vm?.availability === "cached") && <Text style={text} accessibilityLiveRegion="polite">{failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : ""}{pending && !failure ? ` ${t("pending")}` : ""}{workAttention ? ` ${t("workStatus")}` : ""}</Text>}
     {failure && primary ? button({ testID: "today-recover" }, t("retry"), onRefresh) : null}
     {syncPending && <View style={{ gap: T.geometry.gap }}><Text style={text} accessibilityLiveRegion="polite">{t("sync")}</Text>{button({ testID: "today-sync" }, t("retry"), onRetrySync)}</View>}
     {width >= 768 && !pictureFirst ? nav : null}
@@ -52,7 +55,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     {more && <View accessibilityLabel={t("more")} style={{ gap: T.geometry.gap }}>
       {pictureFirst && primary && <Text style={text}>{primary.title}</Text>}
       {width < 768 || pictureFirst ? nav : null}
-      {(vm?.additional ?? []).map((task) => <View key={task.id} style={panel}><Text style={text}>{task.title}</Text>{action(task)}</View>)}
+      {(vm?.additional ?? []).slice(pictureFirst ? 0 : 2).map((task) => <View key={task.id} style={panel}><Text style={text}>{task.title}</Text>{action(task)}</View>)}
       {button({ testID: "today-browse" }, t("browse"), () => onNavigate("/learner/stages"))}
       {secondary}
     </View>}

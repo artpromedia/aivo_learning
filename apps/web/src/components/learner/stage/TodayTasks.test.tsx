@@ -36,14 +36,28 @@ describe("Today tasks", () => {
     expect(record).toHaveBeenCalledWith("plan-today-fixture", "resume-nova", "command-fixture");
     settle();
   });
-  it("keeps real required work in disclosure and uses the same versioned action", async () => {
+  it("shows two picture cards and keeps further work in disclosure with versioned actions", async () => {
     const input = props();
-    render(<TodayTasks {...input} />);
-    expect(screen.queryByText("Our class lesson")).toBeNull();
+    const task = todayFixture.additional[0];
+    render(<TodayTasks {...input} vm={{ ...todayFixture, additional: [task, { ...task, id: "second", title: "Second task" }, { ...task, id: "third", title: "Third task" }] }} />);
+    expect(screen.getByText("Our class lesson")).toBeTruthy();
+    expect(screen.getByText("Second task")).toBeTruthy();
+    expect(screen.queryByText("Third task")).toBeNull();
     await act(async () => fireEvent.click(screen.getByTestId("today-more")));
     expect(screen.getByTestId("today-more").getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Third task")).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByTestId("today-start-assignment-1")));
     expect(input.onActivate).toHaveBeenCalledWith(todayFixture.additional[0]);
+  });
+  it("uses the civil date, keeps task titles visible and places partial status after tasks", () => {
+    render(<TodayTasks {...props()} vm={{ ...todayFixture, availability: "partial" }} />);
+    expect(screen.getByText("Monday, November 16")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: todayFixture.primary!.title })).toBeTruthy();
+    expect(screen.getByTestId("today-primary").compareDocumentPosition(screen.getByText("partial")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  it("omits the date when absent rather than substituting the device's day", () => {
+    const view = render(<TodayTasks {...props()} vm={{ ...todayFixture, civilDay: null }} />);
+    expect(view.container.querySelector("time")).toBeNull();
   });
   it("has honest empty/error recovery without replacing the focused refresh control", async () => {
     const input = props();
@@ -66,5 +80,6 @@ describe("Today tasks", () => {
     render(<TodayTasks {...props()} minimumTarget={96} pictureFirst />);
     expect(screen.getByTestId("today-start-resume-nova").style.getPropertyValue("--stage-action-minimum")).toBe("96px");
     expect(screen.getByTestId("today-start-resume-nova").textContent).toBe("resume");
+    expect(screen.queryByTestId("today-start-assignment-1")).toBeNull();
   });
 });

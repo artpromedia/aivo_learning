@@ -14,6 +14,7 @@
     "workspace": "答题空间"
   },
   "todayTasks": {
+    "greeting": "你好",
     "title": "今天的任务",
     "start": "开始",
     "resume": "继续",
