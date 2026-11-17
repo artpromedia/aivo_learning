@@ -455,6 +455,10 @@
           "minCases": 1
         },
         {
+          "file": "test/recognition-stamps.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "test/revocation-tombstones.test.ts",
           "minCases": 6
         },
@@ -1262,6 +1266,10 @@
         {
           "file": "tests/lesson-shell-c03-probe-guided-brain-fold.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/learner-completion-recognition.test.ts",
+          "minCases": 5
         },
         {
           "file": "tests/lesson-shell-c03-probe-narrated-check-recheck.test.ts",
