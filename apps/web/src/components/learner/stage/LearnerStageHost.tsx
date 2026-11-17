@@ -74,7 +74,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
     void getStageSpeechCapabilities(controller.signal).then((value) => { if (!controller.signal.aborted) setCapabilities(value); });
     return () => controller.abort();
   }, [speechStep, consented]);
-  React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); }, [authority.online, media]);
+  React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); else media.capture.restore("offline"); }, [authority.online, media]);
   if (!presentation?.eligible || !supported) return <LearnerStageFrame {...frame} />;
   const { state } = presentation;
   const pending = !!state.pending || !!presentation.returning;

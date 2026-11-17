@@ -71,7 +71,7 @@ export function LearnerStageHost({ authority, extensions = {}, captureConsented 
     return () => { live = false; };
   }, [speechStep]);
   const consented = captureConsented || capabilities?.consented === true;
-  React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); }, [authority.online, media]);
+  React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); else media.capture.restore("offline"); }, [authority.online, media]);
   if (!presentation?.eligible || !supported) return <LearnerStageFrame {...frame} />;
   const { state } = presentation;
   const pending = !!state.pending || !!presentation.returning;

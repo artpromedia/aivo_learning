@@ -53,6 +53,8 @@ export interface StageCaptureController {
   /** Release a submission the authority refused, so the same receipt/key may be resent. */
   release(commandId: string): void;
   revoke(reason: CaptureReason): void;
+  /** Lift a transient revoke (e.g. offline) once its cause clears; any other unavailable reason stands. */
+  restore(reason: CaptureReason): void;
   reset(stage: StageIdentity | null): void;
   dispose(): void;
 }
@@ -134,6 +136,7 @@ export function createStageCapture({ port, clock, newCommandId, maxMs = SPEECH_C
     },
     release(commandId) { if (state.status === "submitted" && state.commandId === commandId) set({ status: "review" }, false); },
     revoke(reason) { abortActive(); set({ status: "unavailable", reason, receipt: null, transcript: null, commandId: null }); },
+    restore(reason) { if (state.status === "unavailable" && state.reason === reason) set({ status: "idle", reason: null }); },
     reset(stage) { if (sameStage(stage, state.stage)) return; abortActive(); state = { ...IDLE, stage }; listeners.forEach((listener) => listener()); },
     dispose() { abortActive(); unsubscribe(); state = IDLE; listeners.forEach((listener) => listener()); listeners.clear(); },
   };

@@ -35,4 +35,10 @@ describe("speech surface alternatives", () => {
     expect(reduceLearnerStage(state, { type: "ATTEMPT_SUBMITTED", ref, commandId: "y", evidence: { kind: "text", surfaceId: "say:speech", value: "   " } }).pending).toBeNull();
     expect(reduceLearnerStage(state, { type: "ATTEMPT_SUBMITTED", ref, commandId: "z", evidence: { kind: "text", surfaceId: "other", value: "hola" } }).pending).toBeNull();
   });
+  it("an offline blip before Submit leaves no recovery prompt; a pending command keeps it", () => {
+    const blip = reduceLearnerStage(reduceLearnerStage(ready(), { type: "INTERRUPTED", reason: "offline" }), { type: "RESUMED" });
+    expect(blip.recoveryAvailable).toBe(false);
+    const queued = reduceLearnerStage(ready(), { type: "ATTEMPT_SUBMITTED", ref, commandId: "c", evidence: { kind: "text", surfaceId: "say:speech", value: "hola" } });
+    expect(reduceLearnerStage(reduceLearnerStage(queued, { type: "INTERRUPTED", reason: "offline" }), { type: "RESUMED" }).recoveryAvailable).toBe(true);
+  });
 });

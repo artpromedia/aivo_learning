@@ -144,7 +144,8 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
     case "RECOVERY_TIMEOUT":
       return state.pending?.command.commandId === event.commandId ? { ...state, phase: "recovering", recoveryAvailable: true } : state;
     case "INTERRUPTED": return { ...state, phase: "paused", interruption: event.reason, recoveryAvailable: true };
-    case "RESUMED": return settlePatches({ ...state, phase: state.pending ? "recovering" : state.snapshot ? "working" : "loading", interruption: null });
+    // With nothing pending, nothing "may have arrived": an offline blip before Submit leaves no recovery prompt.
+    case "RESUMED": return settlePatches({ ...state, phase: state.pending ? "recovering" : state.snapshot ? "working" : "loading", interruption: null, recoveryAvailable: state.pending ? state.recoveryAvailable : false });
     default: { const exhaustive: never = event; return exhaustive; }
   }
 }
