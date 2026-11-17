@@ -38,7 +38,9 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
   latest.current = authority;
   const activeOwner = React.useRef(owner);
   activeOwner.current = owner;
-  const supportTiming = React.useMemo(() => options.presentationEnabled ? createLearnerSupportTiming() : undefined, [options.presentationEnabled, authority.sessionId, owner]);
+  const timingEnabled = React.useRef(!!options.presentationEnabled);
+  timingEnabled.current = !!options.presentationEnabled;
+  const supportTiming = React.useMemo(() => createLearnerSupportTiming(() => timingEnabled.current), [authority.sessionId, owner]);
   const controller = React.useMemo(() => createLearnerStageController(supportTiming), [authority.sessionId, owner, supportTiming]);
   const state = React.useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   type Bridge = { step: ClientStep; index: number; revision: number; insertedIds: string[]; returning: boolean; owner: string; sessionId: string };

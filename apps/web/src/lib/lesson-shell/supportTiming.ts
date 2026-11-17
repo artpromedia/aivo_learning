@@ -13,8 +13,8 @@ export function supportLatencyBucket(ms: number): string {
   return index < 0 ? "gte_5s" : buckets[index]!;
 }
 
-export function createLearnerSupportTiming() {
+export function createLearnerSupportTiming(enabled: () => boolean = () => true) {
   return createSupportTiming(() => typeof performance === "undefined" ? Date.now() : performance.now(), ({ phase, support, ms }) => {
-    trackLearnerEvent(names[phase], { support, latency: supportLatencyBucket(ms) });
+    if (enabled()) trackLearnerEvent(names[phase], { support, latency: supportLatencyBucket(ms) });
   });
 }

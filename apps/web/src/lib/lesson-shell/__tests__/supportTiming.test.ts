@@ -1,10 +1,27 @@
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { LEARNER_FRACTION_SNAPSHOT as snapshot, LEARNER_FRACTION_REPRESENTATION as representation } from "@aivo/tutor-surface-protocol";
 import { createLearnerStageController } from "@aivo/stage-runtime/learner";
 import { trackLearnerEvent, validateLearnerEventBatch } from "@/lib/learner-analytics";
 import { createLearnerSupportTiming, supportLatencyBucket } from "../supportTiming";
 
 vi.mock("@/lib/learner-analytics", async (original) => ({ ...await original(), trackLearnerEvent: vi.fn() }));
+beforeEach(() => vi.clearAllMocks());
+it("does not emit disabled-pilot timing while retaining the same observer", () => {
+  let enabled = true;
+  const timing = createLearnerSupportTiming(() => enabled);
+  const controller = createLearnerStageController(timing);
+  controller.dispatch({ type: "SNAPSHOT_RECEIVED", snapshot });
+  controller.dispatch({ type: "SUPPORT_REQUESTED", ref: snapshot.ref, commandId: "request", reason: "learner-help" });
+  controller.dispatch({ type: "COMMAND_STATUS_CHANGED", commandId: "request", status: "acknowledged" });
+  enabled = false;
+  controller.dispatch({ type: "PATCH_RECEIVED", patch: representation });
+  timing.visible(representation.patchId);
+  expect(trackLearnerEvent).not.toHaveBeenCalled();
+  enabled = true;
+  timing.announced(representation.patchId);
+  expect(trackLearnerEvent).toHaveBeenCalledTimes(1);
+  expect(trackLearnerEvent).toHaveBeenCalledWith("scaffold_first_step_announced", expect.objectContaining({ support: "representation" }));
+});
 it("uses the existing privacy-validated telemetry contract with only support kind and bucketed latency", () => {
   const timing = createLearnerSupportTiming();
   const controller = createLearnerStageController(timing);

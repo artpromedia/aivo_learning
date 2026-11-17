@@ -47,6 +47,19 @@ async function ready() {
   act(() => view.stagePresentation!.updateDraft({ kind: "selection", surfaceId: view.stagePresentation!.state.snapshot!.workspace.surfaceId, ids: ["option:0"] }));
   return mounted;
 }
+it("preserves the draft and attempt history across a presentation configuration refresh", async () => {
+  const mounted = await ready();
+  await act(async () => { await view.stagePresentation!.submit(); });
+  const before = view.stagePresentation!.state;
+  mounted.rerender(<Harness presentationEnabled={false} />);
+  expect(view.stagePresentation!.eligible).toBe(false);
+  expect(view.stagePresentation!.supportTiming).toBeUndefined();
+  mounted.rerender(<Harness />);
+  await waitFor(() => expect(view.stagePresentation!.eligible).toBe(true));
+  expect(view.stagePresentation!.state.draft).toEqual(before.draft);
+  expect(view.stagePresentation!.state.outcome).toEqual(before.outcome);
+  expect(view.stagePresentation!.state.receiptIds).toEqual(before.receiptIds);
+});
 it("keeps the installed pending store and reuses its operation before journaling twenty taps", async () => {
   vi.mocked(authority.pendingAttemptCommandId).mockResolvedValue("installed-operation");
   await ready();
