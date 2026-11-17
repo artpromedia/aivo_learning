@@ -15,13 +15,13 @@ export function useSpatialWorkspace(context: LearnerStageRenderContext, scene: S
   const [note, setNote] = React.useState("");
   const [rotation, setRotation] = React.useState(0);
   const [placement, setPlacement] = React.useState<{ id: string; object: string; target: string } | null>(null);
-  const history = React.useRef<Array<{ ink: InkDraft; operations: readonly SemanticOperation[]; answerText?: string }>>([]);
+  const history = React.useRef<Array<{ ink: InkDraft; operations: readonly SemanticOperation[]; answerText?: string; entry: string; note: string }>>([]);
   const active = React.useRef(new Map<string, StageIdentity>());
   const pendingLocal = React.useRef<Extract<WorkspaceDraft, { kind: "spatial" }> | null>(null);
   const [, redraw] = React.useReducer((n) => n + 1, 0);
   const draft = context.state.draft?.kind === "spatial" ? context.state.draft : null;
   const operations: readonly SemanticOperation[] = pendingLocal.current?.operations ?? draft?.operations ?? [];
-  const latest = React.useRef({ context, ink, operations, draft, snapshot }); latest.current = { context, ink, operations, draft: pendingLocal.current ?? draft, snapshot };
+  const latest = React.useRef({ context, ink, operations, draft, snapshot, entry, note }); latest.current = { context, ink, operations, draft: pendingLocal.current ?? draft, snapshot, entry, note };
   const cues = React.useMemo(() => createPlacementEffects({ announce() {}, ...context.spatialEffects?.port }, context.spatialEffects?.preferences ?? { audio: false, haptics: false, quiet: true, assistive: false }), [context.spatialEffects]);
   const identity = `${snapshot.ref.sessionId}:${snapshot.ref.problemId}:${snapshot.workspace.surfaceId}:${scene.sceneId}:${scene.objects.map((o) => o.id).join()}:${scene.targets.map((t) => t.id).join()}`;
   React.useEffect(() => {
@@ -34,7 +34,7 @@ export function useSpatialWorkspace(context: LearnerStageRenderContext, scene: S
       context.updateDraft(restored);
     }
   }, [context.state.interruption]);
-  const remember = () => { const c = latest.current; history.current.push({ ink: c.ink, operations: c.operations, answerText: c.draft?.answerText }); if (history.current.length > 100) history.current.shift(); };
+  const remember = () => { const c = latest.current; history.current.push({ ink: c.ink, operations: c.operations, answerText: c.draft?.answerText, entry: c.entry, note: c.note }); if (history.current.length > 100) history.current.shift(); };
   const update = (ops: readonly SemanticOperation[], answerText = latest.current.draft?.answerText) => {
     const c = latest.current;
     latest.current.operations = ops;
@@ -68,7 +68,7 @@ export function useSpatialWorkspace(context: LearnerStageRenderContext, scene: S
     ink, mode, setMode, writing, setWriting, selected, select, status, setStatus, placement, entry, setEntry, note, setNote, rotation, rotate: () => setRotation((n) => (n + 90) % 360), operations, start, finishInk, place,
     cancel(id: string) { const ref = active.current.get(id); if (!ref) return; active.current.delete(id); latest.current.context.dispatch({ type: "GESTURE_SETTLED", ref, gestureId: id, outcome: "cancelled" }); },
     done() { remember(); update(operations, entry.trim()); setWriting(false); setStatus("answerReady"); },
-    undo() { const previous = history.current.pop(); if (!previous) return; setInk(previous.ink); update(previous.operations, previous.answerText); setEntry(previous.answerText ?? ""); setStatus("undone"); },
+    undo() { const previous = history.current.pop(); if (!previous) return; setInk(previous.ink); update(previous.operations, previous.answerText); setEntry(previous.entry); setNote(previous.note); setStatus("undone"); },
     clear() { remember(); latest.current.ink = EMPTY_INK; setInk(EMPTY_INK); update([], ""); setEntry(""); setNote(""); select(null); setPlacement(null); setStatus("localOnly"); },
     canUndo: history.current.length > 0,
     enabled: !context.state.pending && !context.state.outcome?.advance && (!context.state.interruption || context.state.interruption === "offline"),
