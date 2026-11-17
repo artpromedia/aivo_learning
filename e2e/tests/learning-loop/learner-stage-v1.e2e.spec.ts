@@ -149,8 +149,8 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
     await page.goto(`${origin}/learner`);
     await expect(page.getByTestId("today-tasks")).toBeVisible({ timeout: 120_000 });
     const prepare = page.waitForResponse((response) => response.request().method() === "POST" && /lesson-shell\/prepare$/.test(new URL(response.url()).pathname));
-    await page.getByTestId("today-primary").getByRole("button").first().click();
-    await expect(page).toHaveURL(new RegExp(`/learner/stage/nova\\?.*resume=${sessionId}`));
+    await page.getByTestId(`today-start-${sessionId}`).click();
+    await expect(page).toHaveURL(new RegExp(`/learner/stage/nova\\?.*resume=${sessionId}`), { timeout: 120_000 });
     const response = await prepare;
     expect(response.request().postDataJSON()).toMatchObject({ tutorSlug: "nova", resumeSessionId: sessionId });
     const prepared = await response.json();
