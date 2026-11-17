@@ -6689,6 +6689,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/family/learners/{learnerId}/recognition/stamps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a preset encouragement stamp */
+        post: operations["sendLearnerRecognitionStamp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/family/learners/{learnerId}/recognition/stamp-targets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recent eligible completions for encouragement */
+        get: operations["getLearnerRecognitionStampTargets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/family/iep-goals": {
         parameters: {
             query?: never;
@@ -26455,8 +26489,206 @@ export interface operations {
                             [key: string]: unknown;
                         })[];
                         quietMode: boolean;
+                        collection: {
+                            cards: {
+                                cardId: string;
+                                catalogVersion: string;
+                                /** Format: uuid */
+                                completionId: string;
+                                /** Format: date-time */
+                                earnedAt: string;
+                            }[];
+                            avatarUnlocks: {
+                                unlockId: string;
+                                /** Format: uuid */
+                                completionId: string;
+                                /** Format: date-time */
+                                acquiredAt: string;
+                            }[];
+                            stamps: {
+                                /** Format: uuid */
+                                stampId: string;
+                                /** Format: uuid */
+                                completionId: string;
+                                /** @enum {string} */
+                                preset: "kept-going" | "used-a-strategy" | "great-effort" | "finished-practice";
+                                /** @enum {string} */
+                                senderRole: "family" | "teacher";
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                        };
                     } & {
                         [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    sendLearnerRecognitionStamp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    completionId: string;
+                    /** @enum {string} */
+                    preset: "kept-going" | "used-a-strategy" | "great-effort" | "finished-practice";
+                    /** Format: uuid */
+                    commandId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        stampId: string;
+                        /** Format: uuid */
+                        completionId: string;
+                        /** @enum {string} */
+                        preset: "kept-going" | "used-a-strategy" | "great-effort" | "finished-practice";
+                        /** @enum {string} */
+                        senderRole: "family" | "teacher";
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getLearnerRecognitionStampTargets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                learnerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        learnerId: string;
+                        targets: {
+                            /** Format: uuid */
+                            completionId: string;
+                            /** Format: uuid */
+                            sessionId: string;
+                            /** Format: date-time */
+                            grantedAt: string;
+                            alreadySent: boolean;
+                        }[];
                     };
                 };
             };

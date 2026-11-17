@@ -26,8 +26,9 @@
  * care-team link) applies, exactly like the rewards read this sits beside.
  */
 import { FastifyInstance } from "fastify";
-import { desc, eq } from "drizzle-orm";
-import { learnerAccessibilityPrefs, learnerBadges, learnerMilestones } from "@aivo/db";
+import { and, desc, eq } from "drizzle-orm";
+import { avatarInventory, learnerAccessibilityPrefs, learnerBadges, learnerKnowledgeCards, learnerMilestones, learnerRecognitionGrants, learnerRecognitionStamps } from "@aivo/db";
+import { KnowledgeCollectionSchema, StampDtoSchema } from "@aivo/tutor-surface-protocol";
 import {
   authenticateRequest,
   resolveLearnerRowId,
@@ -142,6 +143,34 @@ async function readQuietMode(db: any, learnerId: string): Promise<boolean> {
   return false;
 }
 
+export function stampDto(row: typeof learnerRecognitionStamps.$inferSelect) {
+  return StampDtoSchema.parse({
+    stampId: row.id, completionId: row.completionId, preset: row.preset,
+    senderRole: row.senderRole, createdAt: row.createdAt.toISOString(),
+  });
+}
+
+async function readCollection(db: any, learnerId: string) {
+  const cards = await db.select().from(learnerKnowledgeCards).where(eq(learnerKnowledgeCards.learnerId, learnerId)).orderBy(desc(learnerKnowledgeCards.earnedAt));
+  const inventory = await db.select().from(avatarInventory).where(and(
+    eq(avatarInventory.learnerId, learnerId), eq(avatarInventory.acquisitionSource, "recognition_tier"),
+  )).orderBy(desc(avatarInventory.purchasedAt));
+  const grants = await db.select().from(learnerRecognitionGrants).where(eq(learnerRecognitionGrants.learnerId, learnerId)).orderBy(desc(learnerRecognitionGrants.grantedAt));
+  const stamps = await db.select().from(learnerRecognitionStamps).where(eq(learnerRecognitionStamps.learnerId, learnerId)).orderBy(desc(learnerRecognitionStamps.createdAt));
+  const acquisitionTimes = new Map<string, string>(inventory.filter((item: any) => item.acquisitionCompletionId)
+    .map((item: any) => [item.acquisitionCompletionId, item.purchasedAt.toISOString()]));
+  return KnowledgeCollectionSchema.parse({
+    cards: cards.map((card: typeof learnerKnowledgeCards.$inferSelect) => ({
+      cardId: card.cardId, catalogVersion: card.catalogVersion, completionId: card.completionId, earnedAt: card.earnedAt.toISOString(),
+    })),
+    avatarUnlocks: grants.flatMap((grant: typeof learnerRecognitionGrants.$inferSelect) => {
+      const acquiredAt = acquisitionTimes.get(grant.completionId);
+      return acquiredAt ? grant.avatarUnlockIds.map((unlockId) => ({ unlockId, completionId: grant.completionId, acquiredAt })) : [];
+    }),
+    stamps: stamps.map(stampDto),
+  });
+}
+
 export async function registerRecognitionRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
@@ -186,6 +215,7 @@ export async function registerRecognitionRoutes(app: FastifyInstance) {
         learnerId,
         wins,
         quietMode: await readQuietMode(db, learnerId),
+        collection: await readCollection(db, learnerId),
       };
     },
   );

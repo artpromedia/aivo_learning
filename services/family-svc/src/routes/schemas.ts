@@ -1,3 +1,5 @@
+import { knowledgeCollectionResponseSchema } from "./recognition-schemas.js";
+
 /**
  * Per-route Fastify JSON Schema definitions for `family-svc`.
  *
@@ -2571,7 +2573,7 @@ export const getLearnersByLearnerIdRecognitionSchema = {
   response: {
     200: {
       type: "object",
-      required: ["learnerId", "wins", "quietMode"],
+      required: ["learnerId", "wins", "quietMode", "collection"],
       additionalProperties: true,
       properties: {
         learnerId: { type: "string" },
@@ -2601,6 +2603,7 @@ export const getLearnersByLearnerIdRecognitionSchema = {
           },
         },
         quietMode: { type: "boolean" },
+        collection: knowledgeCollectionResponseSchema,
       },
     },
     401: errorResponse,
