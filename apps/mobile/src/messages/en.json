@@ -1,4 +1,24 @@
 {
+  "learnerScaffold": {
+    "title": "A little help",
+    "help": "Help",
+    "approved": "A new support is ready.",
+    "checking": "Checking…",
+    "unavailable": "This support isn't available right now. Your answer is still here.",
+    "practiceOnly": "Practice only — required support is not yet available.",
+    "timeout": "The response may have arrived. Check again without sending a new request.",
+    "retry": "Check again",
+    "recheck": "Try it on your own",
+    "parked": "This view needs a different way to answer. We will keep your current answer separately.",
+    "useView": "Use this view",
+    "keepAnswer": "Keep my answer",
+    "counter": "Step {current} of {total}",
+    "shaded": "{fill} of {den} equal parts shaded",
+    "previous": "Previous",
+    "next": "Next",
+    "replay": "Replay",
+    "return": "Return to my answer"
+  },
   "learnerStageRuntime": {
     "submit": "Check my answer",
     "checking": "Checking…",
