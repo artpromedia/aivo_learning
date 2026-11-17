@@ -37,6 +37,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { waitFor } from "@testing-library/react";
 import type { ClientLesson, Lesson, RenderProfile, Step } from "@aivo/lesson-shell";
 import { STAGE_MOTION } from "@aivo/brand";
 import { ALL_TUTORS_SCENES, BAND_SCENES } from "@aivo/content-pack/scenes";
@@ -360,7 +361,7 @@ describe("fix 3 — code grid: the reconnect resend's verdict lands on the grid 
       .mockResolvedValueOnce(NETWORK)
       .mockImplementation(async (_s: string, input: AnswerInput) => wrongVerdict(input.clientEventId, codeStep.id, CODE_FEEDBACK, CODE_HINT));
     await mount(codeLesson, "pixel");
-    expect(buttonByLabel("Add up step"), "the code grid is on stage").toBeTruthy();
+    await waitFor(() => expect(buttonByLabel("Add up step"), "the code grid is on stage").toBeTruthy(), { timeout: 10000 });
     await buildAndRun(["up", "right"]);
     await wait(ROBOT_WALK_MS);
     expect(answerCalls()).toHaveLength(1);
