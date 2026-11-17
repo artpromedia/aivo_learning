@@ -7,6 +7,30 @@ import { LEARNER_SPATIAL_PARITY_SCENES, learnerSpatialParitySnapshot } from "@ai
 import { useSpatialWorkspace } from "./useSpatialWorkspace";
 
 afterEach(cleanup);
+function setup() {
+  const kind = Object.keys(LEARNER_SPATIAL_PARITY_SCENES)[0] as keyof typeof LEARNER_SPATIAL_PARITY_SCENES;
+  const scene = LEARNER_SPATIAL_PARITY_SCENES[kind], controller = createLearnerStageController();
+  controller.dispatch({ type: "SNAPSHOT_RECEIVED", snapshot: learnerSpatialParitySnapshot(kind) });
+  const { result } = renderHook(() => {
+    const state = React.useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
+    return useSpatialWorkspace({ state, submit: vi.fn(), dispatch: controller.dispatch,
+      updateDraft: (draft) => controller.dispatch({ type: "DRAFT_UPDATED", ref: state.snapshot!.ref, draft }) }, scene, () => "move");
+  });
+  return { result, controller, scene };
+}
+it("offline clear then place never resurrects the erased answer on reconnect", () => {
+  const { result, controller, scene } = setup();
+  act(() => result.current.setEntry("4"));
+  act(() => result.current.done());
+  expect(controller.getSnapshot().draft).toMatchObject({ answerText: "4" });
+  act(() => controller.dispatch({ type: "INTERRUPTED", reason: "offline" }));
+  act(() => result.current.clear());
+  act(() => result.current.place(scene.objects[0].id, scene.targets[0].id, "switch"));
+  act(() => controller.dispatch({ type: "RESUMED" }));
+  expect(controller.getSnapshot().draft).toMatchObject({ answerText: "", operations: [{ kind: "place" }] });
+  act(() => result.current.undo());
+  expect(controller.getSnapshot().draft).toMatchObject({ answerText: "", operations: [] });
+});
 it.each([false, true])("clear resets placements and answer evidence and remains undoable (offline=%s)", (offline) => {
   const kind = Object.keys(LEARNER_SPATIAL_PARITY_SCENES)[0] as keyof typeof LEARNER_SPATIAL_PARITY_SCENES;
   const scene = LEARNER_SPATIAL_PARITY_SCENES[kind], controller = createLearnerStageController();

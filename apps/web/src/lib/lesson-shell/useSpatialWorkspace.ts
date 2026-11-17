@@ -21,7 +21,7 @@ export function useSpatialWorkspace(context: LearnerStageRenderContext, scene: S
   const [, redraw] = React.useReducer((n) => n + 1, 0);
   const draft = context.state.draft?.kind === "spatial" ? context.state.draft : null;
   const operations: readonly SemanticOperation[] = pendingLocal.current?.operations ?? draft?.operations ?? [];
-  const latest = React.useRef({ context, ink, operations, draft, snapshot }); latest.current = { context, ink, operations, draft, snapshot };
+  const latest = React.useRef({ context, ink, operations, draft, snapshot }); latest.current = { context, ink, operations, draft: pendingLocal.current ?? draft, snapshot };
   const cues = React.useMemo(() => createPlacementEffects({ announce() {}, ...context.spatialEffects?.port }, context.spatialEffects?.preferences ?? { audio: false, haptics: false, quiet: true, assistive: false }), [context.spatialEffects]);
   const identity = `${snapshot.ref.sessionId}:${snapshot.ref.problemId}:${snapshot.workspace.surfaceId}:${scene.sceneId}:${scene.objects.map((o) => o.id).join()}:${scene.targets.map((t) => t.id).join()}`;
   React.useEffect(() => {
