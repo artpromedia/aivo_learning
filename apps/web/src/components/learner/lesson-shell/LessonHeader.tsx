@@ -11,6 +11,7 @@ import { FocusStatusChip } from "@/components/learner/focus/FocusStatusChip";
 import { FOCUS_RING, tutorInk } from "./identity";
 
 export interface LessonHeaderProps {
+  embedded?: boolean;
   tutor: TutorShellIdentity;
   lessonTitle: string | null;
   /** Roadmap stage index 0–5. */
@@ -26,6 +27,8 @@ export interface LessonHeaderProps {
    * the catalog string for `sessionState`.
    */
   sessionLabel?: string;
+  /** Memory-only workspace owns its local durability notice. */
+  hideSessionState?: boolean;
   onExit: () => void;
   exiting?: boolean;
   /** Sound-cue toggle (every cue optional; a muted run is fully playable). */
@@ -50,12 +53,14 @@ export interface LessonHeaderProps {
  * production invariants kept alongside the prototype's composition.
  */
 export function LessonHeader({
+  embedded,
   tutor,
   lessonTitle,
   stageIndex,
   minutesLeft,
   sessionState,
   sessionLabel,
+  hideSessionState,
   onExit,
   exiting,
   soundMuted,
@@ -105,7 +110,7 @@ export function LessonHeader({
           >
             {t("stageOf", { current: stageIndex + 1, total: 6 })}
           </span>
-          <SessionChip state={sessionState} label={sessionLabel ?? t(`session.${sessionState}`)} />
+          {!hideSessionState && <SessionChip state={sessionState} label={sessionLabel ?? t(`session.${sessionState}`)} />}
           {onToggleSound && (
             <button
               type="button"
@@ -123,7 +128,7 @@ export function LessonHeader({
           {/* No aria-label: the visible "Save & exit" / "Exit" text IS the
               accessible name (WCAG 2.5.3: an override that reorders the
               words breaks say-what-you-see voice control). */}
-          <button
+          {!embedded && <button
             type="button"
             data-testid="lesson-exit"
             onClick={onExit}
@@ -139,7 +144,7 @@ export function LessonHeader({
           >
             <span className="sm:hidden">{t("exitShort")}</span>
             <span className="hidden sm:inline">{t("saveAndExit")}</span>
-          </button>
+          </button>}
         </div>
       </div>
     </header>

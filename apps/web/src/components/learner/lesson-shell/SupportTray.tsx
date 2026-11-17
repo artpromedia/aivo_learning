@@ -78,6 +78,7 @@ export const FLOOR_TO_TRAY_ID: Readonly<Record<SupportFloorId, SupportRepresenta
 };
 
 export interface SupportTrayProps {
+  externalTriggerId?: string;
   tutor: TutorShellIdentity;
   presentation: LessonShellPresentation;
   open: boolean;
@@ -119,6 +120,7 @@ interface TrayItem {
 }
 
 export function SupportTray({
+  externalTriggerId,
   tutor,
   presentation,
   open,
@@ -156,8 +158,8 @@ export function SupportTray({
   React.useEffect(() => {
     if (open || !returnFocusRef.current) return;
     returnFocusRef.current = false;
-    fabRef.current?.focus();
-  }, [open]);
+    (externalTriggerId ? document.getElementById(externalTriggerId) : fabRef.current)?.focus();
+  }, [open, externalTriggerId]);
 
   // The narrow surface is a real modal: @aivo/overlay-kit traps focus inside
   // it, inerts the background, locks scroll and wires Escape → close. The wide
@@ -234,6 +236,7 @@ export function SupportTray({
   const fab = (
     <button
       ref={fabRef}
+      hidden={Boolean(externalTriggerId)}
       type="button"
       onClick={() => (open ? close() : onOpenChange(true))}
       aria-label={open ? t("closeAria") : t("openAria")}
@@ -243,7 +246,7 @@ export function SupportTray({
         open ? "z-30" : "z-40",
         FOCUS_RING,
       )}
-      style={{ background: "var(--learner-warm-toast-bg)" }}
+      style={{ display: externalTriggerId ? "none" : undefined, background: "var(--learner-warm-toast-bg)" }}
     >
         <LearnerUiIcon name="lifeBuoy" className="size-5" /> {t("label")}
     </button>

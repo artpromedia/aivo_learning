@@ -22,6 +22,7 @@ import type {
   TodayPlanVM,
 } from "@aivo/adaptive-states";
 import { apiUrl, authHeaders } from "./wire/base";
+import type { TodayTasksVM } from "@aivo/tutor-surface-protocol";
 
 const PLAN_URL = "/api/learn/plan/today";
 const REVIEW_URL = "/api/learn/retention/checks";
@@ -73,6 +74,8 @@ export interface RequiredWorkVM {
 
 /** Optional workload additions remain compatible with older plan servers. */
 export type TodayPlanApiVM = TodayPlanVM & {
+  todayTasks?: TodayTasksVM;
+  workStatus?: "attention" | null;
   day?: string;
   timezone?: string;
   workloadSourceState?: "live" | "unavailable" | "partial";
@@ -134,8 +137,7 @@ function isAbort(err: unknown): boolean {
   );
 }
 
-async function postMutation<T>(path: string, payload: Record<string, unknown>): Promise<MutationResult<T>> {
-  const clientOpId = opId();
+async function postMutation<T>(path: string, payload: Record<string, unknown>, clientOpId = opId()): Promise<MutationResult<T>> {
   try {
     const res = await fetch(apiUrl(path), {
       method: "POST",
@@ -161,14 +163,14 @@ type MutationSuccess = Extract<MutationResult, { ok: true }>;
 export const fetchTodayPlan = (signal?: AbortSignal) =>
   getEnvelope<TodayPlanApiVM>(PLAN_URL, signal);
 
-export const startPlanItem = (planId: string, itemId: string) =>
-  postMutation(PLAN_URL + "/items/" + encodeURIComponent(itemId) + "/start", { planId });
+export const startPlanItem = (planId: string, itemId: string, clientOpId?: string) =>
+  postMutation(PLAN_URL + "/items/" + encodeURIComponent(itemId) + "/start", { planId }, clientOpId);
 
-export const choosePlanOption = (planId: string, itemId: string, choiceId: string) =>
+export const choosePlanOption = (planId: string, itemId: string, choiceId: string, clientOpId?: string) =>
   postMutation(PLAN_URL + "/items/" + encodeURIComponent(itemId) + "/choose", {
     planId,
     choiceId,
-  });
+  }, clientOpId);
 
 export const fetchReviewCheck = (checkId: string, signal?: AbortSignal) =>
   getEnvelope<ReviewCheckVM>(REVIEW_URL + "/" + encodeURIComponent(checkId), signal);

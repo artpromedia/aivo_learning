@@ -204,6 +204,13 @@ defaults:
 permissions:
   contents: read
 
+# Opt-in stage cohort fixtures have no defaults; selected-flow preflight
+# checks their presence before devices run. Ordinary lanes remain flag-gated.
+env:
+  MAESTRO_STAGE_TASK_ID: ${{ vars.MAESTRO_STAGE_TASK_ID }}
+  MAESTRO_STAGE_WRONG_OPTION: ${{ vars.MAESTRO_STAGE_WRONG_OPTION }}
+  MAESTRO_STAGE_CORRECT_OPTION: ${{ vars.MAESTRO_STAGE_CORRECT_OPTION }}
+
 jobs:
   # ── Secretless planning (delta gap B) ──────────────────────────────────────
   # The plan job receives NO secrets, so GitHub's output masking can never
@@ -656,6 +663,8 @@ jobs:
           # degrade into an empty required list and a false green.
           set -euo pipefail
           missing=""
+          stage_missing=$(node scripts/stage-fixture-inputs.mjs)
+          missing="${missing}${stage_missing:+ $stage_missing}"
           platforms=""
           if [ "$RUN_ANDROID" = "true" ]; then platforms="$platforms android"; fi
           if [ "$RUN_IOS" = "true" ]; then platforms="$platforms ios"; fi

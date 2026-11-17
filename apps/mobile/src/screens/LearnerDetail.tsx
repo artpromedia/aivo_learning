@@ -10,6 +10,7 @@ import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobil
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { OversightCard } from "@mobile/components/OversightCard";
+import { AdultStampComposer } from "@mobile/components/learner-stage/AdultStampComposer";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { Avatar, Tag } from "@mobile/components/ui";
@@ -272,6 +273,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   ) :
                   tab === "progress" ? (
                     <>
+                      {role === "parent" || role === "teacher" ? <AdultStampComposer learnerId={id} /> : null}
                       {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
                       {prog.data ? <ProgressStandards prog={prog.data} /> :
                         mas.status === "success" ? <Progress mas={mas.data} /> : <OptionalReadPanel status={mas.status} error={mas.error} onRetry={mas.reload} />}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { StageLayoutContext } from "./stage/StageLayoutContext";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Menu, ShieldCheck, LogOut, Settings, UserRound } from "lucide-react";
@@ -23,6 +24,7 @@ import {
   flushLearnerAnalytics,
 } from "@/lib/learner-analytics";
 import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
+import { purgeBrowserTodayHints } from "@/lib/today-cache";
 import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
 import { AivoLogo } from "@/components/brand/AivoLogo";
@@ -74,6 +76,7 @@ export function LearnerAppShell({
   // The lesson shell owns the whole frame: app navigation hides during a
   // session (Save and exit is the way out; focus protection stays intact).
   const pathname = usePathname();
+  const [stageOnly, setStageOnly] = React.useState(false);
   // Tested on the LOGICAL path: a locale-prefixed URL ("/es/learner/stage/…") must hide
   // navigation and the language picker mid-session exactly like the unprefixed one.
   const { path: logicalPath } = stripLocalePrefix(pathname || "/");
@@ -113,13 +116,15 @@ export function LearnerAppShell({
 
   return (
     <LearnerPresentationContext.Provider value={presentation}>
+      <StageLayoutContext.Provider value={setStageOnly}>
       <div
+        data-learner-shell=""
         className={`${getLearnerShellThemeClasses(workspaceTheme)} font-rounded text-ink ${
           bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
         }`}
         style={bottomNavVisible ? { height: "100dvh" } : undefined}
       >
-        <header className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-3 py-4 sm:px-8">
+        <header style={stageOnly && inSession ? { display: "none" } : undefined} className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-3 py-4 sm:px-8">
           <div className="flex items-center gap-3.5">
             {!bottomNavVisible && (
               <Link
@@ -176,6 +181,7 @@ export function LearnerAppShell({
                   release screen (/learner/exit), never a one-tap bypass. */}
               <Link
                 href="/learner/exit"
+                onClick={purgeBrowserTodayHints}
                 className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-orange-700 hover:bg-surface"
               >
                 <LogOut className="size-4" aria-hidden /> {tShell("signOut")}
@@ -205,6 +211,7 @@ export function LearnerAppShell({
           />
         )}
       </div>
+      </StageLayoutContext.Provider>
     </LearnerPresentationContext.Provider>
   );
 }

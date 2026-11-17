@@ -47,6 +47,8 @@ export interface PendingAttempt {
    */
   inputMode?: string;
   hintsUsed?: number;
+  /** B10 receipt reference only (`attemptId`/`digest`); raw speech and transcripts are never stored. */
+  speech?: { attemptId: string; digest: string };
   /**
    * D01 §1 (fix 6, additive): the last send of this key was refused
    * DEFINITIVELY by the server (404 / 403 / 400 / a 409 other than the two
@@ -100,6 +102,8 @@ function asRecord(value: unknown, now: number): PendingAttempt | null {
   if (typeof rec.inputMode === "string" && rec.inputMode.length > 0) out.inputMode = rec.inputMode;
   if (typeof rec.hintsUsed === "number" && Number.isFinite(rec.hintsUsed) && rec.hintsUsed >= 0) out.hintsUsed = rec.hintsUsed;
   if (rec.refused === true) out.refused = true;
+  const speech = rec.speech as { attemptId?: unknown; digest?: unknown } | undefined;
+  if (speech && typeof speech.attemptId === "string" && typeof speech.digest === "string" && /^[0-9a-f]{64}$/.test(speech.digest)) out.speech = { attemptId: speech.attemptId, digest: speech.digest };
   return out;
 }
 
@@ -230,6 +234,7 @@ export function createKeyValuePendingAttemptStore(
           if (attempt.inputMode !== undefined) rec.inputMode = attempt.inputMode;
           if (attempt.hintsUsed !== undefined) rec.hintsUsed = attempt.hintsUsed;
           if (attempt.refused === true) rec.refused = true;
+          if (attempt.speech) rec.speech = { attemptId: attempt.speech.attemptId, digest: attempt.speech.digest };
           await kv.setItem(keyFor(sessionId), JSON.stringify(rec));
         } else {
           await kv.removeItem(keyFor(sessionId));

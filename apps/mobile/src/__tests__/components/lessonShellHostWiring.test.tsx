@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { TutorStage } from "@mobile/screens/TutorStage";
 
 jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
@@ -10,17 +10,33 @@ jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
 // the end of this file change the answer and the route intent.
 let mockKEligibility: unknown = { status: "success", data: { eligible: false } };
 let mockRouteIntent: unknown = null;
+let mockStageEnabled = false;
+const mockNavigate = jest.fn();
+const mockSetScreen = jest.fn();
+const mockKStageRender = jest.fn();
 jest.mock("@/lib/api/k-lessons", () => ({
   getKLessonEligibility: jest.fn(() => ({
     then: (onSettled: (res: unknown) => void) => onSettled(mockKEligibility),
   })),
 }));
+jest.mock("@/lib/api/learner-stage", () => ({
+  getLearnerStageEnabled: jest.fn(async () => mockStageEnabled),
+}));
+jest.mock("@mobile/components/learner-stage/MasteryCeremony", () => {
+  const { Pressable, Text } = jest.requireActual("react-native");
+  return {
+    CompletionCeremony: ({ onDone }: { onDone: () => void }) => (
+      <Pressable testID="completion-ceremony" onPress={onDone}><Text>Done</Text></Pressable>
+    ),
+  };
+});
 jest.mock("@mobile/components/kindergarten", () => {
   const { Text } = jest.requireActual("react-native");
   return {
-    KStageNative: ({ learnerId, tutorKey }: { learnerId: string; tutorKey: string }) => (
-      <Text testID="k-stage-native">{`${learnerId}:${tutorKey}`}</Text>
-    ),
+    KStageNative: ({ learnerId, tutorKey }: { learnerId: string; tutorKey: string }) => {
+      mockKStageRender();
+      return <Text testID="k-stage-native">{`${learnerId}:${tutorKey}`}</Text>;
+    },
   };
 });
 
@@ -37,10 +53,10 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
     scenario: "populated",
-    setScreen: jest.fn(),
+    setScreen: mockSetScreen,
     currentUser: { userId: "learner-1", role: "learner" },
     stageTutor: "nova",
-    navigate: jest.fn(),
+    navigate: mockNavigate,
   }),
   useRouteIntent: () => mockRouteIntent,
 }));
@@ -208,6 +224,7 @@ jest.mock("@/components/home/contract", () => ({
     bespokePreSymbolic: false,
     chat: "panel",
     support: "full",
+    vars: { hitTarget: 48 },
   }),
 }));
 
@@ -316,6 +333,10 @@ const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mo
 beforeEach(() => {
   mockKEligibility = { status: "success", data: { eligible: false } };
   mockRouteIntent = null;
+  mockStageEnabled = false;
+  mockNavigate.mockClear();
+  mockSetScreen.mockClear();
+  mockKStageRender.mockClear();
   jest.requireMock("@/lib/api/k-lessons").getKLessonEligibility.mockClear();
   mockWindow.width = 390;
   mockStepActivityMounts.count = 0;
@@ -348,7 +369,18 @@ test("completion offers only the existing next journey, without predicting bridg
   Object.assign(mockSession, { status: "complete", summary: { stars: 1, mins: 2, hintsUsed: 0, breaks: 0, nextUp: "Continue practice" } });
   render(<TutorStage />);
   expect(screen.getByTestId("learner-action-continue")).toBeTruthy();
+  expect(screen.queryByTestId("completion-ceremony")).toBeNull();
   expect(screen.queryByTestId("learner-action-return_to_goal")).toBeNull();
+});
+
+test("stage completion uses the ceremony rather than the legacy next step", async () => {
+  mockStageEnabled = true;
+  Object.assign(mockSession, { status: "complete", summary: { stars: 1, mins: 2, hintsUsed: 0, breaks: 0, nextUp: "Continue practice" } });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("completion-ceremony")).toBeTruthy());
+  expect(screen.queryByTestId("learner-action-continue")).toBeNull();
+  fireEvent.press(screen.getByTestId("completion-ceremony"));
+  expect(mockNavigate).toHaveBeenCalledWith("home");
 });
 
 beforeEach(() => {
@@ -418,11 +450,29 @@ describe("K2 stage switch", () => {
     ["homework mode", { mode: "homework", params: { assignmentId: "a-1" }, query: { mode: "homework" } }],
     ["a deep-linked intake", { query: { intakeId: "i-1" } }],
     ["a holiday item", { query: { holidayItem: "h-1" } }],
+    ["a resumed lesson", { query: { resume: "s-1" } }],
+    ["a resumed teacher assignment", { params: { assignmentId: "a-1" }, query: { resume: "s-1" } }],
+    ["a graph skill", { query: { graphSkillId: "skill-1" } }],
   ])("%s never asks eligibility and stays on the lesson shell", (_label, intent) => {
     mockKEligibility = { status: "success", data: { eligible: true } };
     mockRouteIntent = intent;
     render(<TutorStage />);
     expect(eligibility()).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("k-stage-native")).toBeNull();
+    expect(screen.getByTestId("response-control")).toBeTruthy();
+  });
+
+  test.each([
+    ["a resumed lesson", { query: { resume: "s-1" } }],
+    ["a graph skill", { query: { graphSkillId: "skill-1" } }],
+  ])("switching to %s does not render the prior K stage", (_label, intent) => {
+    mockKEligibility = { status: "success", data: { eligible: true } };
+    const view = render(<TutorStage />);
+    expect(screen.getByTestId("k-stage-native")).toBeTruthy();
+    const renders = mockKStageRender.mock.calls.length;
+    mockRouteIntent = intent;
+    view.rerender(<TutorStage />);
+    expect(mockKStageRender).toHaveBeenCalledTimes(renders);
     expect(screen.queryByTestId("k-stage-native")).toBeNull();
     expect(screen.getByTestId("response-control")).toBeTruthy();
   });

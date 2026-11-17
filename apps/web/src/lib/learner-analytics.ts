@@ -12,7 +12,7 @@
  *
  * SHARED between web and React Native: apps/mobile resolves `@/lib/*` to
  * apps/web/src (apps/mobile/tsconfig.json paths), so this file IS the mobile
- * client. It therefore has no runtime imports, no react, no next-intl and no
+ * client. It has only a platform-neutral runtime import, no react, no next-intl and no
  * unguarded browser API. Every `window` / `localStorage` / `navigator` /
  * `crypto` / `fetch` touch is feature-detected, and persistence goes through
  * an INJECTED key-value adapter so mobile can pass its SecureStore-backed
@@ -33,10 +33,12 @@
  *    extends it for the learner plane: names, messages, transcripts,
  *    diagnoses, IEP data, scores, support levels, grades and any "detail" or
  *    "value" style escape hatch trip a distinct, greppable reason code.
- *  - Durations are BUCKETS. Raw milliseconds never leave the device.
+ *  - Learner queue durations are BUCKETS. Optional stage aggregates use a
+ *    separate consented sink with bounded, quantized timings and no identity.
  *  - Rejection is TOTAL per batch, so a leaking client build fails loudly
  *    instead of landing its compliant half while the violation goes unseen.
  */
+import { createStagePerformanceReporter, type PerfEvent, type StagePerformanceOptions } from "@aivo/stage-runtime/learner";
 import type { KeyValueStore } from "./offline/storage";
 
 export const LEARNER_ANALYTICS_SCHEMA_VERSION = 1 as const;
@@ -67,6 +69,10 @@ export const LEARNER_EVENT_NAMES = [
   "adult_rescue_requested",
   "support_opened",
   "support_used",
+  "scaffold_patch_received",
+  "scaffold_patch_applied",
+  "scaffold_patch_visible",
+  "scaffold_first_step_announced",
   "support_floor_shown",
   "break_requested",
   "break_completed",
@@ -519,6 +525,8 @@ const isBoundedInt = (max: number) => (v: unknown) =>
  * own reason code.
  */
 export const ALLOWED_EVENT_PROPS: Record<string, (v: unknown) => boolean> = {
+  support: isMember(["access", "hint", "representation", "worked-example", "walkthrough"]),
+  latency: isMember(["lt_50ms", "lt_100ms", "lt_250ms", "lt_500ms", "lt_1s", "lt_2s", "lt_5s", "gte_5s"]),
   state: isMember(LEARNER_STATE_VALUES),
   mode: isMember(LEARNER_MODES),
   band: isMember(LEARNER_BANDS),
@@ -778,6 +786,8 @@ const OFFLINE_TTL_MS = 72 * 3_600_000;
 export interface LearnerAnalyticsConfig {
   /** Which build is emitting. The batch carries this, nothing more. */
   surface: "web" | "mobile";
+  /** Separate aggregate sink; never enters the learner-scoped durable queue. */
+  performance?: StagePerformanceOptions;
   /** Injected persistence. Omit on web to use the guarded localStorage adapter. */
   store?: LearnerAnalyticsStore | null;
   /** Injected fetch (device fetch on mobile, a fake in tests). */
@@ -813,6 +823,15 @@ interface TransportState {
 }
 
 let state: TransportState | null = null;
+let performanceConfig: StagePerformanceOptions | undefined;
+let performanceReporter: ReturnType<typeof createStagePerformanceReporter> | null = null;
+
+export function trackStagePerformance(event: PerfEvent, phaseKey: string): boolean {
+  try {
+    if (!state || (state.cfg.surface === "web" ? event.surface !== "next-web" : event.surface === "next-web")) return false;
+    return performanceReporter?.report(event, phaseKey) ?? false;
+  } catch { return false; }
+}
 
 const ID_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
 
@@ -991,6 +1010,10 @@ async function restore(s: TransportState): Promise<void> {
  */
 export function configureLearnerAnalytics(cfg: LearnerAnalyticsConfig): void {
   try {
+    if (performanceConfig !== cfg.performance) {
+      performanceConfig = cfg.performance;
+      performanceReporter = cfg.performance ? createStagePerformanceReporter(cfg.performance) : null;
+    }
     const store = cfg.store === undefined ? defaultWebStore() : cfg.store;
     if (state) {
       state.cfg = cfg;
@@ -1143,4 +1166,6 @@ export async function flushLearnerAnalytics(): Promise<{ sent: number; kept: num
 export function _resetLearnerAnalytics(): void {
   if (state?.timer) clearInterval(state.timer);
   state = null;
+  performanceConfig = undefined;
+  performanceReporter = null;
 }

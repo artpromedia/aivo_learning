@@ -64,7 +64,7 @@ test("mobile completes lessons through the server-graded lesson-shell path (not 
 
 test("the lesson-shell completion call carries no body at all — grading happened server-side per step", () => {
   const api = read("apps/web/src/lib/api/lesson-shell.ts");
-  const fn = fnSource(api, "export function completeLessonShellSession(");
+  const fn = fnSource(api, "export async function completeLessonShellSession(");
   // Signature takes only the session id; the dual-transport call sends `{}`.
   assert.match(fn, /completeLessonShellSession\(\s*sessionId: string,?\s*\)/);
   assert.match(fn, /\/complete`, \{\}\)/);

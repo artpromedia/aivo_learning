@@ -53,6 +53,7 @@ import { usableWins } from "@/lib/api/learner-recognition";
 import type { LearnerAgeBand } from "@/components/home/contract";
 import { QuietCelebration, useQuietCelebration } from "./QuietCelebration";
 import { WinCard, type WinCardVariant } from "./WinCard";
+import { KnowledgeCollection } from "../stage/KnowledgeCollection";
 
 export interface RecognitionClientProps {
   learnerId: string;
@@ -231,6 +232,7 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
         </>
       )}
 
+      {recognition.status === "success" && <KnowledgeCollection collection={recognition.data?.collection} />}
       <footer className="mt-8 border-t border-subtle pt-4 text-xs font-semibold text-muted">
         <p>{t("privacy")}</p>
         <p className="mt-1">

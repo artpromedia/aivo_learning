@@ -1,3 +1,4 @@
+export type * from "./learner-stage-types.js";
 // Re-export types shared between web and native implementations.
 export type {
   Beat,

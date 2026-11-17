@@ -6,6 +6,21 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./learner": {
+      "types": "./dist/learner/index.d.ts",
+      "import": "./dist/learner/index.js",
+      "default": "./dist/learner/index.js"
+    },
+    "./learner/recognition": {
+      "types": "./dist/learner/recognition.d.ts",
+      "import": "./dist/learner/recognition.js",
+      "default": "./dist/learner/recognition.js"
+    },
+    "./learner/today": {
+      "types": "./dist/learner/today.d.ts",
+      "import": "./dist/learner/today.js",
+      "default": "./dist/learner/today.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
@@ -22,6 +37,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/stage-engine": "workspace:*",
+    "@aivo/scratch-pad": "workspace:*",
+    "@aivo/tutor-surface-protocol": "workspace:*",
+    "@aivo/lesson-media": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
     "@aivo/stage-ui": "workspace:*"

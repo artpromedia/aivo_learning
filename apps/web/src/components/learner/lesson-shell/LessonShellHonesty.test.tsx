@@ -68,6 +68,11 @@ vi.mock("@/lib/focus/useLearnerFocusSession", () => ({ useLearnerFocusSession: (
 vi.mock("@/lib/lesson-shell/useStageSound", () => ({
   useStageSound: () => ({ cue: vi.fn(), count: vi.fn(), note: vi.fn(), muted: true, toggle: vi.fn() }),
 }));
+const stageFlag = vi.hoisted(() => ({ getLearnerStageEnabled: vi.fn() }));
+vi.mock("@/lib/api/learner-stage", () => stageFlag);
+vi.mock("../stage/MasteryCeremony", () => ({
+  CompletionCeremony: () => <div data-testid="completion-ceremony" />,
+}));
 
 let currentView: Record<string, unknown>;
 vi.mock("@/lib/lesson-shell/useLessonSession", () => ({
@@ -192,6 +197,7 @@ let host: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  stageFlag.getLearnerStageEnabled.mockResolvedValue(false);
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -203,10 +209,10 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function render(view: Record<string, unknown>) {
+function render(view: Record<string, unknown>, learnerStageV1 = false) {
   currentView = view;
   act(() => {
-    root.render(<LessonShellClient learnerId="l1" tutorSlug="nova" />);
+    root.render(<LessonShellClient learnerId="l1" tutorSlug="nova" learnerStageV1={learnerStageV1} />);
   });
 }
 
@@ -231,6 +237,12 @@ describe("lesson shell honesty: served language", () => {
     expect(next.textContent).not.toContain("Back to your goal");
     expect(next.querySelector("button")?.textContent).toBe("Keep going");
     expect(host.textContent).toContain("Compare energy transfers");
+  });
+  it("uses the stage ceremony instead of the legacy next recommendation when enabled", () => {
+    stageFlag.getLearnerStageEnabled.mockResolvedValue(true);
+    render(makeView({ status: "complete", summary: { completed: true } }), true);
+    expect(host.querySelector('[data-testid="completion-ceremony"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="learner-next-step"]')).toBeNull();
   });
   it("says nothing about language when the server reported no language state", () => {
     render(makeView({ languageState: null }));

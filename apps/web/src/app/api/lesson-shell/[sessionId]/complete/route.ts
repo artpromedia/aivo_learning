@@ -187,6 +187,6 @@ export async function POST(_req: Request, { params }: { params: Promise<{ sessio
       });
     }
 
-    return ok({ sessionId, status: "COMPLETED", summary });
+    return ok({ sessionId, status: "COMPLETED", summary, settlement: "settlement-pending" as const });
   });
 }

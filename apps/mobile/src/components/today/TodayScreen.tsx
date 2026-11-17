@@ -16,6 +16,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { TodayPlanCard } from "./TodayPlanCard";
 import { WhyThisSheet } from "./WhyThisSheet";
+import { todayCommandId } from "@/lib/today-command";
 
 export interface TodayScreenProps {
   envelope: SourceEnvelope<TodayPlanApiVM> & { data: TodayPlanApiVM };
@@ -50,6 +51,8 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
     return () => clearTimeout(timer);
   }, [receipt]);
 
+  const startLocked = React.useRef(false);
+  const startCommands = React.useRef(new Map<string, string>());
   const onStart = React.useCallback(
     async (item: TodayPlanItemVM) => {
       if (!item.href) return;
@@ -58,19 +61,17 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
         return;
       }
       const href = item.href;
-      const result = await startPlanItem(plan.planId, item.id);
-      if (!result.ok && result.state === "conflict") {
-        // Stale plan — refetch rather than acting on yesterday's items.
-        reload();
-        return;
-      }
-      // Start events are best-effort telemetry; navigation runs through the
-      // SAME parity router deep links use, so a plan item can only land on a
-      // declared, role-scoped mobile screen — never a fabricated destination.
-      const resolved = resolveDeepRoute(role, href.split("/").filter(Boolean), { source: "internal_link" });
+      if (startLocked.current) return;
+      startLocked.current = true;
+      const url = new URL(href, "https://aivo.local");
+      const resolved = resolveDeepRoute(role, url.pathname.split("/").filter(Boolean), { source: "internal_link", query: Object.fromEntries(url.searchParams.entries()) });
       if (resolved && resolved.status === "match") {
-        navigate(resolved.intent.screen, { intent: resolved.intent });
-      }
+        const key = `${plan.planId}:${item.id}`;
+        const id = startCommands.current.get(key) ?? todayCommandId();
+        startCommands.current.set(key, id);
+        navigate(resolved.intent.screen, { intent: resolved.intent, stageTutor: resolved.intent.params.tutorId });
+        void startPlanItem(plan.planId, item.id, id).catch(() => undefined);
+      } else { startLocked.current = false; reload(); }
     },
     [plan.planId, role, navigate, reload],
   );

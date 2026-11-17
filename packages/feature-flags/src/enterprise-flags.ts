@@ -26,6 +26,7 @@ export function booleanFromEnv(name: string, defaultValue: boolean): boolean {
 }
 
 export const ENTERPRISE_FLAG_ENV_VARS = {
+  learnerStageV1: "AIVO_FEATURE_LEARNER_STAGE_V1",
   problemSessionLedger: "AIVO_FEATURE_PROBLEM_SESSION_LEDGER",
   tutorSurfaceProtocol: "AIVO_FEATURE_TUTOR_SURFACE_PROTOCOL",
   profileRecommendationsV2: "AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2",
@@ -218,6 +219,7 @@ export function resolveEnterpriseFlags(
     : {},
 ): EnterpriseFeatureFlags {
   return applyKillSwitches(source, {
+    learnerStageV1: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerStageV1, false),
     problemSessionLedger: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.problemSessionLedger,
@@ -603,6 +605,15 @@ export interface FlagMeta {
 }
 
 export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
+  learnerStageV1: {
+    key: "learnerStageV1",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.learnerStageV1,
+    label: "Learner stage v1",
+    description: "Opt-in bounded lesson frame. Kill switch restores the legacy frame without changing session authority.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
   problemSessionLedger: {
     key: "problemSessionLedger",
     envVar: ENTERPRISE_FLAG_ENV_VARS.problemSessionLedger,

@@ -13,6 +13,7 @@
  */
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { stageAdaptiveFindings } from "./learner-stage-guardrails.mjs";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
@@ -22,8 +23,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT_NAME = "check-adaptive-no-bypass";
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
-const failures = [];
-const findings = [];
+const findings = stageAdaptiveFindings();
+const failures = findings.map((finding) => `${finding.file}: ${finding.message}`);
 
 function mustContain(file, needles, why) {
   const p = path.join(ROOT, file);

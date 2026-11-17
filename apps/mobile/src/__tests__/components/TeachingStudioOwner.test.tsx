@@ -5,7 +5,8 @@ import { getTeachingDomain, type Lesson, type Step, type TeachingSegment } from 
 import type { EchoSceneModel } from "@aivo/lesson-shell/client";
 import { generateSageSegment, sageModel } from "../../../../../packages/lesson-shell/src/teaching/domains/sage-generators";
 import { StepActivity, type StepActivityProps } from "../../components/lessonShell";
-import { getTeachingStudioForKind, getTeachingStudioForSegment } from "../../components/teaching/domains/registry";
+import { getTeachingStudioForKind, getTeachingStudioForSegment, TEACHING_STUDIO_DOMAINS_BY_TUTOR } from "../../components/teaching/domains/registry";
+import { REGISTERED_STUDIO_RENDERER_KEYS } from "@aivo/tutor-surface-protocol";
 import { SageStudioNative } from "../../components/teaching/domains/sage/SageStudioNative";
 import { EchoTeachingStudio } from "../../components/teaching/domains/echo";
 import { tutor } from "./band-native-test-utils";
@@ -28,6 +29,9 @@ function renderTeach(segment: TeachingSegment, overrides: Partial<StepActivityPr
 }
 
 describe("native studio dispatch follows the segment's owning tutor", () => {
+  it("matches the protocol renderer allowlist exactly", () => {
+    expect(Object.keys(TEACHING_STUDIO_DOMAINS_BY_TUTOR).sort()).toEqual([...REGISTERED_STUDIO_RENDERER_KEYS].sort());
+  });
   it("never resolves the shared sentence_builder kind on its own", () => {
     expect(getTeachingStudioForKind("sentence_builder")).toBeNull();
     expect(getTeachingStudioForSegment(sageSentence())).toBe(SageStudioNative);

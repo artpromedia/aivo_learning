@@ -176,11 +176,12 @@ test("internal lesson-completed computes the frozen LessonRewards key set (IX01 
     },
   });
   assert.equal(res.statusCode, 200, res.body);
-  const body = res.json() as { alreadyAwarded: boolean; rewards: typeof FIXTURE_LESSON_COMPLETE_REWARDS };
+  const body = res.json() as { alreadyAwarded: boolean; rewards: typeof FIXTURE_LESSON_COMPLETE_REWARDS; recognitionGrant: null };
   // alreadyAwarded stays on THIS internal envelope; learning-svc echoes only
   // `rewards` to the learner (pinned in its own ix01 suite).
-  assert.deepEqual(Object.keys(body).sort(), ["alreadyAwarded", "rewards"]);
+  assert.deepEqual(Object.keys(body).sort(), ["alreadyAwarded", "recognitionGrant", "rewards"]);
   assert.equal(body.alreadyAwarded, false);
+  assert.equal(body.recognitionGrant, null);
 
   assertSameShape(body.rewards as never, FIXTURE_LESSON_COMPLETE_REWARDS as never, "rewards");
   assertSameShape(body.rewards.streak as never, FIXTURE_LESSON_COMPLETE_REWARDS.streak as never, "rewards.streak");

@@ -48,6 +48,7 @@ import { registerAccommodationRequestRoutes } from "./routes/accommodation-reque
 import { registerLearnerVoiceRoutes } from "./routes/learner-voice.js";
 import { registerLearnerNotifyRoutes } from "./routes/learner-notify.js";
 import { registerRecognitionRoutes } from "./routes/recognition.js";
+import { registerRecognitionStampRoutes } from "./routes/recognition-stamps.js";
 import { registerFamilyGoalsRoutes } from "./routes/family-goals.js";
 import { registerConsentRoutes } from "./routes/consent.js";
 import { registerWholeLearnerConsentRoutes } from "./routes/whole-learner-consents.js";
@@ -158,6 +159,7 @@ export async function buildApp() {
   await registerLearnerVoiceRoutes(app);
   await registerLearnerNotifyRoutes(app);
   await registerRecognitionRoutes(app);
+  await registerRecognitionStampRoutes(app);
   await registerFamilyGoalsRoutes(app);
   await registerConsentRoutes(app);
   // Whole-learner (health & SEL) district policy: the parent's per-topic

@@ -22,12 +22,14 @@
  */
 import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import {
+  LEARNER_STAGE_CAPABILITIES,
   composeLesson,
   deriveAdaptationProfile,
   getTemplatesForTutor,
   getTutorShell,
   initShellState,
   isResumable,
+  RESUME_WINDOW_DAYS,
   projectLessonForClient,
   resumeShell,
   revealFor,
@@ -42,6 +44,7 @@ import {
   type LessonShellState,
   type PrepareLessonResponse,
   type RenderProfile,
+  type ResumeUnavailable,
   type Step,
   type TutorAdaptationProfile,
 } from "@aivo/lesson-shell/server";
@@ -88,6 +91,13 @@ export function isTutorKey(value: string): value is TutorKey {
 export function shellOf(row: { sessionData: unknown }): ShellSessionData | null {
   const data = row.sessionData as ShellSessionData | null;
   return data && data.lesson && data.state ? data : null;
+}
+
+function canResumeExact(data: ShellSessionData, now: Date): boolean {
+  if (data.state.stepIndex !== 0) return isResumable(data.state, data.lesson, now);
+  const anchor = Date.parse(data.state.pausedAt ?? data.state.clockAt ?? data.state.startedAt);
+  return !data.state.completedAt && data.lesson.steps.length > 0 && Number.isFinite(anchor) &&
+    now.getTime() - anchor <= RESUME_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 }
 
 /** A drizzle transaction handle of the web-local database. */
@@ -434,6 +444,12 @@ export function duplicateAnswerResponse(shellData: ShellSessionData, stepId?: st
 // selection/composition)
 // ---------------------------------------------------------------------------
 
+export class ExactResumeUnavailable extends Error {
+  constructor(readonly resumeUnavailable: ResumeUnavailable) {
+    super("resume_unavailable");
+  }
+}
+
 export interface PrepareInput {
   learnerId: string;
   tutorSlug: TutorKey;
@@ -623,6 +639,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         eq(s.webLessonShellSessions.tutorSlug, tutorSlug),
         eq(s.webLessonShellSessions.mode, mode),
         eq(s.webLessonShellSessions.status, "in_progress"),
+        input.resumeSessionId ? eq(s.webLessonShellSessions.id, input.resumeSessionId) : undefined,
       ),
     )
     .orderBy(desc(s.webLessonShellSessions.startedAt))
@@ -635,15 +652,13 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   });
 
   if (input.resumeSessionId) {
-    const row = candidates.find((r) => r.id === input.resumeSessionId) ?? resumable;
-    // C04: the resume write re-reads the row under the lock so it can never
-    // carry the candidate list's stale copy over a concurrent answer or
-    // support-event commit; a row that vanished meanwhile falls through to
-    // a fresh prepare like an unknown id.
+    const row = candidates.find((r) => r.id === input.resumeSessionId);
     const resumed = row
       ? await withLockedShell(db, row.id, async (tx, locked) => {
           const data = locked ? shellOf(locked) : null;
-          if (!locked || !data) return null;
+          if (!locked || !data || locked.tenantId !== tenantId || locked.learnerId !== learnerId ||
+            locked.tutorSlug !== tutorSlug || locked.mode !== mode || locked.status !== "in_progress" ||
+            !canResumeExact(data, now)) return null;
           const next: ShellSessionData = { ...data, state: resumeShell(data.state, now) };
           await saveShell(tx, row.id, next, { status: "in_progress" });
           return next;
@@ -665,6 +680,8 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         localExplainersEnabled() && resumed.explainer ? localExplainerDescriptor(resumed.explainer) : null;
       return state("ready", {
         sessionId: row.id,
+        learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
+        planVersion: resumed.state.adaptive?.planVersion ?? 0,
         lesson: projectLessonForClient(resumed.lesson, resumed.renderProfile),
         stepIndex: resumed.state.stepIndex,
         renderProfile: resumed.renderProfile,
@@ -675,7 +692,15 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         agentic: await resolveAgenticForPrepare(tutorSlug),
       });
     }
-    // Resume target evaporated — fall through to a fresh prepare.
+    const [requested] = await db.select().from(s.webLessonShellSessions).where(and(
+      eq(s.webLessonShellSessions.id, input.resumeSessionId),
+      eq(s.webLessonShellSessions.tenantId, tenantId),
+      eq(s.webLessonShellSessions.learnerId, learnerId),
+    ));
+    const reason: ResumeUnavailable["reason"] = !requested ? "not_found" : requested.tutorSlug !== tutorSlug ? "different_tutor"
+      : requested.mode !== mode ? "different_mode" : requested.status === "completed" ? "completed"
+      : requested.status !== "in_progress" ? "ended" : "expired";
+    throw new ExactResumeUnavailable({ requestedSessionId: input.resumeSessionId, reason, recovery: { action: "start_fresh" } });
   } else if (resumable && !input.startFresh) {
     const data = shellOf(resumable)!;
     return state("resume", {
@@ -845,6 +870,8 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const freshExplainer = sessionData.explainer ? localExplainerDescriptor(sessionData.explainer) : null;
   return state("ready", {
     sessionId: session.id,
+    learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
+    planVersion: shellState.adaptive?.planVersion ?? 0,
     // The stored lesson (sessionData.lesson) keeps every answer key because
     // the answer route grades from it; the learner client only ever receives
     // the projection (A06). Same rule on resume and GET. The render profile

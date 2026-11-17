@@ -10,6 +10,10 @@ module.exports = function babelConfig(api) {
         "module-resolver",
         {
           alias: {
+            "@aivo/tutor-surface-protocol": "../../packages/tutor-surface-protocol/src/index",
+            "@aivo/stage-runtime/learner/today": "../../packages/stage-runtime/src/learner/today",
+            "@aivo/stage-runtime/learner/recognition": "../../packages/stage-runtime/src/learner/recognition",
+            "@aivo/stage-runtime/learner": "../../packages/stage-runtime/src/learner/index",
             "@": "../../apps/web/src",
             "@messages": "../../apps/web/messages",
             "@assets": "../../apps/web/public/assets",
@@ -57,6 +61,9 @@ module.exports = function babelConfig(api) {
             // Pure scoring functions; its only runtime dependency is the already-aliased intelligence contract.
             "@aivo/scoring": "../../packages/scoring/src/index",
             "@aivo/lesson-media": "../../packages/lesson-media/src/index",
+            "@aivo/scratch-pad/canvas-reducer": "../../packages/scratch-pad/src/canvas-reducer",
+            "@aivo/scratch-pad/stroke-model": "../../packages/scratch-pad/src/stroke-model",
+            "@aivo/scratch-pad/types": "../../packages/scratch-pad/src/types",
             "@aivo/scratch-pad": "../../packages/scratch-pad/src/index",
             "@aivo/aac-bridge": "../../packages/aac-bridge/src/index",
             "@aivo/accessibility-contract": "../../packages/accessibility-contract/src/index",

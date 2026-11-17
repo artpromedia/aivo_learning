@@ -1,0 +1,59 @@
+# Requires an enabled server cohort and an exact session at its final choice.
+# Option IDs come from the fixture's server-held key, never a client verdict.
+appId: com.aivo.mobile
+name: learner-stage-v1
+tags:
+  - learner
+  - flag-gated
+env:
+  STAGE_EXPECT_ENABLED: "true"
+---
+- runFlow: ../helpers/learner-sign-in.yaml
+- openLink: aivo://learner
+- runFlow:
+    when:
+      true: ${STAGE_EXPECT_ENABLED == "true"}
+    commands:
+      - assertVisible:
+          id: today-tasks
+      - tapOn:
+          id: today-start-${MAESTRO_STAGE_TASK_ID}
+      - assertVisible:
+          id: learner-stage-runtime
+      - tapOn:
+          id: stage-choice-${MAESTRO_STAGE_WRONG_OPTION}
+      - tapOn:
+          id: stage-submit
+      - assertVisible:
+          id: stage-status
+      - tapOn:
+          id: stage-help
+      - assertVisible:
+          id: stage-coach-panel
+      - assertVisible:
+          id: stage-choice-${MAESTRO_STAGE_WRONG_OPTION}
+      - tapOn:
+          id: stage-coach-return
+      - tapOn:
+          id: stage-choice-${MAESTRO_STAGE_CORRECT_OPTION}
+      - tapOn:
+          id: stage-submit
+      - tapOn:
+          id: stage-submit
+      - assertVisible:
+          id: mastery-ceremony
+      - tapOn:
+          id: ceremony-details
+      - assertVisible:
+          id: ceremony-receipt
+- runFlow:
+    when:
+      true: ${STAGE_EXPECT_ENABLED != "true"}
+    commands:
+      - assertNotVisible:
+          id: today-tasks
+      - openLink: aivo://learner/stage/nova
+      - assertVisible:
+          id: lesson-shell-root
+      - assertNotVisible:
+          id: learner-stage-runtime

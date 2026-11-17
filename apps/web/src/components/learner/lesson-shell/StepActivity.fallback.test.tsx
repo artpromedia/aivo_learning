@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import * as React from "react";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, waitFor, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectSceneForClient, SEED_SCENES } from "@aivo/content-pack";
@@ -44,7 +44,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderStep(step: ClientStep, overrides: Partial<StepActivityProps> = {}) {
+async function renderStep(step: ClientStep, overrides: Partial<StepActivityProps> = {}) {
   const props = {
     step,
     lesson: { id: "lesson-1", steps: [step] },
@@ -59,7 +59,10 @@ function renderStep(step: ClientStep, overrides: Partial<StepActivityProps> = {}
     online: true,
     ...overrides,
   } as unknown as StepActivityProps;
-  return { ...render(<StepActivity {...props} />), props };
+  let rendered!: ReturnType<typeof render>;
+  await act(async () => { rendered = render(<StepActivity {...props} />); });
+  await waitFor(() => expect(rendered.container.textContent?.trim()).not.toBe(""));
+  return { ...rendered, props };
 }
 
 const seedScene = (kind: string) => projectSceneForClient(SEED_SCENES.find((s) => s.answer.kind === kind)!);
@@ -74,7 +77,7 @@ function reportedMessages(): string[] {
 describe("unknown kinds never render blank (FE-S1)", () => {
   it("an unknown step kind with choices keeps the answer input and reports the kind only", async () => {
     const step = { id: "s-secret-learner-step", kind: "hologram", prompt: "Which is bigger?", choices: [{ t: "3" }, { t: "7" }] } as unknown as ClientStep;
-    const { props } = renderStep(step);
+    const { props } = await renderStep(step);
     const fallback = screen.getByTestId("lesson-activity-fallback");
     expect(fallback.dataset.fallbackSurface).toBe("step");
     expect(within(fallback).getByText("Which is bigger?")).toBeTruthy();
@@ -91,7 +94,7 @@ describe("unknown kinds never render blank (FE-S1)", () => {
 
   it("an unknown scored step without an input offers Save & exit, never an empty answer", async () => {
     const step = { id: "s1", kind: "hologram", prompt: "Build the tower." } as unknown as ClientStep;
-    const { props } = renderStep(step);
+    const { props } = await renderStep(step);
     await userEvent.setup().click(screen.getByTestId("lesson-fallback-save-exit"));
     expect(props.onExit).toHaveBeenCalledTimes(1);
     expect(props.onAnswer).not.toHaveBeenCalled();
@@ -100,7 +103,7 @@ describe("unknown kinds never render blank (FE-S1)", () => {
 
   it("an unknown band kind on an unscored scene offers Next", async () => {
     const scene = { ...seedScene("none"), bandActivity: { kind: "hologram" } } as unknown as ClientStep["scene"];
-    const { props } = renderStep({ id: "s2", kind: "manipulate", prompt: "Look around.", scene } as unknown as ClientStep);
+    const { props } = await renderStep({ id: "s2", kind: "manipulate", prompt: "Look around.", scene } as unknown as ClientStep);
     expect(screen.getByTestId("lesson-activity-fallback").dataset.fallbackSurface).toBe("band");
     await userEvent.setup().click(screen.getByTestId("lesson-fallback-continue"));
     expect(props.onAnswer).toHaveBeenCalledWith({ sceneResponse: {} }, "tap");
@@ -109,17 +112,17 @@ describe("unknown kinds never render blank (FE-S1)", () => {
 
   it("an unknown band kind on a numeric scene keeps the entry input", async () => {
     const scene = { ...seedScene("count"), bandActivity: { kind: "hologram" } } as unknown as ClientStep["scene"];
-    const { props } = renderStep({ id: "s3", kind: "manipulate", prompt: "How many?", scene } as unknown as ClientStep);
+    const { props } = await renderStep({ id: "s3", kind: "manipulate", prompt: "How many?", scene } as unknown as ClientStep);
     const user = userEvent.setup();
     await user.type(screen.getByTestId("lesson-fallback-entry"), "12");
     await user.click(screen.getByTestId("lesson-fallback-check"));
     expect(props.onAnswer).toHaveBeenCalledWith({ sceneResponse: { value: "12" } }, "tap");
   });
 
-  it("reports each unknown kind once per page load", () => {
+  it("reports each unknown kind once per page load", async () => {
     const step = { id: "s4", kind: "hologram", prompt: "Hi" } as unknown as ClientStep;
-    renderStep(step).unmount();
-    renderStep({ ...step, id: "s5" } as ClientStep).unmount();
+    (await renderStep(step)).unmount();
+    (await renderStep({ ...step, id: "s5" } as ClientStep)).unmount();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -142,8 +145,8 @@ describe("template smoke (FE-S1)", () => {
     expect(steps.length).toBeGreaterThan(0);
   });
 
-  it.each(steps)("%s renders with a focusable action", (_label, step, lesson) => {
-    const { container } = renderStep(step, { lesson });
+  it.each(steps)("%s renders with a focusable action", async (_label, step, lesson) => {
+    const { container } = await renderStep(step, { lesson });
     expect(container.innerHTML).not.toBe("");
     if (!SHELL_CTA_KINDS.has(step.kind)) expect(container.querySelector(FOCUSABLE)).not.toBeNull();
     expect(screen.queryByTestId("lesson-activity-fallback")).toBeNull();

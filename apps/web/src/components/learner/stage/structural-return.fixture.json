@@ -1,0 +1,1970 @@
+{
+  "prepare": {
+    "response": {
+      "status": "ready",
+      "languageState": {
+        "requestedLocale": "en",
+        "servedLocale": "en",
+        "fallbackApplied": false,
+        "fallbackReason": null,
+        "machineTranslated": false,
+        "direction": "ltr",
+        "source": "default",
+        "clientLocale": null
+      },
+      "learnerStageCapabilities": {
+        "version": 1,
+        "rendererVersions": [
+          1
+        ],
+        "inputKinds": [
+          "selection",
+          "text"
+        ],
+        "responseModes": [
+          "tap",
+          "type",
+          "aac",
+          "switch",
+          "partner",
+          "look"
+        ],
+        "scopedAttemptReceipts": true,
+        "scopedCompletionReceipts": false
+      },
+      "sessionId": "6543a422-cef2-434e-8ee9-b55a211fc47f",
+      "lesson": {
+        "title": "Comparing fractions",
+        "objective": "Compare two fractions using >, < or =.",
+        "why": "Comparing helps you share fairly, measure, and win at pizza night.",
+        "already": [
+          "Equal parts",
+          "Naming fractions like 1/2 and 3/4"
+        ],
+        "byEnd": "You'll compare two fractions and explain how you know.",
+        "skillCode": "3.NF.d — Compare fractions",
+        "steps": [
+          {
+            "id": "n1",
+            "stage": "ready",
+            "kind": "welcome",
+            "prompt": "",
+            "hintCount": 0,
+            "hasAnotherWay": false
+          },
+          {
+            "id": "n2",
+            "stage": "ready",
+            "kind": "checkin",
+            "prompt": "Quick warm-up first. How do fractions feel today?",
+            "simplePrompt": "How do fractions feel today?",
+            "brainWhy": "A tiny check-in helps me pick the right first question for you.",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 21,
+                "end": 49
+              },
+              "anchors": [
+                {
+                  "demand": "temporal",
+                  "start": 14,
+                  "end": 19,
+                  "text": "first"
+                },
+                {
+                  "demand": "temporal",
+                  "start": 43,
+                  "end": 48,
+                  "text": "today"
+                }
+              ]
+            },
+            "hintCount": 0,
+            "hasAnotherWay": false,
+            "choices": [
+              {
+                "t": "Got it",
+                "e": "😄"
+              },
+              {
+                "t": "Sort of",
+                "e": "🙂"
+              },
+              {
+                "t": "Not yet",
+                "e": "😕"
+              }
+            ]
+          },
+          {
+            "id": "n3",
+            "stage": "ready",
+            "kind": "mcq",
+            "prompt": "Warm-up: which bar shows 1/2 shaded?",
+            "simplePrompt": "Tap the bar that shows 1/2.",
+            "visual": {
+              "type": "bars",
+              "bars": [
+                {
+                  "den": 2,
+                  "fill": 1,
+                  "label": "A",
+                  "color": "#7C3AED"
+                },
+                {
+                  "den": 4,
+                  "fill": 1,
+                  "label": "B",
+                  "color": "#0F766E"
+                }
+              ]
+            },
+            "brainWhy": "You got equal parts right last time, so we start from what you know.",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 0,
+                "end": 36
+              },
+              "anchors": []
+            },
+            "hintCount": 2,
+            "hasAnotherWay": true,
+            "choices": [
+              {
+                "t": "Bar A"
+              },
+              {
+                "t": "Bar B"
+              }
+            ]
+          },
+          {
+            "id": "n4",
+            "stage": "learn",
+            "kind": "teach",
+            "prompt": "Here's the big idea for today.",
+            "title": "Same whole, different pieces",
+            "visual": {
+              "type": "bars",
+              "bars": [
+                {
+                  "den": 3,
+                  "fill": 1,
+                  "label": "1/3"
+                },
+                {
+                  "den": 4,
+                  "fill": 1,
+                  "label": "1/4"
+                }
+              ]
+            },
+            "chunks": [
+              "When we compare fractions, both wholes must be the same size. Same candy bar, same pizza.",
+              "More pieces means each piece is smaller. Cut a bar into 4, and each piece is smaller than if you cut it into 3.",
+              "So 1/3 is bigger than 1/4 — thirds are bigger pieces than fourths!"
+            ],
+            "vocab": [
+              "numerator — the top number",
+              "denominator — the bottom number"
+            ],
+            "brainWhy": "Pictures first, then numbers — that order works well for you.",
+            "readAloud": "When we compare fractions, both wholes must be the same size. More pieces means each piece is smaller. So one third is bigger than one fourth.",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": null,
+              "anchors": [
+                {
+                  "demand": "temporal",
+                  "start": 24,
+                  "end": 29,
+                  "text": "today"
+                }
+              ]
+            },
+            "hintCount": 0,
+            "hasAnotherWay": false,
+            "teaching": {
+              "version": "teaching-segment/v1",
+              "segmentId": "teach-caddd16aff0d2e47789974e582ff456f8458a019ceecce6164937ab02cd5a754",
+              "domain": "math",
+              "path": "First we'll check equal parts, then we'll use them to compare fractions.",
+              "model": {
+                "kind": "fraction_area",
+                "construct": "area_part_whole",
+                "beats": [
+                  {
+                    "id": "whole",
+                    "action": "show_whole",
+                    "wholes": [
+                      {
+                        "parts": 1,
+                        "shaded": []
+                      }
+                    ],
+                    "caption": "Here is one whole {whole}. Everything today starts with one whole."
+                  },
+                  {
+                    "id": "split4",
+                    "action": "split",
+                    "wholes": [
+                      {
+                        "parts": 4,
+                        "shaded": []
+                      }
+                    ],
+                    "caption": "I split the {whole} into 4 equal {parts}. Equal means every {part} is exactly the same size.",
+                    "why": "Fractions only work when the parts are equal."
+                  },
+                  {
+                    "id": "quarter",
+                    "action": "highlight",
+                    "wholes": [
+                      {
+                        "parts": 4,
+                        "shaded": [
+                          0
+                        ],
+                        "label": true
+                      }
+                    ],
+                    "caption": "One of 4 equal {parts} is one quarter. We write 1/4: the 4 says how many equal {parts}, the 1 says how many we take.",
+                    "why": "The bottom number counts the equal parts in one whole."
+                  },
+                  {
+                    "id": "split3",
+                    "action": "split",
+                    "wholes": [
+                      {
+                        "parts": 4,
+                        "shaded": [
+                          0
+                        ],
+                        "label": true
+                      },
+                      {
+                        "parts": 3,
+                        "shaded": []
+                      }
+                    ],
+                    "caption": "Here is a second {whole}, exactly the same size. This time I split it into 3 equal {parts}.",
+                    "why": "To compare, both wholes must be the same size."
+                  },
+                  {
+                    "id": "third",
+                    "action": "highlight",
+                    "wholes": [
+                      {
+                        "parts": 4,
+                        "shaded": [
+                          0
+                        ],
+                        "label": true
+                      },
+                      {
+                        "parts": 3,
+                        "shaded": [
+                          0
+                        ],
+                        "label": true
+                      }
+                    ],
+                    "caption": "One of 3 equal {parts} is one third, 1/3."
+                  },
+                  {
+                    "id": "align",
+                    "action": "align",
+                    "wholes": [
+                      {
+                        "parts": 4,
+                        "shaded": [
+                          0
+                        ],
+                        "label": true
+                      },
+                      {
+                        "parts": 3,
+                        "shaded": [
+                          0
+                        ],
+                        "label": true
+                      }
+                    ],
+                    "aligned": true,
+                    "caption": "Line them up. Cutting into 3 makes bigger {parts} than cutting into 4, so 1/3 is bigger than 1/4.",
+                    "why": "Same whole: fewer equal parts means bigger parts."
+                  }
+                ],
+                "guided": {
+                  "id": "make-third",
+                  "prompt": "Your turn. This {whole} is split into 3 equal {parts}. Choose one {part} to show one third.",
+                  "parts": 3,
+                  "hints": [
+                    "Every {part} here is the same size, so any one of them is one third.",
+                    "Choose just one {part}."
+                  ],
+                  "right": "Yes. One of 3 equal {parts} is 1/3."
+                },
+                "misconception": {
+                  "id": "unequal-thirds",
+                  "prompt": "Someone cut this {whole} into 3 {parts}. Is the shaded {part} one third?",
+                  "whole": {
+                    "parts": 3,
+                    "weights": [
+                      2,
+                      1,
+                      1
+                    ],
+                    "shaded": [
+                      1
+                    ]
+                  },
+                  "claimHolds": false,
+                  "feedbackYes": "Look again: these {parts} are not the same size, so the shaded one is not one third.",
+                  "feedbackNo": "Right. The {parts} are not equal, so none of them is one third.",
+                  "reteach": [
+                    {
+                      "id": "unequal-vs-equal",
+                      "action": "overlay",
+                      "wholes": [
+                        {
+                          "parts": 3,
+                          "weights": [
+                            2,
+                            1,
+                            1
+                          ],
+                          "shaded": [
+                            1
+                          ]
+                        },
+                        {
+                          "parts": 3,
+                          "shaded": [
+                            0
+                          ],
+                          "label": true
+                        }
+                      ],
+                      "aligned": true,
+                      "caption": "Put the two {wholes} side by side. On top the 3 {parts} are different sizes. Below, 3 equal {parts}: each one is 1/3.",
+                      "why": "A third is one of three EQUAL parts."
+                    },
+                    {
+                      "id": "fold-check",
+                      "action": "compare",
+                      "wholes": [
+                        {
+                          "parts": 3,
+                          "weights": [
+                            2,
+                            1,
+                            1
+                          ],
+                          "shaded": [
+                            0
+                          ]
+                        },
+                        {
+                          "parts": 3,
+                          "shaded": [
+                            0
+                          ],
+                          "label": true
+                        }
+                      ],
+                      "aligned": true,
+                      "caption": "The big {part} on top covers more than 1/3. Equal {parts} are how we check."
+                    }
+                  ],
+                  "fresh": {
+                    "id": "make-quarter",
+                    "prompt": "Now a new one. This {whole} has 4 equal {parts}. Choose one {part} to show one quarter.",
+                    "parts": 4,
+                    "hints": [
+                      "All 4 {parts} are equal. Pick any one.",
+                      "Choose just one {part}."
+                    ],
+                    "right": "Yes. One of 4 equal {parts} is 1/4."
+                  }
+                },
+                "variants": [
+                  {
+                    "variant": "plain",
+                    "label": "Plain bars",
+                    "nouns": {
+                      "whole": "bar",
+                      "wholes": "bars",
+                      "part": "part",
+                      "parts": "parts"
+                    }
+                  },
+                  {
+                    "variant": "train_cargo",
+                    "label": "Train cargo",
+                    "intro": "This train carries one long cargo panel. Let's share its space fairly.",
+                    "nouns": {
+                      "whole": "cargo panel",
+                      "wholes": "cargo panels",
+                      "part": "section",
+                      "parts": "sections"
+                    }
+                  },
+                  {
+                    "variant": "orange",
+                    "label": "Oranges",
+                    "intro": "Here is one orange, the same size every time.",
+                    "nouns": {
+                      "whole": "orange",
+                      "wholes": "oranges",
+                      "part": "slice",
+                      "parts": "slices"
+                    }
+                  },
+                  {
+                    "variant": "apple",
+                    "label": "Apples",
+                    "intro": "Here is one apple, the same size every time.",
+                    "nouns": {
+                      "whole": "apple",
+                      "wholes": "apples",
+                      "part": "slice",
+                      "parts": "slices"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "n5",
+            "stage": "guided",
+            "kind": "guided",
+            "prompt": "Let's do one together. I'll start: 2/4 and 3/4 have the SAME size pieces — fourths. So I just count the shaded pieces. Your turn: which is bigger?",
+            "simplePrompt": "Same size pieces. Count the shaded ones. Which is bigger?",
+            "visual": {
+              "type": "bars",
+              "bars": [
+                {
+                  "den": 4,
+                  "fill": 2,
+                  "label": "2/4",
+                  "color": "#7C3AED"
+                },
+                {
+                  "den": 4,
+                  "fill": 3,
+                  "label": "3/4",
+                  "color": "#0F766E"
+                }
+              ],
+              "numberline": {
+                "fromLabel": "0",
+                "toLabel": "1",
+                "points": [
+                  {
+                    "at": 0.5,
+                    "label": "2/4",
+                    "color": "#7C3AED"
+                  },
+                  {
+                    "at": 0.75,
+                    "label": "3/4",
+                    "color": "#0F766E"
+                  }
+                ]
+              }
+            },
+            "brainWhy": "We try one together before you go solo. That's the plan every time.",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 119,
+                "end": 146
+              },
+              "anchors": [
+                {
+                  "demand": "comparative",
+                  "start": 139,
+                  "end": 145,
+                  "text": "bigger"
+                }
+              ]
+            },
+            "hintCount": 2,
+            "hasAnotherWay": true,
+            "choices": [
+              {
+                "t": "2/4 is bigger"
+              },
+              {
+                "t": "3/4 is bigger"
+              },
+              {
+                "t": "They're equal"
+              }
+            ]
+          },
+          {
+            "id": "n6",
+            "stage": "practice",
+            "kind": "mcq",
+            "prompt": "Your turn: compare 1/3 and 1/2. Which symbol makes it true?  1/3 ▢ 1/2",
+            "simplePrompt": "Which is bigger: 1/3 or 1/2?",
+            "visual": {
+              "type": "bars",
+              "bars": [
+                {
+                  "den": 3,
+                  "fill": 1,
+                  "label": "1/3",
+                  "color": "#7C3AED"
+                },
+                {
+                  "den": 2,
+                  "fill": 1,
+                  "label": "1/2",
+                  "color": "#0F766E"
+                }
+              ],
+              "numberline": {
+                "fromLabel": "0",
+                "toLabel": "1",
+                "points": [
+                  {
+                    "at": 0.3333333333333333,
+                    "label": "1/3",
+                    "color": "#7C3AED"
+                  },
+                  {
+                    "at": 0.5,
+                    "label": "1/2",
+                    "color": "#0F766E"
+                  }
+                ]
+              }
+            },
+            "brainWhy": "This is the exact skill on your path this week.",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 32,
+                "end": 59
+              },
+              "anchors": []
+            },
+            "hintCount": 2,
+            "hasAnotherWay": true,
+            "choices": [
+              {
+                "t": "1/3 > 1/2"
+              },
+              {
+                "t": "1/3 < 1/2"
+              },
+              {
+                "t": "1/3 = 1/2"
+              }
+            ]
+          },
+          {
+            "id": "n7",
+            "stage": "practice",
+            "kind": "mcq",
+            "prompt": "Is 3/6 the same as 1/2?",
+            "simplePrompt": "Is 3/6 the same as 1/2?",
+            "visual": {
+              "type": "bars",
+              "bars": [
+                {
+                  "den": 6,
+                  "fill": 3,
+                  "label": "3/6",
+                  "color": "#7C3AED"
+                },
+                {
+                  "den": 2,
+                  "fill": 1,
+                  "label": "1/2",
+                  "color": "#0F766E"
+                }
+              ],
+              "numberline": {
+                "fromLabel": "0",
+                "toLabel": "1",
+                "points": [
+                  {
+                    "at": 0.5,
+                    "label": "3/6 and 1/2",
+                    "color": "#7C3AED"
+                  }
+                ]
+              }
+            },
+            "brainWhy": "We're taking the steady path today — strong roots first.",
+            "difficultyTier": "challenge",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 0,
+                "end": 23
+              },
+              "anchors": []
+            },
+            "hintCount": 2,
+            "hasAnotherWay": true,
+            "choices": [
+              {
+                "t": "3/6 > 1/2"
+              },
+              {
+                "t": "3/6 < 1/2"
+              },
+              {
+                "t": "3/6 = 1/2"
+              }
+            ]
+          },
+          {
+            "id": "n8",
+            "stage": "show",
+            "kind": "mcq",
+            "prompt": "Show what you know (1 of 2): 2/3 ▢ 2/4",
+            "simplePrompt": "Which is bigger: 2/3 or 2/4?",
+            "visual": {
+              "type": "bars",
+              "bars": [
+                {
+                  "den": 3,
+                  "fill": 2,
+                  "label": "2/3",
+                  "color": "#7C3AED"
+                },
+                {
+                  "den": 4,
+                  "fill": 2,
+                  "label": "2/4",
+                  "color": "#0F766E"
+                }
+              ],
+              "numberline": {
+                "fromLabel": "0",
+                "toLabel": "1",
+                "points": [
+                  {
+                    "at": 0.6666666666666666,
+                    "label": "2/3",
+                    "color": "#7C3AED"
+                  },
+                  {
+                    "at": 0.5,
+                    "label": "2/4",
+                    "color": "#0F766E"
+                  }
+                ]
+              }
+            },
+            "brainWhy": "Warm-ups start from something you've seen before.",
+            "noHintPenalty": true,
+            "isCheck": true,
+            "hintCount": 1,
+            "hasAnotherWay": true,
+            "choices": [
+              {
+                "t": "2/3 > 2/4"
+              },
+              {
+                "t": "2/3 < 2/4"
+              },
+              {
+                "t": "2/3 = 2/4"
+              }
+            ]
+          },
+          {
+            "id": "n9",
+            "stage": "show",
+            "kind": "speak",
+            "prompt": "Last check: say or type — which is bigger, 1/4 or 1/3? Tell me how you know.",
+            "simplePrompt": "Say it: which is bigger, 1/4 or 1/3?",
+            "micSeed": "1/3 is bigger because thirds are bigger pieces than fourths.",
+            "brainWhy": "Explaining out loud locks the idea in. Your words count as much as your taps.",
+            "isCheck": true,
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 0,
+                "end": 54
+              },
+              "anchors": [
+                {
+                  "demand": "temporal",
+                  "start": 0,
+                  "end": 4,
+                  "text": "Last"
+                },
+                {
+                  "demand": "comparative",
+                  "start": 35,
+                  "end": 41,
+                  "text": "bigger"
+                }
+              ]
+            },
+            "hintCount": 0,
+            "hasAnotherWay": false
+          },
+          {
+            "id": "n10",
+            "stage": "reflect",
+            "kind": "reflect",
+            "prompt": "What helped you most today?",
+            "brainWhy": "Warm-ups start from something you've seen before.",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 0,
+                "end": 27
+              },
+              "anchors": [
+                {
+                  "demand": "comparative",
+                  "start": 16,
+                  "end": 20,
+                  "text": "most"
+                },
+                {
+                  "demand": "temporal",
+                  "start": 21,
+                  "end": 26,
+                  "text": "today"
+                }
+              ]
+            },
+            "hintCount": 0,
+            "hasAnotherWay": false,
+            "choices": [
+              {
+                "t": "The fraction bars",
+                "e": "📊"
+              },
+              {
+                "t": "Trying one together",
+                "e": "🤝"
+              },
+              {
+                "t": "The hints",
+                "e": "💡"
+              },
+              {
+                "t": "Saying it out loud",
+                "e": "🗣️"
+              }
+            ]
+          },
+          {
+            "id": "n11",
+            "stage": "reflect",
+            "kind": "exit",
+            "prompt": "Exit ticket: true or false — 1/4 > 1/3?",
+            "brainWhy": "Warm-ups start from something you've seen before.",
+            "taskUnderstanding": {
+              "contractVersion": "task-support@v1",
+              "subject": "math",
+              "adapter": "nova.word_problem",
+              "language": "en",
+              "source": "prompt",
+              "question": {
+                "start": 0,
+                "end": 39
+              },
+              "anchors": []
+            },
+            "hintCount": 1,
+            "hasAnotherWay": true,
+            "choices": [
+              {
+                "t": "True"
+              },
+              {
+                "t": "False"
+              }
+            ]
+          }
+        ],
+        "nextUp": "Comparing fractions on a number line",
+        "homeworkTie": "Worksheet 12, questions 3–6 use this exact skill."
+      },
+      "stepIndex": 2,
+      "renderProfile": {
+        "readAloudAuto": false,
+        "chunking": false,
+        "reducedChoices": false,
+        "largeText": false,
+        "visualsFirst": false,
+        "simplifiedCopy": false,
+        "breakReminders": false,
+        "confidenceGoal": false,
+        "voiceSupport": true,
+        "extraWaitTime": false,
+        "reducedMotion": false,
+        "highContrast": false,
+        "switchScan": false,
+        "supports": [],
+        "brainLine": "I picked this because you're ready for the next step."
+      },
+      "supports": {
+        "requirementsVersion": "support-requirements/1",
+        "readinessVersion": "support-readiness/1",
+        "policyVersion": "support-conformance-policy/1",
+        "revision": 1,
+        "governingProfileStatus": "none_on_file",
+        "readiness": {
+          "status": "ready",
+          "reasonCodes": [],
+          "recoveryActions": []
+        },
+        "supports": [],
+        "compatibleResponseMethods": [
+          "tap",
+          "voice",
+          "type",
+          "move",
+          "aac",
+          "switch",
+          "partner",
+          "look"
+        ],
+        "capabilityReportRequested": [],
+        "unmappedRequiredSupport": false
+      },
+      "planVersion": 0
+    }
+  },
+  "hint": {
+    "request": {
+      "stepId": "n3",
+      "requestId": "00d2f54b-6e66-4b9d-b1cc-2a0a8643f291",
+      "basePlanVersion": 0,
+      "signal": "explain_another_way",
+      "learnerStage": {
+        "capabilities": {
+          "version": 1,
+          "rendererVersions": [
+            1
+          ],
+          "inputKinds": [
+            "selection",
+            "text"
+          ],
+          "responseModes": [
+            "tap",
+            "type",
+            "aac",
+            "switch",
+            "partner",
+            "look"
+          ],
+          "scopedAttemptReceipts": true,
+          "scopedCompletionReceipts": false
+        }
+      }
+    },
+    "response": {
+      "accepted": true,
+      "replayed": false,
+      "revision": {
+        "requestId": "00d2f54b-6e66-4b9d-b1cc-2a0a8643f291",
+        "basePlanVersion": 0,
+        "newPlanVersion": 0,
+        "disposition": "in_place",
+        "action": "alternate_explanation",
+        "signal": "explain_another_way",
+        "reason": "representation_ineffective",
+        "supportClass": "instructional",
+        "evidenceEffect": "supported",
+        "exposesAnswer": false,
+        "targetStepId": "n3",
+        "insertedStepIds": [],
+        "cursorStepId": "n3",
+        "returnStepId": "n3",
+        "reasonCodes": [
+          "reviewed-alternate"
+        ],
+        "policyVersion": "adaptive-action-policy/1"
+      },
+      "learnerStagePatch": {
+        "version": 1,
+        "sessionId": "6543a422-cef2-434e-8ee9-b55a211fc47f",
+        "problemId": "n3",
+        "patchId": "scaffold:00d2f54b-6e66-4b9d-b1cc-2a0a8643f291",
+        "baseRevision": 0,
+        "revision": 0,
+        "decisionId": "10950c01-d4f9-42d1-9fdf-df1137925923",
+        "support": "hint",
+        "draftPolicy": "retain",
+        "provenance": {
+          "source": "authored-variant",
+          "policyId": "adaptive-action-policy:1",
+          "accommodationRevision": null,
+          "requestId": "00d2f54b-6e66-4b9d-b1cc-2a0a8643f291",
+          "stepId": "n3",
+          "basePlanVersion": 0,
+          "structural": false
+        },
+        "exposesAnswer": false,
+        "walkthrough": [
+          {
+            "id": "scaffold:00d2f54b-6e66-4b9d-b1cc-2a0a8643f291:step:0",
+            "cue": {
+              "id": "scaffold:00d2f54b-6e66-4b9d-b1cc-2a0a8643f291:cue:0",
+              "text": "Imagine a sandwich cut into 2 equal halves. One half is 1/2. Bar A is cut into 2 — one piece shaded.",
+              "lang": "en"
+            }
+          }
+        ]
+      },
+      "support": {
+        "kind": "alternate_explanation",
+        "text": "Imagine a sandwich cut into 2 equal halves. One half is 1/2. Bar A is cut into 2 — one piece shaded."
+      },
+      "replacementSteps": null,
+      "learnerMessage": "Here's another way to think about it.",
+      "nextActions": null,
+      "planVersion": 0,
+      "shellState": {
+        "stars": 0,
+        "masteryEst": 50,
+        "masteryStart": 50,
+        "hintsUsed": 1,
+        "breaks": 0,
+        "mode": "lesson"
+      }
+    }
+  },
+  "wrong": {
+    "request": {
+      "stepId": "n3",
+      "response": {
+        "choiceIndex": 1
+      },
+      "hintsUsed": 0,
+      "inputMode": "tap",
+      "clientEventId": "00000000-0000-4000-8000-000000000001",
+      "clientMs": 150557,
+      "pins": {
+        "supportsRevision": 1,
+        "planVersion": 0
+      }
+    },
+    "response": {
+      "result": "incorrect",
+      "scoringVersion": "response-validity/v1",
+      "feedback": "Mistakes grow brains. Try again!",
+      "revealHint": "1/2 means the whole is cut into 2 equal parts.",
+      "revealAnotherWay": null,
+      "masteryDelta": 0,
+      "starsDelta": 0,
+      "masteryEst": 50,
+      "stars": 0,
+      "advance": false,
+      "nextStepIndex": 2,
+      "completed": false,
+      "practice": null,
+      "reveal": null,
+      "replacementSteps": null,
+      "usage": null,
+      "receipt": {
+        "kind": "lesson_shell_step",
+        "receiptId": "408a3b32-0760-4f02-8b59-bfeaf226fe5b",
+        "lessonSessionId": "6543a422-cef2-434e-8ee9-b55a211fc47f",
+        "stepId": "n3",
+        "attemptKey": "00000000-0000-4000-8000-000000000001",
+        "clientEventId": "00000000-0000-4000-8000-000000000001:verdict",
+        "eventType": "answer_incorrect",
+        "recordedAt": "2026-11-17T13:05:06.347Z"
+      },
+      "replayed": false,
+      "wholeLearnerShare": null,
+      "progress": {
+        "warmup": null,
+        "assignment": null
+      }
+    }
+  },
+  "representation": {
+    "request": {
+      "stepId": "n3",
+      "requestId": "a6a8805e-1469-4f9c-97a8-e07b77811a16",
+      "basePlanVersion": 0,
+      "signal": "explain_another_way",
+      "learnerStage": {
+        "capabilities": {
+          "version": 1,
+          "rendererVersions": [
+            1
+          ],
+          "inputKinds": [
+            "selection",
+            "text"
+          ],
+          "responseModes": [
+            "tap",
+            "type",
+            "aac",
+            "switch",
+            "partner",
+            "look"
+          ],
+          "scopedAttemptReceipts": true,
+          "scopedCompletionReceipts": false
+        }
+      }
+    },
+    "response": {
+      "accepted": true,
+      "replayed": false,
+      "revision": {
+        "requestId": "a6a8805e-1469-4f9c-97a8-e07b77811a16",
+        "basePlanVersion": 0,
+        "newPlanVersion": 1,
+        "disposition": "inserted",
+        "action": "diagram_model",
+        "signal": "explain_another_way",
+        "reason": "representation_ineffective",
+        "supportClass": "instructional",
+        "evidenceEffect": "supported",
+        "exposesAnswer": false,
+        "targetStepId": "n3",
+        "insertedStepIds": [
+          "n3~a1-diagram"
+        ],
+        "cursorStepId": "n3~a1-diagram",
+        "returnStepId": "n3",
+        "reasonCodes": [
+          "previous-explanation-not-helpful",
+          "representation:diagram_model"
+        ],
+        "policyVersion": "adaptive-action-policy/1"
+      },
+      "learnerStagePatch": {
+        "version": 1,
+        "sessionId": "6543a422-cef2-434e-8ee9-b55a211fc47f",
+        "problemId": "n3",
+        "patchId": "scaffold:a6a8805e-1469-4f9c-97a8-e07b77811a16",
+        "baseRevision": 0,
+        "revision": 1,
+        "decisionId": "d9b2fd8c-7ac0-456d-9404-c7fb3595336d",
+        "support": "representation",
+        "prompt": [
+          {
+            "id": "scaffold:a6a8805e-1469-4f9c-97a8-e07b77811a16:cue:1",
+            "text": "Tap the bar that shows 1/2.",
+            "lang": "en"
+          }
+        ],
+        "draftPolicy": "retain",
+        "provenance": {
+          "source": "deterministic-representation",
+          "policyId": "adaptive-action-policy:1",
+          "accommodationRevision": null,
+          "requestId": "a6a8805e-1469-4f9c-97a8-e07b77811a16",
+          "stepId": "n3",
+          "basePlanVersion": 0,
+          "structural": true
+        },
+        "exposesAnswer": false,
+        "parentConcept": "3.NF.d",
+        "anchors": [
+          "n3:equal-whole",
+          "n3:bar:0",
+          "n3:bar:1"
+        ],
+        "walkthrough": [
+          {
+            "id": "scaffold:a6a8805e-1469-4f9c-97a8-e07b77811a16:step:0",
+            "cue": {
+              "id": "scaffold:a6a8805e-1469-4f9c-97a8-e07b77811a16:cue:0",
+              "text": "Tap the bar that shows 1/2.",
+              "lang": "en"
+            },
+            "sceneId": "n3:equal-whole",
+            "model": {
+              "kind": "fraction-bars",
+              "wholeId": "n3:equal-whole",
+              "bars": [
+                {
+                  "id": "n3:bar:0",
+                  "den": 2,
+                  "fill": 1
+                },
+                {
+                  "id": "n3:bar:1",
+                  "den": 4,
+                  "fill": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "support": null,
+      "replacementSteps": [
+        {
+          "id": "n3~a1-diagram",
+          "stage": "learn",
+          "kind": "teach",
+          "title": "Let's look at a picture of it",
+          "prompt": "Tap the bar that shows 1/2.",
+          "visual": {
+            "bars": [
+              {
+                "den": 2,
+                "fill": 1,
+                "color": "#7C3AED",
+                "label": "A"
+              },
+              {
+                "den": 4,
+                "fill": 1,
+                "color": "#0F766E",
+                "label": "B"
+              }
+            ],
+            "type": "bars"
+          },
+          "objectiveRole": "target",
+          "brainWhy": "We're trying this a different way before you go back to it.",
+          "hintCount": 0,
+          "hasAnotherWay": false
+        },
+        {
+          "id": "n3",
+          "kind": "mcq",
+          "stage": "ready",
+          "prompt": "Warm-up: which bar shows 1/2 shaded?",
+          "visual": {
+            "bars": [
+              {
+                "den": 2,
+                "fill": 1,
+                "color": "#7C3AED",
+                "label": "A"
+              },
+              {
+                "den": 4,
+                "fill": 1,
+                "color": "#0F766E",
+                "label": "B"
+              }
+            ],
+            "type": "bars"
+          },
+          "brainWhy": "You got equal parts right last time, so we start from what you know.",
+          "simplePrompt": "Tap the bar that shows 1/2.",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [],
+            "subject": "math",
+            "language": "en",
+            "question": {
+              "end": 36,
+              "start": 0
+            },
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 2,
+          "hasAnotherWay": true,
+          "choices": [
+            {
+              "t": "Bar A"
+            },
+            {
+              "t": "Bar B"
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "kind": "teach",
+          "stage": "learn",
+          "title": "Same whole, different pieces",
+          "vocab": [
+            "numerator — the top number",
+            "denominator — the bottom number"
+          ],
+          "chunks": [
+            "When we compare fractions, both wholes must be the same size. Same candy bar, same pizza.",
+            "More pieces means each piece is smaller. Cut a bar into 4, and each piece is smaller than if you cut it into 3.",
+            "So 1/3 is bigger than 1/4 — thirds are bigger pieces than fourths!"
+          ],
+          "prompt": "Here's the big idea for today.",
+          "visual": {
+            "bars": [
+              {
+                "den": 3,
+                "fill": 1,
+                "label": "1/3"
+              },
+              {
+                "den": 4,
+                "fill": 1,
+                "label": "1/4"
+              }
+            ],
+            "type": "bars"
+          },
+          "brainWhy": "Pictures first, then numbers — that order works well for you.",
+          "readAloud": "When we compare fractions, both wholes must be the same size. More pieces means each piece is smaller. So one third is bigger than one fourth.",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [
+              {
+                "end": 29,
+                "text": "today",
+                "start": 24,
+                "demand": "temporal"
+              }
+            ],
+            "subject": "math",
+            "language": "en",
+            "question": null,
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 0,
+          "hasAnotherWay": false,
+          "teaching": {
+            "path": "First we'll check equal parts, then we'll use them to compare fractions.",
+            "model": {
+              "kind": "fraction_area",
+              "beats": [
+                {
+                  "id": "whole",
+                  "action": "show_whole",
+                  "wholes": [
+                    {
+                      "parts": 1,
+                      "shaded": []
+                    }
+                  ],
+                  "caption": "Here is one whole {whole}. Everything today starts with one whole."
+                },
+                {
+                  "id": "split4",
+                  "why": "Fractions only work when the parts are equal.",
+                  "action": "split",
+                  "wholes": [
+                    {
+                      "parts": 4,
+                      "shaded": []
+                    }
+                  ],
+                  "caption": "I split the {whole} into 4 equal {parts}. Equal means every {part} is exactly the same size."
+                },
+                {
+                  "id": "quarter",
+                  "why": "The bottom number counts the equal parts in one whole.",
+                  "action": "highlight",
+                  "wholes": [
+                    {
+                      "label": true,
+                      "parts": 4,
+                      "shaded": [
+                        0
+                      ]
+                    }
+                  ],
+                  "caption": "One of 4 equal {parts} is one quarter. We write 1/4: the 4 says how many equal {parts}, the 1 says how many we take."
+                },
+                {
+                  "id": "split3",
+                  "why": "To compare, both wholes must be the same size.",
+                  "action": "split",
+                  "wholes": [
+                    {
+                      "label": true,
+                      "parts": 4,
+                      "shaded": [
+                        0
+                      ]
+                    },
+                    {
+                      "parts": 3,
+                      "shaded": []
+                    }
+                  ],
+                  "caption": "Here is a second {whole}, exactly the same size. This time I split it into 3 equal {parts}."
+                },
+                {
+                  "id": "third",
+                  "action": "highlight",
+                  "wholes": [
+                    {
+                      "label": true,
+                      "parts": 4,
+                      "shaded": [
+                        0
+                      ]
+                    },
+                    {
+                      "label": true,
+                      "parts": 3,
+                      "shaded": [
+                        0
+                      ]
+                    }
+                  ],
+                  "caption": "One of 3 equal {parts} is one third, 1/3."
+                },
+                {
+                  "id": "align",
+                  "why": "Same whole: fewer equal parts means bigger parts.",
+                  "action": "align",
+                  "wholes": [
+                    {
+                      "label": true,
+                      "parts": 4,
+                      "shaded": [
+                        0
+                      ]
+                    },
+                    {
+                      "label": true,
+                      "parts": 3,
+                      "shaded": [
+                        0
+                      ]
+                    }
+                  ],
+                  "aligned": true,
+                  "caption": "Line them up. Cutting into 3 makes bigger {parts} than cutting into 4, so 1/3 is bigger than 1/4."
+                }
+              ],
+              "guided": {
+                "id": "make-third",
+                "hints": [
+                  "Every {part} here is the same size, so any one of them is one third.",
+                  "Choose just one {part}."
+                ],
+                "parts": 3,
+                "right": "Yes. One of 3 equal {parts} is 1/3.",
+                "prompt": "Your turn. This {whole} is split into 3 equal {parts}. Choose one {part} to show one third."
+              },
+              "variants": [
+                {
+                  "label": "Plain bars",
+                  "nouns": {
+                    "part": "part",
+                    "parts": "parts",
+                    "whole": "bar",
+                    "wholes": "bars"
+                  },
+                  "variant": "plain"
+                },
+                {
+                  "intro": "This train carries one long cargo panel. Let's share its space fairly.",
+                  "label": "Train cargo",
+                  "nouns": {
+                    "part": "section",
+                    "parts": "sections",
+                    "whole": "cargo panel",
+                    "wholes": "cargo panels"
+                  },
+                  "variant": "train_cargo"
+                },
+                {
+                  "intro": "Here is one orange, the same size every time.",
+                  "label": "Oranges",
+                  "nouns": {
+                    "part": "slice",
+                    "parts": "slices",
+                    "whole": "orange",
+                    "wholes": "oranges"
+                  },
+                  "variant": "orange"
+                },
+                {
+                  "intro": "Here is one apple, the same size every time.",
+                  "label": "Apples",
+                  "nouns": {
+                    "part": "slice",
+                    "parts": "slices",
+                    "whole": "apple",
+                    "wholes": "apples"
+                  },
+                  "variant": "apple"
+                }
+              ],
+              "construct": "area_part_whole",
+              "misconception": {
+                "id": "unequal-thirds",
+                "fresh": {
+                  "id": "make-quarter",
+                  "hints": [
+                    "All 4 {parts} are equal. Pick any one.",
+                    "Choose just one {part}."
+                  ],
+                  "parts": 4,
+                  "right": "Yes. One of 4 equal {parts} is 1/4.",
+                  "prompt": "Now a new one. This {whole} has 4 equal {parts}. Choose one {part} to show one quarter."
+                },
+                "whole": {
+                  "parts": 3,
+                  "shaded": [
+                    1
+                  ],
+                  "weights": [
+                    2,
+                    1,
+                    1
+                  ]
+                },
+                "prompt": "Someone cut this {whole} into 3 {parts}. Is the shaded {part} one third?",
+                "reteach": [
+                  {
+                    "id": "unequal-vs-equal",
+                    "why": "A third is one of three EQUAL parts.",
+                    "action": "overlay",
+                    "wholes": [
+                      {
+                        "parts": 3,
+                        "shaded": [
+                          1
+                        ],
+                        "weights": [
+                          2,
+                          1,
+                          1
+                        ]
+                      },
+                      {
+                        "label": true,
+                        "parts": 3,
+                        "shaded": [
+                          0
+                        ]
+                      }
+                    ],
+                    "aligned": true,
+                    "caption": "Put the two {wholes} side by side. On top the 3 {parts} are different sizes. Below, 3 equal {parts}: each one is 1/3."
+                  },
+                  {
+                    "id": "fold-check",
+                    "action": "compare",
+                    "wholes": [
+                      {
+                        "parts": 3,
+                        "shaded": [
+                          0
+                        ],
+                        "weights": [
+                          2,
+                          1,
+                          1
+                        ]
+                      },
+                      {
+                        "label": true,
+                        "parts": 3,
+                        "shaded": [
+                          0
+                        ]
+                      }
+                    ],
+                    "aligned": true,
+                    "caption": "The big {part} on top covers more than 1/3. Equal {parts} are how we check."
+                  }
+                ],
+                "claimHolds": false,
+                "feedbackNo": "Right. The {parts} are not equal, so none of them is one third.",
+                "feedbackYes": "Look again: these {parts} are not the same size, so the shaded one is not one third."
+              }
+            },
+            "domain": "math",
+            "version": "teaching-segment/v1",
+            "segmentId": "teach-caddd16aff0d2e47789974e582ff456f8458a019ceecce6164937ab02cd5a754"
+          }
+        },
+        {
+          "id": "n5",
+          "kind": "guided",
+          "stage": "guided",
+          "prompt": "Let's do one together. I'll start: 2/4 and 3/4 have the SAME size pieces — fourths. So I just count the shaded pieces. Your turn: which is bigger?",
+          "visual": {
+            "bars": [
+              {
+                "den": 4,
+                "fill": 2,
+                "color": "#7C3AED",
+                "label": "2/4"
+              },
+              {
+                "den": 4,
+                "fill": 3,
+                "color": "#0F766E",
+                "label": "3/4"
+              }
+            ],
+            "type": "bars",
+            "numberline": {
+              "points": [
+                {
+                  "at": 0.5,
+                  "color": "#7C3AED",
+                  "label": "2/4"
+                },
+                {
+                  "at": 0.75,
+                  "color": "#0F766E",
+                  "label": "3/4"
+                }
+              ],
+              "toLabel": "1",
+              "fromLabel": "0"
+            }
+          },
+          "brainWhy": "We try one together before you go solo. That's the plan every time.",
+          "simplePrompt": "Same size pieces. Count the shaded ones. Which is bigger?",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [
+              {
+                "end": 145,
+                "text": "bigger",
+                "start": 139,
+                "demand": "comparative"
+              }
+            ],
+            "subject": "math",
+            "language": "en",
+            "question": {
+              "end": 146,
+              "start": 119
+            },
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 2,
+          "hasAnotherWay": true,
+          "choices": [
+            {
+              "t": "2/4 is bigger"
+            },
+            {
+              "t": "3/4 is bigger"
+            },
+            {
+              "t": "They're equal"
+            }
+          ]
+        },
+        {
+          "id": "n6",
+          "kind": "mcq",
+          "stage": "practice",
+          "prompt": "Your turn: compare 1/3 and 1/2. Which symbol makes it true?  1/3 ▢ 1/2",
+          "visual": {
+            "bars": [
+              {
+                "den": 3,
+                "fill": 1,
+                "color": "#7C3AED",
+                "label": "1/3"
+              },
+              {
+                "den": 2,
+                "fill": 1,
+                "color": "#0F766E",
+                "label": "1/2"
+              }
+            ],
+            "type": "bars",
+            "numberline": {
+              "points": [
+                {
+                  "at": 0.3333333333333333,
+                  "color": "#7C3AED",
+                  "label": "1/3"
+                },
+                {
+                  "at": 0.5,
+                  "color": "#0F766E",
+                  "label": "1/2"
+                }
+              ],
+              "toLabel": "1",
+              "fromLabel": "0"
+            }
+          },
+          "brainWhy": "This is the exact skill on your path this week.",
+          "simplePrompt": "Which is bigger: 1/3 or 1/2?",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [],
+            "subject": "math",
+            "language": "en",
+            "question": {
+              "end": 59,
+              "start": 32
+            },
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 2,
+          "hasAnotherWay": true,
+          "choices": [
+            {
+              "t": "1/3 > 1/2"
+            },
+            {
+              "t": "1/3 < 1/2"
+            },
+            {
+              "t": "1/3 = 1/2"
+            }
+          ]
+        },
+        {
+          "id": "n7",
+          "kind": "mcq",
+          "stage": "practice",
+          "prompt": "Is 3/6 the same as 1/2?",
+          "visual": {
+            "bars": [
+              {
+                "den": 6,
+                "fill": 3,
+                "color": "#7C3AED",
+                "label": "3/6"
+              },
+              {
+                "den": 2,
+                "fill": 1,
+                "color": "#0F766E",
+                "label": "1/2"
+              }
+            ],
+            "type": "bars",
+            "numberline": {
+              "points": [
+                {
+                  "at": 0.5,
+                  "color": "#7C3AED",
+                  "label": "3/6 and 1/2"
+                }
+              ],
+              "toLabel": "1",
+              "fromLabel": "0"
+            }
+          },
+          "brainWhy": "We're taking the steady path today — strong roots first.",
+          "simplePrompt": "Is 3/6 the same as 1/2?",
+          "difficultyTier": "challenge",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [],
+            "subject": "math",
+            "language": "en",
+            "question": {
+              "end": 23,
+              "start": 0
+            },
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 2,
+          "hasAnotherWay": true,
+          "choices": [
+            {
+              "t": "3/6 > 1/2"
+            },
+            {
+              "t": "3/6 < 1/2"
+            },
+            {
+              "t": "3/6 = 1/2"
+            }
+          ]
+        },
+        {
+          "id": "n8",
+          "kind": "mcq",
+          "stage": "show",
+          "prompt": "Show what you know (1 of 2): 2/3 ▢ 2/4",
+          "visual": {
+            "bars": [
+              {
+                "den": 3,
+                "fill": 2,
+                "color": "#7C3AED",
+                "label": "2/3"
+              },
+              {
+                "den": 4,
+                "fill": 2,
+                "color": "#0F766E",
+                "label": "2/4"
+              }
+            ],
+            "type": "bars",
+            "numberline": {
+              "points": [
+                {
+                  "at": 0.6666666666666666,
+                  "color": "#7C3AED",
+                  "label": "2/3"
+                },
+                {
+                  "at": 0.5,
+                  "color": "#0F766E",
+                  "label": "2/4"
+                }
+              ],
+              "toLabel": "1",
+              "fromLabel": "0"
+            }
+          },
+          "isCheck": true,
+          "brainWhy": "Warm-ups start from something you've seen before.",
+          "simplePrompt": "Which is bigger: 2/3 or 2/4?",
+          "noHintPenalty": true,
+          "hintCount": 1,
+          "hasAnotherWay": true,
+          "choices": [
+            {
+              "t": "2/3 > 2/4"
+            },
+            {
+              "t": "2/3 < 2/4"
+            },
+            {
+              "t": "2/3 = 2/4"
+            }
+          ]
+        },
+        {
+          "id": "n9",
+          "kind": "speak",
+          "stage": "show",
+          "prompt": "Last check: say or type — which is bigger, 1/4 or 1/3? Tell me how you know.",
+          "isCheck": true,
+          "micSeed": "1/3 is bigger because thirds are bigger pieces than fourths.",
+          "brainWhy": "Explaining out loud locks the idea in. Your words count as much as your taps.",
+          "simplePrompt": "Say it: which is bigger, 1/4 or 1/3?",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [
+              {
+                "end": 4,
+                "text": "Last",
+                "start": 0,
+                "demand": "temporal"
+              },
+              {
+                "end": 41,
+                "text": "bigger",
+                "start": 35,
+                "demand": "comparative"
+              }
+            ],
+            "subject": "math",
+            "language": "en",
+            "question": {
+              "end": 54,
+              "start": 0
+            },
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 0,
+          "hasAnotherWay": false
+        },
+        {
+          "id": "n10",
+          "kind": "reflect",
+          "stage": "reflect",
+          "prompt": "What helped you most today?",
+          "brainWhy": "Warm-ups start from something you've seen before.",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [
+              {
+                "end": 20,
+                "text": "most",
+                "start": 16,
+                "demand": "comparative"
+              },
+              {
+                "end": 26,
+                "text": "today",
+                "start": 21,
+                "demand": "temporal"
+              }
+            ],
+            "subject": "math",
+            "language": "en",
+            "question": {
+              "end": 27,
+              "start": 0
+            },
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 0,
+          "hasAnotherWay": false,
+          "choices": [
+            {
+              "e": "📊",
+              "t": "The fraction bars"
+            },
+            {
+              "e": "🤝",
+              "t": "Trying one together"
+            },
+            {
+              "e": "💡",
+              "t": "The hints"
+            },
+            {
+              "e": "🗣️",
+              "t": "Saying it out loud"
+            }
+          ]
+        },
+        {
+          "id": "n11",
+          "kind": "exit",
+          "stage": "reflect",
+          "prompt": "Exit ticket: true or false — 1/4 > 1/3?",
+          "brainWhy": "Warm-ups start from something you've seen before.",
+          "taskUnderstanding": {
+            "source": "prompt",
+            "adapter": "nova.word_problem",
+            "anchors": [],
+            "subject": "math",
+            "language": "en",
+            "question": {
+              "end": 39,
+              "start": 0
+            },
+            "contractVersion": "task-support@v1"
+          },
+          "hintCount": 1,
+          "hasAnotherWay": true,
+          "choices": [
+            {
+              "t": "True"
+            },
+            {
+              "t": "False"
+            }
+          ]
+        }
+      ],
+      "learnerMessage": "Let's look at a picture of it.",
+      "nextActions": null,
+      "planVersion": 1,
+      "shellState": {
+        "stars": 0,
+        "masteryEst": 50,
+        "masteryStart": 50,
+        "hintsUsed": 3,
+        "breaks": 0,
+        "mode": "lesson"
+      }
+    }
+  },
+  "continuation": {
+    "request": {
+      "stepId": "n3~a1-diagram",
+      "response": {
+        "acknowledged": true
+      },
+      "hintsUsed": 1,
+      "inputMode": "tap",
+      "clientEventId": "00000000-0000-4000-8000-000000000002",
+      "clientMs": 253282,
+      "pins": {
+        "supportsRevision": 1
+      }
+    },
+    "response": {
+      "result": "accepted",
+      "scoringVersion": "response-validity/v1",
+      "feedback": "That's the way!",
+      "revealHint": null,
+      "revealAnotherWay": null,
+      "masteryDelta": 0,
+      "starsDelta": 0,
+      "masteryEst": 50,
+      "stars": 0,
+      "advance": true,
+      "nextStepIndex": 3,
+      "completed": false,
+      "practice": null,
+      "reveal": null,
+      "replacementSteps": null,
+      "usage": null,
+      "receipt": {
+        "kind": "lesson_shell_step",
+        "receiptId": "5d30ab84-c3be-49a8-8d43-ef0e5b6ca255",
+        "lessonSessionId": "6543a422-cef2-434e-8ee9-b55a211fc47f",
+        "stepId": "n3~a1-diagram",
+        "attemptKey": "00000000-0000-4000-8000-000000000002",
+        "clientEventId": "00000000-0000-4000-8000-000000000002:verdict",
+        "eventType": "response_submitted",
+        "recordedAt": "2026-11-17T13:06:54.151Z"
+      },
+      "replayed": false,
+      "wholeLearnerShare": null,
+      "progress": {
+        "warmup": null,
+        "assignment": null
+      }
+    }
+  },
+  "stageConfig": [
+    {
+      "learnerStageV1": false
+    },
+    {
+      "learnerStageV1": true
+    }
+  ]
+}

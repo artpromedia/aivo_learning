@@ -8,10 +8,11 @@ import { LearnerHeader } from "@mobile/components/LearnerHeader";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { NavRail, LearnerTabBar } from "@mobile/components/navchrome";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
+import { StageLayoutContext } from "@mobile/components/learner-stage/StageLayoutContext";
 
 export function LearnerAppLayout({
   tablet,
-  showNav,
+  showNav: requestedShowNav,
   lessonMode,
   theme,
   screen,
@@ -26,6 +27,8 @@ export function LearnerAppLayout({
   body: React.ReactNode;
   contentMaxWidth: number;
 }) {
+  const [stageOnly, setStageOnly] = React.useState(false);
+  const showNav = requestedShowNav && !stageOnly;
   const screenBody = <ErrorBoundary key={screen} scope={screen}>{body}</ErrorBoundary>;
   const shellBody = lessonMode ? (
     <View style={{ flex: 1 }}>
@@ -47,6 +50,7 @@ export function LearnerAppLayout({
   );
 
   return (
+    <StageLayoutContext.Provider value={setStageOnly}>
     <View
       style={{
         flex: 1,
@@ -59,12 +63,13 @@ export function LearnerAppLayout({
       <View style={{ flex: 1 }}>
         <NavGuardDialog />
         <FocusBlockedCard />
-        <LearnerBackRow tint={theme.text} />
+        {!stageOnly && <LearnerBackRow tint={theme.text} />}
         {lessonMode ? null : <LearnerHeader tablet={tablet} />}
         {shellBody}
         {!tablet && showNav && !lessonMode ? <LearnerTabBar /> : null}
       </View>
     </View>
+    </StageLayoutContext.Provider>
   );
 }
 

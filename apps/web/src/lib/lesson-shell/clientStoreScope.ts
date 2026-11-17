@@ -7,6 +7,8 @@ import {
 } from "./redteamD03/engagementLifecycle";
 import type { KeyValueStore } from "@/lib/offline/storage";
 import { browserStore } from "./redteamD03/useLessonEngagementLifecycle";
+import { TODAY_CACHE_KEY } from "@/lib/today-cache";
+import { purgeBrowserStageJournals } from "./stageJournalStorage";
 
 const ACTIVE_ACCOUNT_KEY = "aivo.lesson-shell.active-account.v1";
 
@@ -94,16 +96,18 @@ export async function purgeLessonShellClientStores(
   accountId?: string,
   storage: StorageLike | null = browserStorage(),
 ): Promise<void> {
+  const stagePurge = purgeBrowserStageJournals(accountId).catch(() => undefined);
   if (!storage) return;
   try {
     removeStoreKeys(storage, SHELL_OUTBOX_KEY, accountId);
     removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY, accountId);
     removeHomeworkStoreKeys(storage, accountId);
+    removeStoreKeys(storage, TODAY_CACHE_KEY, accountId);
     const engagementPurge = purgeEngagementStores(storage, accountId);
     if (!accountId || storage.getItem(ACTIVE_ACCOUNT_KEY) === accountId) {
       storage.removeItem(ACTIVE_ACCOUNT_KEY);
     }
-    await engagementPurge;
+    await Promise.all([engagementPurge, stagePurge]);
   } catch {
     // Blocked storage must not prevent sign-out or lesson recovery.
   }

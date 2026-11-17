@@ -6,7 +6,8 @@
  * planning logic. Partial/degraded envelopes show an honest banner; progress
  * counts completed plan items, never time-on-task.
  */
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { todayCommandId } from "@/lib/today-command";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { displayNameFor } from "@aivo/identity-display";
@@ -72,6 +73,8 @@ export function TodayScreen({
   const [whyItem, setWhyItem] = useState<TodayPlanItemVM | null>(null);
   const plan = envelope.data;
 
+  const startLocked = useRef(false);
+  const startCommands = useRef(new Map<string, string>());
   const onStart = useCallback(
     async (item: TodayPlanItemVM) => {
       if (!item.href) return;
@@ -80,15 +83,13 @@ export function TodayScreen({
         return;
       }
       const href = item.href;
-      const result = await startPlanItem(plan.planId, item.id);
-      if (!result.ok && result.state === "conflict") {
-        // Stale plan — refetch rather than acting on yesterday's items.
-        reload();
-        return;
-      }
-      // Start events are best-effort telemetry; navigation still works and
-      // the destination renders its own authoritative source state.
+      if (startLocked.current) return;
+      startLocked.current = true;
+      const key = `${plan.planId}:${item.id}`;
+      const id = startCommands.current.get(key) ?? todayCommandId();
+      startCommands.current.set(key, id);
       router.push(href);
+      void startPlanItem(plan.planId, item.id, id).catch(() => undefined);
     },
     [plan.planId, router, reload],
   );
@@ -219,7 +220,7 @@ export function TodayScreen({
           <HomeSecondaryActions>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={reload}
               className="inline-flex min-h-11 items-center rounded-action border border-default bg-card px-4 font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("retryPlan")}

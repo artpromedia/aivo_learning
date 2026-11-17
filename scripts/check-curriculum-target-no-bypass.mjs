@@ -112,8 +112,13 @@ mustContain(
 );
 mustContain(
   "apps/mobile/src/screens/TutorStage.tsx",
-  ['import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";'],
+  ['import { useLearnerStageSession as useLessonSession } from "@/lib/lesson-shell/useLearnerStageSession";'],
   "the mobile TutorStage must use the SAME shared useLessonSession prepare contract as web",
+);
+mustContain(
+  "apps/web/src/lib/lesson-shell/useLearnerStageSession.ts",
+  ['import { useLessonSession } from "./useLessonSession";', "const authority = useLessonSession("],
+  "the presentation adapter must delegate to the canonical Lesson Shell authority",
 );
 
 // ---------------------------------------------------------------------------

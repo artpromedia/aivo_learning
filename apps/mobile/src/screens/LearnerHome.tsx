@@ -28,6 +28,8 @@ import {
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { Icon } from "@mobile/icons";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
+import { TodayTasksEntry } from "@mobile/components/today/TodayTasksEntry";
 
 /**
  * Learner home · Aivo redesign W1 (w1-spec.md §7.1/§7.2), the native twin of
@@ -52,6 +54,9 @@ import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
  * guessed "offline" would fabricate state.
  */
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
+  const { currentUser } = useApp();
+  const enabled = useLearnerStageFlag(false, `${currentUser?.userId}:${currentUser?.tenantId}:${currentUser?.role}`);
+  if (enabled && currentUser?.tenantId && currentUser.role === "learner") return <TodayTasksEntry scope={{ accountId: currentUser.userId, tenantId: currentUser.tenantId, learnerId: currentUser.userId }} />;
   return <MobileThemeProvider tone="learner"><LearnerHomeBody tablet={tablet} /></MobileThemeProvider>;
 }
 

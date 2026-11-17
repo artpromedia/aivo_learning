@@ -29,6 +29,7 @@
  *
  * Usage:  node scripts/audit-maestro-flows.mjs [--json]
  */
+import { stageActionTestIds } from "./stage-action-test-ids.mjs";
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -283,6 +284,9 @@ for (const dir of FLOW_DIRS) {
   const dynamicPrefixes = [
     ...srcText.matchAll(/(?:testID|ctaTestID|testIdPrefix)\s*=\s*\{[^}]*?`([^`$]*)\$\{/g),
   ].map((m) => m[1]).filter(Boolean);
+  const actionIds = stageActionTestIds(srcText);
+  for (const id of actionIds.ids) staticIds.add(id);
+  dynamicPrefixes.push(...actionIds.prefixes);
   const idExists = (sel) => {
     // Selectors may interpolate seed vars (billing-learner-${MAESTRO_LEARNER_ID}):
     // compare on the static prefix before the first placeholder.

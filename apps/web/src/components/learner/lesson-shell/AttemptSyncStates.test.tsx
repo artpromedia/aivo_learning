@@ -36,6 +36,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
+import { waitFor } from "@testing-library/react";
 import { createRoot, type Root } from "react-dom/client";
 import { ALL_TUTORS_SCENES } from "@aivo/content-pack/scenes";
 import {
@@ -318,9 +319,9 @@ describe("LessonShellClient numeric StageScene interpretation verdict", () => {
     await settle();
     await settle();
 
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-    });
+    await waitFor(() => {
+      expect([...host.querySelectorAll<HTMLButtonElement>("button")].some((button) => button.textContent?.trim() === "Let's go")).toBe(true);
+    }, { timeout: 10000 });
     const letsGo = [...host.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.trim() === "Let's go",
     );

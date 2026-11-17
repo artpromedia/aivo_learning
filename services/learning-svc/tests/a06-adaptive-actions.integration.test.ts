@@ -23,6 +23,11 @@ import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";
 import { correctAnswerFor, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { performance } from "node:perf_hooks";
+import { cpus, platform, arch } from "node:os";
+import { projectLearnerStage, LEARNER_STAGE_CAPABILITIES } from "@aivo/lesson-shell/client";
+import { ScaffoldPatchV1Schema } from "../../../packages/tutor-surface-protocol/src/learner-stage-v1.js";
+import { createLearnerStageController, createSupportTiming, type SupportTimingSample } from "../../../packages/stage-runtime/src/learner/index.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -97,6 +102,53 @@ const adapt = (fam: Family, sessionId: string, body: Record<string, unknown>) =>
 before(async () => { if (SKIP) return; await boot(); });
 after(async () => { if (SKIP) return; await app?.close?.(); if (db && closeDb) await closeDb(db); });
 
+test("P06 support-delivery measurement (opt-in, real adapt/projector/reducer)", { skip: !process.env.P06_MEASURE_RUNS, timeout: 600_000 }, async () => {
+  assert.ok(!SKIP, "P06 measurement requires a migrated, disposable local DATABASE_URL");
+  const runs = Number(process.env.P06_MEASURE_RUNS);
+  assert.ok(Number.isInteger(runs) && runs >= 200 && runs <= 1000, "P06_MEASURE_RUNS must be 200..1000");
+  const samples: Record<SupportTimingSample["phase"], number[]> = { received: [], applied: [], visible: [], announced: [] };
+  for (let index = 0; index < runs; index++) {
+    const fam = await seedFamily();
+    const sid = await cellsSession(fam);
+    await advanceTo(fam, sid, "cl7");
+    const shell = await stored(sid);
+    const step = shell.lesson.steps[shell.state.stepIndex]!;
+    const envelope = projectLearnerStage({ sessionId: sid, step, planVersion: 0, locale: "en", capabilities: LEARNER_STAGE_CAPABILITIES });
+    assert.equal(envelope.kind, "snapshot");
+    if (envelope.kind !== "snapshot") throw new Error("unsupported measurement fixture");
+    const timing = createSupportTiming(() => performance.now(), ({ phase, ms }) => samples[phase].push(ms));
+    const controller = createLearnerStageController(timing);
+    const ref = envelope.snapshot.ref;
+    const commandId = `p06-measure-${index}`;
+    controller.dispatch({ type: "SNAPSHOT_RECEIVED", snapshot: envelope.snapshot });
+    controller.dispatch({ type: "SUPPORT_REQUESTED", ref, commandId, reason: "learner-help" });
+    const response = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: commandId, basePlanVersion: 0, learnerStage: { capabilities: LEARNER_STAGE_CAPABILITIES } });
+    assert.equal(response.status, 200, JSON.stringify(response.body));
+    assert.equal(response.body.replayed, false, "measure fresh decisions, never replay shortcuts");
+    const patch = ScaffoldPatchV1Schema.parse(response.body.learnerStagePatch);
+    assert.equal(patch.support, "hint");
+    assert.equal(patch.provenance?.requestId, commandId);
+    controller.dispatch({ type: "COMMAND_STATUS_CHANGED", commandId, status: "acknowledged" });
+    controller.dispatch({ type: "PATCH_RECEIVED", patch });
+    const state = controller.getSnapshot();
+    assert.equal(state.activePatch?.patchId, patch.patchId);
+    assert.equal(state.phase, "walkthrough");
+    assert.ok(state.walkthrough[0]?.cue.text);
+    // Headless callback cost only: these are not browser paint or screen-reader measurements.
+    timing.visible(patch.patchId);
+    timing.announced(patch.patchId);
+    assert.ok(Object.values(samples).every((values) => values.length === index + 1));
+  }
+  const percentile = (values: number[], p: number) => [...values].sort((a, b) => a - b)[Math.ceil(values.length * p) - 1]!;
+  console.log(`P06_BENCH N=${runs} scenario=fresh-authored-science-hint transport=fastify-inject database=postgres headless=true`);
+  console.log(`P06_MACHINE node=${process.version} os=${platform()}/${arch()} cpu=${cpus()[0]?.model} logical_cpus=${cpus().length}`);
+  for (const [phase, values] of Object.entries(samples)) {
+    console.log(`P06_TIMING ${phase} p50_ms=${percentile(values, 0.5).toFixed(3)} p95_ms=${percentile(values, 0.95).toFixed(3)}`);
+  }
+  const modeled = percentile(samples.applied, 0.95) + 150;
+  console.log(`P06_BUDGET applied_p95_plus_modeled_150ms_RTT=${modeled.toFixed(3)}ms target=2000ms local_compute_budget=${modeled <= 2000 ? "met" : "not-met"} device_end_to_end=unverified`);
+});
+
 test("J4/R4: asking again changes instruction structurally, versioned, persisted, idempotent", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const sid = await cellsSession(fam);
@@ -108,6 +160,14 @@ test("J4/R4: asking again changes instruction structurally, versioned, persisted
   assert.equal(first.body.revision.action, "alternate_explanation");
   assert.match(first.body.support.text, /wall and a membrane are different layers/);
   assert.equal(first.body.planVersion, 0);
+  const firstPatch = first.body.learnerStagePatch;
+  assert.equal(firstPatch.problemId, "cl7");
+  assert.equal(firstPatch.support, "hint");
+  assert.equal(firstPatch.revision, 0);
+  assert.equal(firstPatch.provenance?.structural, false);
+  assert.equal(firstPatch.walkthrough?.[0].cue.text, first.body.support.text);
+  const firstReplay = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: "j4-1", basePlanVersion: 0 });
+  assert.deepEqual(firstReplay.body.learnerStagePatch, first.body.learnerStagePatch);
 
   const second = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: "j4-2", basePlanVersion: 0 });
   assert.equal(second.status, 200, JSON.stringify(second.body));
@@ -118,6 +178,13 @@ test("J4/R4: asking again changes instruction structurally, versioned, persisted
   assert.equal(second.body.replacementSteps.at(1)?.id ?? second.body.replacementSteps[1].id, "cl7", "the learner returns to the same item");
   assert.equal(second.body.revision.returnStepId, "cl7");
   assert.doesNotMatch(JSON.stringify(second.body.replacementSteps), /"correct"/, "no answer key on the wire");
+  assert.ok(second.body.learnerStagePatch);
+  if (second.body.learnerStagePatch.kind !== "support-unavailable") {
+    const structuralPatch = second.body.learnerStagePatch;
+    assert.equal(structuralPatch.problemId, "cl7");
+    assert.equal(structuralPatch.revision, 1);
+    assert.equal(structuralPatch.provenance?.structural, true);
+  }
 
   const shell = await stored(sid);
   assert.equal(shell.state.adaptive.planVersion, 1);
@@ -127,6 +194,7 @@ test("J4/R4: asking again changes instruction structurally, versioned, persisted
   const replay = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: "j4-2", basePlanVersion: 0 });
   assert.equal(replay.body.replayed, true);
   assert.deepEqual(replay.body.revision, second.body.revision);
+  assert.deepEqual(replay.body.learnerStagePatch, second.body.learnerStagePatch);
   assert.equal((await stored(sid)).state.adaptive.planVersion, 1);
 
   // A stale base version is a 409 with the current version + cursor (re-read).
@@ -182,6 +250,7 @@ test("J9: try-with-me exposes the item — its later pass is guided practice, ne
   const together = await adapt(fam, sid, { signal: "try_with_me", stepId: "cl10", requestId: "j9-1", basePlanVersion: 0 });
   assert.equal(together.body.revision.action, "guided_practice");
   assert.equal(together.body.revision.exposesAnswer, true);
+  assert.equal(together.body.learnerStagePatch.serverSelectedNextStep, true);
   // Answer the inserted guided rep, then the exposed check itself.
   await advanceTo(fam, sid, "cl10");
   const shell = await stored(sid);
@@ -221,4 +290,6 @@ test("input validation: unknown or server-only signals and malformed ids are ref
   assert.equal(badId.status, 400);
   const badVer = await adapt(fam, sid, { signal: "show_me", stepId: "cl1", requestId: "ok-1", basePlanVersion: -1 });
   assert.equal(badVer.status, 400);
+  const badCapabilities = await adapt(fam, sid, { signal: "show_me", stepId: "cl1", requestId: "ok-2", basePlanVersion: 0, learnerStage: { capabilities: { inputKinds: ["made-up"] } } });
+  assert.equal(badCapabilities.status, 400);
 });

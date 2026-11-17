@@ -93,6 +93,7 @@ export default defineConfig({
       // under this config those fixtures never run, so the spec must not be
       // collected here — it runs via `pnpm e2e:iep-canonical`.
       testIgnore: [
+        /tests[\\/]learning-loop[\\/]/,
         /tests[\\/]ui[\\/]/,
         /tests[\\/]staging[\\/]/,
         /tests[\\/]plane[\\/]/,

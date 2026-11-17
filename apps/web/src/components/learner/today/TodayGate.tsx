@@ -68,8 +68,16 @@ import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { TodayScreen } from "./TodayScreen";
 import { DEFAULT_LEARNING_EXPERIENCE_FLAGS, type LearningExperienceFlags } from "@/lib/learning-experience/feature-disabled";
+import type { TodayScope } from "@aivo/stage-runtime/learner/today";
+import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
+import { TodayTasksEntry } from "./TodayTasksEntry";
 
-export function TodayGate({
+export function TodayGate(props: Parameters<typeof LegacyTodayGate>[0] & { scope?: TodayScope }) {
+  const enabled = useLearnerStageFlag(false, JSON.stringify(props.scope ?? null));
+  return enabled && props.scope ? <TodayTasksEntry {...props} scope={props.scope} /> : <LegacyTodayGate {...props} />;
+}
+
+function LegacyTodayGate({
   userId,
   name,
   holidayPlans = false,

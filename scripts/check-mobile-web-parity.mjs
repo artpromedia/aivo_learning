@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { stageParityFindings } from "./learner-stage-guardrails.mjs";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -52,7 +53,7 @@ function parseParity() {
 
 const parity = parseParity();
 const appTsx = readFileSync(appTsxPath, "utf8");
-const failures = [];
+const failures = stageParityFindings().map((finding) => `${finding.file}: ${finding.message}`);
 
 for (const role of roles) {
   const roleDir = path.join(appDir, role);

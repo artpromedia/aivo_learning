@@ -5,7 +5,7 @@ import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative"
 import { LessonPhaseStripNative } from "@mobile/components/LessonPhaseStripNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -15,16 +15,18 @@ import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { LEARNER_STAGE_TOKENS as STAGE } from "@aivo/design-tokens";
 import { VoiceUnavailableNotice } from "@mobile/components/VoiceUnavailableNotice";
 import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
 import { isTaskSupportSchema, readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
-import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { useLearnerStageSession as useLessonSession } from "@/lib/lesson-shell/useLearnerStageSession";
 import { getKLessonEligibility } from "@/lib/api/k-lessons";
 import { KStageNative } from "@mobile/components/kindergarten";
 import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
+import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
@@ -50,6 +52,7 @@ import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueSto
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
+import { StageScratchpadNative } from "@mobile/components/learner-stage/DeferredScratchpadNative";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
@@ -60,6 +63,12 @@ import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
+import { LearnerStageHost, LearnerStageWorkspace } from "@mobile/components/learner-stage/LearnerStageHost.native";
+import { createNativeStageJournalStorage } from "@mobile/lib/stageJournalStorage";
+import * as StageCrypto from "expo-crypto";
+import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
+import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
+import type { StagePreferences } from "../../../../packages/stage-ui/src/learner-stage-types";
 import { isAttemptKeyRefusal, isAttemptUnsynced, type SceneFailureOwnership } from "@mobile/lib/attemptSync";
 import {
   AacQuickWords,
@@ -152,8 +161,9 @@ function newClientEventId(): string {
  * is; otherwise — and in homework mode or on any deep-linked entry — this
  * lesson shell renders unchanged.
  */
-function LessonTutorStage() {
-  const { setScreen, currentUser, authRole, stageTutor, navigate } = useApp();
+function LessonTutorStage({ tutorId }: { tutorId?: string }) {
+  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate } = useApp();
+  const stageTutor = tutorId ?? storedTutor;
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
@@ -168,6 +178,8 @@ function LessonTutorStage() {
   // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.
   const intent = useRouteIntent("stage");
+  const resumeSessionId = intent?.query?.resume || undefined;
+  const graphSkillId = intent?.query?.graphSkillId || undefined;
   const sessionMode: "lesson" | "homework" = intent?.mode === "homework" ? "homework" : "lesson";
   // D05 assigned / homework entry: the deep link carries the entry
   // provenance; the server validates and binds.
@@ -180,6 +192,15 @@ function LessonTutorStage() {
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
+  const tFrame = useTranslations("learnerStage");
+  const [stageEnabled, setStageEnabled] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    const refresh = () => { void getLearnerStageEnabled().then((enabled) => { if (live) setStageEnabled(enabled); }); };
+    refresh();
+    const timer = setInterval(refresh, 30_000);
+    return () => { live = false; clearInterval(timer); };
+  }, [currentUser?.userId]);
   const tTeachingRuntime = useTranslations("teachingRuntime");
   const td03 = useTranslations("redteamD03");
   const te = useTranslations("redteamD03Engagement");
@@ -257,11 +278,17 @@ function LessonTutorStage() {
       },
     };
   }, [learnerId, stageTutor, sessionMode]);
+  const stageJournalStorage = React.useMemo(() => stageEnabled ? createNativeStageJournalStorage(JSON.stringify([currentUser?.userId ?? "", currentUser?.tenantId, learnerId])) : undefined, [stageEnabled, currentUser?.tenantId, learnerId, currentUser?.userId]);
   const session = useLessonSession({
+    presentationEnabled: stageEnabled,
+    protectedJournalStorage: stageJournalStorage,
+    commandId: StageCrypto.randomUUID,
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
     mode: sessionMode,
     holidayPlanItemId,
+    resumeSessionId,
+    objectiveGraphSkillId: graphSkillId,
     entrySource,
     assignmentId,
     assignmentVersion,
@@ -290,7 +317,7 @@ function LessonTutorStage() {
     engagementLifecycleStore: chunkedSecureKeyValueStore,
     engagementLifecycleMaxEvents: 120,
     engagementLifecycleIsAccountActive: isDurableEngagementAccountActive,
-    engagementAccountId: currentDurableAccount() ?? "",
+    engagementAccountId: currentUser?.userId ?? "",
     engagementTenantId: currentUser?.tenantId,
   });
   const serverRealizedTeaching = Boolean(session.lesson?.teaching?.realization);
@@ -426,6 +453,7 @@ function LessonTutorStage() {
   // D1: the in-lesson scratch surface and the response-method sheet open
   // OVER the step. Neither ever navigates away from the lesson.
   const [scratchOpen, setScratchOpen] = React.useState(false);
+  const stageHelpRef = React.useRef<View>(null);
   const [methodOpen, setMethodOpen] = React.useState(false);
   /**
    * Methods an adult configured in the learner's synced accessibility
@@ -639,7 +667,7 @@ function LessonTutorStage() {
       <LessonShellHeader
         tutor={shellTutor}
         narrow={!wide}
-        sessionState={chipState}
+        sessionState={session.stagePresentation?.eligible && session.step?.domainTask?.schema === "learner-spatial@v1" ? null : chipState}
         sessionLabel={chipLabel}
         onExit={exitAndSave}
       >
@@ -671,7 +699,9 @@ function LessonTutorStage() {
     </View>
   );
 
+  const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
   let body: React.ReactNode;
+  let stageCoach: React.ReactNode = null;
   if (session.status === "loading") {
     body = (
       <View style={s.gate}>
@@ -914,29 +944,40 @@ function LessonTutorStage() {
     );
   } else if (session.status === "complete" && session.summary) {
     body = (
-      <View style={{ gap: 12 }}>
-      <CompleteCard
-        summary={session.summary}
-        rewards={session.rewards}
-        sessionId={session.sessionId}
-        onReview={session.sessionId ? () => navigate("learner-session-review", {
-          intent: navIntent({
-            canonicalPath: `/learner/lessons/${encodeURIComponent(session.sessionId!)}`,
-            role: "learner",
-            screen: "learner-session-review",
-            params: { sessionId: session.sessionId! },
-            parentDestination: "tutors",
-          }),
-        }) : undefined}
-        onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }}
-      />
-      <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />
-      </View>
+      stageEnabled ? (
+        <CompletionCeremony accountId={currentUser?.userId ?? learnerId} learnerId={learnerId} sessionId={session.sessionId ?? ""} result={session.completionResult}
+          early={resolution.ageBand === "prek2"} minimumTarget={shellPresentation.vars.hitTarget} reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
+          onDone={() => navigate("home")} onCollection={() => navigate("rewards")}
+          onReview={session.sessionId ? () => navigate("learner-session-review", { intent: navIntent({
+            canonicalPath: `/learner/lessons/${encodeURIComponent(session.sessionId!)}`, role: "learner", screen: "learner-session-review",
+            params: { sessionId: session.sessionId! }, parentDestination: "tutors",
+          }) }) : undefined} />
+      ) : (
+        <View style={{ gap: 12 }}>
+          <CompleteCard
+            summary={session.summary}
+            rewards={session.rewards}
+            sessionId={session.sessionId}
+            onReview={session.sessionId ? () => navigate("learner-session-review", {
+              intent: navIntent({
+                canonicalPath: `/learner/lessons/${encodeURIComponent(session.sessionId!)}`,
+                role: "learner",
+                screen: "learner-session-review",
+                params: { sessionId: session.sessionId! },
+                parentDestination: "tutors",
+              }),
+            }) : undefined}
+            onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }}
+          />
+          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />
+        </View>
+      )
     );
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} returnPoint={returnPoint} breakSync={session.breakSync} />;
   } else if (session.step && session.lesson && session.tutor) {
-    const step = session.step;
+    const problemId = session.stagePresentation?.eligible ? session.stagePresentation.state.snapshot?.ref.problemId : null;
+    const step = session.lesson.steps.find((entry) => entry.id === problemId) ?? session.step;
     // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.
     // Descriptor absent (flag off) ⇒ slot null ⇒ the card is unchanged.
     const quickExplainerSlot =
@@ -1029,7 +1070,7 @@ function LessonTutorStage() {
         ) : null
     ) : null;
     const promptCard =
-      step.kind !== "welcome" && !workbenchStep && stepPrompt ? (
+      !stageEnabled && step.kind !== "welcome" && !workbenchStep && stepPrompt ? (
         <PromptCard
           tutor={shellTutor}
           stageKey={step.stage}
@@ -1042,7 +1083,7 @@ function LessonTutorStage() {
     // Tutor domain tasks (D02/D03 + comprehension-language): same panel and
     // same answer wire as web's LessonShellClient — the response travels as
     // answer.domainResponse and only the server's receipt is rendered.
-    const domainPanel = step.domainTask ? (
+    const domainPanel = step.domainTask && !session.stagePresentation?.eligible ? (
       <DomainTaskPanel
         key={`domain-${step.id}`}
         step={step}
@@ -1075,9 +1116,10 @@ function LessonTutorStage() {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+      {session.stagePresentation?.eligible ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity
         key={step.id}
+        learnerStageV1={stageEnabled}
         step={step}
         learnerAgeBand={resolution.ageBand}
         hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
@@ -1109,6 +1151,7 @@ function LessonTutorStage() {
         responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
         speechTargetLanguage={session.targetLanguage}
         sessionId={session.sessionId}
+        planVersion={session.planVersion}
         learnerId={learnerId}
         teachingInterest={teachingInterest}
         teaching={session.teaching}
@@ -1125,7 +1168,7 @@ function LessonTutorStage() {
     // (the learner's retry or the reconnect's) is never a second assertive
     // "did not save" beside a card that says nothing.
     const attemptCardCoversFailure = !sceneOwnsAnswerFailure && session.attemptSync != null;
-    const feedback = (
+    const feedback = session.stagePresentation?.eligible ? null : (
       <>
         <AttemptSyncCard
           state={session.attemptSync}
@@ -1159,7 +1202,7 @@ function LessonTutorStage() {
           // W2 §4.6 retry card: "Try a hint" advances the REAL server ladder.
           onTryHint={() => void session.stuck()}
         />
-        {session.awaitingNext ? (
+        {session.awaitingNext && !stageEnabled ? (
           // P04: the layout-neutral wrapper carries an answer-free marker
           // that THIS Next finishes the lesson (the server's verdict said
           // completed) — same bounds as the button, so the device lanes can
@@ -1232,9 +1275,10 @@ function LessonTutorStage() {
         onKeepGoing={agentOffer === "break" ? session.declineAgentBreak : session.declineAgentEndEarly}
       />
     ) : null;
+    stageCoach = session.stagePresentation?.eligible ? aacStrip : <LessonLiveRail step={session.step} lesson={session.lesson} tutor={shellTutor} renderProfile={session.renderProfile} aacSlot={aacStrip} />;
     body = (
-      <View style={[s.composition, compact ? s.compositionCompact : s.compositionWide]}>
-        <View
+      <View style={[s.composition, stageEnabled || compact ? s.compositionCompact : s.compositionWide]}>
+        {!stageEnabled && <View
           key="rail"
           style={[s.railSlot, expanded && shellPresentation.stageUi === "side" ? s.railCol : null]}
         >
@@ -1246,8 +1290,8 @@ function LessonTutorStage() {
               started={session.step?.kind !== "welcome"}
             />
           ) : null}
-        </View>
-        <View key="main" style={[s.mainSlot, compact ? s.mainCompact : s.mainWide]}>
+        </View>}
+        <View key="main" style={[s.mainSlot, stageEnabled || compact ? s.mainCompact : s.mainWide]}>
           {bridgeReturn}
           {promptCard}
           {supportsStrip}
@@ -1256,7 +1300,7 @@ function LessonTutorStage() {
           {feedback}
           {sayBubble}
         </View>
-        <View key="aside" style={[s.asideSlot, compact ? s.asideCompact : s.asideWide]}>
+        {!stageEnabled && <View key="aside" style={[s.asideSlot, compact ? s.asideCompact : s.asideWide]}>
           {compact ? (
             aacStrip
           ) : (
@@ -1271,7 +1315,7 @@ function LessonTutorStage() {
               />
             </>
           )}
-        </View>
+        </View>}
         {chat}
         {offerSheet}
       </View>
@@ -1377,7 +1421,7 @@ function LessonTutorStage() {
   // lesson session (the same per-session keying web's ScratchpadOverlay
   // uses for localStorage). On-device only, never graded, never synced.
   const scratchSheet =
-    scratchOpen && inLesson && session.sessionId ? (
+    stageEnabled && inLesson && session.sessionId ? <StageScratchpadNative key={JSON.stringify([currentUser?.userId, currentUser?.tenantId, learnerId, session.sessionId, session.step?.id])} open={scratchOpen} onClose={() => setScratchOpen(false)} preferences={stagePreferences} returnFocus={stageHelpRef} /> : scratchOpen && inLesson && session.sessionId ? (
       <HomeworkScratchpadSheet
         assignmentId={session.sessionId}
         onClose={() => setScratchOpen(false)}
@@ -1406,7 +1450,7 @@ function LessonTutorStage() {
           {te(engagementStatusKey)}
         </Text>
       ) : null}
-      {header}
+      {!stageEnabled && header}
       {/* D05 §16 progress rows (warm-up / assignment n of m), server values. */}
       <AssignmentProgress progress={session.entryProgress} t={t} />
       {/* Honest language state (D9): the server tells prepare which locale it
@@ -1471,7 +1515,14 @@ function LessonTutorStage() {
       {scratchSheet}
     </>
   );
-  return (
+  return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
+    prompt: <Text style={{ fontFamily: "DMSans_400Regular", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
+    workspace: column,
+    progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].ink, fontFamily: "DMSans_400Regular" }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
+    coach: stageCoach,
+    exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
+    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
+  }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}
       revealEnd={inLesson && session.awaitingNext}
@@ -1537,13 +1588,14 @@ const s = StyleSheet.create({
  * (including a teacher `assignmentId`, which tutor-svc resolves server-side)
  * asks tutor-svc's eligibility route — the same canonical context / planning
  * band the open resolves, creating nothing — and renders the kindergarten
- * stage when eligible. Homework mode and intake / holiday deep links keep the
- * lesson shell; so does a failed eligibility read (the K path is only ever
- * taken on a positive server answer).
+ * stage when eligible. Homework, intake, holiday, resume and graph skill
+ * deep links keep the lesson shell; so does a failed eligibility read (the K
+ * path is only ever taken on a positive server answer).
  */
-export function TutorStage() {
-  const { setScreen, currentUser, stageTutor } = useApp();
+export function TutorStage({ tutorId }: { tutorId?: string }) {
+  const { setScreen, currentUser, stageTutor: storedTutor } = useApp();
   const intent = useRouteIntent("stage");
+  const stageTutor = tutorId ?? intent?.params?.tutorId ?? storedTutor;
   const learnerId = currentUser?.userId ?? null;
   const rawAssignmentId = intent?.params?.assignmentId ?? intent?.query?.assignmentId;
   const assignmentId = typeof rawAssignmentId === "string" && rawAssignmentId.trim() ? rawAssignmentId.trim() : undefined;
@@ -1557,7 +1609,9 @@ export function TutorStage() {
   const plainLesson =
     intent?.mode !== "homework" &&
     !(intent?.params?.intakeId ?? intent?.query?.intakeId) &&
-    !intent?.query?.holidayItem;
+    !intent?.query?.holidayItem &&
+    !intent?.query?.resume &&
+    !intent?.query?.graphSkillId;
   const [eligible, setEligible] = React.useState<boolean | null>(plainLesson && learnerId ? null : false);
   React.useEffect(() => {
     if (!plainLesson || !learnerId) {
@@ -1577,10 +1631,10 @@ export function TutorStage() {
       live = false;
     };
   }, [plainLesson, learnerId, stageTutor, assignmentId, assignmentVersion]);
-  if (eligible === null) {
+  if (plainLesson && learnerId && eligible === null) {
     return <View accessibilityState={{ busy: true }} testID="k-stage-switch-pending" />;
   }
-  if (eligible && learnerId) {
+  if (plainLesson && eligible && learnerId) {
     return (
       <View style={{ flex: 1 }}>
         <BackToHome />
@@ -1595,5 +1649,5 @@ export function TutorStage() {
       </View>
     );
   }
-  return <LessonTutorStage />;
+  return <LessonTutorStage tutorId={stageTutor} />;
 }

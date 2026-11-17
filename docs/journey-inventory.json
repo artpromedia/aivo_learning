@@ -17,16 +17,16 @@
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 738,
-    "serviceWired": 527,
+    "controls": 735,
+    "serviceWired": 524,
     "nextLocal": 211,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 378,
-        "apis": 288,
-        "controls": 738
+        "apis": 290,
+        "controls": 735
       },
       "platform-admin": {
         "routes": 81,
@@ -46,9 +46,9 @@
     },
     "repo": {
       "routes": 474,
-      "apis": 315,
+      "apis": 317,
       "screens": 108,
-      "controls": 1809
+      "controls": 1806
     }
   },
   "routes": [
@@ -3004,20 +3004,6 @@
       "persona": "learner",
       "controls": [
         {
-          "name": "autosaveScratchPad",
-          "wire": "service",
-          "store": "services/learning-svc",
-          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/autosave",
-          "auditWired": null
-        },
-        {
-          "name": "createScratchPadSession",
-          "wire": "service",
-          "store": "services/learning-svc",
-          "path": "/api/learning/scratch-pad/sessions",
-          "auditWired": null
-        },
-        {
           "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
@@ -3065,13 +3051,6 @@
           "store": "web-bff",
           "path": "/api/learn/focus/browser-session",
           "auditWired": false
-        },
-        {
-          "name": "submitScratchPad",
-          "wire": "service",
-          "store": "services/learning-svc",
-          "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit",
-          "auditWired": null
         },
         {
           "name": "tutorTurn",

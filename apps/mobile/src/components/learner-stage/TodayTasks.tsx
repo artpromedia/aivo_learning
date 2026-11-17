@@ -1,0 +1,69 @@
+import * as React from "react";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
+import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
+import type { TodayTask } from "@aivo/tutor-surface-protocol";
+import type { TodayTasksProps } from "@/lib/today-task-props";
+import { useLocale, useTranslations } from "@mobile/i18n";
+import { RADIUS, FONT } from "@mobile/theme";
+import { TodayTutorArt } from "./TodayTutorArt";
+import { StageAudioButtonNative } from "./StageAudioControlsNative";
+import { sharedNativeStageAudio } from "./nativeMediaPort";
+import { Icon } from "@mobile/icons";
+import { StageAction } from "./StageAction.native";
+
+const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
+export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", secondary, onNavigate }: Omit<TodayTasksProps, "secondary"> & { secondary?: React.ReactNode; onNavigate: (path: string) => void }) {
+  const t = useTranslations("todayTasks");
+  const { locale } = useLocale();
+  const [more, setMore] = React.useState(false);
+  const [retryShown, setRetryShown] = React.useState(false);
+  const { width, height } = useWindowDimensions();
+  const compact = width >= 768 && height <= 820;
+  const insets = React.useContext(SafeAreaInsetsContext);
+  const palette = T.themes[theme];
+  const primary = vm?.primary;
+  const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
+  const artwork = (task: TodayTask, size: number) => "tutorId" in task.target ? <TodayTutorArt tutorId={task.target.tutorId} size={size} /> : <Icon name={task.target.kind === "calm" ? "calm" : "resources"} size={size} color={palette.ink} />;
+  const preferences = { theme, band: "middle" as const, reducedMotion: true, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: locale === "ar" ? "rtl" as const : "ltr" as const };
+  const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
+  const canStart = (task: TodayTask) => (task.state === "ready" || task.state === "in-progress") && vm?.availability !== "cached" && vm?.availability !== "unavailable";
+  const button = ({ testID }: { testID: string }, title: string, onPress: () => void | Promise<void>, main = false, disabled = false, expanded?: boolean) => <StageAction actionId={testID} label={title} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={disabled} expanded={expanded} preferences={preferences} onPress={onPress}>{title}</StageAction>;
+  const action = (task: TodayTask, main = false) => task.target.kind === "choice" ? <View style={{ gap: T.geometry.gap }} accessibilityState={{ busy: !!choiceBusy }}>
+    {(choices[task.id] ?? []).map((choice) => <React.Fragment key={choice.id}>{button({ testID: `today-choice-${choice.id}` }, choice.title, () => onChoose(task, choice.id), main, choiceBusy || !canStart(task))}</React.Fragment>)}
+    {!(choices[task.id]?.length) && button({ testID: `today-choice-retry-${task.id}` }, t("retry"), onRefresh)}
+  </View> : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} preferences={preferences} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
+  const text = { color: palette.ink, fontFamily: FONT.body, fontSize: T.type.control, lineHeight: T.type.controlLine };
+  const panel = { backgroundColor: palette.card, borderColor: theme === "high-contrast" ? palette.ink : `${palette.ink}2e`, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 && !compact ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
+  const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"))}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
+  return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
+    padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
+    <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
+      <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...text, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}</View>
+      <StageAudioButtonNative actionId="today-replay" audio={sharedNativeStageAudio()} stage={TODAY_AUDIO_STAGE} preferences={preferences} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: (primary?.title ?? t("title")).slice(0, 600), captionText: (primary?.title ?? t("title")).slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
+
+    </View>
+    {primary ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
+      <View style={{ flex: compact ? 1 : undefined, flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
+        <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst || compact ? 96 : width >= 768 ? 128 : 112)}</View>
+        {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
+      </View>
+      <View style={compact ? { width: "28%" } : undefined}>{action(primary, true)}</View>
+    </View> : <View style={{ ...panel, minHeight: 200 }}><Text style={text}>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</Text><View style={compact ? { width: "28%" } : undefined}>{(retryShown || !loading || pending) && button({ testID: "today-refresh" }, t("retry"), () => { setRetryShown(true); onRefresh(); }, true)}</View></View>}
+    {!pictureFirst && !!vm?.additional.length && <View style={{ flexDirection: "row", gap: T.geometry.gap }}>{vm.additional.slice(0, 2).map((task) => <View key={task.id} style={{ ...panel, flex: 1, minWidth: 0, padding: T.geometry.compactInset, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}><View style={{ alignItems: "center", backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(task, compact ? 64 : 80)}</View><View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, flex: 1 }}>{task.title}</Text>{action(task)}</View></View>)}{vm.additional.length === 1 && <View style={{ flex: 1 }} />}</View>}
+    {(failure || pending || workAttention || vm?.availability === "partial" || vm?.availability === "cached") && <Text style={text} accessibilityLiveRegion="polite">{failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : ""}{pending && !failure ? ` ${t("pending")}` : ""}{workAttention ? ` ${t("workStatus")}` : ""}</Text>}
+    {failure && primary ? button({ testID: "today-recover" }, t("retry"), onRefresh) : null}
+    {syncPending && <View style={{ gap: T.geometry.gap }}><Text style={text} accessibilityLiveRegion="polite">{t("sync")}</Text>{button({ testID: "today-sync" }, t("retry"), onRetrySync)}</View>}
+    <View style={{ flexDirection: compact ? "row" : "column", gap: T.geometry.gap }}>
+      {width >= 768 && !pictureFirst ? <View style={{ flex: compact ? 2 : undefined }}>{nav}</View> : null}
+      <View style={{ flex: compact ? 1 : undefined }}>{button({ testID: "today-more" }, t("more"), () => setMore((value) => !value), false, false, more)}</View>
+    </View>
+    {more && <View accessibilityLabel={t("more")} style={{ gap: T.geometry.gap }}>
+      {pictureFirst && primary && <Text style={text}>{primary.title}</Text>}
+      {width < 768 || pictureFirst ? nav : null}
+      {(vm?.additional ?? []).slice(pictureFirst ? 0 : 2).map((task) => <View key={task.id} style={panel}><Text style={text}>{task.title}</Text>{action(task)}</View>)}
+      {button({ testID: "today-browse" }, t("browse"), () => onNavigate("/learner/stages"))}
+      {secondary}
+    </View>}
+  </ScrollView>;
+}

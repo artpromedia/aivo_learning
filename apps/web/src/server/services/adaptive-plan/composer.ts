@@ -1,6 +1,7 @@
 import { allocateDayWorkload, civilDayWindow, validTimeZone } from "@aivo/aivo-intelligence-contracts";
 import { getTutorKeyForSubject, isSubjectId } from "@aivo/billing-entitlements";
 import { readDayContext } from "./dayContext";
+import { TodayTasksVMSchema, type TodayTarget, type TodayTask, type TodayTasksVM } from "@aivo/tutor-surface-protocol";
 /**
  * Day-One Adaptive Intelligence — web-local Today Plan composer + retention
  * scheduler (design_handoff_aivo_day_one_intelligence, backend deps 1–2, in
@@ -314,7 +315,9 @@ export interface StoredPlanItem {
   id: string;
   kind: TodayPlanItemVM["kind"];
   tutorSlug: string;
-  sourceType: "session" | "retention-check" | "tutor" | "choice" | "calm";
+  sourceType: "session" | "retention-check" | "tutor" | "choice" | "calm" | "assignment";
+  target?: TodayTarget;
+  state?: TodayTask["state"];
   sourceId: string;
   /** For choice items: candidate tutor slugs; chosen one applied from events. */
   candidates?: string[];
@@ -494,7 +497,7 @@ function estMinutesForSession(session: s.WebLessonShellSession): number | null {
 
 export interface ComposedPlan {
   stored: StoredPlanItem[];
-  items: TodayPlanItemVM[];
+  items: Array<TodayPlanItemVM & { target: TodayTarget }>;
   /** Null when no outstanding item carries an estimate. */
   estMinutesTotal: number | null;
   estMinutesKnownOf: { known: number; total: number };
@@ -519,7 +522,7 @@ export function composeItems(
   planDateStart: Date,
 ): ComposedPlan {
   const stored: StoredPlanItem[] = [];
-  const items: TodayPlanItemVM[] = [];
+  const items: Array<TodayPlanItemVM & { target: TodayTarget }> = [];
   const completedToday = inputs.recentCompleted.filter(
     (r) => (r.completedAt?.getTime() ?? 0) >= planDateStart.getTime(),
   );
@@ -541,7 +544,8 @@ export function composeItems(
       required: false,
       itemState: "ready",
       whyThis: shell ? whyResume(shell.lesson.byEnd, shell.lesson.why) : null,
-      href: "/learner/stage/" + session.tutorSlug,
+      href: "/learner/stage/" + encodeURIComponent(session.tutorSlug) + "?resume=" + encodeURIComponent(session.id),
+      target: { kind: "resume", tutorId: session.tutorSlug, sessionId: session.id },
     });
   }
 
@@ -566,6 +570,7 @@ export function composeItems(
       itemState: check.outcome != null ? "completed" : "ready",
       whyThis: whyReview(tutor.subjectLabel, delayDays),
       href: "/learner/review/" + check.id,
+      target: { kind: "review", checkId: check.id },
     });
   }
 
@@ -594,6 +599,7 @@ export function composeItems(
       itemState: completedTutorsToday.has(continuity) ? "completed" : "ready",
       whyThis: shell ? whyBuild(shell.promise) : null,
       href: "/learner/stage/" + continuity,
+      target: { kind: "lesson", tutorId: continuity },
     });
   }
   if (variety && items.length < maxCards) {
@@ -624,6 +630,7 @@ export function composeItems(
       itemState: boundSlug && completedTutorsToday.has(boundSlug) ? "completed" : "ready",
       whyThis: boundSlug ? whyBuild(getTutorShell(boundSlug)?.promise ?? "") : whyChoice(candidates),
       href: boundSlug ? "/learner/stage/" + boundSlug : null,
+      target: boundSlug ? { kind: "lesson", tutorId: boundSlug } : { kind: "choice", optionSetId: id },
     });
   }
 
@@ -642,6 +649,7 @@ export function composeItems(
       itemState: startedItemIds.has(id) ? "completed" : "ready",
       whyThis: whyReset(),
       href: "/learner/calm",
+      target: { kind: "calm" },
     });
   }
 
@@ -667,12 +675,14 @@ export function composeItems(
 
 export interface TodayPlanRead {
   plan: TodayPlanVM & {
+    todayTasks: TodayTasksVM;
+    workStatus: "attention" | null;
     day: string; timezone: string; workloadSourceState: "live" | "unavailable" | "partial";
     workload: ReturnType<typeof allocateDayWorkload>;
     deferredItems: TodayPlanItemVM[];
     pendingReviewCount: number; pendingReviewCountIsLowerBound: boolean;
     optionalItems: TodayPlanItemVM[];
-    requiredWork: Array<{ id: string; title: string; minutes: number | null; dueAt: string | null; requiredToday: boolean; href: string | null }>;
+    requiredWork: Array<{ id: string; title: string; minutes: number | null; dueAt: string | null; requiredToday: boolean; href: string | null; target: TodayTarget | null }>;
     /** E2 project milestones: one per active project, planned through the same allocator (never a second Today task). */
     projectWork: Array<{ id: string; projectId: string; title: string; projectTitle: string; minutes: number | null; dueAt: string | null; recommended: boolean; href: string }>;
   };
@@ -771,10 +781,6 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
   }
 
   const composed = composeItems(inputs, chosenBySlug, startedItemIds, ageBand, planDateStart);
-  await db
-    .update(s.webAdaptiveDailyPlans)
-    .set({ itemsJson: composed.stored, updatedAt: now })
-    .where(eq(s.webAdaptiveDailyPlans.id, planRow.id));
 
   const matchDay = (days: string[]) => days.some((d) => d === planDate || d.toLowerCase() === new Intl.DateTimeFormat("en", { timeZone: timezone, weekday: "long" }).format(now).toLowerCase());
   const completed = new Map<string, { minutes: number | null }>();
@@ -793,8 +799,11 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
   const requiredWork = (dayContext?.assignments ?? []).map((a) => {
     const subject = a.subject.toLowerCase();
     const tutor = isSubjectId(subject) ? getTutorKeyForSubject(subject) : null;
+    const target: TodayTarget | null = tutor ? { kind: "assignment", tutorId: tutor, assignmentId: a.assignmentId, assignmentVersion: a.version } : null;
+    if (target) composed.stored.push({ id: a.id, kind: "build", tutorSlug: tutor!, sourceType: "assignment", sourceId: a.assignmentId, target });
     return { id: a.id, title: a.title, minutes: a.minutes, dueAt: a.dueAt, requiredToday: a.dueAt === null || new Date(a.dueAt) < dayWindow.end,
-      href: tutor ? `/learner/stage/${tutor}?assignmentId=${encodeURIComponent(a.assignmentId)}&assignmentVersion=${a.version}` : null };
+      target,
+      href: tutor ? `/learner/stage/${tutor}?assignmentId=${encodeURIComponent(a.assignmentId)}&assignmentVersion=${a.version}&entrySource=teacher_assigned` : null };
   });
   const workload = allocateDayWorkload({ availableMinutes: dayContext?.availableMinutes ?? null,
     completedMinutes: [...completed.values()].reduce((sum, c) => sum + (c.minutes ?? 0), 0),
@@ -814,8 +823,26 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
   const capacityUnknown = workload.remainingMinutes === null;
   const visible = capacityUnknown ? composed.items : composed.items.filter((i) => i.kind === "reset" || i.itemState === "completed" || recommended.has(i.id));
   const deferredItems = capacityUnknown ? [] : composed.items.filter((i) => i.kind !== "reset" && i.itemState !== "completed" && !recommended.has(i.id));
+  const storedItems = composed.stored.map((item) => ({ ...item, state: item.sourceType === "assignment" || item.sourceType === "calm" ? "ready" as const : composed.items.find((candidate) => candidate.id === item.id)?.itemState ?? "unavailable" as const }));
+  await db.update(s.webAdaptiveDailyPlans).set({ itemsJson: storedItems, updatedAt: now }).where(eq(s.webAdaptiveDailyPlans.id, planRow.id));
+  const tasks: TodayTask[] = [
+    ...requiredWork.filter((work) => work.target).map((work): TodayTask => ({ id: work.id, title: work.title, target: work.target!, state: "ready",
+      ...(work.minutes ? { durationMinutes: work.minutes } : {}), ...(work.dueAt ? { dueAt: work.dueAt } : {}) })),
+    ...visible.map((item): TodayTask => ({ id: item.id, title: item.title ?? item.tutor.name, target: item.target,
+      state: item.kind === "reset" ? "ready" : item.itemState === "completed" ? "completed" : item.itemState === "unavailable" ? "unavailable" : item.kind === "resume" ? "in-progress" : "ready",
+      ...(item.estMinutes ? { durationMinutes: item.estMinutes } : {}) })),
+  ];
+  const available = (task: TodayTask) => task.state === "ready" || task.state === "in-progress";
+  const primary = workload.requiredIds.map((id) => tasks.find((task) => task.id === id && available(task))).find(Boolean)
+    ?? tasks.find((task) => task.target.kind === "resume" && available(task))
+    ?? visible.map((item) => tasks.find((task) => task.id === item.id && available(task))).find(Boolean) ?? null;
+  const todayTasks = TodayTasksVMSchema.parse({ schemaVersion: 1, source: "plan", planId: planRow.id, civilDay: planDate,
+    civilDayEndsAt: dayWindow.end.toISOString(), timeZone: timezone, asOf: now.toISOString(), primary,
+    additional: tasks.filter((task) => task.id !== primary?.id), availability: !dayContext || dayContext.truncated || identityAccountingPartial || dayContext.timezoneSource === "unavailable" ? "partial" : "live" });
   return {
     plan: {
+      todayTasks,
+      workStatus: workload.conflict || requiredWork.some((item) => item.dueAt && new Date(item.dueAt) < now) ? "attention" : null,
       day: planDate, timezone, workloadSourceState: !dayContext ? "unavailable" : dayContext.truncated || identityAccountingPartial || dayContext.timezoneSource === "unavailable" ? "partial" : "live",
       workload, deferredItems, requiredWork,
       projectWork: (dayContext?.projectWork ?? []).map((w) => ({ id: w.id, projectId: w.projectId, title: w.title, projectTitle: w.projectTitle, minutes: w.minutes, dueAt: w.dueAt,

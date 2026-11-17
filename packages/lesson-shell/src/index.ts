@@ -1,4 +1,6 @@
 export * from "./types.js";
+export * from "./learner-stage-projection.js";
+export * from "./learner-stage-scaffold.js";
 export * from "./teaching-segment.js";
 export * from "./teaching-scene-geometry.js";
 export * from "./teaching/domains/index.js";
@@ -7,7 +9,7 @@ export * from "./teaching/domains/forge-client.js";
 export * from "./teaching/domains/harmony-client.js";
 export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching-generators.js";
-export * from "./teaching-isolation.js";
+export { teachingAnswerTokens, teachingMaterialOf, teachingShowsAnswer, lateScoredAnswers, scoredAnswersOfSteps, type TeachingMaterialOptions } from "./teaching-isolation.js";
 export * from "./teaching-reading-demand.js";
 export * from "./served-content-pin.js";
 export * from "./studio-practice.js";

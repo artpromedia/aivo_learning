@@ -40,6 +40,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
+import { waitFor } from "@testing-library/react";
 import { createRoot, type Root } from "react-dom/client";
 import type { ClientLesson, ClientStep, Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { STAGE_MOTION } from "@aivo/brand";
@@ -425,6 +426,7 @@ const PADS_FEEDBACK = "Almost — listen for boom on 1 and clap on 3.";
 const PADS_HINT = "Start with the drum on count 1.";
 
 async function echoPattern() {
+  await waitFor(() => expect(padButtons().length).toBeGreaterThan(Math.max(...PATTERN)), { timeout: 10000 });
   for (const pad of PATTERN) {
     await act(async () => {
       padButtons()[pad]!.click();
@@ -485,6 +487,7 @@ const CODE_HINT = "Robo needs to go up and to the right. Count the squares.";
 const ROBOT_WALK_MS = STAGE_MOTION.robotStepMs * 6 + 100;
 
 async function buildAndRun(plan: Array<"up" | "down" | "left" | "right">) {
+  await waitFor(() => expect(goButton()).not.toBeNull(), { timeout: 10000 });
   for (const dir of plan) {
     await act(async () => {
       buttonByLabel(`Add ${dir} step`)!.click();
@@ -562,9 +565,9 @@ describe("fix 4 / F2 + F3 — code grid", () => {
 async function mountStage() {
   await mount(stageLesson, "nova");
   // The Stage's load beat (1.1 s) → instruction → "Let's go" → working.
-  await act(async () => {
-    await new Promise((r) => setTimeout(r, 1250));
-  });
+  await waitFor(() => {
+    expect([...host.querySelectorAll<HTMLButtonElement>("button")].some((b) => b.textContent?.includes(STAGE.letsGo)), "the Stage reached its instruction beat").toBe(true);
+  }, { timeout: 10000 });
   const letsGo = buttons().find((b) => b.textContent?.includes(STAGE.letsGo))!;
   expect(letsGo, "the Stage reached its instruction beat").toBeTruthy();
   await act(async () => {

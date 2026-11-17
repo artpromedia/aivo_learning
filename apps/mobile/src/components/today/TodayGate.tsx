@@ -10,6 +10,9 @@ import { isPlanServable } from "@mobile/lib/todayPlan";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { TodayScreen } from "./TodayScreen";
 import { ClassroomLearnerBanner } from "@mobile/components/learning-experience/ClassroomLearnerBanner";
+import { useApp } from "@mobile/AppContext";
+import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
+import { TodayTasksEntry } from "./TodayTasksEntry";
 
 /**
  * Today gate — native twin of web TodayGate (LEARNER-TODAY-01). Decides
@@ -42,6 +45,14 @@ import { ClassroomLearnerBanner } from "@mobile/components/learning-experience/C
  * `envelope` null forever — a permanent skeleton with no error and no retry.
  */
 export function TodayGate({ tablet }: { tablet?: boolean }) {
+  const { currentUser } = useApp();
+  const enabled = useLearnerStageFlag(false, `${currentUser?.userId}:${currentUser?.tenantId}:${currentUser?.role}`);
+  return enabled && currentUser?.tenantId && currentUser.role === "learner"
+    ? <TodayTasksEntry scope={{ accountId: currentUser.userId, tenantId: currentUser.tenantId, learnerId: currentUser.userId }} />
+    : <LegacyTodayGate tablet={tablet} />;
+}
+
+function LegacyTodayGate({ tablet }: { tablet?: boolean }) {
   const [envelope, setEnvelope] = React.useState<SourceEnvelope<TodayPlanApiVM> | null>(null);
   const { presentationMode, a11y } = useLearnerProfile();
   const generation = React.useRef(0);

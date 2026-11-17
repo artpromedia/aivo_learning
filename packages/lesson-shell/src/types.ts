@@ -11,6 +11,7 @@ import type { ResponseInterpretation } from "./score.js";
  * levels. Accommodation state travels only as boolean render flags.
  */
 import { z } from "zod";
+import type { LearnerStageCapabilities } from "@aivo/tutor-surface-protocol";
 import { ATTEMPT_KEY_INVALID_MESSAGE, ATTEMPT_KEY_MAX_LENGTH, isValidAttemptKey } from "./answer-receipt.js";
 import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
@@ -1200,6 +1201,7 @@ export interface PrepareLessonResponse {
    * on POST /lesson-shell/:sessionId/adapt; bumped by every structural change.
    */
   planVersion?: number;
+  learnerStageCapabilities?: LearnerStageCapabilities;
   /**
    * task-support@v1 resume payload: saved partial work per step (never
    * scored) and the supports already served per step (classes only; the

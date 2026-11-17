@@ -8,6 +8,21 @@ import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { MobileButton, MobileCard, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
+
+export function Complete({ tablet }: { tablet?: boolean }) {
+  const { navigate, currentUser } = useApp();
+  const [flag, setFlag] = React.useState<{ accountId: string | undefined; enabled: boolean } | null>(null);
+  const stageEnabled = flag?.accountId === currentUser?.userId ? flag?.enabled : null;
+  React.useEffect(() => {
+    let live = true;
+    setFlag(null);
+    void getLearnerStageEnabled().then((enabled) => { if (live) setFlag({ accountId: currentUser?.userId, enabled }); });
+    return () => { live = false; };
+  }, [currentUser?.userId]);
+  React.useEffect(() => { if (stageEnabled) navigate("home"); }, [stageEnabled, navigate]);
+  return stageEnabled === false ? <LegacyComplete tablet={tablet} /> : null;
+}
 
 /** Growth ring (the tablet panel), drawn with an SVG stroke arc. */
 function GrowthRing({ pct }: { pct: number }) {
@@ -32,7 +47,7 @@ function GrowthRing({ pct }: { pct: number }) {
  * the actual stars earned, level, and any new badges. (Re-awards on remount; the backend tracks
  * totals — a per-lessonRun idempotency key is a follow-up.)
  */
-export function Complete({ tablet }: { tablet?: boolean }) {
+function LegacyComplete({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");

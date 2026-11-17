@@ -46,6 +46,8 @@ import {
   xpEvents,
 } from "@aivo/db";
 import { resolveServiceIdentity, SERVICE_TOKEN_HEADER } from "@aivo/security";
+import { CompletionReceiptSchema } from "@aivo/tutor-surface-protocol";
+import { grantCompletionRecognition, readRecognitionGrant, unlockKnowledgeCards } from "../lib/completion-recognition.js";
 import { emitEngagementAudit } from "../lib/audit.js";
 import { computeLessonXp, resolveXpPolicy } from "../xp-policy.js";
 import { BADGE_RULES, calculateLevel, getStreakTier, xpForNextLevel } from "./xp.js";
@@ -129,6 +131,8 @@ export interface LessonCompletedEvent {
   deliveryBand?: string | null;
   gradeBand?: string | null;
   stars?: number;
+  completionId?: string;
+  masteryStatus?: "mastered" | "practice-completed" | "pending";
 }
 
 export interface LessonRewards {
@@ -239,6 +243,11 @@ export function registerInternalEngagementRoutes(
     if (!body?.sessionId || !body.tenantId || !body.learnerId) {
       return reply.status(400).send({ error: "sessionId, tenantId and learnerId required" });
     }
+    if (body.completionId !== undefined && (
+      !CompletionReceiptSchema.shape.completionId.safeParse(body.completionId).success ||
+      !CompletionReceiptSchema.shape.masteryStatus.safeParse(body.masteryStatus).success ||
+      ![body.independentCorrect ?? 0, body.supportedSteps ?? 0].every((value) => Number.isSafeInteger(value) && value >= 0)
+    )) return reply.status(400).send({ error: "invalid_completion_recognition" });
     if (!(await requireLearnerInTenant(db, reply, body.learnerId, body.tenantId))) return;
     const eventType = body.mode === "homework" ? "homework_completed" : "lesson_completed";
     const policy = await resolveXpPolicy(db, body.tenantId, eventType);
@@ -261,6 +270,9 @@ export function registerInternalEngagementRoutes(
     // consumption again instead of seeing alreadyAwarded and skipping the
     // lost effects forever.
     const outcome = await db.transaction(async (tx) => {
+      if (body.completionId) {
+        await tx.select({ id: learners.id }).from(learners).where(eq(learners.id, body.learnerId)).for("update");
+      }
       const levelBefore = calculateLevel(await totalXpFor(tx, body.learnerId));
 
       // Idempotency: one award per (learner, event type, session) through
@@ -324,7 +336,10 @@ export function registerInternalEngagementRoutes(
           streak: await readStreak(tx, body.learnerId),
           questsAdvanced: [],
         };
-        return { alreadyAwarded: true, rewards };
+        const recognitionGrant = body.completionId ? await readRecognitionGrant(tx, {
+          tenantId: body.tenantId, learnerId: body.learnerId, completionId: body.completionId,
+        }, body.sessionId) : null;
+        return { alreadyAwarded: true, rewards, recognitionGrant };
       }
 
       const totalXp = await totalXpFor(tx, body.learnerId);
@@ -465,10 +480,31 @@ export function registerInternalEngagementRoutes(
         streak,
         questsAdvanced,
       };
-      return { alreadyAwarded: false, rewards };
+      const recognitionGrant = await grantCompletionRecognition(tx, body, inserted[0]!.id);
+      return { alreadyAwarded: false, rewards, recognitionGrant };
     });
 
     return outcome;
+  });
+
+  app.post("/api/engagement/internal/recognition/mastery-settled", async (request, reply) => {
+    if (!requireService(request, reply)) return;
+    const body = request.body as { tenantId: string; learnerId: string; completionId: string; skillIds: string[] };
+    const uuid = CompletionReceiptSchema.shape.completionId;
+    if (!body || ![body.tenantId, body.learnerId, body.completionId].every((id) => uuid.safeParse(id).success) ||
+      !Array.isArray(body.skillIds) || body.skillIds.length > 200 || !body.skillIds.every((id) => typeof id === "string" && id.length > 0 && id.length <= 250)) {
+      return reply.status(400).send({ error: "invalid_mastery_settlement" });
+    }
+    if (!(await requireLearnerInTenant(db, reply, body.learnerId, body.tenantId))) return;
+    const result = await db.transaction(async (tx) => {
+      await tx.select({ id: learners.id }).from(learners).where(eq(learners.id, body.learnerId)).for("update");
+      const grant = await readRecognitionGrant(tx, body);
+      if (!grant) return null;
+      const earnedCardIds = await unlockKnowledgeCards(tx, body, body.skillIds);
+      return { completionId: body.completionId, earnedCardIds };
+    });
+    if (!result) return reply.status(404).send({ error: "completion_not_eligible" });
+    return result;
   });
 
   app.post("/api/engagement/internal/level-event", async (request, reply) => {

@@ -7,6 +7,9 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./canvas-reducer": { "types": "./dist/canvas-reducer.d.ts", "import": "./dist/canvas-reducer.js", "default": "./dist/canvas-reducer.js" },
+    "./stroke-model": { "types": "./dist/stroke-model.d.ts", "import": "./dist/stroke-model.js", "default": "./dist/stroke-model.js" },
+    "./types": { "types": "./dist/types.d.ts", "import": "./dist/types.js", "default": "./dist/types.js" },
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",

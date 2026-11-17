@@ -1,0 +1,24 @@
+appId: com.aivo.mobile
+name: learner-stage-today
+tags:
+  - learner
+  - flag-gated
+env:
+  LEARNER_STAGE_V1: "false"
+---
+- runFlow:
+    when:
+      true: ${LEARNER_STAGE_V1 == "true"}
+    commands:
+      - runFlow: ../helpers/learner-sign-in.yaml
+      - openLink: aivo://learner
+      - assertVisible:
+          id: today-tasks
+      - assertVisible:
+          id: today-primary
+      - tapOn:
+          id: today-more
+      - assertVisible:
+          id: today-work
+      - tapOn:
+          id: today-work

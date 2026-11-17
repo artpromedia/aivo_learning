@@ -43,6 +43,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/tutor-surface-protocol": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/lesson-media": "workspace:*",

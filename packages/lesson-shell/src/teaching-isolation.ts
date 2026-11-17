@@ -43,6 +43,8 @@ function leaves(value: unknown, out: (string | number)[] = []): (string | number
 }
 
 export interface TeachingMaterialOptions {
+  /** Authored overlay copy to check with the same conservative answer matcher. */
+  additionalMaterial?: readonly unknown[];
   /** Leave this step's segment out (the auto-attached one, which is re-generated instead). */
   excludeSegmentStepId?: string | null;
   /**
@@ -129,7 +131,7 @@ export function teachingShowsAnswer(
   options: TeachingMaterialOptions = {},
 ): boolean {
   if (answers.length === 0) return false;
-  const material = teachingMaterialOf(lesson, options);
+  const material = [...teachingMaterialOf(lesson, options), ...(options.additionalMaterial ?? [])];
   if (material.length === 0) return false;
   const shown = leaves(material);
   const numbers = new Set<string>();
@@ -161,6 +163,23 @@ export function teachingShowsAnswer(
     if (texts.some((text) => text.includes(wanted))) return true;
   }
   return false;
+}
+
+export function teachingChoiceIdentifiers(step: Step): string[] {
+  return (step.choices ?? []).map((choice) => choice.t).filter((label) => /^(?:[\p{L}][\p{L}-]*\s+){0,3}(?:[a-z]|\d{1,3})$/iu.test(label.trim()));
+}
+
+export function teachingIdentifiesCorrectChoice(step: Step, material: unknown): boolean {
+  const choices = step.choices ?? [];
+  if (choices.length < 2 || !choices.some((choice) => choice.correct)) return false;
+  const matcher = (label: string) => new RegExp(`(?<![\\p{L}\\p{N}_])${normalizeText(label).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_])`, "u");
+  return leaves(material).some((leaf) => {
+    const text = normalizeText(String(leaf));
+    const mentioned = choices.filter((choice) => matcher(choice.t).test(text));
+    if (!mentioned.some((choice) => choice.correct)) return false;
+    if (mentioned.length < choices.length) return true;
+    return mentioned.some((choice) => choice.correct && new RegExp(`${matcher(choice.t).source}\\s+(?:(?:is|shows|represents|equals)\\s+(?:\\d|one\\b|half\\b)|is\\s+(?:the\\s+)?(?:correct|answer)\\b)`, "u").test(text));
+  });
 }
 
 /** Scored answers of steps that were not on the lesson when it was composed. */

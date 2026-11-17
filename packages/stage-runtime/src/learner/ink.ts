@@ -1,0 +1,94 @@
+import { InkDraftSchema, type InkDraft, type InputPointer, type StagePoint, type InkInterpretation } from "@aivo/tutor-surface-protocol";
+import { canvasReducer, initialCanvasState } from "@aivo/scratch-pad/canvas-reducer";
+import { validateStroke } from "@aivo/scratch-pad/stroke-model";
+import type { ScratchPadCanvasSnapshot, ScratchPadStroke } from "@aivo/scratch-pad/types";
+
+export type { InkDraft, InputPointer, StagePoint, InkInterpretation };
+export const EMPTY_INK: InkDraft = { draftVersion: 1, strokes: [] };
+export const INK_LIMITS = { strokes: 128, points: 512, bytes: 262144 } as const;
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+/** Evenly decimate while retaining BOTH endpoints; empty strokes and dots are valid. */
+export function capPoints(points: readonly StagePoint[], limit: number = INK_LIMITS.points): StagePoint[] {
+  const sorted = points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && Number.isFinite(p.tMs)).map((p) => ({
+    x: clamp(p.x), y: clamp(p.y), tMs: Math.max(0, p.tMs), ...(Number.isFinite(p.pressure) ? { pressure: clamp(p.pressure!) } : {}),
+  })).sort((a, b) => a.tMs - b.tMs);
+  if (sorted.length <= limit) return sorted;
+  return Array.from({ length: limit }, (_, i) => sorted[Math.round(i * (sorted.length - 1) / (limit - 1))]);
+}
+export function boundInk(draft: InkDraft): { draft: InkDraft; limited: boolean } {
+  let limited = draft.strokes.length > INK_LIMITS.strokes;
+  const seen = new Set<string>();
+  const strokes = draft.strokes.slice(-INK_LIMITS.strokes).filter((s) => !seen.has(s.strokeId) && !!seen.add(s.strokeId)).map((s) => {
+    if (s.points.length > INK_LIMITS.points) limited = true;
+    return { ...s, points: capPoints(s.points) };
+  });
+  const value: InkDraft = { draftVersion: 1, strokes, ...(draft.answerRegionId ? { answerRegionId: draft.answerRegionId } : {}) };
+  // Size each changed stroke rather than serializing the whole problem each pass.
+  // A worst-case 128-stroke draft must not block input for seconds.
+  const size = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+  let bytes = size(value);
+  for (const stroke of strokes) {
+    let previous = size(stroke);
+    while (bytes > INK_LIMITS.bytes && stroke.points.length > 2) {
+      stroke.points = capPoints(stroke.points, Math.max(2, Math.floor(stroke.points.length / 2)));
+      const next = size(stroke); bytes += next - previous; previous = next;
+      limited = true;
+    }
+    if (bytes <= INK_LIMITS.bytes) break;
+  }
+  return { draft: InkDraftSchema.parse(value), limited };
+}
+export function appendStroke(draft: InkDraft, stroke: InkDraft["strokes"][number]) {
+  if (draft.strokes.some((s) => s.strokeId === stroke.strokeId)) return { draft, limited: false };
+  return boundInk({ ...draft, strokes: [...draft.strokes, stroke] });
+}
+/** A compatible legacy VECTOR snapshot, never an image or an ownership migration. */
+export function inkToScratchSnapshot(draft: InkDraft): ScratchPadCanvasSnapshot {
+  const strokes: ScratchPadStroke[] = draft.strokes.filter((s) => s.points.length > 0).map((s) => ({
+    id: s.strokeId, tool: "pen", color: "#1f2937", width: 3,
+    points: s.points.map((p) => ({ x: p.x, y: p.y, t: p.tMs, pointerType: s.pointer === "unknown" ? "mouse" as const : s.pointer, ...(p.pressure !== undefined ? { pressure: p.pressure } : {}) })),
+    createdAt: new Date(0).toISOString(),
+  }));
+  const valid = strokes.filter((s) => validateStroke(s).length === 0);
+  return { strokes: valid, objects: [] };
+}
+/** Reuse scratch-pad undo semantics without keeping a second presentation reducer. */
+export function undoInk(draft: InkDraft): InkDraft {
+  const last = draft.strokes.at(-1);
+  if (!last) return draft;
+  const snapshot = inkToScratchSnapshot({ draftVersion: 1, strokes: [last] });
+  const stroke = snapshot.strokes[0];
+  if (!stroke) return { ...draft, strokes: draft.strokes.slice(0, -1) };
+  const restored = canvasReducer(initialCanvasState(), { type: "restore", snapshot: inkToScratchSnapshot({ ...draft, strokes: draft.strokes.slice(0, -1) }) });
+  const result = canvasReducer(canvasReducer(restored, { type: "stroke_completed", stroke }), { type: "undo" });
+  const retained = new Set(result.strokes.map((s) => s.id));
+  return { ...draft, strokes: draft.strokes.filter((s) => s.strokeId !== last.strokeId && (!s.points.length || retained.has(s.strokeId))) };
+}
+export function interpretInk(): InkInterpretation {
+  // StubInkAssessor has zero confidence. No local recognition is a scoring authority.
+  return { kind: "needs_confirmation", reason: "unavailable" };
+}
+
+export type InputMode = "pen" | "finger";
+export interface PointerSample { id: number; pointer: InputPointer; x: number; y: number; tMs: number; pressure?: number }
+export function inputPointer(value: unknown): InputPointer { return value === "pen" || value === "touch" || value === "mouse" ? value : "unknown"; }
+/** One owner, typed pointer classification only, immediate explicit Finger override. */
+export function createGestureArbiter() {
+  let owner: number | null = null;
+  let pen = false;
+  let penUntil = -Infinity;
+  let mode: InputMode = "finger";
+  return {
+    setMode(next: InputMode) { owner = null; pen = false; mode = next; if (next === "finger") penUntil = -Infinity; },
+    begin(sample: PointerSample) {
+      if (owner !== null || (mode === "pen" && sample.pointer === "touch" && (pen || sample.tMs < penUntil))) return false;
+      // In explicit Pen mode unknown/touch cannot masquerade as a stylus.
+      if (mode === "pen" && sample.pointer !== "pen" && sample.pointer !== "mouse") return false;
+      owner = sample.id; pen = sample.pointer === "pen"; return true;
+    },
+    owns(id: number) { return owner === id; },
+    end(id: number, tMs: number) { if (owner !== id) return false; if (pen) penUntil = tMs + 300; owner = null; pen = false; return true; },
+    cancel(tMs: number) { if (pen) penUntil = tMs + 300; owner = null; pen = false; },
+  };
+}
