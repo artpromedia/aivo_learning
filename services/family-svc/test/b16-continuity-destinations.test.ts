@@ -129,7 +129,7 @@ interface World {
  * tenant, a suspended school tenant and another family tenant — all named
  * with the same world token.
  */
-async function seedWorld(db: any, opts: { coParentSeat?: boolean } = {}): Promise<World> {
+async function seedWorld(db: any, opts: { coParentSeat?: boolean; learnerId?: string } = {}): Promise<World> {
   const { tenants, users, learners, learnerParents, schools } = await import("@aivo/db");
   const token = uniq("harbor").replace(/[^a-z0-9]/gi, "");
   const mkTenant = async (type: string, name: string, extra: Record<string, unknown> = {}) => {
@@ -171,6 +171,7 @@ async function seedWorld(db: any, opts: { coParentSeat?: boolean } = {}): Promis
   const [learner] = await db
     .insert(learners)
     .values({
+      id: opts.learnerId,
       tenantId: familyTenantId,
       userId: learnerUserRow.id,
       parentId: parent.id,
@@ -278,15 +279,47 @@ async function decide(app: any, jwt: string, id: string, body: Record<string, un
 
 // ───────────────────────────────────────────────────────────────────────────
 
+function assertDestinationPrivacy(body: unknown) {
+  assert.doesNotMatch(JSON.stringify(body), /Dr\. Secret|principal@secret/);
+  function visit(value: unknown) {
+    assert.notEqual(value, 420, "destination data must not expose the capacity");
+    assert.notEqual(value, "420", "destination data must not expose a stringified capacity");
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+    } else if (value !== null && typeof value === "object") {
+      for (const [key, field] of Object.entries(value)) {
+        assert.doesNotMatch(key, /^enrollmentCapacity$/i);
+        assert.doesNotMatch(key, /email/i);
+        visit(field);
+      }
+    }
+  }
+  visit(body);
+}
+
+test("B16-1 privacy assertions allow UUID digits but reject nested capacity and contact leaks", () => {
+  assertDestinationPrivacy({ learnerId: "00000420-0000-4000-8000-000000000001", schools: [], nextCursor: null });
+  for (const leak of [
+    { nested: [{ capacity: 420 }] },
+    { nested: [{ capacity: "420" }] },
+    { nested: [{ enrollmentCapacity: 1 }] },
+    { nested: [{ email: "redacted" }] },
+    { nested: [{ contactEmail: "redacted" }] },
+    { nested: [{ contact: "Dr. Secret" }] },
+    { nested: [{ contact: "principal@secret" }] },
+  ]) assert.throws(() => assertDestinationPrivacy(leak));
+});
+
 test("B16-1 destination lookup lists linkable tenants only, display fields only, paginated and validated", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const w = await seedWorld(db);
+  const w = await seedWorld(db, { learnerId: "00000420-0000-4000-8000-000000000001" });
 
   const res = await lookup(app, w.parent.jwt, { learnerId: w.learner.id, q: w.token });
   assert.equal(res.statusCode, 200, res.body);
   const body = res.json();
   assert.equal(body.kind, "family_to_school_link");
   assert.equal(body.learnerId, w.learner.id);
+  assert.match(body.learnerId, /420/);
   assert.equal(body.source.service, "family-svc");
   const ids = body.destinations.map((d: any) => d.tenantId);
   assert.ok(ids.includes(w.schoolTenantId), "the school tenant is linkable");
@@ -309,7 +342,7 @@ test("B16-1 destination lookup lists linkable tenants only, display fields only,
   assert.equal(school.schools[0].id, w.schoolId);
   assert.equal(school.schools[0].city, "Harborview");
   assert.equal(school.schools[0].state, "WA");
-  assert.doesNotMatch(res.body, /Dr\. Secret|principal@secret|420|enrollmentCapacity|email/);
+  assertDestinationPrivacy(body);
 
   const district = body.destinations.find((d: any) => d.tenantId === w.districtTenantId);
   assert.equal(district.kind, "district");
