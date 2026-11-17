@@ -751,7 +751,10 @@ function sufficiencyOfEstimate(
   }
   if (typeof est.converged === "boolean" && typeof est.distinctSkills === "number") {
     return assessEvidenceSufficiency({
-      basis: (est.basis as "estimated" | "floor" | "insufficient" | "prior_only") ?? "prior_only",
+      basis:
+        est.basis === "estimated" || est.basis === "insufficient" || est.basis === "prior_only"
+          ? est.basis
+          : "insufficient",
       independentCount: est.independentCount ?? 0,
       standardError: est.standardError ?? null,
       floorBound: Boolean(est.floorBound),
