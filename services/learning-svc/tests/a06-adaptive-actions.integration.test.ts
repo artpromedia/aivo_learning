@@ -238,4 +238,6 @@ test("input validation: unknown or server-only signals and malformed ids are ref
   assert.equal(badId.status, 400);
   const badVer = await adapt(fam, sid, { signal: "show_me", stepId: "cl1", requestId: "ok-1", basePlanVersion: -1 });
   assert.equal(badVer.status, 400);
+  const badCapabilities = await adapt(fam, sid, { signal: "show_me", stepId: "cl1", requestId: "ok-2", basePlanVersion: 0, learnerStage: { capabilities: { inputKinds: ["made-up"] } } });
+  assert.equal(badCapabilities.status, 400);
 });

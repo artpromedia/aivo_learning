@@ -21,7 +21,7 @@
 import { initialTeachingVariantFor, realizeTeachingForLearner, resolveHomeworkInterestTheme, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
 import { createHash, randomUUID } from "node:crypto";
-import { projectLearnerStageScaffold, type LearnerStageScaffoldResult } from "@aivo/lesson-shell";
+import { projectLearnerStageScaffold, LearnerStageCapabilitiesSchema, type LearnerStageScaffoldResult } from "@aivo/lesson-shell";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
@@ -5872,8 +5872,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const raw = (request.body ?? {}) as {
-      signal?: unknown; stepId?: unknown; requestId?: unknown; basePlanVersion?: unknown; term?: unknown;
+      signal?: unknown; stepId?: unknown; requestId?: unknown; basePlanVersion?: unknown; term?: unknown; learnerStage?: { capabilities?: unknown };
     };
+    const stageCapabilities = raw.learnerStage === undefined ? undefined : LearnerStageCapabilitiesSchema.safeParse(raw.learnerStage?.capabilities);
+    if (stageCapabilities && !stageCapabilities.success) return reply.code(400).send({ error: "invalid_learner_stage_capabilities", code: "invalid_request" });
+    const capabilities = stageCapabilities?.success ? stageCapabilities.data : undefined;
     if (!isClientAdaptSignal(raw.signal)) {
       return reply.code(400).send({ error: "invalid_signal", code: "invalid_signal", allowed: CLIENT_ADAPT_SIGNALS });
     }
@@ -5926,7 +5929,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             requestId: prior.requestId, revisionId: prior.id, action: prior.action, disposition: prior.disposition,
             supportText: decision.supportText, insertedSteps: shellData.lesson.steps.filter((s) => inserted.has(s.id)),
             accommodationRevision: shellData.governingProfileRevisionId, policyId: prior.policyVersion.replace("/", ":"),
-            exposesAnswer: prior.exposesAnswer, parentConcept: shellData.concept?.conceptId,
+            exposesAnswer: prior.exposesAnswer, parentConcept: shellData.concept?.conceptId, capabilities,
             requiredSupportUnmet: shellData.supportLedger?.readiness.status === "blocked_recoverable" || !!shellData.supportLedger?.activeBarriers.length,
           }) : { kind: "support-unavailable", reason: "stale", practiceOnly: false });
           return {
@@ -6013,7 +6016,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           requestId, revisionId, action: decision.action, disposition, supportText,
           insertedSteps: composed?.insertedSteps, accommodationRevision: shellData.governingProfileRevisionId,
           policyId: decision.policyVersion.replace("/", ":"), exposesAnswer: decision.exposesAnswer,
-          parentConcept: shellData.concept?.conceptId,
+          parentConcept: shellData.concept?.conceptId, capabilities,
           requiredSupportUnmet: shellData.supportLedger?.readiness.status === "blocked_recoverable" || !!shellData.supportLedger?.activeBarriers.length,
         });
         const [revisionRow] = await tx

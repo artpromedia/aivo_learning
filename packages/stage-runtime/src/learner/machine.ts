@@ -114,7 +114,9 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
       return sameLessonRef(ref, event.ref) && sameLessonRef(state.pending?.command.ref, event.ref) && state.pending?.command.commandId === event.commandId && state.pending.command.payload.kind === "request-support"
         ? { ...state, pending: null, support: { status: "unavailable", reason: event.reason, practiceOnly: event.practiceOnly }, checkingVisible: false, recoveryAvailable: false, phase: "working" } : state;
     case "PRACTICE_REQUESTED": {
-      if (!sameLessonRef(ref, event.ref) || state.pending || state.interactions.length || state.interruption || state.phase !== "walkthrough") return state;
+      if (!sameLessonRef(ref, event.ref) || state.pending || state.interactions.length || state.interruption) return state;
+      if (state.phase === "scaffolding") return { ...state, patches: [], phase: "working", support: { status: "idle" } };
+      if (state.phase !== "walkthrough") return state;
       const parkedEntry = [...state.parkedDrafts].reverse().find((entry) => entry.ref.sessionId === ref?.sessionId && entry.ref.problemId === ref?.problemId);
       const index = parkedEntry ? state.parkedDrafts.indexOf(parkedEntry) : -1;
       const parked = state.parkedDrafts[index];

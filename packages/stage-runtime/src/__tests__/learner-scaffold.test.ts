@@ -9,6 +9,14 @@ const ready = () => reduce(reduce(initialLearnerStageState(), { type: "SNAPSHOT_
 const receive = (state: ReturnType<typeof ready>, patch = hint) => reduce(state, { type: "PATCH_RECEIVED", patch });
 
 describe("scaffold continuity", () => {
+  it("lets a learner decline an offered view without changing their answer", () => {
+    const offered = receive(ready(), representation);
+    const kept = reduce(offered, { type: "PRACTICE_REQUESTED", ref });
+    expect(kept.phase).toBe("working");
+    expect(kept.patches).toEqual([]);
+    expect(kept.snapshot).toBe(offered.snapshot);
+    expect(kept.draft).toEqual(draft);
+  });
   it("applies equal-revision advisory overlays once without consuming structural proposals", () => {
     const advisory = { ...hint, baseRevision: 0, revision: 0, provenance: { ...representation.provenance!, structural: false } };
     const state = receive(ready(), advisory);

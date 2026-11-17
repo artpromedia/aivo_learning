@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ALL_TUTORS_SCENES } from "@aivo/content-pack";
 import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, ScaffoldPatchV1Schema, type ScaffoldPatchV1 } from "@aivo/tutor-surface-protocol";
-import { projectLearnerStageScaffold, type LearnerStageScaffoldInput } from "../src/learner-stage-scaffold.js";
+import { projectLearnerStageScaffold, projectLearnerStageRepresentation, type LearnerStageScaffoldInput } from "../src/learner-stage-scaffold.js";
 import { scoredAnswersOfSteps, teachingShowsAnswer } from "../src/teaching-isolation.js";
 import { NOVA_TEMPLATES } from "../src/templates/nova.js";
 import type { Lesson, Step } from "../src/types.js";
+import { LEARNER_STAGE_CAPABILITIES } from "../src/learner-stage-projection.js";
 
 const item: Step = { id: "item", kind: "mcq", stage: "practice", prompt: "Which material lets light through?", hints: [], choices: [{ t: "Glass", correct: true }, { t: "Wood" }] };
 const lesson: Lesson = { title: "Materials", objective: "Observe materials", why: "", already: [], byEnd: "", skillCode: "materials", steps: [item], nextUp: "", homeworkTie: null };
@@ -21,6 +22,15 @@ function patch(input: LearnerStageScaffoldInput): ScaffoldPatchV1 {
 }
 
 describe("learner scaffold projection", () => {
+  it("projects approved representation copy without replacing the original answer surface", () => {
+    const input = { sessionId: "session", step: item, basePlanVersion: 0, planVersion: 1, requestId: "representation-request", revisionId: "representation-revision", locale: "en", text: card.prompt, kind: "plain_example" };
+    const result = projectLearnerStageRepresentation(input)!;
+    expect(result).toMatchObject({ draftPolicy: "retain", problemId: item.id, provenance: { source: "authored-variant" } });
+    expect(result.workspace).toBeUndefined();
+    expect(projectLearnerStageRepresentation({ ...input, text: "" })).toBeNull();
+    expect(projectLearnerStageRepresentation({ ...input, text: "<script>bad</script>" })).toBeNull();
+    expect(projectLearnerStageRepresentation({ ...input, planVersion: 0 })).toBeNull();
+  });
   it("projects in-place authored hints at the unchanged durable revision", () => {
     const result = patch(base);
     expect(result).toMatchObject({ problemId: item.id, sessionId: "session", baseRevision: 0, revision: 0, support: "hint", draftPolicy: "retain", walkthrough: [{ cue: { text: card.prompt, lang: "en" } }], provenance: { structural: false, accommodationRevision: "approved-revision" } });
@@ -49,7 +59,7 @@ describe("learner scaffold projection", () => {
   it("projects the real authored comparison bars with equal whole and original problem identity", () => {
     const source = NOVA_TEMPLATES[0].lesson;
     const step = source.steps.find((step) => step.id === "n6")!;
-    const result = patch({ ...base, lesson: source, step, disposition: "inserted", action: "diagram_model", planVersion: 1, insertedSteps: [{ ...card, prompt: step.simplePrompt! }], parentConcept: "compare-fractions" });
+    const result = patch({ ...base, lesson: source, step, capabilities: { ...LEARNER_STAGE_CAPABILITIES, inputKinds: ["selection", "manipulation"] }, disposition: "inserted", action: "diagram_model", planVersion: 1, insertedSteps: [{ ...card, prompt: step.simplePrompt! }], parentConcept: "compare-fractions" });
     expect(result.workspace).toEqual({ kind: "fraction-bar", surfaceId: "n6:fraction-bar", wholeId: "n6:equal-whole", divisions: [3, 2], transferKey: "n6:fractions" });
     expect(result.problemId).toBe("n6");
     expect(result.draftPolicy).toBe("park");
@@ -61,7 +71,12 @@ describe("learner scaffold projection", () => {
   it("uses supplied authored denominators, never parses or invents them from question text", () => {
     const step: Step = { ...item, prompt: "Compare 3/4 and 2/3.", simplePrompt: "Compare the shaded parts.", visual: { type: "bars", bars: [{ den: 4, fill: 3, label: "3/4" }, { den: 3, fill: 2, label: "2/3" }] } };
     const result = patch({ ...base, step, lesson: { ...lesson, steps: [step] }, disposition: "inserted", action: "representation", planVersion: 1, insertedSteps: [card] });
-    expect(result.workspace).toMatchObject({ wholeId: "item:equal-whole", divisions: [4, 3] });
+    expect(result.workspace).toBeUndefined();
+    expect(result.draftPolicy).toBe("retain");
+    expect(result.walkthrough![0].model).toEqual({ kind: "fraction-bars", wholeId: "item:equal-whole", bars: [{ id: "item:bar:0", den: 4, fill: 3 }, { id: "item:bar:1", den: 3, fill: 2 }] });
+    const limited = patch({ ...base, step, lesson: { ...lesson, steps: [step] }, capabilities: LEARNER_STAGE_CAPABILITIES, disposition: "inserted", action: "representation", planVersion: 1, insertedSteps: [card] });
+    expect(limited.workspace).toBeUndefined();
+    expect(limited.draftPolicy).toBe("retain");
     expect(result.parentConcept).toBe(lesson.skillCode);
     expect(projectLearnerStageScaffold({ ...base, action: "representation", disposition: "inserted", planVersion: 1, insertedSteps: [card] })).toEqual({ kind: "support-unavailable", reason: "material-unavailable", practiceOnly: false });
   });

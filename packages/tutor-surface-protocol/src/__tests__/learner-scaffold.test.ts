@@ -3,6 +3,14 @@ import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, LEARNER_FRACT
 import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema } from "../learner-stage-v1.js";
 
 describe("adaptation fixtures", () => {
+  it("validates strict display-only equal-whole fraction models", () => {
+    const model = { kind: "fraction-bars", wholeId: "whole", bars: [{ id: "left", den: 4, fill: 3 }, { id: "right", den: 3, fill: 2 }] };
+    const value = { ...LEARNER_FRACTION_WALKTHROUGH, walkthrough: [{ ...LEARNER_FRACTION_WALKTHROUGH.walkthrough![0], model }] };
+    expect(ScaffoldPatchV1Schema.safeParse(value).success).toBe(true);
+    for (const changed of [{ ...model, unexpected: true }, { ...model, bars: [] }, { ...model, bars: Array(5).fill(model.bars[0]) }, { ...model, bars: [{ id: "left", den: 13, fill: 1 }] }, { ...model, bars: [{ id: "left", den: 4, fill: 5 }] }, { ...model, bars: [{ id: "left", den: 4, fill: -1 }] }, { ...model, bars: [{ ...model.bars[0], correct: true }] }]) {
+      expect(ScaffoldPatchV1Schema.safeParse({ ...value, walkthrough: [{ ...value.walkthrough[0], model: changed }] }).success).toBe(false);
+    }
+  });
   it("allows equal-revision advisory overlays only with explicit nonstructural provenance", () => {
     const advisory = { ...LEARNER_ADAPTATION_PATCHES[2], revision: 0, provenance: { ...LEARNER_FRACTION_WALKTHROUGH.provenance!, structural: false } };
     expect(ScaffoldPatchV1Schema.safeParse(advisory).success).toBe(true);

@@ -30,7 +30,7 @@ export function applyScaffoldPatch(state: LearnerStageState, patch: ScaffoldPatc
   return {
     ...state, snapshot: { ...snapshot, ref: { ...snapshot.ref, revision: patch.revision }, ...(patch.prompt ? { prompt: patch.prompt } : {}), ...(patch.workspace ? { workspace: patch.workspace } : {}), ...(patch.narration ? { narration: patch.narration } : {}) },
     draft, parkedDrafts: state.draft && !draft ? [...state.parkedDrafts.slice(-7), { ref: snapshot.ref, draft: state.draft }] : state.parkedDrafts,
-    phase: patch.walkthrough ? "walkthrough" : "working", walkthrough: patch.walkthrough ?? [], walkthroughIndex: 0,
+    phase: patch.walkthrough ? "walkthrough" : "working", walkthrough: patch.walkthrough ?? [], walkthroughIndex: 0, checkingVisible: false, recoveryAvailable: false,
     support: { ...state.support, status: patch.walkthrough ? "previewed" : "delivered" },
     activePatch: { patchId: patch.patchId, support: patch.support, provenance: patch.provenance, exposesAnswer: patch.exposesAnswer === true },
     recheckRequired: state.recheckRequired || patch.exposesAnswer === true,

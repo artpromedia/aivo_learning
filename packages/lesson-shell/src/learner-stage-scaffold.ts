@@ -1,6 +1,7 @@
-import { ScaffoldPatchV1Schema, type ScaffoldPatchV1, type StageReceipt } from "@aivo/tutor-surface-protocol";
+import { ScaffoldPatchV1Schema, type ScaffoldPatchV1, type StageReceipt, type LearnerStageCapabilities } from "@aivo/tutor-surface-protocol";
 import { scoredAnswersOfSteps, teachingShowsAnswer } from "./teaching-isolation.js";
-import type { Lesson, Step } from "./types.js";
+import type { ClientStep, Lesson, Step } from "./types.js";
+export { LearnerStageCapabilitiesSchema } from "@aivo/tutor-surface-protocol";
 
 export type LearnerStageSupportUnavailable = Pick<Extract<StageReceipt, { kind: "support-unavailable" }>, "kind" | "reason" | "practiceOnly"> & { serverSelectedNextStep?: true };
 export type LearnerStageScaffoldResult = ScaffoldPatchV1 | LearnerStageSupportUnavailable;
@@ -23,6 +24,7 @@ export interface LearnerStageScaffoldInput {
   exposesAnswer?: boolean;
   requiredSupportUnmet?: boolean;
   parentConcept?: string;
+  capabilities?: LearnerStageCapabilities;
 }
 
 export function projectLearnerStageScaffold(input: LearnerStageScaffoldInput): LearnerStageScaffoldResult {
@@ -55,23 +57,39 @@ export function projectLearnerStageScaffold(input: LearnerStageScaffoldInput): L
   let workspace: ScaffoldPatchV1["workspace"];
   let anchors: string[] | undefined;
   let prompt: ScaffoldPatchV1["prompt"];
+  let parentConcept: string | undefined;
   if (representation && (input.step.visual?.type === "bars" || input.action === "representation")) {
     const visual = input.step.visual;
     if (visual?.type !== "bars" || visual.bars.length < 2 || visual.bars.some((bar) => bar.fill > bar.den)) return unavailable("material-unavailable");
     const wholeId = `${input.step.id}:equal-whole`;
-    workspace = { kind: "fraction-bar", surfaceId: `${input.step.id}:fraction-bar`, wholeId, divisions: visual.bars.map((bar) => bar.den), transferKey: `${input.step.id}:fractions` };
+    if (input.capabilities?.inputKinds.includes("manipulation")) workspace = { kind: "fraction-bar", surfaceId: `${input.step.id}:fraction-bar`, wholeId, divisions: visual.bars.map((bar) => bar.den), transferKey: `${input.step.id}:fractions` };
     anchors = [wholeId, ...visual.bars.map((_, index) => `${input.step.id}:bar:${index}`)];
     prompt = [cue(input.step.simplePrompt ?? input.step.prompt, authored.length)];
     if (leaks(prompt.map((entry) => entry.text))) return unavailable("material-unavailable");
     authored = authored.map((step) => ({ ...step, sceneId: step.sceneId ?? wholeId }));
+    authored[0] = { ...authored[0], model: { kind: "fraction-bars", wholeId, bars: visual.bars.map((bar, index) => ({ id: `${input.step.id}:bar:${index}`, den: bar.den, fill: bar.fill })) } };
+    parentConcept = input.parentConcept ?? input.step.constructId ?? input.lesson.skillCode.split(/\s/)[0];
   }
   const patch: ScaffoldPatchV1 = {
     version: 1, sessionId: input.sessionId, problemId: input.step.id, patchId, decisionId: input.revisionId,
     baseRevision: input.basePlanVersion, revision: input.planVersion, support, draftPolicy: workspace ? "park" : "retain",
-    provenance: { source: workspace ? "deterministic-representation" : "authored-variant", policyId: input.policyId, accommodationRevision: input.accommodationRevision ?? null, requestId: input.requestId, stepId: input.step.id, basePlanVersion: input.basePlanVersion, structural },
+    provenance: { source: anchors ? "deterministic-representation" : "authored-variant", policyId: input.policyId, accommodationRevision: input.accommodationRevision ?? null, requestId: input.requestId, stepId: input.step.id, basePlanVersion: input.basePlanVersion, structural },
     walkthrough: authored, exposesAnswer: showsAnswer,
-    ...(workspace ? { workspace, anchors, prompt, parentConcept: input.parentConcept ?? input.step.constructId ?? input.lesson.skillCode.split(/\s/)[0] } : {}),
+    ...(workspace ? { workspace } : {}), ...(anchors ? { anchors, prompt, parentConcept } : {}),
   };
   const parsed = ScaffoldPatchV1Schema.safeParse(patch);
   return parsed.success ? parsed.data : unavailable("material-unavailable");
+}
+
+export function projectLearnerStageRepresentation(input: { sessionId: string; step: ClientStep; basePlanVersion: number; planVersion: number; requestId: string; revisionId: string; locale: string; text: string; kind: string }): ScaffoldPatchV1 | null {
+  const patchId = `representation:${input.requestId}`;
+  const parsed = ScaffoldPatchV1Schema.safeParse({
+    version: 1, sessionId: input.sessionId, problemId: input.step.id, patchId, decisionId: input.revisionId,
+    baseRevision: input.basePlanVersion, revision: input.planVersion, draftPolicy: "retain",
+    support: input.kind === "read_aloud" ? "access" : input.kind === "show_me" ? "worked-example" : "representation",
+    exposesAnswer: input.kind === "show_me",
+    provenance: { source: "authored-variant", policyId: "representation.v1", requestId: input.requestId, stepId: input.step.id, basePlanVersion: input.basePlanVersion, structural: input.planVersion > input.basePlanVersion },
+    walkthrough: [{ id: `${patchId}:step`, cue: { id: `${patchId}:cue`, lang: input.locale, text: input.text } }],
+  });
+  return parsed.success ? parsed.data : null;
 }

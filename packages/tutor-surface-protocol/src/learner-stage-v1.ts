@@ -81,7 +81,12 @@ export const ScaffoldPatchV1Schema = z.object({
   }).strict().optional(),
   exposesAnswer: z.boolean().optional(), parentConcept: id.optional(), anchors: z.array(id).max(64).optional(),
   draftMap: z.array(z.object({ from: id, to: id }).strict()).max(128).optional(),
-  walkthrough: z.array(z.object({ id, cue: TextCueSchema, sceneId: id.optional() }).strict()).min(1).max(32).optional(),
+  walkthrough: z.array(z.object({ id, cue: TextCueSchema, sceneId: id.optional(), model: z.object({
+    kind: z.literal("fraction-bars"), wholeId: id,
+    bars: z.array(z.object({ id, den: z.number().int().min(1).max(12), fill: z.number().int().min(0), label: text.optional() }).strict().refine((bar) => bar.fill <= bar.den, "fill exceeds whole")).min(1).max(4),
+  }).strict().superRefine((model, ctx) => {
+    if (new Set(model.bars.map((bar) => bar.id)).size !== model.bars.length) ctx.addIssue({ code: "custom", message: "bar ids must be unique" });
+  }).optional() }).strict()).min(1).max(32).optional(),
 }).strict().superRefine((patch, ctx) => {
   const advisory = patch.revision === patch.baseRevision && patch.provenance?.structural === false && !patch.workspace && (patch.support === "access" || patch.support === "hint");
   if (patch.revision <= patch.baseRevision && !advisory) ctx.addIssue({ code: "custom", message: "revision must advance unless advisory" });
