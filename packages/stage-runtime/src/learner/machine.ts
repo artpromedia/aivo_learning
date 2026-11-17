@@ -2,6 +2,7 @@ import { AttemptEvidenceSchema, StageCompletionReceiptSchema as CompletionReceip
 import { applyScaffoldPatch as applyPatch } from "./apply-scaffold-patch.js";
 import type { CommandStatus, CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, StageCommand, StageEvent, StagePhase, Verdict, Workspace, WorkspaceDraft } from "./events.js";
 import { spatialDraftValid } from "./spatial.js";
+import { speechAlternativeFits } from "./speech-alternatives.js";
 
 export interface LearnerStageState {
   phase: StagePhase;
@@ -36,8 +37,8 @@ export function sameLessonRef(a: LessonRef | undefined | null, b: LessonRef | un
 export function draftFitsWorkspace(draft: WorkspaceDraft, workspace: Workspace): boolean {
   if (draft.surfaceId !== workspace.surfaceId) return false;
   switch (draft.kind) {
-    case "selection": return workspace.kind === "choices" && draft.ids.every((id) => workspace.options.some((option) => option.id === id));
-    case "text": return workspace.kind === "text" && draft.value.length <= workspace.maxLength;
+    case "selection": return (workspace.kind === "choices" && draft.ids.every((id) => workspace.options.some((option) => option.id === id))) || speechAlternativeFits(workspace, draft);
+    case "text": return (workspace.kind === "text" && draft.value.length <= workspace.maxLength) || speechAlternativeFits(workspace, draft);
     case "spatial": return (workspace.kind === "spatial" || workspace.kind === "fraction-bar") && (!workspace.scene || spatialDraftValid(workspace.scene, draft));
     case "ink": return workspace.kind === "ink" && workspace.purpose === draft.purpose;
     case "speech": return workspace.kind === "speech" && workspace.audioPolicy === "permitted";
@@ -72,8 +73,8 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
     case "ATTEMPT_SUBMITTED": {
       if (!sameLessonRef(ref, event.ref) || state.pending || state.outcome?.advance || state.interruption || !state.snapshot?.allowedActions.includes("submit") || !AttemptEvidenceSchema.safeParse(event.evidence).success || event.evidence.surfaceId !== state.snapshot.workspace.surfaceId) return state;
       const workspace = state.snapshot.workspace;
-      const fits = event.evidence.kind === "selection" ? workspace.kind === "choices" && event.evidence.ids.every((id) => workspace.options.some((option) => option.id === id))
-        : event.evidence.kind === "text" ? workspace.kind === "text" && event.evidence.value.length <= workspace.maxLength
+      const fits = event.evidence.kind === "selection" ? (workspace.kind === "choices" && event.evidence.ids.every((id) => workspace.options.some((option) => option.id === id))) || speechAlternativeFits(workspace, event.evidence, true)
+        : event.evidence.kind === "text" ? (workspace.kind === "text" && event.evidence.value.length <= workspace.maxLength) || speechAlternativeFits(workspace, event.evidence, true)
         : event.evidence.kind === "ink-ref" ? workspace.kind === "ink" && workspace.purpose === "answer"
         : event.evidence.kind === "voice-ref" ? workspace.kind === "speech" && workspace.audioPolicy === "permitted"
         : ["spatial", "fraction-bar", "registered-studio"].includes(workspace.kind);

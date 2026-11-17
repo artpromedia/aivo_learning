@@ -113,6 +113,14 @@ start/end. `restricted` guidance (the `readAloudPermitted` guard) never reaches 
 `speech-attempt-receipt@v1` scoped to the stage/capture/attempt key, and returns
 `voice-ref` evidence once for the explicit Submit. Dictation yields only text.
 
+Speech surfaces (`speech-alternatives.ts`). A plain speak step is projected as a `speech` workspace only to a
+client declaring `voice-ref` (lesson-shell `projectLearnerStage`). On that surface the reducer additionally
+accepts three policy-governed alternatives on the same `surfaceId`: typed text, talk-to-type dictation (still
+`text` evidence; the host marks its input mode `voice`) and the reserved self-attestation selection
+`said-aloud`. They travel as `{ text }`, `{ transcript }` and `{ saidAloud: true }`, carry no receipt and are
+recorded server-side as `typed_fallback`, so they never award acoustic evidence. `alternative-required`
+refuses `voice-ref` but keeps the alternatives.
+
 ## Prompt 06: patch application
 
 Use scoped `SUPPORT_REQUESTED` once per outstanding problem decision.
