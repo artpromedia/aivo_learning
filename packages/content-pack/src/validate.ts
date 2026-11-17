@@ -154,6 +154,20 @@ function checkActivity(
       });
     }
   }
+
+  if (activity.targetPhonemes !== undefined) {
+    if (
+      !Array.isArray(activity.targetPhonemes) ||
+      activity.targetPhonemes.length === 0 ||
+      activity.targetPhonemes.some((p) => !nonEmpty(p))
+    ) {
+      issues.push({
+        code: "missing_required_field",
+        refId: activity.id,
+        detail: `Activity "${activity.id}" defines targetPhonemes but it must be a non-empty array of phoneme strings.`,
+      });
+    }
+  }
 }
 
 export function validateContentPack(pack: ContentPack): ContentPackIssue[] {

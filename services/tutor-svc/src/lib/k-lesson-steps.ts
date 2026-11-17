@@ -59,6 +59,7 @@ export interface KStep {
   countTargets?: KChoice[];
   bins?: KChoice[];
   readAloudSuppressed?: boolean;
+  targetPhonemes?: string[];
 }
 
 /** Server-side companion of a served step (never serialised to the learner). */
@@ -307,6 +308,9 @@ export function projectKStep(
     step.countTargets = choices.map((c) => ({ ...c }));
   }
   if (stepSuppressed) step.readAloudSuppressed = true;
+  if (Array.isArray(activity.targetPhonemes) && activity.targetPhonemes.length > 0) {
+    step.targetPhonemes = [...activity.targetPhonemes];
+  }
   return step;
 }
 

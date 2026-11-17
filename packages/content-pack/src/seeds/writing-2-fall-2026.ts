@@ -39,7 +39,7 @@
  * the capitalization skill the reverse holds: the learner's own choice is
  * the construct.
  *
- * Product names in this pack (Zibbo, Trundlo, Flipzo, Twirlo, Snazzle) are
+ * Product names in this pack (Plembo, Trundlo, Krenzo, Twirlo, Snazzle) are
  * invented for the unit; no real brand is used. Place and holiday names are
  * real.
  *
@@ -88,9 +88,24 @@ const composing = (): Level[] => ["STANDARD", "SUPPORTED", "LOW_VERBAL"];
 const PLAN_ROWS = `<g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='6' y='6' width='328' height='32' rx='6'/><rect x='6' y='42' width='328' height='32' rx='6'/><rect x='6' y='78' width='328' height='32' rx='6'/><rect x='6' y='114' width='328' height='32' rx='6'/></g><rect x='6' y='6' width='74' height='32' rx='6' fill='#e0863b'/><rect x='6' y='42' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='78' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='114' width='74' height='32' rx='6' fill='#8e44ad'/><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'><text x='43' y='27'>I think</text><text x='43' y='63'>Reason 1</text><text x='43' y='99'>Reason 2</text><text x='43' y='135'>Ending</text></g>`;
 const LETTER_PLAN_MODEL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'>${PLAN_ROWS}<g font-family='sans-serif' font-size='10.5' fill='#123'><text x='88' y='26'>A blanket fort is the best.</text><text x='88' y='62'>A fort is a cozy place to read.</text><text x='88' y='98'>You can build it a new way every time.</text><text x='88' y='134'>That is why a blanket fort is my favorite.</text></g></svg>`;
 const LETTER_PLAN_BLANK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'>${PLAN_ROWS}<g stroke='#b9b2a0' stroke-width='2' stroke-linecap='round'><line x1='92' y1='29' x2='322' y2='29'/><line x1='92' y1='65' x2='322' y2='65'/><line x1='92' y1='101' x2='322' y2='101'/><line x1='92' y1='137' x2='322' y2='137'/></g></svg>`;
+const letterKitSvg = (cards: readonly string[]): string =>
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 198'><rect x='4' y='4' width='352' height='190' rx='10' fill='#fafbfe' stroke='#9bb7d4' stroke-width='2'/><text x='14' y='22' font-family='sans-serif' font-size='11' fill='#1d4e79' font-weight='bold'>Plan strips (no words supplied for Ending)</text><g fill='#fffbe8' stroke='#c8a05c' stroke-width='1.5'><rect x='12' y='28' width='164' height='24' rx='5'/><rect x='184' y='28' width='164' height='24' rx='5'/><rect x='12' y='56' width='164' height='24' rx='5'/><rect x='184' y='56' width='164' height='24' rx='5'/></g><g font-family='sans-serif' font-size='10.5' fill='#123' font-weight='bold'><text x='20' y='44'>I think ___</text><text x='192' y='44'>One reason is ___</text><text x='20' y='72'>Another reason is ___</text><text x='192' y='72' fill='#8e44ad'>Ending: ___</text></g><text x='14' y='98' font-family='sans-serif' font-size='11' fill='#1d4e79' font-weight='bold'>Topic cards and blank word cards</text>${cards
+    .map((w, i) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const x = 12 + col * 114;
+      const y = 104 + row * 40;
+      return `<rect x='${x}' y='${y}' width='106' height='32' rx='6' fill='#fff' stroke='#3399cc' stroke-width='1.8'/><text x='${x + 53}' y='${y + 20}' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#123'>${w}</text>`;
+    })
+    .join("")}<rect x='126' y='144' width='106' height='32' rx='6' fill='#fff' stroke='#8e44ad' stroke-width='1.8' stroke-dasharray='4 3'/><text x='179' y='164' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#6b4fa3'>your word</text><rect x='240' y='144' width='106' height='32' rx='6' fill='#fff' stroke='#8e44ad' stroke-width='1.8' stroke-dasharray='4 3'/><text x='293' y='164' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#6b4fa3'>your phrase</text></svg>`;
+const LETTER_KIT_RECESS_SVG = letterKitSvg(["morning", "afternoon", "recess", "awake"]);
+const LETTER_KIT_FIELDDAY_SVG = letterKitSvg(["relay race", "bean-bag toss", "team", "fast"]);
+const LETTER_KIT_MAILBAG_SVG = letterKitSvg(["drawing", "riddle", "picture", "laugh"]);
+const OPINION_STRIPS_BLANK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'><g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='6' y='6' width='328' height='32' rx='6'/><rect x='6' y='42' width='328' height='32' rx='6'/><rect x='6' y='78' width='328' height='32' rx='6'/><rect x='6' y='114' width='328' height='32' rx='6'/></g><rect x='6' y='6' width='74' height='32' rx='6' fill='#3399cc'/><rect x='6' y='42' width='74' height='32' rx='6' fill='#e0863b'/><rect x='6' y='78' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='114' width='74' height='32' rx='6' fill='#8e44ad'/><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'><text x='43' y='27'>Topic</text><text x='43' y='63'>I think</text><text x='43' y='99'>Why</text><text x='43' y='135'>Closing</text></g><g stroke='#b9b2a0' stroke-width='2' stroke-linecap='round'><line x1='92' y1='29' x2='322' y2='29'/><line x1='92' y1='65' x2='322' y2='65'/><line x1='92' y1='101' x2='322' y2='101'/><line x1='92' y1='137' x2='322' y2='137'/></g></svg>`;
+const OPINION_KIT_SPECIALS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 198'><rect x='4' y='4' width='352' height='190' rx='10' fill='#fafbfe' stroke='#9bb7d4' stroke-width='2'/><text x='14' y='22' font-family='sans-serif' font-size='11' fill='#1d4e79' font-weight='bold'>Starter strips</text><g fill='#fffbe8' stroke='#c8a05c' stroke-width='1.5'><rect x='12' y='28' width='164' height='24' rx='5'/><rect x='184' y='28' width='164' height='24' rx='5'/><rect x='12' y='56' width='164' height='24' rx='5'/><rect x='184' y='56' width='164' height='24' rx='5'/></g><g font-family='sans-serif' font-size='10.5' fill='#123' font-weight='bold'><text x='20' y='44'>I am writing about ___</text><text x='192' y='44'>I think ___</text><text x='20' y='72'>because ___</text><text x='192' y='72'>That is why ___</text></g><text x='14' y='98' font-family='sans-serif' font-size='11' fill='#1d4e79' font-weight='bold'>Single picture-word cards and blank cards</text><g fill='#fff' stroke='#3399cc' stroke-width='1.8'><rect x='12' y='104' width='106' height='32' rx='6'/><rect x='126' y='104' width='106' height='32' rx='6'/><rect x='240' y='104' width='106' height='32' rx='6'/><rect x='12' y='144' width='106' height='32' rx='6'/></g><circle cx='28' cy='123' r='4' fill='#1d4e79'/><path d='M32 123 v-11 l7 -2 v10' fill='none' stroke='#1d4e79' stroke-width='2'/><circle cx='141' cy='120' r='7' fill='#f0ad4e' stroke='#8a5a2b' stroke-width='1.5'/><path d='M254 126 q4 -10 8 0 q4 -10 8 0' fill='none' stroke='#2e9e4f' stroke-width='2'/><path d='M22 166 l7 -8 l7 4' fill='none' stroke='#e0863b' stroke-width='2.5' stroke-linecap='round'/><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#123'><text x='74' y='124'>music</text><text x='188' y='124'>gym</text><text x='302' y='124'>sing</text><text x='74' y='164'>run</text></g><g fill='#fff' stroke='#8e44ad' stroke-width='1.8' stroke-dasharray='4 3'><rect x='126' y='144' width='106' height='32' rx='6'/><rect x='240' y='144' width='106' height='32' rx='6'/></g><g font-family='sans-serif' font-size='11' text-anchor='middle' fill='#6b4fa3'><text x='179' y='164'>your word</text><text x='293' y='164'>your word</text></g></svg>`;
 const OPINION_SANDWICH_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 170'><path d='M40 54 Q150 -6 260 54 Z' fill='#e2b06a' stroke='#a8742c' stroke-width='2'/><rect x='34' y='60' width='232' height='28' rx='8' fill='#8fd08f' stroke='#3a8f3e' stroke-width='2'/><rect x='34' y='94' width='232' height='28' rx='8' fill='#f6d55c' stroke='#c9a400' stroke-width='2'/><rect x='40' y='128' width='220' height='32' rx='10' fill='#e2b06a' stroke='#a8742c' stroke-width='2'/><g font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'><text x='150' y='44'>What I think</text><text x='150' y='79'>Reason 1</text><text x='150' y='113'>Reason 2</text><text x='150' y='149'>Ending</text></g></svg>`;
-const THREE_SPECIAL_NAMES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 120'><g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='8' y='8' width='98' height='104' rx='8'/><rect x='116' y='8' width='98' height='104' rx='8'/><rect x='224' y='8' width='98' height='104' rx='8'/></g><rect x='37' y='18' width='40' height='38' rx='4' fill='#fff' stroke='#555' stroke-width='2'/><rect x='37' y='18' width='40' height='10' rx='4' fill='#3399cc'/><polygon points='57,32 61,40 69,40 63,45 65,53 57,48 49,53 51,45 45,40 53,40' fill='#f0a81e'/><rect x='145' y='28' width='40' height='27' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='141' y='20' width='48' height='9' rx='2' fill='#e0b85a' stroke='#b8892b' stroke-width='2'/><path d='M273 18 c-9 0 -15 7 -15 15 c0 10 15 23 15 23 c0 0 15 -13 15 -23 c0 -8 -6 -15 -15 -15 Z' fill='#d63a2f'/><circle cx='273' cy='33' r='5' fill='#fff'/><g font-family='sans-serif' text-anchor='middle' fill='#123'><text x='57' y='79' font-size='17'><tspan fill='#c0392b' font-weight='bold'>E</tspan>arth <tspan fill='#c0392b' font-weight='bold'>D</tspan>ay</text><text x='165' y='79' font-size='20'><tspan fill='#c0392b' font-weight='bold'>Z</tspan>ibbo</text><text x='273' y='79' font-size='20'><tspan fill='#c0392b' font-weight='bold'>O</tspan>hio</text></g><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#036'><text x='57' y='102'>a holiday</text><text x='165' y='102'>a product</text><text x='273' y='102'>a place</text></g></svg>`;
-const ONE_OR_MANY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150'><rect x='6' y='6' width='308' height='138' rx='8' fill='#fff' stroke='#555' stroke-width='2'/><path d='M6 34 v-20 a8 8 0 0 1 8 -8 h292 a8 8 0 0 1 8 8 v20 Z' fill='#eef4ff' stroke='#555' stroke-width='2'/><line x1='160' y1='6' x2='160' y2='144' stroke='#555' stroke-width='2'/><g stroke='#ccc' stroke-width='1.5'><line x1='6' y1='62' x2='314' y2='62'/><line x1='6' y1='89' x2='314' y2='89'/><line x1='6' y1='116' x2='314' y2='116'/></g><g font-family='sans-serif' font-size='11' text-anchor='middle' fill='#1d4e79' font-weight='bold'><text x='83' y='24'>plain word: many</text><text x='237' y='24'>special name: just one</text></g><g font-family='sans-serif' font-size='14' text-anchor='middle' fill='#123'><text x='83' y='53'>holiday</text><text x='83' y='80'>toy</text><text x='83' y='107'>state</text><text x='83' y='134'>lake</text></g><g font-family='sans-serif' font-size='14' text-anchor='middle' fill='#c0392b' font-weight='bold'><text x='237' y='53'>Thanksgiving</text><text x='237' y='80'>Zibbo</text><text x='237' y='107'>Texas</text><text x='237' y='134'>Lake Erie</text></g></svg>`;
+const THREE_SPECIAL_NAMES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 120'><g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='8' y='8' width='98' height='104' rx='8'/><rect x='116' y='8' width='98' height='104' rx='8'/><rect x='224' y='8' width='98' height='104' rx='8'/></g><rect x='37' y='18' width='40' height='38' rx='4' fill='#fff' stroke='#555' stroke-width='2'/><rect x='37' y='18' width='40' height='10' rx='4' fill='#3399cc'/><polygon points='57,32 61,40 69,40 63,45 65,53 57,48 49,53 51,45 45,40 53,40' fill='#f0a81e'/><rect x='145' y='28' width='40' height='27' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='141' y='20' width='48' height='9' rx='2' fill='#e0b85a' stroke='#b8892b' stroke-width='2'/><path d='M273 18 c-9 0 -15 7 -15 15 c0 10 15 23 15 23 c0 0 15 -13 15 -23 c0 -8 -6 -15 -15 -15 Z' fill='#d63a2f'/><circle cx='273' cy='33' r='5' fill='#fff'/><g font-family='sans-serif' text-anchor='middle' fill='#123'><text x='57' y='79' font-size='17'><tspan fill='#c0392b' font-weight='bold'>E</tspan>arth <tspan fill='#c0392b' font-weight='bold'>D</tspan>ay</text><text x='165' y='79' font-size='20'><tspan fill='#c0392b' font-weight='bold'>P</tspan>lembo</text><text x='273' y='79' font-size='20'><tspan fill='#c0392b' font-weight='bold'>O</tspan>hio</text></g><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#036'><text x='57' y='102'>a holiday</text><text x='165' y='102'>a product</text><text x='273' y='102'>a place</text></g></svg>`;
+const ONE_OR_MANY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150'><rect x='6' y='6' width='308' height='138' rx='8' fill='#fff' stroke='#555' stroke-width='2'/><path d='M6 34 v-20 a8 8 0 0 1 8 -8 h292 a8 8 0 0 1 8 8 v20 Z' fill='#eef4ff' stroke='#555' stroke-width='2'/><line x1='160' y1='6' x2='160' y2='144' stroke='#555' stroke-width='2'/><g stroke='#ccc' stroke-width='1.5'><line x1='6' y1='62' x2='314' y2='62'/><line x1='6' y1='89' x2='314' y2='89'/><line x1='6' y1='116' x2='314' y2='116'/></g><g font-family='sans-serif' font-size='11' text-anchor='middle' fill='#1d4e79' font-weight='bold'><text x='83' y='24'>plain word: many</text><text x='237' y='24'>special name: just one</text></g><g font-family='sans-serif' font-size='14' text-anchor='middle' fill='#123'><text x='83' y='53'>holiday</text><text x='83' y='80'>toy</text><text x='83' y='107'>state</text><text x='83' y='134'>lake</text></g><g font-family='sans-serif' font-size='14' text-anchor='middle' fill='#c0392b' font-weight='bold'><text x='237' y='53'>Thanksgiving</text><text x='237' y='80'>Plembo</text><text x='237' y='107'>Texas</text><text x='237' y='134'>Lake Erie</text></g></svg>`;
 
 /** Shared support lists for the keyed variants. */
 const LV_CHOICES = ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"];
@@ -108,12 +123,13 @@ const NV_PRINT = [
 ];
 const LV_SORT = ["each card is read aloud before it is placed", "the groups are named aloud before the learner starts"];
 /**
- * LOW_VERBAL composing: the learner dictates, one word or phrase at a time.
+ * LOW_VERBAL composing: the learner dictates, one word or phrase at a time,
+ * alongside the four topic cards in the composing kit SVG.
  * No reason or ending is supplied; only the opinion and reason starters are.
  */
 const COMPOSING_LV_SUPPORTS = [
   "four plan strips: the starters 'I think', 'One reason is' and 'Another reason is', and a strip labeled 'Ending' that supplies no words",
-  "blank cards: an adult writes the learner's own spoken words exactly as said, one word or phrase per card, and the learner places them on the strips",
+  "four topic cards shown in the kit plus blank cards: an adult writes the learner's own spoken words or phrases exactly as said, and the learner places them on the strips",
   "the question is repeated on request; no ready-made reason card or ending card is offered",
 ];
 const NV_SORT = ["select-then-place: touch a card, then touch its group", "no spoken response required"];
@@ -162,6 +178,30 @@ const IDEAS_INDEPENDENCE: RubricCriterion = {
       score: 3,
       label: "On their own",
       descriptor: "The reasons and the ending all came from the learner with no reminder. Dictating to an adult who writes the exact words (whole sentences, or one word or phrase at a time) or typing still counts as on their own.",
+    },
+  ],
+};
+
+/** Grade-1 readiness probe: starter strips, single picture-word cards and AAC are allowed by 1.W.1. */
+const PROBE_OPIN_INDEPENDENCE: RubricCriterion = {
+  id: "independence",
+  description:
+    "How much help the learner used with the IDEAS (using the starter strips, single picture-word cards, AAC, or an adult scribe writing exact words is accepted; supplying a ready-made reason or closing sentence is help)",
+  levels: [
+    {
+      score: 1,
+      label: "With help",
+      descriptor: "An adult or the device supplied a reason or closing, offered a ready-made reason or closing sentence to copy or pick, or chose a card for the learner.",
+    },
+    {
+      score: 2,
+      label: "After one hint",
+      descriptor: "The opinion and reason came from the learner after one spoken reminder of a part (for example, 'Remember to tell why'), with no idea, word or card suggested.",
+    },
+    {
+      score: 3,
+      label: "On their own",
+      descriptor: "The opinion and reason came from the learner with no reminder, whether handwritten, typed, dictated to a scribe, or assembled with the starter strips, single picture-word cards or AAC.",
     },
   ],
 };
@@ -233,6 +273,10 @@ const draft: Omit<ContentPack, "review"> = {
     extraThinkingTimeMs: 6000,
     forceSubtitles: true,
   },
+  unclaimedLevels: {
+    PRE_SYMBOLIC:
+      "Backing an opinion with two reasons and a concluding sentence and capitalizing special names both require symbolic text; pre-symbolic routines are unscored participation only.",
+  },
   levelAdaptations: {
     STANDARD: {
       description:
@@ -256,13 +300,13 @@ const draft: Omit<ContentPack, "review"> = {
     },
     LOW_VERBAL: {
       description:
-        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Keyed tasks stay scorable selections, sorts or placements answered by touching or pointing. Composing tasks are dictated one word or phrase at a time: an adult writes exactly what the learner says on blank cards and the learner places them on plan strips. The strips supply starters for the opinion and the two reasons only; the reasons and the ending are the learner's own words, and no ready-made reason or ending card is offered. The starters are a partial cue, and each such variant says so in its evidence claim.",
+        "Every activity has a re-authored prompt in short phrases that still asks the whole question. Keyed tasks stay scorable selections, sorts or placements answered by touching or pointing. Composing tasks are dictated one word or phrase at a time: an adult writes exactly what the learner says on blank cards and the learner places them on plan strips. On the grade-2 composing tasks the strips supply starters for the opinion and the two reasons only; the reasons and the ending are the learner's own words, and no ready-made reason or ending card is offered. On the grade-1 readiness composing probe, four starter strips and four single picture-word cards are paired with blank cards for the learner's own words. The starters are a partial cue, and each such variant says so in its evidence claim.",
       supports: [
         "short-phrase prompt audio",
         "choices, cards and groups read aloud one at a time before answering",
-        "plan strips and blank cards for composing, with the learner's own spoken words written down exactly",
+        "plan strips, single topic/picture-word cards and blank cards for composing, with the learner's own spoken words written down exactly",
       ],
-      responseModes: ["selection", "pointing", "manipulation"],
+      responseModes: ["selection", "pointing", "single_word", "manipulation"],
     },
     NON_VERBAL: {
       description:
@@ -298,6 +342,36 @@ const draft: Omit<ContentPack, "review"> = {
       alt: "An empty letter plan with four strips labeled I think, Reason 1, Reason 2 and Ending. Each strip has a blank line to fill.",
     },
     {
+      id: "img-letter-kit-recess",
+      kind: "inline_svg",
+      src: LETTER_KIT_RECESS_SVG,
+      alt: "Recess composing kit with plan strips (I think, One reason is, Another reason is, and Ending with no words supplied), topic cards (morning, afternoon, recess, awake) and blank cards labeled your word and your phrase.",
+    },
+    {
+      id: "img-letter-kit-fieldday",
+      kind: "inline_svg",
+      src: LETTER_KIT_FIELDDAY_SVG,
+      alt: "Field-day composing kit with plan strips (I think, One reason is, Another reason is, and Ending with no words supplied), topic cards (relay race, bean-bag toss, team, fast) and blank cards labeled your word and your phrase.",
+    },
+    {
+      id: "img-letter-kit-mailbag",
+      kind: "inline_svg",
+      src: LETTER_KIT_MAILBAG_SVG,
+      alt: "Pen-pal mailbag composing kit with plan strips (I think, One reason is, Another reason is, and Ending with no words supplied), topic cards (drawing, riddle, picture, laugh) and blank cards labeled your word and your phrase.",
+    },
+    {
+      id: "img-opinion-strips-blank",
+      kind: "inline_svg",
+      src: OPINION_STRIPS_BLANK_SVG,
+      alt: "Four empty strips for planning an opinion piece, labeled Topic, I think, Why and Closing. Each strip has a blank line to fill.",
+    },
+    {
+      id: "img-opinion-kit-specials",
+      kind: "inline_svg",
+      src: OPINION_KIT_SPECIALS_SVG,
+      alt: "Special-classes composing kit with four starter strips (I am writing about, I think, because, That is why), four single picture-word cards (music, gym, sing, run) and two blank cards labeled your word, with no ready-made reason or closing sentences.",
+    },
+    {
       id: "img-opinion-sandwich",
       kind: "inline_svg",
       src: OPINION_SANDWICH_SVG,
@@ -307,13 +381,13 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-three-special-names",
       kind: "inline_svg",
       src: THREE_SPECIAL_NAMES_SVG,
-      alt: "Three cards. A calendar page with a star and the words Earth Day, a holiday. A box with the word Zibbo, a product. A map pin with the word Ohio, a place. The first letter of each word in the names is a red capital.",
+      alt: "Three cards. A calendar page with a star and the words Earth Day, a holiday. A box with the word Plembo, a product. A map pin with the word Ohio, a place. The first letter of each word in the names is a red capital.",
     },
     {
       id: "img-one-or-many",
       kind: "inline_svg",
       src: ONE_OR_MANY_SVG,
-      alt: "A chart with two columns. The left column, plain word: many, lists holiday, toy, state and lake in small letters. The right column, special name: just one, lists Thanksgiving, Zibbo, Texas and Lake Erie, each starting with a capital letter.",
+      alt: "A chart with two columns. The left column, plain word: many, lists holiday, toy, state and lake in small letters. The right column, special name: just one, lists Thanksgiving, Plembo, Texas and Lake Erie, each starting with a capital letter.",
     },
   ],
   activities: [
@@ -477,6 +551,123 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "w2-probe-opin-form-03",
+      title: "Warm-up check: compose a note on music time or gym time",
+      skillId: "ccss-writing.1.W.1",
+      type: "draw",
+      phase: "formative_check",
+      prompt:
+        "One more warm-up before we open the mailbag. Think about two special classes: music time or gym time. There is no right or wrong answer. Make a short opinion piece with all four parts from first grade: name the topic, say what you think, give a reason why, and add a closing. Write it on your page, type it, or say it to a grown-up who writes down your exact words.",
+      difficulty: "core",
+      assetRefs: ["img-opinion-strips-blank", "img-opinion-kit-specials"],
+      evidenceClaim: {
+        demand: "independent_generation",
+        note: "Readiness probe for the grade-1 opinion skill: the learner composes their own opinion piece with topic, opinion, reason and closing. Handwriting, typing or dictation to an adult scribe are all accepted and transcription is not scored.",
+      },
+      rubric: {
+        criteria: [
+          {
+            id: "topic-and-opinion",
+            description: "Names the topic and states what they think about it (any opinion is accepted)",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "No opinion is stated yet, or the learner does not respond.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "States what they think, but the topic is not named so a reader cannot tell what the piece is about.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Names the topic and states what they think about it, in words that are spoken, written, typed or built with cards.",
+              },
+            ],
+          },
+          {
+            id: "reason",
+            description: "Gives a reason that tells why they hold the opinion",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "Gives no reason, or only says the opinion again.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Gives a reason that does not fit the stated opinion, or only names the class again.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Gives at least one reason that tells why they think so.",
+              },
+            ],
+          },
+          {
+            id: "closing",
+            description: "Adds a closing word or sentence",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "The piece stops after the reason, with no closing.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "The last part starts a new idea instead of closing the piece.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Ends with a closing word or sentence that shows the piece is finished.",
+              },
+            ],
+          },
+          PROBE_OPIN_INDEPENDENCE,
+        ],
+      },
+      tags: ["context:pen-pal-letters", "prerequisite-probe"],
+      adaptations: {
+        functioningLevels: core(),
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Warm-up: music time or gym time? No right or wrong. Build a short opinion piece with the strips and word cards: the topic, what you think, a reason why in your own words, and a closing. Say a word and a grown-up writes it on a blank card.",
+            responseMode: "single_word",
+            supports: [
+              "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
+              "four single picture-word cards (music, gym, sing, run) and two blank cards ('your word') for the learner's own words; no ready-made reason or closing card",
+              "the prompt is repeated on request",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Readiness probe for the grade-1 opinion skill built with starter strips, single-word picture cards and the learner's own words on blank cards. The strips are a partial cue; the opinion and reason are the learner's own. Scored on the same rubric.",
+            },
+          },
+          NON_VERBAL: {
+            prompt:
+              "Warm-up: music time or gym time? Choose what you think, then build a short opinion piece with the strips and single word cards or your talker: the topic, what you think, a reason why in your own words, and a closing.",
+            responseMode: "manipulation",
+            supports: [
+              "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
+              "four single picture-word cards (music, gym, sing, run), or the learner's own AAC system, plus two blank cards ('your word') for drawings or scribed AAC words; no ready-made reason or closing card",
+              "no spoken response required; an adult reads the built piece back but never chooses a card",
+            ],
+            evidenceClaim: {
+              demand: "cued_formulation",
+              note: "Readiness probe for the grade-1 opinion skill assembled from starter strips and single-word picture cards or the learner's own AAC vocabulary, as named in the grade-1 evidence statement. The strips are a partial cue; the opinion and reason are the learner's own. Scored on the same rubric.",
+            },
+          },
+        },
+      },
+    },
 
     // ── guided practice (reasons-closure) ──
     {
@@ -563,7 +754,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Your turn to answer the mailbag. The pen pals ask: 'Is it better to have recess in the morning or in the afternoon?' There is no right or wrong answer. Start your letter with what YOU think. Then add at least two reasons of your own that tell why, and land the ending with a sentence that closes your letter. Write it on your page, type it, or say it to a grown-up who writes down your exact words.",
       difficulty: "core",
-      assetRefs: ["img-letter-plan-blank"],
+      assetRefs: ["img-letter-plan-blank", "img-letter-kit-recess"],
       evidenceClaim: {
         demand: "independent_generation",
         note: "The learner composes their own reasons and ending; no sentence is supplied. Handwriting, typing or dictation to an adult scribe are all accepted and transcription is not scored.",
@@ -577,7 +768,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt:
               "The pen pals ask: is recess better in the morning or in the afternoon? No right or wrong. Build your letter on the plan strips. Start with what you think. Add at least two reasons of your own that tell why. Then land the ending in your own words. Say your words one at a time. A grown-up writes them on cards for you to place.",
-            responseMode: "manipulation",
+            responseMode: "single_word",
             supports: COMPOSING_LV_SUPPORTS,
             evidenceClaim: {
               demand: "cued_formulation",
@@ -754,7 +945,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "New place: the gym. The school is planning field day, and every class votes for one game: a relay race or a bean-bag toss. There is no right or wrong answer. Make a speech card to share with your class before the vote. Say which game you think the class should pick, give at least two reasons of your own that tell why, and land the ending with a sentence that closes your speech. Write it, type it, or say it to a grown-up who writes down your exact words.",
       difficulty: "stretch",
-      assetRefs: ["img-letter-plan-blank"],
+      assetRefs: ["img-letter-plan-blank", "img-letter-kit-fieldday"],
       evidenceClaim: {
         demand: "transfer",
         note: "The learner composes reasons and an ending for a new audience and purpose (a speech to classmates before a vote) that was not modeled. Handwriting, typing or dictation are accepted and transcription is not scored.",
@@ -768,7 +959,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt:
               "New place: the gym. The class votes for a field-day game: a relay race or a bean-bag toss. No right or wrong. Build a speech card on the plan strips. Start with the game you think the class should pick. Add at least two reasons of your own that tell why. Then land the ending in your own words. Say your words one at a time. A grown-up writes them on cards for you to place.",
-            responseMode: "manipulation",
+            responseMode: "single_word",
             supports: COMPOSING_LV_SUPPORTS,
             evidenceClaim: {
               demand: "cued_formulation",
@@ -788,7 +979,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Show what you know. One more letter is in the mailbag. The pen pals ask: 'Which is the better thing to send a pen pal: a drawing or a riddle?' There is no right or wrong answer. Write back. Say what you think, add at least two reasons of your own that tell why, and land the ending with a sentence that closes your letter. Write it, type it, or say it to a grown-up who writes down your exact words.",
       difficulty: "core",
-      assetRefs: ["img-letter-plan-blank"],
+      assetRefs: ["img-letter-plan-blank", "img-letter-kit-mailbag"],
       evidenceClaim: {
         demand: "independent_generation",
         note: "The learner composes their own reasons and ending; no sentence is supplied. Handwriting, typing or dictation to an adult scribe are all accepted and transcription is not scored.",
@@ -802,7 +993,7 @@ const draft: Omit<ContentPack, "review"> = {
           LOW_VERBAL: {
             prompt:
               "Show what you know. The pen pals ask: which is better to send a pen pal, a drawing or a riddle? No right or wrong. Build your letter on the plan strips. Start with what you think. Add at least two reasons of your own that tell why. Then land the ending in your own words. Say your words one at a time. A grown-up writes them on cards for you to place.",
-            responseMode: "manipulation",
+            responseMode: "single_word",
             supports: COMPOSING_LV_SUPPORTS,
             evidenceClaim: {
               demand: "cued_formulation",
@@ -902,7 +1093,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Our pen pals love to hear about our holidays, our favorite things and the places we go. Those letters are full of special names. In first grade you learned to capitalize the names of people, days and months. In second grade we add three more kinds of special names. One: the name of a holiday, like Earth Day or Thanksgiving. Two: the name of a product, the name printed on its box, like Zibbo, a pretend building set we made up for this unit. Three: the name of a place on a map, like Ohio, Lake Erie or Maple Street. Watch me fix a line from my letter: 'On earth day we took zibbo bricks to a park in ohio.' I check each word and ask: is this the special name of ONE holiday, ONE product or ONE place? 'earth day' is the name of a holiday. It has two words, and both get a capital: Earth Day. 'zibbo' is the name on the box, a product name: capital Z. 'bricks' is just the kind of thing, so it stays small. 'park' is a kind of place, not the name of one, so it stays small. 'ohio' is the name of a place on the map: capital O. Now it reads: 'On Earth Day we took Zibbo bricks to a park in Ohio.' A special name names one special thing. A plain word, like holiday, toy, lake or park, names a kind of thing and stays small.",
+        "Our pen pals love to hear about our holidays, our favorite things and the places we go. Those letters are full of special names. In first grade you learned to capitalize the names of people, days and months. In second grade we add three more kinds of special names. One: the name of a holiday, like Earth Day or Thanksgiving. Two: the name of a product, the name printed on its box, like Plembo, a pretend building set we made up for this unit. Three: the name of a place on a map, like Ohio, Lake Erie or Maple Street. Watch me fix a line from my letter: 'On earth day we took plembo bricks to a park in ohio.' I check each word and ask: is this the special name of ONE holiday, ONE product or ONE place? 'earth day' is the name of a holiday. It has two words, and both get a capital: Earth Day. 'plembo' is the name on the box, a product name: capital P. 'bricks' is just the kind of thing, so it stays small. 'park' is a kind of place, not the name of one, so it stays small. 'ohio' is the name of a place on the map: capital O. Now it reads: 'On Earth Day we took Plembo bricks to a park in Ohio.' A special name names one special thing. A plain word, like holiday, toy, lake or park, names a kind of thing and stays small.",
       difficulty: "intro",
       assetRefs: ["img-three-special-names"],
       tags: ["context:pen-pal-letters"],
@@ -911,13 +1102,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Three more kinds of special names get capital letters. A holiday: Earth Day. A product, the name on the box: Zibbo. A place on a map: Ohio. Plain words like holiday, toy and park stay small. 'On Earth Day we took Zibbo bricks to a park in Ohio.' Point to each card as I name it.",
+              "Three more kinds of special names get capital letters. A holiday: Earth Day. A product, the name on the box: Plembo. A place on a map: Ohio. Plain words like holiday, toy and park stay small. 'On Earth Day we took Plembo bricks to a park in Ohio.' Point to each card as I name it.",
             responseMode: "pointing",
             supports: ["cards named one at a time with a pause", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
             prompt:
-              "Look at the three cards. A holiday name, a product name and a place name each start with a capital letter: Earth Day, Zibbo, Ohio. Touch or look at each card when I name it.",
+              "Look at the three cards. A holiday name, a product name and a place name each start with a capital letter: Earth Day, Plembo, Ohio. Touch or look at each card when I name it.",
             responseMode: "pointing",
             supports: ["one card named at a time with a pause", "no spoken response required"],
           },
@@ -1146,7 +1337,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's try it with pairs. Every special name has a plain word that goes with it. Look at the chart. Plain word: holiday. Special name: Thanksgiving. Plain word: toy. Special name: Zibbo. Plain word: state. Special name: Texas. Plain word: lake. Special name: Lake Erie. Here is the one-or-many test. Say the word and ask, 'Could this be many different ones, or is it the name of just ONE?' Try 'lake': there are many lakes, so it is a plain word and stays small. Try 'lake erie': there is just one, so it is a special name, and both of its words get capitals. Try 'holiday': many, so small. Try 'thanksgiving': just one, so capital T. Now you try one. The word is 'city'. Show me or tell me: many, or just one?",
+        "Let's try it with pairs. Every special name has a plain word that goes with it. Look at the chart. Plain word: holiday. Special name: Thanksgiving. Plain word: toy. Special name: Plembo. Plain word: state. Special name: Texas. Plain word: lake. Special name: Lake Erie. Here is the one-or-many test. Say the word and ask, 'Could this be many different ones, or is it the name of just ONE?' Try 'lake': there are many lakes, so it is a plain word and stays small. Try 'lake erie': there is just one, so it is a special name, and both of its words get capitals. Try 'holiday': many, so small. Try 'thanksgiving': just one, so capital T. Now you try one. The word is 'city'. Show me or tell me: many, or just one?",
       difficulty: "intro",
       assetRefs: ["img-one-or-many"],
       tags: ["context:pen-pal-letters"],
@@ -1212,7 +1403,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "drag_drop",
       phase: "summative",
       prompt:
-        "Show what you know. Here is the last line of our class letter to the pen pals: 'On groundhog day we mailed a flipzo puzzle to our pen pals in canada.' One word in the line is the name printed on the puzzle's box. Six parts of the line are on cards. Give each card a tag: CAPITAL if it is a special name that needs capital letters, or SMALL if it stays small.",
+        "Show what you know. Here is the last line of our class letter to the pen pals: 'On groundhog day we mailed a krenzo puzzle to our pen pals in canada.' One word in the line is the name printed on the puzzle's box. Six parts of the line are on cards. Give each card a tag: CAPITAL if it is a special name that needs capital letters, or SMALL if it stays small.",
       difficulty: "core",
       choices: [
         { id: "mailed", label: "mailed", value: "SMALL" },
@@ -1220,7 +1411,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "puzzle", label: "puzzle", value: "SMALL" },
         { id: "canada", label: "canada", value: "CAPITAL" },
         { id: "pen-pals", label: "pen pals", value: "SMALL" },
-        { id: "flipzo", label: "flipzo", value: "CAPITAL" },
+        { id: "krenzo", label: "krenzo", value: "CAPITAL" },
       ],
       rubric: {
         criteria: [
@@ -1231,7 +1422,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "Not yet",
-                descriptor: "None or one of the three special names (groundhog day, flipzo, canada) is tagged CAPITAL.",
+                descriptor: "None or one of the three special names (groundhog day, krenzo, canada) is tagged CAPITAL.",
               },
               {
                 score: 2,
@@ -1241,7 +1432,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 3,
                 label: "Secure",
-                descriptor: "All three special names are tagged CAPITAL: groundhog day, flipzo and canada.",
+                descriptor: "All three special names are tagged CAPITAL: groundhog day, krenzo and canada.",
               },
             ],
           },
@@ -1275,13 +1466,13 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "The last line of our letter says: 'On groundhog day we mailed a flipzo puzzle to our pen pals in canada.' One word is the name on the puzzle's box. Six cards. Give each card a tag: CAPITAL if it is a special name, SMALL if it stays small. Touch a card, then touch its tag.",
+              "The last line of our letter says: 'On groundhog day we mailed a krenzo puzzle to our pen pals in canada.' One word is the name on the puzzle's box. Six cards. Give each card a tag: CAPITAL if it is a special name, SMALL if it stays small. Touch a card, then touch its tag.",
             responseMode: "manipulation",
             supports: ["each card is read aloud before it is tagged", "the two tags are named aloud before the learner starts"],
           },
           NON_VERBAL: {
             prompt:
-              "'On groundhog day we mailed a flipzo puzzle to our pen pals in canada.' One word is the name on the puzzle's box. Touch a card, then touch its tag: CAPITAL for a special name, SMALL for a word that stays small.",
+              "'On groundhog day we mailed a krenzo puzzle to our pen pals in canada.' One word is the name on the puzzle's box. Touch a card, then touch its tag: CAPITAL for a special name, SMALL for a word that stays small.",
             responseMode: "manipulation",
             supports: ["select-then-place: touch a card, then touch its tag", "no spoken response required"],
           },
@@ -1380,6 +1571,6 @@ export const writing2Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["W.2.1", "L.2.2a", "W.1.1", "L.1.2a"],
   releaseNotes:
-    "Version 1.0.0: first grade-2 writing pack, on the k12w1-writing-k-8 graph — back your opinion and land the ending (W.2.1 reasons and closure) and capitalize holidays, products and places (L.2.2a). 26 activities in the unit 'Pen-Pal Mailbag': a full seven-phase loop per taught skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), rubric-scored composing tasks for the opinion skill, two prerequisite-probe formative checks each for the grade-1 skills W.1.1 and L.1.2a, an authored LOW_VERBAL variant on every activity, an authored NON_VERBAL variant on every activity except the three composing tasks of the opinion skill, and five inline-SVG assets. The opinion skill is not claimed at NON_VERBAL: its evidence statements ask for the learner's own reasons and concluding sentence by writing, typing or dictating, and choosing ready-made reason cards is not that. No skill is claimed at PRE_SYMBOLIC; three unscored participation routines are authored there. An independent red-team pass by a second AI agent revised this version before sealing. " +
+    "Version 1.0.0: first grade-2 writing pack, on the k12w1-writing-k-8 graph — back your opinion and land the ending (W.2.1 reasons and closure) and capitalize holidays, products and places (L.2.2a). 27 activities in the unit 'Pen-Pal Mailbag': a full seven-phase loop per taught skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), rubric-scored composing tasks for the opinion skill, three prerequisite-probe formative checks for W.1.1 (two recognition checks and one composed check) and two for L.1.2a, an authored LOW_VERBAL variant on every activity, an authored NON_VERBAL variant on every activity except the three composing tasks of the opinion skill, and ten inline-SVG assets. The opinion skill is not claimed at NON_VERBAL: its evidence statements ask for the learner's own reasons and concluding sentence by writing, typing or dictating, and choosing ready-made reason cards is not that. No skill is claimed at PRE_SYMBOLIC; three unscored participation routines are authored there. An independent red-team pass by a second AI agent revised this version before sealing. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

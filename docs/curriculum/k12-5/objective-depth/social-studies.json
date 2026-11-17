@@ -3373,6 +3373,7 @@
       ],
       "activityTypes": [
        "drag_drop",
+       "match",
        "multiple_choice",
        "narration"
       ],
@@ -3381,7 +3382,7 @@
        "voiceKeyed": 0,
        "rubric": 2,
        "freeForm": 0,
-       "activities": 11
+       "activities": 12
       }
      }
     ]
@@ -6680,6 +6681,7 @@
        "selection"
       ],
       "activityTypes": [
+       "match",
        "multiple_choice",
        "narration"
       ],
@@ -6688,7 +6690,7 @@
        "voiceKeyed": 0,
        "rubric": 2,
        "freeForm": 0,
-       "activities": 10
+       "activities": 11
       }
      },
      {

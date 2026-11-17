@@ -275,3 +275,44 @@ The red-team agent owned only the two pack files and the two review notes. State
 - Generated ledgers and fixtures that record the pack's content digest from before this pass (`82af7a22…`; the digest of the pack as it stands is `375322b6…`), or NON_VERBAL for the opinion skill, are out of date until the package is rebuilt and they are regenerated. That regeneration had started when this pass ended; the red-team agent did not check its result. `docs/curriculum/k12-7/fixtures/g1-2-writing-first-units.json` and `docs/release/adaptive-learning-scope-matrix.json` still held the earlier digest at the last look.
 
 Not done: no package or service test was run against the changed pack, no ledger or fixture was regenerated, and the author's measurements of the older `planSession` path were not repeated.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `1.0.0`, unpublished; existing activity IDs preserved):
+
+- **A11 (`unclaimedLevels`)**: declared `PRE_SYMBOLIC` unclaimed at pack level with construct reason requiring symbolic text for opinion composition and capitalization of holidays, product names, and geographic names.
+- **Section F writing card kit authored as inline-SVG assets** (starter strips, single picture-word cards, and blank `your word` cards only):
+  - **`img-letter-kit-recess`** attached to `w2-rc-ind-01`.
+  - **`img-letter-kit-fieldday`** attached to `w2-rc-trans-01`.
+  - **`img-letter-kit-mailbag`** attached to `w2-rc-summ-01`.
+- **LOW_VERBAL composing responseMode alignment**: updated `LOW_VERBAL.responseMode` to `"single_word"` on `w2-rc-ind-01`, `w2-rc-trans-01`, and `w2-rc-summ-01` to match what the learner actually produces with starter strips and single-word/blank cards.
+- **Section D / Composing probe (`W.1.1`)**: added `w2-probe-opin-form-03` (`type: "draw"`, rubric criteria `topic-and-opinion`, `reason`, `closing`, `PROBE_OPIN_INDEPENDENCE`, `assetRefs: ["img-opinion-strips-blank", "img-opinion-kit-specials"]`) as a third `ccss-writing.1.W.1` probe eliciting genuine composition alongside the two recognition probes.
+- **Invented product names**: replaced `Zibbo`/`zibbo` with `Plembo`/`plembo` in `w2-caps-inst-01` (`img-one-or-many`) and `w2-caps-reteach-01`, and replaced `Flipzo`/`flipzo` with `Krenzo`/`krenzo` (including choice `id: "krenzo"`) in `w2-caps-summ-01`, resolving the near-brand collisions noted in Round 1. (No formal trademark search was run.)
+- **`releaseNotes`**: updated activity count (27), `W.1.1` probe count (3), and SVG asset count (`ten inline-SVG assets`) while preserving the `owner-attested:2026-11-16` wording.
+
+### Proposed graph wording edit for owner decision (A13 — graph not edited, NON_VERBAL not restored)
+
+- **File**: `packages/skill-graphs/src/seeds/k12w1-writing-k-8.ts` (lines 1262–1265, skill `ccss-writing.2.W.1.reasons-closure`, field `evidenceStatements`; see also `ccss-writing.2.W.2` at lines 1176–1180):
+  - Current `ccss-writing.2.W.1.reasons-closure`:
+    - `"Adds at least two of their own reasons that tell why they hold the stated opinion, by writing, typing, or dictating"`
+    - `"Writes or dictates a concluding sentence that closes the piece instead of stopping after the last reason"`
+  - Proposed owner choice (if AAC/card assembly is intended to count as composition, matching `ccss-writing.1.W.1` at line 772):
+    - `"Adds at least two of their own reasons that tell why they hold the stated opinion, by writing, typing, dictating, or assembling via an AAC speech device or word/phrase kit"`
+    - `"Writes, types, dictates, or assembles via AAC or word cards a concluding sentence that closes the piece instead of stopping after the last reason"`
+  - Note: if the owner declines that widening, keep `ccss-writing.2.W.1.reasons-closure@NON_VERBAL` excluded in `docs/release/adaptive-learning-scope.source.json` and `services/tutor-svc/tests/k12-7-pack-loops.test.ts`.
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-2-fall-2026.ts writing2Fall2026 sage --expect-unbound "ccss-writing.2.W.1.reasons-closure@NON_VERBAL"` exited 0 (with `PRE_SYMBOLIC` derived from `unclaimedLevels`).
+- Not done: no human specialist read, no trademark search on `Plembo`/`Krenzo`, no live learner or device execution.
+
+## Independent red-team pass (Round 2)
+
+Performed on 2026-11-16 by a second AI agent reviewing the Round 2 additions and edits. **This pass was also performed by an AI agent. It is not a human subject-specialist review** and does not replace human specialist verification.
+
+### Findings and fixes applied
+
+1. **`w2-probe-opin-form-03` rubric & asset completeness (medium):** The Round 2 `W.1.1` composing probe `w2-probe-opin-form-03` initially reused `IDEAS_INDEPENDENCE` (written for `2.W.1`, which forbids single picture-word cards and AAC) and omitted `assetRefs` for the starter strips and single picture-word cards promised in `LOW_VERBAL`/`NON_VERBAL` supports. Added `PROBE_OPIN_INDEPENDENCE`, `img-opinion-strips-blank`, and `img-opinion-kit-specials` (starter strips + `music`, `gym`, `sing`, `run` picture-word cards + two blank `your word` cards) and attached them to `w2-probe-opin-form-03`, updating `levelAdaptations.LOW_VERBAL` and `releaseNotes` asset count (`ten inline-SVG assets`).
+2. **Verification:** rebuilt `@aivo/content-pack` and re-ran `k12:verify-pack` after fixes (recorded in pack verification run).
+

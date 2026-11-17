@@ -2166,12 +2166,12 @@ jobs:
           pnpm -s k12:verify-pack packages/content-pack/src/seeds/social-studies-2-fall-2026.ts socialStudies2Fall2026 chrono
           pnpm -s k12:verify-pack packages/content-pack/src/seeds/math-1-fall-2026.ts math1Fall2026 nova --skills ccss-math.1.OA.A.1,ccss-math.1.NBT.B.2,ccss-math.1.NBT.C.4,ccss-math.1.MD.B.3,ccss-math.1.G.A.2
           pnpm -s k12:verify-pack packages/content-pack/src/seeds/math-2-fall-2026.ts math2Fall2026 nova --skills ccss-math.2.OA.B.2,ccss-math.2.NBT.A.1,ccss-math.2.NBT.B.5,ccss-math.2.MD.A.1,ccss-math.2.G.A.1
-          # --expect-unbound names the (skill, level) pairs a pack does not claim;
-          # the step fails if one of them starts to bind, or any other pair stops.
-          pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-1-fall-2026.ts writing1Fall2026 sage --expect-unbound ccss-writing.1.L.2a@PRE_SYMBOLIC,ccss-writing.1.L.2b@PRE_SYMBOLIC,ccss-writing.1.W.1@PRE_SYMBOLIC,ccss-writing.1.W.5.topic-focus@PRE_SYMBOLIC
-          pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-2-fall-2026.ts writing2Fall2026 sage --expect-unbound ccss-writing.2.W.1.reasons-closure@NON_VERBAL,ccss-writing.2.W.1.reasons-closure@PRE_SYMBOLIC,ccss-writing.2.L.2a@PRE_SYMBOLIC
-          pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts ela1FoundationsFall2026 sage --expect-unbound ccss-ela.1.RF.2b@PRE_SYMBOLIC,ccss-ela.1.RF.3b@PRE_SYMBOLIC,ccss-ela.1.RF.3c@PRE_SYMBOLIC,ccss-ela.1.RF.4a@PRE_SYMBOLIC
-          pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts ela2FoundationsFall2026 sage --expect-unbound ccss-ela.2.RF.3a@PRE_SYMBOLIC,ccss-ela.2.RF.3b@PRE_SYMBOLIC
+          # --expect-unbound names any extra (skill, level) pairs not claimed;
+          # unclaimedLevels (PRE_SYMBOLIC) is read from the pack itself.
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-1-fall-2026.ts writing1Fall2026 sage
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-2-fall-2026.ts writing2Fall2026 sage --expect-unbound ccss-writing.2.W.1.reasons-closure@NON_VERBAL
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts ela1FoundationsFall2026 sage
+          pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts ela2FoundationsFall2026 sage
 
       - name: K12-7 band-standard school sequence fresh
         run: pnpm k12:band-sequence:check

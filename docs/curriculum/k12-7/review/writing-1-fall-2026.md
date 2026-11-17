@@ -256,3 +256,30 @@ pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pac
 Result: exit code 0, with the line "✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 4 intentionally unbound pair(s); no bank-prompt reuse." `pnpm --dir packages/content-pack exec tsc --noEmit -p .` exited 0.
 
 Not done: no package or service test was run against the changed pack, no ledger or fixture was regenerated, and the author's measurements of the older `planSession` path were not repeated. The content digest changed with these edits (it was `638d164c…`; the pack as it stands is `ed81fb6d…`). Generated ledgers and fixtures that record the earlier digest are out of date until the integrating session rebuilds the package and regenerates them. That regeneration had started when this pass ended; the red-team agent did not check its result.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `1.0.0`, unpublished; existing activity IDs preserved):
+
+- **A11 (`unclaimedLevels`)**: declared `PRE_SYMBOLIC` unclaimed at pack level with construct reason requiring symbolic text for capitalization, stop marks, opinion composition, and topic focus.
+- **Section F writing card kit authored as inline-SVG assets** (single picture-word cards and blank cards only; no ready-made reason or closing sentences):
+  - **`img-opinion-kit-choice`** attached to `w1-opin-ind-01` (starter strips, four single picture-word cards `blocks`, `drawing`, `build`, `fun` with mini-icons, and two blank `your word` cards).
+  - **`img-opinion-kit-library`** attached to `w1-opin-trans-01` (starter strips, four single picture-word cards `animals`, `space`, `books`, `read` with mini-icons, and two blank `your word` cards).
+  - **`img-opinion-kit-day`** attached to `w1-opin-summ-01` (starter strips, four single picture-word cards `recess`, `story`, `lunch`, `art` with mini-icons, and two blank `your word` cards).
+- **`releaseNotes`**: updated SVG asset count (`fifteen inline-SVG assets`) while preserving the `owner-attested:2026-11-16` wording.
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/writing-1-fall-2026.ts writing1Fall2026 sage` exited 0 (with `PRE_SYMBOLIC` derived from `unclaimedLevels`: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 4 intentionally unbound pair(s); no bank-prompt reuse.`).
+- Not done: no human specialist read, no live learner or device execution.
+
+## Independent red-team pass (Round 2)
+
+Performed on 2026-11-16 by a second AI agent reviewing the Round 2 additions and edits. **This pass was also performed by an AI agent. It is not a human subject-specialist review** and does not replace human specialist verification.
+
+### Findings and fixes applied
+
+1. **Writing kit assets lacked pictures and mismatched `alt`/supports (medium):** `opinionKitSvg` in Round 2 originally rendered five text-only cards and one blank card while `LOW_VERBAL`/`NON_VERBAL` supports promised `"single picture-word cards"`. Updated `opinionKitSvg` to render four single picture-word cards with mini icons plus two blank `your word` cards, updated `img-opinion-kit-{choice,library,day}` `alt` text, and aligned `w1-opin-ind-01`, `w1-opin-trans-01`, and `w1-opin-summ-01` `supports` to match the rendered cards cleanly.
+2. **Verification:** rebuilt `@aivo/content-pack` and re-ran `k12:verify-pack` after fixes (recorded in pack verification run).
+

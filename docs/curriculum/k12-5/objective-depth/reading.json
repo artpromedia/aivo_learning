@@ -7408,6 +7408,7 @@
        "verbal"
       ],
       "activityTypes": [
+       "draw",
        "match",
        "multiple_choice",
        "narration",
@@ -7416,9 +7417,9 @@
       "scorers": {
        "choiceKeyed": 7,
        "voiceKeyed": 0,
-       "rubric": 2,
+       "rubric": 3,
        "freeForm": 1,
-       "activities": 12
+       "activities": 13
       }
      }
     ]
@@ -7522,6 +7523,7 @@
        "verbal"
       ],
       "activityTypes": [
+       "draw",
        "match",
        "multiple_choice",
        "narration",
@@ -7530,9 +7532,9 @@
       "scorers": {
        "choiceKeyed": 7,
        "voiceKeyed": 0,
-       "rubric": 2,
+       "rubric": 3,
        "freeForm": 1,
-       "activities": 12
+       "activities": 13
       }
      }
     ]
@@ -9503,15 +9505,55 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "formative_check"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-2-foundations-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-2-foundations-fall-2026",
+      "source": "default:ela-2-foundations-fall-2026",
+      "skillId": "ccss.ela.1.rf.2a",
+      "phases": [
+       "formative_check"
+      ],
+      "sevenPhases": false,
+      "plannerLoopLevels": [],
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "2",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
+   "classification": "partial_loop",
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
+    "bound pack lacks a full planner loop: ela-2-foundations-fall-2026:no_usable_content"
    ]
   },
   {
@@ -12123,11 +12165,11 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 6,
+       "choiceKeyed": 9,
        "voiceKeyed": 0,
        "rubric": 2,
        "freeForm": 1,
-       "activities": 12
+       "activities": 15
       }
      }
     ]

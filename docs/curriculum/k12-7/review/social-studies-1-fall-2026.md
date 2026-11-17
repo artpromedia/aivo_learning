@@ -231,3 +231,43 @@ pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pac
 Exit 0. All three skills 7/7 phases and bound at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL; "✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse."
 
 Also run, with scripts kept outside the repository: `tsc --noEmit -p packages/content-pack` (exit 0); the scoring walk described above (both social-studies packs together: 648 checks, 0 problems, no picture dropped for a checksum). Not run: any test that reads the pack through the built registry (`packages/content-pack/dist`), which the coordinator rebuilds.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `1.0.0`, unpublished; existing activity IDs preserved):
+
+- **`ss1-eco-independent-03`** (added, `type: "drag_drop"`, `phase: "independent_practice"`, `c3.depth.1.Eco.1`) with asset **`ss1-img-cameras`**: closes the Section D evidence gap by having the learner allocate turns for 4 friends sharing 2 toy cameras (`1 First Turn`, `2 Pass`, `3 Next Turn`, `4 Leave Out`).
+- **`ss1-eco-check-01`** & **`ss1-img-scooters`**: changed opening scarcity check numbers from `4 children / 2 scooters` to `5 children / 4 scooters` so counts do not repeat the earlier example.
+- **`ss1-his-independent-03`** (added, `type: "drag_drop"`, `phase: "independent_practice"`, `c3.depth.1.His.1`) with asset **`ss1-img-paper-boat-cards`**: closes the Section D evidence gap by asking the learner to place four mixed-up event cards on timeline spots (`1 First`, `2 Next`, `3 Then`, `4 Last`).
+- **`releaseNotes`**: updated activity count (33), asset count (28), and Round 2 summary while preserving the `owner-attested:2026-11-16` wording.
+
+### Proposed graph wording edit for owner decision (A8 — graph not edited)
+
+- **File**: `packages/skill-graphs/src/seeds/social-studies-k12-depth.ts` (lines 76–78, skill `c3.depth.1.Eco.1`, fields `title` and `description`):
+  - Current `title`: `"Tell needs from wants"`
+  - Proposed `title`: `"Decide what to do when there is not enough for everyone"`
+  - Current `description`: `"I can tell the difference between things people need and things people want, and explain why we cannot have everything."`
+  - Proposed `description`: `"I can show a fair way to share or take turns when there are fewer items than people, and explain why a choice was needed."` (aligns with both attested `evidenceStatements` at lines 86–87 and C3 `D2.Eco.1.K-2` scarcity focus).
+
+### Pedagogical misconception note (C4)
+
+`c3.depth.1.His.1` and `c3.depth.1.Geo.1` now match existing chronology/mapping misconception entries in `services/tutor-svc/src/agent/pedagogy/`; `c3.depth.1.Eco.1` (scarcity/economics) remains uncovered in pedagogy because no existing entry fits its text and no new entries were synthesized.
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/social-studies-1-fall-2026.ts socialStudies1Fall2026 chrono` exited 0 (`✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.`).
+- Not done: no human specialist read, no live learner or device execution.
+
+## Independent red-team pass (Round 2)
+
+Performed on 2026-11-16 by an independent AI review pass (separate from the Round 2 authoring agent; **AI pass only, not a human subject-specialist review**).
+
+### What was checked
+
+- All 33 activities, SVG assets (`ss1-img-cameras`, `ss1-img-scooters`, `ss1-img-paper-boat-cards`), and authored variants in `social-studies-1-fall-2026.ts` were re-read against `social-studies-k12-depth` and `planner.ts` segment intersection rules.
+
+### Findings and fixes
+
+- **High — `ss1-eco-independent-03` and `ss1-his-independent-03` response-method compatibility in `planner.ts` (`makeSegment`)**: Both newly added activities were `type: "drag_drop"` (`manipulation`) placed ahead of `multiple_choice` (`selection`) items in `independent_practice`, causing `makeSegment`'s response-method intersection to drop `-independent-01` from the served segment. Converted both `ss1-eco-independent-03` and `ss1-his-independent-03` to `type: "match"` with `responseMode: "selection"` (matching `c1d-ap11-ind-02`, `ss1-eco-summative-01`, and `k-lesson-steps.ts` `"drag_drop"` projection) and updated variant prompts/supports to select-then-place (`Touch a card, then touch its box/spot`), preserving both `-independent-03` and `-independent-01` in `independent_practice`.
+- Verified `ss1-img-scooters` (`5 children, 4 scooters`) matches `ss1-eco-check-01` across all variants and `ss1-img-paper-boat-cards` matches the four cards in `ss1-his-independent-03`.

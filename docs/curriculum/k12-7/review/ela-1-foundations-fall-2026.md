@@ -348,3 +348,34 @@ pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pac
 Exit 0: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 4 intentionally unbound pair(s); no bank-prompt reuse.` All four skills show 7/7 phases and bind at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL. `tsc --noEmit -p .` in `packages/content-pack` exits 0; `vitest run src/__tests__/entry-points.test.ts` passes (9 of 9).
 
 Not done by this pass: nothing was registered, no ledger or fixture was regenerated, the package was not rebuilt, and no mobile or web surface was run. These changes alter the pack's content digest, so every generated file and the built package that carry the earlier digest must be regenerated at integration.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `1.0.0`, unpublished; existing activity IDs preserved):
+
+- **A11 (`unclaimedLevels`)**: declared `PRE_SYMBOLIC` unclaimed at pack level with construct reason requiring phoneme/grapheme decoding and decodable connected-text comprehension (`e1f-rf4a-inst-01` `PRE_SYMBOLIC` variant updated to match the decodable `'The Stop'` lesson context).
+- **Machine-readable oral blending metadata**: added `targetPhonemes` arrays to all 10 `ccss-ela.1.RF.2b` activities (`e1f-rf2b-inst-01`, `e1f-rf2b-guided-01`, `e1f-rf2b-guided-02`, `e1f-rf2b-form-01`, `e1f-rf2b-form-02`, `e1f-rf2b-reteach-01`, `e1f-rf2b-ind-01`, `e1f-rf2b-ind-02`, `e1f-rf2b-trans-01`, `e1f-rf2b-summ-01`).
+- **A14 decodable `1.RF.4a` story cards** (eliminating unrequired final-e / vowel-team words):
+  - `e1f-rf4a-inst-01` & `e1f-rf4a-inst-02`: `'The Stop'` (`tram`, `run`, `bag`, `hat`, `bus`).
+  - `e1f-rf4a-form-02`: replaced `img-rf4a-story-snail-1/-2` with `img-rf4a-story-frog-1/-2` (choices `yes-ant`, `yes-bug`, `no`).
+  - `e1f-rf4a-reteach-01`: replaced `img-rf4a-story-kite-1/-2` with `img-rf4a-story-drum-1/-2` (`"Gus has a drum."`, `"The drum sits on a mat."`, `Ned`).
+  - `e1f-rf4a-summ-01`: replaced `img-rf4a-story-lake-1/-2` with `img-rf4a-story-trip-1/-2` (`pond`, `lin-plum`).
+- **`e1f-rf4a-ind-03`** (added, `type: "draw"`, `phase: "independent_practice"`, `ccss-ela.1.RF.4a`): uses `img-rf4a-story-tent-1/-2` and closes the Section D gap for learner-selected reading purpose (`picks-reading-purpose`, `uses-card-evidence`, `INDEPENDENCE_TEXT`).
+- **`releaseNotes`**: updated activity count (47), machine-readable `targetPhonemes`, decodable `1.RF.4a` scope, and `unclaimedLevels` note while preserving the `owner-attested:2026-11-16` wording.
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts ela1FoundationsFall2026 sage` exited 0 (with `PRE_SYMBOLIC` derived from `unclaimedLevels`: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 4 intentionally unbound pair(s); no bank-prompt reuse.`).
+- Not done: no human specialist read, no live audio recording or device/TTS listening check.
+
+## Independent red-team pass (Round 2)
+
+Performed on 2026-11-16 by a second AI agent reviewing the Round 2 additions and edits. **This pass was also performed by an AI agent. It is not a human subject-specialist review** and does not replace human specialist verification.
+
+### Findings and fixes applied
+
+1. **`e1f-rf4a-guided-01` decodability (A14, medium):** `'The Stop'` story replaced untaught final-e/vowel-team words in `1.RF.4a`, but `e1f-rf4a-guided-01` still referenced `"train"` (vowel team `ai`, not taught in `1.RF.3b` / `1.RF.3c`) instead of `"tram"`. Updated `e1f-rf4a-guided-01` base prompt, `train` choice label, `LOW_VERBAL`, and `NON_VERBAL` to `"on the tram"`.
+2. **`e1f-rf4a-ind-03` `NON_VERBAL` support alignment (low):** Updated `e1f-rf4a-ind-03` `NON_VERBAL.prompt` from `"pick a goal card or point"` to `"point to the title or show with your talker"` to match the talker/goal-board support without introducing unspoken-only card phrasing.
+3. **Verification:** rebuilt `@aivo/content-pack` and re-ran `k12:verify-pack` after fixes (recorded in pack verification run).
+

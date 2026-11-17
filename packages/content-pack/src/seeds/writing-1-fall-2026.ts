@@ -77,6 +77,25 @@ const COMIC_STRIP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36
 const STRIP_ROWS = `<g fill='#fffbe8' stroke='#c8a05c' stroke-width='2'><rect x='6' y='6' width='328' height='32' rx='6'/><rect x='6' y='42' width='328' height='32' rx='6'/><rect x='6' y='78' width='328' height='32' rx='6'/><rect x='6' y='114' width='328' height='32' rx='6'/></g><rect x='6' y='6' width='74' height='32' rx='6' fill='#3399cc'/><rect x='6' y='42' width='74' height='32' rx='6' fill='#e0863b'/><rect x='6' y='78' width='74' height='32' rx='6' fill='#2e9e4f'/><rect x='6' y='114' width='74' height='32' rx='6' fill='#8e44ad'/><g font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'><text x='43' y='27'>Topic</text><text x='43' y='63'>I think</text><text x='43' y='99'>Why</text><text x='43' y='135'>Closing</text></g>`;
 const OPINION_STRIPS_MODEL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'>${STRIP_ROWS}<g font-family='sans-serif' font-size='12' fill='#123'><text x='88' y='27'>I am writing about recess games.</text><text x='88' y='63'>I think tag is the best game</text><text x='88' y='99'>because everyone can play at once.</text><text x='88' y='135'>That is why I pick tag.</text></g></svg>`;
 const OPINION_STRIPS_BLANK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 152'>${STRIP_ROWS}<g stroke='#b9b2a0' stroke-width='2' stroke-linecap='round'><line x1='92' y1='29' x2='322' y2='29'/><line x1='92' y1='65' x2='322' y2='65'/><line x1='92' y1='101' x2='322' y2='101'/><line x1='92' y1='137' x2='322' y2='137'/></g></svg>`;
+const opinionKitSvg = (cards: readonly [string, string, string, string]): string =>
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 198'><rect x='4' y='4' width='352' height='190' rx='10' fill='#fafbfe' stroke='#9bb7d4' stroke-width='2'/><text x='14' y='22' font-family='sans-serif' font-size='11' fill='#1d4e79' font-weight='bold'>Starter strips</text><g fill='#fffbe8' stroke='#c8a05c' stroke-width='1.5' font-family='sans-serif' font-size='10.5' fill-opacity='1'><rect x='12' y='28' width='164' height='24' rx='5'/><rect x='184' y='28' width='164' height='24' rx='5'/><rect x='12' y='56' width='164' height='24' rx='5'/><rect x='184' y='56' width='164' height='24' rx='5'/></g><g font-family='sans-serif' font-size='10.5' fill='#123' font-weight='bold'><text x='20' y='44'>I am writing about ___</text><text x='192' y='44'>I think ___</text><text x='20' y='72'>because ___</text><text x='192' y='72'>That is why ___</text></g><text x='14' y='98' font-family='sans-serif' font-size='11' fill='#1d4e79' font-weight='bold'>Single picture-word cards and blank cards</text>${cards
+    .map((w, i) => {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const x = 12 + col * 114;
+      const y = 104 + row * 40;
+      const icons = [
+        `<rect x='${x + 8}' y='${y + 9}' width='12' height='12' rx='2' fill='#3399cc'/>`,
+        `<circle cx='${x + 14}' cy='${y + 15}' r='6' fill='#f0ad4e'/>`,
+        `<polygon points='${x + 14},${y + 8} ${x + 21},${y + 21} ${x + 7},${y + 21}' fill='#2e9e4f'/>`,
+        `<circle cx='${x + 14}' cy='${y + 15}' r='6' fill='#e0863b'/>`,
+      ];
+      return `<rect x='${x}' y='${y}' width='106' height='32' rx='6' fill='#fff' stroke='#3399cc' stroke-width='1.8'/>${icons[i]}<text x='${x + 62}' y='${y + 20}' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#123'>${w}</text>`;
+    })
+    .join("")}<rect x='126' y='144' width='106' height='32' rx='6' fill='#fff' stroke='#8e44ad' stroke-width='1.8' stroke-dasharray='4 3'/><text x='179' y='164' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#6b4fa3'>your word</text><rect x='240' y='144' width='106' height='32' rx='6' fill='#fff' stroke='#8e44ad' stroke-width='1.8' stroke-dasharray='4 3'/><text x='293' y='164' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#6b4fa3'>your word</text></svg>`;
+const OPINION_KIT_CHOICE_SVG = opinionKitSvg(["blocks", "drawing", "build", "fun"]);
+const OPINION_KIT_LIBRARY_SVG = opinionKitSvg(["animals", "space", "books", "read"]);
+const OPINION_KIT_DAY_SVG = opinionKitSvg(["recess", "story", "lunch", "art"]);
 const FOUR_FINGER_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 150'><g fill='#f2c9a0' stroke='#c8965f' stroke-width='2'><rect x='30' y='96' width='24' height='44' rx='12' transform='rotate(-40 42 118)'/><rect x='70' y='40' width='26' height='70' rx='13'/><rect x='110' y='28' width='26' height='82' rx='13'/><rect x='150' y='34' width='26' height='76' rx='13'/><rect x='190' y='50' width='24' height='60' rx='12'/><rect x='64' y='94' width='156' height='50' rx='18'/></g><g font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'><text x='83' y='62'>1</text><text x='123' y='50'>2</text><text x='163' y='56'>3</text><text x='202' y='72'>4</text></g><g font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036' font-weight='bold'><text x='83' y='34'>topic</text><text x='123' y='22'>I think</text><text x='163' y='28'>why</text><text x='206' y='44'>closing</text></g></svg>`;
 const TOPIC_CHECK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 140'><rect x='6' y='6' width='328' height='128' rx='10' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='20' y='32' font-family='sans-serif' font-size='15' fill='#1d4e79' font-weight='bold'>Topic: Our Bake Sale</text><g font-family='sans-serif' font-size='13' fill='#123'><text x='20' y='62'>We sold muffins.</text><text x='20' y='88'>My bike is blue.</text><text x='20' y='114'>We made ten dollars.</text></g><g fill='none' stroke='#2e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'><path d='M196 56 l5 6 l10 -12'/><path d='M196 108 l5 6 l10 -12'/></g><g stroke='#c0392b' stroke-width='4' stroke-linecap='round'><line x1='196' y1='77' x2='208' y2='89'/><line x1='208' y1='77' x2='196' y2='89'/></g><text x='218' y='88' font-family='sans-serif' font-size='12' fill='#c0392b' font-weight='bold'>wandered off</text></svg>`;
 const PICNIC_BASKET_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 40 320 116'><path d='M72 84 Q120 22 168 84' fill='none' stroke='#8b5a2b' stroke-width='5'/><polygon points='84,80 122,80 103,54' fill='#f4d59a' stroke='#a07a3c' stroke-width='2'/><line x1='89' y1='75' x2='117' y2='75' stroke='#3a9d4f' stroke-width='3'/><polygon points='136,54 158,54 155,82 139,82' fill='#6aa9d8' stroke='#2b5f8a' stroke-width='2'/><polygon points='56,84 184,84 170,138 70,138' fill='#d9a05b' stroke='#8b5a2b' stroke-width='2'/><text x='120' y='116' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#5b3a1e' font-weight='bold'>Our Picnic</text><text x='120' y='152' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#2e7d32' font-weight='bold'>in</text><rect x='236' y='60' width='24' height='48' rx='4' fill='#3d6fb5'/><rect x='236' y='96' width='46' height='18' rx='8' fill='#3d6fb5'/><rect x='234' y='112' width='50' height='5' fill='#1d3557'/><g stroke='#d63a2f' stroke-width='5' stroke-linecap='round'><line x1='226' y1='52' x2='294' y2='124'/><line x1='294' y1='52' x2='226' y2='124'/></g><text x='260' y='146' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#c0392b' font-weight='bold'>out</text></svg>`;
@@ -259,6 +278,10 @@ const draft: Omit<ContentPack, "review"> = {
     extraThinkingTimeMs: 6000,
     forceSubtitles: true,
   },
+  unclaimedLevels: {
+    PRE_SYMBOLIC:
+      "Capitalizing special names, choosing stop marks, composing opinions and checking topic focus all require symbolic text; pre-symbolic routines are unscored participation only.",
+  },
   levelAdaptations: {
     STANDARD: {
       description:
@@ -358,6 +381,24 @@ const draft: Omit<ContentPack, "review"> = {
       kind: "inline_svg",
       src: OPINION_STRIPS_BLANK_SVG,
       alt: "Four empty strips for planning an opinion piece, labeled Topic, I think, Why and Closing. Each strip has a blank line to fill.",
+    },
+    {
+      id: "img-opinion-kit-choice",
+      kind: "inline_svg",
+      src: OPINION_KIT_CHOICE_SVG,
+      alt: "Choice-time composing kit with four starter strips (I am writing about, I think, because, That is why), four single picture-word cards (blocks, drawing, build, fun) and two blank cards labeled your word, with no ready-made reason or closing sentences.",
+    },
+    {
+      id: "img-opinion-kit-library",
+      kind: "inline_svg",
+      src: OPINION_KIT_LIBRARY_SVG,
+      alt: "Library-box composing kit with four starter strips (I am writing about, I think, because, That is why), four single picture-word cards (animals, space, books, read) and two blank cards labeled your word, with no ready-made reason or closing sentences.",
+    },
+    {
+      id: "img-opinion-kit-day",
+      kind: "inline_svg",
+      src: OPINION_KIT_DAY_SVG,
+      alt: "School-day composing kit with four starter strips (I am writing about, I think, because, That is why), four single picture-word cards (recess, story, lunch, art) and two blank cards labeled your word, with no ready-made reason or closing sentences.",
     },
     {
       id: "img-four-finger-opinion",
@@ -1418,7 +1459,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Your turn to write for the What We Think column. The topic is choice time. Which do you think is better at choice time: building with blocks, or drawing? You may pick another choice-time activity if you like it more. There is no right or wrong answer. Make your opinion piece with all four parts: name the topic, say what you think, give a reason why, and add a closing. Write it on your page, type it, or say it to a grown-up who writes down your exact words.",
       difficulty: "core",
-      assetRefs: ["img-opinion-strips-blank"],
+      assetRefs: ["img-opinion-strips-blank", "img-opinion-kit-choice"],
       evidenceClaim: {
         demand: "independent_generation",
         note: "The learner composes their own opinion piece; no sentence is supplied. Handwriting, typing or dictation to an adult scribe are all accepted and transcription is not scored.",
@@ -1434,8 +1475,8 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "single picture-word cards for choice-time things, actions, describing words and feeling words; no card is a ready-made reason or closing sentence",
-              "blank cards: an adult writes the learner's own single words exactly as said",
+              "four single picture-word cards (blocks, drawing, build, fun); no card is a ready-made reason or closing sentence",
+              "two blank cards ('your word'): an adult writes the learner's own single words exactly as said",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
@@ -1448,7 +1489,7 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "single picture-word cards for choice-time things, actions, describing words and feeling words, or the learner's own AAC system; no card is a ready-made reason or closing sentence, and a blank card can hold the learner's own drawing",
+              "four single picture-word cards (blocks, drawing, build, fun), or the learner's own AAC system; no card is a ready-made reason or closing sentence, and two blank cards ('your word') can hold the learner's own drawings or scribed AAC words",
               "no spoken response required; an adult reads the built piece back but never chooses a card",
             ],
             evidenceClaim: {
@@ -1624,7 +1665,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "New place: the school library has a suggestion box. The librarian wants to know which kind of book the library should get more of: books about animals or books about space. There is no right or wrong answer. Make a suggestion card with all four parts: name the topic, say what you think, give a reason why, and add a closing. Write it, type it, or say it to a grown-up who writes down your exact words.",
       difficulty: "stretch",
-      assetRefs: ["img-opinion-strips-blank"],
+      assetRefs: ["img-opinion-strips-blank", "img-opinion-kit-library"],
       evidenceClaim: {
         demand: "transfer",
         note: "The learner composes an opinion piece for a new reader and purpose (a suggestion to the librarian) that was not modeled. Handwriting, typing or dictation are accepted and transcription is not scored.",
@@ -1640,8 +1681,8 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "single picture-word cards for animals, space, books, actions, describing words and feeling words; no card is a ready-made reason or closing sentence",
-              "blank cards: an adult writes the learner's own single words exactly as said",
+              "four single picture-word cards (animals, space, books, read); no card is a ready-made reason or closing sentence",
+              "two blank cards ('your word'): an adult writes the learner's own single words exactly as said",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
@@ -1654,7 +1695,7 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "single picture-word cards for animals, space, books, actions, describing words and feeling words, or the learner's own AAC system; no card is a ready-made reason or closing sentence, and a blank card can hold the learner's own drawing",
+              "four single picture-word cards (animals, space, books, read), or the learner's own AAC system; no card is a ready-made reason or closing sentence, and two blank cards ('your word') can hold the learner's own drawings or scribed AAC words",
               "no spoken response required; an adult reads the built card back but never chooses a card",
             ],
             evidenceClaim: {
@@ -1675,7 +1716,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Show what you know. Write your own piece for the What We Think column. The topic is the best time of the school day. It could be story time, recess, lunch, art, or another time you choose. There is no right or wrong answer. Use all four parts: name the topic, say what you think, give a reason why, and add a closing. Write it, type it, or say it to a grown-up who writes down your exact words.",
       difficulty: "core",
-      assetRefs: ["img-opinion-strips-blank"],
+      assetRefs: ["img-opinion-strips-blank", "img-opinion-kit-day"],
       evidenceClaim: {
         demand: "independent_generation",
         note: "The learner composes their own opinion piece; no sentence is supplied. Handwriting, typing or dictation to an adult scribe are all accepted and transcription is not scored.",
@@ -1691,8 +1732,8 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "single picture-word cards for times of the school day, actions, describing words and feeling words; no card is a ready-made reason or closing sentence",
-              "blank cards: an adult writes the learner's own single words exactly as said",
+              "four single picture-word cards (recess, story, lunch, art); no card is a ready-made reason or closing sentence",
+              "two blank cards ('your word'): an adult writes the learner's own single words exactly as said",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
@@ -1705,8 +1746,8 @@ const draft: Omit<ContentPack, "review"> = {
             responseMode: "manipulation",
             supports: [
               "four starter strips: 'I am writing about', 'I think', 'because', 'That is why'",
-              "single picture-word cards for times of the school day, actions, describing words and feeling words, or the learner's own AAC system; no card is a ready-made reason or closing sentence, and a blank card can hold the learner's own drawing",
-              "no spoken response required; an adult reads the built piece back but never chooses a card",
+              "four single picture-word cards (recess, story, lunch, art), or the learner's own AAC system; no card is a ready-made reason or closing sentence, and two blank cards ('your word') can hold the learner's own drawings or scribed AAC words",
+              "no spoken response required; an adult reads the built card back but never chooses a card",
             ],
             evidenceClaim: {
               demand: "cued_formulation",
@@ -2099,6 +2140,6 @@ export const writing1Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["L.1.2a", "L.1.2b", "W.1.1", "W.1.5"],
   releaseNotes:
-    "Version 1.0.0: first grade-1 writing pack, on the k12w1-writing-k-8 graph — capitalize names and dates (L.1.2a), choose the right stop mark (L.1.2b), give your opinion with a reason (W.1.1) and keep your piece about one topic (W.1.5 topic focus). 39 activities in the unit 'Our Class News': a full seven-phase loop per skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), rubric-scored composing tasks for the opinion skill and for the learner's own sentences, authored LOW_VERBAL and NON_VERBAL variants on every activity and twelve inline-SVG assets. No skill is claimed at PRE_SYMBOLIC; four unscored participation routines are authored there. An independent red-team pass by a second AI agent revised this version before sealing. " +
+    "Version 1.0.0: first grade-1 writing pack, on the k12w1-writing-k-8 graph — capitalize names and dates (L.1.2a), choose the right stop mark (L.1.2b), give your opinion with a reason (W.1.1) and keep your piece about one topic (W.1.5 topic focus). 39 activities in the unit 'Our Class News': a full seven-phase loop per skill (instruction, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), rubric-scored composing tasks for the opinion skill and for the learner's own sentences, authored LOW_VERBAL and NON_VERBAL variants on every activity and fifteen inline-SVG assets. No skill is claimed at PRE_SYMBOLIC; four unscored participation routines are authored there. An independent red-team pass by a second AI agent revised this version before sealing. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

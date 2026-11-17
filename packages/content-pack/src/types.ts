@@ -245,6 +245,12 @@ export interface Activity {
   /** For `voice`: expected answer; "|" separates alternative variants. */
   expectedAnswer?: string;
   /**
+   * Machine-readable phoneme sequence for oral-blending / phoneme-manipulation
+   * activities (e.g. `["/b/", "/u/", "/s/"]`), keeping TTS/accessibility
+   * metadata structured instead of scraping `/.../` out of learner prose.
+   */
+  targetPhonemes?: string[];
+  /**
    * Marks an explicitly NON-assessed, free-form practice activity (e.g.
    * open-ended "explain your thinking" voice turns). Assessed `voice`
    * activities must carry a non-empty `expectedAnswer`; `freeForm: true`

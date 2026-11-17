@@ -27,12 +27,13 @@
  * coverage of NON_VERBAL and PRE_SYMBOLIC; those variants are authored on a
  * stated subset only (see `levelAdaptations`) and no loop is claimed there.
  *
- * Keyed tasks are selections, sorts and tag placements: the evidence
- * statements of these skills are themselves card and selection performances.
- * The kindergarten step renderer shows choices, cards and bins in authored
- * order, so the key sits in varied positions, cards are authored out of
- * solution order, and every sort / tag task has a tag shared by two or more
- * cards (a card-1-to-bin-1, card-2-to-bin-2 habit never solves a task).
+ * Keyed tasks are selections, sorts, tag placements and drawings: the
+ * evidence statements of these skills are card, selection and step-generation
+ * performances. The step renderer shuffles choices per step/session and orders
+ * bins naturally (not by first card); the key also sits in varied authored
+ * positions, cards are authored out of solution order, and every sort / tag
+ * task has a tag shared by two or more cards (a card-1-to-bin-1,
+ * card-2-to-bin-2 habit never solves a task).
  *
  * Agent-authored. See docs/curriculum/k12-7/review/coding-1-depth-fall-2026.md.
  */
@@ -44,7 +45,7 @@ const WATERING_CARDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0
 const FUZZY_CLEAR_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 130'><rect x='8' y='8' width='134' height='114' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='75' y='30' font-family='sans-serif' font-size='14' text-anchor='middle' fill='#123' font-weight='bold'>Get ready</text><text x='45' y='78' font-family='sans-serif' font-size='28' text-anchor='middle' fill='#c0392b' font-weight='bold'>?</text><text x='75' y='68' font-family='sans-serif' font-size='28' text-anchor='middle' fill='#c0392b' font-weight='bold'>?</text><text x='105' y='80' font-family='sans-serif' font-size='28' text-anchor='middle' fill='#c0392b' font-weight='bold'>?</text><text x='75' y='114' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#c0392b' font-weight='bold'>too fuzzy</text><rect x='158' y='8' width='134' height='114' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='225' y='26' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>One hand</text><text x='225' y='41' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>on your head</text><circle cx='215' cy='60' r='9' fill='#ffe0bd' stroke='#333' stroke-width='2'/><g stroke='#333' stroke-width='3' stroke-linecap='round' fill='none'><line x1='215' y1='69' x2='215' y2='90'/><line x1='215' y1='90' x2='207' y2='101'/><line x1='215' y1='90' x2='223' y2='101'/><line x1='215' y1='75' x2='204' y2='86'/><polyline points='215,75 229,71 222,53'/></g><path d='M244 70 l6 7 l12 -14' fill='none' stroke='#2e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='225' y='114' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#2e7d32' font-weight='bold'>clear step</text></svg>`;
 const PLAN_BOARD_WATERING_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 130'><rect x='4' y='4' width='332' height='122' rx='10' fill='#eef4ff' stroke='#33699c' stroke-width='2'/><rect x='12' y='26' width='92' height='92' rx='6' fill='#fff' stroke='#9bb7d4' stroke-width='2'/><text x='58' y='20' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>GOAL</text><rect x='112' y='26' width='120' height='92' rx='6' fill='#fff' stroke='#9bb7d4' stroke-width='2'/><text x='172' y='20' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>STEPS</text><rect x='240' y='26' width='88' height='92' rx='6' fill='#fff' stroke='#9bb7d4' stroke-width='2'/><text x='284' y='20' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>CHECK</text><g transform='rotate(30 33 52)'><rect x='22' y='44' width='22' height='16' rx='3' fill='#6aa9d8' stroke='#2b5f8a' stroke-width='2'/><line x1='44' y1='50' x2='56' y2='41' stroke='#2b5f8a' stroke-width='4' stroke-linecap='round'/><path d='M22 47 q-9 5 0 10' fill='none' stroke='#2b5f8a' stroke-width='3'/></g><ellipse cx='62' cy='62' rx='2.5' ry='4' fill='#3aa0e0'/><ellipse cx='65' cy='72' rx='2.5' ry='4' fill='#3aa0e0'/><polygon points='50,84 86,84 81,110 55,110' fill='#c1693c' stroke='#8a4420' stroke-width='2'/><ellipse cx='68' cy='84' rx='18' ry='4' fill='#5b3a1e'/><circle cx='134' cy='44' r='8' fill='#3399cc'/><text x='134' y='48' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#fff' font-weight='bold'>1</text><rect x='118' y='58' width='32' height='40' rx='5' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='134' y='82' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>fill</text><circle cx='172' cy='44' r='8' fill='#3399cc'/><text x='172' y='48' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#fff' font-weight='bold'>2</text><rect x='156' y='58' width='32' height='40' rx='5' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='172' y='82' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>carry</text><circle cx='210' cy='44' r='8' fill='#3399cc'/><text x='210' y='48' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#fff' font-weight='bold'>3</text><rect x='194' y='58' width='32' height='40' rx='5' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='210' y='82' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>tip</text><text x='270' y='44' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>wet soil</text><polygon points='250,80 286,80 281,106 255,106' fill='#c1693c' stroke='#8a4420' stroke-width='2'/><ellipse cx='268' cy='80' rx='18' ry='4' fill='#24160a'/><ellipse cx='262' cy='66' rx='2.5' ry='4' fill='#3aa0e0'/><ellipse cx='274' cy='66' rx='2.5' ry='4' fill='#3aa0e0'/><rect x='298' y='56' width='22' height='22' rx='3' fill='#fff' stroke='#2e7d32' stroke-width='2'/><path d='M301 67 l4.800000000000001 5.6000000000000005 l9.600000000000001 -11.200000000000001' fill='none' stroke='#2e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
 const PLAN_TAGS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'><rect x='8' y='8' width='88' height='84' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='52' y='28' font-family='sans-serif' font-size='14' text-anchor='middle' fill='#1d4e79' font-weight='bold'>GOAL</text><line x1='42' y1='38' x2='42' y2='72' stroke='#333' stroke-width='3' stroke-linecap='round'/><polygon points='42,38 68,46 42,54' fill='#e23b2e'/><text x='52' y='86' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>the job</text><rect x='106' y='8' width='88' height='84' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='150' y='28' font-family='sans-serif' font-size='14' text-anchor='middle' fill='#1d4e79' font-weight='bold'>STEPS</text><rect x='116' y='44' width='20' height='22' rx='4' fill='#3399cc'/><text x='126' y='60' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#fff' font-weight='bold'>1</text><rect x='140' y='44' width='20' height='22' rx='4' fill='#3399cc'/><text x='150' y='60' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#fff' font-weight='bold'>2</text><rect x='164' y='44' width='20' height='22' rx='4' fill='#3399cc'/><text x='174' y='60' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#fff' font-weight='bold'>3</text><text x='150' y='86' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>in order</text><rect x='204' y='8' width='88' height='84' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='248' y='28' font-family='sans-serif' font-size='14' text-anchor='middle' fill='#1d4e79' font-weight='bold'>CHECK</text><ellipse cx='232' cy='56' rx='14' ry='8' fill='#fff' stroke='#333' stroke-width='2'/><circle cx='232' cy='56' r='4' fill='#333'/><path d='M254 56 l5.4 6.3 l10.8 -12.6' fill='none' stroke='#2e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='248' y='86' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>what I will see</text></svg>`;
-const HAND_PLAN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'><rect x='56' y='78' width='18' height='48' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2' transform='rotate(-40 65 102)'/><rect x='92' y='32' width='18' height='62' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='114' y='22' width='18' height='72' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='136' y='30' width='18' height='64' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='158' y='48' width='16' height='48' rx='8' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='82' y='84' width='98' height='58' rx='18' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><text x='101' y='52' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>1</text><text x='123' y='42' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>2</text><text x='145' y='50' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>3</text><text x='123' y='14' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>STEPS</text><text x='40' y='66' font-family='sans-serif' font-size='13' text-anchor='end' fill='#b03a2e' font-weight='bold'>GOAL</text><text x='182' y='64' font-family='sans-serif' font-size='13' text-anchor='start' fill='#2e7d32' font-weight='bold'>CHECK</text></svg>`;
+const HAND_PLAN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 150'><rect x='56' y='78' width='18' height='48' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2' transform='rotate(-40 65 102)'/><rect x='92' y='32' width='18' height='62' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='114' y='22' width='18' height='72' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='136' y='30' width='18' height='64' rx='9' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='158' y='48' width='16' height='48' rx='8' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><rect x='82' y='84' width='98' height='58' rx='18' fill='#f2c9a0' stroke='#c8965f' stroke-width='2'/><text x='101' y='52' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>1</text><text x='123' y='42' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>2</text><text x='145' y='50' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#123' font-weight='bold'>3</text><text x='123' y='14' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>STEPS</text><text x='44' y='77' font-family='sans-serif' font-size='13' text-anchor='end' fill='#b03a2e' font-weight='bold'>GOAL</text><text x='182' y='64' font-family='sans-serif' font-size='13' text-anchor='start' fill='#2e7d32' font-weight='bold'>CHECK</text></svg>`;
 const SAVED_SHELF_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 140'><rect x='6' y='6' width='288' height='128' rx='12' fill='#3d4451'/><rect x='16' y='16' width='268' height='108' rx='4' fill='#eaf6ff'/><text x='150' y='32' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#123' font-weight='bold'>Saved drawings</text><rect x='28' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='48' y1='92' x2='80' y2='92' stroke='#5b3a1e' stroke-width='3'/><line x1='64' y1='92' x2='64' y2='62' stroke='#2e9e4f' stroke-width='3'/><ellipse cx='56' cy='68' rx='8' ry='4' fill='#4caf50'/><ellipse cx='72' cy='62' rx='8' ry='4' fill='#4caf50'/><rect x='114' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='134' y1='92' x2='166' y2='92' stroke='#5b3a1e' stroke-width='3'/><line x1='150' y1='92' x2='150' y2='62' stroke='#2e9e4f' stroke-width='3'/><ellipse cx='142' cy='68' rx='8' ry='4' fill='#4caf50'/><ellipse cx='158' cy='62' rx='8' ry='4' fill='#4caf50'/><rect x='200' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='220' y1='92' x2='252' y2='92' stroke='#5b3a1e' stroke-width='3'/><line x1='236' y1='92' x2='236' y2='62' stroke='#2e9e4f' stroke-width='3'/><ellipse cx='228' cy='68' rx='8' ry='4' fill='#4caf50'/><ellipse cx='244' cy='62' rx='8' ry='4' fill='#4caf50'/><rect x='57' y='105' width='14' height='14' fill='#2a6fdb'/><polygon points='150,104 142,119 158,119' fill='#2e9e4f'/><circle cx='236' cy='112' r='7' fill='#f08c1e'/></svg>`;
 const SUNFLOWER_SHELF_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 140'><rect x='6' y='6' width='288' height='128' rx='12' fill='#3d4451'/><rect x='16' y='16' width='268' height='108' rx='4' fill='#eaf6ff'/><text x='150' y='32' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#123' font-weight='bold'>Saved drawings</text><rect x='28' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='64' y1='96' x2='64' y2='72' stroke='#2e9e4f' stroke-width='3'/><circle cx='64' cy='62' r='12' fill='#f9c22e' stroke='#d4a017' stroke-width='2'/><circle cx='64' cy='62' r='5' fill='#6b3e12'/><rect x='114' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='150' y1='96' x2='150' y2='72' stroke='#2e9e4f' stroke-width='3'/><circle cx='150' cy='62' r='12' fill='#f9c22e' stroke='#d4a017' stroke-width='2'/><circle cx='150' cy='62' r='5' fill='#6b3e12'/><rect x='200' y='40' width='72' height='60' rx='4' fill='#fff' stroke='#999' stroke-width='2'/><line x1='236' y1='96' x2='236' y2='72' stroke='#2e9e4f' stroke-width='3'/><circle cx='236' cy='62' r='12' fill='#f9c22e' stroke='#d4a017' stroke-width='2'/><circle cx='236' cy='62' r='5' fill='#6b3e12'/><path d='M64 121 C51 111 58 102 64 109 C70 102 77 111 64 121 Z' fill='#e23b2e'/><polygon points='150,104 158,112 150,120 142,112' fill='#8e44ad'/><rect x='233.5' y='104' width='5' height='16' fill='#2a6fdb'/><rect x='228' y='109.5' width='16' height='5' fill='#2a6fdb'/></svg>`;
 const FOLDER_BOARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 120'><rect x='8' y='22' width='92' height='68' rx='3' fill='#fff' stroke='#555' stroke-width='3'/><g fill='#dbe9f6' stroke='#5a7ba6' stroke-width='6'><circle cx='40' cy='60' r='10'/><circle cx='54' cy='52' r='13'/><circle cx='68' cy='60' r='10'/><rect x='40' y='58' width='28' height='12'/></g><g fill='#dbe9f6'><circle cx='40' cy='60' r='10'/><circle cx='54' cy='52' r='13'/><circle cx='68' cy='60' r='10'/><rect x='40' y='58' width='28' height='12'/></g><text x='54' y='108' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>whiteboard</text><rect x='120' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='120' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='186' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='186' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='252' y='26' width='24' height='12' rx='3' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><rect x='252' y='34' width='58' height='58' rx='4' fill='#f4d58d' stroke='#b8892b' stroke-width='2'/><circle cx='149' cy='64' r='10' fill='#d63a2f'/><rect x='205' y='54' width='20' height='20' fill='#2a6fdb'/><polygon points='281,53 270,74 292,74' fill='#2e9e4f'/><text x='215' y='108' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>folders</text></svg>`;
@@ -90,21 +91,21 @@ const draft: Omit<ContentPack, "review"> = {
   levelAdaptations: {
     STANDARD: {
       description:
-        "Every prompt is read aloud and shown with step-card, plan-board or saved-shelf pictures. Learners answer by choosing a card, sorting cards into named bins or giving each card a tag. Nothing has to be read or written by the learner and nothing is timed.",
+        "Every prompt is read aloud and shown with step-card, plan-board or saved-shelf pictures. Learners answer by choosing a card, sorting cards into named bins, giving each card a tag, or drawing 3 step cards on the drawing pad. Nothing has to be read or written by the learner and nothing is timed.",
       supports: ["read-aloud prompt audio with replay", "a picture of the cards, board or shelf on the tasks that name one"],
-      responseModes: ["selection", "manipulation"],
+      responseModes: ["selection", "manipulation", "drawing"],
     },
     SUPPORTED: {
       description:
         "The same tasks and the same prompts, with one idea given at a time: the worked example is shown again before practice, the choices are read one by one and extra thinking time is always on. Acting out or modeling an answer choice for the learner is help: it is recorded as support, never as independent work.",
       supports: ["worked example shown again before practice", "choices read aloud one at a time", "extra thinking time"],
-      responseModes: ["selection", "pointing", "manipulation"],
+      responseModes: ["selection", "pointing", "manipulation", "drawing"],
     },
     LOW_VERBAL: {
       description:
-        "Every activity has a re-authored prompt in short phrases that still asks the whole question. The learner answers by touching or pointing to a card, a tag or a bin; no spoken answer is needed and every keyed task stays a scorable selection or placement.",
+        "Every activity has a re-authored prompt in short phrases that still asks the whole question. The learner answers by touching or pointing to a card, a tag or a bin, or drawing 3 step cards on the drawing pad; no spoken answer is needed and every keyed task stays a scorable selection, placement or drawing.",
       supports: ["short-phrase prompt audio", "choices, cards and bins read aloud one at a time before answering", "touching or pointing accepted for every answer"],
-      responseModes: ["selection", "pointing", "manipulation"],
+      responseModes: ["selection", "pointing", "manipulation", "drawing"],
     },
     NON_VERBAL: {
       description:
@@ -272,6 +273,54 @@ const draft: Omit<ContentPack, "review"> = {
       },
     },
     // ── independent practice ──
+    {
+      id: "c1d-ap11-ind-03",
+      title: "Make your own hand-washing step cards",
+      skillId: "csta.depth.1.AP.11",
+      type: "draw",
+      phase: "independent_practice",
+      prompt:
+        "Your turn to make step cards for Step-Bot! After planting seeds in the class garden, the big job is: wash your hands at the sink. Draw 3 small, clear step cards in order so Step-Bot knows what to use and what to do on each card.",
+      difficulty: "core",
+      rubric: {
+        criteria: [
+          {
+            id: "clear-step-cards",
+            description: "Creates three distinct single-move step cards in working order for washing hands",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "Shows a single whole-job label or vague steps (such as 'Wash hands' or 'Get clean').",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Shows two clear cards, or three cards where one puts two moves together or skips what to use.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Shows 3 single-move step cards in working order (such as turn on tap, rub soap on hands, rinse hands under water).",
+              },
+            ],
+          },
+          INDEPENDENCE,
+        ],
+      },
+      tags: ["context:class-garden"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "After planting seeds, Step-Bot must wash hands at the sink. Make 3 small, clear step cards in order. One move on each card.",
+            responseMode: "drawing",
+            supports: ["three blank card boxes shown on the drawing pad", "prompt read aloud on request"],
+          },
+        },
+      },
+    },
     {
       id: "c1d-ap11-ind-01",
       title: "Swap the fuzzy sign card",
@@ -797,7 +846,7 @@ const draft: Omit<ContentPack, "review"> = {
         { id: "pad-one", label: "Hop onto the first pad", value: "STEPS" },
         { id: "see", label: "The frog sits on the far bank", value: "CHECK" },
         { id: "pad-two", label: "Hop onto the second pad", value: "STEPS" },
-        { id: "job", label: "The frog crosses the pond", value: "GOAL" },
+        { id: "job", label: "Help the frog cross the pond", value: "GOAL" },
         { id: "bank", label: "Hop onto the bank", value: "STEPS" },
       ],
       tags: ["context:tablet-animation"],
@@ -821,9 +870,8 @@ const draft: Omit<ContentPack, "review"> = {
       type: "drag_drop",
       phase: "summative",
       prompt:
-        "Show what you know. Make a plan before building. The program should make Step-Bot put the lid on the seed jar. Here are five cards, all mixed up. Give each card its tag: GOAL for the job, STEPS for the things Step-Bot does, and CHECK for what you will see at the end if it worked. One card does not belong on the plan: give it the tag LEAVE OUT.",
+        "Show what you know. Make a plan before building. The program should make Step-Bot put the lid on the seed jar. Here are five cards, all mixed up. Give each plan card its tag: GOAL, STEPS or CHECK. One card does not belong on the plan: give it the tag LEAVE OUT.",
       difficulty: "core",
-      assetRefs: ["img-plan-tags"],
       choices: [
         { id: "set", label: "Set the lid on top of the jar", value: "STEPS" },
         { id: "start", label: "The jar is open, with no lid on it", value: "LEAVE OUT" },
@@ -880,15 +928,91 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Make a plan first. Job: Step-Bot puts the lid on the seed jar. Five mixed-up cards. Give each card its tag: GOAL for the job, STEPS for the things Step-Bot does, CHECK for what you will see at the end. One card does not belong on the plan: give it the tag LEAVE OUT. Touch a card, then touch its tag.",
+              "Make a plan first. Job: Step-Bot puts the lid on the seed jar. Five mixed-up cards. Give each plan card its tag: GOAL, STEPS or CHECK. One card does not belong on the plan: give it LEAVE OUT. Touch a card, then touch its tag.",
             responseMode: "manipulation",
-            supports: ["each card is read aloud before it is placed", "the tags are named aloud before the learner starts"],
+            supports: ["each card is read aloud before it is placed", "the tag names are read aloud before the learner starts"],
           },
           NON_VERBAL: {
             prompt:
-              "Plan first: Step-Bot puts the lid on the seed jar. Touch a card, then touch its tag. GOAL is the job. STEPS are the things Step-Bot does. CHECK is what you will see at the end. One card does not belong on the plan: it gets LEAVE OUT.",
+              "Plan first: Step-Bot puts the lid on the seed jar. Touch a card, then touch its tag: GOAL, STEPS, CHECK or LEAVE OUT.",
             responseMode: "manipulation",
             supports: ["select-then-place: touch a card, then touch its tag", "no spoken response required"],
+          },
+        },
+      },
+    },
+    {
+      id: "c1d-ap12-summ-02",
+      title: "Show what you know: build and order the marker-stick plan",
+      skillId: "csta.depth.1.AP.12",
+      type: "drag_drop",
+      phase: "summative",
+      prompt:
+        "Show what you know. Mei wants to plan a program that makes Step-Bot put a wooden marker stick into the bean pot. Here are five mixed-up cards. Tag the plan in order from start to finish: 1 GOAL, 2 STEP 1, 3 STEP 2, 4 STEP 3 or 5 CHECK.",
+      difficulty: "core",
+      choices: [
+        { id: "step2", label: "Carry the wooden marker stick to the bean pot", value: "3 STEP 2" },
+        { id: "check", label: "The marker stick stands upright in the soil", value: "5 CHECK" },
+        { id: "step1", label: "Pick up the wooden marker stick from the tray", value: "2 STEP 1" },
+        { id: "goal", label: "Help Step-Bot mark the bean pot with a stick", value: "1 GOAL" },
+        { id: "step3", label: "Push the marker stick down into the soil", value: "4 STEP 3" },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "ordered-steps",
+            description: "Tags the three planned actions 2 STEP 1, 3 STEP 2 and 4 STEP 3 in working order",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "None of the three planned actions has its ordered step tag.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "One or two of the three actions have the right step-order tag.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Pick up is tagged 2 STEP 1, carry is tagged 3 STEP 2 and push into the soil is tagged 4 STEP 3.",
+              },
+            ],
+          },
+          {
+            id: "goal-and-check",
+            description: "Tags the overall job 1 GOAL and the expected outcome 5 CHECK",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "Neither the job card nor the end-result card has its matching tag.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "One of 1 GOAL or 5 CHECK is tagged right, and the other is swapped or missed.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "The job card is tagged 1 GOAL and the upright marker stick is tagged 5 CHECK.",
+              },
+            ],
+          },
+          INDEPENDENCE,
+        ],
+      },
+      tags: ["context:class-garden"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Mei plans a program: Step-Bot puts a marker stick in the bean pot. Five mixed-up cards. Tag the plan in order: 1 GOAL, 2 STEP 1, 3 STEP 2, 4 STEP 3 or 5 CHECK. Touch a card, then touch its tag.",
+            responseMode: "manipulation",
+            supports: ["each card is read aloud before it is placed", "the five tags are read aloud before the learner starts"],
           },
         },
       },
@@ -1123,7 +1247,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Let's try it with a whiteboard and folders, with no tablet. The whiteboard is the screen. A folder is where things are kept. I draw a cloud on the whiteboard. To SAVE, I copy my cloud onto paper, put the paper in a folder and stick my label on the front: a blue square. The paper in the folder is my data. Now I add raindrops on the whiteboard. Oh no, the whiteboard is wiped before I copy the raindrops onto my paper! Is everything gone? No. The folder still holds my cloud, with no raindrops. The cloud was saved. The raindrops were a change I did not save. Now you try one step. Three folders look the same: point to mine, the one with the blue square.",
+        "Let's try it with a whiteboard and folders, with no tablet. The whiteboard is the screen. A folder is where things are kept. I draw a cloud on the whiteboard. To SAVE, I copy my cloud onto paper, put the paper in a folder and stick my label on the front: a green triangle. The paper in the folder is my data. Now I add raindrops on the whiteboard. Oh no, the whiteboard is wiped before I copy the raindrops onto my paper! Is everything gone? No. The folder still holds my cloud, with no raindrops. The cloud was saved. The raindrops were a change I did not save. Now you try one step. Three folders look the same: point to mine, the one with the green triangle.",
       difficulty: "intro",
       assetRefs: ["img-folder-board"],
       tags: ["context:garden-journal-drawings"],
@@ -1132,7 +1256,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "No tablet. The whiteboard is the screen. A folder keeps things. I draw a cloud, copy it onto paper and put it in my folder with a blue square label. That is saving. The paper in the folder is data. I add raindrops on the whiteboard. The board is wiped before I save. The folder still has the cloud with no raindrops. Your turn: point to the folder with the blue square.",
+              "No tablet. The whiteboard is the screen. A folder keeps things. I draw a cloud, copy it onto paper and put it in my folder with a green triangle label. That is saving. The paper in the folder is data. I add raindrops on the whiteboard. The board is wiped before I save. The folder still has the cloud with no raindrops. Your turn: point to the folder with the green triangle.",
             responseMode: "pointing",
             supports: ["picture of the whiteboard and the three folders", "real folders with stickers may be used in place of the picture"],
           },
@@ -1239,6 +1363,6 @@ export const coding1DepthFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["1A-AP-11", "1A-AP-12", "1A-DA-05"],
   releaseNotes:
-    "Version 1.0.0: first lesson pack for three grade-1 skills of the coding-k12-depth graph — break a task into precise steps (1A-AP-11), plan a program before building it (1A-AP-12) and save and find information as data (1A-DA-05). 30 activities in the unit 'Step-Bot and the class garden': a full seven-phase loop per skill (two short instruction activities, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), authored LOW_VERBAL variants on every activity and nine inline-SVG assets. " +
+    "Version 1.0.0: first lesson pack for three grade-1 skills of the coding-k12-depth graph — break a task into precise steps (1A-AP-11), plan a program before building it (1A-AP-12) and save and find information as data (1A-DA-05). 32 activities in the unit 'Step-Bot and the class garden': a full seven-phase loop per skill (two short instruction activities, guided practice, independent practice including c1d-ap11-ind-03 step-card generation, two formative checks with named misconceptions, reteach, transfer, summative tasks with an independence criterion including c1d-ap12-summ-02 scored step ordering), authored LOW_VERBAL variants on every activity and nine inline-SVG assets. Round 2 also removes glosses from c1d-ap12-summ-01, clarifies c1d-ap12-trans-01 GOAL wording, aligns c1d-da05-reteach-01 with the green triangle label, and adjusts img-hand-plan GOAL placement. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

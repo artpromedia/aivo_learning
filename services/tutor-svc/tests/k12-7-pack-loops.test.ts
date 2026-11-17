@@ -293,7 +293,7 @@ describe("K12-7 — reading and writing units open on the real graph prerequisit
       ["ccss-ela.1.RF.3b", "ccss-ela.1.RF.2b"],
       ["ccss-ela.1.RF.3c", "ccss-ela.1.RF.3b"],
       ["ccss-ela.1.RF.4a", "ccss-ela.1.RF.3b"],
-      ["ccss-ela.2.RF.3a", "ccss-ela.1.RF.3c"],
+      ["ccss-ela.2.RF.3a", "ccss-ela.1.RF.2a"],
       ["ccss-ela.2.RF.3b", "ccss-ela.1.RF.3c"],
       ["ccss-writing.2.W.1.reasons-closure", "ccss-writing.1.W.1"],
       ["ccss-writing.2.L.2a", "ccss-writing.1.L.2a"],

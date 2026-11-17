@@ -16,22 +16,20 @@
  *
  * Version 2.1.0 (K12-7) completes the seven-phase loop for all five skills at
  * the four levels the math tutor declares (STANDARD, SUPPORTED, LOW_VERBAL,
- * NON_VERBAL). It only ADDS activities — each addition sits at the end of its
- * phase section under an "added in 2.1.0" comment, with ids of the form
- * `math-2-<skill>-<phase>-<nn>` (facts, pv, addsub, meas, geo) — and no 2.0.0
- * activity was changed. Two of the additions were promoted from the nova
- * draft supplement. Four more (`math-2-prereq-*`) are prerequisite probes:
- * formative checks that carry the grade-1 skill ids ccss-math.1.OA.A.1 and
- * ccss-math.1.NBT.B.2, so the planner can check the graph prerequisite of
- * 2.OA.B.2 and 2.NBT.A.1 before teaching; this pack does not teach those two
- * skills. The additions are agent-authored; the review notes are in
- * docs/curriculum/k12-7/review/math-2-fall-2026.md.
+ * NON_VERBAL), fixes the recorded 2.0.0 defects (speed wording, off-construct
+ * math-2-trans-01, spoken LOW_VERBAL on keyed items, unasked rubric criteria,
+ * and 5x5 flats in img-blocks-247), and closes the Section D evidence gaps
+ * (cube & faces, sorting every shape with 5 angles, producing a jotting and
+ * subtraction story, building H/T/O with zero, and placing a ruler at 0).
+ * Two additions were promoted from the nova draft supplement, and four
+ * (`math-2-prereq-*`) are prerequisite probes for ccss-math.1.OA.A.1 and
+ * ccss-math.1.NBT.B.2. See docs/curriculum/k12-7/review/math-2-fall-2026.md.
  */
 import type { ContentPack } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
 
 const MAKE_TEN_9_PLUS_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 100'><g stroke='#333' fill='none'><rect x='5' y='5' width='150' height='60'/><path d='M35 5v60M65 5v60M95 5v60M125 5v60M5 35h150'/><rect x='180' y='5' width='150' height='60'/><path d='M210 5v60M240 5v60M270 5v60M300 5v60M180 35h150'/></g><g fill='#63c'><circle cx='20' cy='20' r='10'/><circle cx='50' cy='20' r='10'/><circle cx='80' cy='20' r='10'/><circle cx='110' cy='20' r='10'/><circle cx='140' cy='20' r='10'/><circle cx='20' cy='50' r='10'/><circle cx='50' cy='50' r='10'/><circle cx='80' cy='50' r='10'/><circle cx='110' cy='50' r='10'/></g><g fill='#e73'><circle cx='195' cy='20' r='10'/><circle cx='225' cy='20' r='10'/><circle cx='255' cy='20' r='10'/><circle cx='285' cy='20' r='10'/><circle cx='315' cy='20' r='10'/><circle cx='195' cy='50' r='10'/></g><path d='M195 62q-25 28-50 0' stroke='#c22' stroke-width='3' fill='none'/><polygon points='145,68 156,62 152,74' fill='#c22'/></svg>`;
-const BLOCKS_247_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='65' y='30' width='50' height='50'/></g><path stroke='#963' d='M15 30v50M25 30v50M35 30v50M45 30v50M5 40h50M5 50h50M5 60h50M5 70h50M75 30v50M85 30v50M95 30v50M105 30v50M65 40h50M65 50h50M65 60h50M65 70h50'/><g fill='#f90' stroke='#963'><rect x='130' y='30' width='12' height='50'/><rect x='150' y='30' width='12' height='50'/><rect x='170' y='30' width='12' height='50'/><rect x='190' y='30' width='12' height='50'/></g><g fill='#3a7' stroke='#153'><rect x='215' y='36' width='13' height='13'/><rect x='235' y='36' width='13' height='13'/><rect x='255' y='36' width='13' height='13'/><rect x='275' y='36' width='13' height='13'/><rect x='215' y='58' width='13' height='13'/><rect x='235' y='58' width='13' height='13'/><rect x='255' y='58' width='13' height='13'/></g></svg>`;
+const BLOCKS_247_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110'><g fill='#fc6' stroke='#963'><rect x='5' y='30' width='50' height='50'/><rect x='65' y='30' width='50' height='50'/></g><path stroke='#963' stroke-width='.5' d='M10 30v50M15 30v50M20 30v50M25 30v50M30 30v50M35 30v50M40 30v50M45 30v50M50 30v50M5 35h50M5 40h50M5 45h50M5 50h50M5 55h50M5 60h50M5 65h50M5 70h50M5 75h50M70 30v50M75 30v50M80 30v50M85 30v50M90 30v50M95 30v50M100 30v50M105 30v50M110 30v50M65 35h50M65 40h50M65 45h50M65 50h50M65 55h50M65 60h50M65 65h50M65 70h50M65 75h50'/><g fill='#f90' stroke='#963'><rect x='130' y='30' width='12' height='50'/><rect x='150' y='30' width='12' height='50'/><rect x='170' y='30' width='12' height='50'/><rect x='190' y='30' width='12' height='50'/></g><g fill='#3a7' stroke='#153'><rect x='215' y='36' width='13' height='13'/><rect x='235' y='36' width='13' height='13'/><rect x='255' y='36' width='13' height='13'/><rect x='275' y='36' width='13' height='13'/><rect x='215' y='58' width='13' height='13'/><rect x='235' y='58' width='13' height='13'/><rect x='255' y='58' width='13' height='13'/></g></svg>`;
 const RULER_PENCIL_11_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='20' y='15' width='250' height='16' fill='#fd5' stroke='#a80'/><polygon points='270,15 288,23 270,31' fill='#eab'/><rect x='10' y='45' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><line x1='15' y1='38' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='290' y1='38' x2='290' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
 const RULER_CRAYON_2_TO_9_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='65' y='17' width='163' height='14' fill='#e55' stroke='#922'/><polygon points='228,17 240,24 228,31' fill='#e55' stroke='#922'/><rect x='10' y='45' width='320' height='34' fill='#eef' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><line x1='65' y1='38' x2='65' y2='45' stroke='#22c' stroke-width='2'/><line x1='240' y1='38' x2='240' y2='45' stroke='#22c' stroke-width='2'/></svg>`;
 const SHAPE_SET_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 85'><polygon points='40,8 68,29 58,63 22,63 12,29' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='120,8 146,23 146,53 120,68 94,53 94,23' fill='#39c' stroke='#036' stroke-width='2'/><rect x='170' y='13' width='50' height='50' fill='#9c3' stroke='#360' stroke-width='2'/></svg>`;
@@ -62,6 +60,11 @@ const HONEYCOMB_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 168 
 const SIDE_COUNT_SHAPES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 245 118'><polygon points='22,18 52,18 52,68 92,68 92,100 22,100' fill='#fc6' stroke='#a60' stroke-width='3'/><circle cx='22' cy='18' r='5' fill='#c22'/><g font-size='12' font-weight='bold' fill='#333' text-anchor='middle'><text x='37' y='13'>1</text><text x='61' y='47'>2</text><text x='72' y='63'>3</text><text x='101' y='88'>4</text><text x='57' y='114'>5</text><text x='12' y='63'>6</text></g><polygon points='140,30 205,18 228,86 152,102' fill='#8d8' stroke='#274' stroke-width='3'/><circle cx='140' cy='30' r='5' fill='#c22'/></svg>`;
 const SHAPES_BY_SIDE_COUNT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'><polygon points='14,72 62,64 34,14' fill='#e66' stroke='#922' stroke-width='2'/><polygon points='84,22 130,30 124,74 78,60' fill='#5bb' stroke='#166' stroke-width='2'/><polygon points='156,38 182,12 212,30 204,72 162,74' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='232,40 250,14 280,18 292,46 274,74 240,70' fill='#a8e' stroke='#539' stroke-width='2'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='37' y='94'>3</text><text x='104' y='94'>4</text><text x='183' y='94'>5</text><text x='262' y='94'>6</text></g></svg>`;
 const LOPSIDED_HEXAGON_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><polygon points='18,58 40,18 96,10 142,36 128,82 60,90' fill='#fc3' stroke='#a60' stroke-width='3'/></svg>`;
+const CUBE_FACES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 115'><polygon points='28,42 74,42 74,88 28,88' fill='#7bf' stroke='#259' stroke-width='2'/><polygon points='28,42 50,24 96,24 74,42' fill='#9df' stroke='#259' stroke-width='2'/><polygon points='74,42 96,24 96,70 74,88' fill='#59d' stroke='#259' stroke-width='2'/><path d='M116 58h24' stroke='#333' stroke-width='3'/><polygon points='140,52 152,58 140,64' fill='#333'/><g fill='#cdf' stroke='#259' stroke-width='2'><rect x='194' y='10' width='26' height='26'/><rect x='168' y='36' width='26' height='26'/><rect x='194' y='36' width='26' height='26'/><rect x='220' y='36' width='26' height='26'/><rect x='246' y='36' width='26' height='26'/><rect x='194' y='62' width='26' height='26'/></g></svg>`;
+const CUBE_VS_FLAT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 315 110'><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='52' y='16'>A</text><text x='158' y='16'>B</text><text x='262' y='16'>C</text></g><rect x='27' y='35' width='50' height='50' fill='#9c3' stroke='#360' stroke-width='2'/><polygon points='124,42 164,42 164,82 124,82' fill='#7bf' stroke='#259' stroke-width='2'/><polygon points='124,42 142,26 182,26 164,42' fill='#9df' stroke='#259' stroke-width='2'/><polygon points='164,42 182,26 182,66 164,82' fill='#59d' stroke='#259' stroke-width='2'/><polygon points='232,85 292,85 262,32' fill='#f86' stroke='#932' stroke-width='2'/></svg>`;
+const PICK_FIVE_ANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 112'><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='46' y='16'>A</text><text x='136' y='16'>B</text><text x='226' y='16'>C</text><text x='314' y='16'>D</text></g><polygon points='18,86 74,86 64,38 28,38' fill='#6bd' stroke='#258' stroke-width='2'/><polygon points='110,88 162,88 168,52 136,28 104,52' fill='#fb4' stroke='#950' stroke-width='2'/><polygon points='196,60 211,34 241,34 256,60 241,86 211,86' fill='#8d8' stroke='#273' stroke-width='2'/><polygon points='288,88 338,88 346,56 320,28 286,48' fill='#e8a' stroke='#825' stroke-width='2'/></svg>`;
+const RULER_BOOKMARK_6_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 95'><rect x='15' y='15' width='150' height='18' rx='3' fill='#d96' stroke='#742'/><circle cx='28' cy='24' r='3' fill='#fff'/><rect x='10' y='45' width='320' height='34' fill='#dfe' stroke='#333'/><path stroke='#333' d='M15 45v12M40 45v12M65 45v12M90 45v12M115 45v12M140 45v12M165 45v12M190 45v12M215 45v12M240 45v12M265 45v12M290 45v12M315 45v12'/><g font-size='9' fill='#333' text-anchor='middle'><text x='15' y='72'>0</text><text x='40' y='72'>1</text><text x='65' y='72'>2</text><text x='90' y='72'>3</text><text x='115' y='72'>4</text><text x='140' y='72'>5</text><text x='165' y='72'>6</text><text x='190' y='72'>7</text><text x='215' y='72'>8</text><text x='240' y='72'>9</text><text x='265' y='72'>10</text><text x='290' y='72'>11</text><text x='315' y='72'>12</text></g><text x='302.5' y='55' font-size='8' fill='#555' text-anchor='middle'>cm</text><line x1='15' y1='37' x2='15' y2='45' stroke='#c22' stroke-width='2'/><line x1='165' y1='37' x2='165' y2='45' stroke='#c22' stroke-width='2'/></svg>`;
+const RULER_PLACE_CARDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 150'><rect x='6' y='6' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='22' y='16' width='90' height='10' fill='#fd6' stroke='#860'/><rect x='18' y='34' width='142' height='18' fill='#dfe' stroke='#333'/><path stroke='#333' d='M22 34v7M52 34v7M82 34v7M112 34v7M142 34v7'/><text x='22' y='50' font-size='7' text-anchor='middle'>0</text><text x='52' y='50' font-size='7' text-anchor='middle'>1</text><text x='90' y='63' font-size='9' fill='#333' text-anchor='middle'>0 mark at left end</text><rect x='186' y='6' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='222' y='16' width='90' height='10' fill='#fd6' stroke='#860'/><rect x='194' y='34' width='142' height='18' fill='#dfe' stroke='#333'/><path stroke='#333' d='M198 34v7M222 34v7M252 34v7M282 34v7'/><text x='198' y='50' font-size='7' text-anchor='middle'>0</text><text x='222' y='50' font-size='7' text-anchor='middle'>1</text><text x='270' y='63' font-size='9' fill='#333' text-anchor='middle'>1 cm mark at left end</text><rect x='6' y='78' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='22' y='92' width='110' height='10' fill='#fd6' stroke='#860'/><rect x='18' y='105' width='142' height='18' fill='#dfe' stroke='#333'/><text x='90' y='135' font-size='9' fill='#333' text-anchor='middle'>Straight edge flat along strip</text><rect x='186' y='78' width='168' height='64' rx='6' fill='#faf8f2' stroke='#bbb'/><rect x='210' y='96' width='110' height='10' fill='#fd6' stroke='#860'/><g transform='rotate(-16 265 110)'><rect x='198' y='103' width='134' height='16' fill='#dfe' stroke='#333'/></g><text x='270' y='135' font-size='9' fill='#333' text-anchor='middle'>Slanted across the strip</text></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "math-2-fall-2026",
@@ -128,7 +131,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-blocks-247",
       kind: "inline_svg",
       src: BLOCKS_247_SVG,
-      alt: "Base-ten blocks showing 247: two yellow hundred flats with grid lines, four orange ten-rods, and seven green ones cubes.",
+      alt: "Base-ten blocks showing 247: two yellow hundred flats divided into 100 small squares, four orange ten-rods, and seven green ones cubes.",
     },
     {
       id: "img-ruler-pencil-11",
@@ -310,6 +313,36 @@ const draft: Omit<ContentPack, "review"> = {
       src: LOPSIDED_HEXAGON_SVG,
       alt: "One yellow shape with six straight sides of different lengths — a lopsided hexagon.",
     },
+    {
+      id: "img-cube-faces",
+      kind: "inline_svg",
+      src: CUBE_FACES_SVG,
+      alt: "A blue three-dimensional cube with an arrow pointing to its six flat square faces laid out flat.",
+    },
+    {
+      id: "img-cube-vs-flat",
+      kind: "inline_svg",
+      src: CUBE_VS_FLAT_SVG,
+      alt: "Three labeled shapes: A is a flat green shape, B is a blue three-dimensional box shape, and C is a flat coral shape.",
+    },
+    {
+      id: "img-pick-five-angles",
+      kind: "inline_svg",
+      src: PICK_FIVE_ANGLES_SVG,
+      alt: "Four closed straight-sided shapes labeled A through D in blue, gold, green, and pink.",
+    },
+    {
+      id: "img-ruler-bookmark-6",
+      kind: "inline_svg",
+      src: RULER_BOOKMARK_6_SVG,
+      alt: "A brown wooden bookmark lying above a centimetre ruler numbered 0 to 12; the bookmark starts at 0 and ends at 6.",
+    },
+    {
+      id: "img-ruler-place-cards",
+      kind: "inline_svg",
+      src: RULER_PLACE_CARDS_SVG,
+      alt: "Four picture cards showing ruler placements against a strip: 0 mark at left end, 1 cm mark at left end, straight edge flat along strip, and slanted across the strip.",
+    },
   ],
   activities: [
     // ─────────────────────────── instruction ───────────────────────────
@@ -320,7 +353,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Fast adders use the make-a-ten trick. For 9 + 6, look at the ten frame with 9 — it has exactly one empty space. Slide 1 counter over from the 6 to fill it. Now you have a full ten and 5 left over: 10 + 5 = 15. So 9 + 6 = 15, with no finger counting at all!",
+        "Making a ten is a helpful strategy for adding. For 9 + 6, look at the ten frame with 9 — it has exactly one empty space. Slide 1 counter over from the 6 to fill it. Now you have a full ten and 5 left over: 10 + 5 = 15. So 9 + 6 = 15, without having to count on one by one.",
       difficulty: "intro",
       assetRefs: ["img-make-ten-9-plus-6"],
       adaptations: {
@@ -521,6 +554,32 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-2-geo-inst-02",
+      title: "A cube is a solid shape with six square faces",
+      skillId: "ccss-math.2.G.A.1",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "Flat shapes sit on a page. A cube is a solid 3D shape, like a wooden block. Every flat outside part of a cube is called a face. A cube has 6 flat faces, and every face is a square of the same size: 1 on top, 1 on the bottom, and 4 around the sides — 6 equal square faces in all.",
+      difficulty: "intro",
+      assetRefs: ["img-cube-faces"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "A cube is a solid shape. Count the square faces: one, two, three, four, five, six.",
+            responseMode: "pointing",
+            supports: ["each square face highlights in order", "face label spoken on touch"],
+          },
+          NON_VERBAL: {
+            prompt: "Watch each square face of the cube light up as it is counted. Tap each face as it lights up.",
+            responseMode: "pointing",
+            supports: ["tap-along face highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
     // ─────────────────────────── guided practice ────────────────────────
     {
       id: "math-2-guided-01",
@@ -540,8 +599,8 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "8 plus 7. Make ten first. Say the answer.",
-            responseMode: "single_word",
+            prompt: "8 plus 7. Make ten first. Tap the answer.",
+            responseMode: "pointing",
             supports: ["ten-frame hint on request", "number choices also tappable"],
           },
         },
@@ -795,6 +854,38 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-2-geo-guided-02",
+      title: "Count the cube's faces together",
+      skillId: "ccss-math.2.G.A.1",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Look at the unfolded cube. A cube is a solid box shape made of flat square faces. Start with the four square faces in the middle strip and count the rest together. How many square faces does a cube have in all?",
+      difficulty: "intro",
+      assetRefs: ["img-cube-faces"],
+      choices: [
+        { id: "six-faces", label: "6 square faces", correct: true },
+        { id: "four-faces", label: "4 square faces", correct: false },
+        { id: "three-faces", label: "3 square faces", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Count all the flat square faces on the unfolded cube. Tap how many in all.",
+            responseMode: "pointing",
+            supports: ["two halves highlight together", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap each unfolded square face of the cube as it lights up, then tap the card that shows how many faces a cube has.",
+            responseMode: "selection",
+            supports: ["tap-each-face counting overlay", "large answer targets"],
+          },
+        },
+      },
+    },
     // ────────────────────────── formative checks ────────────────────────
     {
       id: "math-2-form-01",
@@ -802,7 +893,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-math.2.OA.B.2",
       type: "multiple_choice",
       phase: "formative_check",
-      prompt: "Quick check — no fingers if you can! What is 13 − 6?",
+      prompt: "Check — take your time. What is 13 − 6?",
       difficulty: "core",
       choices: [
         { id: "c6", label: "6", correct: false },
@@ -813,9 +904,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "13 take away 6. Say the number.",
-            responseMode: "single_word",
-            supports: ["single-number answer accepted", "repeat-prompt button"],
+            prompt: "13 take away 6. Tap the answer.",
+            responseMode: "pointing",
+            supports: ["number choices read aloud on touch", "repeat-prompt button"],
           },
         },
       },
@@ -839,11 +930,11 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "math-2-form-03",
-      title: "Check: fast fact 9 + 8",
+      title: "Check: 9 + 8",
       skillId: "ccss-math.2.OA.B.2",
       type: "voice",
       phase: "formative_check",
-      prompt: "Say the answer as quickly as you can: 9 + 8.",
+      prompt: "At your own pace, say the answer to 9 + 8.",
       expectedAnswer: "17|seventeen",
       difficulty: "core",
       adaptations: {
@@ -1521,11 +1612,11 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "math-2-ind-05",
-      title: "Speed round: 14 − 9",
+      title: "Fact practice: 14 − 9",
       skillId: "ccss-math.2.OA.B.2",
       type: "voice",
       phase: "independent_practice",
-      prompt: "One more speed round: say the answer to 14 − 9.",
+      prompt: "Your turn, at your own pace: say the answer to 14 − 9.",
       expectedAnswer: "5|five",
       difficulty: "core",
       adaptations: {
@@ -1751,32 +1842,232 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-2-geo-ind-02",
+      title: "On your own: find the cube",
+      skillId: "ccss-math.2.G.A.1",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "Flat shapes sit on a page, and a cube is a solid 3D shape with six equal square faces. Look at shapes A, B, and C. Which shape is a cube?",
+      difficulty: "core",
+      assetRefs: ["img-cube-vs-flat"],
+      choices: [
+        { id: "shape-a", label: "Shape A", correct: false },
+        { id: "shape-b", label: "Shape B", correct: true },
+        { id: "shape-c", label: "Shape C", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Find the solid cube with six square faces. Tap A, B, or C.",
+            responseMode: "pointing",
+            supports: ["shape cards read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at shapes A, B, and C. Tap the shape that is a solid cube.",
+            responseMode: "selection",
+            supports: ["shape cards show A, B, and C clearly", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-geo-ind-03",
+      title: "On your own: pick every shape with 5 angles",
+      skillId: "ccss-math.2.G.A.1",
+      type: "drag_drop",
+      phase: "independent_practice",
+      prompt:
+        "Count the angles of each shape. Sort all four shapes into the two bins: 5 angles or Not 5 angles.",
+      difficulty: "core",
+      assetRefs: ["img-pick-five-angles"],
+      choices: [
+        { id: "shape-a", label: "Shape A", value: "Not 5 angles" },
+        { id: "shape-b", label: "Shape B", value: "5 angles" },
+        { id: "shape-c", label: "Shape C", value: "Not 5 angles" },
+        { id: "shape-d", label: "Shape D", value: "5 angles" },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Count the corners of each shape. Sort into 5 angles or Not 5 angles.",
+            responseMode: "manipulation",
+            supports: ["corners mark silently when touched", "bin names read aloud"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap corners on each shape to count, then drag each shape card to 5 angles or Not 5 angles.",
+            responseMode: "manipulation",
+            supports: ["corners mark silently when touched", "snap-to-zone assistance"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-addsub-ind-03",
+      title: "On your own: write a jotting for 39 + 25",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "draw",
+      phase: "independent_practice",
+      prompt:
+        "Write or draw a jotting to solve 39 + 25. Show how you split or regroup the tens and ones, and show your final sum.",
+      difficulty: "core",
+      rubric: {
+        criteria: [
+          {
+            id: "solution-path-jotting",
+            description: "Shows a valid tens-and-ones or regrouping jotting for 39 + 25",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor: "Jotting is missing, leaves out a place, or drops the regrouped ten.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Shows partial tens-and-ones steps with a minor slip in combining parts.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Shows a clear split or make-a-ten jotting (such as 30 + 20 = 50, 9 + 5 = 14, or 40 + 24).",
+              },
+            ],
+          },
+          {
+            id: "sum-accuracy",
+            description: "Reaches the correct final sum of 64",
+            levels: [
+              {
+                score: 1,
+                label: "Emerging",
+                descriptor: "Writes a sum other than 64 (such as 54 or 514).",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Reaches 64 after revising the jotting.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Reaches 64 clearly from the jotting on the first try.",
+              },
+            ],
+          },
+        ],
+      },
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "39 plus 25. Draw or write your tens and ones steps and the total.",
+            responseMode: "drawing",
+            supports: ["tens-and-ones jotting lines on canvas", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Draw tens rods and ones cubes or write steps to show 39 + 25 and write the total.",
+            responseMode: "drawing",
+            supports: ["stampable rods and cubes on canvas", "tens-and-ones grid lines"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-pv-ind-02",
+      title: "On your own: build 504 on the chart",
+      skillId: "ccss-math.2.NBT.A.1",
+      type: "drag_drop",
+      phase: "independent_practice",
+      prompt:
+        "Build 504 on the place-value chart. Drag each group of blocks to Hundreds, Tens, Ones, or Leave in tray.",
+      difficulty: "core",
+      choices: [
+        { id: "five-flats", label: "5 hundred flats (500)", value: "Hundreds" },
+        { id: "zero-rods", label: "0 ten-rods (0)", value: "Tens" },
+        { id: "four-rods", label: "4 ten-rods (40)", value: "Leave in tray" },
+        { id: "four-cubes", label: "4 ones cubes (4)", value: "Ones" },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Build 504. Put each block card in Hundreds, Tens, Ones, or Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["chart column labels read aloud on touch", "snap-to-zone assistance"],
+          },
+          NON_VERBAL: {
+            prompt: "Build 504 by dragging each block card into Hundreds, Tens, Ones, or Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["block icons printed on each card", "snap-to-zone assistance"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-2-meas-ind-03",
+      title: "On your own: place the ruler the right way",
+      skillId: "ccss-math.2.MD.A.1",
+      type: "drag_drop",
+      phase: "independent_practice",
+      prompt:
+        "You have a centimetre ruler to measure a paper strip. Sort each placement move into Right way to place the ruler or Common mistake to avoid.",
+      difficulty: "core",
+      assetRefs: ["img-ruler-place-cards"],
+      choices: [
+        { id: "mark-zero", label: "Line up the 0 mark with the left end of the strip", value: "Right way to place the ruler" },
+        { id: "start-one", label: "Line up the 1 cm mark with the left end of the strip", value: "Common mistake to avoid" },
+        { id: "edge-flat", label: "Lay the straight edge flat along the strip to the far end", value: "Right way to place the ruler" },
+        { id: "slant-ruler", label: "Hold the ruler slanted across the middle of the strip", value: "Common mistake to avoid" },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "How do you place a ruler? Sort each card into Right way or Mistake.",
+            responseMode: "manipulation",
+            supports: ["cards read aloud on touch", "snap-to-zone assistance"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the picture on each card. Drag each card to Right way to place the ruler or Common mistake to avoid.",
+            responseMode: "manipulation",
+            supports: ["cards read aloud on touch", "snap-to-zone assistance"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── transfer ───────────────────────────
     {
       id: "math-2-trans-01",
-      title: "Pick the right measuring tool",
+      title: "Measure a bookmark by the book shelf",
       skillId: "ccss-math.2.MD.A.1",
       type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "You want to measure how long your whole bedroom is, wall to wall. Which tool is the best choice for the job?",
+        "At the classroom book shelf, Sam lines a wooden bookmark up with the 0 mark of a centimetre ruler. Read the mark where the right end stops. How long is the bookmark?",
       difficulty: "stretch",
+      assetRefs: ["img-ruler-bookmark-6"],
+      tags: ["context:book-shelf"],
       choices: [
-        { id: "tape", label: "A long measuring tape", correct: true },
-        {
-          id: "ruler",
-          label: "A 15-centimetre ruler — you would have to move it many times and might lose count",
-          correct: false,
-        },
-        { id: "cup", label: "A measuring cup — that measures liquids, not lengths", correct: false },
+        { id: "c7cm", label: "7 centimetres", correct: false },
+        { id: "c6cm", label: "6 centimetres", correct: true },
+        { id: "c6in", label: "6 inches", correct: false },
       ],
       adaptations: {
-        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Measure a whole room. Tap the best tool.",
+            prompt: "Bookmark on a centimetre ruler. Starts at zero. Tap how long it is.",
             responseMode: "pointing",
-            supports: ["tool pictures beside each choice", "one-phrase prompt audio"],
+            supports: ["length cards read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at the centimetre ruler under the bookmark. Tap the card that tells its length.",
+            responseMode: "selection",
+            supports: ["length cards read aloud on touch", "large answer targets"],
           },
         },
       },
@@ -2017,6 +2308,38 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-2-addsub-trans-02",
+      title: "Rolls at the neighborhood bakery",
+      skillId: "ccss-math.2.NBT.B.5",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "At the neighborhood bakery, Nora makes 94 bread rolls in the morning. By noon, customers buy 36 rolls. How many bread rolls are left?",
+      difficulty: "stretch",
+      tags: ["context:bakery"],
+      choices: [
+        { id: "c62", label: "62 rolls", correct: false },
+        { id: "c58", label: "58 rolls", correct: true },
+        { id: "c68", label: "68 rolls", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "94 bread rolls. 36 bought. Tap how many are left.",
+            responseMode: "pointing",
+            supports: ["one-phrase prompt audio", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Started with 94 bread rolls. 36 are bought. Tap the number that shows how many rolls are left.",
+            responseMode: "selection",
+            supports: ["the two amounts stay on screen in large print", "large answer targets"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── summative ──────────────────────────
     {
       id: "math-2-summ-01",
@@ -2055,23 +2378,23 @@ const draft: Omit<ContentPack, "review"> = {
             ],
           },
           {
-            id: "fluency",
-            description: "Works efficiently without recounting from one",
+            id: "independence",
+            description: "How much help the learner needed to find the sum",
             levels: [
               {
                 score: 1,
-                label: "Emerging",
-                descriptor: "Counts all quantities from one or stalls without a strategy.",
+                label: "With help",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
               },
               {
                 score: 2,
-                label: "Developing",
-                descriptor: "Uses a written algorithm or blocks methodically to reach the sum.",
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
               },
               {
                 score: 3,
-                label: "Secure",
-                descriptor: "Combines tens and ones quickly, self-checking with an estimate near 80.",
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
               },
             ],
           },
@@ -2127,19 +2450,23 @@ const draft: Omit<ContentPack, "review"> = {
             ],
           },
           {
-            id: "justification",
-            description: "Explains why the other shapes fail (follow-up voice turn)",
+            id: "independence",
+            description: "How much help the learner needed to identify the mystery shape",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "No explanation, or restates the answer." },
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
+              },
               {
                 score: 2,
-                label: "Developing",
-                descriptor: "Rules out one distractor by naming its failing attribute.",
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
               },
               {
                 score: 3,
-                label: "Secure",
-                descriptor: "Rules out both distractors by naming each one's failing attribute.",
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
               },
             ],
           },
@@ -2536,6 +2863,6 @@ export const math2Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-math.1.NBT.B.2",
   ],
   releaseNotes:
-    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.2.OA.B.2, ccss-math.2.NBT.A.1, ccss-math.2.NBT.B.5, ccss-math.2.MD.A.1 and ccss-math.2.G.A.1 by adding 40 activities (four of them prerequisite-probe formative checks for the grade-1 skills ccss-math.1.OA.A.1 and ccss-math.1.NBT.B.2, which this pack does not teach) and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
-    "Version 2.0.0: replaces the 6-item placeholder with a complete grade-2 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering make-a-ten fluency within 20, place value to 1000, two-digit addition and subtraction with regrouping, ruler measurement including non-zero starts, and shape identification by attributes — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
+    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.2.OA.B.2, ccss-math.2.NBT.A.1, ccss-math.2.NBT.B.5, ccss-math.2.MD.A.1 and ccss-math.2.G.A.1 (with four prerequisite-probe formative checks for the grade-1 skills ccss-math.1.OA.A.1 and ccss-math.1.NBT.B.2, which this pack does not teach), fixes the recorded 2.0.0 defects (speed wording, off-construct math-2-trans-01, spoken-number LOW_VERBAL variants on math-2-guided-01 and math-2-form-01, unasked follow-up rubric criterion on math-2-summ-02, and 5x5 hundred flats in img-blocks-247), and closes the Section D evidence gaps (cubes and six faces, picking every shape with an attribute, learner addition jotting, subtraction story transfer, building three-digit numbers on a place-value chart, and placing a ruler). Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
+    "Version 2.0.0: replaces the 6-item seed with a complete grade-2 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering make-a-ten fluency within 20, place value to 1000, two-digit addition and subtraction with regrouping, ruler measurement including non-zero starts, and shape identification by attributes — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
 });

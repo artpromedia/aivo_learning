@@ -582,8 +582,8 @@
    "file": "work-orders/reading.json",
    "byClassification": {
     "full_gap": 0,
-    "mapping_only": 74,
-    "partial_loop": 0,
+    "mapping_only": 73,
+    "partial_loop": 1,
     "loop_bound": 0
    }
   },

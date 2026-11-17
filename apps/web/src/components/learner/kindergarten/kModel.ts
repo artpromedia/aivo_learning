@@ -60,6 +60,8 @@ export interface KStep {
   bins?: KChoice[];
   /** Read-aloud is refused for this construct (e.g. letter_sounds). */
   readAloudSuppressed?: boolean;
+  /** Structured phoneme sequence for oral-blending / phoneme tasks. */
+  targetPhonemes?: string[];
 }
 
 export interface KTouch {

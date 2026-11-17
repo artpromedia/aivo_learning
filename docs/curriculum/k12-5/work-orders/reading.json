@@ -8682,7 +8682,7 @@
      "universeEntry": "u.reading.ccss.rf-1-2a",
      "skillId": "ccss.ela.1.rf.2a",
      "graphStatus": "reviewed",
-     "classification": "mapping_only",
+     "classification": "partial_loop",
      "evidence": [
       {
        "index": 0,
@@ -8696,9 +8696,11 @@
       }
      ],
      "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
+      "bound pack lacks a full planner loop: ela-2-foundations-fall-2026:no_usable_content"
      ],
-     "reviewedTeachingPacks": [],
+     "reviewedTeachingPacks": [
+      "ela-2-foundations-fall-2026"
+     ],
      "boundPackIds": [
       "ela-1-fall-2026",
       "ela-1-foundations-fall-2026",

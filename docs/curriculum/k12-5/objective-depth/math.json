@@ -5835,7 +5835,7 @@
        "voiceKeyed": 0,
        "rubric": 1,
        "freeForm": 0,
-       "activities": 9
+       "activities": 10
       }
      }
     ]
@@ -5982,11 +5982,11 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 7,
+       "choiceKeyed": 13,
        "voiceKeyed": 1,
        "rubric": 1,
        "freeForm": 0,
-       "activities": 10
+       "activities": 17
       }
      },
      {
@@ -6495,16 +6495,17 @@
        "verbal"
       ],
       "activityTypes": [
+       "drag_drop",
        "multiple_choice",
        "narration",
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 10,
+       "choiceKeyed": 11,
        "voiceKeyed": 0,
        "rubric": 2,
        "freeForm": 1,
-       "activities": 12
+       "activities": 14
       }
      },
      {
@@ -6634,16 +6635,17 @@
        "verbal"
       ],
       "activityTypes": [
+       "drag_drop",
        "multiple_choice",
        "narration",
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 10,
+       "choiceKeyed": 11,
        "voiceKeyed": 0,
        "rubric": 2,
        "freeForm": 1,
-       "activities": 12
+       "activities": 14
       }
      },
      {
@@ -6926,16 +6928,17 @@
        "verbal"
       ],
       "activityTypes": [
+       "drag_drop",
        "multiple_choice",
        "narration",
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 8,
+       "choiceKeyed": 9,
        "voiceKeyed": 1,
        "rubric": 2,
        "freeForm": 0,
-       "activities": 10
+       "activities": 12
       }
      }
     ]
@@ -7134,6 +7137,7 @@
        "verbal"
       ],
       "activityTypes": [
+       "drag_drop",
        "draw",
        "multiple_choice",
        "narration",
@@ -7141,11 +7145,11 @@
        "voice"
       ],
       "scorers": {
-       "choiceKeyed": 6,
+       "choiceKeyed": 8,
        "voiceKeyed": 0,
        "rubric": 3,
        "freeForm": 1,
-       "activities": 9
+       "activities": 13
       }
      }
     ]
@@ -7354,7 +7358,7 @@
        "voiceKeyed": 0,
        "rubric": 1,
        "freeForm": 0,
-       "activities": 12
+       "activities": 13
       }
      }
     ]
@@ -8133,7 +8137,7 @@
        "voiceKeyed": 0,
        "rubric": 1,
        "freeForm": 0,
-       "activities": 10
+       "activities": 11
       }
      }
     ]
@@ -8466,15 +8470,16 @@
        "verbal"
       ],
       "activityTypes": [
+       "draw",
        "multiple_choice",
        "narration"
       ],
       "scorers": {
-       "choiceKeyed": 12,
+       "choiceKeyed": 13,
        "voiceKeyed": 0,
-       "rubric": 2,
+       "rubric": 3,
        "freeForm": 0,
-       "activities": 15
+       "activities": 17
       }
      }
     ]

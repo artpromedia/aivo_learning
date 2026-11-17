@@ -18,6 +18,7 @@
  * the gate test in this package.
  */
 
+import { createHash } from "node:crypto";
 import type { Activity } from "@aivo/content-pack";
 import type { SessionPlan } from "@aivo/tutor-runtime";
 import type { SurfaceScoringSpec } from "@aivo/scoring";
@@ -149,9 +150,25 @@ function buildChoices(activity: Activity): TutorBeatChoice[] | undefined {
   }));
 }
 
+function shuffleChoicesByActivity(activity: Activity): NonNullable<Activity["choices"]> {
+  const raw = activity.choices ?? [];
+  if (activity.fixedOrder === true || raw.length <= 1) return [...raw];
+  const out = [...raw];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const digest = createHash("sha256")
+      .update(`${activity.id}:${i}`, "utf8")
+      .digest("hex");
+    const j = parseInt(digest.slice(0, 8), 16) % (i + 1);
+    const tmp = out[i]!;
+    out[i] = out[j]!;
+    out[j] = tmp;
+  }
+  return out;
+}
+
 function buildDragItems(activity: Activity): TutorBeatDragItem[] | undefined {
   if (!activity.choices || activity.choices.length === 0) return undefined;
-  return activity.choices.map((c) => ({
+  return shuffleChoicesByActivity(activity).map((c) => ({
     id: c.id,
     label: c.label,
     targetZone: c.value ?? c.id,
@@ -166,7 +183,11 @@ function buildDragZones(activity: Activity): TutorBeatDragZone[] | undefined {
     if (seen.has(zoneId)) continue;
     seen.set(zoneId, { id: zoneId, label: c.value ?? c.label });
   }
-  return Array.from(seen.values());
+  return Array.from(seen.values()).sort(
+    (a, b) =>
+      a.label.localeCompare(b.label, "en", { numeric: true, sensitivity: "base" }) ||
+      (a.label < b.label ? -1 : a.label > b.label ? 1 : 0),
+  );
 }
 
 function buildPairMap(activity: Activity): Record<string, string> | null {

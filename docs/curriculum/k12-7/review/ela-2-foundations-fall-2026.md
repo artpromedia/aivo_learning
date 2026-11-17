@@ -309,3 +309,36 @@ pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pac
 Exit 0: `✓ structural + publish floor clean; every checked skill binds a full loop at every declared level except the 2 intentionally unbound pair(s); no bank-prompt reuse.` Both skills show 7/7 phases and bind at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL, each opening with `prerequisite_check[ccss-ela.1.RF.3c]`. `tsc --noEmit -p .` in `packages/content-pack` exits 0; `vitest run src/__tests__/entry-points.test.ts` passes (9 of 9).
 
 Not done by this pass: nothing was registered, no ledger or fixture was regenerated, the package was not rebuilt, and no mobile or web surface was run. These changes alter the pack's content digest, so every generated file and the built package that carry the earlier digest must be regenerated at integration.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `1.0.0`, unpublished; existing activity IDs preserved):
+
+- **A11 (`unclaimedLevels`)**: declared `PRE_SYMBOLIC` unclaimed at pack level with construct reason requiring phoneme/vowel-team grapheme decoding and encoding.
+- **Section D (`2.RF.3b` full 6-vowel-team coverage: `oo`, `ou`, `ow`, `oy`, `au`, `aw`)**:
+  - `e2f-rf3b-inst-01`: teaches all six vowel teams (`oo, ou, ow, oy, au, aw`).
+  - `e2f-rf3b-ind-03` (added, `type: "multiple_choice"`, `phase: "independent_practice"`): targets `ou` in `cloud` (`img-rf3b-card-09`, new `cloud` picture).
+  - `e2f-rf3b-ind-04` (added, `type: "multiple_choice"`, `phase: "independent_practice"`): targets `au` in `sauce` (`img-rf3b-card-10`, new `sauce` picture).
+  - `e2f-rf3b-summ-02`: updated oral read-aloud sheet (`img-rf3b-read-aloud-1` and `img-rf3b-read-aloud-2`) to 8 words covering all six teams (`soon, took, pout, down, slow, boy, haul, draw`), clarifying that words `1, 2, 4 and 5` represent the two-sound `oo`/`ow` teams.
+- **Section F / Probes (`ccss-ela.1.RF.2a` long vs. short vowel probes added)**:
+  - `e2f-probe-rf2a-form-01` (added, `type: "multiple_choice"`, `phase: "formative_check"`, asset `img-probe-rf2a-01`): distinguishes long vs. short vowel in spoken-word picture triad `drum / bike / net` (no `construct:decoding` tag).
+  - `e2f-probe-rf2a-form-02` (added, `type: "match"`, `phase: "formative_check"`, asset `img-probe-rf2a-02`): sorts pictured words `cup / cake / cone / hat` into `SHORT` and `LONG` vowel bins (no `construct:decoding` tag).
+- **`sealAuthoredPack` `standards` & `releaseNotes`**: added `"RF.1.2a"` to `standards`, updated activity count (30), documented all 6 vowel teams, `1.RF.2a` + `1.RF.3c` probes, and `unclaimedLevels`, while preserving the `owner-attested:2026-11-16` wording.
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts ela2FoundationsFall2026 sage` exited 0 (confirmed `ccss-ela.2.RF.3a` opens with `prerequisite_check[ccss-ela.1.RF.2a]` and `ccss-ela.2.RF.3b` opens with `prerequisite_check[ccss-ela.1.RF.3c]`; `PRE_SYMBOLIC` derived from `unclaimedLevels`).
+- Not done: no human specialist read, no live audio or device execution.
+
+## Independent red-team pass (Round 2)
+
+Performed on 2026-11-16 by a second AI agent reviewing the Round 2 additions and edits. **This pass was also performed by an AI agent. It is not a human subject-specialist review** and does not replace human specialist verification.
+
+### Findings and fixes applied
+
+1. **`PIC.cloud` contrast & `e2f-rf3b-ind-05` (`oy` coverage, medium):** `PIC.cloud` had a white `#ffffff` fill against the `#ffffff` card background, making the cloud body faint; changed fill to `#d3d9e0`. Added `e2f-rf3b-ind-05` (`type: "multiple_choice"`, `phase: "independent_practice"`, `img-rf3b-card-11` with printed word `toys` and `["hat", "toys", "two"]` pictures) so `oy` has direct independent decoding coverage alongside `oo, ou, ow, au, aw`, bringing the pack to 30 activities.
+2. **`e2f-rf3b-form-01` vs. `e2f-rf3b-ind-05` picture reuse (low):** updated `e2f-rf3b-form-01` (`img-rf3b-card-05`) from `["toys", "two", "tooth"]` to `["toast", "two", "tooth"]` (adding `PIC.toast` / `PIC_ALT.toast`) and changed the distractor choice ID to `"toast"` (`misconception:toast:misses-the-long-oo-vowel-sound`) so the formative check no longer shares the `"toys"` picture with `e2f-rf3b-ind-05`.
+3. **Review doc accuracy (low):** corrected line above from `img-rf3b-sheet-02` to the actual asset IDs `img-rf3b-read-aloud-1` and `img-rf3b-read-aloud-2` and activity count `30`.
+4. **Verification:** rebuilt `@aivo/content-pack` and re-ran `k12:verify-pack` after fixes (recorded in pack verification run).
+

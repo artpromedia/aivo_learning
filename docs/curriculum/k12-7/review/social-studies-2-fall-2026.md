@@ -253,3 +253,31 @@ pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pac
 Exit 0. `c3.depth.2.Civ.1` and `c3.depth.2.His.2` 7/7 phases and bound at STANDARD, SUPPORTED, LOW_VERBAL and NON_VERBAL (His.2 opening with `prerequisite_check[c3.depth.1.His.1]`); `c3.depth.1.His.1: prerequisite probe (formative check only) for c3.depth.2.His.2`; "✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse."
 
 Also run, with scripts kept outside the repository: `tsc --noEmit -p packages/content-pack` (exit 0); the scoring walk described above (both social-studies packs together: 648 checks, 0 problems, no picture dropped for a checksum). Not run: any test that reads the pack through the built registry (`packages/content-pack/dist`), which the coordinator rebuilds.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `1.0.0`, unpublished; existing activity IDs preserved):
+
+- **`ss2-civ-summative-01`**: reordered job cards so consecutive items do not cluster by role.
+- **`ss2-civ-summative-02`**: replaced the crossing-guard distractor with `"The teacher, because the teacher makes plans for children in Room 12."` to test one-class vs. whole-school authority.
+- **`ss2-his2-check-02`**: replaced overlapping long-ago/today travel examples (`horses` / `ships` / `cars`) with `wooden canoes`, `handcarts`, and `motorbikes` across STANDARD, SUPPORTED, LOW_VERBAL, and NON_VERBAL variants.
+- **`releaseNotes`**: updated Round 2 summary while preserving the `owner-attested:2026-11-16` wording.
+
+### Pedagogical misconception note (C4)
+
+`c3.depth.2.His.2` (and its prerequisite probe `c3.depth.1.His.1`) now match existing chronology misconception entries in `services/tutor-svc/src/agent/pedagogy/`; `c3.depth.2.Civ.1` (civics/authority) remains uncovered because the pedagogy folder has no civics misconception entry and no new entries were synthesized.
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/social-studies-2-fall-2026.ts socialStudies2Fall2026 chrono` exited 0 (`✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.`).
+- Not done: no human specialist read, no live learner or device execution.
+
+## Independent red-team pass (Round 2)
+
+Performed on 2026-11-16 by an independent AI review pass (separate from the Round 2 authoring agent; **AI pass only, not a human subject-specialist review**).
+
+### What was checked
+
+- Re-read all Round 2 changes in `social-studies-2-fall-2026.ts` (`ss2-civ-summative-01`, `ss2-civ-summative-02`, `ss2-his2-check-02`) and every variant of those items against `social-studies-k12-depth`.
+- Confirmed `ss2-his2-check-02` uses `wooden canoes`, `handcarts`, and `motorbikes` cleanly across all four variants without repeating `horses`/`ships`/`cars`, and `ss2-civ-summative-02` cleanly contrasts single-class teacher responsibility against whole-school principal responsibility. No additional pack defects found.

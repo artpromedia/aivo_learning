@@ -938,11 +938,11 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Show what you know. Six new job cards are mixed up. Match each card to the person in charge whose job it is: the teacher, the principal, the crossing guard or the mayor.",
       choices: [
-        { id: "counting-game", label: "Teaches the children in Room 12 a new counting game", value: TEACHER, correct: true },
-        { id: "speak-for-school", label: "Speaks for the whole school when visitors come", value: PRINCIPAL, correct: true },
         { id: "hold-walkers", label: "Holds the walkers back until the road is clear", value: GUARD, correct: true },
-        { id: "help-teachers", label: "Listens to all the teachers and helps them do their jobs", value: PRINCIPAL, correct: true },
         { id: "town-library", label: "Helps decide how the town looks after its library and streets", value: MAYOR, correct: true },
+        { id: "speak-for-school", label: "Speaks for the whole school when visitors come", value: PRINCIPAL, correct: true },
+        { id: "counting-game", label: "Teaches the children in Room 12 a new counting game", value: TEACHER, correct: true },
+        { id: "help-teachers", label: "Listens to all the teachers and helps them do their jobs", value: PRINCIPAL, correct: true },
         { id: "who-is-here", label: "Keeps a list of who is here in Room 12 each morning", value: TEACHER, correct: true },
       ],
       rubric: {
@@ -989,7 +989,7 @@ const draft: Omit<ContentPack, "review"> = {
       prompt:
         "Show what you know. Willow Street School needs a plan for where every class lines up on rainy days. Who is the right person to make this plan, and why?",
       choices: [
-        { id: "a", label: "The crossing guard, because the crossing guard helps children every day.", correct: false },
+        { id: "a", label: "The teacher, because the teacher makes plans for children in Room 12.", correct: false },
         { id: "b", label: "The principal, because the principal is responsible for the whole school.", correct: true },
         { id: "c", label: "The mayor, because the mayor is the most important leader.", correct: false },
       ],
@@ -1398,7 +1398,7 @@ const draft: Omit<ContentPack, "review"> = {
         "misconception:c:everything-has-changed",
       ],
       prompt:
-        "Think about how people get from place to place. Long ago, people walked, rode horses and sailed on ships. Today, people walk, drive cars and fly in airplanes. Which of these has stayed the same from long ago to today?",
+        "Think about how people get from place to place. Long ago, people walked, paddled wooden canoes and pulled handcarts. Today, people walk, ride motorbikes and fly in airplanes. Which of these has stayed the same from long ago to today?",
       choices: [
         { id: "a", label: "People walk to places that are near.", correct: true },
         { id: "b", label: "People fly in airplanes.", correct: false },
@@ -1406,19 +1406,19 @@ const draft: Omit<ContentPack, "review"> = {
       ],
       adaptations: levels(
         variant(
-          "Think about how people get from place to place. First, long ago: people walked, rode horses and sailed on ships. Next, today: people walk, drive cars and fly in airplanes. Which of these has stayed the same from long ago to today?",
+          "Think about how people get from place to place. First, long ago: people walked, paddled wooden canoes and pulled handcarts. Next, today: people walk, ride motorbikes and fly in airplanes. Which of these has stayed the same from long ago to today?",
           "selection",
           "the long-ago list and the today list are each said again on request",
           REPEAT,
         ),
         variant(
-          "Long ago: walking, horses, ships with sails. Today: walking, cars, airplanes. Which one has stayed the same? Tap or point.",
+          "Long ago: walking, wooden canoes, handcarts. Today: walking, motorbikes, airplanes. Which one has stayed the same? Tap or point.",
           "selection",
           READ_EACH,
           POINT_OK,
         ),
         variant(
-          "Long ago people walked, rode horses and sailed on ships. Today people walk, drive cars and fly in airplanes. Which of these has stayed the same from long ago to today? Point to, look at or tap it.",
+          "Long ago people walked, paddled wooden canoes and pulled handcarts. Today people walk, ride motorbikes and fly in airplanes. Which of these has stayed the same from long ago to today? Point to, look at or tap it.",
           "selection",
           FIXED,
           GAZE,
@@ -1608,6 +1608,6 @@ export const socialStudies2Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["D2.Civ.1.K-2", "D2.His.2.K-2", "D2.His.1.K-2"],
   releaseNotes:
-    "Version 1.0.0: the first grade-2 social-studies pack. Twenty-four activities teach two grade-2 skills of social-studies-k12-depth through the whole seven-phase loop in one through-line (Willow Street School and its town): matching people in authority to their responsibilities and saying who to go to and why (c3.depth.2.Civ.1), and comparing long ago with today for school, travel and communication (c3.depth.2.His.2). Two further formative checks probe the graph prerequisite c3.depth.1.His.1 (time order) before the then-and-now lesson; that skill keeps its grade-1 id and is taught in social-studies-1-fall-2026. Every activity declares the four levels Chrono serves with authored SUPPORTED, LOW_VERBAL and NON_VERBAL variants; four activities add a PRE_SYMBOLIC facilitator routine. Fourteen generated inline-SVG pictures. " +
+    "Version 1.0.0: the first grade-2 social-studies pack. Twenty-four activities teach two grade-2 skills of social-studies-k12-depth through the whole seven-phase loop in one through-line (Willow Street School and its town): matching people in authority to their responsibilities and saying who to go to and why (c3.depth.2.Civ.1), and comparing long ago with today for school, travel and communication (c3.depth.2.His.2). Two further formative checks probe the graph prerequisite c3.depth.1.His.1 (time order) before the then-and-now lesson; that skill keeps its grade-1 id and is taught in social-studies-1-fall-2026. Round 2 added a one-class teacher distractor to ss2-civ-summative-02, reordered ss2-civ-summative-01 job cards, and replaced overlapping travel examples in ss2-his2-check-02. Every activity declares the four levels Chrono serves with authored SUPPORTED, LOW_VERBAL and NON_VERBAL variants; four activities add a PRE_SYMBOLIC facilitator routine. Fourteen generated inline-SVG pictures. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

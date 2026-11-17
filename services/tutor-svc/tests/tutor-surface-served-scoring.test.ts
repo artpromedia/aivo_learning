@@ -293,5 +293,41 @@ describe("C1: drag_drop and match authored zone labels & pair-by-pair scoring ac
     }
     assert.ok(checkedActivities > 0, "at least one drag_drop/match activity was verified across packs");
   });
+
+  it("orders dragZones naturally independent of first card and preserves deterministic dragItems", () => {
+    const planA = {
+      tutorId: "pixel",
+      learnerId: LEARNER,
+      functioningLevel: "STANDARD",
+      rationale: [],
+      activities: [
+        {
+          id: "zone-order-check",
+          title: "Order steps",
+          skillId: "csta.depth.1.AP.12",
+          type: "drag_drop",
+          prompt: "Place each card",
+          difficulty: "core",
+          choices: [
+            { id: "c3", label: "Third step", value: "3 STEP 2" },
+            { id: "c1", label: "Goal card", value: "1 GOAL" },
+            { id: "c2", label: "First step", value: "2 STEP 1" },
+          ],
+        },
+      ],
+    } as unknown as SessionPlan;
+
+    const beatsA = buildTutorSurfaceBeats(planA);
+    const taskA = beatsA.beats.find((b) => b.id === "zone-order-check-task");
+    assert.deepEqual(
+      taskA?.interaction?.dragZones?.map((z) => z.id),
+      ["1 GOAL", "2 STEP 1", "3 STEP 2"],
+    );
+    const beatsB = buildTutorSurfaceBeats(planA);
+    assert.deepEqual(
+      taskA?.interaction?.dragItems?.map((d) => d.id),
+      beatsB.beats.find((b) => b.id === "zone-order-check-task")?.interaction?.dragItems?.map((d) => d.id),
+    );
+  });
 });
 

@@ -50,24 +50,32 @@ import { sealAuthoredPack } from "../digest.js";
 // ───────────────────────────── pictures (64 × 64) ─────────────────────────────
 
 const PIC = {
+  bike: `<circle cx='14' cy='46' r='11' fill='none' stroke='#333' stroke-width='3'/><circle cx='50' cy='46' r='11' fill='none' stroke='#333' stroke-width='3'/><polyline points='14,46 28,26 44,26 50,46 28,46 14,46' fill='none' stroke='#d9534f' stroke-width='3' stroke-linejoin='round'/><line x1='24' y1='21' x2='33' y2='21' stroke='#333' stroke-width='3' stroke-linecap='round'/><polyline points='44,26 42,18 49,16' fill='none' stroke='#333' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/>`,
+  cake: `<g fill='#f4c20d'><ellipse cx='20' cy='13' rx='2.5' ry='4'/><ellipse cx='32' cy='13' rx='2.5' ry='4'/><ellipse cx='44' cy='13' rx='2.5' ry='4'/></g><g fill='#5bc0de' stroke='#333' stroke-width='1.5'><rect x='18' y='17' width='4' height='12'/><rect x='30' y='17' width='4' height='12'/><rect x='42' y='17' width='4' height='12'/></g><rect x='9' y='29' width='46' height='25' rx='3' fill='#f7b6cf' stroke='#333' stroke-width='2'/><path d='M9 32 V30 Q9 29 12 29 H52 Q55 29 55 32 V36 Q49 44 43 36 Q37 44 31 36 Q25 44 19 36 Q14 44 9 36 Z' fill='#fff' stroke='#333' stroke-width='2'/><line x1='5' y1='55' x2='59' y2='55' stroke='#333' stroke-width='3' stroke-linecap='round'/>`,
+  cloud: `<path d='M16 48 H49 a10 10 0 0 0 2 -19.8 a14 14 0 0 0 -27 -4 a11 11 0 0 0 -14 11.8 a10 10 0 0 0 6 12 Z' fill='#d3d9e0' stroke='#333' stroke-width='2.2' stroke-linejoin='round'/><g stroke='#5bc0de' stroke-width='2.5' stroke-linecap='round'><line x1='22' y1='53' x2='19' y2='60'/><line x1='33' y1='53' x2='30' y2='60'/><line x1='44' y1='53' x2='41' y2='60'/></g>`,
   clown: `<circle cx='12' cy='30' r='9' fill='#f57c00' stroke='#333' stroke-width='1.5'/><circle cx='52' cy='30' r='9' fill='#f57c00' stroke='#333' stroke-width='1.5'/><circle cx='32' cy='36' r='20' fill='#fff5e6' stroke='#333' stroke-width='2'/><polygon points='22,18 42,18 32,3' fill='#2a6fdb' stroke='#333' stroke-width='2' stroke-linejoin='round'/><circle cx='32' cy='4' r='3' fill='#f4c20d' stroke='#333' stroke-width='1'/><circle cx='24' cy='31' r='2.5' fill='#333'/><circle cx='40' cy='31' r='2.5' fill='#333'/><circle cx='32' cy='38' r='5' fill='#d9534f' stroke='#333' stroke-width='1.5'/><path d='M20 44 Q32 56 44 44' fill='none' stroke='#d9534f' stroke-width='4' stroke-linecap='round'/>`,
   coat: `<path d='M24 6 L32 14 L40 6 L52 12 L60 50 L51 52 L47 28 V60 H17 V28 L13 52 L4 50 L12 12 Z' fill='#2a6fdb' stroke='#333' stroke-width='2' stroke-linejoin='round'/><line x1='32' y1='14' x2='32' y2='60' stroke='#333' stroke-width='2'/><path d='M24 6 L28 20 L32 14 L36 20 L40 6' fill='#1b4fa0' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><g fill='#f4c20d' stroke='#333' stroke-width='1'><circle cx='36' cy='28' r='2'/><circle cx='36' cy='38' r='2'/><circle cx='36' cy='48' r='2'/></g><rect x='20' y='44' width='8' height='7' fill='none' stroke='#333' stroke-width='1.5'/>`,
   cone: `<polygon points='32,6 46,50 18,50' fill='#f57c00'/><polygon points='27.5,20 36.5,20 39.5,30 24.5,30' fill='#fff'/><polygon points='22,38 42,38 44.5,46 19.5,46' fill='#fff'/><polygon points='32,6 46,50 18,50' fill='none' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='8' y='50' width='48' height='7' rx='2' fill='#f57c00' stroke='#333' stroke-width='2'/>`,
   cook: `<circle cx='32' cy='44' r='15' fill='#c68642' stroke='#333' stroke-width='2'/><circle cx='27' cy='43' r='1.8' fill='#333'/><circle cx='37' cy='43' r='1.8' fill='#333'/><path d='M26 49 Q32 55 38 49' fill='none' stroke='#333' stroke-width='2' stroke-linecap='round'/><path d='M18 26 Q8 24 10 14 Q12 6 22 8 Q26 0 36 4 Q46 0 48 10 Q58 12 54 22 Q52 26 46 26 Z' fill='#fff' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='18' y='24' width='28' height='8' fill='#fff' stroke='#333' stroke-width='2'/>`,
   crow: `<polygon points='12,40 2,50 16,46' fill='#222'/><ellipse cx='30' cy='36' rx='20' ry='12' fill='#222' transform='rotate(-12 30 36)'/><circle cx='48' cy='22' r='9' fill='#222'/><polygon points='55,19 64,23 55,26' fill='#f0932b' stroke='#333' stroke-width='1' stroke-linejoin='round'/><circle cx='50' cy='20' r='2' fill='#fff'/><circle cx='50.5' cy='20' r='1' fill='#222'/><g stroke='#333' stroke-width='2' stroke-linecap='round'><line x1='28' y1='46' x2='26' y2='58'/><line x1='36' y1='45' x2='36' y2='58'/><line x1='22' y1='58' x2='30' y2='58'/><line x1='32' y1='58' x2='40' y2='58'/></g><path d='M18 34 Q30 26 42 34 Q30 40 18 34 Z' fill='#555'/>`,
   crown: `<polygon points='8,48 6,18 20,32 32,10 44,32 58,18 56,48' fill='#f4c20d' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='8' y='44' width='48' height='10' rx='2' fill='#e0ac00' stroke='#333' stroke-width='2'/><circle cx='32' cy='10' r='3' fill='#d9534f' stroke='#333' stroke-width='1'/><circle cx='6' cy='18' r='3' fill='#5bc0de' stroke='#333' stroke-width='1'/><circle cx='58' cy='18' r='3' fill='#5bc0de' stroke='#333' stroke-width='1'/><circle cx='20' cy='49' r='2.5' fill='#d9534f'/><circle cx='32' cy='49' r='2.5' fill='#5bc0de'/><circle cx='44' cy='49' r='2.5' fill='#d9534f'/>`,
+  cup: `<path d='M14 16 H44 L41 54 H17 Z' fill='#5bc0de' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M44 24 Q58 24 57 34 Q56 44 42 44' fill='none' stroke='#333' stroke-width='4'/><ellipse cx='29' cy='16' rx='15' ry='4' fill='#bfe9f5' stroke='#333' stroke-width='2'/>`,
+  drum: `<line x1='14' y1='8' x2='28' y2='22' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/><circle cx='29' cy='23' r='3' fill='#f4c20d' stroke='#333' stroke-width='1'/><line x1='50' y1='8' x2='36' y2='22' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/><circle cx='35' cy='23' r='3' fill='#f4c20d' stroke='#333' stroke-width='1'/><path d='M10 24 V48 A22 8 0 0 0 54 48 V24 Z' fill='#d9534f' stroke='#333' stroke-width='2'/><polyline points='11,31 20,51 32,31 44,51 53,31' fill='none' stroke='#f4c20d' stroke-width='2.5' stroke-linejoin='round'/><ellipse cx='32' cy='24' rx='22' ry='7' fill='#fffdf5' stroke='#333' stroke-width='2'/>`,
   globe: `<path d='M12 12 A24 24 0 0 0 46 46' fill='none' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/><circle cx='32' cy='26' r='19' fill='#5bc0de' stroke='#333' stroke-width='2'/><path d='M22 14 Q30 10 34 16 Q30 24 24 26 Q18 22 22 14 Z' fill='#5cb85c' stroke='#333' stroke-width='1'/><path d='M36 26 Q44 22 46 30 Q44 40 38 40 Q32 34 36 26 Z' fill='#5cb85c' stroke='#333' stroke-width='1'/><rect x='29' y='48' width='6' height='8' fill='#8a5a2b' stroke='#333' stroke-width='1.5'/><rect x='18' y='55' width='28' height='5' rx='2' fill='#8a5a2b' stroke='#333' stroke-width='1.5'/>`,
   hat: `<ellipse cx='32' cy='44' rx='28' ry='8' fill='#d2b48c' stroke='#333' stroke-width='2'/><path d='M16 44 V28 Q16 12 32 12 Q48 12 48 28 V44 Q32 50 16 44 Z' fill='#d2b48c' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M16 36 Q32 42 48 36 V43 Q32 49 16 43 Z' fill='#d9534f' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/>`,
   moon: `<path d='M40 6 A26 26 0 1 0 58 44 A22 22 0 1 1 40 6 Z' fill='#f4d35e' stroke='#333' stroke-width='2' stroke-linejoin='round'/>`,
+  net: `<line x1='36' y1='34' x2='58' y2='60' stroke='#333' stroke-width='6' stroke-linecap='round'/><line x1='36' y1='34' x2='58' y2='60' stroke='#8a5a2b' stroke-width='3' stroke-linecap='round'/><path d='M8 20 Q10 48 24 52 Q38 48 40 20 Z' fill='#eef7ff' stroke='#333' stroke-width='1.5'/><g stroke='#7f8c9a' stroke-width='1' fill='none'><path d='M14 22 Q16 42 24 50'/><path d='M24 22 V50'/><path d='M34 22 Q32 42 24 50'/><path d='M9 30 H39'/><path d='M12 40 H36'/></g><ellipse cx='24' cy='20' rx='16' ry='6' fill='#fff' stroke='#333' stroke-width='3'/>`,
   paint: `<path d='M8 30 Q24 2 40 30' fill='none' stroke='#555' stroke-width='2'/><path d='M8 28 V54 A16 5 0 0 0 40 54 V28 Z' fill='#c9ccd1' stroke='#333' stroke-width='2'/><ellipse cx='24' cy='28' rx='16' ry='5' fill='#d9534f' stroke='#333' stroke-width='2'/><path d='M10 30 Q11 46 15 40 Q17 32 20 33 Z' fill='#d9534f' stroke='#333' stroke-width='1.2' stroke-linejoin='round'/><g transform='rotate(30 50 30)'><rect x='47' y='4' width='6' height='26' rx='2' fill='#8a5a2b' stroke='#333' stroke-width='1.5'/><rect x='45' y='29' width='10' height='6' fill='#9aa3ad' stroke='#333' stroke-width='1.5'/><path d='M45 35 H55 V46 Q50 51 45 46 Z' fill='#d9534f' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/></g>`,
   pan: `<rect x='38' y='30' width='24' height='8' rx='4' fill='#333'/><circle cx='24' cy='34' r='20' fill='#555' stroke='#333' stroke-width='2'/><circle cx='24' cy='34' r='14' fill='#8a8f96'/>`,
   pants: `<path d='M16 6 H48 L52 58 H36 L32 26 L28 58 H12 Z' fill='#2a6fdb' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='16' y='6' width='32' height='7' fill='#1b4fa0' stroke='#333' stroke-width='2'/><circle cx='32' cy='9.5' r='1.6' fill='#f4c20d'/>`,
   pin: `<polygon points='30,30 34,30 32,60' fill='#c9ccd1' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><rect x='23' y='24' width='18' height='6' rx='3' fill='#b52b27' stroke='#333' stroke-width='2'/><circle cx='32' cy='15' r='11' fill='#d9534f' stroke='#333' stroke-width='2'/><circle cx='28' cy='11' r='3' fill='#fff' opacity='0.7'/>`,
+  sauce: `<path d='M10 34 Q10 56 32 56 Q54 56 54 34 Z' fill='#fff' stroke='#333' stroke-width='2'/><ellipse cx='32' cy='34' rx='22' ry='8' fill='#d93829' stroke='#333' stroke-width='2'/><path d='M40 31 L56 12' stroke='#8a5a2b' stroke-width='4' stroke-linecap='round'/><circle cx='24' cy='34' r='3' fill='#b52b27'/><circle cx='35' cy='36' r='2.5' fill='#b52b27'/>`,
   saw: `<polygon points='20,26 60,34 60,44 20,40' fill='#c9ccd1' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M20 40 l4 5 l4 -4.6 l4 5 l4 -4.6 l4 5 l4 -4.6 l4 5 l4 -4.6 l4 5 l4 -4.6' fill='#c9ccd1' stroke='#333' stroke-width='1.5' stroke-linejoin='round'/><path d='M4 22 H20 V46 H4 Q0 34 4 22 Z' fill='#8a5a2b' stroke='#333' stroke-width='2' stroke-linejoin='round'/><rect x='8' y='29' width='8' height='10' rx='3' fill='#fffdf5' stroke='#333' stroke-width='1.5'/>`,
   spoon: `<g transform='rotate(-38 32 32)'><path d='M30.5 28 L28 54 Q28 60 32 60 Q36 60 36 54 L33.5 28 Z' fill='#c9ccd1' stroke='#333' stroke-width='2' stroke-linejoin='round'/><ellipse cx='32' cy='17' rx='9.5' ry='14' fill='#c9ccd1' stroke='#333' stroke-width='2'/><path d='M27.5 11 Q25.5 17 28 23' fill='none' stroke='#fff' stroke-width='2.5' stroke-linecap='round'/></g>`,
   star: `<polygon points='32,4 39.6,22.5 59.6,24 44.3,37 49.1,56.5 32,46 14.9,56.5 19.7,37 4.4,24 24.4,22.5' fill='#f4d35e' stroke='#333' stroke-width='2' stroke-linejoin='round'/>`,
   straw: `<path d='M16 24 H44 L40 58 H20 Z' fill='#eaf6ff' stroke='#333' stroke-width='2' stroke-linejoin='round'/><path d='M18.6 38 H41.4 L39.2 57 H20.8 Z' fill='#f7b267'/><path d='M30 52 L36 16 L54 8' fill='none' stroke='#333' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/><path d='M30 52 L36 16 L54 8' fill='none' stroke='#fff' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/><path d='M30 52 L36 16 L54 8' fill='none' stroke='#d9534f' stroke-width='5' stroke-dasharray='4 5' stroke-linejoin='round'/>`,
   sun: `<g stroke='#f0932b' stroke-width='4' stroke-linecap='round'><line x1='32' y1='4' x2='32' y2='12'/><line x1='32' y1='52' x2='32' y2='60'/><line x1='4' y1='32' x2='12' y2='32'/><line x1='52' y1='32' x2='60' y2='32'/><line x1='12' y1='12' x2='18' y2='18'/><line x1='46' y1='46' x2='52' y2='52'/><line x1='12' y1='52' x2='18' y2='46'/><line x1='46' y1='18' x2='52' y2='12'/></g><circle cx='32' cy='32' r='15' fill='#ffd54a' stroke='#333' stroke-width='2'/>`,
+  toast: `<path d='M12 24 Q12 10 32 10 Q52 10 52 24 L48 54 Q32 58 16 54 Z' fill='#e6b87d' stroke='#8a5a2b' stroke-width='2.5' stroke-linejoin='round'/><rect x='24' y='26' width='16' height='14' rx='2' fill='#ffd54a' stroke='#c89600' stroke-width='1.5'/>`,
   tooth: `<path d='M14 20 Q14 8 24 10 Q32 14 40 10 Q50 8 50 20 Q50 32 44 44 Q42 56 38 56 Q35 56 34 44 Q32 36 30 44 Q29 56 26 56 Q22 56 20 44 Q14 32 14 20 Z' fill='#fff' stroke='#333' stroke-width='2.5' stroke-linejoin='round'/><path d='M22 18 Q24 14 28 16' fill='none' stroke='#9fd3e6' stroke-width='2' stroke-linecap='round'/>`,
   toys: `<circle cx='14' cy='12' r='5' fill='#a9713a' stroke='#333' stroke-width='1.5'/><circle cx='34' cy='12' r='5' fill='#a9713a' stroke='#333' stroke-width='1.5'/><circle cx='24' cy='22' r='13' fill='#a9713a' stroke='#333' stroke-width='2'/><ellipse cx='24' cy='26' rx='5' ry='4' fill='#e2c9a0'/><circle cx='19' cy='20' r='1.6' fill='#333'/><circle cx='29' cy='20' r='1.6' fill='#333'/><circle cx='24' cy='25' r='1.6' fill='#333'/><rect x='6' y='40' width='20' height='20' fill='#f0ad4e' stroke='#333' stroke-width='2'/><polygon points='16,44 21,54 11,54' fill='#fff' opacity='0.7'/><circle cx='47' cy='46' r='13' fill='#d9534f' stroke='#333' stroke-width='2'/><path d='M36 40 Q47 46 58 40' fill='none' stroke='#fff' stroke-width='3'/><path d='M36 52 Q47 46 58 52' fill='none' stroke='#fff' stroke-width='3'/>`,
   two: `<rect x='7' y='12' width='50' height='40' rx='6' fill='#fff' stroke='#333' stroke-width='2'/><text x='32' y='43' font-size='30' font-weight='bold' text-anchor='middle' fill='#1d4e79'>2</text>`,
@@ -77,24 +85,32 @@ type PicName = keyof typeof PIC;
 
 /** What each picture shows, for alt text (meanings may be named; the printed target never is). */
 const PIC_ALT: Record<PicName, string> = {
+  bike: "a bicycle",
+  cake: "a cake with candles",
+  cloud: "a gray rain cloud",
   clown: "a clown's face",
   coat: "a coat",
   cone: "an orange road cone",
   cook: "a cook in a tall white hat",
   crow: "a black crow",
   crown: "a gold crown",
+  cup: "a cup",
+  drum: "a drum with drumsticks",
   globe: "a globe on a stand",
   hat: "a hat",
   moon: "a crescent moon",
+  net: "a net on a handle",
   paint: "a can of red paint and a brush",
   pan: "a frying pan",
   pants: "a pair of pants",
   pin: "a push pin",
+  sauce: "a bowl of red tomato sauce",
   saw: "a hand saw",
   spoon: "a spoon",
   star: "a star",
   straw: "a striped drinking straw in a glass",
   sun: "the sun",
+  toast: "a slice of buttered toast",
   tooth: "a tooth",
   toys: "a teddy bear, a toy block and a ball",
   two: "the number 2",
@@ -177,6 +193,16 @@ function wordList(id: string, words: readonly string[], first = 1): Asset {
   };
 }
 
+/** Numbered pictures with no printed words (oral vowel-sound probes). */
+function pictureRow(id: string, pics: readonly PicName[]): Asset {
+  return {
+    id,
+    kind: "inline_svg",
+    src: sheet(8 + pics.length * 88, 112, pics.map((p, i) => pictureTile(8 + i * 88, p, NUMBER_TAGS[i])).join("")),
+    alt: `${pics.length} numbered pictures: ${pics.map((p, i) => `${NUMBER_TAGS[i]} ${PIC_ALT[p]}`).join(", ")}.`,
+  };
+}
+
 // ───────────────────────────── teaching diagrams ─────────────────────────────
 
 /** A notebook card: the word, a yellow box round the vowel spelling, a red silent e, and its label. */
@@ -201,10 +227,19 @@ const DOTS_SVG = sheet(
     `<rect x='226' y='14' width='196' height='88' rx='10' ${FRAME}/>${spelled(286, 66, "rob", 40, 26)}<text x='364' y='66' font-size='40' font-weight='bold' text-anchor='middle' fill='#c0392b'>e</text>${dotUnder(312)}${dotUnder(364)}`,
 );
 
-const keyTile = (x: number, team: string, words: readonly string[]): string =>
-  `<rect x='${x}' y='8' width='100' height='96' rx='10' ${FRAME}/><text x='${x + 50}' y='44' font-size='34' font-weight='bold' text-anchor='middle' fill='#c0392b'>${team}</text>` +
-  words.map((w, i) => `<text x='${x + 50}' y='${70 + i * 22}' font-size='19' text-anchor='middle' fill='#111'>${w}</text>`).join("");
-const KEY_CARD_SVG = sheet(430, 112, keyTile(6, "oo", ["zoo", "hook"]) + keyTile(112, "ow", ["town", "grow"]) + keyTile(218, "oy", ["joy"]) + keyTile(324, "aw", ["paw"]));
+const keyTile = (x: number, y: number, team: string, words: readonly string[]): string =>
+  `<rect x='${x}' y='${y}' width='134' height='94' rx='10' ${FRAME}/><text x='${x + 67}' y='${y + 34}' font-size='32' font-weight='bold' text-anchor='middle' fill='#c0392b'>${team}</text>` +
+  words.map((w, i) => `<text x='${x + 67}' y='${y + 60 + i * 22}' font-size='19' text-anchor='middle' fill='#111'>${w}</text>`).join("");
+const KEY_CARD_SVG = sheet(
+  430,
+  212,
+  keyTile(6, 8, "oo", ["zoo", "hook"]) +
+    keyTile(148, 8, "ou", ["cloud"]) +
+    keyTile(290, 8, "ow", ["town", "grow"]) +
+    keyTile(6, 110, "oy", ["joy"]) +
+    keyTile(148, 110, "au", ["sauce"]) +
+    keyTile(290, 110, "aw", ["paw"]),
+);
 
 const keyTag = (x: number, team: string, word: string): string =>
   `<rect x='${x}' y='10' width='100' height='92' rx='16' fill='#ffe58a' stroke='#333' stroke-width='2'/><circle cx='${x + 50}' cy='24' r='6' fill='#fff' stroke='#333' stroke-width='2'/>` +
@@ -265,7 +300,8 @@ const LOOP_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"] as con
 
 const RF3A = "ccss-ela.2.RF.3a";
 const RF3B = "ccss-ela.2.RF.3b";
-/** Grade-1 prerequisite of both skills: probed here with formative checks only, never taught. */
+/** Grade-1 prerequisites of 2.RF.3a / 2.RF.3b: probed here with formative checks only, never taught. */
+const PROBE_RF2A = "ccss-ela.1.RF.2a";
 const PROBE_RF3C = "ccss-ela.1.RF.3c";
 
 const SHORT = "short vowel sound";
@@ -289,6 +325,10 @@ const draft: Omit<ContentPack, "review"> = {
   defaultAdaptations: {
     extraThinkingTimeMs: 8000,
     forceSubtitles: true,
+  },
+  unclaimedLevels: {
+    PRE_SYMBOLIC:
+      "Reading regular short and long vowel patterns and vowel teams requires treating letters as symbols for sounds; pre-symbolic shared routines are unscored only.",
   },
   levelAdaptations: {
     STANDARD: {
@@ -353,20 +393,25 @@ const draft: Omit<ContentPack, "review"> = {
     wordCards("img-rf3a-cards-07", ["toast", "jam", "peas", "lime"]),
     wordCards("img-rf3a-cards-08", ["seat", "vine", "pond", "road", "sled"]),
     wordList("img-rf3a-read-aloud", ["drop", "spoke", "trail", "best"]),
-    // RF.2.3b — the vowel teams oo, ow, oy, aw
-    { id: "img-rf3b-key-card", kind: "inline_svg", src: KEY_CARD_SVG, alt: "A key card with four vowel teams and their key words: o, o with the words zoo and hook; o, w with the words town and grow; o, y with the word joy; and a, w with the word paw." },
+    // RF.2.3b — the vowel teams oo, ou, ow, oy, au, aw
+    { id: "img-rf3b-key-card", kind: "inline_svg", src: KEY_CARD_SVG, alt: "A key card with six vowel teams and their key words: o, o with the words zoo and hook; o, u with the word cloud; o, w with the words town and grow; o, y with the word joy; a, u with the word sauce; and a, w with the word paw." },
     wordAndPictures("img-rf3b-card-01", "spoon", ["sun", "spoon", "moon"]),
     wordCards("img-rf3b-cards-02", ["wood", "stool", "shook"], NUMBER_TAGS),
     wordAndPictures("img-rf3b-card-03", "crown", ["clown", "crow", "crown"]),
     wordCards("img-rf3b-cards-04", ["hood", "hoot", "loop", "noon", "foot"]),
-    wordAndPictures("img-rf3b-card-05", "tooth", ["toys", "two", "tooth"]),
+    wordAndPictures("img-rf3b-card-09", "cloud", ["clown", "cloud", "crow"]),
+    wordAndPictures("img-rf3b-card-10", "sauce", ["sun", "sauce", "saw"]),
+    wordAndPictures("img-rf3b-card-11", "toys", ["hat", "toys", "two"]),
+    wordAndPictures("img-rf3b-card-05", "tooth", ["toast", "two", "tooth"]),
     wordCards("img-rf3b-cards-06", ["bowl", "howl", "frown", "glow"]),
     { id: "img-rf3b-keys", kind: "inline_svg", src: KEYS_SVG, alt: "Four paper key tags. Two are for the team o, o: one with the key word zoo and one with the key word hook. Two are for the team o, w: one with the key word town and one with the key word grow." },
     wordAndPictures("img-rf3b-card-07", "cook", ["cook", "coat", "cone"]),
     wordAndPictures("img-rf3b-card-08", "straw", ["star", "straw", "saw"]),
-    wordList("img-rf3b-read-aloud-1", ["soon", "took", "down"], 1),
-    wordList("img-rf3b-read-aloud-2", ["slow", "boy", "draw"], 4),
-    // RF.1.3c prerequisite probes
+    wordList("img-rf3b-read-aloud-1", ["soon", "took", "pout", "down"], 1),
+    wordList("img-rf3b-read-aloud-2", ["slow", "boy", "haul", "draw"], 5),
+    // RF.1.2a and RF.1.3c prerequisite probes
+    pictureRow("img-probe-rf2a-01", ["drum", "bike", "net"]),
+    pictureRow("img-probe-rf2a-02", ["cup", "cake", "cone", "hat"]),
     pictureAndCards("img-probe-rf3c-01", "globe", ["glob", "gold", "globe"], NUMBER_TAGS),
     wordAndPictures("img-probe-rf3c-02", "paint", ["paint", "pants", "pin"]),
   ],
@@ -807,7 +852,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "A new case for the Vowel Detectives: the teams that do not say a letter's name. You know the teams ai, ea and oa. Today's four teams make brand-new sounds. Look at the key card. The team oo usually says /oo/, as in zoo. Sometimes it says the shorter sound in hook. The team ow says /ow/, as in town, or it says the long o, as in grow. The team oy says /oy/, as in joy. The team aw says /aw/, as in paw. Four teams, and two of them have two sounds.",
+        "A new case for the Vowel Detectives: the teams that do not say a letter's name. You know the teams ai, ea and oa. Today's six teams make brand-new sounds. Look at the key card. The team oo usually says /oo/, as in zoo; sometimes it says the shorter sound in hook. The team ou says /ow/, as in cloud. The team ow says /ow/, as in town, or it says the long o, as in grow. The team oy says /oy/, as in joy. The team au says /aw/, as in sauce. The team aw says /aw/, as in paw. Six teams, and two of them have two sounds.",
       difficulty: "intro",
       assetRefs: ["img-rf3b-key-card"],
       tags: ["context:vowel-detectives"],
@@ -815,12 +860,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: [...ALL_LEVELS],
         variants: {
           LOW_VERBAL: {
-            prompt: "Four new teams. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. Point to each team on the key card as it is named.",
+            prompt: "Six new teams. oo: zoo, or hook. ou: cloud. ow: town, or grow. oy: joy. au: sauce. aw: paw. Point to each team on the key card as it is named.",
             responseMode: "pointing",
             supports: ["one team named at a time, with a pause", "pointing along is the only response and nothing is scored"],
           },
           NON_VERBAL: {
-            prompt: "Look at the key card. oo: zoo, or hook. ow: town, or grow. oy: joy. aw: paw. Touch each team as it is named.",
+            prompt: "Look at the key card. oo: zoo, or hook. ou: cloud. ow: town, or grow. oy: joy. au: sauce. aw: paw. Touch each team as it is named.",
             responseMode: "pointing",
             supports: ["one team named at a time, with a pause", "no spoken response required and nothing is scored"],
           },
@@ -994,6 +1039,102 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "e2f-rf3b-ind-03",
+      title: "Your turn: read an ou word card, no hint",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "No hint this time. Look at the new word card with the team ou. Read it by yourself and find the picture that matches. No one will read the card for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-card-09"],
+      choices: [
+        { id: "clown", label: "1: a funny person at a circus", correct: false },
+        { id: "cloud", label: "2: a gray puff in the sky when it rains", correct: true },
+        { id: "crow", label: "3: a black bird", correct: false },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "No hint this time. Read the word card by yourself. Which picture matches? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "No hint this time. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3b-ind-04",
+      title: "Your turn: read an au word card, no hint",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "One more with no hint. Read the new word card with the team au by yourself and find the picture that matches. No one will read the card for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-card-10"],
+      choices: [
+        { id: "sun", label: "1: it shines in the sky in the day", correct: false },
+        { id: "sauce", label: "2: warm red topping in a bowl", correct: true },
+        { id: "saw", label: "3: a tool for cutting a board", correct: false },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "No hint this time. Read the word card by yourself. Which picture matches? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "No hint this time. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-rf3b-ind-05",
+      title: "Your turn: read an oy word card, no hint",
+      skillId: RF3B,
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "One more with no hint. Read the new word card with the team oy by yourself and find the picture that matches. No one will read the card for you.",
+      difficulty: "core",
+      assetRefs: ["img-rf3b-card-11"],
+      choices: [
+        { id: "hat", label: "1: you wear it on your head", correct: false },
+        { id: "toys", label: "2: things you play with", correct: true },
+        { id: "two", label: "3: the number after one", correct: false },
+      ],
+      tags: ["context:vowel-detectives", ...DECODE_TAGS],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "No hint this time. Read the word card by yourself. Which picture matches? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.cardNotRead],
+          },
+          NON_VERBAL: {
+            prompt: "No hint this time. Read the word card by yourself, in your head. Touch, point to or look at the picture that matches.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture, S.cardNotRead],
+          },
+        },
+      },
+    },
     // ── formative checks ──
     {
       id: "e2f-rf3b-form-01",
@@ -1005,14 +1146,14 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "core",
       assetRefs: ["img-rf3b-card-05"],
       choices: [
-        { id: "toys", label: "1: things you play with", correct: false },
+        { id: "toast", label: "1: warm brown bread for breakfast", correct: false },
         { id: "two", label: "2: the number after one", correct: false },
         { id: "tooth", label: "3: it is in your mouth and you brush it", correct: true },
       ],
       tags: [
         "context:vowel-detectives",
         ...DECODE_TAGS,
-        "misconception:toys:guesses-from-the-first-two-letters-without-reading-the-team",
+        "misconception:toast:guesses-from-the-first-two-letters-without-reading-the-team",
         "misconception:two:reads-the-team-but-not-the-two-letters-after-it",
       ],
       adaptations: {
@@ -1189,29 +1330,29 @@ const draft: Omit<ContentPack, "review"> = {
     },
     {
       id: "e2f-rf3b-summ-02",
-      title: "Read six new-team words aloud to your adult",
+      title: "Read eight new-team words aloud to your adult",
       skillId: RF3B,
       type: "voice",
       phase: "summative",
       freeForm: true,
       prompt:
-        "Reading aloud time for the new teams. The two cards show six words. Read each word aloud to your adult, one at a time, at your own speed. You may try a word again to fix it. No one will read the words for you.",
+        "Reading aloud time for the new teams. The two cards show eight words. Read each word aloud to your adult, one at a time, at your own speed. You may try a word again to fix it. No one will read the words for you.",
       difficulty: "core",
       assetRefs: ["img-rf3b-read-aloud-1", "img-rf3b-read-aloud-2"],
       rubric: {
         criteria: [
           {
             id: "words-read",
-            description: "Reads six words with the teams oo, ow, oy and aw aloud (the learner's usual speech sounds are accepted; only the reading is scored)",
+            description: "Reads eight words with the teams oo, ou, ow, oy, au and aw aloud (the learner's usual speech sounds are accepted; only the reading is scored)",
             levels: levels3(
-              "Reads two or fewer of the six words correctly.",
-              "Reads three to five of the six words correctly.",
-              "Reads all six words correctly; a first try with the team's other sound that the learner then fixes counts as correct.",
+              "Reads three or fewer of the eight words correctly.",
+              "Reads four to seven of the eight words correctly.",
+              "Reads all eight words correctly; a first try with a team's other sound that the learner then fixes counts as correct.",
             ),
           },
           {
             id: "picks-the-right-team-sound",
-            description: "On the four words whose team has two sounds (words 1 to 4), settles on the sound that makes the real word",
+            description: "On the four words whose team has two sounds (words 1, 2, 4 and 5), settles on the sound that makes the real word",
             levels: levels3(
               "Settles on the right team sound in none or one of these four words.",
               "Settles on the right team sound in two or three of these four words.",
@@ -1226,13 +1367,95 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Six words on two cards. Read one word at a time. Point to a word. Say it. You may try a word again. Your adult listens. No one reads the words for you.",
+            prompt: "Eight words on two cards. Read one word at a time. Point to a word. Say it. You may try a word again. Your adult listens. No one reads the words for you.",
             responseMode: "single_word",
             supports: [
               "one word is read at a time, with as long a wait as the learner needs",
               "the learner's usual way of saying sounds is accepted; only the reading is scored",
               "a word that is read aloud for the learner is scored as helped",
             ],
+          },
+        },
+      },
+    },
+
+    // ═══════════ ccss-ela.1.RF.2a — PREREQUISITE PROBES (formative checks only) ═══════════
+    // Grade-2 RF.3a lists ccss-ela.1.RF.2a (distinguish long from short vowel sounds in spoken
+    // single-syllable words) as a prerequisite. These two checks use picture cards only (no print
+    // target words) so the learner listens to spoken vowel sounds without reading print.
+    {
+      id: "e2f-probe-rf2a-form-01",
+      title: "Detective warm-up: which picture name has a long vowel sound?",
+      skillId: PROBE_RF2A,
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Detective warm-up with pictures only. Say the name of each numbered picture and listen to its vowel sound: 1, drum; 2, bike; 3, net. Which picture's name has a LONG vowel sound?",
+      difficulty: "core",
+      assetRefs: ["img-probe-rf2a-01"],
+      choices: [
+        { id: "drum", label: "1: drum", correct: false },
+        { id: "bike", label: "2: bike", correct: true },
+        { id: "net", label: "3: net", correct: false },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        "prerequisite-probe",
+        "misconception:drum:picks-a-word-with-a-short-u-sound",
+        "misconception:net:picks-a-word-with-a-short-e-sound",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Warm-up. Listen to each picture's name: 1, drum; 2, bike; 3, net. Which picture's name has a long vowel sound? Touch it.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed],
+          },
+          NON_VERBAL: {
+            prompt: "Warm-up. Listen to each picture's name: 1, drum; 2, bike; 3, net. Touch, point to or look at the picture whose name has a long vowel sound.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.touchPicture],
+          },
+        },
+      },
+    },
+    {
+      id: "e2f-probe-rf2a-form-02",
+      title: "Detective warm-up: sort four picture names by short or long vowel sound",
+      skillId: PROBE_RF2A,
+      type: "match",
+      phase: "formative_check",
+      prompt:
+        "One more detective warm-up with pictures only. Say the name of each numbered picture and listen to its vowel sound: 1, cup; 2, cake; 3, cone; 4, hat. Sort each picture: does its name have a SHORT vowel sound, or a LONG vowel sound?",
+      difficulty: "core",
+      assetRefs: ["img-probe-rf2a-02"],
+      choices: [
+        { id: "cup", label: "1: cup", value: SHORT },
+        { id: "cake", label: "2: cake", value: LONG },
+        { id: "cone", label: "3: cone", value: LONG },
+        { id: "hat", label: "4: hat", value: SHORT },
+      ],
+      tags: [
+        "context:vowel-detectives",
+        "prerequisite-probe",
+        "misconception:cup:sorts-short-u-as-long",
+        "misconception:cake:misses-long-a-in-a-spoken-word",
+        "misconception:cone:misses-long-o-in-a-spoken-word",
+        "misconception:hat:sorts-short-a-as-long",
+      ],
+      adaptations: {
+        functioningLevels: [...LOOP_LEVELS],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "One more warm-up. Four pictures: 1, cup; 2, cake; 3, cone; 4, hat. Sort each picture by its vowel sound: short vowel sound, or long vowel sound. Touch a picture tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed],
+          },
+          NON_VERBAL: {
+            prompt: "One more warm-up. Four pictures: 1, cup; 2, cake; 3, cone; 4, hat. Listen to each name and sort every picture: short vowel sound, or long vowel sound. Touch a picture tag, then touch its bin.",
+            responseMode: "selection",
+            supports: [S.picturesMayBeNamed, S.sortByTouch],
           },
         },
       },
@@ -1325,8 +1548,8 @@ export const ela2FoundationsFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",
-  standards: ["RF.2.3a", "RF.2.3b", "RF.1.3c"],
+  standards: ["RF.2.3a", "RF.2.3b", "RF.1.2a", "RF.1.3c"],
   releaseNotes:
-    "Version 1.0.0: first lesson pack for two grade-2 reading-foundations skills of the k12w1-reading-k-8 graph — spot the vowel sound while reading (RF.2.3a) and more vowel teams: oo, ow, oy and aw (RF.2.3b) — plus two prerequisite probes (formative checks only, new forms) for the grade-1 skill both stand on, silent e and vowel teams (RF.1.3c), which is taught in ela-1-foundations-fall-2026 and not here. 25 activities in the unit 'Vowel Detectives': a full seven-phase loop per grade-2 skill (instruction, two guided steps, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion). Target words are print inside inline-SVG cards and are never read aloud in a scored step; answers are pictures, tagged cards or sorts, with authored LOW_VERBAL and NON_VERBAL variants on every keyed activity. PRE_SYMBOLIC is not claimed for either skill. " +
+    "Version 1.0.0: first lesson pack for two grade-2 reading-foundations skills of the k12w1-reading-k-8 graph — spot the vowel sound while reading (RF.2.3a) and more vowel teams: oo, ou, ow, oy, au and aw (RF.2.3b) — plus four prerequisite probes (formative checks only, new forms) for the grade-1 skills they stand on, spoken long vs. short vowel sounds (RF.1.2a) and silent e and vowel teams (RF.1.3c), which are taught in grade-1 packs and not here. 30 activities in the unit 'Vowel Detectives': a full seven-phase loop per grade-2 skill (instruction, two guided steps, four RF.2.3a independent forms and five RF.2.3b independent forms covering oo, ou, ow, oy, au and aw, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion). Target words are print inside inline-SVG cards and are never read aloud in a scored step; answers are pictures, tagged cards or sorts, with authored LOW_VERBAL and NON_VERBAL variants on every keyed activity. PRE_SYMBOLIC is declared unclaimed in unclaimedLevels. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

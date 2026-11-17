@@ -40,11 +40,11 @@
  * ids, as new equivalent forms. They are readiness checks only; this pack
  * does not teach those two skills.
  *
- * Keyed tasks are selections, sorts and tag placements. The kindergarten
- * step renderer shows choices, cards and bins in authored order, so the key
- * sits in varied positions, cards are authored out of solution order, and
- * every sort / tag task has a tag shared by two or more cards (a
- * card-1-to-bin-1, card-2-to-bin-2 habit never solves a task).
+ * Keyed tasks are selections, sorts and tag placements. The step renderer
+ * shuffles choices per step/session and orders bins naturally (not by first
+ * card); the key sits in varied authored positions too, cards are authored
+ * out of solution order, and every sort / tag task has a tag shared by two or
+ * more cards (a card-1-to-bin-1, card-2-to-bin-2 habit never solves a task).
  *
  * Every activity declares STANDARD, SUPPORTED and LOW_VERBAL — the levels
  * the `pixel` tutor serves — with an authored LOW_VERBAL variant. The
@@ -63,7 +63,8 @@ const POSTER_NAME_TAGS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0
 const PROJECT_SNAPSHOTS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 348 130'><rect x='6' y='8' width='80' height='114' rx='8' fill='#fff' stroke='#666' stroke-width='2'/><text x='46' y='26' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#1d4e79' font-weight='bold'>1 PLAN</text><text x='46' y='46' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#555'>goal:</text><text x='46' y='62' font-family='sans-serif' font-size='9' text-anchor='middle' fill='#123'>spin, spin, spin,</text><text x='46' y='76' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#123'>then bow</text><line x1='38' y1='88' x2='38' y2='112' stroke='#333' stroke-width='3' stroke-linecap='round'/><polygon points='38,88 58,94 38,100' fill='#e23b2e'/><rect x='92' y='8' width='80' height='114' rx='8' fill='#fff' stroke='#666' stroke-width='2'/><text x='132' y='26' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#1d4e79' font-weight='bold'>2 BUILD</text><rect x='100' y='44' width='30' height='24' rx='4' fill='#3399cc'/><text x='115' y='60' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#fff'>spin</text><rect x='134' y='44' width='30' height='24' rx='4' fill='#3399cc'/><text x='149' y='60' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#fff'>bow</text><text x='132' y='100' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#1d4e79' font-weight='bold'>sequence</text><rect x='178' y='8' width='80' height='114' rx='8' fill='#fff' stroke='#666' stroke-width='2'/><text x='218' y='26' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#1d4e79' font-weight='bold'>3 TEST</text><text x='218' y='48' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#123'>one spin only</text><g stroke='#c0392b' stroke-width='4' stroke-linecap='round'><line x1='209' y1='61' x2='227' y2='79'/><line x1='227' y1='61' x2='209' y2='79'/></g><text x='218' y='104' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#c0392b' font-weight='bold'>error</text><rect x='264' y='8' width='80' height='114' rx='8' fill='#fff' stroke='#666' stroke-width='2'/><text x='304' y='26' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#1d4e79' font-weight='bold'>4 FIX</text><rect x='274' y='38' width='60' height='44' rx='6' fill='#e67e22' stroke='#a65210' stroke-width='2'/><text x='304' y='53' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#fff' font-weight='bold'>repeat 3</text><rect x='286' y='58' width='36' height='18' rx='4' fill='#3399cc'/><text x='304' y='71' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#fff'>spin</text><text x='304' y='104' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#a65210' font-weight='bold'>repeat</text></svg>`;
 const CODING_WORDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110'><rect x='8' y='8' width='88' height='94' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='52' y='28' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>sequence</text><rect x='16' y='44' width='20' height='20' rx='4' fill='#3399cc'/><text x='26' y='59' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'>1</text><rect x='42' y='44' width='20' height='20' rx='4' fill='#3399cc'/><text x='52' y='59' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'>2</text><rect x='68' y='44' width='20' height='20' rx='4' fill='#3399cc'/><text x='78' y='59' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'>3</text><text x='52' y='90' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>steps in order</text><rect x='106' y='8' width='88' height='94' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='150' y='28' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#a65210' font-weight='bold'>repeat</text><path d='M150 43 A13 13 0 1 1 137.8 51.6' fill='none' stroke='#e67e22' stroke-width='4' stroke-linecap='round'/><polygon points='139.8,44.5 132.6,50 142.9,53.4' fill='#e67e22'/><text x='150' y='90' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>do it again</text><rect x='204' y='8' width='88' height='94' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='248' y='28' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#c0392b' font-weight='bold'>error</text><g stroke='#c0392b' stroke-width='4' stroke-linecap='round'><line x1='238' y1='46' x2='258' y2='66'/><line x1='258' y1='46' x2='238' y2='66'/></g><text x='248' y='90' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>does not match</text></svg>`;
 const BRIDGE_STORY_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 128'><rect x='8' y='8' width='100' height='112' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='58' y='26' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>FIRST</text><rect x='18' y='72' width='16' height='26' fill='#b0c4de' stroke='#5a7ba6' stroke-width='2'/><rect x='82' y='72' width='16' height='26' fill='#b0c4de' stroke='#5a7ba6' stroke-width='2'/><line x1='34' y1='72' x2='82' y2='72' stroke='#555' stroke-width='3' stroke-dasharray='5,4'/><rect x='48' y='46' width='20' height='9' rx='3' fill='#e23b2e'/><circle cx='53' cy='57' r='3' fill='#333'/><circle cx='63' cy='57' r='3' fill='#333'/><text x='58' y='113' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>plan</text><rect x='115' y='8' width='100' height='112' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='165' y='26' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>NEXT</text><rect x='125' y='72' width='16' height='26' fill='#b0c4de' stroke='#5a7ba6' stroke-width='2'/><rect x='189' y='72' width='16' height='26' fill='#b0c4de' stroke='#5a7ba6' stroke-width='2'/><path d='M141 72 Q165 104 189 72' fill='none' stroke='#555' stroke-width='3'/><rect x='155' y='72' width='20' height='9' rx='3' fill='#e23b2e'/><circle cx='160' cy='83' r='3' fill='#333'/><circle cx='170' cy='83' r='3' fill='#333'/><g stroke='#c0392b' stroke-width='4' stroke-linecap='round'><line x1='157' y1='40' x2='173' y2='56'/><line x1='173' y1='40' x2='157' y2='56'/></g><text x='165' y='113' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>test: it sagged</text><rect x='222' y='8' width='100' height='112' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='272' y='26' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>LAST</text><rect x='232' y='72' width='16' height='26' fill='#b0c4de' stroke='#5a7ba6' stroke-width='2'/><rect x='296' y='72' width='16' height='26' fill='#b0c4de' stroke='#5a7ba6' stroke-width='2'/><polyline points='248,72 254,66 260,72 266,66 272,72 278,66 284,72 290,66 296,72' fill='none' stroke='#555' stroke-width='3'/><rect x='262' y='52' width='20' height='9' rx='3' fill='#e23b2e'/><circle cx='267' cy='63' r='3' fill='#333'/><circle cx='277' cy='63' r='3' fill='#333'/><path d='M264 40 l4.800000000000001 5.6000000000000005 l9.600000000000001 -11.200000000000001' fill='none' stroke='#2e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/><text x='272' y='113' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>fix: folded paper</text></svg>`;
-const PRACTICE_SECRETS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 130'><rect x='8' y='14' width='98' height='102' rx='10' fill='#eef4ff' stroke='#33699c' stroke-width='2'/><text x='57' y='36' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>Show Locker</text><path d='M47 66 v-8 a10 10 0 0 1 20 0 v8' fill='none' stroke='#8a6400' stroke-width='4'/><rect x='41' y='66' width='32' height='26' rx='4' fill='#f5b301' stroke='#8a6400' stroke-width='2'/><circle cx='57' cy='77' r='3' fill='#402f00'/><text x='57' y='108' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>pretend account</text><rect x='118' y='14' width='194' height='46' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='130' y='36' font-family='sans-serif' font-size='16' text-anchor='start' fill='#123' font-weight='bold'>zip</text><text x='130' y='53' font-family='sans-serif' font-size='10' text-anchor='start' fill='#c0392b'>short, easy to guess</text><g stroke='#c0392b' stroke-width='4' stroke-linecap='round'><line x1='282' y1='29' x2='298' y2='45'/><line x1='298' y1='29' x2='282' y2='45'/></g><rect x='118' y='70' width='194' height='46' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='130' y='91' font-family='sans-serif' font-size='13' text-anchor='start' fill='#123' font-weight='bold'>jelly-rocket-snail-drum</text><text x='130' y='108' font-family='sans-serif' font-size='10' text-anchor='start' fill='#2e7d32'>long, hard to guess</text><path d='M280 100 l4.800000000000001 5.6000000000000005 l9.600000000000001 -11.200000000000001' fill='none' stroke='#2e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
+const PRACTICE_SECRETS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 130'><rect x='8' y='14' width='98' height='102' rx='10' fill='#eef4ff' stroke='#33699c' stroke-width='2'/><text x='57' y='36' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>Show Locker</text><path d='M47 66 v-8 a10 10 0 0 1 20 0 v8' fill='none' stroke='#8a6400' stroke-width='4'/><rect x='41' y='66' width='32' height='26' rx='4' fill='#f5b301' stroke='#8a6400' stroke-width='2'/><circle cx='57' cy='77' r='3' fill='#402f00'/><text x='57' y='108' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#036'>pretend account</text><rect x='118' y='14' width='194' height='46' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='130' y='36' font-family='sans-serif' font-size='16' text-anchor='start' fill='#123' font-weight='bold'>fun</text><text x='130' y='53' font-family='sans-serif' font-size='10' text-anchor='start' fill='#c0392b'>short, easy to guess</text><g stroke='#c0392b' stroke-width='4' stroke-linecap='round'><line x1='282' y1='29' x2='298' y2='45'/><line x1='298' y1='29' x2='282' y2='45'/></g><rect x='118' y='70' width='194' height='46' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='130' y='91' font-family='sans-serif' font-size='13' text-anchor='start' fill='#123' font-weight='bold'>jelly-rocket-snail-drum</text><text x='130' y='108' font-family='sans-serif' font-size='10' text-anchor='start' fill='#2e7d32'>long, hard to guess</text><path d='M280 100 l4.800000000000001 5.6000000000000005 l9.600000000000001 -11.200000000000001' fill='none' stroke='#2e7d32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
+const PRACTICE_SIGNIN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 130'><rect x='8' y='8' width='304' height='114' rx='10' fill='#eef4ff' stroke='#33699c' stroke-width='2'/><text x='160' y='28' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>Mateo's Show Locker (pretend sign-in)</text><rect x='24' y='40' width='176' height='30' rx='6' fill='#fff' stroke='#9bb7d4' stroke-width='2'/><text x='30' y='59' font-family='sans-serif' font-size='10' fill='#555'>Practice secret:</text><rect x='118' y='46' width='76' height='18' rx='4' fill='#fffbe8' stroke='#c8a05c' stroke-width='1.5' stroke-dasharray='4,2'/><text x='156' y='59' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#8a6400' font-weight='bold'>?</text><rect x='212' y='40' width='84' height='30' rx='6' fill='#2e7d32'/><text x='254' y='59' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#fff' font-weight='bold'>Sign in</text><rect x='24' y='82' width='152' height='26' rx='6' fill='#fffbe8' stroke='#c8a05c' stroke-width='1.5'/><text x='100' y='99' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#036'>Sign out when done</text><text x='242' y='99' font-family='sans-serif' font-size='10' text-anchor='middle' fill='#555'>Never a real password</text></svg>`;
 const LOCKED_OPEN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120'><rect x='8' y='8' width='134' height='104' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><path d='M63 52 v-10 a12 12 0 0 1 24 0 v10' fill='none' stroke='#8a6400' stroke-width='5'/><rect x='55' y='52' width='40' height='32' rx='5' fill='#f5b301' stroke='#8a6400' stroke-width='2'/><circle cx='75' cy='66' r='4' fill='#402f00'/><text x='75' y='102' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#2e7d32' font-weight='bold'>stays safe</text><rect x='158' y='8' width='134' height='104' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><path d='M213 52 v-16 a12 12 0 0 1 24 0' fill='none' stroke='#8a6400' stroke-width='5' stroke-linecap='round'/><rect x='205' y='52' width='40' height='32' rx='5' fill='#f5b301' stroke='#8a6400' stroke-width='2'/><circle cx='225' cy='66' r='4' fill='#402f00'/><text x='225' y='102' font-family='sans-serif' font-size='12' text-anchor='middle' fill='#c0392b' font-weight='bold'>others could get in</text></svg>`;
 const KNOCK_PATTERNS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 322 90'><rect x='8' y='8' width='90' height='74' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='53' y='28' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>Knock 1</text><rect x='35' y='44' width='36' height='24' rx='12' fill='#cfe3f5' stroke='#33699c' stroke-width='2'/><text x='53' y='60' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#123'>tap</text><rect x='106' y='8' width='208' height='74' rx='8' fill='#fffbe8' stroke='#c8a05c' stroke-width='2'/><text x='210' y='28' font-family='sans-serif' font-size='13' text-anchor='middle' fill='#1d4e79' font-weight='bold'>Knock 2</text><rect x='112' y='44' width='36' height='24' rx='12' fill='#cfe3f5' stroke='#33699c' stroke-width='2'/><text x='130' y='60' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#123'>tap</text><rect x='152' y='44' width='36' height='24' rx='12' fill='#cfe3f5' stroke='#33699c' stroke-width='2'/><text x='170' y='60' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#123'>tap</text><rect x='192' y='44' width='36' height='24' rx='12' fill='#cfe3f5' stroke='#33699c' stroke-width='2'/><text x='210' y='60' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#123'>clap</text><rect x='232' y='44' width='36' height='24' rx='12' fill='#cfe3f5' stroke='#33699c' stroke-width='2'/><text x='250' y='60' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#123'>stomp</text><rect x='272' y='44' width='36' height='24' rx='12' fill='#cfe3f5' stroke='#33699c' stroke-width='2'/><text x='290' y='60' font-family='sans-serif' font-size='11' text-anchor='middle' fill='#123'>tap</text></svg>`;
 
@@ -178,7 +179,13 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-practice-secrets",
       kind: "inline_svg",
       src: PRACTICE_SECRETS_SVG,
-      alt: "A pretend account called Show Locker with a padlock, next to two practice secret cards. The card zip is marked with a red cross: short, easy to guess. The card jelly-rocket-snail-drum is marked with a green check: long, hard to guess.",
+      alt: "A pretend account called Show Locker with a padlock, next to two practice secret cards. The card fun is marked with a red cross: short, easy to guess. The card jelly-rocket-snail-drum is marked with a green check: long, hard to guess.",
+    },
+    {
+      id: "img-practice-signin",
+      kind: "inline_svg",
+      src: PRACTICE_SIGNIN_SVG,
+      alt: "A pretend sign-in card for Mateo's Show Locker with a dotted practice secret box showing a question mark, a green Sign in button, a Sign out when done reminder, and a note saying Never a real password.",
     },
     {
       id: "img-locked-open",
@@ -957,6 +964,71 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "c2d-ap15-summ-02",
+      title: "Show what you know: tell the error and the change",
+      skillId: "csta.depth.2.AP.15",
+      type: "multiple_choice",
+      phase: "summative",
+      prompt:
+        "Show what you know. Nadia's goal card shows: clap twice, turn around, wave. On her first test, Zip clapped twice, walked forward and waved. Then Nadia swapped the walk card for a turn card, and Zip matched her goal. Which report tells what the error was, what she changed and why?",
+      difficulty: "core",
+      choices: [
+        {
+          id: "only-change",
+          label: "I swapped in a turn card so Zip could try a new dance move.",
+          correct: false,
+        },
+        {
+          id: "error-and-fix",
+          label: "Error: Zip walked instead of turning. Change: I swapped walk for turn to match the goal.",
+          correct: true,
+        },
+        {
+          id: "wrong-word",
+          label: "Repeat: Zip clapped twice. Sequence: Zip walked, so I left the walk card in.",
+          correct: false,
+        },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "names-error-and-change",
+            description: "Identifies the test error, names the card swap and links the change to the goal",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "Picks a statement that misuses coding terms or skips the error.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Picks a statement naming a card choice without linking the fix to the test error and goal.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Picks the report naming the error (walked instead of turning), the change (swapped walk for turn) and the goal link.",
+              },
+            ],
+          },
+          INDEPENDENCE,
+        ],
+      },
+      tags: ["context:robot-dance-show"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Nadia's goal: clap twice, turn around, wave. First test: Zip walked instead of turning. Nadia swapped walk for turn to match her goal. Which report tells the error, the change and why? Listen to each report, then touch one.",
+            responseMode: "selection",
+            supports: ["each choice is read aloud one at a time before answering", "the prompt is repeated on request"],
+          },
+        },
+      },
+    },
 
     // ═══════ Readiness probe for NI.04: csta.depth.1.DA.05 (taught in coding-1-depth-fall-2026) ═══════
     // Formative checks only, under the prerequisite's true skill id; new equivalent forms.
@@ -1071,7 +1143,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Watch me choose a practice secret for my pretend Show Locker account. First one: zip. It is short, and it is my robot's name, so anyone could guess it. No. Second one: jelly-rocket-snail-drum. I check two things. Is it long? Yes, four words. Is it hard to guess? Yes, the words do not go together. I pick it, because a long, surprising secret keeps guessers out. Then I keep it private: I do not tell friends, and I do not stick it on the wall. A trusted adult, like a teacher or a grown-up who looks after me, may help me keep it safe. One more thing: this practice secret is only for our lesson. Everyone here has seen it, so it must never be anyone's real password.",
+        "Watch me choose a practice secret for my pretend Show Locker account. First one: fun. It is short, and it is an everyday word anyone might try, so anyone could guess it. No. Second one: jelly-rocket-snail-drum. I check two things. Is it long? Yes, four words. Is it hard to guess? Yes, the words do not go together. I pick it, because a long, surprising secret keeps guessers out. Then I keep it private: I do not tell friends, and I do not stick it on the wall. A trusted adult, like a teacher or a grown-up who looks after me, may help me keep it safe. One more thing: this practice secret is only for our lesson. Everyone here has seen it, so it must never be anyone's real password.",
       difficulty: "intro",
       assetRefs: ["img-practice-secrets"],
       tags: ["context:robot-dance-show"],
@@ -1080,7 +1152,7 @@ const draft: Omit<ContentPack, "review"> = {
         variants: {
           LOW_VERBAL: {
             prompt:
-              "Watch me choose a practice secret. 'zip' is short and easy to guess: no. 'jelly-rocket-snail-drum' is long and hard to guess: yes. I keep it private. A trusted adult may help me keep it safe. It is only for our lesson. Everyone here has seen it, so it is never a real password. Point to the long practice secret.",
+              "Watch me choose a practice secret. 'fun' is short and easy to guess: no. 'jelly-rocket-snail-drum' is long and hard to guess: yes. I keep it private. A trusted adult may help me keep it safe. It is only for our lesson. Everyone here has seen it, so it is never a real password. Point to the long practice secret.",
             responseMode: "pointing",
             supports: ["the two practice secret cards named one at a time", "pointing along is the only response and nothing is scored"],
           },
@@ -1364,6 +1436,98 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "c2d-ni04-summ-02",
+      title: "Show what you know: use a practice secret to sign in safely",
+      skillId: "csta.depth.2.NI.04",
+      type: "drag_drop",
+      phase: "summative",
+      prompt:
+        "Show what you know. You are testing Mateo's pretend Show Locker sign-in screen. Remember: never type or tell a real password. Mateo's fictional practice secret card is cloud-pickle-robin-star. Sort each card into the right bin: 1 Sign-in Secret, 2 Sign-in Action or 3 Leave Out.",
+      difficulty: "core",
+      assetRefs: ["img-practice-signin"],
+      choices: [
+        {
+          id: "private-action",
+          label: "Enter cloud-pickle-robin-star while classmates look away, then sign out",
+          value: "2 Sign-in Action",
+        },
+        {
+          id: "read-aloud",
+          label: "Read cloud-pickle-robin-star aloud to your table",
+          value: "3 Leave Out",
+        },
+        {
+          id: "fictional-secret",
+          label: "Use the fictional secret cloud-pickle-robin-star in the secret box",
+          value: "1 Sign-in Secret",
+        },
+        {
+          id: "weak-name",
+          label: "Type mateo123 because it is shorter",
+          value: "3 Leave Out",
+        },
+      ],
+      rubric: {
+        criteria: [
+          {
+            id: "selects-practice-secret",
+            description: "Places the strong fictional secret into the sign-in box and rejects the guessable name secret",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "Places the guessable secret in the sign-in box or omits the fictional passphrase.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Places the fictional secret in 1 Sign-in Secret but fails to reject the weak option into 3 Leave Out.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Places cloud-pickle-robin-star in 1 Sign-in Secret and mateo123 in 3 Leave Out.",
+              },
+            ],
+          },
+          {
+            id: "chooses-safe-signin-action",
+            description: "Chooses private entry and signing out while leaving public sharing out",
+            levels: [
+              {
+                score: 1,
+                label: "Not yet",
+                descriptor: "Selects reading the secret aloud as a sign-in action.",
+              },
+              {
+                score: 2,
+                label: "Developing",
+                descriptor: "Places the safe action in 2 Sign-in Action or rejects reading aloud, but not both.",
+              },
+              {
+                score: 3,
+                label: "Secure",
+                descriptor: "Places private entry and sign-out in 2 Sign-in Action and reading aloud in 3 Leave Out.",
+              },
+            ],
+          },
+          INDEPENDENCE,
+        ],
+      },
+      tags: ["context:robot-dance-show"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt:
+              "Pretend sign-in for Mateo's Show Locker. Fictional secret: cloud-pickle-robin-star. Never use a real password. Put each card in a bin: 1 Sign-in Secret, 2 Sign-in Action or 3 Leave Out. Touch a card, then touch its bin.",
+            responseMode: "manipulation",
+            supports: ["each card is read aloud before it is placed", "the three bins are named aloud before the learner starts"],
+          },
+        },
+      },
+    },
   ],
 };
 
@@ -1373,6 +1537,6 @@ export const coding2DepthFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["1A-AP-13", "1A-AP-15", "1A-NI-04", "1A-AP-12", "1A-DA-05"],
   releaseNotes:
-    "Version 1.0.0: first lesson pack for three grade-2 skills of the coding-k12-depth graph — give credit for ideas I borrow (1A-AP-13), describe how I built and improved my program (1A-AP-15) and use passwords to protect information (1A-NI-04). 34 activities in the unit 'The Robot Dance Show': a full seven-phase loop per taught skill (two short instruction activities, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative with an independence criterion), plus four short formative checks that serve only as prerequisite probes for the grade-1 skills 1A-AP-12 and 1A-DA-05 (taught in coding-1-depth-fall-2026). Authored LOW_VERBAL variants on every activity and nine inline-SVG assets. All secrets are practice secrets for a pretend account; no real password is requested. " +
+    "Version 1.0.0: first lesson pack for three grade-2 skills of the coding-k12-depth graph — give credit for ideas I borrow (1A-AP-13), describe how I built and improved my program (1A-AP-15) and use passwords to protect information (1A-NI-04). 36 activities in the unit 'The Robot Dance Show': a full seven-phase loop per taught skill (two short instruction activities, guided practice, two independent forms, two formative checks with named misconceptions, reteach, transfer, summative tasks with an independence criterion including c2d-ap15-summ-02 for bug-and-change reporting and c2d-ni04-summ-02 for pretend practice sign-in), plus four short formative checks that serve only as prerequisite probes for the grade-1 skills 1A-AP-12 and 1A-DA-05 (taught in coding-1-depth-fall-2026). Authored LOW_VERBAL variants on every activity and ten inline-SVG assets; weak secret example 'zip' replaced with 'fun'. All secrets are practice secrets for a pretend account; no real password is requested. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

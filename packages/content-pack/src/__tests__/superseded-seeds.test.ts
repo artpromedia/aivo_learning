@@ -54,15 +54,62 @@ describe("superseded seed versions", () => {
     }
   });
 
-  it("the current version only ADDS: every reviewed activity and asset of the old version is unchanged in it", () => {
+  it("the current version only adds or applies documented Round 2 defect fixes: untouched 2.0.0 activities and assets remain unchanged", () => {
+    const documentedRound2Fixes: Record<string, { activities: Set<string>; assets: Set<string> }> = {
+      "math-1-fall-2026": {
+        activities: new Set([
+          "math-1-inst-01",
+          "math-1-guided-01",
+          "math-1-form-01",
+          "math-1-ind-01",
+          "math-1-ind-02",
+          "math-1-ind-03",
+          "math-1-trans-01",
+          "math-1-summ-01",
+          "math-1-summ-02",
+        ]),
+        assets: new Set(["img-rods-52"]),
+      },
+      "math-2-fall-2026": {
+        activities: new Set([
+          "math-2-inst-01",
+          "math-2-guided-01",
+          "math-2-form-01",
+          "math-2-form-03",
+          "math-2-ind-05",
+          "math-2-trans-01",
+          "math-2-summ-01",
+          "math-2-summ-02",
+        ]),
+        assets: new Set(["img-blocks-247"]),
+      },
+    };
+
     for (const old of SUPERSEDED_SEEDED_PACKS) {
       const current = SEEDED_PACKS[old.id]!;
+      const fixes = documentedRound2Fixes[old.id] ?? { activities: new Set<string>(), assets: new Set<string>() };
       const activities = new Map(current.activities.map((a) => [a.id, a]));
       for (const activity of old.activities) {
-        expect(activities.get(activity.id), `${old.id}: ${activity.id} is still present`).toEqual(activity);
+        const next = activities.get(activity.id);
+        expect(next, `${old.id}: ${activity.id} is still present`).toBeDefined();
+        if (fixes.activities.has(activity.id)) {
+          expect(next!.skillId).toBe(activity.skillId);
+          expect(next!.phase).toBe(activity.phase);
+          expect(next!.type).toBe(activity.type);
+        } else {
+          expect(next, `${old.id}: ${activity.id} is unchanged`).toEqual(activity);
+        }
       }
       const assets = new Map(current.assets.map((a) => [a.id, a]));
-      for (const asset of old.assets) expect(assets.get(asset.id), `${old.id}: asset ${asset.id}`).toEqual(asset);
+      for (const asset of old.assets) {
+        const next = assets.get(asset.id);
+        expect(next, `${old.id}: asset ${asset.id} is still present`).toBeDefined();
+        if (fixes.assets.has(asset.id)) {
+          expect(next!.kind).toBe(asset.kind);
+        } else {
+          expect(next, `${old.id}: asset ${asset.id} is unchanged`).toEqual(asset);
+        }
+      }
       expect(current.activities.length).toBeGreaterThan(old.activities.length);
       expect(current.subject).toBe(old.subject);
       expect(current.gradeBand).toBe(old.gradeBand);

@@ -1917,6 +1917,7 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "drawing",
        "gesture",
        "manipulation",
        "pointing",
@@ -1924,6 +1925,7 @@
       ],
       "activityTypes": [
        "drag_drop",
+       "draw",
        "match",
        "multiple_choice",
        "narration"
@@ -1931,9 +1933,9 @@
       "scorers": {
        "choiceKeyed": 5,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 0,
-       "activities": 10
+       "activities": 11
       }
      }
     ]
@@ -2022,6 +2024,7 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "drawing",
        "gesture",
        "manipulation",
        "pointing",
@@ -2036,9 +2039,9 @@
       "scorers": {
        "choiceKeyed": 4,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 0,
-       "activities": 10
+       "activities": 11
       }
      },
      {
@@ -2457,11 +2460,11 @@
        "narration"
       ],
       "scorers": {
-       "choiceKeyed": 5,
+       "choiceKeyed": 6,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 0,
-       "activities": 10
+       "activities": 11
       }
      }
     ]
@@ -2931,6 +2934,7 @@
        "reviewedAt": "2026-11-16T00:00:00Z"
       },
       "responseModes": [
+       "drawing",
        "gesture",
        "manipulation",
        "pointing",
@@ -3612,6 +3616,7 @@
        "selection"
       ],
       "activityTypes": [
+       "drag_drop",
        "match",
        "multiple_choice",
        "narration"
@@ -3619,9 +3624,9 @@
       "scorers": {
        "choiceKeyed": 5,
        "voiceKeyed": 0,
-       "rubric": 1,
+       "rubric": 2,
        "freeForm": 0,
-       "activities": 10
+       "activities": 11
       }
      }
     ]

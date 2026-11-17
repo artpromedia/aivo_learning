@@ -156,6 +156,11 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null, expectUnbo
     bankPrompts.get(id).push({ key: item.itemKey, text: normText(item.prompt) });
   }
 
+  for (const level of Object.keys(pack.unclaimedLevels ?? {})) {
+    if (!def.functioningLevels.includes(level)) continue;
+    for (const skillId of checked) expected.add(`${skillId}@${level}`);
+  }
+
   const skills = {};
   for (const skillId of checked) {
     const phases = taught.get(skillId);
@@ -224,6 +229,7 @@ export async function verifyPack(pack, tutorKey, { onlySkills = null, expectUnbo
     problems,
     skills,
     prerequisiteProbes: Object.fromEntries(probes),
+    unboundCount: expected.size,
   };
 }
 
@@ -262,7 +268,7 @@ async function main() {
       console.log(`\n${result.problems.length} problem(s):`);
       for (const p of result.problems) console.log(`  ✗ ${p}`);
     } else {
-      console.log(`\n✓ structural + publish floor clean; every checked skill binds a full loop at every declared level${expectUnbound.length ? ` except the ${expectUnbound.length} intentionally unbound pair(s)` : ""}; no bank-prompt reuse.`);
+      console.log(`\n✓ structural + publish floor clean; every checked skill binds a full loop at every declared level${result.unboundCount ? ` except the ${result.unboundCount} intentionally unbound pair(s)` : ""}; no bank-prompt reuse.`);
     }
   }
   process.exit(result.ok ? 0 : 1);

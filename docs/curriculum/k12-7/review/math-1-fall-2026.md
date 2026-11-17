@@ -329,3 +329,51 @@ No added activity carries an evidence claim, and none says it covers the followi
 - `pnpm --dir packages/content-pack exec vitest run` → 30 files, 1223 tests, all pass at the last run (1193 at the first run of this pass; other agents were changing the shared tree in between, and which tests were added was not checked).
 
 Not done in this pass: no run in the product, no trial with learners, no check of the planner beyond a first plan per skill and level, no human read.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `2.1.0`, unpublished; existing activity IDs preserved; `packages/content-pack/src/seeds/superseded/math-1-fall-2026.2.0.0.ts` remains frozen):
+
+- **Fixed 2.0.0 defects (Section B)**:
+  - `math-1-inst-01`: removed speed wording (`"fast adding trick"` → `"counting-on trick"`).
+  - `math-1-summ-01` & `math-1-reteach-01`: changed `math-1-summ-01` problem from `13 − 5 = 8` to `17 − 8 = 9` so the summative uses a fresh `1.OA.A.1` fact family not repeating `math-1-reteach-01` or any other pack/bank item.
+  - `math-1-trans-01`: replaced elapsed-time transfer task with a `ccss-math.1.MD.B.3` clock-reading task (`"Reading time at the library"`, `img-clock-library-230`, `2:30` vs. `12:30` / `6:10`).
+  - `math-1-ind-01`: changed context from `"Shells at the beach"` (shared with v3 bank item) to `"Acorns on the trail"`.
+  - `math-1-guided-01`, `math-1-form-01`, `math-1-ind-01`, `math-1-summ-01`: fixed `LOW_VERBAL` variants from spoken responses (`"Say..."`) to tapping/selection responses (`"Tap..."`) matching declared `responseMode`.
+  - `math-1-ind-02` & `math-1-ind-03`: removed the worked-out answers printed in the independent-practice prompts (`"62, 72, 82"` and `"The long hand points down at the 6, so it is a half-past time. The short hand has moved past the 8."`).
+  - `math-1-summ-02`: replaced `strategy-explanation` follow-up voice-turn rubric criterion with `independence`.
+  - `img-rods-52` (`RODS_52_SVG`): fixed ten-rods from 6 segments each to 10 segments each (`9` horizontal dividers per rod).
+- **Closed Section D evidence gaps**:
+  - `ccss-math.1.OA.A.1`: added `math-1-oa-inst-02` (part-unknown box equation & comparison instruction with `img-oa-parts-compare-models`), `math-1-oa-guided-02` (compare story with `img-marbles-12-vs-7`), `math-1-oa-form-02` (box equation check), `math-1-oa-reteach-02` (vertical cube towers comparison with `img-oa-compare-stars-10-vs-4`), `math-1-oa-ind-02` (put-together unknown-part box equation), `math-1-oa-ind-03` (compare story), and `math-1-oa-trans-02` (take-apart / missing-part box equation).
+  - `ccss-math.1.NBT.B.2`: added `math-1-tens-form-02` (10 loose cubes bundle into 1 ten-rod) and `math-1-tens-ind-03` (build 29 on Tens mat / Ones mat / Leave in tray).
+  - `ccss-math.1.NBT.C.4`: added `math-1-add-form-02` (which place changed in `48 + 30 = 78` and why) and `math-1-add-ind-02` (build and join `25 + 40` on Tens mat / Ones mat / Leave in tray).
+  - `ccss-math.1.MD.B.3`: added `math-1-time-ind-02` (`"Set the clock to 4:30"` with `img-clock-set-430-zones`).
+- **`releaseNotes`**: removed `"additions only"` wording and updated summary of 2.0.0 fixes + Section D additions while preserving the `owner-attested:2026-11-16` wording.
+
+### Proposed graph wording edit for owner decision (A8 — graph not edited)
+
+- **File**: `packages/skill-graphs/src/seeds/ccss-math-1-8.ts` (line 75, skill `ccss-math.1.NBT.C.4`, field `title`):
+  - Current: `"Add within 100 using place value"`
+  - Proposed: `"Add a two-digit number and a multiple of ten"` (matches its attested `description` and both `evidenceStatements`; two-digit plus one-digit regrouping is already scoped to `ccss-math.1.NBT.C.4.regrouping`).
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/math-1-fall-2026.ts math1Fall2026 nova --skills ccss-math.1.OA.A.1,ccss-math.1.NBT.B.2,ccss-math.1.NBT.C.4,ccss-math.1.MD.B.3,ccss-math.1.G.A.2` exited 0 (`✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.`).
+- Not done: no human specialist read, no live learner or device execution.
+
+## Independent red-team pass (Round 2)
+
+**Who did this.** An independent AI red-team reviewer (separate from the Round 2 authoring agent), checking every Round 2 addition and modified 2.0.0 item against the skill graph's `evidenceStatements`, v3 bank overlap, answer leakage, drag-zone uniqueness, and SVG/variant alignment. It is **not** a human subject-specialist read.
+
+### Findings and fixes applied
+
+- `math-1-summ-01`: `14 − 9 = 5` overlapped the `(5, 9, 14)` fact family of `math-1-oa-trans-02` (`5 + □ = 14`); replaced with `17 − 8 = 9` (distractors `10`, `25`), an unused `1.OA.A.1` fact family across `math-1`, `math-2`, and the v3 bank.
+- `math-1-oa-reteach-02` & `img-oa-compare-stars-10-vs-4`: redrew as two vertical connecting-cube towers (`Ava`: 10 yellow cubes, `Sam`: 4 blue cubes) with a dashed match line at 4 so `reteach` uses a distinct representation from `math-1-oa-inst-02` and `math-1-oa-guided-02`.
+- `math-1-oa-guided-02`: added `img-marbles-12-vs-7` and attached it via `assetRefs` so `NON_VERBAL` ("12 marbles lined up above 7 marbles") has the depicted visual.
+- `math-1-tens-ind-03`: gave every drag card distinct quantities (`"2 ten-rods (20)"`, `"4 ones cubes (4)"`, `"5 ones cubes (5)"`, `"1 ten-rod (10)"`, `"3 ones cubes (3)"`) instead of interchangeable `Ten-rod A/B` and `"Extra ten-rod"`, and removed `"extra rod"` from the prompts.
+- `math-1-add-ind-02`: removed the `"4 yellow ten-rods for 40"` worked-step giveaway and `"extra ones cubes"` label/prompt leak (`"4 blue ones cubes (4)"` -> `"Leave in tray"`).
+- `math-1-time-ind-02` & `img-clock-set-430-zones`: removed the shaded yellow wedge between 4 and 5 and dashed blue ring at 6 from the SVG and `alt` text, and renamed the unused zone from `"Not used for half past"` to `"Leave in tray"`.
+- `releaseNotes`: replaced `"This content is agent-authored."` with `"Agent-authored (K12-7)."` to match `attestation-rule.mjs` verbatim.
+- Left open for human review: `math-1-tens-ind-03`, `math-1-add-ind-02`, and `math-1-time-ind-02` sit at index 2 for their skills' `independent_practice` arrays (bound on replans after the first two items in file order).
+

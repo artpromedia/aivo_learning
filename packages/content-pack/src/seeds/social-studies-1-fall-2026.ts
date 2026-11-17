@@ -160,6 +160,8 @@ const WAGON =
   "<rect x='-17' y='-6' width='30' height='12' rx='2' fill='#d9534f' stroke='#8a2f2c' stroke-width='2'/><circle cx='-10' cy='10' r='5' fill='#333'/><circle cx='7' cy='10' r='5' fill='#333'/><line x1='13' y1='0' x2='19' y2='-10' stroke='#333' stroke-width='2.5' stroke-linecap='round'/>";
 const ROLLING_PIN =
   "<rect x='-11' y='-5' width='22' height='10' rx='4' fill='#d9a066' stroke='#7a4d1e' stroke-width='2'/><rect x='-18' y='-2' width='7' height='4' rx='2' fill='#7a4d1e'/><rect x='11' y='-2' width='7' height='4' rx='2' fill='#7a4d1e'/>";
+const CAMERA =
+  "<rect x='-15' y='-9' width='30' height='20' rx='4' fill='#3b78c2' stroke='#234a7a' stroke-width='2'/><rect x='-7' y='-14' width='12' height='5' rx='2' fill='#234a7a'/><circle cx='0' cy='1' r='6.5' fill='#cfe9f7' stroke='#234a7a' stroke-width='2'/><circle cx='9' cy='-5' r='2' fill='#f2c230'/>";
 
 const COL = 46;
 /** A row of `kids` children above a row of `things` identical things. */
@@ -551,6 +553,28 @@ const ICON_SOCK = "<path d='M-8 -18 h11 v19 l11 6 a5.5 5.5 0 0 1 -3 10 h-13 a6 6
 const ICON_SHOE =
   "<path d='M-19 8 v-13 h10 l7 7 h14 a7 7 0 0 1 7 6 z' fill='#3b78c2' stroke='#234a7a' stroke-width='2'/><rect x='-19' y='8' width='38' height='5' fill='#fff' stroke='#234a7a' stroke-width='1.5'/>";
 
+// Paper boat: fold flat paper, float on tub water, blow to sail, dry on a towel.
+const ICON_BOAT_FOLD =
+  "<rect x='-17' y='-13' width='20' height='20' fill='#fff' stroke='#777' stroke-width='1.5'/><line x1='-17' y1='-13' x2='3' y2='7' stroke='#3b78c2' stroke-width='1.5' stroke-dasharray='3,2'/><polygon points='4,14 22,14 17,6 9,6' fill='#cfe9f7' stroke='#234a7a' stroke-width='1.5'/><polygon points='13,-4 10,6 16,6' fill='#fff' stroke='#234a7a' stroke-width='1.5'/>";
+const ICON_BOAT_FLOAT =
+  "<rect x='-22' y='2' width='44' height='15' rx='3' fill='#cfe9f7' stroke='#3b78c2' stroke-width='2'/><polygon points='-13,4 13,4 9,-4 -9,-4' fill='#fff' stroke='#234a7a' stroke-width='1.5'/><polygon points='0,-15 -5,-4 5,-4' fill='#fff' stroke='#234a7a' stroke-width='1.5'/>";
+const ICON_BOAT_SAIL =
+  "<rect x='-22' y='3' width='44' height='14' rx='3' fill='#cfe9f7' stroke='#3b78c2' stroke-width='2'/><polygon points='-4,5 20,5 16,-3 0,-3' fill='#fff' stroke='#234a7a' stroke-width='1.5'/><polygon points='8,-14 3,-3 13,-3' fill='#fff' stroke='#234a7a' stroke-width='1.5'/><path d='M-22 -8 h14 q3 -3 0 -5' fill='none' stroke='#5aa469' stroke-width='2' stroke-linecap='round'/><path d='M-20 -2 h10' fill='none' stroke='#5aa469' stroke-width='2' stroke-linecap='round'/>";
+const ICON_BOAT_DRY =
+  "<rect x='-22' y='3' width='44' height='14' rx='3' fill='#f4a742' stroke='#a8743a' stroke-width='2'/><line x1='-18' y1='10' x2='18' y2='10' stroke='#fff' stroke-width='1.5'/><polygon points='-13,3 13,3 9,-5 -9,-5' fill='#fff' stroke='#234a7a' stroke-width='1.5'/><polygon points='0,-16 -5,-5 5,-5' fill='#fff' stroke='#234a7a' stroke-width='1.5'/>";
+
+function looseCardsGrid(icons: readonly string[]): string {
+  const gap = 14;
+  const w = 14 + icons.length * CARD_W + (icons.length - 1) * gap + 14;
+  const cards = icons
+    .map((icon, i) => {
+      const cx = 14 + i * (CARD_W + gap);
+      return `<rect x='${cx}' y='12' width='${CARD_W}' height='${CARD_H}' rx='6' fill='#fff' stroke='${INK}' stroke-width='2'/>${at(cx + CARD_W / 2, 12 + CARD_H / 2, icon)}`;
+    })
+    .join("");
+  return svg(w, CARD_H + 24, cards);
+}
+
 const NO_TAGS = [{ kind: "none" as const }, { kind: "none" as const }, { kind: "none" as const }];
 
 /* ------------------------------------------------------------------ *
@@ -655,8 +679,8 @@ const draft: Omit<ContentPack, "review"> = {
     {
       id: "ss1-img-scooters",
       kind: "inline_svg",
-      src: countScene(4, 2, SCOOTER),
-      alt: "Four children stand in a row. Below them are two scooters.",
+      src: countScene(5, 4, SCOOTER),
+      alt: "Five children stand in a row. Below them are four scooters.",
     },
     {
       id: "ss1-img-pairing",
@@ -814,6 +838,18 @@ const draft: Omit<ContentPack, "review"> = {
       ),
       alt: "Three picture strips marked 1, 2 and 3, each with four pictures. Strip 1 shows a train on a track, then a suitcase, then a grown-up and a child together, then a table with two bowls. Strip 2 shows a suitcase, then a train on a track, then a grown-up and a child together, then a table with two bowls. Strip 3 shows the table with two bowls, then the grown-up and child, then the train, then the suitcase.",
     },
+    {
+      id: "ss1-img-cameras",
+      kind: "inline_svg",
+      src: countScene(4, 2, CAMERA),
+      alt: "Four friends stand in a row. Below them are two toy cameras.",
+    },
+    {
+      id: "ss1-img-paper-boat-cards",
+      kind: "inline_svg",
+      src: looseCardsGrid([ICON_BOAT_SAIL, ICON_BOAT_FOLD, ICON_BOAT_DRY, ICON_BOAT_FLOAT]),
+      alt: "Four mixed-up picture cards: a paper boat sailing across water with wind lines, a flat sheet of paper being folded into a boat, a paper boat resting on a dry towel, and a folded paper boat floating in a tub of water.",
+    },
   ],
   activities: [
     /* ================================================================ *
@@ -970,6 +1006,44 @@ const draft: Omit<ContentPack, "review"> = {
       ),
     },
     {
+      id: "ss1-eco-independent-03",
+      title: "Act out the choice: two toy cameras, four friends",
+      skillId: ECO,
+      type: "match",
+      phase: "independent_practice",
+      difficulty: "core",
+      assetRefs: ["ss1-img-cameras"],
+      tags: ["context:classroom", "evidence-statement:1"],
+      prompt:
+        "Act out what to do at the science table. You can act it out with puppets or toy figures, too. Four friends — Frog, Bear, Duck and Owl — want to use two toy cameras. Match each action card to the turn box where it belongs so everyone gets a turn, and put the unfair card into '4 Leave Out'.",
+      choices: [
+        { id: "pass", label: "Frog and Bear hand the two cameras to Duck and Owl", value: "2 Pass" },
+        { id: "keep", label: "Frog and Bear keep the two cameras until home time", value: "4 Leave Out" },
+        { id: "first-turn", label: "Frog and Bear use the two cameras while Duck and Owl wait", value: "1 First Turn" },
+        { id: "next-turn", label: "Duck and Owl use the two cameras while Frog and Bear watch", value: "3 Next Turn" },
+      ],
+      adaptations: levels(
+        variant(
+          "Act out what to do at the science table. There are two toy cameras and four friends: Frog, Bear, Duck and Owl. Listen to one action card at a time and match it to the box where it belongs so everyone gets a turn, or to '4 Leave Out'.",
+          "selection",
+          "one action card offered at a time; real toy figures or puppets may be used alongside",
+          "the four boxes are named aloud before each card",
+        ),
+        variant(
+          "Four friends. Two toy cameras. Act out the turns. Touch each card, then touch its box: 1 First Turn, 2 Pass, 3 Next Turn, or 4 Leave Out.",
+          "selection",
+          "the adult reads each action card aloud as it is picked up",
+          "touching the card and its box, or pointing to its box, is a complete answer",
+        ),
+        variant(
+          "Four friends want two toy cameras. The adult reads one action card at a time. Touch a card, then touch, point to or look at its box: 1 First Turn, 2 Pass, 3 Next Turn, or 4 Leave Out.",
+          "selection",
+          "a look or a point at a box is placed by the adult exactly as shown",
+          "the four boxes stay in the same places for all four cards",
+        ),
+      ),
+    },
+    {
       id: "ss1-eco-independent-01",
       title: "One fish-feeding job, three helpers",
       skillId: ECO,
@@ -1058,27 +1132,27 @@ const draft: Omit<ContentPack, "review"> = {
         "misconception:c:not-enough-means-nobody-uses-it",
       ],
       prompt:
-        "At recess, four children want to ride, and the class has two scooters. One child says, 'Whoever gets a scooter first can keep it until the bell.' What can the children do so that nobody is left out?",
+        "At recess, five children want to ride, and the class has four scooters. One child says, 'Whoever gets a scooter first can keep it until the bell.' What can the children do so that nobody is left out?",
       choices: [
-        { id: "a", label: "Two ride first, then they hand the scooters to the other two.", correct: true },
-        { id: "b", label: "The first two riders keep the scooters until the bell.", correct: false },
+        { id: "a", label: "Four ride first, then one hands a scooter to the child who waited.", correct: true },
+        { id: "b", label: "The first four riders keep the scooters until the bell.", correct: false },
         { id: "c", label: "Park the scooters so that nobody rides at all.", correct: false },
       ],
       adaptations: levels(
         variant(
-          "It is recess. There are two scooters. Four children want to ride. One child says the first riders should keep the scooters until the bell. What can the children do so that nobody is left out?",
+          "It is recess. There are four scooters. Five children want to ride. One child says the first riders should keep the scooters until the bell. What can the children do so that nobody is left out?",
           "selection",
           "the two numbers are said again before the question",
           REPEAT,
         ),
         variant(
-          "Four children. Two scooters. What can they do so nobody is left out? Tap or point.",
+          "Five children. Four scooters. What can they do so nobody is left out? Tap or point.",
           "selection",
           READ_EACH,
           POINT_OK,
         ),
         variant(
-          "Four children want to ride. There are two scooters. Which plan leaves nobody out? Point to, look at or tap the plan.",
+          "Five children want to ride. There are four scooters. Which plan leaves nobody out? Point to, look at or tap the plan.",
           "selection",
           FIXED,
           GAZE,
@@ -1784,6 +1858,44 @@ const draft: Omit<ContentPack, "review"> = {
       ),
     },
     {
+      id: "ss1-his-independent-03",
+      title: "Make and sail a paper boat: place the cards in order",
+      skillId: HIS,
+      type: "match",
+      phase: "independent_practice",
+      difficulty: "core",
+      assetRefs: ["ss1-img-paper-boat-cards"],
+      tags: ["context:school-events", "evidence-statement:1"],
+      prompt:
+        "Put the four paper-boat cards in the order the events happened. Match each card to its timeline spot: 1 First, 2 Next, 3 Then, or 4 Last.",
+      choices: [
+        { id: "sail", label: "Blow gently so the paper boat sails across the tub", value: "3 Then" },
+        { id: "fold", label: "Fold a flat sheet of paper into a boat", value: "1 First" },
+        { id: "dry", label: "Lift the boat out onto a towel to dry", value: "4 Last" },
+        { id: "float", label: "Set the folded boat on the water in the tub", value: "2 Next" },
+      ],
+      adaptations: levels(
+        variant(
+          "Put the four paper-boat cards in order on the timeline. Listen to one card at a time. Match each card to 1 First, 2 Next, 3 Then, or 4 Last.",
+          "selection",
+          "the adult reads each card aloud in the mixed order as it is picked up",
+          "the four timeline spots are named aloud before each card",
+        ),
+        variant(
+          "Four mixed-up cards about a paper boat. Touch a card, then touch its spot in order: 1 First, 2 Next, 3 Then, or 4 Last.",
+          "selection",
+          "the adult reads each card aloud while touching it",
+          "touching the card and its spot, or pointing to its spot, is a complete answer",
+        ),
+        variant(
+          "Look at the four paper-boat cards. The adult reads one card at a time. Touch a card, then touch, point to or look at its timeline spot: 1 First, 2 Next, 3 Then, or 4 Last.",
+          "selection",
+          "a look or a point at a spot is placed by the adult exactly as shown",
+          "the four timeline spots stay in the same places for all four cards",
+        ),
+      ),
+    },
+    {
       id: "ss1-his-independent-01",
       title: "A letter to a friend: which strip is in order?",
       skillId: HIS,
@@ -2079,6 +2191,6 @@ export const socialStudies1Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-11-16T00:00:00Z",
   standards: ["D2.Eco.1.K-2", "D2.Geo.1.K-2", "D2.His.1.K-2"],
   releaseNotes:
-    "Version 1.0.0: the first grade-1 social-studies pack. Thirty-one activities teach three grade-1 skills of social-studies-k12-depth through the whole seven-phase loop in one classroom through-line (the Sunflower Room): scarcity forcing a choice (c3.depth.1.Eco.1), making a simple map of a familiar place (c3.depth.1.Geo.1) and ordering familiar events on a timeline (c3.depth.1.His.1). Every activity declares the four levels Chrono serves with authored SUPPORTED, LOW_VERBAL and NON_VERBAL variants; four activities add a PRE_SYMBOLIC facilitator routine. Twenty-six generated inline-SVG pictures. " +
+    "Version 1.0.0: the first grade-1 social-studies pack. Thirty-three activities teach three grade-1 skills of social-studies-k12-depth through the whole seven-phase loop in one classroom through-line (the Sunflower Room): scarcity forcing a choice (c3.depth.1.Eco.1), making a simple map of a familiar place (c3.depth.1.Geo.1) and ordering familiar events on a timeline (c3.depth.1.His.1). Round 2 added acted-out scarcity turn allocation (ss1-eco-independent-03), direct timeline card placement (ss1-his-independent-03) and fresh opening-check counts in ss1-eco-check-01. Every activity declares the four levels Chrono serves with authored SUPPORTED, LOW_VERBAL and NON_VERBAL variants; four activities add a PRE_SYMBOLIC facilitator routine. Twenty-eight generated inline-SVG pictures. " +
     "Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read.",
 });

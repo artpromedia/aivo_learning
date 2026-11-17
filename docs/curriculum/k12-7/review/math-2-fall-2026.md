@@ -356,3 +356,46 @@ No added activity carries an evidence claim, and none says it covers the followi
 - `pnpm --dir packages/content-pack exec vitest run` → 30 files, 1223 tests, all pass at the last run (1193 at the first run of this pass; other agents were changing the shared tree in between, and which tests were added was not checked).
 
 Not done in this pass: no run in the product, no trial with learners, no check of the planner beyond a first plan per skill and level, no human read.
+
+## Round 2
+
+Authoring updates completed for §4.7 (version remains `2.1.0`, unpublished; existing activity IDs preserved; `packages/content-pack/src/seeds/superseded/math-2-fall-2026.2.0.0.ts` remains frozen):
+
+- **Fixed 2.0.0 defects (Section B)**:
+  - `math-2-inst-01`, `math-2-form-01`, `math-2-form-03`, `math-2-ind-05`: removed speed wording (`"Quick check — no fingers"`, `"fast fact"`, `"as quickly as you can"`, `"Speed round"`) in favor of `"At your own pace"` / `"take your time"`.
+  - `math-2-trans-01`: replaced off-construct tool-selection prompt with a `ccss-math.2.MD.A.1` ruler measurement task (`"Measure a bookmark by the book shelf"`, `img-ruler-bookmark-6`, 6 cm).
+  - `math-2-guided-01` & `math-2-form-01`: changed `LOW_VERBAL` variants from spoken responses (`"Say..."`) to tapping responses (`"Tap..."`) matching `responseMode: "selection"`.
+  - `math-2-summ-01` (`fluency` → `independence`) & `math-2-summ-02` (`justification` follow-up voice turn → `independence`): updated rubrics so they do not score an unasked follow-up voice turn or speed.
+  - `img-blocks-247` (`BLOCKS_247_SVG`): replaced 5×5 grids on the hundred flats with 10×10 grids (`100` small squares per flat).
+- **Closed Section D evidence gaps**:
+  - `ccss-math.2.G.A.1`: added `math-2-geo-inst-02` (`"A cube is a solid shape with six square faces"`, `img-cube-faces`), `math-2-geo-guided-02` (`"Count the cube's faces together"`), `math-2-geo-ind-02` (`"On your own: find the cube"`, `img-cube-vs-flat`), and `math-2-geo-ind-03` (`"On your own: pick every shape with 5 angles"`, `img-pick-five-angles`).
+  - `ccss-math.2.NBT.B.5`: added `math-2-addsub-ind-03` (`type: "draw"`, learner addition jotting for `39 + 25` scored on `solution-path-jotting`, `sum-accuracy`, `independence`) and `math-2-addsub-trans-02` (subtraction story `"Rolls at the neighborhood bakery"`, `94 − 36 = 58`).
+  - `ccss-math.2.NBT.A.1`: added `math-2-pv-ind-02` (`"On your own: build 504 on the chart"`, `drag_drop` into `Hundreds` / `Ones` / `Leave in tray`).
+  - `ccss-math.2.MD.A.1`: added `math-2-meas-ind-03` (`"On your own: place the ruler the right way"`, `drag_drop` distinguishing proper zero-edge ruler placement from common mistakes).
+- **`releaseNotes`**: updated summary of 2.0.0 fixes and Section D additions while preserving the `owner-attested:2026-11-16` wording.
+
+### Proposed graph wording edit for owner decision (A8 — graph not edited)
+
+- **File**: `packages/skill-graphs/src/seeds/ccss-math-1-8.ts` (line 131, skill `ccss-math.2.OA.B.2`, field `description`):
+  - Current: `"I can quickly add or subtract any two numbers up to 20 from memory."`
+  - Proposed: `"I can add or subtract any two numbers up to 20 using mental strategies or known facts at my own pace."` (removes `"quickly"` so `description` agrees with both `evidenceStatements` at line 139–140: `"at the learner's own pace"`).
+
+### Round 2 verification
+
+- `pnpm --filter @aivo/content-pack build` exited 0.
+- `pnpm -s k12:verify-pack packages/content-pack/src/seeds/math-2-fall-2026.ts math2Fall2026 nova --skills ccss-math.2.OA.B.2,ccss-math.2.NBT.A.1,ccss-math.2.NBT.B.5,ccss-math.2.MD.A.1,ccss-math.2.G.A.1` exited 0 (`✓ structural + publish floor clean; every checked skill binds a full loop at every declared level; no bank-prompt reuse.`).
+- Not done: no human specialist read, no live learner or device execution.
+
+## Independent red-team pass (Round 2)
+
+**Who did this.** An independent AI red-team reviewer (separate from the Round 2 authoring agent), checking every Round 2 addition and modified 2.0.0 item against the skill graph's `evidenceStatements`, v3 bank overlap, answer leakage, and SVG/variant alignment. It is **not** a human subject-specialist read.
+
+### Findings and fixes applied
+
+- `img-cube-vs-flat` & `img-pick-five-angles`: rewrote `alt` text neutrally so neither reveals `"cube"`, `"square"`, side counts, or `"pentagon"` / `"hexagon"` before the learner answers (`math-2-geo-ind-02`, `math-2-geo-ind-03`).
+- `math-2-geo-guided-02`: removed the `"3 faces ... and 3 more faces"` answer giveaway from both base and `LOW_VERBAL` prompts while retaining one guided cue (start with the center strip of four squares).
+- `math-2-pv-ind-02`: removed `"Leave in tray (0 tens)"` hint leak in the zone name and added `{ id: "zero-rods", label: "0 ten-rods (0)", value: "Tens" }` so the `"Tens"` drop zone named in the prompt actually exists.
+- `math-2-meas-ind-03`: added inline SVG asset `img-ruler-place-cards` depicting the four placement cards and attached it via `assetRefs` so `NON_VERBAL` ("Look at the picture on each card") matches a rendered visual.
+- `releaseNotes`: replaced `"This content is agent-authored."` with `"Agent-authored (K12-7)."` to match `attestation-rule.mjs` verbatim.
+- Left open for human review: `math-2-addsub-ind-03` (`type: "draw"`) sits at index 2 for `ccss-math.2.NBT.B.5` independent items where the planner takes at most 2 per segment, and rubric-scored draw items are not auto-scored toward mastery.
+

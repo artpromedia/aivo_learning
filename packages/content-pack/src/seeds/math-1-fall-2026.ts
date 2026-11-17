@@ -16,19 +16,17 @@
  *
  * Version 2.1.0 (K12-7) completes the seven-phase loop for all five skills at
  * the four levels the math tutor declares (STANDARD, SUPPORTED, LOW_VERBAL,
- * NON_VERBAL). It only ADDS activities — each addition sits at the end of its
- * phase section under an "added in 2.1.0" comment, with ids of the form
- * `math-1-<skill>-<phase>-<nn>` (oa, tens, add, time, geo) — and no 2.0.0
- * activity was changed. Two of the additions were promoted from the nova
- * draft supplement. The additions are agent-authored; the review notes are in
- * docs/curriculum/k12-7/review/math-1-fall-2026.md.
+ * NON_VERBAL), fixes recorded 2.0.0 defects, and closes the Section D evidence
+ * gaps (unknown-symbol equations, compare/put-together/take-apart stories,
+ * setting a clock, building two-digit models, bundling 10 ones = 1 ten, and
+ * telling which place changed). See docs/curriculum/k12-7/review/math-1-fall-2026.md.
  */
 import type { ContentPack } from "../types.js";
 import { sealAuthoredPack } from "../digest.js";
 
 const COUNTERS_8_PLUS_5_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 95'><g fill='#d33'><circle cx='20' cy='25' r='11'/><circle cx='50' cy='25' r='11'/><circle cx='80' cy='25' r='11'/><circle cx='110' cy='25' r='11'/><circle cx='140' cy='25' r='11'/><circle cx='170' cy='25' r='11'/><circle cx='200' cy='25' r='11'/><circle cx='230' cy='25' r='11'/></g><g fill='#36c'><circle cx='20' cy='65' r='11'/><circle cx='50' cy='65' r='11'/><circle cx='80' cy='65' r='11'/><circle cx='110' cy='65' r='11'/><circle cx='140' cy='65' r='11'/></g></svg>`;
 const RODS_34_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20'/><g fill='#3a7' stroke='#153'><rect x='110' y='74' width='16' height='16'/><rect x='132' y='74' width='16' height='16'/><rect x='154' y='74' width='16' height='16'/><rect x='176' y='74' width='16' height='16'/></g></svg>`;
-const RODS_52_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/><rect x='100' y='10' width='20' height='80'/><rect x='130' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 34h20M10 50h20M10 66h20M10 82h20M40 18h20M40 34h20M40 50h20M40 66h20M40 82h20M70 18h20M70 34h20M70 50h20M70 66h20M70 82h20M100 18h20M100 34h20M100 50h20M100 66h20M100 82h20M130 18h20M130 34h20M130 50h20M130 66h20M130 82h20'/><g fill='#3a7' stroke='#153'><rect x='168' y='74' width='16' height='16'/><rect x='190' y='74' width='16' height='16'/></g></svg>`;
+const RODS_52_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 100'><g fill='#f90' stroke='#963'><rect x='10' y='10' width='20' height='80'/><rect x='40' y='10' width='20' height='80'/><rect x='70' y='10' width='20' height='80'/><rect x='100' y='10' width='20' height='80'/><rect x='130' y='10' width='20' height='80'/></g><path stroke='#963' d='M10 18h20M10 26h20M10 34h20M10 42h20M10 50h20M10 58h20M10 66h20M10 74h20M10 82h20M40 18h20M40 26h20M40 34h20M40 42h20M40 50h20M40 58h20M40 66h20M40 74h20M40 82h20M70 18h20M70 26h20M70 34h20M70 42h20M70 50h20M70 58h20M70 66h20M70 74h20M70 82h20M100 18h20M100 26h20M100 34h20M100 42h20M100 50h20M100 58h20M100 66h20M100 74h20M100 82h20M130 18h20M130 26h20M130 34h20M130 42h20M130 50h20M130 58h20M130 66h20M130 74h20M130 82h20'/><g fill='#3a7' stroke='#153'><rect x='168' y='74' width='16' height='16'/><rect x='190' y='74' width='16' height='16'/></g></svg>`;
 const CLOCK_3_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='11' fill='#333' text-anchor='middle'><text x='50' y='17'>12</text><text x='87' y='54'>3</text><text x='50' y='92'>6</text><text x='13' y='54'>9</text></g><line x1='50' y1='50' x2='74' y2='50' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='16' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
 const CLOCK_830_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='11' fill='#333' text-anchor='middle'><text x='50' y='17'>12</text><text x='87' y='54'>3</text><text x='50' y='92'>6</text><text x='13' y='54'>9</text></g><line x1='50' y1='50' x2='27' y2='56' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='86' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
 const SQUARE_FROM_TRIANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 95'><polygon points='10,10 70,10 10,70' fill='#3aa' stroke='#166'/><polygon points='95,25 95,85 35,85' fill='#a6c' stroke='#527'/><path d='M110 48h32' stroke='#333' stroke-width='3'/><polygon points='142,42 154,48 142,54' fill='#333'/><rect x='165' y='15' width='60' height='60' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><line x1='165' y1='75' x2='225' y2='15' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/></svg>`;
@@ -55,6 +53,11 @@ const HOUSE_JOIN_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox=
 const HEXAGON_FIVE_TRIANGLES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 290 112'><polygon points='30,56 45,30 75,30 90,56 75,82 45,82' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><polygon points='60,56 30,56 45,30' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 45,30 75,30' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 75,30 90,56' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 90,56 75,82' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,56 75,82 45,82' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='125,69 155,69 140,43' fill='#4b6' stroke='#274' stroke-width='2'/><rect x='172' y='41' width='30' height='30' fill='#f93' stroke='#840' stroke-width='2'/><polygon points='220,69 235,43 265,43 280,69' fill='#d55' stroke='#822' stroke-width='2'/></svg>`;
 const QUILT_DIAMONDS_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 370 125'><polygon points='54.5,55.93 24.5,55.93 39.5,29.93 69.5,29.93' fill='#e9a' stroke='#935' stroke-width='2'/><path d='M54.5 55.93L39.5 29.93' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='65,62 80,36 95,62 80,88' fill='#7cc' stroke='#277' stroke-width='2'/><path d='M65 62L95 62' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><polygon points='54.5,68.07 69.5,94.07 39.5,94.07 24.5,68.07' fill='#fd6' stroke='#a80' stroke-width='2'/><path d='M54.5 68.07L39.5 94.07' stroke='#555' stroke-width='1' stroke-dasharray='3 2'/><path d='M108 62h20' stroke='#333' stroke-width='3'/><polygon points='128,56 140,62 128,68' fill='#333'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='178' y='20'>A</text><text x='259' y='20'>B</text><text x='333' y='20'>C</text></g><polygon points='152,88 204,88 178,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='220,88 272,88 298,43 246,43' fill='#fff' stroke='#333' stroke-width='2'/><polygon points='307,66 320,43.47 346,43.47 359,66 346,88.53 320,88.53' fill='#fff' stroke='#333' stroke-width='2'/></svg>`;
 const TRAPEZOID_FILL_CHOICES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 335 125'><polygon points='137,34 152,8 182,8 197,34' fill='none' stroke='#666' stroke-width='2' stroke-dasharray='6 4'/><g font-size='14' font-weight='bold' fill='#333' text-anchor='middle'><text x='55' y='62'>A</text><text x='165' y='62'>B</text><text x='278' y='62'>C</text></g><polygon points='20,104 50,104 35,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='60,104 90,104 75,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='122,104 152,104 167,78 137,78' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='178,104 208,104 193,78' fill='#4b6' stroke='#274' stroke-width='2'/><polygon points='230,104 260,104 275,78 245,78' fill='#59d' stroke='#247' stroke-width='2'/><polygon points='282,104 312,104 327,78 297,78' fill='#59d' stroke='#247' stroke-width='2'/></svg>`;
+const OA_PARTS_COMPARE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 380 120'><rect x='4' y='4' width='178' height='112' rx='6' fill='#faf8f2' stroke='#bbb'/><text x='93' y='20' font-size='11' font-weight='bold' fill='#333' text-anchor='middle'>5 + □ = 12 (whole is 12)</text><g fill='#36c'><circle cx='22' cy='46' r='8'/><circle cx='44' cy='46' r='8'/><circle cx='66' cy='46' r='8'/><circle cx='88' cy='46' r='8'/><circle cx='110' cy='46' r='8'/></g><g fill='#fa3' stroke='#950' stroke-width='1.5'><circle cx='22' cy='76' r='8'/><circle cx='44' cy='76' r='8'/><circle cx='66' cy='76' r='8'/><circle cx='88' cy='76' r='8'/><circle cx='110' cy='76' r='8'/><circle cx='132' cy='76' r='8'/><circle cx='154' cy='76' r='8'/></g><text x='93' y='105' font-size='11' fill='#333' text-anchor='middle'>5 blue + 7 yellow = 12</text><rect x='194' y='4' width='182' height='112' rx='6' fill='#faf8f2' stroke='#bbb'/><text x='285' y='20' font-size='11' font-weight='bold' fill='#333' text-anchor='middle'>Compare: 11 and 7</text><g fill='#4a6'><circle cx='208' cy='44' r='6'/><circle cx='223' cy='44' r='6'/><circle cx='238' cy='44' r='6'/><circle cx='253' cy='44' r='6'/><circle cx='268' cy='44' r='6'/><circle cx='283' cy='44' r='6'/><circle cx='298' cy='44' r='6'/><circle cx='316' cy='44' r='6'/><circle cx='332' cy='44' r='6'/><circle cx='348' cy='44' r='6'/><circle cx='364' cy='44' r='6'/></g><g stroke='#888' stroke-dasharray='2 2'><line x1='208' y1='51' x2='208' y2='69'/><line x1='223' y1='51' x2='223' y2='69'/><line x1='238' y1='51' x2='238' y2='69'/><line x1='253' y1='51' x2='253' y2='69'/><line x1='268' y1='51' x2='268' y2='69'/><line x1='283' y1='51' x2='283' y2='69'/><line x1='298' y1='51' x2='298' y2='69'/></g><g fill='#e94'><circle cx='208' cy='76' r='6'/><circle cx='223' cy='76' r='6'/><circle cx='238' cy='76' r='6'/><circle cx='253' cy='76' r='6'/><circle cx='268' cy='76' r='6'/><circle cx='283' cy='76' r='6'/><circle cx='298' cy='76' r='6'/></g><rect x='308' y='34' width='64' height='20' rx='4' fill='none' stroke='#c33' stroke-width='1.5' stroke-dasharray='4 2'/><text x='285' y='105' font-size='11' fill='#333' text-anchor='middle'>11 − 7 = 4 extra</text></svg>`;
+const OA_COMPARE_STARS_10_VS_4_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 182'><g fill='#fb2' stroke='#960' stroke-width='1.5'><rect x='46' y='28' width='24' height='13'/><rect x='46' y='41' width='24' height='13'/><rect x='46' y='54' width='24' height='13'/><rect x='46' y='67' width='24' height='13'/><rect x='46' y='80' width='24' height='13'/><rect x='46' y='93' width='24' height='13'/><rect x='46' y='106' width='24' height='13'/><rect x='46' y='119' width='24' height='13'/><rect x='46' y='132' width='24' height='13'/><rect x='46' y='145' width='24' height='13'/></g><g fill='#48d' stroke='#248' stroke-width='1.5'><rect x='118' y='106' width='24' height='13'/><rect x='118' y='119' width='24' height='13'/><rect x='118' y='132' width='24' height='13'/><rect x='118' y='145' width='24' height='13'/></g><line x1='38' y1='106' x2='152' y2='106' stroke='#888' stroke-width='1.5' stroke-dasharray='4 3'/><g font-size='12' font-weight='bold' fill='#333' text-anchor='middle'><text x='58' y='174'>Ava</text><text x='130' y='174'>Sam</text></g></svg>`;
+const MARBLES_12_VS_7_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 330 95'><text x='8' y='32' font-size='11' font-weight='bold' fill='#333'>Noah</text><g fill='#3a7' stroke='#153'><circle cx='55' cy='28' r='8'/><circle cx='78' cy='28' r='8'/><circle cx='101' cy='28' r='8'/><circle cx='124' cy='28' r='8'/><circle cx='147' cy='28' r='8'/><circle cx='170' cy='28' r='8'/><circle cx='193' cy='28' r='8'/><circle cx='216' cy='28' r='8'/><circle cx='239' cy='28' r='8'/><circle cx='262' cy='28' r='8'/><circle cx='285' cy='28' r='8'/><circle cx='308' cy='28' r='8'/></g><g stroke='#888' stroke-dasharray='3 2'><line x1='55' y1='38' x2='55' y2='58'/><line x1='78' y1='38' x2='78' y2='58'/><line x1='101' y1='38' x2='101' y2='58'/><line x1='124' y1='38' x2='124' y2='58'/><line x1='147' y1='38' x2='147' y2='58'/><line x1='170' y1='38' x2='170' y2='58'/><line x1='193' y1='38' x2='193' y2='58'/></g><text x='8' y='72' font-size='11' font-weight='bold' fill='#333'>Talia</text><g fill='#e94' stroke='#840'><circle cx='55' cy='68' r='8'/><circle cx='78' cy='68' r='8'/><circle cx='101' cy='68' r='8'/><circle cx='124' cy='68' r='8'/><circle cx='147' cy='68' r='8'/><circle cx='170' cy='68' r='8'/><circle cx='193' cy='68' r='8'/></g></svg>`;
+const CLOCK_LIBRARY_230_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><line x1='50' y1='50' x2='67.39' y2='45.34' stroke='#c33' stroke-width='5'/><line x1='50' y1='50' x2='50' y2='78' stroke='#333' stroke-width='3'/><circle cx='50' cy='50' r='3' fill='#333'/></svg>`;
+const CLOCK_SET_430_ZONES_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 110'><rect x='5' y='38' width='64' height='30' rx='5' fill='#222'/><text x='37' y='59' font-size='18' fill='#7f7' text-anchor='middle' font-family='monospace'>4:30</text><g transform='translate(95 5)'><circle cx='50' cy='50' r='45' fill='#fff' stroke='#333' stroke-width='3'/><g font-size='9' fill='#333' text-anchor='middle'><text x='68.5' y='21.16'>1</text><text x='82.04' y='34.7'>2</text><text x='87' y='53.2'>3</text><text x='82.04' y='71.7'>4</text><text x='68.5' y='85.24'>5</text><text x='50' y='90.2'>6</text><text x='31.5' y='85.24'>7</text><text x='17.96' y='71.7'>8</text><text x='13' y='53.2'>9</text><text x='17.96' y='34.7'>10</text><text x='31.5' y='21.16'>11</text><text x='50' y='16.2'>12</text></g><circle cx='50' cy='50' r='3' fill='#333'/></g></svg>`;
 
 const draft: Omit<ContentPack, "review"> = {
   id: "math-1-fall-2026",
@@ -127,7 +130,7 @@ const draft: Omit<ContentPack, "review"> = {
       id: "img-rods-52",
       kind: "inline_svg",
       src: RODS_52_SVG,
-      alt: "Five orange ten-rods next to two green ones cubes — base-ten blocks showing 52.",
+      alt: "Five orange ten-rods, each split into ten segments, next to two green ones cubes — base-ten blocks showing 52.",
     },
     {
       id: "img-clock-3",
@@ -285,6 +288,36 @@ const draft: Omit<ContentPack, "review"> = {
       src: TRAPEZOID_FILL_CHOICES_SVG,
       alt: "A dashed trapezoid outline at the top. Below it are three sets of pattern blocks: set A is two green triangles, set B is one blue rhombus and one green triangle, and set C is two blue rhombuses.",
     },
+    {
+      id: "img-oa-parts-compare-models",
+      kind: "inline_svg",
+      src: OA_PARTS_COMPARE_SVG,
+      alt: "Two panels side by side. Left panel shows 5 blue dots and 7 yellow dots making 12 total, labeled 5 + box = 12. Right panel shows 11 green dots lined up above 7 orange dots with matching lines on the first 7 and 4 extra dots inside a dashed box.",
+    },
+    {
+      id: "img-oa-compare-stars-10-vs-4",
+      kind: "inline_svg",
+      src: OA_COMPARE_STARS_10_VS_4_SVG,
+      alt: "Two vertical cube towers side by side: Ava has a tower of ten yellow cubes and Sam has a tower of four blue cubes, with a dashed line across at the height of Sam's four cubes.",
+    },
+    {
+      id: "img-marbles-12-vs-7",
+      kind: "inline_svg",
+      src: MARBLES_12_VS_7_SVG,
+      alt: "Twelve green marbles lined up in a top row labeled Noah above seven orange marbles in a bottom row labeled Talia, with dashed lines matching the first seven marbles in each row.",
+    },
+    {
+      id: "img-clock-library-230",
+      kind: "inline_svg",
+      src: CLOCK_LIBRARY_230_SVG,
+      alt: "An analog clock with all twelve numbers: the long minute hand points down at 6 and the short red hour hand sits halfway between 2 and 3.",
+    },
+    {
+      id: "img-clock-set-430-zones",
+      kind: "inline_svg",
+      src: CLOCK_SET_430_ZONES_SVG,
+      alt: "A digital sign showing 4:30 next to an analog clock face with all twelve numbers and no hands yet.",
+    },
   ],
   activities: [
     // ─────────────────────────── instruction ───────────────────────────
@@ -295,7 +328,7 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "instruction",
       prompt:
-        "Today we learn a fast adding trick called counting on. Maya has 8 red counters and finds 5 blue ones. Instead of counting everything from one, we hold the bigger number in our head — EIGHT — and count on the blue counters: nine, ten, eleven, twelve, thirteen. So 8 plus 5 is 13!",
+        "Today we learn an adding strategy called counting on. Maya has 8 red counters and finds 5 blue ones. Instead of counting everything from one, we hold the bigger number in our head — EIGHT — and count on the blue counters: nine, ten, eleven, twelve, thirteen. So 8 plus 5 is 13!",
       difficulty: "intro",
       assetRefs: ["img-counters-8-plus-5"],
       adaptations: {
@@ -440,6 +473,33 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-1-oa-inst-02",
+      title: "Find a missing part, compare two groups, and write the box equation",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "narration",
+      phase: "instruction",
+      prompt:
+        "We can also use a box □ to show a missing number in a story. Look at the first picture: 12 dots are in a box — 5 are blue and the rest are yellow. We write 5 + □ = 12, then count on from 5 to 12: seven yellow dots! Now look at the second picture to compare two groups: 11 green dots and 7 orange dots. Match each orange dot to a green partner — 7 match, and 4 extra green dots have no partner. So 11 − 7 = 4: there are 4 more green dots than orange dots.",
+      difficulty: "intro",
+      assetRefs: ["img-oa-parts-compare-models"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "5 blue and □ yellow make 12: box is 7. Compare 11 and 7: 4 extra.",
+            responseMode: "pointing",
+            supports: ["partner lines highlight one at a time", "box equation shown and read aloud"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Watch the missing dots fill 5 + □ = 12, then tap each extra green dot that has no partner.",
+            responseMode: "pointing",
+            supports: ["tap-along highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
     // ─────────────────────────── guided practice ────────────────────────
     {
       id: "math-1-guided-01",
@@ -460,9 +520,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Count on from eight. Say the last number.",
-            responseMode: "single_word",
-            supports: ["counters highlight one at a time", "number choices also tappable"],
+            prompt: "Count on from eight. Tap the total.",
+            responseMode: "pointing",
+            supports: ["counters highlight one at a time", "number choices read aloud on touch"],
           },
           NON_VERBAL: {
             prompt: "Tap each blue counter once, then tap the number that tells how many in all.",
@@ -619,6 +679,38 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-1-oa-guided-02",
+      title: "Compare together: Noah and Talia's marbles",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "guided_practice",
+      prompt:
+        "Let's compare two groups together. Noah has 12 marbles and Talia has 7 marbles. Match 7 of Noah's marbles one-to-one with Talia's 7 marbles, or count up from 7 to 12. How many more marbles does Noah have?",
+      difficulty: "core",
+      assetRefs: ["img-marbles-12-vs-7"],
+      choices: [
+        { id: "c5", label: "5 more", correct: true },
+        { id: "c19", label: "19 more", correct: false },
+        { id: "c6", label: "6 more", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Noah has 12. Talia has 7. Match 7 and tap how many more.",
+            responseMode: "pointing",
+            supports: ["one-to-one match bar shown", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "12 marbles lined up above 7 marbles. Tap the number that tells how many extra marbles have no partner.",
+            responseMode: "selection",
+            supports: ["one-to-one match bar shown", "large answer targets"],
+          },
+        },
+      },
+    },
     // ────────────────────────── formative checks ────────────────────────
     {
       id: "math-1-form-01",
@@ -638,9 +730,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "14 crayons. 6 roll away. Say how many are left.",
-            responseMode: "single_word",
-            supports: ["single-number answer accepted", "repeat-prompt button"],
+            prompt: "14 crayons. 6 roll away. Tap how many are left.",
+            responseMode: "pointing",
+            supports: ["number choices read aloud on touch", "repeat-prompt button"],
           },
         },
       },
@@ -855,6 +947,120 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-1-oa-form-02",
+      title: "Check: pick the equation with a box",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Check: □ birds sat in a tree. 3 more birds flew in. Now 12 birds are in the tree. Which equation matches the story?",
+      difficulty: "core",
+      tags: [
+        "misconception:eq-add-all:adds-the-two-given-numbers-for-total",
+        "misconception:eq-wrong-sign:uses-subtraction-when-more-joined",
+      ],
+      choices: [
+        { id: "eq-ok", label: "□ + 3 = 12", correct: true },
+        { id: "eq-add-all", label: "3 + 12 = □", correct: false },
+        { id: "eq-wrong-sign", label: "□ − 3 = 12", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Some birds. 3 join. 12 now. Tap the box equation.",
+            responseMode: "pointing",
+            supports: ["each equation read aloud on touch", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the box equation that matches the story: some birds, 3 more join, 12 now.",
+            responseMode: "selection",
+            supports: ["each equation read aloud on touch", "large equation targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-tens-form-02",
+      title: "Check: ten loose cubes and one ten-rod",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt:
+        "Check: Sara has 10 loose ones cubes. She snaps all 10 cubes together into one ten-rod. How does the amount of cubes change?",
+      difficulty: "core",
+      tags: [
+        "misconception:c-less:treats-one-ten-as-one-cube",
+        "misconception:c-more:thinks-grouping-changes-the-total",
+      ],
+      choices: [
+        { id: "c-same", label: "It stays the same: 1 ten-rod equals 10 loose ones", correct: true },
+        { id: "c-less", label: "It becomes 1 cube, which is less than 10", correct: false },
+        { id: "c-more", label: "It becomes more because a rod is bigger", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "10 loose cubes snap into 1 ten-rod. Tap what stays true.",
+            responseMode: "pointing",
+            supports: ["each choice read aloud on touch", "repeat-prompt button"],
+          },
+          NON_VERBAL: {
+            prompt:
+              "Tap the card that shows what happens when 10 loose ones cubes snap into 1 ten-rod.",
+            responseMode: "selection",
+            supports: ["each choice read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-form-02",
+      title: "Check: tell which place changed and why",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "multiple_choice",
+      phase: "formative_check",
+      prompt: "Check: 48 + 30 = 78. Which place changed, and why?",
+      difficulty: "core",
+      tags: [
+        "misconception:c-ones-only:confuses-tens-and-ones-place",
+        "misconception:c-both:thinks-both-digits-must-change",
+      ],
+      choices: [
+        {
+          id: "c-tens-only",
+          label: "Only the tens digit changed from 4 to 7, because we added 3 tens and 0 ones",
+          correct: true,
+        },
+        {
+          id: "c-ones-only",
+          label: "Only the ones digit changed, because we added to the 8",
+          correct: false,
+        },
+        {
+          id: "c-both",
+          label: "Both digits changed because 30 has two digits",
+          correct: false,
+        },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "48 + 30 = 78. Tap which place changed and why.",
+            responseMode: "pointing",
+            supports: ["each choice read aloud on touch", "tens digits highlighted"],
+          },
+          NON_VERBAL: {
+            prompt: "Look at 48 + 30 = 78. Tap the card that tells which place changed and why.",
+            responseMode: "selection",
+            supports: ["each choice read aloud on touch", "large answer targets"],
+          },
+        },
+      },
+    },
     // ────────────────────────────── reteach ─────────────────────────────
     {
       id: "math-1-reteach-01",
@@ -1046,15 +1252,46 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-1-oa-reteach-02",
+      title: "Reteach: compare two cube towers",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "reteach",
+      prompt:
+        "Let's see comparing a different way with two standing cube towers. Ava builds a tower of 10 yellow cubes and Sam builds a tower of 4 blue cubes. The dashed line matches the height of Sam's 4 cubes. Count Ava's yellow cubes above the dashed line: how many more cubes does Ava have?",
+      difficulty: "intro",
+      assetRefs: ["img-oa-compare-stars-10-vs-4"],
+      choices: [
+        { id: "c6", label: "6 more", correct: true },
+        { id: "c14", label: "14 more", correct: false },
+        { id: "c4", label: "4 more", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Ava has 10 cubes. Sam has 4 cubes. Tap how many extra yellow cubes.",
+            responseMode: "pointing",
+            supports: ["matching-height line highlights slowly", "extra cubes pulse"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap each yellow cube above the dashed line, then tap how many extra cubes Ava has.",
+            responseMode: "selection",
+            supports: ["tap-each-object counting overlay", "large answer targets"],
+          },
+        },
+      },
+    },
     // ──────────────────────── independent practice ──────────────────────
     {
       id: "math-1-ind-01",
-      title: "Shells at the beach",
+      title: "Acorns on the trail",
       skillId: "ccss-math.1.OA.A.1",
       type: "multiple_choice",
       phase: "independent_practice",
       prompt:
-        "Liam collects 9 shells at the beach. Then he finds 6 more in a tide pool. How many shells does Liam have now?",
+        "Liam collects 9 acorns on the trail. Then he finds 6 more near an oak tree. How many acorns does Liam have now?",
       difficulty: "core",
       choices: [
         { id: "c14", label: "14", correct: false },
@@ -1065,9 +1302,9 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "9 shells plus 6 shells. Say how many.",
-            responseMode: "single_word",
-            supports: ["single-number answer accepted", "counters shown on request"],
+            prompt: "9 acorns plus 6 acorns. Tap how many.",
+            responseMode: "pointing",
+            supports: ["number choices read aloud on touch", "counters shown on request"],
           },
         },
       },
@@ -1078,7 +1315,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-math.1.NBT.C.4",
       type: "multiple_choice",
       phase: "independent_practice",
-      prompt: "Start at 52 and add 3 more rods of ten: 62, 72, 82. What is 52 + 30?",
+      prompt: "Start at 52 and add 3 more rods of ten. What is 52 + 30?",
       difficulty: "core",
       assetRefs: ["img-rods-52"],
       choices: [
@@ -1096,8 +1333,7 @@ const draft: Omit<ContentPack, "review"> = {
       skillId: "ccss-math.1.MD.B.3",
       type: "tap",
       phase: "independent_practice",
-      prompt:
-        "Read this clock on your own. The long hand points down at the 6, so it is a half-past time. The short hand has moved past the 8. Tap the time.",
+      prompt: "Read this clock on your own. Look at both hands and tap the time it shows.",
       difficulty: "stretch",
       assetRefs: ["img-clock-830"],
       choices: [
@@ -1111,7 +1347,7 @@ const draft: Omit<ContentPack, "review"> = {
           NON_VERBAL: {
             prompt: "Tap the time card that matches the clock hands.",
             responseMode: "selection",
-            supports: ["both hands pulse in turn", "large answer targets"],
+            supports: ["time cards read aloud on touch", "large answer targets"],
           },
         },
       },
@@ -1355,20 +1591,176 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-1-oa-ind-02",
+      title: "Basket of apples: equation with a box",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "A basket holds 12 apples. 4 apples are green, and the rest are red. Which equation with □ shows how many red apples are in the basket?",
+      difficulty: "core",
+      choices: [
+        { id: "eq-ok", label: "4 + □ = 12", correct: true },
+        { id: "eq-add", label: "12 + 4 = □", correct: false },
+        { id: "eq-sub-flip", label: "□ − 4 = 12", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "12 apples in all. 4 green. Rest are red. Tap the box equation.",
+            responseMode: "pointing",
+            supports: ["each equation read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the box equation that shows 4 green apples plus □ red apples make 12.",
+            responseMode: "selection",
+            supports: ["each equation read aloud on touch", "large equation targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-oa-ind-03",
+      title: "Compare on your own: Ben and Priya's cards",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "independent_practice",
+      prompt:
+        "Ben has 13 cards and Priya has 6 cards. How many fewer cards does Priya have than Ben?",
+      difficulty: "core",
+      choices: [
+        { id: "c7", label: "7 fewer", correct: true },
+        { id: "c19", label: "19 fewer", correct: false },
+        { id: "c6", label: "6 fewer", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Ben has 13. Priya has 6. Tap how many fewer Priya has.",
+            responseMode: "pointing",
+            supports: ["card bars available on request", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Ben has 13 cards and Priya has 6 cards. Tap how many fewer cards Priya has.",
+            responseMode: "selection",
+            supports: ["card bars available on request", "large answer targets"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-tens-ind-03",
+      title: "Build 29 with tens and ones",
+      skillId: "ccss-math.1.NBT.B.2",
+      type: "drag_drop",
+      phase: "independent_practice",
+      prompt:
+        "Build the number 29 on the mat. Drag the block cards you need for 29 onto Tens mat and Ones mat, and put any unused block cards in Leave in tray.",
+      difficulty: "core",
+      choices: [
+        { id: "rod-1", label: "2 ten-rods (20)", value: "Tens mat" },
+        { id: "cubes-4", label: "4 ones cubes (4)", value: "Ones mat" },
+        { id: "cubes-5", label: "5 ones cubes (5)", value: "Ones mat" },
+        { id: "rod-extra", label: "1 ten-rod (10)", value: "Leave in tray" },
+        { id: "rod-2", label: "3 ones cubes (3)", value: "Leave in tray" },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Build 29. Put needed rods on Tens mat, cubes on Ones mat, and unused blocks in Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["numeral 29 stays visible", "snap-to-mat assistance"],
+          },
+          NON_VERBAL: {
+            prompt: "Drag the rods and cubes that build 29 onto Tens mat and Ones mat; drag unused blocks to Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["numeral 29 stays visible", "snap-to-mat assistance"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-add-ind-02",
+      title: "Build and join 25 + 40",
+      skillId: "ccss-math.1.NBT.C.4",
+      type: "drag_drop",
+      phase: "independent_practice",
+      prompt:
+        "Build 25 + 40 on the tens-and-ones mat. Drag the blocks that show 25 + 40 onto Tens mat and Ones mat, and drag any unused blocks to Leave in tray.",
+      difficulty: "core",
+      choices: [
+        { id: "tens-25", label: "2 orange ten-rods (20)", value: "Tens mat" },
+        { id: "ones-25", label: "5 green ones cubes (5)", value: "Ones mat" },
+        { id: "tens-40", label: "4 yellow ten-rods (40)", value: "Tens mat" },
+        { id: "ones-extra", label: "4 blue ones cubes (4)", value: "Leave in tray" },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Build 25 + 40. Put needed blocks on Tens mat or Ones mat, and unused blocks in Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["expression 25 + 40 stays visible", "snap-to-mat assistance"],
+          },
+          NON_VERBAL: {
+            prompt: "Drag the blocks for 25 + 40 onto Tens mat and Ones mat; drag unused blocks to Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["expression 25 + 40 stays visible", "snap-to-mat assistance"],
+          },
+        },
+      },
+    },
+    {
+      id: "math-1-time-ind-02",
+      title: "Set the clock to 4:30",
+      skillId: "ccss-math.1.MD.B.3",
+      type: "drag_drop",
+      phase: "independent_practice",
+      prompt:
+        "Set the clock to match the 4:30 sign. Drag the short hour hand, the long minute hand, and the o'clock marker to their right spots, or to Leave in tray if a piece is not used.",
+      difficulty: "core",
+      assetRefs: ["img-clock-set-430-zones"],
+      choices: [
+        { id: "hand-short", label: "Short hour hand", value: "Between 4 and 5" },
+        { id: "hand-long", label: "Long minute hand", value: "At 6" },
+        { id: "marker-12", label: "O'clock marker", value: "Leave in tray" },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Set 4:30. Place each piece on the clock or in Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["4:30 sign stays visible", "snap-to-clock assistance"],
+          },
+          NON_VERBAL: {
+            prompt: "Drag each piece to the spot on the clock that shows 4:30, or to Leave in tray.",
+            responseMode: "manipulation",
+            supports: ["4:30 sign stays visible", "snap-to-clock assistance"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── transfer ───────────────────────────
     {
       id: "math-1-trans-01",
-      title: "When does soccer start?",
+      title: "Reading time at the library",
       skillId: "ccss-math.1.MD.B.3",
       type: "multiple_choice",
       phase: "transfer",
       prompt:
-        "You get home from school at 3 o'clock. Soccer practice starts one hour later. What time does soccer practice start?",
+        "Story hour at the library starts at the time shown on the library wall clock. What time does story hour start?",
       difficulty: "stretch",
+      assetRefs: ["img-clock-library-230"],
+      tags: ["context:library"],
       choices: [
-        { id: "c4", label: "4 o'clock", correct: true },
-        { id: "c2", label: "2 o'clock", correct: false },
+        { id: "c230", label: "Half past 2", correct: true },
         { id: "c330", label: "Half past 3", correct: false },
+        { id: "c2", label: "2 o'clock", correct: false },
       ],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED"],
@@ -1614,6 +2006,37 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "math-1-oa-trans-02",
+      title: "Craft sticks in a cup: box equation",
+      skillId: "ccss-math.1.OA.A.1",
+      type: "multiple_choice",
+      phase: "transfer",
+      prompt:
+        "At the craft table, Hana needs 14 craft sticks to build a cabin. She already has 5 sticks in her cup. Which equation with □ shows how many more sticks Hana needs?",
+      difficulty: "stretch",
+      tags: ["context:craft-table"],
+      choices: [
+        { id: "eq-ok", label: "5 + □ = 14", correct: true },
+        { id: "eq-sum", label: "14 + 5 = □", correct: false },
+        { id: "eq-sub", label: "□ − 5 = 14", correct: false },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Needs 14 sticks. Has 5. Tap the box equation.",
+            responseMode: "pointing",
+            supports: ["each equation read aloud on touch", "one-phrase prompt audio"],
+          },
+          NON_VERBAL: {
+            prompt: "Hana needs 14 sticks and already has 5. Tap the box equation that matches.",
+            responseMode: "selection",
+            supports: ["each equation read aloud on touch", "large equation targets"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── summative ──────────────────────────
     {
       id: "math-1-summ-01",
@@ -1622,12 +2045,12 @@ const draft: Omit<ContentPack, "review"> = {
       type: "multiple_choice",
       phase: "summative",
       prompt:
-        "Show what you know! Ava has 13 stickers. She gives 5 stickers to her brother. How many stickers does Ava keep?",
+        "Show what you know! Ava has 17 stickers. She gives 8 stickers to her brother. How many stickers does Ava keep?",
       difficulty: "core",
       choices: [
-        { id: "c8", label: "8 stickers", correct: true },
-        { id: "c9", label: "9 stickers", correct: false },
-        { id: "c18", label: "18 stickers", correct: false },
+        { id: "c9", label: "9 stickers", correct: true },
+        { id: "c10", label: "10 stickers", correct: false },
+        { id: "c25", label: "25 stickers", correct: false },
       ],
       rubric: {
         criteria: [
@@ -1638,7 +2061,7 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 1,
                 label: "Emerging",
-                descriptor: "Adds the two numbers or picks the joined total (18).",
+                descriptor: "Adds the two numbers or picks the joined total (25).",
               },
               {
                 score: 2,
@@ -1664,9 +2087,9 @@ const draft: Omit<ContentPack, "review"> = {
               {
                 score: 2,
                 label: "Developing",
-                descriptor: "Makes a single off-by-one counting slip (answers 9).",
+                descriptor: "Makes a single off-by-one counting slip (answers 10).",
               },
-              { score: 3, label: "Secure", descriptor: "States the exact difference, 8, on the first attempt." },
+              { score: 3, label: "Secure", descriptor: "States the exact difference, 9, on the first attempt." },
             ],
           },
         ],
@@ -1675,12 +2098,12 @@ const draft: Omit<ContentPack, "review"> = {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Ava has 13. Gives away 5. Say how many are left.",
-            responseMode: "single_word",
-            supports: ["single-number answer accepted", "counters shown on request"],
+            prompt: "Ava has 17. Gives away 8. Tap how many are left.",
+            responseMode: "pointing",
+            supports: ["answer cards read aloud on touch", "counters shown on request"],
           },
           NON_VERBAL: {
-            prompt: "Tap the number that shows Ava's stickers after she gives 5 away.",
+            prompt: "Tap the number that shows Ava's stickers after she gives 8 away.",
             responseMode: "selection",
             supports: ["large answer targets", "optional counter overlay to tap-count"],
           },
@@ -1724,19 +2147,23 @@ const draft: Omit<ContentPack, "review"> = {
             ],
           },
           {
-            id: "strategy-explanation",
-            description: "Explains the tens strategy (follow-up voice turn)",
+            id: "independence",
+            description: "How much help the learner needed to find the sum",
             levels: [
-              { score: 1, label: "Emerging", descriptor: "Cannot say how the answer was found." },
+              {
+                score: 1,
+                label: "With help",
+                descriptor: "An adult or the tutor modeled or did part of the task; the learner finished with that help.",
+              },
               {
                 score: 2,
-                label: "Developing",
-                descriptor: "Explains counting by tens ('67, 77, 87') when prompted.",
+                label: "After one hint",
+                descriptor: "Answered after one repeat of the question or one pointed hint, with no model shown.",
               },
               {
                 score: 3,
-                label: "Secure",
-                descriptor: "Explains unprompted that 2 tens were added to the 6 tens.",
+                label: "On their own",
+                descriptor: "Answered from the question alone, with no hint, repeat or model.",
               },
             ],
           },
@@ -2126,6 +2553,6 @@ export const math1Fall2026: ContentPack = sealAuthoredPack(draft, {
     "ccss-math.1.G.A.2",
   ],
   releaseNotes:
-    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.1.OA.A.1, ccss-math.1.NBT.B.2, ccss-math.1.NBT.C.4, ccss-math.1.MD.B.3 and ccss-math.1.G.A.2 by adding 28 activities and promoting 2 agent-drafted activities from the nova draft supplement; no existing activity was changed. The added activities are agent-authored. Human review of record for the additions: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
-    "Version 2.0.0: replaces the 6-item placeholder with a complete grade-1 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering counting on, tens-and-ones place value, adding multiples of ten, clock reading to the hour and half-hour, and shape composition — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
+    "Version 2.1.0 (K12-7): completes the planner loop for ccss-math.1.OA.A.1, ccss-math.1.NBT.B.2, ccss-math.1.NBT.C.4, ccss-math.1.MD.B.3 and ccss-math.1.G.A.2, fixes the recorded 2.0.0 defects (speed wording, repeated reteach numbers on math-1-summ-01, off-construct math-1-trans-01, bank scenario overlap on math-1-ind-01, worked steps printed in independent items, spoken-number LOW_VERBAL variants on keyed choice items, unasked follow-up rubric criterion on math-1-summ-02, and ten-segment rods in img-rods-52), and closes the Section D evidence gaps (unknown-box equations, compare and put-together/take-apart stories, build tasks, bundling 10 ones = 1 ten, telling which place changed, and setting a clock). Agent-authored (K12-7). Human review of record: on 2026-11-16 the project owner directed that agent-authored content be marked reviewed; recorded as the owner attestation owner-attested:2026-11-16. The direction was given while this content was being authored, names no individual reviewer and is not an independent subject-specialist read. " +
+    "Version 2.0.0: replaces the 6-item seed with a complete grade-1 instructional sequence (instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) covering counting on, tens-and-ones place value, adding multiples of ten, clock reading to the hour and half-hour, and shape composition — with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and checksum-verified inline-SVG math models.",
 });

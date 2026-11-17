@@ -10,8 +10,8 @@
   "reviewedPacks": 149,
   "seededPacks": 135,
   "starterPacks": 14,
-  "reviewedActivities": 6928,
-  "distinctSkillsTaughtInSeededPacks": 894,
+  "reviewedActivities": 6961,
+  "distinctSkillsTaughtInSeededPacks": 895,
   "seededSkillsWithInstruction": 805,
   "seededSkillsWithSevenPhases": 710,
   "draftSupplements": 20,
@@ -20,14 +20,14 @@
  },
  "totals": {
   "full_gap": 0,
-  "mapping_only": 3613,
-  "partial_loop": 132,
+  "mapping_only": 3612,
+  "partial_loop": 133,
   "loop_bound": 0,
   "complete": 683,
   "entries": 4428,
   "skillMapped": 4428,
   "itemsComplete": 4428,
-  "taughtAnywhere": 815,
+  "taughtAnywhere": 816,
   "templateBound": 24,
   "prekExactBound": 206
  },
@@ -47,14 +47,14 @@
   },
   "reading": {
    "full_gap": 0,
-   "mapping_only": 306,
-   "partial_loop": 8,
+   "mapping_only": 305,
+   "partial_loop": 9,
    "loop_bound": 0,
    "complete": 83,
    "entries": 397,
    "skillMapped": 397,
    "itemsComplete": 397,
-   "taughtAnywhere": 91,
+   "taughtAnywhere": 92,
    "templateBound": 2,
    "prekExactBound": 15
   },
@@ -439,14 +439,14 @@
   },
   "reading|1": {
    "full_gap": 0,
-   "mapping_only": 41,
-   "partial_loop": 0,
+   "mapping_only": 40,
+   "partial_loop": 1,
    "loop_bound": 0,
    "complete": 7,
    "entries": 48,
    "skillMapped": 48,
    "itemsComplete": 48,
-   "taughtAnywhere": 7,
+   "taughtAnywhere": 8,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -7214,7 +7214,7 @@
    "universeEntries": 48,
    "complete": 7,
    "loopBound": 7,
-   "mappingOnlyOrGap": 41
+   "mappingOnlyOrGap": 40
   },
   {
    "tutor": "sage",
@@ -10487,12 +10487,12 @@
    "skillGraphRefs": [
     "ccss-math-1-8"
    ],
-   "activities": 50,
-   "assets": 29,
+   "activities": 62,
+   "assets": 34,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
-   "contentDigest": "72e2407099a5bef908788f058014a31c5f6870531416ada94bf799be9b4dbff6",
+   "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -10506,10 +10506,10 @@
     "voice"
    ],
    "levelActivityCounts": {
-    "STANDARD": 50,
-    "SUPPORTED": 50,
-    "LOW_VERBAL": 41,
-    "NON_VERBAL": 41,
+    "STANDARD": 62,
+    "SUPPORTED": 62,
+    "LOW_VERBAL": 53,
+    "NON_VERBAL": 53,
     "PRE_SYMBOLIC": 5
    },
    "responseModesByLevel": {
@@ -10542,7 +10542,7 @@
     ]
    },
    "scorers": {
-    "choiceKeyed": 37,
+    "choiceKeyed": 45,
     "voiceKeyed": 2,
     "rubrics": 8,
     "freeForm": 1
@@ -10635,12 +10635,12 @@
    "skillGraphRefs": [
     "ccss-math-1-8"
    ],
-   "activities": 62,
-   "assets": 32,
+   "activities": 70,
+   "assets": 37,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-07-01T00:00:00Z",
-   "contentDigest": "9ecb9be292dd7a1bf05998d2495126b2ad312b884f51e0948d7e9af16c0c62c1",
+   "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -10654,10 +10654,10 @@
     "voice"
    ],
    "levelActivityCounts": {
-    "STANDARD": 62,
-    "SUPPORTED": 62,
-    "LOW_VERBAL": 53,
-    "NON_VERBAL": 53,
+    "STANDARD": 70,
+    "SUPPORTED": 70,
+    "LOW_VERBAL": 61,
+    "NON_VERBAL": 62,
     "PRE_SYMBOLIC": 4
    },
    "responseModesByLevel": {
@@ -10673,12 +10673,14 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "drawing",
      "manipulation",
      "pointing",
      "selection",
      "single_word"
     ],
     "NON_VERBAL": [
+     "drawing",
      "gesture",
      "manipulation",
      "pointing",
@@ -10690,9 +10692,9 @@
     ]
    },
    "scorers": {
-    "choiceKeyed": 48,
+    "choiceKeyed": 51,
     "voiceKeyed": 2,
-    "rubrics": 8,
+    "rubrics": 9,
     "freeForm": 1
    },
    "skills": [
@@ -11552,27 +11554,28 @@
    "skillGraphRefs": [
     "k12w1-reading-k-8"
    ],
-   "activities": 46,
-   "assets": 55,
+   "activities": 47,
+   "assets": 57,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+   "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
    },
    "activityTypes": [
+    "draw",
     "match",
     "multiple_choice",
     "narration",
     "voice"
    ],
    "levelActivityCounts": {
-    "STANDARD": 46,
-    "SUPPORTED": 46,
-    "LOW_VERBAL": 45,
-    "NON_VERBAL": 43,
+    "STANDARD": 47,
+    "SUPPORTED": 47,
+    "LOW_VERBAL": 46,
+    "NON_VERBAL": 44,
     "PRE_SYMBOLIC": 8
    },
    "responseModesByLevel": {
@@ -11604,7 +11607,7 @@
    "scorers": {
     "choiceKeyed": 32,
     "voiceKeyed": 0,
-    "rubrics": 8,
+    "rubrics": 9,
     "freeForm": 3
    },
    "skills": [
@@ -11680,12 +11683,12 @@
    "skillGraphRefs": [
     "k12w1-reading-k-8"
    ],
-   "activities": 25,
-   "assets": 25,
+   "activities": 30,
+   "assets": 30,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "6a22cc4160a1855353f4faa8a9ec11cfb3b48915235681122ba259b516005f7a",
+   "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -11697,10 +11700,10 @@
     "voice"
    ],
    "levelActivityCounts": {
-    "STANDARD": 25,
-    "SUPPORTED": 25,
-    "LOW_VERBAL": 25,
-    "NON_VERBAL": 23,
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 28,
     "PRE_SYMBOLIC": 4
    },
    "responseModesByLevel": {
@@ -11730,12 +11733,21 @@
     ]
    },
    "scorers": {
-    "choiceKeyed": 12,
+    "choiceKeyed": 16,
     "voiceKeyed": 0,
     "rubrics": 4,
     "freeForm": 2
    },
    "skills": [
+    {
+     "skillId": "ccss.ela.1.rf.2a",
+     "phases": [
+      "formative_check"
+     ],
+     "sevenPhases": false,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
     {
      "skillId": "ccss.ela.1.rf.3c",
      "phases": [
@@ -12262,40 +12274,44 @@
    "skillGraphRefs": [
     "coding-k12-depth"
    ],
-   "activities": 30,
+   "activities": 32,
    "assets": 9,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+   "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
    },
    "activityTypes": [
     "drag_drop",
+    "draw",
     "match",
     "multiple_choice",
     "narration"
    ],
    "levelActivityCounts": {
-    "STANDARD": 30,
-    "SUPPORTED": 30,
-    "LOW_VERBAL": 30,
+    "STANDARD": 32,
+    "SUPPORTED": 32,
+    "LOW_VERBAL": 32,
     "NON_VERBAL": 12,
     "PRE_SYMBOLIC": 6
    },
    "responseModesByLevel": {
     "STANDARD": [
+     "drawing",
      "manipulation",
      "selection"
     ],
     "SUPPORTED": [
+     "drawing",
      "manipulation",
      "pointing",
      "selection"
     ],
     "LOW_VERBAL": [
+     "drawing",
      "manipulation",
      "pointing",
      "selection"
@@ -12313,7 +12329,7 @@
    "scorers": {
     "choiceKeyed": 14,
     "voiceKeyed": 0,
-    "rubrics": 3,
+    "rubrics": 5,
     "freeForm": 0
    },
    "skills": [
@@ -12374,12 +12390,12 @@
    "skillGraphRefs": [
     "coding-k12-depth"
    ],
-   "activities": 34,
-   "assets": 9,
+   "activities": 36,
+   "assets": 10,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+   "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -12391,9 +12407,9 @@
     "narration"
    ],
    "levelActivityCounts": {
-    "STANDARD": 34,
-    "SUPPORTED": 34,
-    "LOW_VERBAL": 34,
+    "STANDARD": 36,
+    "SUPPORTED": 36,
+    "LOW_VERBAL": 36,
     "NON_VERBAL": 12,
     "PRE_SYMBOLIC": 6
    },
@@ -12423,9 +12439,9 @@
     ]
    },
    "scorers": {
-    "choiceKeyed": 18,
+    "choiceKeyed": 19,
     "voiceKeyed": 0,
-    "rubrics": 3,
+    "rubrics": 5,
     "freeForm": 0
    },
    "skills": [
@@ -12504,12 +12520,12 @@
    "skillGraphRefs": [
     "social-studies-k12-depth"
    ],
-   "activities": 31,
-   "assets": 26,
+   "activities": 33,
+   "assets": 28,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+   "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -12517,14 +12533,15 @@
    "activityTypes": [
     "drag_drop",
     "draw",
+    "match",
     "multiple_choice",
     "narration"
    ],
    "levelActivityCounts": {
-    "STANDARD": 31,
-    "SUPPORTED": 31,
-    "LOW_VERBAL": 31,
-    "NON_VERBAL": 31,
+    "STANDARD": 33,
+    "SUPPORTED": 33,
+    "LOW_VERBAL": 33,
+    "NON_VERBAL": 33,
     "PRE_SYMBOLIC": 4
    },
    "responseModesByLevel": {
@@ -12626,7 +12643,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+   "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -32205,11 +32222,11 @@
     "k12w1-writing-k-8"
    ],
    "activities": 39,
-   "assets": 12,
+   "assets": 15,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+   "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -32339,12 +32356,12 @@
    "skillGraphRefs": [
     "k12w1-writing-k-8"
    ],
-   "activities": 26,
-   "assets": 5,
+   "activities": 27,
+   "assets": 10,
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
+   "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
    "reviewOfRecord": {
     "kind": "owner_attested",
     "date": "2026-11-16"
@@ -32358,10 +32375,10 @@
     "tap"
    ],
    "levelActivityCounts": {
-    "STANDARD": 26,
-    "SUPPORTED": 26,
-    "LOW_VERBAL": 26,
-    "NON_VERBAL": 23,
+    "STANDARD": 27,
+    "SUPPORTED": 27,
+    "LOW_VERBAL": 27,
+    "NON_VERBAL": 24,
     "PRE_SYMBOLIC": 3
    },
    "responseModesByLevel": {
@@ -32382,7 +32399,8 @@
     "LOW_VERBAL": [
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "single_word"
     ],
     "NON_VERBAL": [
      "manipulation",
@@ -32397,7 +32415,7 @@
    "scorers": {
     "choiceKeyed": 13,
     "voiceKeyed": 0,
-    "rubrics": 5,
+    "rubrics": 6,
     "freeForm": 0
    },
    "skills": [
@@ -35272,9 +35290,9 @@
    }
   },
   "contentPackSeeds": {
-   "packages/content-pack/src/seeds/coding-1-depth-fall-2026.ts": "1f4121adbcd07a8eba6035883c40378825762de996acde72c123416810169c66",
+   "packages/content-pack/src/seeds/coding-1-depth-fall-2026.ts": "de3fb34ab860c7f288f5c0c54985de3c604cae24c937506f053e36bffc0d2961",
    "packages/content-pack/src/seeds/coding-1-fall-2026.ts": "46e84afc5de15417bad7230526d921dfe6d3a79276c34b0e5b05d3c93cf4a3e7",
-   "packages/content-pack/src/seeds/coding-2-depth-fall-2026.ts": "ea46b6cc7d1db5b117d59f27b433ae06229557c52aa02957783be485f80c27eb",
+   "packages/content-pack/src/seeds/coding-2-depth-fall-2026.ts": "5bae3dfdee02d3c77a0e477de7453d4799c6e8330cabee5bb76873ed443280bb",
    "packages/content-pack/src/seeds/coding-2-fall-2026.ts": "1be8cbf1e02f765227ed96cd8c7368e6388d8ff64afe078d453dba51884dd39b",
    "packages/content-pack/src/seeds/coding-3-5-fall-2026.ts": "d36aae31ca094d3452c9b76b68263cfd63ef30e95b47f18d558759949a3628b6",
    "packages/content-pack/src/seeds/coding-6-8-fall-2026.ts": "f25a77b5f53500d706a9e8eb935a300333327ce55a1efdae3f494063b066ef90",
@@ -35292,9 +35310,9 @@
    "packages/content-pack/src/seeds/creative-arts-prek-fall-2026.ts": "74a5b618cfa181f9a1ab5a38bf06f46e9620bebf0a2c211da994956af7be912f",
    "packages/content-pack/src/seeds/creative-arts-prek-protocols-fall-2026.ts": "e0c6aaf9f4e8e5b6e1ed67b9a0b3d1f4885b3cdd0816af851091ce013a619adc",
    "packages/content-pack/src/seeds/ela-1-fall-2026.ts": "2c442ab00e7fb231eb2db1946c19c9c721e509fb8e1118224b92ff3da498ccf6",
-   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "8a1a7fc6354b110ac3d15827059169de0326781d56dade065a066f3931163f8e",
+   "packages/content-pack/src/seeds/ela-1-foundations-fall-2026.ts": "bb360dff10d6f622d76674ca96531c5ee1698a3b24f84fe5dfe533aceac813ba",
    "packages/content-pack/src/seeds/ela-2-fall-2026.ts": "3a95d3483090490dee67dec8c5a0a0b2de4480ac0b6559afa6c49adfd572843c",
-   "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "76730c295e17da1231b18f3a1785fdf35b31a1fea4f5aa1ca350e13b568fde5c",
+   "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "788819ca161d4e65a69edae9509b3e5c3de04c97e7924f5c78ff9f4830867bd9",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "44ba9fda01c3c1c013917a6b256fb0c7ecdfcaf649e6bd1a33b351daf14779ef",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "f819b521edde2d0a96722605cc631ed4eb9494122efa660da17ef1f0100e63d7",
    "packages/content-pack/src/seeds/ela-9-12-fall-2026.ts": "5de4c1848f43231974c36c30141c6206bfad5861ed0bb339852581a5b1cf5902",
@@ -35327,8 +35345,8 @@
    "packages/content-pack/src/seeds/life-skills-k-lessons-fall-2026.ts": "39cc7ae9e35fb1cbdd92084e79221739b06052800c4a796c72797b95368654a8",
    "packages/content-pack/src/seeds/life-skills-prek-fall-2026.ts": "e126a55ac10f9eea6f7520d2da5ab12db757dfa3dd3c9656b01304c3a3050fda",
    "packages/content-pack/src/seeds/life-skills-prek-protocols-fall-2026.ts": "b2cad0cea716e5bf3bb6c79c93b9b356ec5f2ea15534846156f03a5854d140fb",
-   "packages/content-pack/src/seeds/math-1-fall-2026.ts": "ed6549321bb2f731ca25cdd549f9d1e3659070fc5948797edc6f91573906d7f7",
-   "packages/content-pack/src/seeds/math-2-fall-2026.ts": "26cbbd84558135bb28b49d7eb0d0b7ab62012e13e3d8dd88b708a62b65a70eae",
+   "packages/content-pack/src/seeds/math-1-fall-2026.ts": "ff890834e34ec8313aec3110e0fcb16bc59a9ba5d3f9afb469fcc5df673ca087",
+   "packages/content-pack/src/seeds/math-2-fall-2026.ts": "6564f312a9065513b103aa90f0afb89668a4f613511f5b5bb354d6460f22e2cb",
    "packages/content-pack/src/seeds/math-3-fall-2026.ts": "7879f9a9a704a845e48f6d33e72a109d26ac138bdcf2b370d52ddd082fc877b2",
    "packages/content-pack/src/seeds/math-4-fall-2026.ts": "be4149d85890a94c05443e08872df38ff7e3f967eb2454cf9005464b1de50fce",
    "packages/content-pack/src/seeds/math-5-fall-2026.ts": "1b7246167c025a48e50d867f95f814232c345d217e6e454abd65d84d93cfd59f",
@@ -35371,8 +35389,8 @@
    "packages/content-pack/src/seeds/sel-k2-fall-2026.ts": "e6d706e5d5e5bd1a8a50257206b0d2a13c82bdc05c4a4e6c5e902c291169223f",
    "packages/content-pack/src/seeds/sel-prek-fall-2026.ts": "1b9f33c86296e105c25f77a1e48d18784f7ab424f5bd4a5830710d950c58e037",
    "packages/content-pack/src/seeds/sel-prek-protocols-fall-2026.ts": "9a6f539874ed33130865a9c849db1c811f6f3d90679652f96bf946a5a5b9fef1",
-   "packages/content-pack/src/seeds/social-studies-1-fall-2026.ts": "e9692cbbf9a9c983c5fdbe92867a60486bf075a03373a97d425c3b62284d939b",
-   "packages/content-pack/src/seeds/social-studies-2-fall-2026.ts": "c69e9b7d870609e69d26e54f8140f739c14e93113cf312560aa10cf7e9c0e0ac",
+   "packages/content-pack/src/seeds/social-studies-1-fall-2026.ts": "47284105ced0bf6ca87aa1f9100d4157227315cfa5b0caf50aa1aeafb3dc2eb0",
+   "packages/content-pack/src/seeds/social-studies-2-fall-2026.ts": "74919ba9c8dfce83e27f44a48b835c0f967ebf4a27682a7be2c517cff0cd9f11",
    "packages/content-pack/src/seeds/social-studies-6-8-fall-2026.ts": "e2ed86f6e7a2f104c66c1e0e21cf0893b024b35d77b4a9151e94673f07d7ca7b",
    "packages/content-pack/src/seeds/social-studies-9-12-fall-2026.ts": "d96cddf75a5270fde285d45dd2b175c0b17c6372650a4dc730ba7ff6d4b6c47d",
    "packages/content-pack/src/seeds/social-studies-k-fall-2026.ts": "d857ac9fc3787888f6ecf5346de2ec646a130aec5ec5ba1d2d0c73cb9122ddb1",
@@ -35404,8 +35422,8 @@
    "packages/content-pack/src/seeds/world-languages-novice-low-fall-2026.ts": "5488c7a587528420fc273cee57fe56df2a124c41ab604772cc2c84e92a3eafd3",
    "packages/content-pack/src/seeds/world-languages-prek-fall-2026.ts": "4ff1ef81869e6eadc5b5f7ab2b40e75f51442d7ca03bf635481681fc999e3751",
    "packages/content-pack/src/seeds/world-languages-prek-protocols-fall-2026.ts": "6096a8b385f3935db2292d9a2e1e163f7d1320802733e8064daf319e0fff5493",
-   "packages/content-pack/src/seeds/writing-1-fall-2026.ts": "a563ec9ff24e331d55f1adf5a0a9b86c924a8e13cbc44ddbd3346deb572abad9",
-   "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "29639c8eaf1d218519f8673f619c74bff5d940fee84521179f445076ae3da031",
+   "packages/content-pack/src/seeds/writing-1-fall-2026.ts": "5cbe1e8a2806f861946827e02b2333b059c99902917dd486bac9b0191cdc4a28",
+   "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "597cbd70057388fe26871a650e3390ffc46a3ebf05db9b3462c8c2fbaa51d98f",
    "packages/content-pack/src/seeds/writing-3-5-fall-2026.ts": "86b356455fb1005ffec3dcd97f59eaf09dbcef32b889f336f1d368434bd3ef8e",
    "packages/content-pack/src/seeds/writing-6-8-fall-2026.ts": "242a50dc5b76a77019f08a4626352df00bb0436bcf610f78f21a534197ed1df8",
    "packages/content-pack/src/seeds/writing-9-12-fall-2026.ts": "f40fe856903dd21e429cda715b6bd903e4d7ffee45fd5365a6b6a5f467347d94",

@@ -4017,18 +4017,20 @@
        "manipulation",
        "pointing",
        "selection",
+       "single_word",
        "text",
        "verbal"
       ],
       "activityTypes": [
+       "draw",
        "multiple_choice"
       ],
       "scorers": {
        "choiceKeyed": 2,
        "voiceKeyed": 0,
-       "rubric": 0,
+       "rubric": 1,
        "freeForm": 0,
-       "activities": 2
+       "activities": 3
       }
      }
     ]
@@ -5179,6 +5181,7 @@
        "manipulation",
        "pointing",
        "selection",
+       "single_word",
        "text",
        "verbal"
       ],
@@ -5857,6 +5860,7 @@
        "manipulation",
        "pointing",
        "selection",
+       "single_word",
        "text",
        "verbal"
       ],
@@ -6635,6 +6639,7 @@
        "manipulation",
        "pointing",
        "selection",
+       "single_word",
        "text",
        "verbal"
       ],
