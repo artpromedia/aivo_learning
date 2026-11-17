@@ -21,6 +21,7 @@ import {
   validateTutorPlanRevision,
   type TutorLearningPlanV2,
   type TutorPedagogyPack,
+  type TutorPlanContentPackRef,
   type TutorPlanPhase,
   type TutorPlanRevision,
   type TutorPlanSegment,
@@ -35,14 +36,18 @@ import {
   activityContextFamily,
   activityRepresentation,
   compatibleResponseMethods,
+  directPrerequisites,
   validatePlanAgainstContent,
 } from "./planner.js";
+import { DRAFT_ACTIVITY_ID_PREFIX } from "../content-packs/draft-supplements.js";
 
 export interface ReplanInput {
   plan: TutorLearningPlanV2;
   request: TutorReplanRequest;
   /** MUST be the exact pack version the plan pinned (the route resolves it). */
   contentPack: ContentPack;
+  /** Additional reviewed tutor packs that may teach a probed prerequisite skill (Section F). */
+  prerequisitePacks?: readonly ContentPack[];
   pedagogyPack: TutorPedagogyPack;
   /** The tutor's skill graphs, for prerequisite validation of bridges. */
   graphs?: readonly SkillGraph[];
@@ -136,6 +141,20 @@ export function composePlanRevision(input: ReplanInput): TutorPlanRevision {
     return refusal(input, `segment "${request.targetSegmentId}" is not in the plan`);
   }
 
+  // C8: A pre-check on untaught content or prerequisite probes never triggers
+  // a target-skill reteach or lowers standing. Access swaps or prerequisite_gap
+  // bridges remain valid.
+  if (
+    (target.phase === "prerequisite_check" || target.objectiveRole === "prerequisite_probe") &&
+    !ACCESS_REASONS.has(request.reason) &&
+    request.reason !== "prerequisite_gap"
+  ) {
+    return refusal(
+      input,
+      `a miss on prerequisite_check segment "${target.segmentId}" never triggers a reteach or lowers standing — use "prerequisite_gap" or continue to instruction`,
+    );
+  }
+
   // The taxonomy drives WHAT the replacement teaches and HOW.
   const taxonomyEntry = request.misconceptionId
     ? pedagogyPack.misconceptionTaxonomy.find((m) => m.id === request.misconceptionId)
@@ -151,17 +170,74 @@ export function composePlanRevision(input: ReplanInput): TutorPlanRevision {
   const learnerMethods: TutorResponseMethod[] =
     plan.learnerAccess?.responseMethods ??
     [...new Set(plan.segments.flatMap((s) => s.responseMethodOptions))];
-  const usable = contentPack.activities.filter(
-    (a) => servesLevel(a, level) && compatibleResponseMethods(a, level, learnerMethods).length > 0,
-  );
+  const usableFrom = (pack: ContentPack, excludeDrafts = false): Activity[] =>
+    pack.activities.filter(
+      (a) =>
+        (!excludeDrafts || !a.id.startsWith(DRAFT_ACTIVITY_ID_PREFIX)) &&
+        servesLevel(a, level) &&
+        compatibleResponseMethods(a, level, learnerMethods).length > 0,
+    );
+  const usable = usableFrom(contentPack);
   // A fresh item: never re-serve the target's own (possibly exposed) items.
   const fresh = (a: Activity) => !target.activityRefs.includes(a.id);
   const nextVersion = request.basePlanVersion + 1;
   const requiredSupports = (plan.learnerAccess?.requiredAccommodations ?? []).map((c) => `accommodation:${c}`);
 
+  const buildSegmentFromCandidates = (
+    segmentId: string,
+    phase: TutorPlanPhase,
+    segRole: NonNullable<TutorPlanSegment["objectiveRole"]>,
+    pool: readonly Activity[],
+    overrideReturnTo?: string,
+  ): TutorPlanSegment => {
+    const lead = pool[0]!;
+    const chosen: Activity[] = [];
+    let methods: TutorResponseMethod[] = [...learnerMethods];
+    for (const a of pool) {
+      if (chosen.length >= 2) break;
+      if (a.skillId !== lead.skillId) continue;
+      const narrowed = methods.filter((m) => compatibleResponseMethods(a, level, learnerMethods).includes(m));
+      if (narrowed.length === 0) continue;
+      methods = narrowed;
+      chosen.push(a);
+    }
+    const variant = lead.adaptations?.variants?.[level as never] as { supports?: string[] } | undefined;
+    const supports = [
+      ...new Set([
+        ...(taxonomyEntry ? [taxonomyEntry.remediation.scaffold] : []),
+        ...(variant?.supports ?? []),
+        ...requiredSupports,
+      ]),
+    ];
+    const representation = activityRepresentation(lead);
+    const family = activityContextFamily(lead);
+    const isAccess = ACCESS_REASONS.has(request.reason);
+    return {
+      segmentId,
+      phase,
+      stage: TUTOR_PLAN_PHASE_STAGE[phase],
+      skillId: lead.skillId,
+      representation,
+      representationSource: "activity_metadata",
+      activityRefs: chosen.map((a) => a.id),
+      responseMethodOptions: methods,
+      supports,
+      // Remediation is teaching, not assessment: its evidence is supported.
+      // An access swap keeps the target's evidence channel.
+      evidenceChannel: isAccess ? target.evidenceChannel : "supported",
+      objectiveRole: segRole,
+      ...(segRole === "prerequisite_bridge" ? { returnToSegmentId: overrideReturnTo ?? target.segmentId } : {}),
+      ...(isAccess && target.masterySignal ? { masterySignal: target.masterySignal } : {}),
+      ...(isAccess && target.novelContextDescriptor ? { novelContextDescriptor: target.novelContextDescriptor } : {}),
+      ...(family ? { contextFamily: family } : {}),
+    };
+  };
+
   let replacementPhase: TutorPlanPhase;
   let role: NonNullable<TutorPlanSegment["objectiveRole"]>;
-  let candidates: Activity[];
+  let builtSegments: TutorPlanSegment[] | null = null;
+  let addedContentPackRefs: TutorPlanContentPackRef[] | undefined;
+  let candidates: Activity[] = [];
   if (ACCESS_REASONS.has(request.reason)) {
     // Access/recognition/tool failure: same skill, same phase, an item the
     // learner can actually operate with a DIFFERENT method or presentation.
@@ -184,21 +260,124 @@ export function composePlanRevision(input: ReplanInput): TutorPlanRevision {
       );
     }
   } else if (request.reason === "prerequisite_gap") {
-    // A bridge on a validated prerequisite, returning to the target.
+    // A bridge on a validated prerequisite, returning to the target concept
+    // (or to the targeted segment when replanning from a target/bridge segment).
     replacementPhase = "concept";
     role = "prerequisite_bridge";
-    const prerequisites = plan.prerequisiteProbes.map((p) => p.skillId);
+    const graphs = input.graphs ?? [];
+    const targetDirectPrereqs = directPrerequisites(target.skillId, graphs);
+    const returnTarget =
+      target.phase === "prerequisite_check" || target.objectiveRole === "prerequisite_probe"
+        ? (plan.segments.find((s) => s.objectiveRole === "target" && s.phase === "concept") ?? target)
+        : target;
+
+    const samePackPrereqs = new Set<string>([
+      ...(target.objectiveRole === "prerequisite_probe" && !plan.objective.skillIds.includes(target.skillId)
+        ? [target.skillId]
+        : []),
+      ...plan.prerequisiteProbes.map((p) => p.skillId),
+      ...targetDirectPrereqs,
+    ]);
+    for (const id of plan.objective.skillIds) samePackPrereqs.delete(id);
+
     candidates = usable.filter(
       (a) =>
-        prerequisites.includes(a.skillId) &&
-        !plan.objective.skillIds.includes(a.skillId) &&
+        samePackPrereqs.has(a.skillId) &&
         (a.phase === "reteach" || a.phase === "instruction"),
     );
-    if (candidates.length === 0) {
-      return refusal(
-        input,
-        `content pack "${contentPack.id}" carries no usable teaching for a prerequisite of "${target.skillId}" — the gap is recorded; deterministic fallback continues`,
-      );
+    if (candidates.length > 0) {
+      builtSegments = [
+        buildSegmentFromCandidates(
+          `${target.segmentId}-r${nextVersion}`,
+          "concept",
+          "prerequisite_bridge",
+          candidates,
+          returnTarget.segmentId,
+        ),
+      ];
+    } else {
+      // Section F: cross-pack prerequisite bridge. Only bridge when the
+      // prerequisite skill was actually probed (authored check in the plan/pack
+      // or target IS a prerequisite_probe segment) AND a reviewed tutor pack
+      // carries a complete teaching loop for that prerequisite skill.
+      const probedOrder: string[] = [];
+      const addProbed = (skillId: string) => {
+        if (!plan.objective.skillIds.includes(skillId) && !probedOrder.includes(skillId)) {
+          probedOrder.push(skillId);
+        }
+      };
+      if (target.objectiveRole === "prerequisite_probe") addProbed(target.skillId);
+      for (const p of plan.prerequisiteProbes) {
+        if (typeof p.activityRef === "string") addProbed(p.skillId);
+      }
+      for (const prereqId of targetDirectPrereqs) {
+        if (usable.some((a) => a.skillId === prereqId && a.phase === "formative_check")) {
+          addProbed(prereqId);
+        }
+      }
+
+      for (const skillId of probedOrder) {
+        if (builtSegments) break;
+        for (const pack of input.prerequisitePacks ?? []) {
+          if (pack.id === contentPack.id) continue;
+          const packUsable = usableFrom(pack, true);
+          const conceptPool = packUsable.filter(
+            (a) => a.skillId === skillId && (a.phase === "instruction" || a.phase === "reteach"),
+          );
+          const guidedPool = packUsable.filter(
+            (a) => a.skillId === skillId && (a.phase === "guided_practice" || a.phase === "reteach"),
+          );
+          const indPool = packUsable.filter(
+            (a) => a.skillId === skillId && a.phase === "independent_practice",
+          );
+          if (conceptPool.length === 0 || guidedPool.length === 0 || indPool.length === 0) continue;
+
+          // Keep instruction ahead of reteach for fresh prerequisite teaching.
+          const orderedConcept = [
+            ...conceptPool.filter((a) => a.phase === "instruction"),
+            ...conceptPool.filter((a) => a.phase === "reteach"),
+          ];
+          const orderedGuided = [
+            ...guidedPool.filter((a) => a.phase === "guided_practice"),
+            ...guidedPool.filter((a) => a.phase === "reteach"),
+          ];
+          const conceptSeg = buildSegmentFromCandidates(
+            `${target.segmentId}-r${nextVersion}`,
+            "concept",
+            "prerequisite_bridge",
+            orderedConcept,
+            returnTarget.segmentId,
+          );
+          const guidedSeg = buildSegmentFromCandidates(
+            `${target.segmentId}-r${nextVersion}-gp`,
+            "guided_practice",
+            "prerequisite_bridge",
+            orderedGuided,
+            returnTarget.segmentId,
+          );
+          builtSegments = [conceptSeg, guidedSeg];
+          if (
+            !plan.provenance.contentPackRefs.some(
+              (r) => r.packId === pack.id && r.version === pack.version,
+            )
+          ) {
+            addedContentPackRefs = [
+              {
+                packId: pack.id,
+                version: pack.version,
+                contentDigest: pack.review?.contentDigest,
+              },
+            ];
+          }
+          break;
+        }
+      }
+      if (!builtSegments) {
+        return refusal(
+          input,
+          `content pack "${contentPack.id}" carries no usable teaching for a prerequisite of "${target.skillId}" — the gap is recorded; deterministic fallback continues`,
+        );
+      }
     }
   } else {
     // Conceptual remediation stays on the SEGMENT'S OWN skill.
@@ -241,55 +420,22 @@ export function composePlanRevision(input: ReplanInput): TutorPlanRevision {
     candidates = [...candidates].sort((a, b) => rank(a) - rank(b) || a.phase!.localeCompare(b.phase!));
   }
 
-  const lead = candidates[0]!;
-  // Group at most two items that share a usable method — recomputed for
-  // the NEW content, never copied from the replaced segment.
-  const chosen: Activity[] = [];
-  let methods: TutorResponseMethod[] = [...learnerMethods];
-  for (const a of candidates) {
-    if (chosen.length >= 2) break;
-    if (a.skillId !== lead.skillId) continue;
-    const narrowed = methods.filter((m) => compatibleResponseMethods(a, level, learnerMethods).includes(m));
-    if (narrowed.length === 0) continue;
-    methods = narrowed;
-    chosen.push(a);
-  }
-  const variant = lead.adaptations?.variants?.[level as never] as { supports?: string[] } | undefined;
-  const supports = [
-    ...new Set([
-      ...(taxonomyEntry ? [taxonomyEntry.remediation.scaffold] : []),
-      ...(variant?.supports ?? []),
-      ...requiredSupports,
-    ]),
-  ];
-  const representation = activityRepresentation(lead);
-  const family = activityContextFamily(lead);
-  const isAccess = ACCESS_REASONS.has(request.reason);
-  const segment: TutorPlanSegment = {
-    segmentId: `${target.segmentId}-r${nextVersion}`,
-    phase: replacementPhase,
-    stage: TUTOR_PLAN_PHASE_STAGE[replacementPhase],
-    skillId: lead.skillId,
-    representation,
-    representationSource: "activity_metadata",
-    activityRefs: chosen.map((a) => a.id),
-    responseMethodOptions: methods,
-    supports,
-    // Remediation is teaching, not assessment: its evidence is supported.
-    // An access swap keeps the target's evidence channel.
-    evidenceChannel: isAccess ? target.evidenceChannel : "supported",
-    objectiveRole: role,
-    ...(role === "prerequisite_bridge" ? { returnToSegmentId: target.segmentId } : {}),
-    ...(isAccess && target.masterySignal ? { masterySignal: target.masterySignal } : {}),
-    ...(isAccess && target.novelContextDescriptor ? { novelContextDescriptor: target.novelContextDescriptor } : {}),
-    ...(family ? { contextFamily: family } : {}),
-  };
+  const newSegments =
+    builtSegments ?? [
+      buildSegmentFromCandidates(
+        `${target.segmentId}-r${nextVersion}`,
+        replacementPhase,
+        role,
+        candidates,
+      ),
+    ];
+  const segment = newSegments[0]!;
   const changes: NonNullable<TutorPlanRevision["changes"]> = ["activity"];
   if (segment.skillId !== target.skillId) changes.push("skill");
   if (role === "prerequisite_bridge") changes.push("prerequisite");
-  if (representation !== target.representation) changes.push("representation");
-  if (methods.join("|") !== target.responseMethodOptions.join("|")) changes.push("response_method");
-  if (supports.join("|") !== target.supports.join("|")) changes.push("supports");
+  if (segment.representation !== target.representation) changes.push("representation");
+  if (segment.responseMethodOptions.join("|") !== target.responseMethodOptions.join("|")) changes.push("response_method");
+  if (segment.supports.join("|") !== target.supports.join("|")) changes.push("supports");
 
   // Loop-completeness rule: a replacement whose phase differs from the
   // target's would remove a required phase from the plan, so any
@@ -302,7 +448,8 @@ export function composePlanRevision(input: ReplanInput): TutorPlanRevision {
     planId: plan.planId,
     newPlanVersion: nextVersion,
     disposition,
-    newSegments: [segment],
+    newSegments,
+    ...(addedContentPackRefs ? { addedContentPackRefs } : {}),
     cursorSegmentId: segment.segmentId,
     appliedAt: (input.now ?? (() => new Date()))().toISOString(),
     requestedBy: request.requestedBy,
@@ -317,9 +464,10 @@ export function composePlanRevision(input: ReplanInput): TutorPlanRevision {
   // The revised plan must satisfy the same contract + content semantics as
   // a fresh plan; issues the BASE already carried (legacy plans) are not
   // this revision's to fix, any new one is a composition bug.
-  const known = (plan: TutorLearningPlanV2) =>
+  const allPacks = [contentPack, ...(input.prerequisitePacks ?? [])];
+  const known = (planDoc: TutorLearningPlanV2) =>
     new Set(
-      [...validateTutorLearningPlanV2(plan), ...validatePlanAgainstContent(plan, contentPack, input.graphs ?? [])].map(
+      [...validateTutorLearningPlanV2(planDoc), ...validatePlanAgainstContent(planDoc, allPacks, input.graphs ?? [])].map(
         (i) => `${i.code}|${i.path ?? ""}`,
       ),
     );
@@ -343,10 +491,26 @@ export function applyPlanRevision(
   if (revision.disposition === "refused") return plan;
   const idx = plan.segments.findIndex((s) => s.segmentId === request.targetSegmentId);
   if (idx < 0) throw new ReplanError(`target segment "${request.targetSegmentId}" missing`);
+  const target = plan.segments[idx]!;
+  const addedRefs = revision.addedContentPackRefs ?? [];
+  const nextPackRefs = [...plan.provenance.contentPackRefs];
+  for (const ref of addedRefs) {
+    if (!nextPackRefs.some((r) => r.packId === ref.packId && r.version === ref.version)) {
+      nextPackRefs.push(ref);
+    }
+  }
+  const provenance =
+    nextPackRefs.length === plan.provenance.contentPackRefs.length
+      ? plan.provenance
+      : { ...plan.provenance, contentPackRefs: nextPackRefs };
   const segments = [...plan.segments];
   if (revision.disposition !== "replaced") {
-    segments.splice(idx, 0, ...(revision.newSegments ?? []));
-    return { ...plan, planVersion: revision.newPlanVersion, segments };
+    const insertAt =
+      target.phase === "prerequisite_check" || target.objectiveRole === "prerequisite_probe"
+        ? idx + 1
+        : idx;
+    segments.splice(insertAt, 0, ...(revision.newSegments ?? []));
+    return { ...plan, planVersion: revision.newPlanVersion, provenance, segments };
   }
   segments.splice(idx, 1, ...(revision.newSegments ?? []));
   // A replaced segment's id disappears: every in-plan reference to it
@@ -358,6 +522,7 @@ export function applyPlanRevision(
   return {
     ...plan,
     planVersion: revision.newPlanVersion,
+    provenance,
     segments: segments.map((s) =>
       s.returnToSegmentId ? { ...s, returnToSegmentId: remap(s.returnToSegmentId) } : s,
     ),

@@ -253,6 +253,21 @@ export function directPrerequisites(skillId: string, graphs: readonly SkillGraph
   return [];
 }
 
+/** Transitive prerequisites of a skill across the tutor's graphs (BFS order). */
+export function transitivePrerequisites(skillId: string, graphs: readonly SkillGraph[]): string[] {
+  const seen = new Set<string>([skillId]);
+  const out: string[] = [];
+  const queue = directPrerequisites(skillId, graphs);
+  while (queue.length > 0) {
+    const next = queue.shift()!;
+    if (seen.has(next)) continue;
+    seen.add(next);
+    out.push(next);
+    queue.push(...directPrerequisites(next, graphs));
+  }
+  return out;
+}
+
 /** Plan phase → the content-pack phases that may honestly back it. */
 const PHASE_CONTENT: Readonly<Record<TutorPlanPhase, readonly NonNullable<Activity["phase"]>[]>> = {
   prerequisite_check: ["formative_check", "independent_practice", "guided_practice"],
@@ -276,22 +291,29 @@ const PHASE_CONTENT: Readonly<Record<TutorPlanPhase, readonly NonNullable<Activi
  */
 export function validatePlanAgainstContent(
   plan: TutorLearningPlanV2,
-  contentPack: ContentPack,
+  contentPackOrPacks: ContentPack | readonly ContentPack[],
   graphs: readonly SkillGraph[],
 ): Array<{ code: string; detail: string; path?: string }> {
   const issues: Array<{ code: string; detail: string; path?: string }> = [];
-  const byId = new Map(contentPack.activities.map((a) => [a.id, a]));
+  const packs = Array.isArray(contentPackOrPacks) ? contentPackOrPacks : [contentPackOrPacks];
+  const byId = new Map<string, Activity>();
+  for (const pack of packs) {
+    for (const a of pack.activities) {
+      if (!byId.has(a.id)) byId.set(a.id, a);
+    }
+  }
+  const packLabel = packs.map((p) => `${p.id}@${p.version}`).join(", ");
   const level = plan.functioningLevel as TutorFunctioningLevel;
   const objective = new Set(plan.objective.skillIds);
   const prerequisitesOfObjective = new Set(
-    plan.objective.skillIds.flatMap((id) => directPrerequisites(id, graphs)),
+    plan.objective.skillIds.flatMap((id) => transitivePrerequisites(id, graphs)),
   );
   for (const segment of plan.segments) {
     const at = `segments.${segment.segmentId}`;
     for (const ref of segment.activityRefs) {
       const activity = byId.get(ref);
       if (!activity) {
-        issues.push({ code: "activity_not_in_pack", detail: `"${ref}" is not in ${contentPack.id}@${contentPack.version}`, path: at });
+        issues.push({ code: "activity_not_in_pack", detail: `"${ref}" is not in ${packLabel}`, path: at });
         continue;
       }
       if (activity.skillId !== segment.skillId) {
@@ -527,24 +549,45 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
     };
   };
 
-  // Ready: probe a real graph prerequisite when the pack carries a check
-  // for it; otherwise an assessable item on the objective skill itself.
+  // Ready (C8): probe a real graph prerequisite when the pack carries a check
+  // for it. When no reviewed prerequisite check exists, opening with a target
+  // pre-check is deliberate (the contract requires a `prerequisite_check` lead
+  // segment and its `prerequisite_probe` role keeps it supported-only so a
+  // miss on untaught content never triggers a reteach or lowers standing).
+  // Unseen items always lead; repeats set `reexposure: true`.
+  const unseenFirst = (list: readonly Activity[]): Activity[] => [
+    ...list.filter((a) => !exposed.has(a.id)),
+    ...list.filter((a) => exposed.has(a.id)),
+  ];
   const prerequisiteIds = directPrerequisites(primarySkillId, graphs);
   const primaryContent = skillContent(usable, primarySkillId, draftIds);
-  const prereqChecks = preferReviewed(
-    usable.filter((a) => a.phase === "formative_check" && prerequisiteIds.includes(a.skillId)),
-    draftIds,
+  const prereqChecks = unseenFirst(
+    preferReviewed(
+      usable.filter((a) => a.phase === "formative_check" && prerequisiteIds.includes(a.skillId)),
+      draftIds,
+    ),
   );
+  const targetFormative = unseenFirst(primaryContent.formative);
+  const targetIntroInd = unseenFirst(primaryContent.independent.filter((a) => a.difficulty === "intro"));
+  const targetGuided = unseenFirst(primaryContent.guided);
   const probeLead =
     prereqChecks[0] ??
-    primaryContent.formative[0] ??
-    primaryContent.independent.find((a) => a.difficulty === "intro") ??
-    primaryContent.guided[0]!;
-  const probeGroup = preferReviewed(
+    targetFormative[0] ??
+    targetIntroInd[0] ??
+    targetGuided[0]!;
+  const rawProbeGroup = preferReviewed(
     usable.filter((a) => a.skillId === probeLead.skillId && a.phase === probeLead.phase),
     draftIds,
-  ).slice(0, 2);
-  const prereqSegment = makeSegment("prerequisite_check", probeGroup.length > 0 ? probeGroup : [probeLead], "prerequisite_probe");
+  );
+  const unseenProbeGroup = rawProbeGroup.filter((a) => !exposed.has(a.id));
+  const probeGroup = (unseenProbeGroup.length > 0 ? unseenProbeGroup : rawProbeGroup).slice(0, 2);
+  const selectedProbes = probeGroup.length > 0 ? probeGroup : [probeLead];
+  const prereqSegment = makeSegment(
+    "prerequisite_check",
+    selectedProbes,
+    "prerequisite_probe",
+    selectedProbes.every((a) => exposed.has(a.id)) ? { reexposure: true } : {},
+  );
 
   const segments: TutorPlanSegment[] = [prereqSegment];
   const guidedSegmentBySkill = new Map<string, TutorPlanSegment>();
@@ -632,9 +675,11 @@ export function composeLearningPlan(input: PlannerInput): TutorLearningPlanV2 {
     .map((skillId, i) => ({
       probeId: `probe-${i + 1}`,
       skillId,
-      activityRef: preferReviewed(
-        usable.filter((a) => a.skillId === skillId && a.phase === "formative_check"),
-        draftIds,
+      activityRef: unseenFirst(
+        preferReviewed(
+          usable.filter((a) => a.skillId === skillId && a.phase === "formative_check"),
+          draftIds,
+        ),
       )[0]?.id,
       onGapSegmentId: primaryConcept.segmentId,
     }));

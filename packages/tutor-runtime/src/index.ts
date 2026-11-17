@@ -187,9 +187,15 @@ export function planSession(
     topK: retrievalSlots,
   });
 
+  const levelServes = (a: Activity): boolean => {
+    const declared = a.adaptations?.functioningLevels;
+    return declared === undefined ? true : declared.includes(ctx.functioningLevel);
+  };
+
   const retrievalSkills = new Set(retrieval.candidates.map((c) => c.skillId));
   const newSkills: string[] = [];
   for (const a of pack.activities) {
+    if (!levelServes(a)) continue;
     if (retrievalSkills.has(a.skillId)) continue;
     if (masteryByLast.has(a.skillId)) continue;
     if (!newSkills.includes(a.skillId)) newSkills.push(a.skillId);
@@ -220,8 +226,9 @@ export function planSession(
     : null;
 
   const activities: Activity[] = [];
+  const rationale: Array<{ skillId: string; reason: string }> = [];
   for (const sc of skillsToCover.slice(0, max)) {
-    const candidates = pack.activities.filter((a) => a.skillId === sc.skillId);
+    const candidates = pack.activities.filter((a) => a.skillId === sc.skillId && levelServes(a));
     if (candidates.length === 0) continue;
     const preferredDifficulty =
       scaffoldDecision.level === "simplify"
@@ -232,11 +239,40 @@ export function planSession(
     const matches = candidates.filter((a) => a.difficulty === preferredDifficulty);
     const pool = matches.length > 0 ? matches : candidates;
     const pick = pool[Math.floor(rng() * pool.length)];
-    const themed = theme ? applyInterestTheme(pick, theme, rng) : pick;
-    const transformed = transformActivity(themed, ctx.functioningLevel, {
-      defaultAdaptations: pack.defaultAdaptations,
-    });
-    activities.push(transformed);
+    const authoredVariant = pick.adaptations?.variants?.[ctx.functioningLevel];
+    let adapted: Activity;
+    if (authoredVariant) {
+      const variantApplied: Activity = {
+        ...pick,
+        prompt: authoredVariant.prompt,
+        adaptations: {
+          ...(pack.defaultAdaptations ?? {}),
+          ...(pick.adaptations ?? {}),
+        },
+        tags: Array.from(
+          new Set([
+            ...(pick.tags ?? []).filter((t) => !t.startsWith("level:")),
+            `level:${ctx.functioningLevel.toLowerCase()}`,
+            "authored_variant",
+          ]),
+        ),
+      };
+      adapted = theme ? applyInterestTheme(variantApplied, theme, rng) : variantApplied;
+    } else {
+      const themed = theme ? applyInterestTheme(pick, theme, rng) : pick;
+      adapted = transformActivity(themed, ctx.functioningLevel, {
+        defaultAdaptations: pack.defaultAdaptations,
+      });
+    }
+    activities.push(adapted);
+    rationale.push(sc);
+  }
+
+  if (pack.activities.length > 0 && activities.length === 0) {
+    throw new TutorPolicyError(
+      "no_activities_for_level",
+      `Content pack "${pack.id}@${pack.version}" declares no activities for functioning level "${ctx.functioningLevel}".`,
+    );
   }
 
   return {
@@ -244,7 +280,7 @@ export function planSession(
     learnerId: ctx.learnerId,
     functioningLevel: ctx.functioningLevel,
     activities,
-    rationale: skillsToCover.slice(0, activities.length),
+    rationale,
   };
 }
 

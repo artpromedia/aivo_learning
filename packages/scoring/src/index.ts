@@ -133,6 +133,8 @@ export interface SurfaceMisconceptionRule {
 export interface SurfaceScoringSpec {
   mode: SurfaceScoringMode;
   correctAnswer?: string | number | boolean;
+  /** Pair-by-pair exact answer map for drag_drop and match surfaces (`itemId -> zoneId`). */
+  correctPairs?: Record<string, string>;
   /**
    * K-T3: the locale the served surface's answer is written in. Set by whoever
    * builds the served spec. When it names a non-English locale, a typed number
@@ -150,6 +152,8 @@ export interface SurfaceResponseInput {
   /** K-T3: the learner's response language (adds digit scripts only). */
   responseLanguage?: string;
   selectedChoiceId?: string;
+  /** Submitted item-to-zone pairs for drag_drop and match surfaces (`itemId -> zoneId`). */
+  pairs?: Record<string, string>;
   inkStrokes?: unknown[];
   geometryActions?: unknown[];
   durationMs?: number;
@@ -167,6 +171,28 @@ export interface SurfaceScoreResult {
 function normalizeAnswer(value: unknown): string {
   if (value === null || value === undefined) return "";
   return String(value).trim().toLowerCase();
+}
+
+function extractSubmittedPairs(response: SurfaceResponseInput): Map<string, string> {
+  const out = new Map<string, string>();
+  let raw: unknown = response.pairs;
+  if ((!raw || typeof raw !== "object") && typeof response.answer === "string") {
+    const trimmed = response.answer.trim();
+    if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+      try {
+        raw = JSON.parse(trimmed);
+      } catch {
+        raw = undefined;
+      }
+    }
+  }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    const nk = normalizeAnswer(k);
+    const nv = normalizeAnswer(v);
+    if (nk && nv) out.set(nk, nv);
+  }
+  return out;
 }
 
 function detectMisconceptions(
@@ -200,6 +226,19 @@ function scoreExact(
   spec: SurfaceScoringSpec,
   response: SurfaceResponseInput,
 ): { correct: boolean; score: number } {
+  const pairEntries = spec.correctPairs ? Object.entries(spec.correctPairs) : [];
+  if (pairEntries.length > 0) {
+    const provided = extractSubmittedPairs(response);
+    let matched = 0;
+    for (const [itemId, zoneId] of pairEntries) {
+      if (provided.get(normalizeAnswer(itemId)) === normalizeAnswer(zoneId)) {
+        matched += 1;
+      }
+    }
+    const correct = matched === pairEntries.length && provided.size === pairEntries.length;
+    const score = correct ? 1 : matched > 0 ? Math.round((matched / pairEntries.length) * 100) / 100 : 0;
+    return { correct, score };
+  }
   if (spec.correctAnswer === undefined) {
     return { correct: false, score: 0 };
   }

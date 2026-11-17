@@ -195,7 +195,7 @@ export const chronoPedagogyPack: TutorPedagogyPack = {
           "timeline while narrating the direction of time at every move.",
         replacementPhase: "concept",
       },
-      skillAreas: ["prek.social-studies", "c3.k2.D2.His", "c3.3.D2.His"],
+      skillAreas: ["prek.social-studies", "c3.k2.D2.His", "c3.3.D2.His", "c3.depth.1.His"],
     },
     {
       id: "chrono.monocausal_explanation",
@@ -247,7 +247,7 @@ export const chronoPedagogyPack: TutorPedagogyPack = {
           "checked against what the period actually had.",
         replacementPhase: "context",
       },
-      skillAreas: ["c3.4.D2.His", "c3.6.D2.His"],
+      skillAreas: ["c3.4.D2.His", "c3.6.D2.His", "c3.depth.2.His"],
     },
     {
       id: "chrono.presentism",
@@ -456,7 +456,7 @@ export const chronoPedagogyPack: TutorPedagogyPack = {
           "SAME items with the original wording once the link holds.",
         replacementPhase: "context",
       },
-      skillAreas: ["c3.k2.D2.His", "c3.3.D2.His", "c3.6.D2.His"],
+      skillAreas: ["c3.k2.D2.His", "c3.3.D2.His", "c3.6.D2.His", "c3.depth.1.His", "c3.depth.2.His"],
     },
     {
       id: "chrono.timeline_input_slip",
@@ -481,7 +481,7 @@ export const chronoPedagogyPack: TutorPedagogyPack = {
           "nothing against chronology for the disputed attempt.",
         replacementPhase: "independent_practice",
       },
-      skillAreas: ["c3.k2.D2.His", "c3.3.D2.His"],
+      skillAreas: ["c3.k2.D2.His", "c3.3.D2.His", "c3.depth.1.His", "c3.depth.2.His"],
     },
     {
       id: "chrono.source_guessing",

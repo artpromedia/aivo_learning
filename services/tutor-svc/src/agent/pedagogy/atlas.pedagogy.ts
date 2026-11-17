@@ -232,7 +232,7 @@ export const atlasPedagogyPack: TutorPedagogyPack = {
           "the rose at every move.",
         replacementPhase: "concept",
       },
-      skillAreas: ["prek.geography", "ncge.k2.S1", "ncge.std1.elem"],
+      skillAreas: ["prek.geography", "ncge.k2.S1", "ncge.std1.elem", "c3.depth.1.Geo", "c3.depth.2.Geo"],
     },
     {
       id: "atlas.scale_conflation",
@@ -455,7 +455,7 @@ export const atlasPedagogyPack: TutorPedagogyPack = {
           "legend entry it rests on.",
         replacementPhase: "concept",
       },
-      skillAreas: ["ncge.k2.S1", "ncge.std1.elem"],
+      skillAreas: ["ncge.k2.S1", "ncge.std1.elem", "c3.depth.1.Geo", "c3.depth.2.Geo"],
     },
     {
       id: "atlas.single_story_culture",
@@ -511,7 +511,7 @@ export const atlasPedagogyPack: TutorPedagogyPack = {
           "the term-to-instrument link holds.",
         replacementPhase: "context",
       },
-      skillAreas: ["ncge.k2.S1", "ncge.std1.elem", "ncge.std5.ms"],
+      skillAreas: ["ncge.k2.S1", "ncge.std1.elem", "ncge.std5.ms", "c3.depth.1.Geo", "c3.depth.2.Geo"],
     },
     {
       id: "atlas.map_canvas_input_slip",
@@ -538,7 +538,7 @@ export const atlasPedagogyPack: TutorPedagogyPack = {
           "nothing against the spatial skill for the disputed attempt.",
         replacementPhase: "independent_practice",
       },
-      skillAreas: ["ncge.k2.S1", "ncge.std1.elem"],
+      skillAreas: ["ncge.k2.S1", "ncge.std1.elem", "c3.depth.1.Geo", "c3.depth.2.Geo"],
     },
     {
       id: "atlas.place_name_guessing",
@@ -593,7 +593,7 @@ export const atlasPedagogyPack: TutorPedagogyPack = {
           "forward.",
         replacementPhase: "concept",
       },
-      skillAreas: ["prek.geography", "ncge.k2.S1", "ncge.std2.hs"],
+      skillAreas: ["prek.geography", "ncge.k2.S1", "ncge.std2.hs", "c3.depth.1.Geo", "c3.depth.2.Geo"],
     },
   ],
 

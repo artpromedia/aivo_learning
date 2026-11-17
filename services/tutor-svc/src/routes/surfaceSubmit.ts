@@ -65,6 +65,7 @@ interface SurfaceSubmitBody {
     surfaceId: string;
     answer?: string | number | boolean;
     selectedChoiceId?: string;
+    pairs?: Record<string, string>;
     inkStrokes?: unknown[];
     geometryActions?: unknown[];
     durationMs?: number;
@@ -307,6 +308,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         surfaceId: body.response.surfaceId,
         answer: body.response.answer,
         selectedChoiceId: body.response.selectedChoiceId,
+        pairs: body.response.pairs,
         inkStrokes: body.response.inkStrokes,
         geometryActions: body.response.geometryActions,
         durationMs: body.response.durationMs,

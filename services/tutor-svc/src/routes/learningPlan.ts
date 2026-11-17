@@ -1003,6 +1003,30 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       });
     }
 
+    const extraPinnedPacks: ContentPack[] = [];
+    for (const ref of plan.provenance.contentPackRefs.slice(1)) {
+      const resolved = await resolvePinnedContentPackWithCms(db, tutorKey, ref);
+      if (resolved) extraPinnedPacks.push(resolved);
+    }
+    const prerequisitePacks: ContentPack[] = [...extraPinnedPacks];
+    if (reason === "prerequisite_gap") {
+      const candidates = await resolvePlanContentPacksWithCms(
+        db,
+        session.tenantId ?? null,
+        tutorKey,
+        undefined,
+        undefined,
+      );
+      for (const candidate of candidates) {
+        if (
+          candidate.pack.id !== contentPack.id &&
+          !prerequisitePacks.some((p) => p.id === candidate.pack.id && p.version === candidate.pack.version)
+        ) {
+          prerequisitePacks.push(candidate.pack);
+        }
+      }
+    }
+
     const replanRequest: TutorReplanRequest = {
       requestId,
       planId: plan.planId,
@@ -1016,6 +1040,7 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
       plan,
       request: replanRequest,
       contentPack,
+      prerequisitePacks,
       pedagogyPack,
       graphs: def ? graphsForDefinition(def) : [],
     });
@@ -1070,6 +1095,9 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
             actor: { role: actor.role, id: actor.actorId },
             changes: revision.changes ?? [],
             contentPack: `${contentPack.id}@${contentPack.version}`,
+            ...(revision.addedContentPackRefs?.length
+              ? { addedContentPacks: revision.addedContentPackRefs.map((r) => `${r.packId}@${r.version}`) }
+              : {}),
             misconceptionId: replanRequest.misconceptionId ?? null,
           },
         });
@@ -1170,9 +1198,18 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
           .filter((s): s is string => typeof s === "string")
           .slice(0, 40)
       : [];
-    const pinnedPack =
+    const basePinnedPack =
       (await resolvePinnedContentPackWithCms(db, plan.tutorKey, plan.provenance.contentPackRefs[0])) ??
       undefined;
+    let pinnedPack = basePinnedPack;
+    if (basePinnedPack && plan.provenance.contentPackRefs.length > 1) {
+      const extraActivities = [...basePinnedPack.activities];
+      for (const ref of plan.provenance.contentPackRefs.slice(1)) {
+        const extra = await resolvePinnedContentPackWithCms(db, plan.tutorKey, ref);
+        if (extra) extraActivities.push(...extra.activities);
+      }
+      pinnedPack = { ...basePinnedPack, activities: extraActivities };
+    }
     const recorded = await recordSessionOutcome(db, request, {
       session,
       plan,

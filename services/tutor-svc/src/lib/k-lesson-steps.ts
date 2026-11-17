@@ -483,7 +483,12 @@ export function nextStepAfter(
     current.step.interaction !== "draw" &&
     current.step.interaction !== "narration"
   ) {
-    if (RETEACH_ROUTED_PHASES.has(current.step.phase) && current.activity.phase !== "reteach") {
+    if (
+      current.segment.phase !== "prerequisite_check" &&
+      current.segment.objectiveRole !== "prerequisite_probe" &&
+      RETEACH_ROUTED_PHASES.has(current.step.phase) &&
+      current.activity.phase !== "reteach"
+    ) {
       const reteach = projection.reteachBySkill.get(current.skillId);
       if (reteach && reteach.step.stepId !== current.step.stepId && !history.servedStepIds.has(reteach.step.stepId)) {
         return reteach.step.stepId;

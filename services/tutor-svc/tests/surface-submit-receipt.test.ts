@@ -383,3 +383,88 @@ describe("POST /api/tutor/surface-submit — uncertain recognition (B05/BR06)", 
     assert.equal((res.json() as { verdict: string }).verdict, "confirmed");
   });
 });
+
+const SERVED_PAIRS_ROW = {
+  id: "55555555-5555-4555-8555-555555555553",
+  tenantId: TENANT,
+  learnerId: LEARNER,
+  tutorKey: "nova",
+  surfaceId: "surf-pairs",
+  scoring: {
+    mode: "exact",
+    correctPairs: { "item-a": "tens", "item-b": "ones" },
+  },
+  createdAt: new Date("2026-09-01T12:00:00Z"),
+};
+
+describe("POST /api/tutor/surface-submit — C1 pair-by-pair drag_drop & match receipts", () => {
+  it("mints correct=true receipt only when all server-held pairs match", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(
+      makeFakeDb({ receiptInserts, servedSurfaceRows: [SERVED_PAIRS_ROW] }),
+      NAMED_SERVICE,
+    );
+    const body = {
+      learnerId: LEARNER,
+      sessionId: SESSION,
+      tutorKey: "nova",
+      segmentId: "seg-independent-1",
+      surface: {
+        id: "surf-pairs",
+        type: "drag_manipulative",
+        scoring: { mode: "exact", correctPairs: { "item-a": "tens", "item-b": "ones" } },
+      },
+      response: {
+        surfaceId: "surf-pairs",
+        pairs: { "item-a": "tens", "item-b": "ones" },
+      },
+    };
+    const res = await app.inject({ method: "POST", url: "/api/tutor/surface-submit", payload: body });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; score: number; receiptId: string | null };
+    assert.equal(reply.correct, true);
+    assert.equal(reply.score, 1);
+    assert.equal(reply.receiptId, "receipt-1");
+    assert.equal(receiptInserts.length, 1);
+    assert.equal(receiptInserts[0]!.correct, true);
+    assert.equal(receiptInserts[0]!.score, 1);
+    assert.equal(
+      receiptInserts[0]!.responseDigest,
+      createHash("sha256").update(JSON.stringify(body.response)).digest("hex"),
+    );
+  });
+
+  it("scores swapped pairs as partial / incorrect and blocks tampered client scoring specs", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(
+      makeFakeDb({ receiptInserts, servedSurfaceRows: [SERVED_PAIRS_ROW] }),
+      NAMED_SERVICE,
+    );
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: {
+        learnerId: LEARNER,
+        sessionId: SESSION,
+        tutorKey: "nova",
+        segmentId: "seg-independent-1",
+        surface: {
+          id: "surf-pairs",
+          type: "drag_manipulative",
+          scoring: { mode: "exact", correctPairs: { "item-a": "ones", "item-b": "tens" } },
+        },
+        response: {
+          surfaceId: "surf-pairs",
+          pairs: { "item-a": "ones", "item-b": "ones" },
+        },
+      },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; score: number; receiptId: string | null };
+    assert.equal(reply.correct, false);
+    assert.equal(reply.score, 0.5);
+    assert.equal(receiptInserts[0]!.correct, false);
+    assert.equal(receiptInserts[0]!.score, 0.5);
+  });
+});
+

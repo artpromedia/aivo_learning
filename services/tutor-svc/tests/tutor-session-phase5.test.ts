@@ -187,4 +187,94 @@ describe("tutor-svc plan route — Phase 5 specialisations", () => {
     // fall through to checkPolicy which raises consent_missing → 403.
     assert.equal(res.statusCode, 403);
   });
+
+  it("C9: preserves authored level variants without generic transforms and excludes undeclared levels", async () => {
+    const customPack = {
+      id: "c9-route-pack",
+      title: "C9 Route Pack",
+      version: "1.0.0",
+      schemaVersion: 1,
+      subject: "math",
+      gradeBand: "K",
+      skillGraphRefs: ["ccss-math.k"],
+      publisher: { name: "AIVO" },
+      license: "Proprietary",
+      publishedAt: "2026-08-01T00:00:00Z",
+      assets: [],
+      activities: [
+        {
+          id: "c9-std-only",
+          title: "Standard Only",
+          skillId: "ccss-math.K.CC.A.1",
+          type: "multiple_choice",
+          prompt: "Standard only prompt",
+          difficulty: "core",
+          choices: [
+            { id: "a", label: "1", correct: true },
+            { id: "b", label: "2", correct: false },
+          ],
+          adaptations: { functioningLevels: ["STANDARD"] },
+        },
+        {
+          id: "c9-low-verbal",
+          title: "Low Verbal Authored",
+          skillId: "ccss-math.K.CC.A.2",
+          type: "multiple_choice",
+          prompt: "Count the blocks.",
+          difficulty: "core",
+          choices: [
+            { id: "a", label: "1", correct: false },
+            { id: "b", label: "2", correct: true },
+            { id: "c", label: "3", correct: false },
+            { id: "d", label: "4", correct: false },
+          ],
+          adaptations: {
+            functioningLevels: ["STANDARD", "LOW_VERBAL"],
+            maxOnScreenChoices: 4,
+            variants: {
+              LOW_VERBAL: {
+                prompt: "Tap 2.",
+                responseMode: "selection",
+                supports: ["visual_blocks"],
+              },
+            },
+          },
+        },
+      ],
+    };
+
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutors/nova/plan",
+      headers: DEV_TENANT,
+      payload: {
+        learnerId: "l1",
+        consentRecordId: "c-existing",
+        functioningLevel: "LOW_VERBAL",
+        contentPack: customPack,
+      },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const plan = res.json() as { activities: Array<{ id: string; prompt: string; tags?: string[]; choices?: unknown[] }> };
+    assert.deepEqual(plan.activities.map((a) => a.id), ["c9-low-verbal"]);
+    assert.equal(plan.activities[0]!.prompt, "Tap 2.");
+    assert.ok(plan.activities[0]!.tags?.includes("authored_variant"));
+    assert.equal(plan.activities[0]!.choices?.length, 4);
+
+    // A pack with zero activities declaring the requested level fails cleanly (400 no_activities_for_level).
+    const denied = await app.inject({
+      method: "POST",
+      url: "/api/tutors/nova/plan",
+      headers: DEV_TENANT,
+      payload: {
+        learnerId: "l1",
+        consentRecordId: "c-existing",
+        functioningLevel: "LOW_VERBAL",
+        contentPack: { ...customPack, activities: [customPack.activities[0]!] },
+      },
+    });
+    assert.equal(denied.statusCode, 400, denied.body);
+    assert.equal((denied.json() as { code: string }).code, "no_activities_for_level");
+  });
 });
+

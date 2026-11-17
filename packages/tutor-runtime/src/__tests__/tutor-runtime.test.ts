@@ -149,6 +149,80 @@ describe("planSession", () => {
     ).toThrow(TutorPolicyError);
   });
 
+  it("uses authored level variants verbatim without generic transforms and excludes undeclared levels (C9)", () => {
+    const variantPack: ContentPack = {
+      ...pack,
+      activities: [
+        {
+          id: "a-standard-only",
+          title: "Standard Only",
+          skillId: "ccss.math.k.cc.a.1",
+          type: "multiple_choice",
+          prompt: "Standard-only question",
+          difficulty: "core",
+          choices: [
+            { id: "c1", label: "1", correct: true },
+            { id: "c2", label: "2", correct: false },
+          ],
+          adaptations: {
+            functioningLevels: ["STANDARD"],
+          },
+        },
+        {
+          id: "a-authored-low-verbal",
+          title: "Authored Low Verbal",
+          skillId: "ccss.math.k.cc.a.2",
+          type: "multiple_choice",
+          prompt: "Count the blocks.",
+          difficulty: "core",
+          choices: [
+            { id: "c1", label: "One", correct: false },
+            { id: "c2", label: "Two", correct: true },
+            { id: "c3", label: "Three", correct: false },
+            { id: "c4", label: "Four", correct: false },
+          ],
+          adaptations: {
+            functioningLevels: ["STANDARD", "LOW_VERBAL"],
+            maxOnScreenChoices: 4,
+            variants: {
+              LOW_VERBAL: {
+                prompt: "Tap 2 blocks.",
+                responseMode: "selection",
+                supports: ["visual_blocks"],
+              },
+            },
+          },
+        },
+      ],
+    };
+
+    const plan = planSession(tutor, { ...baseCtx, functioningLevel: "LOW_VERBAL" }, variantPack, {
+      maxActivities: 4,
+      rng: () => 0,
+    });
+    expect(plan.activities.map((a) => a.id)).toEqual(["a-authored-low-verbal"]);
+    const served = plan.activities[0]!;
+    expect(served.prompt).toBe("Tap 2 blocks.");
+    expect(served.tags).toContain("authored_variant");
+    expect(served.tags).toContain("level:low_verbal");
+    // Authored variant is not overwritten by generic level-transforms truncation.
+    expect(served.choices?.length).toBe(4);
+    expect(served.adaptations?.maxOnScreenChoices).toBe(4);
+
+    // A pack with zero activities declaring the requested level fails closed.
+    const standardOnlyPack: ContentPack = {
+      ...variantPack,
+      activities: [variantPack.activities[0]!],
+    };
+    expect(() =>
+      planSession(tutor, { ...baseCtx, functioningLevel: "LOW_VERBAL" }, standardOnlyPack),
+    ).toThrowError(
+      expect.objectContaining({
+        code: "no_activities_for_level",
+      }),
+    );
+  });
+
   it("refuses a session whose grade band is `scaffold` in coverageMatrix", () => {
     const tutorWithMatrix: TutorDefinition = defineTutor({
       ...tutor,

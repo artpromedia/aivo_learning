@@ -420,6 +420,50 @@ describe("composeLearningPlan", () => {
       supportedPlan.plannedAdaptations.map((a) => a.kind),
     );
   });
+
+  it("C8: prefers unseen prerequisite_check items first and marks reexposure=true only when exhausted", () => {
+    const pack = objectiveFixturePack();
+    const extraCheck = {
+      ...pack.activities.find((a) => a.id === "fx-form-01")!,
+      id: "fx-form-02",
+      title: "Second formative check",
+    };
+    pack.activities.push(extraCheck);
+
+    let n = 0;
+    const planFresh = composeLearningPlan({
+      tutorKey: "nova",
+      def: mathTutor,
+      pedagogyPack: novaPedagogyPack,
+      contentPack: pack,
+      adaptiveState: makeState(),
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      tutorProfileVersion: "1.0.0",
+      priorExposedActivityIds: ["fx-form-01"],
+      now: NOW,
+      idFactory: () => `c8a-${++n}`,
+    });
+    const probeFresh = planFresh.segments.find((s) => s.phase === "prerequisite_check")!;
+    assert.deepEqual(probeFresh.activityRefs, ["fx-form-02"], "unseen check leads and already-exposed check is excluded");
+    assert.notEqual(probeFresh.reexposure, true);
+
+    const planExhausted = composeLearningPlan({
+      tutorKey: "nova",
+      def: mathTutor,
+      pedagogyPack: novaPedagogyPack,
+      contentPack: pack,
+      adaptiveState: makeState(),
+      tenantId: TENANT,
+      learnerId: LEARNER,
+      tutorProfileVersion: "1.0.0",
+      priorExposedActivityIds: ["fx-form-01", "fx-form-02"],
+      now: NOW,
+      idFactory: () => `c8b-${++n}`,
+    });
+    const probeExhausted = planExhausted.segments.find((s) => s.phase === "prerequisite_check")!;
+    assert.equal(probeExhausted.reexposure, true, "repeat check is marked reexposure=true when no unseen check exists");
+  });
 });
 
 describe("composePlanRevision", () => {
@@ -486,6 +530,23 @@ describe("composePlanRevision", () => {
       now: NOW,
     });
     assert.equal(revision.disposition, "refused");
+  });
+
+  it("C8: refuses a target-skill reteach when triggered from a prerequisite_check segment", () => {
+    const plan = makePlan();
+    const prereqCheck = plan.segments.find((s) => s.phase === "prerequisite_check")!;
+    const revision = composePlanRevision({
+      plan,
+      request: makeRequest(plan, {
+        targetSegmentId: prereqCheck.segmentId,
+        reason: "misconception_confirmed",
+      }),
+      contentPack: pack(),
+      pedagogyPack: novaPedagogyPack,
+      now: NOW,
+    });
+    assert.equal(revision.disposition, "refused");
+    assert.match(String(revision.refusalReason), /prerequisite_check.*never triggers a reteach/);
   });
 });
 

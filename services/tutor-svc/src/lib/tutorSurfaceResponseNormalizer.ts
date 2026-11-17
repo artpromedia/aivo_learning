@@ -164,9 +164,20 @@ function buildDragZones(activity: Activity): TutorBeatDragZone[] | undefined {
   for (const c of activity.choices) {
     const zoneId = c.value ?? c.id;
     if (seen.has(zoneId)) continue;
-    seen.set(zoneId, { id: zoneId, label: c.label });
+    seen.set(zoneId, { id: zoneId, label: c.value ?? c.label });
   }
   return Array.from(seen.values());
+}
+
+function buildPairMap(activity: Activity): Record<string, string> | null {
+  const choices = activity.choices ?? [];
+  if (choices.length === 0) return null;
+  if (!choices.every((c) => typeof c.value === "string" && c.value.length > 0)) return null;
+  const pairs: Record<string, string> = {};
+  for (const c of choices) {
+    pairs[c.id] = c.value!;
+  }
+  return pairs;
 }
 
 function buildInteractionBeat(activity: Activity): TutorBeat {
@@ -195,8 +206,18 @@ function buildInteractionBeat(activity: Activity): TutorBeat {
         return { type: "scratchpad", prompt: activity.prompt };
       case "tap":
         return { type: "tap", prompt: activity.prompt, choices: buildChoices(activity) };
-      case "match":
-        return { type: "match", prompt: activity.prompt, choices: buildChoices(activity) };
+      case "match": {
+        const hasPairs = buildPairMap(activity) !== null;
+        return hasPairs
+          ? {
+              type: "match",
+              prompt: activity.prompt,
+              choices: buildChoices(activity),
+              dragItems: buildDragItems(activity),
+              dragZones: buildDragZones(activity),
+            }
+          : { type: "match", prompt: activity.prompt, choices: buildChoices(activity) };
+      }
       case "narration":
       case "video":
       case "audio":
@@ -263,10 +284,10 @@ function buildClosingBeat(plan: SessionPlan): TutorBeat {
 /**
  * F13: derive the SERVER-HELD scoring spec for each scorable surface in a
  * session plan. The spec comes from the reviewed activity's own answer key
- * (correct choice / expectedAnswer) — never from anything a client sent —
+ * (correct choice / pairs / expectedAnswer) — never from anything a client sent —
  * and is persisted at serve time (tutor_served_surfaces) so surface-submit
  * can only mint a scoring receipt against this truth. Activity types with
- * no deterministic answer key here (narration, video, audio, drag_drop,
+ * no deterministic answer key here (narration, video, audio,
  * free-form voice) produce no spec: their submissions score for UX but stay
  * unreceipted, i.e. non-evidence.
  */
@@ -280,11 +301,23 @@ export function deriveServedSurfaceScoring(
     const surfaceId = `${activity.id}-surface`;
     switch (activity.type) {
       case "multiple_choice":
-      case "tap":
-      case "match": {
+      case "tap": {
         const correct = (activity.choices ?? []).find((c) => c.correct === true);
         if (correct) {
           out.push({ surfaceId, activityId: activity.id, scoring: { mode: "exact", correctAnswer: correct.id } });
+        }
+        break;
+      }
+      case "drag_drop":
+      case "match": {
+        const correctPairs = buildPairMap(activity);
+        if (correctPairs) {
+          out.push({ surfaceId, activityId: activity.id, scoring: { mode: "exact", correctPairs } });
+          break;
+        }
+        const correct = (activity.choices ?? []).filter((c) => c.correct === true);
+        if (correct.length === 1) {
+          out.push({ surfaceId, activityId: activity.id, scoring: { mode: "exact", correctAnswer: correct[0]!.id } });
         }
         break;
       }

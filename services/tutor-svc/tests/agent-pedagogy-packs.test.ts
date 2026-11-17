@@ -110,3 +110,36 @@ describe("pedagogy pack registry", () => {
     }
   });
 });
+
+describe("C4: pedagogy misconception prefix matching for depth skills", () => {
+  const matchPrefixes = (tutorKey: "chrono" | "atlas" | "pixel", skillId: string) => {
+    const pack = getPedagogyPack(tutorKey)!;
+    return pack.misconceptionTaxonomy
+      .filter((entry) => entry.skillAreas.some((prefix) => skillId.startsWith(prefix)))
+      .map((entry) => entry.id);
+  };
+
+  it("matches c3.depth history and geography skills only where the entry text fits", () => {
+    assert.ok(matchPrefixes("chrono", "c3.depth.1.His.1").length >= 3);
+    assert.ok(matchPrefixes("chrono", "c3.depth.2.His.2").length >= 3);
+    assert.ok(matchPrefixes("atlas", "c3.depth.1.Geo.1").length >= 3);
+    assert.ok(matchPrefixes("atlas", "c3.depth.2.Geo.2").length >= 3);
+  });
+
+  it("matches csta.depth programming skills cleanly without over-attributing unrelated standards", () => {
+    assert.ok(matchPrefixes("pixel", "csta.depth.1.AP.11").length >= 3);
+    assert.ok(matchPrefixes("pixel", "csta.depth.2.AP.15").includes("pixel.coding_vocabulary_gap"));
+    assert.ok(matchPrefixes("pixel", "csta.depth.3.AP.08").includes("pixel.state_tracking"));
+  });
+
+  it("leaves the 5 honestly uncovered depth skills unmatched rather than stretching existing entries", () => {
+    assert.deepEqual(matchPrefixes("chrono", "c3.depth.1.Eco.1"), []);
+    assert.deepEqual(matchPrefixes("chrono", "c3.depth.2.Civ.1"), []);
+    assert.deepEqual(matchPrefixes("atlas", "c3.depth.1.Eco.1"), []);
+    assert.deepEqual(matchPrefixes("atlas", "c3.depth.2.Civ.1"), []);
+    assert.deepEqual(matchPrefixes("pixel", "csta.depth.1.DA.05"), []);
+    assert.deepEqual(matchPrefixes("pixel", "csta.depth.2.AP.13"), []);
+    assert.deepEqual(matchPrefixes("pixel", "csta.depth.2.NI.04"), []);
+  });
+});
+

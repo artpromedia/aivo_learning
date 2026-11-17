@@ -388,6 +388,8 @@ export interface TutorPlanSegment {
   representationSource?: "activity_metadata" | "phase_ladder";
   /** PF03: reviewed context family of the segment's activities, when tagged. */
   contextFamily?: string;
+  /** C8: true when all activityRefs were already seen by the learner because no unseen check existed. */
+  reexposure?: boolean;
 }
 
 /* ------------------------- Planned adaptations ------------------------ */
@@ -625,6 +627,8 @@ export interface TutorPlanRevision {
    * activity metadata supports; a label-only change is never listed.
    */
   changes?: Array<"activity" | "skill" | "representation" | "response_method" | "prerequisite" | "supports">;
+  /** Cross-pack prerequisite bridge packs newly pinned into provenance.contentPackRefs. */
+  addedContentPackRefs?: TutorPlanContentPackRef[];
 }
 
 /* ------------------------ Adaptive state (V2) ------------------------- */
@@ -1022,6 +1026,21 @@ export interface TutorModalityEffectiveness {
  * contract. It aggregates evidence; it NEVER writes mastery directly, and
  * every adult recommendation is human-approval-gated by shape.
  */
+/** D-10: an adult observation recorded on a non-criterion segment — supported context only, never independent mastery proof. */
+export interface TutorSupportedContextObservation {
+  observationId: string;
+  skillId: string;
+  planId: string;
+  planVersion: number;
+  segmentId: string;
+  phase: TutorPlanPhase;
+  evidenceChannel: "supported";
+  result: TutorEvidenceResult;
+  signalSources: string[];
+  observedAt: string;
+  objectiveRole?: "target" | "prerequisite_bridge" | "prerequisite_probe";
+}
+
 export interface TutorOutcomeRecordV1 {
   outcomeRecordId: string;
   tenantId: string;
@@ -1033,6 +1052,7 @@ export interface TutorOutcomeRecordV1 {
   masteryEvidence: TutorMasteryEvidence[];
   misconceptionEvidence: TutorMisconceptionEvidence[];
   transferEvidence: TutorTransferEvidence[];
+  supportedContextObservations?: TutorSupportedContextObservation[];
   modalityEffectiveness: TutorModalityEffectiveness[];
   /** Supports actually used (feeds scaffoldHistory next session). */
   supportsUsed: string[];
@@ -1777,6 +1797,30 @@ export function validateTutorOutcomeRecordV1(
         code: "recommendation_not_human_gated",
         detail: `recommendation "${recommendation.proposalId}" must require human approval`,
         path: `adultRecommendations.${recommendation.proposalId}`,
+      });
+    }
+  }
+  for (const obs of record.supportedContextObservations ?? []) {
+    const at = `supportedContextObservations.${obs.observationId}`;
+    if (!PHASE_SET.has(obs.phase)) {
+      issues.push({
+        code: "unknown_phase",
+        detail: `supported context observation "${obs.observationId}" phase is invalid`,
+        path: at,
+      });
+    }
+    if (obs.evidenceChannel !== "supported") {
+      issues.push({
+        code: "supported_context_must_be_supported",
+        detail: `supported context observation "${obs.observationId}" cannot enter independent channel`,
+        path: at,
+      });
+    }
+    if (obs.signalSources.length === 0) {
+      issues.push({
+        code: "evidence_without_signal",
+        detail: `supported context observation "${obs.observationId}" cites no signal source`,
+        path: at,
       });
     }
   }

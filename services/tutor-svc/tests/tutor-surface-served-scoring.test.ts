@@ -10,17 +10,20 @@
  *     spec derived from the reviewed activity's own answer key;
  *   - a caller-supplied contentPack is a client-chosen answer key → NOTHING
  *     is persisted, so its surfaces can never mint receipts;
- *   - non-scorable activity kinds (narration, free-form voice, drag_drop)
- *     produce no spec at all.
+ *   - non-scorable activity kinds (narration, free-form voice)
+ *     produce no spec at all; drag_drop and match produce pair-by-pair specs
+ *     with authored zone names.
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 import { learners, tutorServedSurfaces } from "@aivo/db";
+import { SEEDED_PACKS } from "@aivo/content-pack";
+import { scoreSurfaceResponse } from "@aivo/scoring";
 import type { SessionPlan } from "@aivo/tutor-runtime";
 import { registerTutorSurfaceRoutes } from "../src/routes/tutorSurface.js";
-import { deriveServedSurfaceScoring } from "../src/lib/tutorSurfaceResponseNormalizer.js";
-import { getStarterContentPack } from "../src/content-packs/index.js";
+import { buildTutorSurfaceBeats, deriveServedSurfaceScoring } from "../src/lib/tutorSurfaceResponseNormalizer.js";
+import { getStarterContentPack, STARTER_CONTENT_PACKS } from "../src/content-packs/index.js";
 
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 const TENANT = "33333333-3333-4333-8333-333333333333";
@@ -220,3 +223,75 @@ describe("POST /api/tutor/:tutorKey/surface-beats — served scoring truth persi
     assert.equal(servedInserts.length, 0, "no served-surface rows for a caller-supplied pack");
   });
 });
+
+describe("C1: drag_drop and match authored zone labels & pair-by-pair scoring across all packs", () => {
+  it("uses authored zone labels (not first card text) and derives pair-by-pair specs over all seeded and starter packs", () => {
+    const allPacks = [
+      ...Object.values(SEEDED_PACKS),
+      ...Object.values(STARTER_CONTENT_PACKS),
+    ];
+    let checkedActivities = 0;
+    for (const pack of allPacks) {
+      const targetActivities = pack.activities.filter(
+        (a) => a.type === "drag_drop" || a.type === "match",
+      );
+      if (targetActivities.length === 0) continue;
+
+      const syntheticPlan = {
+        tutorId: pack.subject,
+        learnerId: LEARNER,
+        functioningLevel: "STANDARD",
+        rationale: [],
+        activities: targetActivities,
+      } as unknown as SessionPlan;
+
+      const beats = buildTutorSurfaceBeats(syntheticPlan);
+      const specs = deriveServedSurfaceScoring(syntheticPlan);
+      const specBySurface = new Map(specs.map((s) => [s.surfaceId, s.scoring]));
+
+      for (const activity of targetActivities) {
+        checkedActivities += 1;
+        const interactionBeat = beats.beats.find((b) => b.id === `${activity.id}-task`);
+        assert.ok(interactionBeat, `${pack.id}/${activity.id}: missing interaction beat`);
+        const choices = activity.choices ?? [];
+        const hasPairs = choices.length > 0 && choices.every((c) => typeof c.value === "string" && c.value.length > 0);
+        if (hasPairs) {
+          const zones = interactionBeat!.interaction?.dragZones ?? [];
+          assert.ok(zones.length > 0, `${pack.id}/${activity.id}: missing dragZones`);
+          for (const zone of zones) {
+            assert.equal(
+              zone.label,
+              zone.id,
+              `${pack.id}/${activity.id}: zone "${zone.id}" must use authored zone name, not card label "${zone.label}"`,
+            );
+          }
+          const spec = specBySurface.get(`${activity.id}-surface`);
+          assert.ok(spec, `${pack.id}/${activity.id}: missing derived pair spec`);
+          assert.equal(spec!.mode, "exact");
+          assert.ok(spec!.correctPairs, `${pack.id}/${activity.id}: missing correctPairs`);
+
+          const exactScore = scoreSurfaceResponse(spec!, {
+            surfaceId: `${activity.id}-surface`,
+            pairs: spec!.correctPairs,
+          });
+          assert.equal(exactScore.correct, true, `${pack.id}/${activity.id}: exact pairs must score correct`);
+          assert.equal(exactScore.score, 1);
+
+          // Mismatched pairs must not score correct=true.
+          const firstKey = Object.keys(spec!.correctPairs!)[0]!;
+          const badPairs = {
+            ...spec!.correctPairs!,
+            [firstKey]: `${spec!.correctPairs![firstKey]}__wrong`,
+          };
+          const wrongScore = scoreSurfaceResponse(spec!, {
+            surfaceId: `${activity.id}-surface`,
+            pairs: badPairs,
+          });
+          assert.equal(wrongScore.correct, false, `${pack.id}/${activity.id}: mismatched pairs must fail`);
+        }
+      }
+    }
+    assert.ok(checkedActivities > 0, "at least one drag_drop/match activity was verified across packs");
+  });
+});
+

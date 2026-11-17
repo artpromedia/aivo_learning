@@ -197,7 +197,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "exactly what the cards say, nothing more.",
         replacementPhase: "concept",
       },
-      skillAreas: ["prek.coding", "csta.1A.AP"],
+      skillAreas: ["prek.coding", "csta.1A.AP", "csta.depth.1.AP"],
     },
     {
       id: "pixel.condition_logic",
@@ -303,7 +303,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "hand trace matches the machine.",
         replacementPhase: "concept",
       },
-      skillAreas: ["csta.1B-AP", "csta.2-AP"],
+      skillAreas: ["csta.1B-AP", "csta.2-AP", "csta.depth.3.AP"],
     },
     {
       id: "pixel.event_wiring",
@@ -383,7 +383,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "learner's own project before 'done' is accepted.",
         replacementPhase: "worked_example",
       },
-      skillAreas: ["csta.1A.AP", "csta.2-AP", "csta.3B-AP"],
+      skillAreas: ["csta.1A.AP", "csta.2-AP", "csta.3B-AP", "csta.depth.1.AP", "csta.depth.2.AP.15", "csta.depth.3.AP"],
     },
     {
       id: "pixel.run_and_hope_guessing",
@@ -410,7 +410,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "hypotheses return; a 'ran' event alone never advances mastery.",
         replacementPhase: "guided_practice",
       },
-      skillAreas: ["csta.1A.AP", "csta.1B-AP"],
+      skillAreas: ["csta.1A.AP", "csta.1B-AP", "csta.depth.1.AP"],
     },
     {
       id: "pixel.isolated_edit_slip",
@@ -435,7 +435,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "the representation rung or reteach the construct for a slip.",
         replacementPhase: "guided_practice",
       },
-      skillAreas: ["csta.2-AP", "csta.3A-AP"],
+      skillAreas: ["csta.2-AP", "csta.3A-AP", "csta.depth.2.AP.15", "csta.depth.3.AP"],
     },
     {
       id: "pixel.coding_vocabulary_gap",
@@ -462,7 +462,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "with the original wording once the term-icon link holds.",
         replacementPhase: "context",
       },
-      skillAreas: ["csta.1A.AP", "csta.1B-AP", "csta.2-AP"],
+      skillAreas: ["csta.1A.AP", "csta.1B-AP", "csta.2-AP", "csta.depth.1.AP", "csta.depth.2.AP.15", "csta.depth.3.AP"],
     },
     {
       id: "pixel.input_manipulation_slip",
@@ -488,7 +488,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "and file nothing against the concept for the disputed attempt.",
         replacementPhase: "independent_practice",
       },
-      skillAreas: ["prek.coding", "csta.1A.AP"],
+      skillAreas: ["prek.coding", "csta.1A.AP", "csta.depth.1.AP"],
     },
     {
       id: "pixel.interface_access_barrier",
@@ -514,7 +514,7 @@ export const pixelPedagogyPack: TutorPedagogyPack = {
           "planning avoids the inaccessible surface going forward.",
         replacementPhase: "concept",
       },
-      skillAreas: ["prek.coding", "csta.1A.AP", "csta.1B-AP"],
+      skillAreas: ["prek.coding", "csta.1A.AP", "csta.1B-AP", "csta.depth.1.AP"],
     },
   ],
 

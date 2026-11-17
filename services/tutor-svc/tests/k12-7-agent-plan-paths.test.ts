@@ -530,26 +530,52 @@ describe("K12-7 case 4 — Pre-K observation ladder through the real outcome rou
     assert.match(JSON.stringify(audit), new RegExp(h.parentId), "the audit names the adult who recorded it");
     assert.equal(outcome.body.masterySummary.criteriaMet, false, "nothing here is a mastery claim");
 
-    // OPEN DEFECT PIN (trace D-10) — recorded, not endorsed. An adult
-    // observation on a segment that carries NO mastery criterion (here a
-    // probe/check segment) makes the whole outcome fail contract validation:
-    // its only signal source is `adult_observation`, which the contract
-    // refuses as mastery evidence on its own, so the parent's observation —
-    // and anything else in the same request — is not recorded at all.
+    // D-10 (fixed): an adult observation on a non-criterion segment (such as
+    // prerequisite_check) is accepted as `supportedContextObservations`
+    // (evidenceChannel: "supported", signalSources: ["adult_observation"])
+    // without touching masteryEvidence or certifying mastery.
     const noCriterion = plan.segments.find((s) => !s.masterySignal)!;
     const other = await agentSession({ tutorKey: "nova", band: "PRE_K" });
     const otherPlan = await call("POST", `/api/tutor/agent/session/${other}/plan`, {});
     assert.equal(otherPlan.status, 200);
-    const refused = await call("POST", `/api/tutor/agent/session/${other}/outcome`, {
+    const nonCriterionSeg = (otherPlan.body.plan as TutorLearningPlanV2).segments.find(
+      (s) => s.phase === noCriterion.phase && !s.masterySignal,
+    )!;
+    const accepted = await call("POST", `/api/tutor/agent/session/${other}/outcome`, {
       observations: [],
-      adultObservations: [{ segmentId: (otherPlan.body.plan as TutorLearningPlanV2).segments.find((s) => s.phase === noCriterion.phase && !s.masterySignal)!.segmentId, result: "demonstrated" }],
+      adultObservations: [{ segmentId: nonCriterionSeg.segmentId, result: "demonstrated" }],
     });
-    assert.equal(refused.status, 422, "D-10 (open defect): the adult observation is refused, not recorded");
-    assert.equal(refused.body.code, "outcome_invalid");
-    assert.match(String(refused.body.error), /insufficient_mastery_signal/);
-    assert.equal((await h.db.select().from(h.t.tutorOutcomeRecords).where(eq(h.t.tutorOutcomeRecords.sessionId, other))).length, 0, "nothing was persisted");
+    assert.equal(accepted.status, 200, accepted.raw.slice(0, 400));
+    assert.equal(accepted.body.masterySummary.criteriaMet, false);
+    const [otherRecord] = await h.db.select().from(h.t.tutorOutcomeRecords).where(eq(h.t.tutorOutcomeRecords.sessionId, other));
+    assert.ok(otherRecord, "outcome record is persisted with supportedContextObservations");
+    assert.equal(otherRecord.document.masteryEvidence.length, 0, "non-criterion adult observation never enters masteryEvidence");
+    assert.equal(otherRecord.document.supportedContextObservations?.length, 1);
+    assert.equal(otherRecord.document.supportedContextObservations[0].segmentId, nonCriterionSeg.segmentId);
+    assert.equal(otherRecord.document.supportedContextObservations[0].evidenceChannel, "supported");
+    assert.deepEqual(otherRecord.document.supportedContextObservations[0].signalSources, ["adult_observation"]);
+    assert.equal(otherRecord.document.supportedContextObservations[0].result, "demonstrated");
+    const otherOutbox = (await h.db.select().from(h.t.adaptiveEventOutbox).where(eq(h.t.adaptiveEventOutbox.aggregateId, other))) as any[];
+    const otherProbeRows = otherOutbox.filter((r) => r.eventType === "tutor.prek_probe_observations");
+    const otherLadder = otherProbeRows.flatMap((r) => r.payload.observations as Array<{ level: string; idempotencyKey: string }>);
+    assert.equal(
+      otherLadder.length,
+      probes.length,
+      "adult-only supported context observation adds no extra Pre-K ladder entry beyond the plan's probes",
+    );
+    assert.ok(
+      otherLadder.every((o) => o.level === "not_observed"),
+      "adult observation never produces a demonstrated (independent/prompted/partner_assisted) ladder entry",
+    );
+
     writeReceipt("case4-prek-observation-ladder", {
-      openDefect: { id: "D-10", segmentPhaseWithoutCriterion: noCriterion.phase, http: refused.status, code: refused.body.code, error: refused.body.error },
+      d10SupportedContext: {
+        segmentPhaseWithoutCriterion: noCriterion.phase,
+        http: accepted.status,
+        supportedContextObservations: otherRecord.document.supportedContextObservations,
+        masteryEvidenceCount: otherRecord.document.masteryEvidence.length,
+        criteriaMet: accepted.body.masterySummary.criteriaMet,
+      },
       plan: { pack: packRef, objective: plan.objective.skillIds, probePoints: probes.length },
       observations: {
         unaidedCorrect: { level: levelFor(independentProbe!) },
@@ -563,3 +589,123 @@ describe("K12-7 case 4 — Pre-K observation ladder through the real outcome rou
     });
   });
 });
+
+describe("K12-7 Section F — cross-pack prerequisite bridge routing & return", { skip: SKIP }, () => {
+  const CASES = [
+    {
+      label: "csta.depth.2.NI.04 <- csta.depth.1.DA.05",
+      tutorKey: "pixel",
+      band: "2",
+      objective: "csta.depth.2.NI.04",
+      prerequisite: "csta.depth.1.DA.05",
+      primaryPack: "coding-2-depth-fall-2026",
+      prereqPack: "coding-1-depth-fall-2026",
+    },
+    {
+      label: "ccss-ela.2.RF.3a <- ccss-ela.1.RF.3c",
+      tutorKey: "sage",
+      band: "2",
+      objective: "ccss-ela.2.RF.3a",
+      prerequisite: "ccss-ela.1.RF.3c",
+      primaryPack: "ela-2-foundations-fall-2026",
+      prereqPack: "ela-1-foundations-fall-2026",
+    },
+    {
+      label: "ccss-math.2.NBT.A.1 <- ccss-math.1.NBT.B.2 (grade-1 rung of 2.NBT.B.5)",
+      tutorKey: "nova",
+      band: "2",
+      objective: "ccss-math.2.NBT.A.1",
+      prerequisite: "ccss-math.1.NBT.B.2",
+      primaryPack: "math-2-fall-2026",
+      prereqPack: "math-1-fall-2026",
+    },
+  ] as const;
+
+  for (const c of CASES) {
+    it(`bridges ${c.label} across packs and returns to the target concept`, async () => {
+      const sessionId = await agentSession({ tutorKey: c.tutorKey, band: c.band });
+      const planned = await call("POST", `/api/tutor/agent/session/${sessionId}/plan`, {
+        objectiveSkillIds: [c.objective],
+      });
+      assert.equal(planned.status, 200, `${c.label}: ${planned.raw.slice(0, 400)}`);
+      const plan = planned.body.plan as TutorLearningPlanV2;
+      assert.deepEqual(plan.objective.skillIds, [c.objective]);
+      assert.equal(plan.provenance.contentPackRefs[0]!.packId, c.primaryPack);
+
+      const probeSeg = plan.segments.find(
+        (s) => s.phase === "prerequisite_check" && s.skillId === c.prerequisite,
+      );
+      assert.ok(probeSeg, `${c.label}: plans prerequisite_check for ${c.prerequisite}`);
+      const targetConcept = plan.segments.find(
+        (s) => s.phase === "concept" && s.objectiveRole === "target" && s.skillId === c.objective,
+      )!;
+      assert.ok(targetConcept, `${c.label}: missing target concept segment`);
+
+      const replan = await call("POST", `/api/tutor/agent/session/${sessionId}/replan`, {
+        targetSegmentId: probeSeg!.segmentId,
+        reason: "prerequisite_gap",
+        basePlanVersion: 1,
+        requestId: `sec-f-${c.tutorKey}-${c.objective.length}`,
+      });
+      assert.equal(replan.status, 200, `${c.label}: ${replan.raw.slice(0, 400)}`);
+      const revision = replan.body.revision;
+      assert.equal(revision.disposition, "inserted", c.label);
+      assert.equal(revision.newPlanVersion, 2);
+      assert.equal(revision.newSegments.length, 2, `${c.label}: inserts [concept, guided_practice] bridge loop`);
+      for (const seg of revision.newSegments) {
+        assert.equal(seg.skillId, c.prerequisite);
+        assert.equal(seg.objectiveRole, "prerequisite_bridge");
+        assert.equal(seg.evidenceChannel, "supported");
+        assert.equal(seg.returnToSegmentId, targetConcept.segmentId);
+      }
+      assert.deepEqual(
+        revision.newSegments.map((s: any) => s.phase),
+        ["concept", "guided_practice"],
+      );
+      assert.ok(
+        revision.addedContentPackRefs?.some((r: any) => r.packId === c.prereqPack),
+        `${c.label}: revision records added prerequisite pack ${c.prereqPack}`,
+      );
+
+      const rows = await planRows(sessionId);
+      const v2 = rows.find((r: any) => r.planVersion === 2).document as TutorLearningPlanV2;
+      assert.deepEqual(v2.objective.skillIds, [c.objective], "objective preserved across cross-pack bridge");
+      assert.equal(v2.objective.gradeBand, c.band, "grade band preserved across cross-pack bridge");
+      assert.equal(v2.enrolledGradeBand, plan.enrolledGradeBand, "enrolledGradeBand preserved across cross-pack bridge");
+      assert.ok(
+        v2.provenance.contentPackRefs.some((r) => r.packId === c.prereqPack),
+        "v2 provenance includes the prerequisite pack for subsequent outcome verification",
+      );
+      const order = v2.segments.map((s) => s.segmentId);
+      assert.ok(
+        order.indexOf(probeSeg!.segmentId) < order.indexOf(revision.newSegments[0].segmentId) &&
+          order.indexOf(revision.newSegments[1].segmentId) < order.indexOf(targetConcept.segmentId),
+        "bridge segments run after the failed probe and before returning to the target concept",
+      );
+    });
+  }
+
+  it("ccss-math.2.NBT.B.5 bridges first to its in-pack prerequisite ccss-math.2.NBT.A.1 and returns", async () => {
+    const sessionId = await agentSession({ tutorKey: "nova", band: "2" });
+    const planned = await call("POST", `/api/tutor/agent/session/${sessionId}/plan`, {
+      objectiveSkillIds: ["ccss-math.2.NBT.B.5"],
+    });
+    assert.equal(planned.status, 200, planned.raw.slice(0, 400));
+    const plan = planned.body.plan as TutorLearningPlanV2;
+    const targetConcept = plan.segments.find((s) => s.phase === "concept" && s.skillId === "ccss-math.2.NBT.B.5")!;
+    const probeSeg = plan.segments.find((s) => s.phase === "prerequisite_check" && s.skillId === "ccss-math.2.NBT.A.1")!;
+    assert.ok(probeSeg);
+    const replan = await call("POST", `/api/tutor/agent/session/${sessionId}/replan`, {
+      targetSegmentId: probeSeg.segmentId,
+      reason: "prerequisite_gap",
+      basePlanVersion: 1,
+      requestId: "sec-f-math-2nbtb5",
+    });
+    assert.equal(replan.status, 200, replan.raw.slice(0, 400));
+    assert.equal(replan.body.revision.disposition, "inserted");
+    assert.equal(replan.body.revision.newSegments[0].skillId, "ccss-math.2.NBT.A.1");
+    assert.equal(replan.body.revision.newSegments[0].objectiveRole, "prerequisite_bridge");
+    assert.equal(replan.body.revision.newSegments[0].returnToSegmentId, targetConcept.segmentId);
+  });
+});
+

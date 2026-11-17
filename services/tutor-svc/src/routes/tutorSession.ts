@@ -423,6 +423,21 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         );
       }
 
+      const baseLevelCtx = buildLearnerContext({
+        learnerId: body.learnerId,
+        functioningLevel,
+        masteryRecords: service ? body.masteryRecords : undefined,
+        recentOutcomes: service ? body.recentOutcomes : undefined,
+        recentlyCovered: service ? body.recentlyCovered : undefined,
+        gradeBand,
+      });
+      const negotiated = negotiateFunctioningLevel(baseLevelCtx.functioningLevel, def);
+      if (!negotiated) {
+        return reply.code(400).send({
+          error: `tutor ${def.id} declares no supported functioning levels`,
+        });
+      }
+
       // B05: the band CONTENT is selected at — the per-subject instructional
       // level, independent of the presentation grade. A grade-7 learner
       // measured at grade 5 in this subject is served the grade-5 pack with
@@ -445,11 +460,21 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         // deployment opted into scaffold preview. With a band, the exact-band
         // tier leads and `planSession` applies the same gate below.
         const scaffoldAllowed = isScaffoldAllowedByEnv();
-        const servable = candidates.filter(
+        const servableAll = candidates.filter(
           (c) =>
             c.pack.activities.length > 0 &&
             (scaffoldAllowed || Boolean(planningBand.band) || def.coverageMatrix?.[c.pack.gradeBand] === "authored"),
         );
+        // C9: only packs that declare activities serving the negotiated level
+        // should lead when level-filtered candidates exist.
+        const levelServable = servableAll.filter((c) =>
+          c.pack.activities.some(
+            (a) =>
+              a.adaptations?.functioningLevels === undefined ||
+              a.adaptations.functioningLevels.includes(negotiated),
+          ),
+        );
+        const servable = levelServable.length > 0 ? levelServable : servableAll;
         // K12-5 (main 057a42c88): a PRE_K-labelled pack leads only for a PreK
         // learner. The resolver's band-group fallback lists the PRE_K packs
         // ahead of the K-2 packs for a grade 1/2 learner of a tutor with no
@@ -488,25 +513,11 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         gradeBand,
       });
 
-      // Negotiate a supported functioning level. This lets the runtime
-      // serve a learner whose nominal level isn't on the tutor's list,
-      // by stepping toward the most-supportive level the tutor offers.
-      const baseCtx: LearnerContext = buildLearnerContext({
-        learnerId: body.learnerId,
-        functioningLevel,
-        masteryRecords: service ? body.masteryRecords : undefined,
-        recentOutcomes: service ? body.recentOutcomes : undefined,
-        recentlyCovered: service ? body.recentlyCovered : undefined,
+      const ctx: LearnerContext = {
+        ...baseLevelCtx,
+        functioningLevel: negotiated,
         interestProfile: interest.interestProfile,
-        gradeBand,
-      });
-      const negotiated = negotiateFunctioningLevel(baseCtx.functioningLevel, def);
-      if (!negotiated) {
-        return reply.code(400).send({
-          error: `tutor ${def.id} declares no supported functioning levels`,
-        });
-      }
-      const ctx: LearnerContext = { ...baseCtx, functioningLevel: negotiated };
+      };
 
       try {
         const plan = planSession(def, ctx, contentPack, {

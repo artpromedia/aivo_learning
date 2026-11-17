@@ -28,6 +28,7 @@ import {
   type TutorOutcomeRecordV1,
   type TutorPlanSegment,
   type TutorRepresentationKind,
+  type TutorSupportedContextObservation,
   type TutorTransferEvidence,
 } from "@aivo/aivo-intelligence-contracts";
 import type { Activity, ContentPack } from "@aivo/content-pack";
@@ -167,6 +168,7 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
 
   const masteryEvidence: TutorMasteryEvidence[] = [];
   const transferEvidence: TutorTransferEvidence[] = [];
+  const supportedContextObservations: TutorSupportedContextObservation[] = [];
   const modalityTally = new Map<string, { correct: number; total: number; representation: string; responseMethod: string }>();
   const activitiesById = new Map((input.contentPack?.activities ?? []).map((a) => [a.id, a]));
   // Context families the objective was TAUGHT in (non-transfer target
@@ -246,10 +248,27 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
       ? activityRepresentation(activity)
       : segment.representation;
 
-    // Transfer evidence carries no signalSources, so it stays
-    // receipt-backed by construction: adult observations on a transfer
-    // segment are recorded as (supported) mastery evidence instead.
-    if (segment.phase === "transfer" && observation.origin === "deterministic_scorer") {
+    // D-10: an adult observation on a segment with NO masterySignal (e.g. a
+    // prerequisite_check, concept, or reflection segment) is recorded honestly
+    // as supportedContextObservations rather than failing mastery validation.
+    if (observation.origin === "adult_observation" && !segment.masterySignal) {
+      supportedContextObservations.push({
+        observationId: newId(),
+        skillId: segment.skillId,
+        planId: plan.planId,
+        planVersion: plan.planVersion,
+        segmentId: segment.segmentId,
+        phase: segment.phase,
+        evidenceChannel: "supported",
+        result,
+        signalSources: ["adult_observation"],
+        observedAt: observation.observedAt,
+        ...(segment.objectiveRole ? { objectiveRole: segment.objectiveRole } : {}),
+      });
+    } else if (segment.phase === "transfer" && observation.origin === "deterministic_scorer") {
+      // Transfer evidence carries no signalSources, so it stays
+      // receipt-backed by construction: adult observations on a transfer
+      // segment are recorded as (supported) mastery evidence instead.
       const family = activity ? activityContextFamily(activity) : undefined;
       const novelty = !activity
         ? { verified: false, basis: "activity_metadata_unavailable" }
@@ -380,6 +399,7 @@ export function composeOutcomeRecord(input: OutcomeUpdaterInput): TutorOutcomeRe
     masteryEvidence,
     misconceptionEvidence,
     transferEvidence,
+    ...(supportedContextObservations.length > 0 ? { supportedContextObservations } : {}),
     modalityEffectiveness,
     supportsUsed: [...new Set(input.supportsUsed)],
     retentionSchedule: { ...plan.retentionSchedule, anchoredAt: now.toISOString() },
