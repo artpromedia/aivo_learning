@@ -23,6 +23,7 @@ import { useLearnerStageSession as useLessonSession } from "@/lib/lesson-shell/u
 import { getKLessonEligibility } from "@/lib/api/k-lessons";
 import { KStageNative } from "@mobile/components/kindergarten";
 import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
+import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
@@ -935,7 +936,13 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     );
   } else if (session.status === "complete" && session.summary) {
     body = (
-      <CompleteCard
+      stageEnabled ? <CompletionCeremony accountId={currentUser?.userId ?? learnerId} learnerId={learnerId} sessionId={session.sessionId ?? ""} result={session.completionResult}
+        early={resolution.ageBand === "prek2"} minimumTarget={shellPresentation.vars.hitTarget} reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
+        onDone={() => navigate("home")} onCollection={() => navigate("rewards")}
+        onReview={session.sessionId ? () => navigate("learner-session-review", { intent: navIntent({
+          canonicalPath: `/learner/lessons/${encodeURIComponent(session.sessionId!)}`, role: "learner", screen: "learner-session-review",
+          params: { sessionId: session.sessionId! }, parentDestination: "tutors",
+        }) }) : undefined} /> : <CompleteCard
         summary={session.summary}
         rewards={session.rewards}
         sessionId={session.sessionId}

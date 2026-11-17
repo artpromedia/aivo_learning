@@ -18,6 +18,7 @@ import type { LearnerStagePresentation } from "./useLearnerStageSession";
 import { stageAttemptReceipt } from "./learnerStageAuthority";
 import type { LessonSupportsWire, SupportDeliveryReport, SupportReconcileResponse } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
+import type { CompleteLessonShellResult } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 
 type SupportKey = SupportDeliveryReport["supportKey"];
@@ -377,6 +378,7 @@ export interface LessonSessionView {
   summary: SessionSummary | null;
   /** BX04 rewards echoed by the complete response; null when the echo failed. */
   rewards: LessonRewards | null;
+  completionResult: CompleteLessonShellResult | null;
   /** D03: durable lifecycle sync state, separate from lesson completion. */
   engagement: LessonEngagementLifecycle;
   /** breakReminders flag: nudge after this many steps without a break. */
@@ -1391,6 +1393,7 @@ export function useLessonSession(options: {
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [rewards, setRewards] = React.useState<LessonRewards | null>(null);
+  const [completionResult, setCompletionResult] = React.useState<{ accountId: string; learnerId: string; result: CompleteLessonShellResult } | null>(null);
   const [breakNudge, setBreakNudge] = React.useState(false);
   // Starts true (matches the server-rendered markup); the connectivity effect
   // corrects it from navigator.onLine right after hydration.
@@ -2260,6 +2263,7 @@ export function useLessonSession(options: {
         // The server's summary IS the confirmation: only now the celebration.
         setSummary(done.data.summary);
         setRewards(done.data.rewards ?? null);
+        setCompletionResult({ accountId: engagementAccountId ?? learnerId, learnerId, result: done.data });
         setCompletionSync(null);
         setErrorCode((code) => (code === "save" ? null : code));
         setStatus("complete");
@@ -2289,7 +2293,7 @@ export function useLessonSession(options: {
     });
     completionInFlightRef.current = run;
     return run;
-  }, [closeAgentIfOpen]);
+  }, [closeAgentIfOpen, engagementAccountId, learnerId]);
   const finishLessonRef = React.useRef(finishLesson);
   finishLessonRef.current = finishLesson;
 
@@ -3328,6 +3332,7 @@ export function useLessonSession(options: {
     resume,
     summary,
     rewards,
+    completionResult: completionResult?.accountId === (engagementAccountId ?? learnerId) && completionResult.learnerId === learnerId ? completionResult.result : null,
     engagement,
     breakNudge,
     online,

@@ -314,6 +314,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/learners/:param/lesson-runs" },
     { method: "GET", pattern: "/api/family/learners/:param/mastery" },
     { method: "GET", pattern: "/api/family/learners/:param/recognition" },
+    { method: "GET", pattern: "/api/family/learners/:param/recognition/stamp-targets" },
+    { method: "POST", pattern: "/api/family/learners/:param/recognition/stamps" },
     { method: "GET", pattern: "/api/family/learners/:param/reports" },
     { method: "POST", pattern: "/api/family/learners/:param/reports/request" },
     { method: "GET", pattern: "/api/family/learners/:param/rewards" },
@@ -701,6 +703,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/answer" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/complete" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/complete" },
+    { method: "GET", pattern: "/api/learning/lesson-shell/:param/recognition" },
     // RT D03 (PROPOSED lesson-engagement-events.v1): idempotent lifecycle batch write.
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/engagement-events" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/event" },

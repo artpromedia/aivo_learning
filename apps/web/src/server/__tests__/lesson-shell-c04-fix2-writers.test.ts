@@ -225,6 +225,8 @@ describe("C04 fix 2 web-local: every shell writer runs under the row lock (F1 mi
     const c = await postComplete(sessionId);
     expect(c.status, JSON.stringify(c.body)).toBe(200);
     expect(c.body.data?.status).toBe("COMPLETED");
+    expect(c.body.data?.settlement).toBe("settlement-pending");
+    expect(c.body.data).not.toHaveProperty("learnerRecognition");
     const done = await storedRow(sessionId);
     expect(done.status).toBe("completed");
     expect(done.shell.state.completedAt).toBeTruthy();
@@ -234,6 +236,8 @@ describe("C04 fix 2 web-local: every shell writer runs under the row lock (F1 mi
     const c2 = await postComplete(sessionId);
     expect(c2.status).toBe(200);
     expect(c2.body.data?.status).toBe("COMPLETED");
+    expect(c2.body.data?.settlement).toBe("settlement-pending");
+    expect(c2.body.data).not.toHaveProperty("learnerRecognition");
     // The summary is rebuilt per call (its clock fields carry the call's
     // `now`, as before this fix); the learning evidence it carries and the
     // stored state are what must not move on a repeat.

@@ -80,7 +80,7 @@ export const ScaffoldPatchV1Schema = z.object({
   if (patch.revision <= patch.baseRevision) ctx.addIssue({ code: "custom", message: "revision must advance" });
   if (patch.draftPolicy === "map" && !patch.draftMap?.length) ctx.addIssue({ code: "custom", message: "explicit draft mapping required" });
 });
-export const CompletionReceiptSchema = z.object({
+export const StageCompletionReceiptSchema = z.object({
   completionId: id, sessionId: id, completedAt: z.string().datetime({ offset: true }),
   masteryStatus: z.enum(["mastered", "practice-completed", "pending"]),
 }).strict();
@@ -103,7 +103,7 @@ export const StageResultSchema = z.object({
 }).strict();
 export const StageReceiptSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("attempt"), result: StageResultSchema }).strict(),
-  z.object({ kind: z.literal("completion"), completionOpId: id, receipt: CompletionReceiptSchema }).strict(),
+  z.object({ kind: z.literal("completion"), completionOpId: id, receipt: StageCompletionReceiptSchema }).strict(),
   z.object({ kind: z.literal("support"), commandId: id, patch: ScaffoldPatchV1Schema }).strict(),
 ]);
 export const UnsupportedStageSchema = z.object({
@@ -126,7 +126,7 @@ export type AttemptEvidence = z.infer<typeof AttemptEvidenceSchema>;
 export type StageCommand = z.infer<typeof StageCommandSchema>;
 export type StageResult = z.infer<typeof StageResultSchema>;
 export type StageReceipt = z.infer<typeof StageReceiptSchema>;
-export type CompletionReceipt = z.infer<typeof CompletionReceiptSchema>;
+export type StageCompletionReceipt = z.infer<typeof StageCompletionReceiptSchema>;
 export type LearnerStageCapabilities = z.infer<typeof LearnerStageCapabilitiesSchema>;
 export type LearnerStageEnvelope = z.infer<typeof LearnerStageEnvelopeSchema>;
 export type Verdict = StageResult["verdict"];

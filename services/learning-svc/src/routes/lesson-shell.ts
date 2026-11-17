@@ -275,6 +275,8 @@ import {
   type CompletionStage,
 } from "../lib/lesson-shell-completion.js";
 import { completionReceipt, outboxDeliveryFreshness } from "../services/completion-receipt.js";
+import { learnerMasteryStatus, projectLearnerCompletion, learnerRecognitionResponseSchema } from "../services/learner-completion-projection.js";
+import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
   applyRequiredSupportFloor,
@@ -6440,7 +6442,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "completeLessonShellSession",
       summary: "Close the lesson: reconcile usage, roll mastery into brain/gradebook/BKT, persist the session summary",
       body: LOOSE,
-      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
+      response: { 200: { ...LOOSE, required: ["learnerRecognition"], properties: { learnerRecognition: learnerRecognitionResponseSchema } }, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE },
     },
     // P04: ANY exception the handler throws outside the claim's own catch
     // (a read, the summary build, a post-claim step) answers the same typed,
@@ -6483,6 +6485,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let holidayCompletion: { itemId: string; itemStatus: string | null; committed: boolean } | null = null;
     /** BX04: the engagement award echoed on the response (null = pending delivery). */
     let lessonRewards: Record<string, unknown> | null = null;
+    let echoRecognitionGrant: unknown;
     const now = new Date();
     const state = tickClock(shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() }, now);
 
@@ -6784,6 +6787,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
         (learnerRow?.gradeLevel ?? null);
       const lessonCompletedPayload: LessonCompletedEventPayload = {
+        completionId: deriveCompletionId(row.tenantId, row.learnerId, sessionId),
+        masteryStatus: learnerMasteryStatus(completionQuarantine ? { ...summary, masteryDerived: false } : summary, state.outcomes),
         sessionId,
         tenantId: row.tenantId,
         learnerId: row.learnerId,
@@ -7338,6 +7343,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             completed: true,
             summary: {
               ...summary,
+              ...(completionQuarantine ? { masteryDerived: false } : {}),
               ...(row.contentSource ? { contentSource: row.contentSource } : {}),
               ...(row.generationMode ? { generationMode: row.generationMode } : {}),
               ...(row.fallbackReason ? { fallbackReason: row.fallbackReason } : {}),
@@ -7406,10 +7412,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // leaves rewards off the response (drain worker still lands the award).
         if (!completionQuarantine) {
           try {
-            lessonRewards = await deliverLessonCompletedNow(
+            const echo = await deliverLessonCompletedNow(
               lessonCompletedPayload,
               String((request as { requestId?: string }).requestId ?? request.id),
             );
+            lessonRewards = (echo?.rewards as Record<string, unknown> | undefined) ?? null;
+            echoRecognitionGrant = echo?.recognitionGrant;
           } catch (err) {
             learningRouteLog.logger.warn({ event: "lesson_shell.rewards_echo_failed", err }, "synchronous rewards echo failed; outbox delivery still lands the award");
           }
@@ -7455,9 +7463,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    const [completedRow] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    const learnerRecognition = await projectLearnerCompletion(db, completedRow, echoRecognitionGrant);
+    if (!learnerRecognition) return reply.code(409).send({ error: "completion_not_committed", sessionId });
     return {
       sessionId,
       status: "COMPLETED",
+      learnerRecognition,
       // The stored summary keeps its template id; the child's own read does not (IX03).
       summary: summaryForReader(
         completionQuarantine ? { ...summary, masteryDerived: false } : summary,
@@ -7657,6 +7669,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const items = rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: summaryForReader(projectSummaryForAudience(r.summary, audience), self), createdAt: r.createdAt }));
     if (!month) return items;
     return { month: month.key, summaries: items, truncated: fetched.length > SUMMARY_MONTH_BOUND };
+  });
+
+  app.get("/api/learning/lesson-shell/:sessionId/recognition", {
+    schema: {
+      tags: ["LessonShell"], operationId: "getLessonShellRecognition", summary: "Read the durable learner completion and recognition grant",
+      response: { 200: learnerRecognitionResponseSchema, 403: LOOSE, 404: LOOSE, 409: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    if (!(await requireLearnerAccess(request, reply, db, row.learnerId))) return;
+    const projection = await projectLearnerCompletion(db, row);
+    if (!projection) return reply.code(409).send({ error: "completion_not_committed", sessionId });
+    return projection;
   });
 
   // P04: the completion RECEIPT — a content-free, exactly-once projection of

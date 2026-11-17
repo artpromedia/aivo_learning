@@ -286,6 +286,8 @@ export async function emitMasterySignals(input: {
  * the same row answers alreadyAwarded and changes nothing.
  */
 export interface LessonCompletedEventPayload {
+  completionId?: string;
+  masteryStatus?: "mastered" | "practice-completed" | "pending";
   sessionId: string;
   tenantId: string;
   learnerId: string;
@@ -363,7 +365,7 @@ export async function deliverLessonCompletedNow(
   payload: LessonCompletedEventPayload,
   correlationId?: string,
 ): Promise<Record<string, unknown> | null> {
-  const result: ServiceCallResult<{ alreadyAwarded?: boolean; rewards?: Record<string, unknown> }> =
+  const result: ServiceCallResult<{ rewards?: Record<string, unknown>; recognitionGrant?: unknown }> =
     await callInternalService({
       serviceName: SERVICE_NAME,
       audience: "engagement-svc",
@@ -376,8 +378,7 @@ export async function deliverLessonCompletedNow(
       retries: 0,
     });
   if (!result.ok) return null;
-  const data = result.data as { rewards?: Record<string, unknown> } | undefined;
-  return data?.rewards ?? null;
+  return result.data ?? null;
 }
 
 export function iepSvcBaseUrl(): string | null {

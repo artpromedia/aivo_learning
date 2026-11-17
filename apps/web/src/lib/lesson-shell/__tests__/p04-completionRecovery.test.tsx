@@ -174,9 +174,10 @@ type IntentStore = {
 let holidayPlanItemId: string | undefined;
 let intentStore: IntentStore | undefined;
 
-function Harness({ online }: { online: boolean }) {
+function Harness({ online, accountId = "l1" }: { online: boolean; accountId?: string }) {
   view = useLessonSession({
     learnerId: "l1",
+    engagementAccountId: accountId,
     tutorSlug: "nova",
     connectivity: { online },
     ...(intentStore ? { completionIntentStore: intentStore as never } : {}),
@@ -285,6 +286,17 @@ describe("useLessonSession — durable completion recovery (P04)", () => {
     expect(view.status).toBe("complete");
     expect(view.summary).toEqual(confirmed.data.summary);
     expect(view.rewards).toBeNull();
+    expect(view.completionResult).toEqual(confirmed.data);
+  });
+
+  it("does not expose a previous account's completion projection after an account change", async () => {
+    api.completeLessonShellSession.mockResolvedValue(confirmed);
+    await finishOnLastStep(true);
+    expect(view.completionResult).toEqual(confirmed.data);
+    await act(async () => {
+      root.render(<Harness online accountId="other-account" />);
+    });
+    expect(view.completionResult).toBeNull();
   });
 
   it("a lost completion response while online is 'retrying' (no device claim) and the machine's own resend completes it", async () => {

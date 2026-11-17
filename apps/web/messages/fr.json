@@ -5438,6 +5438,90 @@
       }
     },
     "recognition": {
+      "ceremony": {
+        "title": "Ton apprentissage",
+        "completedAtLabel": "Date de fin",
+        "outcomeLabel": "Résultat",
+        "starsLabel": "Étoiles d’effort",
+        "xpLabel": "Points d’expérience",
+        "cardsLabel": "Cartes de connaissances",
+        "avatarsLabel": "Éléments d’avatar débloqués",
+        "local": "Enregistré sur cet appareil ; sera synchronisé",
+        "saving": "Enregistrement de ton travail.",
+        "resume": "Retourne à ta leçon pour terminer l’enregistrement.",
+        "pending": "Enregistrement de tes étoiles",
+        "mastered": "Tu as maîtrisé cet objectif d’apprentissage.",
+        "practicePending": "Tu as terminé l’entraînement ; les preuves d’apprentissage sont encore en cours de vérification.",
+        "practice": "Tu as terminé l’entraînement.",
+        "stars": "Étoiles d’effort : {count}",
+        "xp": "Expérience : {count} points",
+        "card": "Une carte de connaissances est dans ta collection.",
+        "avatar": "Un choix d’avatar est dans ta collection.",
+        "done": "Terminé",
+        "more": "Autres options",
+        "review": "Revoir",
+        "collection": "Ma collection",
+        "receipt": "Détails de fin"
+      },
+      "collection": {
+        "title": "Ma collection personnelle",
+        "empty": "Tes cartes et choix d’avatar obtenus apparaîtront ici.",
+        "explorer": "Chapeau d’explorateur débloqué",
+        "rainbow": "Bandeau arc-en-ciel débloqué",
+        "crown": "Couronne d’étoiles débloquée",
+        "avatar": "Choix d’avatar débloqué",
+        "family": "Un mot de ta famille : {preset}",
+        "teacher": "Un mot de ton enseignant : {preset}"
+      },
+      "stamps": {
+        "title": "Envoyer un encouragement",
+        "loading": "Chargement des séances terminées…",
+        "error": "L’envoi a échoué. Réessaie avec le même message.",
+        "retry": "Réessayer",
+        "empty": "Aucune séance terminée admissible pour le moment.",
+        "session": "Séance terminée le {date}",
+        "sent": "Message envoyé"
+      },
+      "presets": {
+        "kept-going": "Tu as persévéré",
+        "used-a-strategy": "Tu as utilisé une stratégie",
+        "great-effort": "Bel effort",
+        "finished-practice": "Entraînement terminé"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "Fractions unitaires",
+          "body": "Une part égale d’un tout est une fraction unitaire."
+        },
+        "equal-groups": {
+          "title": "Groupes égaux",
+          "body": "La multiplication compte le total dans des groupes égaux."
+        },
+        "fraction-sums": {
+          "title": "Additionner des fractions",
+          "body": "Pour additionner des fractions de même dénominateur, on additionne leurs numérateurs."
+        },
+        "place-value": {
+          "title": "Valeur de position",
+          "body": "La valeur d’un chiffre dépend de sa position dans un nombre."
+        },
+        "central-idea": {
+          "title": "Idée centrale",
+          "body": "Une idée centrale relie les détails importants d’un texte."
+        },
+        "claim-evidence": {
+          "title": "Affirmations et preuves",
+          "body": "Les preuves appuient une affirmation avec des faits du texte."
+        },
+        "narrator-voice": {
+          "title": "La voix du narrateur",
+          "body": "Le point de vue du narrateur façonne la manière de raconter une histoire."
+        },
+        "context-clues": {
+          "title": "Indices de contexte",
+          "body": "Les mots voisins peuvent aider à expliquer un mot inconnu."
+        }
+      },
       "back": "Accueil",
       "title": "Mes réussites",
       "titleScholar": "Progression",

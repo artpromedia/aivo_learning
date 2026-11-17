@@ -58,6 +58,7 @@ import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
 import { EndEarlyDialog } from "./EndEarlyDialog";
 import { CompleteOverlay } from "./CompleteOverlay";
+import { CompletionCeremony } from "../stage/MasteryCeremony";
 import { DomainSurfaceSlot } from "./DomainSurfaceSlot";
 import { FeedbackBanner } from "./FeedbackBanner";
 import { HintPanel } from "./HintPanel";
@@ -852,14 +853,14 @@ export function LessonShellClient({
     }
     return (
       <ShellStateRoot uiState={uiState}>
-        <CompleteOverlay
+        {stageEnabled ? <CompletionCeremony accountId={scoringActor?.actorId ?? learnerId} learnerId={learnerId} sessionId={view.sessionId ?? ""} result={view.completionResult} /> : <CompleteOverlay
           summary={view.summary}
           tutor={tutor}
           syncState={view.syncState}
           rewards={view.rewards}
           probeLearnerId={(view.lessonGoal as { kind?: string } | null)?.kind === "probe" ? learnerId : null}
           sessionId={view.sessionId}
-        />
+        />}
       </ShellStateRoot>
     );
   }

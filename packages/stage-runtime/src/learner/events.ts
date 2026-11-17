@@ -1,6 +1,6 @@
-import type { AttemptEvidence, CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, StageCommand, Verdict, WorkspaceDraft } from "@aivo/tutor-surface-protocol";
+import type { AttemptEvidence, StageCompletionReceipt as CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, StageCommand, Verdict, WorkspaceDraft } from "@aivo/tutor-surface-protocol";
 
-export type { AttemptEvidence, CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, SemanticOperation, StageCommand, StageIdentity, StageReceipt, Verdict, Workspace, WorkspaceDraft } from "@aivo/tutor-surface-protocol";
+export type { AttemptEvidence, StageCompletionReceipt as CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, SemanticOperation, StageCommand, StageIdentity, StageReceipt, Verdict, Workspace, WorkspaceDraft } from "@aivo/tutor-surface-protocol";
 export type StagePhase = "loading" | "prompting" | "working" | "checking" | "feedback" | "scaffolding" | "walkthrough" | "completing" | "complete" | "paused" | "recovering";
 export type CommandStatus = "queued" | "sending" | "receipt-uncertain" | "acknowledged";
 export type StageEvent =

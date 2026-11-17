@@ -1,5 +1,11 @@
 # Learner presentation runtime (v1)
 
+Prompt 07 recognition is exported from `@aivo/stage-runtime/learner/recognition`
+and this learner entry. Its canonical `CompletionReceipt` is distinct from the
+protocol's `StageCompletionReceipt` presentation contract. Completion still uses
+the installed authority and its `completionResult`; `scopedCompletionReceipts`
+stays false until completion commands are journal-owned and reconciled end to end.
+
 Import `@aivo/stage-runtime/learner`, not the package root's legacy SessionMachine.
 `createLearnerStageController` holds one synchronous reducer snapshot per session;
 React players subscribe through `useSyncExternalStore`. Renderers dispatch public

@@ -11,6 +11,11 @@
       "import": "./dist/learner/index.js",
       "default": "./dist/learner/index.js"
     },
+    "./learner/recognition": {
+      "types": "./dist/learner/recognition.d.ts",
+      "import": "./dist/learner/recognition.js",
+      "default": "./dist/learner/recognition.js"
+    },
     "./learner/today": {
       "types": "./dist/learner/today.d.ts",
       "import": "./dist/learner/today.js",

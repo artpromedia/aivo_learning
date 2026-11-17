@@ -13,6 +13,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { LatestSessionEvidence } from "@/components/adaptive/LatestSessionEvidence";
 import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
 import { KParentProgressMount } from "@/components/parent/KParentProgressMount";
+import { AdultStampComposer } from "@/components/learner/stage/AdultStampComposer";
 
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#075985", math: "#166534", science: "#166534", creative: "#92400E",
@@ -47,6 +48,7 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
     return (
       <div className="space-y-5">
         {kProgress}
+        <AdultStampComposer learnerId={learnerId} />
         <EmptyState title={t("empty")} illustration="coach" variant="compact" />
       </div>
     );
@@ -72,6 +74,7 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
       recommendationsHref={`/parent/learners/${encodeURIComponent(learnerId)}#recommendations`}
     />
     {kProgress}
+    <AdultStampComposer learnerId={learnerId} />
     {/* WS8 F — independent / supported / uncertain, what changes next, lasting
         vs done, three permission lanes: read from the latest completed session. */}
     <LatestSessionEvidence learnerId={learnerId} />

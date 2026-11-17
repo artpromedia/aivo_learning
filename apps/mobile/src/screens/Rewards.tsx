@@ -6,6 +6,7 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 // this screen's one read must look identical on both.
 import * as api from "@/lib/api/learner-recognition";
 import { usableWins, type RecognitionKind, type RecognitionPayload, type RecognitionWin } from "@/lib/api/learner-recognition";
+import { KnowledgeCollection } from "@mobile/components/learner-stage/KnowledgeCollection";
 import { api as data } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import type { LearnerAgeBand } from "@/components/home/contract";
@@ -224,6 +225,7 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
         )
       ) : null}
 
+      {recognition.status === "success" && <KnowledgeCollection collection={recognition.data?.collection} />}
       <View style={s.footer}>
         <Text style={[s.footerText, { color: theme.textMuted }]}>{t("privacy")}</Text>
         <View style={s.footerRow}>

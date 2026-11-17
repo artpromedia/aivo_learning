@@ -11,6 +11,7 @@ import {
   text,
   unique,
   uniqueIndex,
+  check,
 } from "drizzle-orm/pg-core";
 import { learners } from "./learners.js";
 import { users } from "./users.js";
@@ -157,10 +158,57 @@ export const avatarInventory = pgTable(
       .references(() => avatarItems.id)
       .notNull(),
     equipped: boolean("equipped").default(false),
+    acquisitionSource: text("acquisition_source"),
+    acquisitionCompletionId: uuid("acquisition_completion_id"),
     purchasedAt: timestamp("purchased_at").defaultNow().notNull(),
   },
   (t) => [unique("uq_avatar_inventory_learner_item").on(t.learnerId, t.itemId)],
 );
+
+export const learnerRecognitionGrants = pgTable("learner_recognition_grants", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id").references(() => tenants.id).notNull(),
+  learnerId: uuid("learner_id").references(() => learners.id).notNull(),
+  completionId: uuid("completion_id").notNull(),
+  sessionId: uuid("session_id").notNull(),
+  catalogVersion: text("catalog_version").notNull(),
+  effortStars: integer("effort_stars").notNull(),
+  xpEventId: uuid("xp_event_id").references(() => xpEvents.id),
+  earnedCardIds: text("earned_card_ids").array().default(sql`'{}'::text[]`).notNull(),
+  avatarUnlockIds: text("avatar_unlock_ids").array().default(sql`'{}'::text[]`).notNull(),
+  grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  unique("uq_recognition_grants_completion").on(t.tenantId, t.learnerId, t.completionId),
+  check("recognition_effort_stars_range", sql`${t.effortStars} BETWEEN 0 AND 3`),
+]);
+
+export const learnerKnowledgeCards = pgTable("learner_knowledge_cards", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id").references(() => tenants.id).notNull(),
+  learnerId: uuid("learner_id").references(() => learners.id).notNull(),
+  cardId: text("card_id").notNull(),
+  catalogVersion: text("catalog_version").notNull(),
+  completionId: uuid("completion_id").notNull(),
+  skillId: text("skill_id").notNull(),
+  earnedAt: timestamp("earned_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [unique("uq_knowledge_cards_learner_card").on(t.learnerId, t.cardId)]);
+
+export const learnerRecognitionStamps = pgTable("learner_recognition_stamps", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  tenantId: uuid("tenant_id").references(() => tenants.id).notNull(),
+  learnerId: uuid("learner_id").references(() => learners.id).notNull(),
+  completionId: uuid("completion_id").notNull(),
+  senderUserId: uuid("sender_user_id").references(() => users.id).notNull(),
+  senderRole: text("sender_role").notNull(),
+  preset: text("preset").notNull(),
+  commandId: uuid("command_id").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [
+  unique("uq_recognition_stamps_sender_completion").on(t.completionId, t.senderUserId),
+  unique("uq_recognition_stamps_sender_command").on(t.senderUserId, t.commandId),
+  check("recognition_stamp_sender_role", sql`${t.senderRole} IN ('family', 'teacher')`),
+  check("recognition_stamp_preset", sql`${t.preset} IN ('kept-going', 'used-a-strategy', 'great-effort', 'finished-practice')`),
+]);
 
 export const quests = pgTable(
   "quests",

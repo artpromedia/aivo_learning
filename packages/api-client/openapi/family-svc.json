@@ -30614,7 +30614,8 @@
                   "required": [
                     "learnerId",
                     "wins",
-                    "quietMode"
+                    "quietMode",
+                    "collection"
                   ],
                   "additionalProperties": true,
                   "properties": {
@@ -30658,6 +30659,427 @@
                     },
                     "quietMode": {
                       "type": "boolean"
+                    },
+                    "collection": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "cards",
+                        "avatarUnlocks",
+                        "stamps"
+                      ],
+                      "properties": {
+                        "cards": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "cardId",
+                              "catalogVersion",
+                              "completionId",
+                              "earnedAt"
+                            ],
+                            "properties": {
+                              "cardId": {
+                                "type": "string"
+                              },
+                              "catalogVersion": {
+                                "type": "string"
+                              },
+                              "completionId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "earnedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "avatarUnlocks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "unlockId",
+                              "completionId",
+                              "acquiredAt"
+                            ],
+                            "properties": {
+                              "unlockId": {
+                                "type": "string"
+                              },
+                              "completionId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "acquiredAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        },
+                        "stamps": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "stampId",
+                              "completionId",
+                              "preset",
+                              "senderRole",
+                              "createdAt"
+                            ],
+                            "properties": {
+                              "stampId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "completionId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "preset": {
+                                "type": "string",
+                                "enum": [
+                                  "kept-going",
+                                  "used-a-strategy",
+                                  "great-effort",
+                                  "finished-practice"
+                                ]
+                              },
+                              "senderRole": {
+                                "type": "string",
+                                "enum": [
+                                  "family",
+                                  "teacher"
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/family/learners/{learnerId}/recognition/stamps": {
+      "post": {
+        "operationId": "sendLearnerRecognitionStamp",
+        "summary": "Send a preset encouragement stamp",
+        "tags": [
+          "Family"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "completionId",
+                  "preset",
+                  "commandId"
+                ],
+                "properties": {
+                  "completionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "kept-going",
+                      "used-a-strategy",
+                      "great-effort",
+                      "finished-practice"
+                    ]
+                  },
+                  "commandId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "stampId",
+                    "completionId",
+                    "preset",
+                    "senderRole",
+                    "createdAt"
+                  ],
+                  "properties": {
+                    "stampId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "completionId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "preset": {
+                      "type": "string",
+                      "enum": [
+                        "kept-going",
+                        "used-a-strategy",
+                        "great-effort",
+                        "finished-practice"
+                      ]
+                    },
+                    "senderRole": {
+                      "type": "string",
+                      "enum": [
+                        "family",
+                        "teacher"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/family/learners/{learnerId}/recognition/stamp-targets": {
+      "get": {
+        "operationId": "getLearnerRecognitionStampTargets",
+        "summary": "List recent eligible completions for encouragement",
+        "tags": [
+          "Family"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "learnerId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "learnerId",
+                    "targets"
+                  ],
+                  "properties": {
+                    "learnerId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "targets": {
+                      "type": "array",
+                      "maxItems": 10,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "completionId",
+                          "sessionId",
+                          "grantedAt",
+                          "alreadySent"
+                        ],
+                        "properties": {
+                          "completionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "sessionId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "grantedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "alreadySent": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
                     }
                   }
                 }

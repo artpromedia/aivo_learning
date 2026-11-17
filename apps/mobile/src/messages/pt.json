@@ -1107,6 +1107,92 @@
     }
   },
   "learner": {
+    "recognition": {
+      "ceremony": {
+        "title": "Sua aprendizagem",
+        "completedAtLabel": "Concluído em",
+        "outcomeLabel": "Resultado",
+        "starsLabel": "Estrelas de esforço",
+        "xpLabel": "Pontos de experiência",
+        "cardsLabel": "Cartões de conhecimento",
+        "avatarsLabel": "Itens de avatar desbloqueados",
+        "local": "Salvo neste dispositivo; será sincronizado",
+        "saving": "Salvando seu trabalho.",
+        "resume": "Volte à aula para terminar de salvar.",
+        "pending": "Salvando suas estrelas",
+        "mastered": "Você dominou este objetivo de aprendizagem.",
+        "practicePending": "Você terminou a prática; as evidências de aprendizagem ainda estão sendo verificadas.",
+        "practice": "Você terminou a prática.",
+        "stars": "Estrelas por esforço: {count}",
+        "xp": "Experiência: {count} pontos",
+        "card": "Há um cartão de conhecimento na sua coleção.",
+        "avatar": "Há uma opção de avatar na sua coleção.",
+        "done": "Concluído",
+        "more": "Mais opções",
+        "review": "Rever",
+        "collection": "Coleção",
+        "receipt": "Detalhes da conclusão"
+      },
+      "collection": {
+        "title": "Minha coleção",
+        "empty": "Seus cartões e opções de avatar conquistados aparecerão aqui.",
+        "explorer": "Chapéu de explorador desbloqueado",
+        "rainbow": "Faixa arco-íris desbloqueada",
+        "crown": "Coroa de estrelas desbloqueada",
+        "avatar": "Opção de avatar desbloqueada",
+        "family": "Um recado da sua família: {preset}",
+        "teacher": "Um recado do seu professor: {preset}"
+      },
+      "stamps": {
+        "title": "Enviar incentivo",
+        "loading": "Carregando sessões concluídas…",
+        "error": "Não foi enviado. Tente novamente com o mesmo recado.",
+        "retry": "Tentar novamente",
+        "empty": "Ainda não há sessões concluídas elegíveis.",
+        "session": "Sessão concluída em {date}",
+        "sent": "Recado enviado"
+      },
+      "presets": {
+        "kept-going": "Você persistiu",
+        "used-a-strategy": "Você usou uma estratégia",
+        "great-effort": "Ótimo esforço",
+        "finished-practice": "Prática concluída"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "Frações unitárias",
+          "body": "Uma parte igual de um todo é uma fração unitária."
+        },
+        "equal-groups": {
+          "title": "Grupos iguais",
+          "body": "A multiplicação conta o total em grupos iguais."
+        },
+        "fraction-sums": {
+          "title": "Somar frações",
+          "body": "Frações com o mesmo denominador são somadas juntando seus numeradores."
+        },
+        "place-value": {
+          "title": "Valor posicional",
+          "body": "O valor de um algarismo depende de sua posição no número."
+        },
+        "central-idea": {
+          "title": "Ideia central",
+          "body": "Uma ideia central conecta os detalhes importantes de um texto."
+        },
+        "claim-evidence": {
+          "title": "Afirmações e evidências",
+          "body": "As evidências apoiam uma afirmação com fatos do texto."
+        },
+        "narrator-voice": {
+          "title": "A voz do narrador",
+          "body": "O ponto de vista do narrador molda a maneira como a história é contada."
+        },
+        "context-clues": {
+          "title": "Pistas de contexto",
+          "body": "Palavras próximas podem ajudar a explicar uma palavra desconhecida."
+        }
+      }
+    },
     "lesson": {
       "teaching": {
         "fromInterests": "escolhida pelo que você gosta",

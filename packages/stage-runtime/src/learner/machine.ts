@@ -1,4 +1,4 @@
-import { AttemptEvidenceSchema, CompletionReceiptSchema, LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, WorkspaceDraftSchema } from "@aivo/tutor-surface-protocol";
+import { AttemptEvidenceSchema, StageCompletionReceiptSchema as CompletionReceiptSchema, LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, WorkspaceDraftSchema } from "@aivo/tutor-surface-protocol";
 import type { CommandStatus, CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, StageCommand, StageEvent, StagePhase, Verdict, Workspace, WorkspaceDraft } from "./events.js";
 
 export interface LearnerStageState {

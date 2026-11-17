@@ -30,6 +30,7 @@
  *     shell and onto their other devices.
  */
 import type { Result } from "@/lib/contracts/types";
+import { KnowledgeCollectionSchema, type KnowledgeCollection } from "@aivo/tutor-surface-protocol";
 import { jsonCall } from "./lesson-shell";
 import { getLearnerPreferences, saveLearnerPreferences } from "./learner-preferences";
 import type { LearnerPreferencesWrite } from "./learner-preferences";
@@ -78,6 +79,7 @@ export interface RecognitionWin {
 }
 
 export interface RecognitionPayload {
+  collection?: KnowledgeCollection;
   learnerId: string;
   wins: RecognitionWin[];
   /** The learner's stored quietCelebration preference, as the service read it. */
@@ -91,13 +93,17 @@ const RECOGNITION_PATH = "/api/bff/family/api/family/learners";
  * already on the shared family read union; the service, not this file, is the
  * authority on that.
  */
-export function getLearnerRecognition(learnerId: string): Promise<Result<RecognitionPayload>> {
-  return jsonCall<RecognitionPayload>(
+export async function getLearnerRecognition(learnerId: string): Promise<Result<RecognitionPayload>> {
+  const result = await jsonCall<RecognitionPayload>(
     `${RECOGNITION_PATH}/${encodeURIComponent(learnerId)}/recognition`,
     undefined,
     undefined,
     "RECOGNITION",
   );
+  if (result.status !== "success" || !result.data) return result;
+  const { collection, ...data } = result.data;
+  const parsed = KnowledgeCollectionSchema.safeParse(collection);
+  return { ...result, data: { ...data, ...(parsed.success ? { collection: parsed.data } : {}) } };
 }
 
 /**
