@@ -13,6 +13,7 @@ export type StageEvent =
   | { type: "SUPPORT_REQUESTED"; ref: LessonRef; commandId: string; reason: "learner-help" | "verified-difficulty" | "required-support" }
   | { type: "REPRESENTATION_ACCEPTED"; ref: LessonRef; patchId: string }
   | { type: "PRACTICE_REQUESTED"; ref: LessonRef }
+  | { type: "ORIGINAL_VIEW_RESTORED"; ref: LessonRef }
   | { type: "WALKTHROUGH_STEP_RETREATED"; ref: LessonRef; cueId: string }
   | { type: "SUPPORT_UNAVAILABLE"; ref: LessonRef; commandId: string; reason: "material-unavailable" | "policy-refused" | "required-support-unmet" | "offline" | "stale"; practiceOnly: boolean }
   | { type: "INTERACTION_STARTED"; ref: LessonRef; interactionId: string; kind: "gesture" | "composition" }

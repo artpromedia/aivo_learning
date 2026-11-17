@@ -1,5 +1,7 @@
 {
   "learnerScaffold": {
+    "originalView": "원래 화면으로 돌아가기",
+    "originalRestored": "원래 화면과 답이 복원되었어요.",
     "title": "작은 도움",
     "help": "도움",
     "approved": "새로운 도움이 준비되었어요.",

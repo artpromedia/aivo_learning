@@ -1,5 +1,7 @@
 {
   "learnerScaffold": {
+    "originalView": "Volver a mi vista original",
+    "originalRestored": "Se han restaurado tu vista original y tu respuesta.",
     "title": "Un poco de ayuda",
     "help": "Ayuda",
     "approved": "Ya hay un nuevo apoyo disponible.",

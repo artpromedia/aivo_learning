@@ -23,6 +23,29 @@ function Harness({ initialState = initial, host = false }: { initialState?: Lear
 }
 beforeEach(() => { jest.clearAllMocks(); jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true); });
 afterEach(() => jest.restoreAllMocks());
+test("restores an accepted original view, returns focus, and announces once", async () => {
+  const replacement = { ...representation, originalViewRestorable: true };
+  let state = reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot });
+  state = reduceLearnerStage(state, { type: "DRAFT_UPDATED", ref: snapshot.ref, draft: { kind: "selection", surfaceId: snapshot.workspace.surfaceId, ids: ["left"] } });
+  state = reduceLearnerStage(state, { type: "PATCH_RECEIVED", patch: replacement });
+  state = reduceLearnerStage(state, { type: "REPRESENTATION_ACCEPTED", ref: snapshot.ref, patchId: replacement.patchId });
+  const view = render(<Harness initialState={state} />);
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-original")); });
+  expect(events).toHaveBeenLastCalledWith({ type: "ORIGINAL_VIEW_RESTORED", ref: state.snapshot!.ref });
+  expect(focus).toHaveBeenCalledTimes(1);
+  expect(view.queryByTestId("stage-coach-original")).toBeNull();
+  expect(view.getByTestId("stage-coach-announcement").props.children).toBe("Your original view and answer are restored.");
+  view.rerender(<Harness initialState={state} />);
+  await act(async () => {});
+  expect(focus).toHaveBeenCalledTimes(1);
+  expect(view.getAllByText("Your original view and answer are restored.")).toHaveLength(1);
+});
+test("does not offer original-view restoration without server permission", async () => {
+  const state = reduceLearnerStage(reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot }), { type: "PATCH_RECEIVED", patch: representation });
+  const view = render(<Harness initialState={state} />);
+  await act(async () => {});
+  expect(view.queryByTestId("stage-coach-original")).toBeNull();
+});
 test("shows one step, textual fraction equivalents and scoped navigation, then returns to practice", async () => {
   const view = render(<Harness />);
   expect(view.getByText("Look at the equal wholes.")).toBeTruthy();

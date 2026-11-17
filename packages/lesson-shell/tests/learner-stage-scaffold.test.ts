@@ -63,6 +63,7 @@ describe("learner scaffold projection", () => {
     expect(result.workspace).toEqual({ kind: "fraction-bar", surfaceId: "n6:fraction-bar", wholeId: "n6:equal-whole", divisions: [3, 2], transferKey: "n6:fractions" });
     expect(result.problemId).toBe("n6");
     expect(result.draftPolicy).toBe("park");
+    expect(result.originalViewRestorable).toBe(true);
     expect(result.anchors).toEqual(["n6:equal-whole", "n6:bar:0", "n6:bar:1"]);
     expect(result.parentConcept).toBe("compare-fractions");
     expect(result.walkthrough![0].sceneId).toBe("n6:equal-whole");
@@ -76,6 +77,7 @@ describe("learner scaffold projection", () => {
     expect(result.walkthrough![0].model).toEqual({ kind: "fraction-bars", wholeId: "item:equal-whole", bars: [{ id: "item:bar:0", den: 4, fill: 3 }, { id: "item:bar:1", den: 3, fill: 2 }] });
     const limited = patch({ ...base, step, lesson: { ...lesson, steps: [step] }, capabilities: LEARNER_STAGE_CAPABILITIES, disposition: "inserted", action: "representation", planVersion: 1, insertedSteps: [card] });
     expect(limited.workspace).toBeUndefined();
+    expect(limited.originalViewRestorable).toBeUndefined();
     expect(limited.draftPolicy).toBe("retain");
     expect(result.parentConcept).toBe(lesson.skillCode);
     expect(projectLearnerStageScaffold({ ...base, action: "representation", disposition: "inserted", planVersion: 1, insertedSteps: [card] })).toEqual({ kind: "support-unavailable", reason: "material-unavailable", practiceOnly: false });

@@ -122,19 +122,24 @@ it("retries a lost support response with the exact same request ID", async () =>
   await waitFor(() => expect(view.stagePresentation!.state.support.reason).toBe("material-unavailable"));
   expect(api.adaptLessonShell.mock.calls.map((call) => call[1].requestId)).toEqual(["new-operation", "new-operation"]);
 });
-it("holds original problem identity through structural cues and continues only the inserted teach cards on Return", async () => {
+it.each(["PRACTICE_REQUESTED", "ORIGINAL_VIEW_RESTORED"] as const)("holds original problem identity and continues only inserted teach cards on %s", async (type) => {
   const card = { id: "inserted", kind: "teach" as const, stage: "learn" as const, prompt: "Look again." };
-  api.adaptLessonShell.mockResolvedValue({ status: "success", data: { ...supportResult(supportPatch(1), 1).data, replacementSteps: [card, step], revision: { disposition: "inserted", cursorStepId: card.id, returnStepId: step.id } } });
+  const patch = type === "ORIGINAL_VIEW_RESTORED" ? { ...supportPatch(1), draftPolicy: "park", originalViewRestorable: true, workspace: { kind: "fraction-bar", surfaceId: "bars", wholeId: "whole", divisions: [4, 3], transferKey: "fractions" } } : supportPatch(1);
+  api.adaptLessonShell.mockResolvedValue({ status: "success", data: { ...supportResult(patch, 1).data, replacementSteps: [card, step], revision: { disposition: "inserted", cursorStepId: card.id, returnStepId: step.id } } });
   authority.adoptStageAdaptation = vi.fn(() => { authority = { ...authority, step: card, planVersion: 1 }; return true; });
   const next = vi.fn(() => { authority = { ...authority, step, stepIndex: 3 }; }); authority.next = next;
   authority.answer = vi.fn(async () => ({ result: "accepted", advance: true })) as unknown as typeof authority.answer;
   const mounted = await ready();
   act(() => view.stagePresentation!.requestSupport());
+  if (type === "ORIGINAL_VIEW_RESTORED") {
+    await waitFor(() => expect(view.stagePresentation!.state.patches).toHaveLength(1));
+    act(() => view.stagePresentation!.dispatch({ type: "REPRESENTATION_ACCEPTED", ref: view.stagePresentation!.state.snapshot!.ref, patchId: patch.patchId }));
+  }
   await waitFor(() => expect(view.stagePresentation!.state.phase).toBe("walkthrough"));
   expect(view.stagePresentation!.eligible).toBe(true);
   expect(view.stagePresentation!.state.snapshot?.ref.problemId).toBe(step.id);
   expect(next).not.toHaveBeenCalled();
-  act(() => view.stagePresentation!.dispatch({ type: "PRACTICE_REQUESTED", ref: view.stagePresentation!.state.snapshot!.ref }));
+  act(() => view.stagePresentation!.dispatch({ type, ref: view.stagePresentation!.state.snapshot!.ref }));
   await waitFor(() => expect(next).toHaveBeenCalledTimes(1));
   mounted.rerender(<Harness />);
   await waitFor(() => expect(view.stagePresentation!.state.phase).toBe("working"));

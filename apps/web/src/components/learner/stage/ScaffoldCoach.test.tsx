@@ -3,7 +3,7 @@ import * as React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { initialLearnerStageState, reduceLearnerStage, type LearnerStageState, type StageEvent } from "@aivo/stage-runtime/learner";
-import { LEARNER_FRACTION_SNAPSHOT, LEARNER_FRACTION_WALKTHROUGH, type ScaffoldPatchV1 } from "@aivo/tutor-surface-protocol";
+import { LEARNER_FRACTION_SNAPSHOT, LEARNER_FRACTION_WALKTHROUGH, LEARNER_FRACTION_REPRESENTATION, type ScaffoldPatchV1 } from "@aivo/tutor-surface-protocol";
 import en from "../../../../messages/en.json";
 import { ScaffoldCoach } from "./ScaffoldCoach";
 
@@ -56,6 +56,29 @@ it("announces an approved patch once across unrelated rerenders", async () => {
   mounted.rerender(<Harness reducedMotion />);
   await act(async () => {});
   expect(changed).not.toHaveBeenCalled(); observer.disconnect();
+});
+it("restores an accepted original view with focus and a single announcement", async () => {
+  const replacement = { ...LEARNER_FRACTION_REPRESENTATION, originalViewRestorable: true };
+  let state = reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot: LEARNER_FRACTION_SNAPSHOT });
+  state = reduceLearnerStage(state, { type: "DRAFT_UPDATED", ref: state.snapshot!.ref, draft: { kind: "selection", surfaceId: state.snapshot!.workspace.surfaceId, ids: ["left"] } });
+  state = reduceLearnerStage(state, { type: "PATCH_RECEIVED", patch: replacement });
+  expect(state.originalView).toBeNull();
+  state = reduceLearnerStage(state, { type: "REPRESENTATION_ACCEPTED", ref: state.snapshot!.ref, patchId: replacement.patchId });
+  const mounted = render(<Harness initialState={state} />);
+  fireEvent.click(screen.getByRole("button", { name: "Back to my original view" }));
+  expect(events).toHaveBeenLastCalledWith({ type: "ORIGINAL_VIEW_RESTORED", ref: state.snapshot!.ref });
+  expect(screen.queryByRole("button", { name: "Back to my original view" })).toBeNull();
+  expect(document.activeElement).toBe(screen.getByText("My answer"));
+  expect(screen.getByRole("status").textContent).toBe("Your original view and answer are restored.");
+  const changed = vi.fn(); const observer = new MutationObserver(changed); observer.observe(screen.getByRole("status"), { childList: true, subtree: true, characterData: true });
+  mounted.rerender(<Harness initialState={state} reducedMotion />);
+  await act(async () => {});
+  expect(changed).not.toHaveBeenCalled(); observer.disconnect();
+});
+it("does not offer original-view restoration without server permission", () => {
+  const state = reduceLearnerStage(reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot: LEARNER_FRACTION_SNAPSHOT }), { type: "PATCH_RECEIVED", patch: LEARNER_FRACTION_REPRESENTATION });
+  render(<Harness initialState={state} />);
+  expect(screen.queryByRole("button", { name: "Back to my original view" })).toBeNull();
 });
 it("truthfully labels unavailable required support without inventing a walkthrough", () => {
   render(<Harness initialState={{ ...initial, phase: "working", activePatch: null, walkthrough: [], support: { status: "unavailable", reason: "required-support-unmet", practiceOnly: true } }} />);

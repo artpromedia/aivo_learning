@@ -29,7 +29,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const choice = state.draft?.kind === "selection" ? state.draft.ids[0] : undefined;
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
   const coach = extensions.coach?.(context);
-  const scaffold = state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
+  const scaffold = !!state.originalView || state.announcementId?.startsWith("original-view:") || state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
   return <LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot?.prompt.map((cue) => cue.text).join(" ") ?? frame.slots.prompt,
     coach: scaffold || (!pending && !state.interactions.length && (frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach presentation={presentation} reducedMotion={frame.preferences.reducedMotion} early={frame.preferences.band === "early"} />}{!pending && !state.interactions.length && <>{frame.slots.coach}{coach}</>}</> : null,

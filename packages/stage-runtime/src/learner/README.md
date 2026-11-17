@@ -62,6 +62,11 @@ Use scoped `SUPPORT_REQUESTED` once per outstanding problem decision.
 `REPRESENTATION_ACCEPTED` accepts offered work; `PRACTICE_REQUESTED` returns
 from a walkthrough, restoring only compatible same-problem parked drafts.
 Answer-modeling patches set `recheckRequired`; practice is not independent mastery.
+Workspace replacements retain their original workspace, draft and reference.
+`ORIGINAL_VIEW_RESTORED` restores them only at the patch's current binding and
+with server permission (`originalViewRestorable`); evaluation and interactions
+defer restoration. New authoritative revisions invalidate it. Restoration never
+rewinds the revision, verdict, attempt history or answer exposure.
 Patch provenance is public policy/request metadata only. Decision IDs dedupe
 alongside patch IDs. Required access support queues ahead of advisory support,
 but never interrupts an active interaction or submitted attempt.

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AccessibilityInfo, Animated, Easing, Text, View } from "react-native";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
+import { canRestoreOriginalView } from "@aivo/stage-runtime/learner";
 import type { LearnerStagePresentation } from "@/lib/lesson-shell/useLearnerStageSession";
 import { useTranslations } from "@mobile/i18n";
 import { C, RADIUS } from "@mobile/theme";
@@ -34,10 +35,12 @@ export function ScaffoldCoach({ presentation, preferences, onReturnFocus }: {
     return () => animation.stop();
   }, [fade, reduced, reduceMotion]);
   React.useEffect(() => {
-    if (!state.announcementId || !state.activePatch || announced.current.has(state.announcementId)) return;
+    const restored = state.announcementId?.startsWith("original-view:");
+    if (!state.announcementId || (!state.activePatch && !restored) || announced.current.has(state.announcementId)) return;
     announced.current.add(state.announcementId);
-    setAnnouncement({ id: state.announcementId, text: t("approved") });
-  }, [state.announcementId, state.activePatch, t]);
+    setAnnouncement({ id: state.announcementId, text: t(restored ? "originalRestored" : "approved") });
+    if (restored) onReturnFocus();
+  }, [state.announcementId, state.activePatch, t, onReturnFocus]);
   const early = preferences.band === "early";
   const text = { color: C.ink, fontSize: early ? T.type.earlyBody : T.type.body, lineHeight: early ? T.type.earlyBodyLine : T.type.bodyLine, fontFamily: "DMSans_400Regular" };
   const action = (id: string, key: string, onPress: () => void, disabled = false, primary = false) => <StageAction actionId={`stage-coach-${id}`} label={t(key)} preferences={preferences} minimumTarget={early ? 64 : 56} onPress={onPress} disabled={disabled} primary={primary}>{t(key)}</StageAction>;
@@ -49,6 +52,7 @@ export function ScaffoldCoach({ presentation, preferences, onReturnFocus }: {
     {state.support.status === "unavailable" && <Text testID="stage-coach-unavailable" accessibilityLiveRegion="polite" style={text}>{t("unavailable")}{state.support.practiceOnly ? ` ${t("practiceOnly")}` : ""}</Text>}
     {state.recoveryAvailable && state.pending?.command.payload.kind === "request-support" && <><Text style={text}>{t("timeout")}</Text>{action("retry", "retry", presentation.recover)}</>}
     {state.recheckRequired && <Text style={text}>{t("recheck")}</Text>}
+    {canRestoreOriginalView(state) && ref && action("original", "originalView", () => presentation.dispatch({ type: "ORIGINAL_VIEW_RESTORED", ref }), state.restoreOriginalQueued || !!presentation.returning)}
     {offered && <View style={{ gap: T.geometry.gap }}><Text style={text}>{t("parked")}</Text>{action("accept", "useView", () => { if (ref) presentation.dispatch({ type: "REPRESENTATION_ACCEPTED", ref, patchId: offered.patchId }); }, !!state.pending || !!state.interactions.length, true)}{action("keep", "keepAnswer", practice, !!state.pending || !!state.interactions.length)}</View>}
     {step && ref && <>
       <Text testID="stage-coach-cue" style={{ ...text, fontSize: early ? T.type.earlyPrompt : T.type.prompt, lineHeight: early ? T.type.earlyPromptLine : T.type.promptLine }}>{step.cue.text}</Text>

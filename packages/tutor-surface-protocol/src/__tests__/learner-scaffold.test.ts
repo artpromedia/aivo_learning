@@ -3,6 +3,11 @@ import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, LEARNER_FRACT
 import { LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, StageReceiptSchema } from "../learner-stage-v1.js";
 
 describe("adaptation fixtures", () => {
+  it("accepts only boolean original-view permission", () => {
+    expect(ScaffoldPatchV1Schema.parse({ ...LEARNER_FRACTION_WALKTHROUGH, originalViewRestorable: true }).originalViewRestorable).toBe(true);
+    expect(ScaffoldPatchV1Schema.safeParse({ ...LEARNER_FRACTION_WALKTHROUGH, originalViewRestorable: "true" }).success).toBe(false);
+    expect(ScaffoldPatchV1Schema.parse(LEARNER_FRACTION_WALKTHROUGH).originalViewRestorable).toBeUndefined();
+  });
   it("validates strict display-only equal-whole fraction models", () => {
     const model = { kind: "fraction-bars", wholeId: "whole", bars: [{ id: "left", den: 4, fill: 3 }, { id: "right", den: 3, fill: 2 }] };
     const value = { ...LEARNER_FRACTION_WALKTHROUGH, walkthrough: [{ ...LEARNER_FRACTION_WALKTHROUGH.walkthrough![0], model }] };

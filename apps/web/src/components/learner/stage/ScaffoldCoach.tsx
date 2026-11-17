@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { canRestoreOriginalView } from "@aivo/stage-runtime/learner";
 import type { LearnerStagePresentation } from "@/lib/lesson-shell/useLearnerStageSession";
 import { StageAction } from "./StageAction";
 import styles from "./ScaffoldCoach.module.css";
@@ -16,9 +17,11 @@ export function ScaffoldCoach({ presentation, reducedMotion = false, early = fal
   const [announcement, setAnnouncement] = React.useState("");
   const [replay, setReplay] = React.useState(0);
   React.useEffect(() => {
-    if (!state.announcementId || !state.activePatch || announced.current.has(state.announcementId)) return;
+    const restored = state.announcementId?.startsWith("original-view:");
+    if (!state.announcementId || (!state.activePatch && !restored) || announced.current.has(state.announcementId)) return;
     announced.current.add(state.announcementId);
-    setAnnouncement(t("approved"));
+    setAnnouncement(t(restored ? "originalRestored" : "approved"));
+    if (restored) document.querySelector<HTMLElement>('[data-focus-anchor="workspace"]')?.focus();
   }, [state.announcementId, state.activePatch, t]);
   const returnToAnswer = () => {
     if (!ref) return;
@@ -33,6 +36,7 @@ export function ScaffoldCoach({ presentation, reducedMotion = false, early = fal
     {state.support.status === "unavailable" && <p role="status">{t("unavailable")}{state.support.practiceOnly && <> {t("practiceOnly")}</>}</p>}
     {state.recoveryAvailable && state.pending?.command.payload.kind === "request-support" && <>{<p>{t("timeout")}</p>}{action("retry", "retry", presentation.recover)}</>}
     {state.recheckRequired && <p className={styles.heading}>{t("recheck")}</p>}
+    {canRestoreOriginalView(state) && ref && action("original", "originalView", () => presentation.dispatch({ type: "ORIGINAL_VIEW_RESTORED", ref }), state.restoreOriginalQueued || !!presentation.returning)}
     {offered && <div><p>{t("parked")}</p><div className={styles.actions}>{action("accept", "useView", () => { if (ref) presentation.dispatch({ type: "REPRESENTATION_ACCEPTED", ref, patchId: offered.patchId }); }, !!state.pending || !!state.interactions.length, true)}{action("keep", "keepAnswer", returnToAnswer, !!state.pending || !!state.interactions.length)}</div></div>}
     {step && ref && <>
       <p className={styles.heading} lang={step.cue.lang}>{step.cue.text}</p>

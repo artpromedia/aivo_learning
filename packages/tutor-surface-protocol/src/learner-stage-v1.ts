@@ -79,7 +79,7 @@ export const ScaffoldPatchV1Schema = z.object({
     policyId: id, accommodationRevision: id.nullable().optional(), requestId: id, stepId: id,
     basePlanVersion: revision, structural: z.boolean(),
   }).strict().optional(),
-  exposesAnswer: z.boolean().optional(), parentConcept: id.optional(), anchors: z.array(id).max(64).optional(),
+  exposesAnswer: z.boolean().optional(), originalViewRestorable: z.boolean().optional(), parentConcept: id.optional(), anchors: z.array(id).max(64).optional(),
   draftMap: z.array(z.object({ from: id, to: id }).strict()).max(128).optional(),
   walkthrough: z.array(z.object({ id, cue: TextCueSchema, sceneId: id.optional(), model: z.object({
     kind: z.literal("fraction-bars"), wholeId: id,

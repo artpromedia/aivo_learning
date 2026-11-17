@@ -119,6 +119,11 @@ export function useLearnerStageSession(options: Options): ReturnType<typeof useL
   }, [eligible, authority.online, ports, controller]);
   const continuing = React.useRef(false);
   React.useEffect(() => {
+    if (!activeBridge || activeBridge.returning || state.phase !== "working" || !state.announcementId?.startsWith("original-view:")) return;
+    const returning = { ...activeBridge, returning: true };
+    bridgeRef.current = returning; setBridge(returning);
+  }, [activeBridge, state.phase, state.announcementId]);
+  React.useEffect(() => {
     if (!activeBridge?.returning || continuing.current) return;
     if (authority.step?.id === activeBridge.step.id) { bridgeRef.current = null; setBridge(null); return; }
     if (!authority.step || !activeBridge.insertedIds.includes(authority.step.id) || authority.step.kind !== "teach") return;

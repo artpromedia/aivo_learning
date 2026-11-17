@@ -29,6 +29,8 @@ export function applyScaffoldPatch(state: LearnerStageState, patch: ScaffoldPatc
   if (state.draft && !draft && !accepted) return { ...state, phase: "scaffolding", support: { ...state.support, status: "offered" }, patches: [patch, ...state.patches.filter((p) => p.patchId !== patch.patchId)] };
   return {
     ...state, snapshot: { ...snapshot, ref: { ...snapshot.ref, revision: patch.revision }, ...(patch.prompt ? { prompt: patch.prompt } : {}), ...(patch.workspace ? { workspace: patch.workspace } : {}), ...(patch.narration ? { narration: patch.narration } : {}) },
+    originalView: patch.workspace ? { ref: snapshot.ref, binding: { ...snapshot.ref, revision: patch.revision }, patchId: patch.patchId, workspace: snapshot.workspace, draft: state.draft, prompt: snapshot.prompt, narration: snapshot.narration, restorable: patch.originalViewRestorable === true } : patch.revision === patch.baseRevision ? state.originalView : null,
+    restoreOriginalQueued: false,
     draft, parkedDrafts: state.draft && !draft ? [...state.parkedDrafts.slice(-7), { ref: snapshot.ref, draft: state.draft }] : state.parkedDrafts,
     phase: patch.walkthrough ? "walkthrough" : "working", walkthrough: patch.walkthrough ?? [], walkthroughIndex: 0, checkingVisible: false, recoveryAvailable: false,
     support: { ...state.support, status: patch.walkthrough ? "previewed" : "delivered" },

@@ -16,6 +16,8 @@ export interface LearnerStageState {
   support: { status: "idle" | "requested" | "offered" | "delivered" | "previewed" | "used" | "unavailable"; reason?: "learner-help" | "verified-difficulty" | "required-support" | "material-unavailable" | "policy-refused" | "required-support-unmet" | "offline" | "stale"; practiceOnly?: boolean };
   recheckRequired: boolean;
   activePatch: { patchId: string; support: ScaffoldPatchV1["support"]; provenance?: ScaffoldPatchV1["provenance"]; exposesAnswer: boolean } | null;
+  originalView: { ref: LessonRef; binding: LessonRef; patchId: string; workspace: Workspace; draft: WorkspaceDraft | null; prompt: LearnerSnapshotV1["prompt"]; narration: LearnerSnapshotV1["narration"]; restorable: boolean } | null;
+  restoreOriginalQueued: boolean;
   patches: readonly ScaffoldPatchV1[];
   interactions: readonly string[];
   walkthroughIndex: number;
@@ -27,7 +29,7 @@ export interface LearnerStageState {
   completionReceipt: CompletionReceipt | null;
 }
 export function initialLearnerStageState(): LearnerStageState {
-  return { phase: "loading", snapshot: null, deferredSnapshot: null, draft: null, parkedDrafts: [], pending: null, outcome: null, receiptIds: [], patchIds: [], decisionIds: [], support: { status: "idle" }, recheckRequired: false, activePatch: null, patches: [], interactions: [], walkthroughIndex: 0, walkthrough: [], checkingVisible: false, recoveryAvailable: false, interruption: null, announcementId: null, completionReceipt: null };
+  return { phase: "loading", snapshot: null, deferredSnapshot: null, draft: null, parkedDrafts: [], pending: null, outcome: null, receiptIds: [], patchIds: [], decisionIds: [], support: { status: "idle" }, recheckRequired: false, activePatch: null, originalView: null, restoreOriginalQueued: false, patches: [], interactions: [], walkthroughIndex: 0, walkthrough: [], checkingVisible: false, recoveryAvailable: false, interruption: null, announcementId: null, completionReceipt: null };
 }
 export function sameLessonRef(a: LessonRef | undefined | null, b: LessonRef | undefined | null): boolean {
   return !!a && !!b && a.sessionId === b.sessionId && a.problemId === b.problemId && a.revision === b.revision;
@@ -43,8 +45,24 @@ export function draftFitsWorkspace(draft: WorkspaceDraft, workspace: Workspace):
     case "registered-studio": return workspace.kind === "registered-studio" && workspace.rendererKey === draft.rendererKey;
   }
 }
+export function canRestoreOriginalView(state: LearnerStageState): boolean {
+  const original = state.originalView;
+  return !!original?.restorable && state.phase !== "complete" && state.phase !== "completing" && sameLessonRef(state.snapshot?.ref, original.binding) && !state.deferredSnapshot && !state.patches.length && (!original.draft || draftFitsWorkspace(original.draft, original.workspace));
+}
+function restoreOriginalView(state: LearnerStageState): LearnerStageState {
+  const original = state.originalView!;
+  return { ...state, snapshot: { ...state.snapshot!, workspace: original.workspace, prompt: original.prompt, narration: original.narration }, draft: original.draft,
+    parkedDrafts: state.parkedDrafts.filter((entry) => !(sameLessonRef(entry.ref, original.ref) && entry.draft === original.draft)),
+    originalView: null, restoreOriginalQueued: false, activePatch: null, walkthrough: [], walkthroughIndex: 0, phase: "working",
+    support: state.support.status === "unavailable" ? state.support : { ...state.support, status: "used" }, announcementId: `original-view:${original.patchId}` };
+}
 function settlePatches(state: LearnerStageState): LearnerStageState {
-  if (state.pending || state.interactions.length || state.interruption || !state.patches.length) return state;
+  if (state.pending || state.interactions.length || state.interruption) return state;
+  if (state.restoreOriginalQueued) {
+    const next = { ...state, restoreOriginalQueued: false };
+    return canRestoreOriginalView(next) ? restoreOriginalView(next) : settlePatches(next);
+  }
+  if (!state.patches.length) return state;
   const patch = state.patches[0];
   return applyPatch({ ...state, patches: state.patches.slice(1) }, patch, false);
 }
@@ -83,7 +101,7 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
       if (ref?.sessionId !== event.command.ref.sessionId || state.pending) return state;
       return { ...state, pending: { command: event.command, status: event.status }, phase: "recovering", recoveryAvailable: true };
     case "COMMAND_STATUS_CHANGED":
-      if (event.status === "acknowledged" && state.pending?.command.commandId === event.commandId && state.pending.command.payload.kind === "request-support") return { ...state, pending: null, phase: "working" };
+      if (event.status === "acknowledged" && state.pending?.command.commandId === event.commandId && state.pending.command.payload.kind === "request-support") return settlePatches({ ...state, pending: null, phase: "working" });
       return state.pending?.command.commandId === event.commandId ? { ...state, pending: { ...state.pending, status: event.status } } : state;
     case "COMMAND_NOT_QUEUED":
       return state.pending?.command.commandId === event.commandId ? { ...state, pending: null, phase: "recovering", recoveryAvailable: true } : state;
@@ -112,7 +130,10 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
         ? { ...state, support: { status: "requested", reason: event.reason }, pending: { command: { commandId: event.commandId, ref: event.ref, payload: { kind: "request-support", reason: event.reason } }, status: "queued" } } : state;
     case "SUPPORT_UNAVAILABLE":
       return sameLessonRef(ref, event.ref) && sameLessonRef(state.pending?.command.ref, event.ref) && state.pending?.command.commandId === event.commandId && state.pending.command.payload.kind === "request-support"
-        ? { ...state, pending: null, support: { status: "unavailable", reason: event.reason, practiceOnly: event.practiceOnly }, checkingVisible: false, recoveryAvailable: false, phase: "working" } : state;
+        ? settlePatches({ ...state, pending: null, support: { status: "unavailable", reason: event.reason, practiceOnly: event.practiceOnly }, checkingVisible: false, recoveryAvailable: false, phase: "working" }) : state;
+    case "ORIGINAL_VIEW_RESTORED":
+      if (!sameLessonRef(ref, event.ref) || !canRestoreOriginalView(state)) return state;
+      return state.pending || state.interactions.length || state.interruption ? { ...state, restoreOriginalQueued: true } : restoreOriginalView(state);
     case "PRACTICE_REQUESTED": {
       if (!sameLessonRef(ref, event.ref) || state.pending || state.interactions.length || state.interruption) return state;
       if (state.phase === "scaffolding") return { ...state, patches: [], phase: "working", support: { status: "idle" } };

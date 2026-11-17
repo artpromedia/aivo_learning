@@ -1,5 +1,7 @@
 {
   "learnerScaffold": {
+    "originalView": "返回原来的视图",
+    "originalRestored": "已恢复你原来的视图和答案。",
     "title": "一点帮助",
     "help": "帮助",
     "approved": "新的辅助内容已准备好。",

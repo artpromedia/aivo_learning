@@ -1,6 +1,7 @@
 import { ScaffoldPatchV1Schema, type ScaffoldPatchV1, type StageReceipt, type LearnerStageCapabilities } from "@aivo/tutor-surface-protocol";
 import { scoredAnswersOfSteps, teachingShowsAnswer } from "./teaching-isolation.js";
 import type { ClientStep, Lesson, Step } from "./types.js";
+import { isLearnerStageStep } from "./learner-stage-projection.js";
 export { LearnerStageCapabilitiesSchema } from "@aivo/tutor-surface-protocol";
 
 export type LearnerStageSupportUnavailable = Pick<Extract<StageReceipt, { kind: "support-unavailable" }>, "kind" | "reason" | "practiceOnly"> & { serverSelectedNextStep?: true };
@@ -75,6 +76,7 @@ export function projectLearnerStageScaffold(input: LearnerStageScaffoldInput): L
     baseRevision: input.basePlanVersion, revision: input.planVersion, support, draftPolicy: workspace ? "park" : "retain",
     provenance: { source: anchors ? "deterministic-representation" : "authored-variant", policyId: input.policyId, accommodationRevision: input.accommodationRevision ?? null, requestId: input.requestId, stepId: input.step.id, basePlanVersion: input.basePlanVersion, structural },
     walkthrough: authored, exposesAnswer: showsAnswer,
+    ...(workspace && isLearnerStageStep(input.step) ? { originalViewRestorable: true } : {}),
     ...(workspace ? { workspace } : {}), ...(anchors ? { anchors, prompt, parentConcept } : {}),
   };
   const parsed = ScaffoldPatchV1Schema.safeParse(patch);
