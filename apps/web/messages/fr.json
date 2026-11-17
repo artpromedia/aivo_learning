@@ -36,6 +36,26 @@
     "placeAt": "Placer à {target}",
     "fingerOnly": "Saisie au doigt uniquement. Le stylet et le rejet de paume ne sont pas vérifiés sur cet appareil."
   },
+  "learnerScaffold": {
+    "title": "Un peu d’aide",
+    "help": "Aide",
+    "approved": "Une nouvelle aide est prête.",
+    "checking": "Vérification…",
+    "unavailable": "Cette aide n’est pas disponible pour le moment. Ta réponse est toujours ici.",
+    "practiceOnly": "Entraînement uniquement : l’aide nécessaire n’est pas encore disponible.",
+    "timeout": "La réponse est peut-être arrivée. Vérifie à nouveau sans envoyer une nouvelle demande.",
+    "retry": "Vérifier à nouveau",
+    "recheck": "Essaie par toi-même",
+    "parked": "Cette vue demande une autre façon de répondre. Nous garderons ta réponse actuelle à part.",
+    "useView": "Utiliser cette vue",
+    "keepAnswer": "Garder ma réponse",
+    "counter": "Étape {current} sur {total}",
+    "shaded": "{fill} parties égales colorées sur {den}",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "replay": "Répéter",
+    "return": "Revenir à ma réponse"
+  },
   "learnerStageRuntime": {
     "submit": "Vérifier ma réponse",
     "checking": "Vérification…",

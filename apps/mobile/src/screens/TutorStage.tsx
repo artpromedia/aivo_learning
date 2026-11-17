@@ -963,7 +963,8 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} returnPoint={returnPoint} breakSync={session.breakSync} />;
   } else if (session.step && session.lesson && session.tutor) {
-    const step = session.step;
+    const problemId = session.stagePresentation?.eligible ? session.stagePresentation.state.snapshot?.ref.problemId : null;
+    const step = session.lesson.steps.find((entry) => entry.id === problemId) ?? session.step;
     // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.
     // Descriptor absent (flag off) ⇒ slot null ⇒ the card is unchanged.
     const quickExplainerSlot =
@@ -1137,6 +1138,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
         speechTargetLanguage={session.targetLanguage}
         sessionId={session.sessionId}
+        planVersion={session.planVersion}
         learnerId={learnerId}
         teachingInterest={teachingInterest}
         teaching={session.teaching}
@@ -1260,7 +1262,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         onKeepGoing={agentOffer === "break" ? session.declineAgentBreak : session.declineAgentEndEarly}
       />
     ) : null;
-    stageCoach = <LessonLiveRail step={session.step} lesson={session.lesson} tutor={shellTutor} renderProfile={session.renderProfile} aacSlot={aacStrip} />;
+    stageCoach = session.stagePresentation?.eligible ? aacStrip : <LessonLiveRail step={session.step} lesson={session.lesson} tutor={shellTutor} renderProfile={session.renderProfile} aacSlot={aacStrip} />;
     body = (
       <View style={[s.composition, stageEnabled || compact ? s.compositionCompact : s.compositionWide]}>
         {!stageEnabled && <View
@@ -1500,13 +1502,13 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       {scratchSheet}
     </>
   );
-  return stageEnabled && inLesson ? <LearnerStageHost authority={session} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
+  return stageEnabled && inLesson ? <LearnerStageHost authority={session} helpFocusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} onEvent={(event) => { if (event.type === "EXIT_REQUESTED") exitAndSave(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }} slots={{
     prompt: <Text style={{ fontFamily: "DMSans_400Regular", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
     workspace: column,
     progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].ink, fontFamily: "DMSans_400Regular" }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
-    actions: <><StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
+    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && !session.stagePresentation?.eligible && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
   }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}

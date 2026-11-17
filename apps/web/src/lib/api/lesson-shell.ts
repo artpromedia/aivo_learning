@@ -23,6 +23,7 @@ import type {
   TaskSupportRequest,
   TaskSupportResumeState,
   TutorShellDefinition,
+  ClientStep,
 } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
 import { LearnerRecognitionProjectionSchema, type LearnerRecognitionProjection } from "@aivo/tutor-surface-protocol";
@@ -30,6 +31,7 @@ import { LearnerRecognitionProjectionSchema, type LearnerRecognitionProjection }
 // lives beside the readiness adapters so pure modules and tests can share
 // it without pulling this transport module in.
 import type { AgentProfileState } from "@/lib/lesson-shell/readiness";
+import type { LearnerStageCapabilities } from "@aivo/tutor-surface-protocol";
 import { apiUrl, authHeaders } from "./wire/base";
 import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError } from "./wire/timeout";
 
@@ -343,6 +345,16 @@ export function prepareLessonShell(input: {
   acceptsStatuses?: PrepareAcceptStatus[];
 }): Promise<Result<PrepareLessonResponse>> {
   return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
+}
+
+export interface AdaptLessonResponse {
+  learnerStagePatch: unknown;
+  planVersion: number;
+  replacementSteps: ClientStep[] | null;
+  revision: { disposition: "in_place" | "inserted" | "refused"; cursorStepId: string; returnStepId: string };
+}
+export function adaptLessonShell(sessionId: string, input: { requestId: string; stepId: string; basePlanVersion: number; signal: "explain_another_way"; learnerStage: { capabilities: LearnerStageCapabilities } }): Promise<Result<AdaptLessonResponse>> {
+  return jsonCall(`/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/adapt`, input, "POST", "LESSON-ADAPT", "classify");
 }
 
 export function answerLessonShellStep(

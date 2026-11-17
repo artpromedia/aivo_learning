@@ -43,6 +43,8 @@ function leaves(value: unknown, out: (string | number)[] = []): (string | number
 }
 
 export interface TeachingMaterialOptions {
+  /** Authored overlay copy to check with the same conservative answer matcher. */
+  additionalMaterial?: readonly unknown[];
   /** Leave this step's segment out (the auto-attached one, which is re-generated instead). */
   excludeSegmentStepId?: string | null;
   /**
@@ -129,7 +131,7 @@ export function teachingShowsAnswer(
   options: TeachingMaterialOptions = {},
 ): boolean {
   if (answers.length === 0) return false;
-  const material = teachingMaterialOf(lesson, options);
+  const material = [...teachingMaterialOf(lesson, options), ...(options.additionalMaterial ?? [])];
   if (material.length === 0) return false;
   const shown = leaves(material);
   const numbers = new Set<string>();

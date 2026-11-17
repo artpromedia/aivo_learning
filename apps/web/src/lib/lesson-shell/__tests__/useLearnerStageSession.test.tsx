@@ -7,8 +7,11 @@ import { LEARNER_SPATIAL_PARITY_SCENES } from "@aivo/tutor-surface-protocol";
 import type { ProtectedJournalStorage } from "@aivo/stage-runtime/learner";
 import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
 import type { useLessonSession } from "../useLessonSession";
+import type { StageRepresentationProjector } from "../representations";
 
 const mock = vi.hoisted(() => ({ useLessonSession: vi.fn() }));
+const api = vi.hoisted(() => ({ adaptLessonShell: vi.fn() }));
+vi.mock("@/lib/api/lesson-shell", async (original) => ({ ...await original(), ...api }));
 vi.mock("../useLessonSession", () => mock);
 import { useLearnerStageSession } from "../useLearnerStageSession";
 
@@ -29,6 +32,9 @@ beforeEach(() => {
   storage = { encrypted: true, getItem: async (key) => records.get(key) ?? null, setItem: async (key, value) => { records.set(key, value); }, removeItem: async (key) => { records.delete(key); }, withLock: async (_key, work) => work() };
   authority = { sessionId: "session", step, stepIndex: 2, planVersion: 0, learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES, status: "inStep", onBreak: false, online: true, responseMethod: "tap", supports: null, revealedHints: [], pendingAttemptCommandId: vi.fn(async () => null), answer: vi.fn(async (_response, _mode, options) => ({ result: "correct", advance: true, receipt: { receiptId: "receipt", lessonSessionId: "session", stepId: step.id, attemptKey: options?.commandId } })) } as unknown as ReturnType<typeof useLessonSession>;
   mock.useLessonSession.mockImplementation(() => authority);
+  authority.start = vi.fn(); authority.next = vi.fn();
+  authority.lesson = { ...NOVA_TEMPLATES[0].lesson, steps: [step] };
+  authority.adoptStageAdaptation = vi.fn(() => true);
 });
 afterEach(cleanup);
 async function ready() {
@@ -103,4 +109,76 @@ it("sends one explicit spatial Check through the existing domain envelope and at
   expect(options?.commandId).toBe("new-operation");
   expect(authority.pendingAttemptCommandId).toHaveBeenCalledWith(response);
   expect([...records.values()].join()).not.toContain('"points"');
+});
+const supportPatch = (revision = 0) => ({ version: 1, sessionId: "session", problemId: step.id, patchId: "scaffold:new-operation", decisionId: "durable-revision", baseRevision: 0, revision, support: revision ? "walkthrough" : "hint", draftPolicy: "retain", provenance: { source: "authored-variant", policyId: "policy:1", requestId: "new-operation", stepId: step.id, basePlanVersion: 0, structural: revision > 0 }, walkthrough: [{ id: "support-step", cue: { id: "support-cue", text: "Look at the equal parts.", lang: "en" } }] });
+const supportResult = (value: unknown = supportPatch(), revision = 0) => ({ status: "success", data: { learnerStagePatch: value, planVersion: revision, replacementSteps: null, revision: { disposition: "in_place", cursorStepId: step.id, returnStepId: step.id } } });
+it("debounces help and adopts a bound typed patch without losing the answer", async () => {
+  api.adaptLessonShell.mockResolvedValue(supportResult());
+  await ready();
+  act(() => { for (let index = 0; index < 20; index++) view.stagePresentation!.requestSupport(); });
+  await waitFor(() => expect(view.stagePresentation!.state.activePatch?.patchId).toBe("scaffold:new-operation"));
+  expect(api.adaptLessonShell).toHaveBeenCalledTimes(1);
+  expect(api.adaptLessonShell.mock.calls[0][1]).toMatchObject({ requestId: "new-operation", stepId: step.id, basePlanVersion: 0, learnerStage: { capabilities: LEARNER_STAGE_CAPABILITIES } });
+  expect(view.stagePresentation!.state.draft).toMatchObject({ ids: ["option:0"] });
+});
+it("returns typed unavailability and refetches a stale authority without dropping a compatible draft", async () => {
+  api.adaptLessonShell.mockResolvedValue({ status: "error", error: { code: "SVC_409", details: { code: "plan_version_conflict" } } });
+  const mounted = await ready();
+  act(() => view.stagePresentation!.requestSupport());
+  await waitFor(() => expect(view.stagePresentation!.state.support.reason).toBe("stale"));
+  expect(authority.start).toHaveBeenCalledWith({ resumeSessionId: "session" });
+  authority = { ...authority, planVersion: 1 };
+  mounted.rerender(<Harness />);
+  await waitFor(() => expect(view.stagePresentation!.state.snapshot?.ref.revision).toBe(1));
+  expect(view.stagePresentation!.state.draft).toMatchObject({ ids: ["option:0"] });
+});
+it("retries a lost support response with the exact same request ID", async () => {
+  api.adaptLessonShell.mockResolvedValueOnce({ status: "error", error: { code: "REQUEST_TIMEOUT" } }).mockResolvedValue(supportResult({ kind: "support-unavailable", reason: "material-unavailable", practiceOnly: false }));
+  await ready();
+  act(() => view.stagePresentation!.requestSupport());
+  await waitFor(() => expect(view.stagePresentation!.state.recoveryAvailable).toBe(true));
+  act(() => view.stagePresentation!.recover());
+  await waitFor(() => expect(view.stagePresentation!.state.support.reason).toBe("material-unavailable"));
+  expect(api.adaptLessonShell.mock.calls.map((call) => call[1].requestId)).toEqual(["new-operation", "new-operation"]);
+});
+it("holds original problem identity through structural cues and continues only the inserted teach cards on Return", async () => {
+  const card = { id: "inserted", kind: "teach" as const, stage: "learn" as const, prompt: "Look again." };
+  api.adaptLessonShell.mockResolvedValue({ status: "success", data: { ...supportResult(supportPatch(1), 1).data, replacementSteps: [card, step], revision: { disposition: "inserted", cursorStepId: card.id, returnStepId: step.id } } });
+  authority.adoptStageAdaptation = vi.fn(() => { authority = { ...authority, step: card, planVersion: 1 }; return true; });
+  const next = vi.fn(() => { authority = { ...authority, step, stepIndex: 3 }; }); authority.next = next;
+  authority.answer = vi.fn(async () => ({ result: "accepted", advance: true })) as unknown as typeof authority.answer;
+  const mounted = await ready();
+  act(() => view.stagePresentation!.requestSupport());
+  await waitFor(() => expect(view.stagePresentation!.state.phase).toBe("walkthrough"));
+  expect(view.stagePresentation!.eligible).toBe(true);
+  expect(view.stagePresentation!.state.snapshot?.ref.problemId).toBe(step.id);
+  expect(next).not.toHaveBeenCalled();
+  act(() => view.stagePresentation!.dispatch({ type: "PRACTICE_REQUESTED", ref: view.stagePresentation!.state.snapshot!.ref }));
+  await waitFor(() => expect(next).toHaveBeenCalledTimes(1));
+  mounted.rerender(<Harness />);
+  await waitFor(() => expect(view.stagePresentation!.state.phase).toBe("working"));
+  expect(view.stagePresentation!.state.snapshot?.ref.problemId).toBe(step.id);
+  expect(view.stagePresentation!.state.draft).toMatchObject({ ids: ["option:0"] });
+});
+it("projects a matching representation onto the reducer without replacing the original choices", async () => {
+  await ready();
+  const before = view.stagePresentation!.state.snapshot!.workspace;
+  const delivery = { planVersion: 1, revisionId: "representation-revision", media: { narration: { text: "Look at each part." } } } as Parameters<StageRepresentationProjector>[0];
+  let accepted: boolean | null = null;
+  act(() => { accepted = mock.useLessonSession.mock.calls.at(-1)![0].onStageRepresentation(delivery, { requestId: "representation-request", kind: "plain_example" }, { step, stepIndex: 2, sessionId: "session", planVersion: 0 }); });
+  expect(accepted).toBe(true);
+  expect(view.stagePresentation!.state.activePatch?.provenance?.source).toBe("authored-variant");
+  expect(view.stagePresentation!.state.snapshot!.workspace).toEqual(before);
+  expect(view.stagePresentation!.state.draft).toMatchObject({ ids: ["option:0"] });
+});
+it("lets authority-selected scored bridge items advance normally instead of absorbing them as walkthroughs", async () => {
+  const scored = { ...step, id: "scored-bridge" };
+  api.adaptLessonShell.mockResolvedValue({ status: "success", data: { ...supportResult({ kind: "support-unavailable", reason: "material-unavailable", practiceOnly: false, serverSelectedNextStep: true }, 1).data, replacementSteps: [scored, step], revision: { disposition: "inserted", cursorStepId: scored.id, returnStepId: step.id } } });
+  authority.adoptStageAdaptation = vi.fn(() => { authority = { ...authority, step: scored, planVersion: 1 }; return true; });
+  const mounted = await ready();
+  act(() => view.stagePresentation!.requestSupport());
+  await waitFor(() => expect(authority.adoptStageAdaptation).toHaveBeenCalled());
+  mounted.rerender(<Harness />);
+  await waitFor(() => expect(view.stagePresentation!.state.snapshot?.ref.problemId).toBe(scored.id));
+  expect(authority.answer).not.toHaveBeenCalled();
 });

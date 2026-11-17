@@ -25,7 +25,7 @@ type SupportKey = SupportDeliveryReport["supportKey"];
 type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
 import { reconcileLessonSupports, reportSupportDelivery } from "@/lib/api/profile-visibility";
 import { detectClientCapabilities } from "./clientCapabilities";
-import { replaceCurrentStep, useRepresentations, type RepresentationScope, type RepresentationState } from "./representations";
+import { replaceCurrentStep, useRepresentations, type RepresentationScope, type RepresentationState, type StageRepresentationProjector } from "./representations";
 import type { RepresentationKind } from "@/lib/api/lesson-representations";
 import {
   type LessonGoal,
@@ -272,6 +272,7 @@ export function reconcileNotice(res: Result<SupportReconcileResponse>): Supports
 export interface LessonSessionView {
   stagePresentation?: LearnerStagePresentation;
   learnerStageCapabilities?: LearnerStageCapabilities | null;
+  adoptStageAdaptation?: (result: import("@/lib/api/lesson-shell").AdaptLessonResponse, problemId: string) => boolean;
   representations: RepresentationState;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
@@ -906,6 +907,7 @@ export interface AgentShellSnapshot {
   } | null;
   /** True while the machine's advance authorization awaits the Next tap. */
   hasPendingAdvance: boolean;
+  typedScaffoldApplied?: boolean;
   /** True when the learner already declined a break offer on the CURRENT
    *  step, a repeat agent offer is refused, never re-shown (design: AIVO
    *  Learner Shell spec §2, confirmed agent actions). */
@@ -1123,6 +1125,7 @@ export function applyAgentActionThroughShell(
       if (!beatKind || !verdict || !missed) {
         return { applied: false, reason: "guard_verdict" };
       }
+      if (ctx.typedScaffoldApplied) return { applied: true, note: "typed learner-stage scaffold already applied" };
       if (verdict.engineAppliedReplacementSteps) {
         // The engine's own ADAPT/RETEACH continuation came with this verdict
         // and the hook already applied it (applyReplacementSteps), the
@@ -1298,6 +1301,8 @@ export function useLessonSession(options: {
   engagementLifecycleIsAccountActive?: (accountId: string) => boolean;
   engagementAccountId?: string;
   engagementTenantId?: string;
+  onStageRepresentation?: StageRepresentationProjector;
+  stageScaffoldApplied?: () => boolean;
 }): LessonSessionView & LessonSessionActions {
   const {
     learnerId,
@@ -1307,6 +1312,8 @@ export function useLessonSession(options: {
     speak,
     stageOwnsAudio,
     captureConsent = false,
+    stageScaffoldApplied,
+    onStageRepresentation,
     presentationEnabled = false,
     explainerSurface = "web",
     queueExplainerEvent,
@@ -1608,6 +1615,7 @@ export function useLessonSession(options: {
           captureConsent,
           lastVerdict: lastVerdictRef.current,
           hasPendingAdvance: pendingAdvanceRef.current != null,
+          typedScaffoldApplied: presentationOwned.current && stageScaffoldApplied?.() === true,
           breakOfferDeclinedForStep: declinedBreakStepRef.current === stepIndexRef.current,
         },
         {
@@ -1658,7 +1666,7 @@ export function useLessonSession(options: {
       }
       return application;
     },
-    [captureConsent],
+    [captureConsent, stageScaffoldApplied],
   );
 
   /** C04: deliver ONE observation (fresh or deferred). A network casualty
@@ -1815,6 +1823,19 @@ export function useLessonSession(options: {
   );
 
   const step = lesson?.steps[stepIndex] ?? null;
+  const adoptStageAdaptation = React.useCallback((result: import("@/lib/api/lesson-shell").AdaptLessonResponse, problemId: string) => {
+    const current = lessonRef.current;
+    const index = current?.steps.findIndex((entry) => entry.id === problemId) ?? -1;
+    if (!current || index < 0 || stepRef.current?.id !== problemId) return false;
+    if (result.replacementSteps) {
+      const updated = { ...current, steps: [...current.steps.slice(0, index), ...result.replacementSteps] };
+      const cursor = updated.steps.findIndex((entry) => entry.id === result.revision.cursorStepId);
+      if (cursor < 0) return false;
+      lessonRef.current = updated; setLesson(updated); setStepIndex(cursor);
+    }
+    setPlanVersion(result.planVersion);
+    return true;
+  }, []);
   stageBinding.current = sessionId && step ? { sessionId, problemId: step.id, revision: planVersion ?? 0 } : null;
   presentationOwned.current = presentationEnabled && !!learnerStageCapabilities?.scopedAttemptReceipts && planVersion !== null && isLearnerStageStep(step) && responseMethod !== "voice" && responseMethod !== "move";
   React.useEffect(() => {
@@ -1850,6 +1871,12 @@ export function useLessonSession(options: {
       : null,
     applyRepresentation,
     eid,
+    React.useCallback<StageRepresentationProjector>((delivery, request, scope) => {
+      if (!presentationOwned.current) return null;
+      const projected = onStageRepresentation?.(delivery, request, scope) ?? null;
+      if (projected) setPlanVersion(delivery.planVersion);
+      return projected;
+    }, [onStageRepresentation]),
   );
   const supportStepIdRef = React.useRef<string | null>(step?.id ?? null);
   supportStepIdRef.current = step?.id ?? null;
@@ -3286,6 +3313,7 @@ export function useLessonSession(options: {
   );
 
   return {
+    adoptStageAdaptation,
     ...representationActions,
     learnerStageCapabilities,
     status,

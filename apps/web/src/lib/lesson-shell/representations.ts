@@ -9,6 +9,7 @@ import { applyRepresentationReceipt, isV1RepresentationKind, parseRepresentation
 export type RepresentationStatus = "idle" | "requesting" | "pending" | "delivered" | "applying" | "apply_uncertain" | "applied" | "failed" | "refused" | "uncertain" | "stale" | "unavailable" | "unauthorized" | "profile_withdrawn" | "profile_unavailable";
 export interface RepresentationState { status: RepresentationStatus; offers: RepresentationOffers | null; failure?: RepresentationFailure; requested?: boolean; applied?: { kind: RepresentationKind; delivery: RepresentationDelivery }; }
 export interface RepresentationScope { learnerId: string; sessionId: string; step: ClientStep; stepIndex: number; planVersion: number; contentVersion: string | null; }
+export type StageRepresentationProjector = (delivery: RepresentationDelivery, request: RepresentationRequest, scope: RepresentationScope) => boolean | null;
 const bindingRole = (step: ClientStep) => step.objectiveRole === "bridge" ? "prerequisite_bridge" : step.objectiveRole ?? null;
 export function replaceCurrentStep(lesson: ClientLesson, index: number, step: ClientStep): ClientLesson {
   if (index < 0 || index >= lesson.steps.length) return lesson;
@@ -76,7 +77,7 @@ async function writeWithDeadline(call: Promise<Result<unknown>>): Promise<Result
   try { return await Promise.race([call, timeout]); } finally { if (timer) clearTimeout(timer); }
 }
 
-export function useRepresentations(scope: RepresentationScope | null, replace: (step: ClientStep, planVersion: number, scope: RepresentationScope) => boolean, makeId: () => string) {
+export function useRepresentations(scope: RepresentationScope | null, replace: (step: ClientStep, planVersion: number, scope: RepresentationScope) => boolean, makeId: () => string, project?: StageRepresentationProjector) {
   const key = scopeKey(scope);
   const liveKey = React.useRef(key); liveKey.current = key;
   const epoch = React.useRef(0);
@@ -161,7 +162,8 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
       if (!matchingAck) { change("apply_uncertain"); return; }
       const nextKey = JSON.parse(startKey) as unknown[];
       nextKey[5] = delivery.planVersion;
-      if (!replace(delivery.replacementStep, delivery.planVersion, pending.scope)) { change("stale"); return; }
+      const projected = project?.(delivery, pending.body, pending.scope);
+      if (projected === false || (projected == null && !replace(delivery.replacementStep, delivery.planVersion, pending.scope))) { change("stale"); return; }
       appliedScope.current = { key: JSON.stringify(nextKey), kind: pending.body.kind, delivery };
       if (valid()) update({ status: "applied", offers: pending.offers, applied: { kind: pending.body.kind, delivery } });
     };
@@ -207,7 +209,7 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
       pending.delivery = delivery;
       change("delivered"); await apply(delivery); return;
     }
-  }, [replace, update]);
+  }, [replace, update, project]);
   const request = React.useCallback(async (kind: RepresentationKind) => {
     const offers = stateRef.current.offers;
     if (!scope || !offers) return;

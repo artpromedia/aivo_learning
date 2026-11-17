@@ -24,6 +24,16 @@ const sceneReceipt = { ...receipt, delivery: { ...receipt.delivery, replacementS
 beforeEach(() => { vi.clearAllMocks(); api.readRepresentationOffers.mockResolvedValue(ok(offers)); api.requestRepresentationReceipt.mockResolvedValue(ok(receipt)); api.readRepresentationReceipt.mockResolvedValue(ok(receipt)); api.applyRepresentationReceipt.mockResolvedValue(ok(ack)); });
 
 describe("representation contract", () => {
+  it("projects a matching applied receipt into an active stage instead of replacing its step", async () => {
+    const replace = vi.fn(() => true);
+    const project = vi.fn(() => true);
+    const hook = renderHook(() => useRepresentations(scope, replace, () => "request-1", project));
+    await waitFor(() => expect(hook.result.current.representations.offers).toBeTruthy());
+    await act(async () => { await hook.result.current.requestRepresentation("plain_example"); });
+    expect(project).toHaveBeenCalledWith(expect.objectContaining({ revisionId: "revision" }), request, scope);
+    expect(replace).not.toHaveBeenCalled();
+    expect(api.applyRepresentationReceipt).toHaveBeenCalled();
+  });
   it("retains only scope-matching pending recovery bodies", () => {
     const pending = { requestId: request.requestId, status: "pending", body: request };
     expect(parseRepresentationOffers({ ...offers, pending })?.pending).toEqual(pending);

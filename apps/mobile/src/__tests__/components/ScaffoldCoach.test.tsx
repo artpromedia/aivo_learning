@@ -1,0 +1,115 @@
+import * as React from "react";
+import { AccessibilityInfo, StyleSheet } from "react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
+import { initialLearnerStageState, reduceLearnerStage, type LearnerStageState } from "@aivo/stage-runtime/learner";
+import { LEARNER_FRACTION_SNAPSHOT as snapshot, LEARNER_FRACTION_WALKTHROUGH as walkthrough, LEARNER_FRACTION_REPRESENTATION as representation } from "@aivo/tutor-surface-protocol";
+import { ScaffoldCoach } from "@mobile/components/learner-stage/ScaffoldCoach.native";
+import { LearnerStageHost, LearnerStageWorkspace } from "@mobile/components/learner-stage/LearnerStageHost.native";
+import type { LearnerStagePresentation } from "@/lib/lesson-shell/useLearnerStageSession";
+import type { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+
+const preferences = { theme: "light" as const, band: "early" as const, reducedMotion: true, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: "ltr" as const };
+const patch = { ...walkthrough, baseRevision: 0, revision: 1, provenance: undefined, workspace: undefined, walkthrough: [
+  { id: "first", cue: { id: "cue-first", text: "Look at the equal wholes.", lang: "en" }, model: { kind: "fraction-bars" as const, wholeId: "whole", bars: [{ id: "left", den: 4, fill: 3 }, { id: "right", den: 3, fill: 2 }] } },
+  { id: "second", cue: { id: "cue-second", text: "Compare the shaded parts.", lang: "en" } },
+] };
+const initial = reduceLearnerStage(reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot }), { type: "PATCH_RECEIVED", patch });
+const events = jest.fn(); const recover = jest.fn(); const focus = jest.fn();
+function Harness({ initialState = initial, host = false, onReplay }: { initialState?: LearnerStageState; host?: boolean; onReplay?: (cue: { id: string; text: string; lang: string }) => void }) {
+  const [state, dispatch] = React.useReducer(reduceLearnerStage, initialState);
+  const presentation: LearnerStagePresentation = { state, eligible: true, durable: true, dispatch: (event) => { events(event); dispatch(event); }, updateDraft: jest.fn(), submit: jest.fn(), next: jest.fn(), recover, submitSpeech: jest.fn(async () => false), requestSupport: jest.fn() };
+  const authority = { stagePresentation: presentation, online: true } as ReturnType<typeof useLessonSession>;
+  return host ? <LearnerStageHost authority={authority} preferences={preferences} onEvent={jest.fn()} slots={{ prompt: null, workspace: <LearnerStageWorkspace authority={authority} preferences={preferences} />, actions: null, exit: null }} /> : <ScaffoldCoach onReplay={onReplay} presentation={presentation} preferences={preferences} onReturnFocus={focus} />;
+}
+beforeEach(() => { jest.clearAllMocks(); jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true); });
+afterEach(() => jest.restoreAllMocks());
+test("shows one step, textual fraction equivalents and scoped navigation, then returns to practice", async () => {
+  const view = render(<Harness />);
+  expect(view.getByText("Look at the equal wholes.")).toBeTruthy();
+  expect(view.queryByText("Compare the shaded parts.")).toBeNull();
+  expect(view.getByText("3 of 4 equal parts shaded")).toBeTruthy();
+  expect(view.getByText("2 of 3 equal parts shaded")).toBeTruthy();
+  expect(view.getByTestId("stage-coach-whole-whole")).toBeTruthy();
+  expect(view.getByTestId("stage-coach-bar-left")).toBeTruthy();
+  expect(view.getByText("Step 1 of 2")).toBeTruthy();
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-next")); });
+  expect(events).toHaveBeenLastCalledWith(expect.objectContaining({ type: "WALKTHROUGH_STEP_ADVANCED", cueId: "cue-first" }));
+  expect(view.queryByText("Look at the equal wholes.")).toBeNull();
+  expect(view.getByText("Compare the shaded parts.")).toBeTruthy();
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-previous")); });
+  expect(events).toHaveBeenLastCalledWith(expect.objectContaining({ type: "WALKTHROUGH_STEP_RETREATED", cueId: "cue-second" }));
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-return")); });
+  expect(events).toHaveBeenLastCalledWith(expect.objectContaining({ type: "PRACTICE_REQUESTED" }));
+  expect(focus).toHaveBeenCalledTimes(1);
+  expect(view.getByText("Try it on your own")).toBeTruthy();
+  expect(view.queryByTestId("stage-coach-cue")).toBeNull();
+});
+test("announces approval once, replays only on request, and disables transforms under reduced motion", async () => {
+  const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+  const view = render(<Harness />);
+  await act(async () => {});
+  const status = view.getByTestId("stage-coach-announcement");
+  expect(status.props.children).toBe("A new support is ready.");
+  expect(status.props.accessibilityLiveRegion).toBe("polite");
+  view.rerender(<Harness />);
+  expect(view.getAllByText("A new support is ready.")).toHaveLength(1);
+  expect(announce).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-replay")); });
+  expect(announce).toHaveBeenCalledWith("Look at the equal wholes.");
+  expect(StyleSheet.flatten(view.getByTestId("stage-coach-panel").props.style).transform).toEqual([]);
+});
+test("shows truthful unavailable/practice-only states with no invented walkthrough", async () => {
+  const view = render(<Harness initialState={{ ...initial, activePatch: null, phase: "working", walkthrough: [], support: { status: "unavailable", reason: "required-support-unmet", practiceOnly: true } }} />);
+  await act(async () => {});
+  expect(view.getByText(/Practice only/)).toBeTruthy();
+  expect(view.queryByTestId("stage-coach-next")).toBeNull();
+});
+test("the native host retains its workspace while support runs and returns accessibility focus", async () => {
+  const setFocus = jest.spyOn(AccessibilityInfo, "setAccessibilityFocus");
+  const find = jest.spyOn(require("react-native"), "findNodeHandle").mockReturnValue(42);
+  const view = render(<Harness host />);
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-return")); });
+  expect(view.getByTestId("learner-stage-runtime")).toBeTruthy();
+  expect(view.getByTestId("stage-workspace-anchor")).toBeTruthy();
+  expect(find).toHaveBeenCalledWith(expect.objectContaining({ props: expect.objectContaining({ testID: "stage-workspace-anchor" }) }));
+  expect(setFocus).toHaveBeenCalledWith(42);
+  expect(view.getByTestId("stage-help")).toBeTruthy();
+});
+test("offers a parked view with explicit acceptance or keeping the learner's answer", async () => {
+  const working = reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot });
+  const draft = { kind: "selection" as const, surfaceId: snapshot.workspace.surfaceId, ids: ["left"] };
+  const offered = reduceLearnerStage({ ...working, draft }, { type: "PATCH_RECEIVED", patch: representation });
+  const view = render(<Harness initialState={offered} />);
+  await act(async () => {});
+  expect(view.getByText(/different way to answer/)).toBeTruthy();
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-keep")); });
+  expect(events).toHaveBeenLastCalledWith(expect.objectContaining({ type: "PRACTICE_REQUESTED" }));
+  view.unmount();
+  const accept = render(<Harness initialState={offered} />);
+  await act(async () => { fireEvent.press(accept.getByTestId("stage-coach-accept")); });
+  expect(events).toHaveBeenLastCalledWith(expect.objectContaining({ type: "REPRESENTATION_ACCEPTED", patchId: representation.patchId }));
+});
+test("offers same-request recovery after a timeout, and an idle panel invents no cues", async () => {
+  const working = reduceLearnerStage(initialLearnerStageState(), { type: "SNAPSHOT_RECEIVED", snapshot });
+  const pending = reduceLearnerStage(working, { type: "SUPPORT_REQUESTED", ref: snapshot.ref, commandId: "retry-command", reason: "learner-help" });
+  const view = render(<Harness initialState={{ ...pending, recoveryAvailable: true, checkingVisible: true }} />);
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-retry")); });
+  expect(recover).toHaveBeenCalledTimes(1);
+  expect(view.getByTestId("stage-coach-checking")).toBeTruthy();
+  expect(view.queryByTestId("stage-coach-cue")).toBeNull();
+  view.unmount();
+  const idle = render(<Harness initialState={working} />);
+  await act(async () => {});
+  expect(idle.queryByTestId("stage-coach-cue")).toBeNull();
+  expect(idle.queryByTestId("stage-coach-unavailable")).toBeNull();
+});
+
+test("Replay delegates to the stage audio owner without a second accessibility utterance", async () => {
+  const onReplay = jest.fn();
+  const announce = jest.spyOn(AccessibilityInfo, "announceForAccessibility");
+  const view = render(<Harness onReplay={onReplay} />);
+  expect(onReplay).not.toHaveBeenCalled();
+  await act(async () => { fireEvent.press(view.getByTestId("stage-coach-replay")); });
+  expect(onReplay).toHaveBeenCalledWith(patch.walkthrough[0].cue);
+  expect(announce).not.toHaveBeenCalled();
+});

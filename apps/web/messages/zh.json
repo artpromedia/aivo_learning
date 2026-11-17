@@ -36,6 +36,26 @@
     "placeAt": "放在{target}",
     "fingerOnly": "仅支持手指输入。此设备尚未验证触控笔和防误触功能。"
   },
+  "learnerScaffold": {
+    "title": "一点帮助",
+    "help": "帮助",
+    "approved": "新的辅助内容已准备好。",
+    "checking": "正在检查…",
+    "unavailable": "现在无法使用这项辅助。你的答案仍然保留在这里。",
+    "practiceOnly": "仅供练习——所需的辅助尚不可用。",
+    "timeout": "回复可能已经到达。请再次检查，不要发送新请求。",
+    "retry": "再次检查",
+    "recheck": "试着独立完成",
+    "parked": "这个视图需要不同的作答方式。我们会单独保留你当前的答案。",
+    "useView": "使用这个视图",
+    "keepAnswer": "保留我的答案",
+    "counter": "第 {current} 步，共 {total} 步",
+    "shaded": "{den} 个相等部分中有 {fill} 个涂色",
+    "previous": "上一步",
+    "next": "下一步",
+    "replay": "重放",
+    "return": "返回我的答案"
+  },
   "learnerStageRuntime": {
     "submit": "检查我的答案",
     "checking": "正在检查…",

@@ -9,6 +9,7 @@ import { useLearnerStageSession } from "@/lib/lesson-shell/useLearnerStageSessio
 import { LearnerStageFrame } from "./LearnerStageFrame";
 import { StageAction } from "./StageAction";
 import { ExtensionSlots } from "./LearnerStageWorkspace";
+import { ScaffoldCoach } from "./ScaffoldCoach";
 import styles from "./LearnerStageHost.module.css";
 import { readAloudPermitted } from "@/lib/comprehension-language/contract";
 import { getStageSpeechCapabilities, type StageSpeechCapabilities } from "@/lib/api/stage-speech";
@@ -41,6 +42,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   const t = useTranslations("learnerStageRuntime");
   const tf = useTranslations("learnerStage");
   const ta = useTranslations("stageAudio");
+  const ts = useTranslations("learnerScaffold");
   const extensions = React.useContext(ExtensionSlots);
   const host = React.useContext(StageMediaContext);
   const media = useStageMedia(host?.media);
@@ -71,7 +73,7 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
   React.useEffect(() => { if (!authority.online) media.capture.revoke("offline"); }, [authority.online, media]);
   if (!presentation?.eligible) return <LearnerStageFrame {...frame} />;
   const { state } = presentation;
-  const pending = !!state.pending;
+  const pending = !!state.pending || !!presentation.returning;
   const next = !!state.outcome?.advance;
   const ready = snapshot ? !!stageDraftEvidence(snapshot.workspace, state.draft) && !state.interactions.length : false;
   const context = { state, updateDraft: presentation.updateDraft, submit: presentation.submit, dispatch: presentation.dispatch };
@@ -84,11 +86,12 @@ export function LearnerStageHostFrame({ authority, ...frame }: React.ComponentPr
     minimumTarget={frame.minimumTarget} status={<StageAudioStatus audio={media.audio} />} /> : null;
   const coach = extensions.coach?.(context);
   const promptText = snapshot?.prompt.map((cue) => cue.text).join(" ");
+  const scaffold = state.walkthrough.length > 0 || state.patches.length > 0 || state.checkingVisible || state.support.status === "unavailable" || state.recheckRequired || (state.recoveryAvailable && state.pending?.command.payload.kind === "request-support");
   return <LearnerStageFrame {...frame} slots={{ ...frame.slots,
     prompt: snapshot && promptText ? <StageCaption audio={media.audio} text={promptText} cueId={guidance.length === 1 ? guidance[0].cueId : null} /> : frame.slots.prompt,
     promptAudio: <StageAudioButton audio={media.audio} stage={ref} guidance={guidance[0] ?? null} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} context={playContext} />,
     workspace: <>{frame.slots.workspace}{capture}</>,
-    coach: pending || state.interactions.length ? null : <>{companion}{frame.slots.coach}{coach}</>,
-    actions: <><div className={styles.tools}>{frame.slots.actions}</div><StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={!next && (!ready || !authority.online)} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
+    coach: scaffold || (!pending && !state.interactions.length && (companion || frame.slots.coach || coach)) ? <>{scaffold && <ScaffoldCoach presentation={presentation} onReplay={(cue) => { if (ref) media.audio.play(ref, { cueId: cue.id, segment: { id: cue.id, locale: cue.lang, text: cue.text, captionText: cue.text, source: "tts" }, availability: permitted ? "manual" : "restricted", a11yLabel: cue.text.slice(0, 300) }, { ...playContext, explicit: true }); }} reducedMotion={frame.preferences.reducedMotion} early={frame.preferences.band === "early"} />}{!pending && !state.interactions.length && <>{companion}{frame.slots.coach}{coach}</>}</> : null,
+    actions: <><div className={styles.tools}>{frame.slots.actions}</div>{snapshot?.allowedActions.includes("help") && <StageAction actionId="stage-help" label={ts("help")} disabled={pending || !authority.online || state.phase === "walkthrough"} onPress={() => presentation.requestSupport()}>{ts("help")}</StageAction>}<StageAction actionId="stage-submit" label={next ? tf("next") : t("submit")} primary busy={pending} disabled={state.phase === "walkthrough" || (!next && (!ready || !authority.online))} minimumTarget={frame.preferences.band === "early" ? Math.max(64, frame.minimumTarget ?? 0) : frame.minimumTarget} onPress={next ? presentation.next : presentation.submit}>{next ? tf("next") : t("submit")}</StageAction>{state.recoveryAvailable && <StageAction actionId="stage-recover" label={t("recover")} onPress={presentation.recover}>{t("recover")}</StageAction>}</>,
   }} />;
 }

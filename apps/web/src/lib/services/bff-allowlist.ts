@@ -701,6 +701,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/lesson-shell/:param" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/answer" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/answer" },
+    { method: "POST", pattern: "/api/learning/lesson-shell/:param/adapt" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/complete" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/complete" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/recognition" },

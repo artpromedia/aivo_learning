@@ -170,6 +170,7 @@ export interface StepActivityProps {
   responseInterpretation?: AnswerResponse["responseInterpretation"];
   speechTargetLanguage?: string | null;
   sessionId?: string | null;
+  planVersion?: number | null;
   learnerId?: string | null;
 }
 
@@ -357,6 +358,7 @@ export function StepActivity(rawProps: StepActivityProps) {
         return (
           <StageSceneNative
             step={step}
+            revision={props.planVersion}
             scene={step.scene}
             learnerAgeBand={props.learnerAgeBand}
             tutor={props.tutor}

@@ -63,9 +63,12 @@ import { STAGE_THEME_KEYS, getThemePack } from "@aivo/stage-engine/theme-packs";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
 import { C, colorWithAlpha } from "@mobile/theme";
+import { StageShowMeTrace } from "./StageShowMeTrace.native";
+import type { ShowMePlan } from "@aivo/stage-engine/scene-engine";
 
 export interface StageSceneNativeProps {
   step: ClientStep;
+  revision?: number | null;
   /** The wire scene (no scoring key). */
   scene: ClientSceneSpec;
   learnerAgeBand?: AgeBand | null;
@@ -132,13 +135,16 @@ const WORLD_GRADIENTS: Record<string, [string, string, string, string]> = {
   dinosaurs: [C.successInkDeepest, C.successInkDeep, C.successInk, C.green],
 };
 
-export function StageSceneNative({ scene, learnerAgeBand, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, onDiscardUnverified }: StageSceneNativeProps) {
+export function StageSceneNative({ step, revision, scene, learnerAgeBand, tutor, awaitingNext, onAnswer, onLearnerEvent, onStuck, online, hostVerdict, onDiscardUnverified }: StageSceneNativeProps) {
   const t = useTranslations("learner.lesson");
   const [state, setState] = React.useState<SceneEngineState>(() => initScene(scene));
   const [hostWidth, setHostWidth] = React.useState(0);
   const [hoverZone, setHoverZone] = React.useState(-1);
   const [dragId, setDragId] = React.useState<string | null>(null);
   const [reduceMotion, setReduceMotion] = React.useState(false);
+  const traceScope = React.useMemo(() => ({}), [scene, step.id, revision]);
+  const scopeRef = React.useRef(traceScope); scopeRef.current = traceScope;
+  const [trace, setTrace] = React.useState<{ scope: object; plan: ShowMePlan } | null>(null);
   const reg = resolveRegister({ learnerAge: learnerAgeBand ?? null, contentBand: scene.band });
   const registerProfile = REGISTER_PROFILES[reg.register];
   /** One snapshot on the wire at a time. */
@@ -341,6 +347,7 @@ export function StageSceneNative({ scene, learnerAgeBand, tutor, awaitingNext, o
   const help = async (rung: 0 | 1 | 2) => {
     if (helpPendingRef.current) return;
     helpPendingRef.current = true;
+    const requestScope = traceScope;
     let support: StuckSupport | null = null;
     try {
       support = (await onStuck?.()) ?? null;
@@ -349,27 +356,13 @@ export function StageSceneNative({ scene, learnerAgeBand, tutor, awaitingNext, o
     } finally {
       helpPendingRef.current = false;
     }
-    if (!mountedRef.current) return;
+    if (!mountedRef.current || scopeRef.current !== requestScope) return;
     const served =
       rung === 0 && support?.kind === "hint" ? support.text : rung === 1 && support?.kind === "another_way" ? support.text : null;
     const result = helpRung(stateRef.current, rung, served);
     setState(result.state);
     emitEvent("stage_help_request", { rung, served: support !== null });
-    if (result.showMe) {
-      result.showMe.moves.forEach((move, i) => {
-        setTimeout(() => {
-          setState((current) => {
-            const placed = placeItem(current, move.id, move.zone);
-            return placed.ok ? placed.state : current;
-          });
-        }, (reduceMotion ? 120 : 620) * (i + 1));
-      });
-      const closing = result.showMe.closing;
-      setTimeout(
-        () => setState((s) => ({ ...s, coach: closing })),
-        (reduceMotion ? 120 : 620) * result.showMe.moves.length + 400,
-      );
-    }
+    setTrace(result.showMe ? { scope: requestScope, plan: result.showMe } : null);
   };
 
   const readAloud = () => {
@@ -571,6 +564,8 @@ export function StageSceneNative({ scene, learnerAgeBand, tutor, awaitingNext, o
               </ScanTarget>
             );
           })}
+
+          {trace?.scope === traceScope && <StageShowMeTrace plan={trace.plan} reducedMotion={reduceMotion || registerProfile.quietMotion} width={stageW} height={stageH} itemSize={itemSize} />}
 
           {/* soft (incorrect) dim — work stays on the board */}
           {state.soft ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(15,23,42,.28)" }]} /> : null}

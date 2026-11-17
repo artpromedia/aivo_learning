@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { AnswerResponse } from "@aivo/lesson-shell/client";
 import type { StageCommand } from "@aivo/tutor-surface-protocol";
-import { stageAnswerSubmission, stageAttemptReceipt, stageChoiceResponse } from "../learnerStageAuthority";
+import { stageAnswerSubmission, stageSupportReceipt, stageAttemptReceipt, stageChoiceResponse } from "../learnerStageAuthority";
 
 const command: StageCommand = { commandId: "operation", ref: { sessionId: "session", problemId: "problem", revision: 0 }, payload: { kind: "attempt", response: { kind: "selection", surfaceId: "surface", ids: ["option:1"] } } };
 const result = { result: "correct", advance: true, receipt: { receiptId: "receipt", lessonSessionId: "session", stepId: "problem", attemptKey: "operation" } } as AnswerResponse;
@@ -30,4 +30,11 @@ it("keeps typed spatial confirmation and operation identity in both answer envel
 it("rejects empty selection and spatial operations without delivery identity", () => {
   expect(() => stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "selection", surfaceId: "surface", ids: [] } } })).toThrow("unsupported");
   expect(() => stageAnswerSubmission({ payload: { kind: "attempt", response: { kind: "manipulation", surfaceId: "surface", operations: [{ kind: "place", objectId: "half", targetId: "fourths" }] } } })).toThrow("unsupported");
+});
+it("validates support receipts and rejects cross-session/problem/base-revision patches", () => {
+  const patch = { version: 1, sessionId: "session", problemId: "problem", patchId: "patch", decisionId: "decision", baseRevision: 0, revision: 1, support: "hint", draftPolicy: "retain" };
+  expect(stageSupportReceipt(command, patch)).toMatchObject({ kind: "support", commandId: "operation" });
+  for (const changed of [{ sessionId: "other" }, { problemId: "other" }, { baseRevision: 2 }, { workspace: { kind: "unknown" } }]) expect(() => stageSupportReceipt(command, { ...patch, ...changed })).toThrow("conflict");
+  expect(stageSupportReceipt(command, { kind: "support-unavailable", reason: "required-support-unmet", practiceOnly: true })).toMatchObject({ kind: "support-unavailable", ref: command.ref, practiceOnly: true });
+  expect(() => stageSupportReceipt(command, { kind: "support-unavailable", reason: "invented" })).toThrow("conflict");
 });

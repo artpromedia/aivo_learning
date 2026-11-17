@@ -1,4 +1,5 @@
 import { AttemptEvidenceSchema, StageCompletionReceiptSchema as CompletionReceiptSchema, LearnerSnapshotV1Schema, ScaffoldPatchV1Schema, WorkspaceDraftSchema } from "@aivo/tutor-surface-protocol";
+import { applyScaffoldPatch as applyPatch } from "./apply-scaffold-patch.js";
 import type { CommandStatus, CompletionReceipt, LearnerSnapshotV1, LessonRef, ScaffoldPatchV1, StageCommand, StageEvent, StagePhase, Verdict, Workspace, WorkspaceDraft } from "./events.js";
 import { spatialDraftValid } from "./spatial.js";
 
@@ -12,6 +13,10 @@ export interface LearnerStageState {
   outcome: { verdict: Verdict; receiptId: string; advance: boolean } | null;
   receiptIds: readonly string[];
   patchIds: readonly string[];
+  decisionIds: readonly string[];
+  support: { status: "idle" | "requested" | "offered" | "delivered" | "previewed" | "used" | "unavailable"; reason?: "learner-help" | "verified-difficulty" | "required-support" | "material-unavailable" | "policy-refused" | "required-support-unmet" | "offline" | "stale"; practiceOnly?: boolean };
+  recheckRequired: boolean;
+  activePatch: { patchId: string; support: ScaffoldPatchV1["support"]; provenance?: ScaffoldPatchV1["provenance"]; exposesAnswer: boolean } | null;
   patches: readonly ScaffoldPatchV1[];
   interactions: readonly string[];
   walkthroughIndex: number;
@@ -23,7 +28,7 @@ export interface LearnerStageState {
   completionReceipt: CompletionReceipt | null;
 }
 export function initialLearnerStageState(): LearnerStageState {
-  return { phase: "loading", snapshot: null, deferredSnapshot: null, draft: null, parkedDrafts: [], pending: null, outcome: null, receiptIds: [], patchIds: [], patches: [], interactions: [], walkthroughIndex: 0, walkthrough: [], checkingVisible: false, recoveryAvailable: false, interruption: null, announcementId: null, completionReceipt: null };
+  return { phase: "loading", snapshot: null, deferredSnapshot: null, draft: null, parkedDrafts: [], pending: null, outcome: null, receiptIds: [], patchIds: [], decisionIds: [], support: { status: "idle" }, recheckRequired: false, activePatch: null, patches: [], interactions: [], walkthroughIndex: 0, walkthrough: [], checkingVisible: false, recoveryAvailable: false, interruption: null, announcementId: null, completionReceipt: null };
 }
 export function sameLessonRef(a: LessonRef | undefined | null, b: LessonRef | undefined | null): boolean {
   return !!a && !!b && a.sessionId === b.sessionId && a.problemId === b.problemId && a.revision === b.revision;
@@ -39,33 +44,8 @@ export function draftFitsWorkspace(draft: WorkspaceDraft, workspace: Workspace):
     case "registered-studio": return workspace.kind === "registered-studio" && workspace.rendererKey === draft.rendererKey;
   }
 }
-function mappedDraft(draft: WorkspaceDraft, patch: ScaffoldPatchV1, workspace: Workspace): WorkspaceDraft | null {
-  const map = new Map(patch.draftMap?.map(({ from, to }) => [from, to]));
-  if (draft.kind !== "selection" || workspace.kind !== "choices" || draft.ids.some((id) => !map.has(id))) return null;
-  const next: WorkspaceDraft = { ...draft, surfaceId: workspace.surfaceId, ids: draft.ids.map((id) => map.get(id)!) };
-  return draftFitsWorkspace(next, workspace) ? next : null;
-}
-function patchDraft(state: LearnerStageState, patch: ScaffoldPatchV1): WorkspaceDraft | null {
-  if (!state.draft) return null;
-  const workspace = patch.workspace ?? state.snapshot!.workspace;
-  if (patch.draftPolicy === "park") return null;
-  if (patch.draftPolicy === "map") return mappedDraft(state.draft, patch, workspace);
-  return draftFitsWorkspace(state.draft, workspace) ? state.draft : null;
-}
-function applyPatch(state: LearnerStageState, patch: ScaffoldPatchV1, accepted: boolean): LearnerStageState {
-  const snapshot = state.snapshot;
-  if (!snapshot || snapshot.ref.sessionId !== patch.sessionId || snapshot.ref.problemId !== patch.problemId || snapshot.ref.revision !== patch.baseRevision || state.patchIds.includes(patch.patchId)) return state;
-  const draft = patchDraft(state, patch);
-  if (state.draft && !draft && !accepted) return { ...state, phase: "scaffolding", patches: [patch, ...state.patches.filter((p) => p.patchId !== patch.patchId)] };
-  return {
-    ...state, snapshot: { ...snapshot, ref: { ...snapshot.ref, revision: patch.revision }, ...(patch.prompt ? { prompt: patch.prompt } : {}), ...(patch.workspace ? { workspace: patch.workspace } : {}), ...(patch.narration ? { narration: patch.narration } : {}) },
-    draft, parkedDrafts: state.draft && !draft ? [...state.parkedDrafts.slice(-7), { ref: snapshot.ref, draft: state.draft }] : state.parkedDrafts,
-    phase: patch.walkthrough ? "walkthrough" : "working", walkthrough: patch.walkthrough ?? [], walkthroughIndex: 0,
-    patches: state.patches.filter((p) => p.patchId !== patch.patchId), patchIds: [...state.patchIds.slice(-127), patch.patchId], announcementId: `${patch.decisionId}:${patch.revision}`,
-  };
-}
 function settlePatches(state: LearnerStageState): LearnerStageState {
-  if (state.pending || state.interactions.length || !state.patches.length) return state;
+  if (state.pending || state.interactions.length || state.interruption || !state.patches.length) return state;
   const patch = state.patches[0];
   return applyPatch({ ...state, patches: state.patches.slice(1) }, patch, false);
 }
@@ -83,11 +63,11 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
       if (sameLessonRef(ref, snapshot.ref)) return state;
       if (state.pending) return { ...state, deferredSnapshot: snapshot, phase: "recovering", recoveryAvailable: true };
       const compatible = state.draft && ref?.problemId === snapshot.ref.problemId && draftFitsWorkspace(state.draft, snapshot.workspace);
-      return { ...initialLearnerStageState(), snapshot, phase: compatible ? "working" : "prompting", draft: compatible ? state.draft : null, parkedDrafts: state.draft && !compatible && ref ? [...state.parkedDrafts.slice(-7), { ref, draft: state.draft }] : state.parkedDrafts, receiptIds: state.receiptIds, patchIds: state.patchIds };
+      return { ...initialLearnerStageState(), snapshot, phase: compatible ? "working" : "prompting", draft: compatible ? state.draft : null, parkedDrafts: state.draft && !compatible && ref ? [...state.parkedDrafts.slice(-7), { ref, draft: state.draft }] : state.parkedDrafts, receiptIds: state.receiptIds, patchIds: state.patchIds, decisionIds: state.decisionIds };
     }
     case "DRAFT_UPDATED": {
       if (!sameLessonRef(ref, event.ref) || state.pending || state.outcome?.advance || state.interruption || !WorkspaceDraftSchema.safeParse(event.draft).success || !draftFitsWorkspace(event.draft, state.snapshot!.workspace)) return state;
-      return { ...state, draft: event.draft, phase: "working", outcome: null };
+      return { ...state, draft: event.draft, phase: state.phase === "walkthrough" || state.phase === "scaffolding" ? state.phase : "working", outcome: null };
     }
     case "ATTEMPT_SUBMITTED": {
       if (!sameLessonRef(ref, event.ref) || state.pending || state.outcome?.advance || state.interruption || !state.snapshot?.allowedActions.includes("submit") || !AttemptEvidenceSchema.safeParse(event.evidence).success || event.evidence.surfaceId !== state.snapshot.workspace.surfaceId) return state;
@@ -118,13 +98,31 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
       const result = ScaffoldPatchV1Schema.safeParse(event.patch);
       if (!result.success || !ref) return state;
       const patch = result.data;
-      if (patch.sessionId !== ref.sessionId || patch.problemId !== ref.problemId || patch.baseRevision !== ref.revision || state.patchIds.includes(patch.patchId) || state.patches.some((p) => p.patchId === patch.patchId)) return state;
-      if (state.pending || state.interactions.length || state.interruption) return { ...state, patches: [...state.patches.slice(-15), patch] };
+      if (patch.sessionId !== ref.sessionId || patch.problemId !== ref.problemId || patch.baseRevision !== ref.revision || state.patchIds.includes(patch.patchId) || state.decisionIds.includes(patch.decisionId) || state.patches.some((p) => p.patchId === patch.patchId || p.decisionId === patch.decisionId || (!!p.workspace && !!patch.workspace && p.baseRevision === patch.baseRevision))) return state;
+      if (state.pending || state.interactions.length || state.interruption) return { ...state, support: { ...state.support, status: "offered" }, patches: patch.support === "access" && state.support.reason === "required-support" ? [patch, ...state.patches.slice(0, 15)] : [...state.patches.slice(-15), patch] };
       return applyPatch(state, patch, false);
     }
     case "PATCH_ACCEPTED": {
       const patch = state.patches.find((p) => p.patchId === event.patchId);
-      return patch && !state.pending && !state.interactions.length ? applyPatch(state, patch, true) : state;
+      return patch && !state.pending && !state.interactions.length && !state.interruption ? applyPatch(state, patch, true) : state;
+    }
+    case "REPRESENTATION_ACCEPTED":
+      return sameLessonRef(ref, event.ref) ? reduceLearnerStage(state, { type: "PATCH_ACCEPTED", patchId: event.patchId }) : state;
+    case "SUPPORT_REQUESTED":
+      return sameLessonRef(ref, event.ref) && !!event.commandId && !state.pending && !state.interruption && state.support.status !== "requested" && !state.patches.some((patch) => patch.baseRevision === ref?.revision) && state.snapshot?.allowedActions.includes("help")
+        ? { ...state, support: { status: "requested", reason: event.reason }, pending: { command: { commandId: event.commandId, ref: event.ref, payload: { kind: "request-support", reason: event.reason } }, status: "queued" } } : state;
+    case "SUPPORT_UNAVAILABLE":
+      return sameLessonRef(ref, event.ref) && sameLessonRef(state.pending?.command.ref, event.ref) && state.pending?.command.commandId === event.commandId && state.pending.command.payload.kind === "request-support"
+        ? { ...state, pending: null, support: { status: "unavailable", reason: event.reason, practiceOnly: event.practiceOnly }, checkingVisible: false, recoveryAvailable: false, phase: "working" } : state;
+    case "PRACTICE_REQUESTED": {
+      if (!sameLessonRef(ref, event.ref) || state.pending || state.interactions.length || state.interruption) return state;
+      if (state.phase === "scaffolding") return { ...state, patches: [], phase: "working", support: { status: "idle" } };
+      if (state.phase !== "walkthrough") return state;
+      const parkedEntry = [...state.parkedDrafts].reverse().find((entry) => entry.ref.sessionId === ref?.sessionId && entry.ref.problemId === ref?.problemId);
+      const index = parkedEntry ? state.parkedDrafts.indexOf(parkedEntry) : -1;
+      const parked = state.parkedDrafts[index];
+      const restore = !state.draft && parked && draftFitsWorkspace(parked.draft, state.snapshot!.workspace);
+      return { ...state, phase: "working", draft: restore ? parked.draft : state.draft, parkedDrafts: restore ? state.parkedDrafts.filter((_, i) => i !== index) : state.parkedDrafts, support: { ...state.support, status: "used" }, recheckRequired: state.recheckRequired || state.activePatch?.exposesAnswer === true };
     }
     case "INTERACTION_STARTED":
       return sameLessonRef(ref, event.ref) && !state.pending && !state.interactions.includes(event.interactionId) ? { ...state, interactions: [...state.interactions, event.interactionId] } : state;
@@ -134,6 +132,8 @@ export function reduceLearnerStage(state: LearnerStageState, event: StageEvent):
       return sameLessonRef(ref, event.ref) ? settlePatches({ ...state, interactions: state.interactions.filter((id) => id !== event.interactionId) }) : state;
     case "WALKTHROUGH_STEP_ADVANCED":
       return sameLessonRef(ref, event.ref) && state.phase === "walkthrough" && state.walkthrough[state.walkthroughIndex]?.cue.id === event.cueId && state.walkthroughIndex < state.walkthrough.length - 1 ? { ...state, walkthroughIndex: state.walkthroughIndex + 1 } : state;
+    case "WALKTHROUGH_STEP_RETREATED":
+      return sameLessonRef(ref, event.ref) && state.phase === "walkthrough" && state.walkthrough[state.walkthroughIndex]?.cue.id === event.cueId && state.walkthroughIndex > 0 ? { ...state, walkthroughIndex: state.walkthroughIndex - 1 } : state;
     case "COMPLETION_REQUESTED":
       return sameLessonRef(ref, event.ref) && !state.pending && !state.interruption && state.outcome?.advance ? { ...state, phase: "completing", pending: { command: { commandId: event.completionOpId, ref: event.ref, payload: { kind: "complete", completionOpId: event.completionOpId } }, status: "queued" } } : state;
     case "COMPLETION_CONFIRMED":

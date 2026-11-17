@@ -36,6 +36,26 @@
     "placeAt": "Colocar em {target}",
     "fingerOnly": "Somente entrada com o dedo. Caneta e rejeição de palma não foram verificadas neste dispositivo."
   },
+  "learnerScaffold": {
+    "title": "Uma ajudinha",
+    "help": "Ajuda",
+    "approved": "Um novo apoio está pronto.",
+    "checking": "Verificando…",
+    "unavailable": "Este apoio não está disponível agora. Sua resposta continua aqui.",
+    "practiceOnly": "Apenas prática — o apoio necessário ainda não está disponível.",
+    "timeout": "A resposta pode ter chegado. Verifique novamente sem enviar outra solicitação.",
+    "retry": "Verificar novamente",
+    "recheck": "Tente por conta própria",
+    "parked": "Esta visualização precisa de outra forma de responder. Guardaremos sua resposta atual separadamente.",
+    "useView": "Usar esta visualização",
+    "keepAnswer": "Manter minha resposta",
+    "counter": "Etapa {current} de {total}",
+    "shaded": "{fill} de {den} partes iguais sombreadas",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "replay": "Repetir",
+    "return": "Voltar à minha resposta"
+  },
   "learnerStageRuntime": {
     "submit": "Verificar minha resposta",
     "checking": "Verificando…",

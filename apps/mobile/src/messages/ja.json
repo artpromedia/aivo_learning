@@ -36,6 +36,26 @@
     "placeAt": "{target}に置く",
     "fingerOnly": "指での入力のみです。この端末ではペンと手のひら除去を検証していません。"
   },
+  "learnerScaffold": {
+    "title": "ちょっとしたヒント",
+    "help": "ヘルプ",
+    "approved": "新しいサポートの準備ができました。",
+    "checking": "確認中…",
+    "unavailable": "このサポートは今は使えません。答えはここに残っています。",
+    "practiceOnly": "練習のみです。必要なサポートはまだ利用できません。",
+    "timeout": "応答が届いているかもしれません。新しいリクエストを送らずに、もう一度確認しましょう。",
+    "retry": "もう一度確認",
+    "recheck": "自分でやってみよう",
+    "parked": "この表示では答え方が変わります。今の答えは別に保存しておきます。",
+    "useView": "この表示を使う",
+    "keepAnswer": "今の答えを残す",
+    "counter": "{total}ステップ中の{current}",
+    "shaded": "同じ大きさの{den}個の部分のうち{fill}個に色が付いています",
+    "previous": "前へ",
+    "next": "次へ",
+    "replay": "もう一度",
+    "return": "自分の答えに戻る"
+  },
   "learnerStageRuntime": {
     "submit": "答えを確認する",
     "checking": "確認中…",

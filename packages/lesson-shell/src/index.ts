@@ -1,5 +1,6 @@
 export * from "./types.js";
 export * from "./learner-stage-projection.js";
+export * from "./learner-stage-scaffold.js";
 export * from "./teaching-segment.js";
 export * from "./teaching-scene-geometry.js";
 export * from "./teaching/domains/index.js";

@@ -20,7 +20,8 @@
  */
 import { initialTeachingVariantFor, realizeTeachingForLearner, resolveHomeworkInterestTheme, type TeachingRealizationReceipt } from "../services/teaching-personalization.js";
 import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt } from "../services/cross-domain-support.js";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { projectLearnerStageScaffold, LearnerStageCapabilitiesSchema, type LearnerStageScaffoldResult } from "@aivo/lesson-shell";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
@@ -5873,8 +5874,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const raw = (request.body ?? {}) as {
-      signal?: unknown; stepId?: unknown; requestId?: unknown; basePlanVersion?: unknown; term?: unknown;
+      signal?: unknown; stepId?: unknown; requestId?: unknown; basePlanVersion?: unknown; term?: unknown; learnerStage?: { capabilities?: unknown };
     };
+    const stageCapabilities = raw.learnerStage === undefined ? undefined : LearnerStageCapabilitiesSchema.safeParse(raw.learnerStage?.capabilities);
+    if (stageCapabilities && !stageCapabilities.success) return reply.code(400).send({ error: "invalid_learner_stage_capabilities", code: "invalid_request" });
+    const capabilities = stageCapabilities?.success ? stageCapabilities.data : undefined;
     if (!isClientAdaptSignal(raw.signal)) {
       return reply.code(400).send({ error: "invalid_signal", code: "invalid_signal", allowed: CLIENT_ADAPT_SIGNALS });
     }
@@ -5918,7 +5922,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (prior) {
           const inserted = new Set<string>(prior.insertedStepIds ?? []);
           const startIdx = shellData.lesson.steps.findIndex((s) => inserted.has(s.id));
-          const decision = prior.decision as AdaptiveActionDecision & { supportText?: string | null };
+          const decision = prior.decision as AdaptiveActionDecision & { supportText?: string | null; learnerStagePatch?: LearnerStageScaffoldResult };
+          const target = shellData.lesson.steps.find((s) => s.id === prior.targetStepId);
+          const learnerStagePatch = decision.learnerStagePatch ?? (target ? projectLearnerStageScaffold({
+            sessionId, lesson: shellData.lesson, step: target, stepIndex: shellData.lesson.steps.indexOf(target),
+            basePlanVersion: prior.basePlanVersion, planVersion: prior.newPlanVersion,
+            locale: answerNumeralLocale(shellData.lesson, locked.qualityGateResult).answerLocale ?? "en",
+            requestId: prior.requestId, revisionId: prior.id, action: prior.action, disposition: prior.disposition,
+            supportText: decision.supportText, insertedSteps: shellData.lesson.steps.filter((s) => inserted.has(s.id)),
+            accommodationRevision: shellData.governingProfileRevisionId, policyId: prior.policyVersion.replace("/", ":"),
+            exposesAnswer: prior.exposesAnswer, parentConcept: shellData.concept?.conceptId, capabilities,
+            requiredSupportUnmet: shellData.supportLedger?.readiness.status === "blocked_recoverable" || !!shellData.supportLedger?.activeBarriers.length,
+          }) : { kind: "support-unavailable", reason: "stale", practiceOnly: false });
           return {
             kind: "reply",
             status: 200,
@@ -5926,6 +5941,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               accepted: prior.disposition !== "refused",
               replayed: true,
               revision: revisionBody(prior),
+              learnerStagePatch,
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
@@ -5994,9 +6010,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         await saveShell(tx, sessionId, locked, { ...shellData, lesson, state });
         const insertedStepIds = composed?.insertedSteps.map((s) => s.id) ?? [];
         const reason = revisionReasonFor(decision);
+        const revisionId = randomUUID();
+        const learnerStagePatch = projectLearnerStageScaffold({
+          sessionId, lesson: shellData.lesson, step, stepIndex: shellData.state.stepIndex,
+          basePlanVersion, planVersion: newPlanVersion,
+          locale: answerNumeralLocale(shellData.lesson, locked.qualityGateResult).answerLocale ?? "en",
+          requestId, revisionId, action: decision.action, disposition, supportText,
+          insertedSteps: composed?.insertedSteps, accommodationRevision: shellData.governingProfileRevisionId,
+          policyId: decision.policyVersion.replace("/", ":"), exposesAnswer: decision.exposesAnswer,
+          parentConcept: shellData.concept?.conceptId, capabilities,
+          requiredSupportUnmet: shellData.supportLedger?.readiness.status === "blocked_recoverable" || !!shellData.supportLedger?.activeBarriers.length,
+        });
         const [revisionRow] = await tx
           .insert(lessonShellPlanRevisions)
           .values({
+            id: revisionId,
             tenantId: access.tenantId,
             learnerId: row.learnerId,
             sessionId,
@@ -6015,7 +6043,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             cursorStepId: insertedStepIds[0] ?? step.id,
             returnStepId: composed?.returnStepId ?? step.id,
             policyVersion: decision.policyVersion,
-            decision: { ...decision, supportText, refusalReason: composed ? null : "material_unavailable" },
+            decision: { ...decision, supportText, learnerStagePatch, refusalReason: composed ? null : "material_unavailable" },
             contractDigest: shellData.instructionContractDigest ?? null,
           })
           .returning();
@@ -6023,6 +6051,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           accepted: disposition !== "refused",
           replayed: false,
           revision: revisionBody(revisionRow),
+          learnerStagePatch,
           support: supportText ? { kind: decision.action, text: supportText } : null,
           replacementSteps: remaining ? projectStepsForClient(withholdWholeLearnerStepList(remaining, await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId })), shellData.renderProfile) : null,
           learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
