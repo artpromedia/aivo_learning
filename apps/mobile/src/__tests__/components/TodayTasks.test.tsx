@@ -39,6 +39,8 @@ test("native keeps school work accessible and honors the selected 96dp minimum",
   expect(view.getByTestId("today-more").props.accessibilityState.expanded).toBe(true);
   await act(async () => fireEvent.press(view.getByTestId("today-start-assignment-1")));
   expect(input.onActivate).toHaveBeenCalledWith(todayFixture.additional[0]);
+  await act(async () => fireEvent.press(view.getByTestId("today-work")));
+  expect(input.onNavigate).toHaveBeenCalledWith("/learner/work");
 });
 test("native empty/error recovery and cached state never offer an unverified offline start", async () => {
   const input = props();

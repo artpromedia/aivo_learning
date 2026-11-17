@@ -23,19 +23,19 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const preferences = { theme, band: "middle" as const, reducedMotion: true, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: locale === "ar" ? "rtl" as const : "ltr" as const };
   const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
   const canStart = (task: TodayTask) => (task.state === "ready" || task.state === "in-progress") && vm?.availability !== "cached" && vm?.availability !== "unavailable";
-  const button = (id: string, title: string, onPress: () => void | Promise<void>, main = false, disabled = false, expanded?: boolean) => <StageAction actionId={id} label={title} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={disabled} expanded={expanded} preferences={preferences} onPress={onPress}>{title}</StageAction>;
+  const button = ({ testID }: { testID: string }, title: string, onPress: () => void | Promise<void>, main = false, disabled = false, expanded?: boolean) => <StageAction actionId={testID} label={title} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={disabled} expanded={expanded} preferences={preferences} onPress={onPress}>{title}</StageAction>;
   const action = (task: TodayTask, main = false) => task.target.kind === "choice" ? <View style={{ gap: T.geometry.gap }} accessibilityState={{ busy: !!choiceBusy }}>
-    {(choices[task.id] ?? []).map((choice) => <React.Fragment key={choice.id}>{button(`today-choice-${choice.id}`, choice.title, () => onChoose(task, choice.id), main, choiceBusy || !canStart(task))}</React.Fragment>)}
-    {!(choices[task.id]?.length) && button(`today-choice-retry-${task.id}`, t("retry"), onRefresh)}
+    {(choices[task.id] ?? []).map((choice) => <React.Fragment key={choice.id}>{button({ testID: `today-choice-${choice.id}` }, choice.title, () => onChoose(task, choice.id), main, choiceBusy || !canStart(task))}</React.Fragment>)}
+    {!(choices[task.id]?.length) && button({ testID: `today-choice-retry-${task.id}` }, t("retry"), onRefresh)}
   </View> : <StageAction actionId={`today-start-${task.id}`} label={`${label(task)}: ${task.title}`} primary={main} minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} preferences={preferences} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
   const text = { color: palette.ink, fontFamily: FONT.body, fontSize: T.type.control, lineHeight: T.type.controlLine };
   const panel = { backgroundColor: palette.card, borderColor: palette.border, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
-  const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{button("today-work", t("work"), () => onNavigate("/learner/work"))}{button("today-calm", t("calm"), () => onNavigate("/learner/calm"))}</View>;
+  const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"))}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
   return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
     <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
       <Text accessibilityRole="header" style={{ ...text, flex: 1, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>
-      {button("today-replay", t("replay"), () => speak(primary?.title ?? t("title")))}
+      {button({ testID: "today-replay" }, t("replay"), () => speak(primary?.title ?? t("title")))}
     </View>
     {(failure || pending || workAttention || vm?.availability === "partial" || vm?.availability === "cached") && <Text style={text} accessibilityLiveRegion="polite">{failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : ""}{pending && !failure ? ` ${t("pending")}` : ""}{workAttention ? ` ${t("workStatus")}` : ""}</Text>}
     {primary ? <View testID="today-primary" style={{ ...panel, minHeight: 200, ...(width >= 768 ? { maxHeight: 264 } : {}) }}>
@@ -44,16 +44,16 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
         {!pictureFirst && <Text accessibilityRole="header" style={{ ...text, flex: 1, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text>}
       </View></ScrollView>
       {action(primary, true)}
-    </View> : <View style={{ ...panel, minHeight: 200 }}><Text style={text}>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</Text>{(retryShown || !loading || pending) && button("today-refresh", t("retry"), () => { setRetryShown(true); onRefresh(); }, true)}</View>}
-    {failure && primary ? button("today-recover", t("retry"), onRefresh) : null}
-    {syncPending && <View style={{ gap: T.geometry.gap }}><Text style={text} accessibilityLiveRegion="polite">{t("sync")}</Text>{button("today-sync", t("retry"), onRetrySync)}</View>}
+    </View> : <View style={{ ...panel, minHeight: 200 }}><Text style={text}>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</Text>{(retryShown || !loading || pending) && button({ testID: "today-refresh" }, t("retry"), () => { setRetryShown(true); onRefresh(); }, true)}</View>}
+    {failure && primary ? button({ testID: "today-recover" }, t("retry"), onRefresh) : null}
+    {syncPending && <View style={{ gap: T.geometry.gap }}><Text style={text} accessibilityLiveRegion="polite">{t("sync")}</Text>{button({ testID: "today-sync" }, t("retry"), onRetrySync)}</View>}
     {width >= 768 && !pictureFirst ? nav : null}
-    {button("today-more", t("more"), () => setMore((value) => !value), false, false, more)}
+    {button({ testID: "today-more" }, t("more"), () => setMore((value) => !value), false, false, more)}
     {more && <View accessibilityLabel={t("more")} style={{ gap: T.geometry.gap }}>
       {pictureFirst && primary && <Text style={text}>{primary.title}</Text>}
       {width < 768 || pictureFirst ? nav : null}
       {(vm?.additional ?? []).map((task) => <View key={task.id} style={panel}><Text style={text}>{task.title}</Text>{action(task)}</View>)}
-      {button("today-browse", t("browse"), () => onNavigate("/learner/stages"))}
+      {button({ testID: "today-browse" }, t("browse"), () => onNavigate("/learner/stages"))}
       {secondary}
     </View>}
   </ScrollView>;
