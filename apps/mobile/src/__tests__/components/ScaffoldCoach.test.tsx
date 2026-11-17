@@ -31,6 +31,8 @@ test("short landscape gives the coach full window height beside the retained wor
   await act(async () => {});
   const workspace = view.getByTestId("learner-stage-runtime");
   expect(view.queryByTestId("stage-host-coach")).toBeNull();
+  const portraitStyle = { width: "100%", flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0, minHeight: 0 };
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-workspace").props.style)).toEqual(portraitStyle);
   dimensions.mockReturnValue({ width: 915, height: 412, scale: 1, fontScale: 1 });
   view.rerender(<Harness host initialState={state} />);
   await act(async () => {});
@@ -48,6 +50,12 @@ test("short landscape gives the coach full window height beside the retained wor
   dimensions.mockReturnValue({ width: 412, height: 915, scale: 1, fontScale: 1 });
   view.rerender(<Harness host initialState={state} />);
   await act(async () => {});
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-layout").props.style).flexDirection).toBe("column");
+  expect(StyleSheet.flatten(view.getByTestId("stage-host-workspace").props.style)).toEqual(portraitStyle);
+  expect(view.queryByTestId("stage-host-coach")).toBeNull();
+  expect(within(view.getByTestId("learner-stage-frame")).getByTestId("stage-coach-panel")).toBeTruthy();
+  expect(view.getByTestId("stage-help")).toBeTruthy();
+  expect(view.getByTestId("stage-submit")).toBeTruthy();
   expect(view.getByTestId("learner-stage-runtime")).toBe(workspace);
   expect(view.getByTestId("stage-choice-right").props.accessibilityState.selected).toBe(true);
 });
