@@ -108,6 +108,14 @@ test("J4/R4: asking again changes instruction structurally, versioned, persisted
   assert.equal(first.body.revision.action, "alternate_explanation");
   assert.match(first.body.support.text, /wall and a membrane are different layers/);
   assert.equal(first.body.planVersion, 0);
+  const firstPatch = first.body.learnerStagePatch;
+  assert.equal(firstPatch.problemId, "cl7");
+  assert.equal(firstPatch.support, "hint");
+  assert.equal(firstPatch.revision, 0);
+  assert.equal(firstPatch.provenance?.structural, false);
+  assert.equal(firstPatch.walkthrough?.[0].cue.text, first.body.support.text);
+  const firstReplay = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: "j4-1", basePlanVersion: 0 });
+  assert.deepEqual(firstReplay.body.learnerStagePatch, first.body.learnerStagePatch);
 
   const second = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: "j4-2", basePlanVersion: 0 });
   assert.equal(second.status, 200, JSON.stringify(second.body));
@@ -118,6 +126,13 @@ test("J4/R4: asking again changes instruction structurally, versioned, persisted
   assert.equal(second.body.replacementSteps.at(1)?.id ?? second.body.replacementSteps[1].id, "cl7", "the learner returns to the same item");
   assert.equal(second.body.revision.returnStepId, "cl7");
   assert.doesNotMatch(JSON.stringify(second.body.replacementSteps), /"correct"/, "no answer key on the wire");
+  assert.ok(second.body.learnerStagePatch);
+  if (second.body.learnerStagePatch.kind !== "support-unavailable") {
+    const structuralPatch = second.body.learnerStagePatch;
+    assert.equal(structuralPatch.problemId, "cl7");
+    assert.equal(structuralPatch.revision, 1);
+    assert.equal(structuralPatch.provenance?.structural, true);
+  }
 
   const shell = await stored(sid);
   assert.equal(shell.state.adaptive.planVersion, 1);
@@ -127,6 +142,7 @@ test("J4/R4: asking again changes instruction structurally, versioned, persisted
   const replay = await adapt(fam, sid, { signal: "explain_another_way", stepId: "cl7", requestId: "j4-2", basePlanVersion: 0 });
   assert.equal(replay.body.replayed, true);
   assert.deepEqual(replay.body.revision, second.body.revision);
+  assert.deepEqual(replay.body.learnerStagePatch, second.body.learnerStagePatch);
   assert.equal((await stored(sid)).state.adaptive.planVersion, 1);
 
   // A stale base version is a 409 with the current version + cursor (re-read).
@@ -182,6 +198,7 @@ test("J9: try-with-me exposes the item — its later pass is guided practice, ne
   const together = await adapt(fam, sid, { signal: "try_with_me", stepId: "cl10", requestId: "j9-1", basePlanVersion: 0 });
   assert.equal(together.body.revision.action, "guided_practice");
   assert.equal(together.body.revision.exposesAnswer, true);
+  assert.equal(together.body.learnerStagePatch.serverSelectedNextStep, true);
   // Answer the inserted guided rep, then the exposed check itself.
   await advanceTo(fam, sid, "cl10");
   const shell = await stored(sid);
