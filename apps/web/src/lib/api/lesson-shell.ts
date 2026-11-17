@@ -25,6 +25,7 @@ import type {
   TutorShellDefinition,
 } from "@aivo/lesson-shell/client";
 import type { Result } from "@/lib/contracts/types";
+import { LearnerRecognitionProjectionSchema, type LearnerRecognitionProjection } from "@aivo/tutor-surface-protocol";
 // Type-only import (erased at runtime): the closed profile-state vocabulary
 // lives beside the readiness adapters so pure modules and tests can share
 // it without pulling this transport module in.
@@ -840,11 +841,24 @@ export interface LessonRewards {
   streak?: { current: number; tier: string };
 }
 
-export function completeLessonShellSession(
+export interface CompleteLessonShellResult {
+  sessionId: string; status: string; summary: SessionSummary; rewards?: LessonRewards;
+  learnerRecognition?: LearnerRecognitionProjection;
+  settlement?: "settlement-pending";
+}
+
+export async function completeLessonShellSession(
   sessionId: string,
-): Promise<Result<{ sessionId: string; status: string; summary: SessionSummary; rewards?: LessonRewards }>> {
+): Promise<Result<CompleteLessonShellResult>> {
   const id = encodeURIComponent(sessionId);
-  return dual(`/api/learning/lesson-shell/${id}/complete`, `/api/lesson-shell/${id}/complete`, {});
+  const result = await dual<CompleteLessonShellResult>(`/api/learning/lesson-shell/${id}/complete`, `/api/lesson-shell/${id}/complete`, {});
+  if (result.status !== "success" || !result.data) return result;
+  const { learnerRecognition: raw, settlement, ...data } = result.data;
+  const parsed = LearnerRecognitionProjectionSchema.safeParse(raw);
+  return { ...result, data: { ...data,
+    ...(settlement === "settlement-pending" ? { settlement } : {}),
+    ...(settlement !== "settlement-pending" && parsed.success && parsed.data.receipt.sessionId === sessionId ? { learnerRecognition: parsed.data } : {}),
+  } };
 }
 
 export function lessonShellHomeworkIntake(input: {

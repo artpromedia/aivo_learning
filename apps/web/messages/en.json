@@ -9314,6 +9314,84 @@
       }
     },
     "recognition": {
+      "ceremony": {
+        "title": "Your learning",
+        "local": "Saved on this device; will sync",
+        "saving": "Saving your work.",
+        "resume": "Return to your lesson to finish saving.",
+        "pending": "Saving your stars",
+        "mastered": "You mastered this learning goal.",
+        "practicePending": "You finished practice; learning evidence is still being checked.",
+        "practice": "You finished practice.",
+        "stars": "Effort stars: {count}",
+        "xp": "Experience: {count} XP",
+        "card": "A knowledge card is in your collection.",
+        "avatar": "An avatar choice is in your collection.",
+        "done": "Done",
+        "more": "More options",
+        "review": "Review",
+        "collection": "Collection",
+        "receipt": "Completion details"
+      },
+      "collection": {
+        "title": "My collection",
+        "empty": "Your earned cards and avatar choices will appear here.",
+        "explorer": "Explorer Hat unlocked",
+        "rainbow": "Rainbow Headband unlocked",
+        "crown": "Star Crown unlocked",
+        "avatar": "Avatar choice unlocked",
+        "family": "A note from your family: {preset}",
+        "teacher": "A note from your teacher: {preset}"
+      },
+      "stamps": {
+        "title": "Send encouragement",
+        "loading": "Loading completed sessions…",
+        "error": "That did not send. Retry the same note.",
+        "retry": "Try again",
+        "empty": "No eligible completed sessions yet.",
+        "session": "Session completed on {date}",
+        "sent": "Note sent"
+      },
+      "presets": {
+        "kept-going": "Kept going",
+        "used-a-strategy": "Used a strategy",
+        "great-effort": "Great effort",
+        "finished-practice": "Finished practice"
+      },
+      "cards": {
+        "unit-fractions": {
+          "title": "Unit fractions",
+          "body": "One equal part of a whole is a unit fraction."
+        },
+        "equal-groups": {
+          "title": "Equal groups",
+          "body": "Multiplication counts the total in equal groups."
+        },
+        "fraction-sums": {
+          "title": "Adding fractions",
+          "body": "Fractions with the same denominator add by combining their numerators."
+        },
+        "place-value": {
+          "title": "Place value",
+          "body": "A digit’s value depends on its position in a number."
+        },
+        "central-idea": {
+          "title": "Central idea",
+          "body": "A central idea connects the important details in a text."
+        },
+        "claim-evidence": {
+          "title": "Claims and evidence",
+          "body": "Evidence supports a claim with facts from the text."
+        },
+        "narrator-voice": {
+          "title": "Narrator’s voice",
+          "body": "A narrator’s point of view shapes how a story is told."
+        },
+        "context-clues": {
+          "title": "Context clues",
+          "body": "Nearby words can help explain an unfamiliar word."
+        }
+      },
       "back": "Home",
       "title": "My wins",
       "titleScholar": "Progress",

@@ -1,0 +1,4 @@
+.root { display: flex; flex-direction: column; gap: var(--stage-geometry-gap, 12px); margin-block: var(--stage-geometry-compactInset, 16px); }
+.root ul { display: flex; flex-direction: column; gap: var(--stage-geometry-gap, 12px); }
+.root li { border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: var(--stage-geometry-compactInset, 16px); }
+.root h2, .root h3 { font-weight: 700; }
