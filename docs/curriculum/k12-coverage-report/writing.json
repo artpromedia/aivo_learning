@@ -4318,6 +4318,7 @@
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
+      "pack:single_word",
       "pack:text",
       "pack:verbal"
      ]
@@ -5065,6 +5066,7 @@
       "pack:manipulation",
       "pack:pointing",
       "pack:selection",
+      "pack:single_word",
       "pack:text",
       "pack:verbal"
      ]

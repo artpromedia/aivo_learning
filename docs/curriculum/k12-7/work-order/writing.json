@@ -5013,7 +5013,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.l.2a",
@@ -5133,7 +5133,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.l.2b",
@@ -5503,7 +5503,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.w.1",
@@ -5796,7 +5796,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.writing.1.w.5.topic-focus",
@@ -7099,7 +7099,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
+      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.writing.2.l.2a",
@@ -7146,6 +7146,7 @@
      "manipulation",
      "pointing",
      "selection",
+     "single_word",
      "text",
      "verbal"
     ],
@@ -7734,7 +7735,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
+      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.writing.2.w.1.reasons-closure",
@@ -7781,6 +7782,7 @@
      "manipulation",
      "pointing",
      "selection",
+     "single_word",
      "text",
      "verbal"
     ],

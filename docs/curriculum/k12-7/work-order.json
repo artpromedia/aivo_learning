@@ -6,8 +6,8 @@
   "objectives": 4428,
   "reviewedPlannerComplete": 683,
   "structuralComplete": 698,
-  "partialLoop": 132,
-  "mappingOnly": 3613,
+  "partialLoop": 133,
+  "mappingOnly": 3612,
   "remaining": 3745,
   "adultCountedSeparately": 24
  },
@@ -1089,8 +1089,8 @@
    "objectives": 48,
    "reviewedPlannerComplete": 7,
    "structuralComplete": 7,
-   "partialLoop": 0,
-   "mappingOnly": 41
+   "partialLoop": 1,
+   "mappingOnly": 40
   },
   {
    "subject": "reading",
@@ -2287,7 +2287,7 @@
    "file": "work-order/coding.json",
    "rows": 132,
    "remaining": 97,
-   "sha256": "a85dee0e6d428ea5d4dc9d5f3aead7740ff804227b83f7d74d091d326f1069e1"
+   "sha256": "70611c54b691d8881330a3281455ad011777c7cea4a7693e132f2ef750287bb3"
   },
   {
    "subject": "engineering",
@@ -2322,7 +2322,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 477,
-   "sha256": "c65b01c890f0183aa1199f5f1d79aa731432daae3ba3419ca9e236dd44df03bb"
+   "sha256": "cc916d7fff6af6651dec1c5e86a57648610b64a823fdd4b6dc86cfd7acf7afb6"
   },
   {
    "subject": "music",
@@ -2343,7 +2343,7 @@
    "file": "work-order/reading.json",
    "rows": 397,
    "remaining": 314,
-   "sha256": "5857a3c7c7a576f14ab82b9c2f088f8756f5d40b272cf692b55136d075136e99"
+   "sha256": "f00e87b965874a98e4cc48654ce2dfd7989286f715af07e3ae43016970374db9"
   },
   {
    "subject": "science",
@@ -2364,7 +2364,7 @@
    "file": "work-order/social-studies.json",
    "rows": 483,
    "remaining": 388,
-   "sha256": "40e7cf134e3578ba536d27792ee6b6d972183715efcce139eaf9874e2f9fb2a0"
+   "sha256": "e9c96a50ef2a269141e5417dcedbee9ce9147ab7bc8cbd280c7f5fc8285bd37a"
   },
   {
    "subject": "speech",
@@ -2385,7 +2385,7 @@
    "file": "work-order/writing.json",
    "rows": 408,
    "remaining": 363,
-   "sha256": "09f1e0faeffe708acab0ad4c2ab2d65ffcf2c925d6ac68e22e0e5740864a36b8"
+   "sha256": "c6b716341ebc9445140786c9a10729aacec5224b1b956e30750badd2ecc587c5"
   }
  ]
 }

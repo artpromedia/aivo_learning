@@ -8315,12 +8315,13 @@
     "acceptedForImport": 0
    },
    "loop": {
-    "phasesPresent": [],
+    "phasesPresent": [
+     "formative_check"
+    ],
     "missingPhases": [
      "instruction",
      "guided_practice",
      "independent_practice",
-     "formative_check",
      "reteach",
      "transfer",
      "summative"
@@ -8345,11 +8346,11 @@
     "packs": [],
     "draftPhases": []
    },
-   "classification": "mapping_only",
+   "classification": "partial_loop",
    "structuralComplete": false,
    "remaining": true,
    "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
+    "bound pack lacks a full planner loop: ela-2-foundations-fall-2026:no_usable_content"
    ],
    "owner": "curriculum-reading (subject specialist) with sage renderer owner"
   },
@@ -8391,7 +8392,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.2b",
@@ -8876,7 +8877,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.3b",
@@ -8993,7 +8994,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.3c",
@@ -9460,7 +9461,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.4a",
@@ -9511,6 +9512,7 @@
      "verbal"
     ],
     "activityTypes": [
+     "draw",
      "match",
      "multiple_choice",
      "narration",
@@ -9579,7 +9581,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "ccss.ela.1.rf.4a",
@@ -9630,6 +9632,7 @@
      "verbal"
     ],
     "activityTypes": [
+     "draw",
      "match",
      "multiple_choice",
      "narration",
@@ -12497,7 +12500,7 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6a22cc4160a1855353f4faa8a9ec11cfb3b48915235681122ba259b516005f7a",
+      "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.ela.2.rf.3a",
@@ -12615,7 +12618,7 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6a22cc4160a1855353f4faa8a9ec11cfb3b48915235681122ba259b516005f7a",
+      "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
       "gradeLabel": "2",
       "exactGrade": true,
       "skillId": "ccss.ela.2.rf.3b",

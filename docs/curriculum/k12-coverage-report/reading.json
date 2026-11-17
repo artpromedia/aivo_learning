@@ -6604,7 +6604,7 @@
    "excludedApproved": false,
    "excludedProposed": false,
    "complete": false,
-   "depthClassification": "mapping_only",
+   "depthClassification": "partial_loop",
    "layers": {
     "catalogue": {
      "complete": true
@@ -6626,7 +6626,7 @@
      "binding": "none",
      "templateIds": [],
      "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "reason": "bound pack lacks a full planner loop: ela-2-foundations-fall-2026:no_usable_content"
     },
     "renderer": {
      "complete": false,

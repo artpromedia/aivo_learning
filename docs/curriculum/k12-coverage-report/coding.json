@@ -1230,6 +1230,7 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:drawing",
       "pack:gesture",
       "pack:manipulation",
       "pack:pointing",
@@ -1302,6 +1303,7 @@
     "renderer": {
      "complete": true,
      "modes": [
+      "pack:drawing",
       "pack:gesture",
       "pack:manipulation",
       "pack:pointing",
@@ -1831,6 +1833,7 @@
      "complete": true,
      "modes": [
       "pack:aac_symbol",
+      "pack:drawing",
       "pack:eye_gaze",
       "pack:gesture",
       "pack:manipulation",

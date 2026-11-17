@@ -33,7 +33,7 @@
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "source": "default:coding-1-depth-fall-2026",
       "draftContent": false
      },
@@ -136,13 +136,12 @@
        "skillId": "csta.depth.1.AP.11",
        "evidenceChannel": "independent",
        "activityRefs": [
-        "c1d-ap11-ind-01",
-        "c1d-ap11-ind-02"
+        "c1d-ap11-ind-03"
        ],
        "responseMethodOptions": [
-        "selection"
+        "drawing"
        ],
-       "rubricScored": false
+       "rubricScored": true
       },
       {
        "phase": "application",
@@ -194,7 +193,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -300,14 +299,12 @@
         "skillId": "csta.depth.1.AP.11",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "c1d-ap11-ind-01",
-         "c1d-ap11-ind-02"
+         "c1d-ap11-ind-03"
         ],
         "responseMethodOptions": [
-         "selection",
-         "pointing"
+         "drawing"
         ],
-        "rubricScored": false
+        "rubricScored": true
        },
        {
         "phase": "application",
@@ -359,7 +356,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -457,14 +454,12 @@
         "skillId": "csta.depth.1.AP.11",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "c1d-ap11-ind-01",
-         "c1d-ap11-ind-02"
+         "c1d-ap11-ind-03"
         ],
         "responseMethodOptions": [
-         "selection",
-         "pointing"
+         "drawing"
         ],
-        "rubricScored": false
+        "rubricScored": true
        },
        {
         "phase": "application",
@@ -523,7 +518,7 @@
          "id": "coding-1-depth-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "1",
-         "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+         "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
          "source": "default:coding-1-depth-fall-2026",
          "draftContent": false
         },
@@ -666,7 +661,7 @@
           "skillId": "csta.depth.1.AP.12",
           "evidenceChannel": "supported",
           "activityRefs": [
-           "c1d-ap12-summ-01"
+           "c1d-ap12-summ-02"
           ],
           "responseMethodOptions": [
            "manipulation"
@@ -728,7 +723,7 @@
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "source": "default:coding-1-depth-fall-2026",
       "draftContent": false
      },
@@ -871,7 +866,7 @@
        "skillId": "csta.depth.1.AP.12",
        "evidenceChannel": "supported",
        "activityRefs": [
-        "c1d-ap12-summ-01"
+        "c1d-ap12-summ-02"
        ],
        "responseMethodOptions": [
         "manipulation"
@@ -889,7 +884,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -1037,7 +1032,7 @@
         "skillId": "csta.depth.1.AP.12",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c1d-ap12-summ-01"
+         "c1d-ap12-summ-02"
         ],
         "responseMethodOptions": [
          "manipulation"
@@ -1054,7 +1049,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -1194,7 +1189,7 @@
         "skillId": "csta.depth.1.AP.12",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c1d-ap12-summ-01"
+         "c1d-ap12-summ-02"
         ],
         "responseMethodOptions": [
          "manipulation"
@@ -1215,7 +1210,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -1318,13 +1313,12 @@
         "skillId": "csta.depth.1.AP.11",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "c1d-ap11-ind-01",
-         "c1d-ap11-ind-02"
+         "c1d-ap11-ind-03"
         ],
         "responseMethodOptions": [
-         "selection"
+         "drawing"
         ],
-        "rubricScored": false
+        "rubricScored": true
        },
        {
         "phase": "application",
@@ -1375,7 +1369,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -1518,7 +1512,7 @@
         "skillId": "csta.depth.1.AP.12",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c1d-ap12-summ-01"
+         "c1d-ap12-summ-02"
         ],
         "responseMethodOptions": [
          "manipulation"
@@ -1543,7 +1537,7 @@
          "id": "coding-2-depth-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+         "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
          "source": "default:coding-2-depth-fall-2026",
          "draftContent": false
         },
@@ -1686,10 +1680,10 @@
           "skillId": "csta.depth.2.AP.15",
           "evidenceChannel": "supported",
           "activityRefs": [
-           "c2d-ap15-summ-01"
+           "c2d-ap15-summ-02"
           ],
           "responseMethodOptions": [
-           "manipulation"
+           "selection"
           ],
           "rubricScored": true
          }
@@ -1746,7 +1740,7 @@
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "source": "default:coding-1-depth-fall-2026",
       "draftContent": false
      },
@@ -1907,7 +1901,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -2074,7 +2068,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -2240,7 +2234,7 @@
          "id": "coding-2-depth-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+         "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
          "source": "default:coding-2-depth-fall-2026",
          "draftContent": false
         },
@@ -2383,10 +2377,10 @@
           "skillId": "csta.depth.2.NI.04",
           "evidenceChannel": "supported",
           "activityRefs": [
-           "c2d-ni04-summ-01"
+           "c2d-ni04-summ-02"
           ],
           "responseMethodOptions": [
-           "selection"
+           "manipulation"
           ],
           "rubricScored": true
          }
@@ -2443,7 +2437,7 @@
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "source": "default:coding-2-depth-fall-2026",
       "draftContent": false
      },
@@ -2604,7 +2598,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -2769,7 +2763,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -2971,7 +2965,7 @@
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "source": "default:coding-2-depth-fall-2026",
       "draftContent": false
      },
@@ -3114,10 +3108,10 @@
        "skillId": "csta.depth.2.AP.15",
        "evidenceChannel": "supported",
        "activityRefs": [
-        "c2d-ap15-summ-01"
+        "c2d-ap15-summ-02"
        ],
        "responseMethodOptions": [
-        "manipulation"
+        "selection"
        ],
        "rubricScored": true
       }
@@ -3132,7 +3126,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -3280,10 +3274,11 @@
         "skillId": "csta.depth.2.AP.15",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c2d-ap15-summ-01"
+         "c2d-ap15-summ-02"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        }
@@ -3297,7 +3292,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -3437,10 +3432,11 @@
         "skillId": "csta.depth.2.AP.15",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c2d-ap15-summ-01"
+         "c2d-ap15-summ-02"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection",
+         "pointing"
         ],
         "rubricScored": true
        }
@@ -3458,7 +3454,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -3625,7 +3621,7 @@
         "skillId": "csta.depth.1.AP.12",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c1d-ap12-summ-01"
+         "c1d-ap12-summ-02"
         ],
         "responseMethodOptions": [
          "manipulation"
@@ -3642,7 +3638,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -3785,10 +3781,10 @@
         "skillId": "csta.depth.2.AP.15",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c2d-ap15-summ-01"
+         "c2d-ap15-summ-02"
         ],
         "responseMethodOptions": [
-         "manipulation"
+         "selection"
         ],
         "rubricScored": true
        }
@@ -3848,7 +3844,7 @@
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "source": "default:coding-2-depth-fall-2026",
       "draftContent": false
      },
@@ -3991,10 +3987,10 @@
        "skillId": "csta.depth.2.NI.04",
        "evidenceChannel": "supported",
        "activityRefs": [
-        "c2d-ni04-summ-01"
+        "c2d-ni04-summ-02"
        ],
        "responseMethodOptions": [
-        "selection"
+        "manipulation"
        ],
        "rubricScored": true
       }
@@ -4009,7 +4005,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -4158,11 +4154,10 @@
         "skillId": "csta.depth.2.NI.04",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c2d-ni04-summ-01"
+         "c2d-ni04-summ-02"
         ],
         "responseMethodOptions": [
-         "selection",
-         "pointing"
+         "manipulation"
         ],
         "rubricScored": true
        }
@@ -4176,7 +4171,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -4317,11 +4312,10 @@
         "skillId": "csta.depth.2.NI.04",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c2d-ni04-summ-01"
+         "c2d-ni04-summ-02"
         ],
         "responseMethodOptions": [
-         "selection",
-         "pointing"
+         "manipulation"
         ],
         "rubricScored": true
        }
@@ -4339,7 +4333,7 @@
        "id": "coding-1-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+       "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
        "source": "default:coding-1-depth-fall-2026",
        "draftContent": false
       },
@@ -4523,7 +4517,7 @@
        "id": "coding-2-depth-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+       "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
        "source": "default:coding-2-depth-fall-2026",
        "draftContent": false
       },
@@ -4666,10 +4660,10 @@
         "skillId": "csta.depth.2.NI.04",
         "evidenceChannel": "supported",
         "activityRefs": [
-         "c2d-ni04-summ-01"
+         "c2d-ni04-summ-02"
         ],
         "responseMethodOptions": [
-         "selection"
+         "manipulation"
         ],
         "rubricScored": true
        }

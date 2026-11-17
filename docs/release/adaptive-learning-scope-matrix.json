@@ -377,7 +377,7 @@
       "graph_skill_unresolved": 0,
       "import_guard_refused": 0,
       "no_assessment_reviewer_adjudication": 18810,
-      "no_irt_parameters": 18810,
+      "no_irt_parameters": 0,
       "no_subject_specialist_review": 18810,
       "reviews_not_independent": 0,
       "subject_not_importable": 684
@@ -515,29 +515,29 @@
  ],
  "inputs": {
   "docs/release/adaptive-learning-scope.source.json": "57b92e20b328ef5874735e907aaef05a8f725b667f0810240c725c8ddddf56e7",
-  "docs/curriculum/k12-7/work-order.json": "251319df66261e94ca901ea905dc3c7ee629bf5ce6371eb512e925e2de0aa19c",
+  "docs/curriculum/k12-7/work-order.json": "c27b65334f5b62b0a0b223382c3a32627892f627f3a2b2775581d0081a7a203a",
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
-  "docs/release/adaptive-runtime-policy.json": "ccac05edf8bf13934719836b6a310de1e6324230e35d3907f0e34c1677a6ad5f",
-  "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "1a1008645aba6d98b5c687acbb83729232e8a9db29919b0020b5f60779a8deb9",
+  "docs/release/adaptive-runtime-policy.json": "b72d8f005fc4c2b8605d8cb8d6fac95116a06a933573084abce4e6935a3da7e8",
+  "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
   "docs/curriculum/k12-7/work-order/art.json": "e8d3b2b3e1bc9b0d378acf71266c04d0007e064d6cef6b522e5a1df1d883e46a",
-  "docs/curriculum/k12-7/work-order/coding.json": "a85dee0e6d428ea5d4dc9d5f3aead7740ff804227b83f7d74d091d326f1069e1",
+  "docs/curriculum/k12-7/work-order/coding.json": "70611c54b691d8881330a3281455ad011777c7cea4a7693e132f2ef750287bb3",
   "docs/curriculum/k12-7/work-order/engineering.json": "cee22ada281300b9068415455925c472392388ba44f6cddc894a8e380f49475a",
   "docs/curriculum/k12-7/work-order/executive-function.json": "4a28b0d363783fd94f7cabdcbbc5a9e9163a3af942e69effa721ab4e9672a5a1",
   "docs/curriculum/k12-7/work-order/geography.json": "6e0182bcc63f5bef63e76b803ef712f28bbb836d02cedfc70f27aa3e7dd00faa",
   "docs/curriculum/k12-7/work-order/life.json": "40bd34c34a19ab7c589ec746546bb9df4c589a1f1441d5b4c4fd49beba17f98f",
-  "docs/curriculum/k12-7/work-order/math.json": "c65b01c890f0183aa1199f5f1d79aa731432daae3ba3419ca9e236dd44df03bb",
+  "docs/curriculum/k12-7/work-order/math.json": "cc916d7fff6af6651dec1c5e86a57648610b64a823fdd4b6dc86cfd7acf7afb6",
   "docs/curriculum/k12-7/work-order/music.json": "0c0b5b4618d1f7a94c400d7d66481891eb35ae743c4a31aaf8484068a35330e4",
   "docs/curriculum/k12-7/work-order/physical-education.json": "e570277f2a04f64db88e3386b44f64a3ddd1f69cbee6d94f9f919a37d9b80845",
-  "docs/curriculum/k12-7/work-order/reading.json": "5857a3c7c7a576f14ab82b9c2f088f8756f5d40b272cf692b55136d075136e99",
+  "docs/curriculum/k12-7/work-order/reading.json": "f00e87b965874a98e4cc48654ce2dfd7989286f715af07e3ae43016970374db9",
   "docs/curriculum/k12-7/work-order/science.json": "53916b139100b11f7fd24030d2ccb2d93f59c33fc1a5e192916f65c3324126be",
   "docs/curriculum/k12-7/work-order/social.json": "13cd94b813eabe26bf21e28a5df84432570ce1568f28c359318c7014f113f7f3",
-  "docs/curriculum/k12-7/work-order/social-studies.json": "40e7cf134e3578ba536d27792ee6b6d972183715efcce139eaf9874e2f9fb2a0",
+  "docs/curriculum/k12-7/work-order/social-studies.json": "e9c96a50ef2a269141e5417dcedbee9ce9147ab7bc8cbd280c7f5fc8285bd37a",
   "docs/curriculum/k12-7/work-order/speech.json": "cbfeb40229d6ff5211a65b6f133156625f4633405c11ae4e6b1c0f07c4bff06e",
   "docs/curriculum/k12-7/work-order/world-languages.json": "a29caa79e98d902a6cbabff98d6c097414068a37294e65479d4c3e8045383eb8",
-  "docs/curriculum/k12-7/work-order/writing.json": "09f1e0faeffe708acab0ad4c2ab2d65ffcf2c925d6ac68e22e0e5740864a36b8",
+  "docs/curriculum/k12-7/work-order/writing.json": "c6b716341ebc9445140786c9a10729aacec5224b1b956e30750badd2ecc587c5",
   "scripts/ci/db-certification-manifest.json#cited-suites": "73a785abcdd081c2ba4a201a437baf5b5ab4b8288bc5b3f7514ece178692a41b"
  },
  "rows": [
@@ -1604,7 +1604,7 @@
      {
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -1624,7 +1624,7 @@
      {
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6353,7 +6353,7 @@
      {
       "id": "math-1-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "72e2407099a5bef908788f058014a31c5f6870531416ada94bf799be9b4dbff6",
+      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -6438,7 +6438,7 @@
      {
       "id": "math-2-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "9ecb9be292dd7a1bf05998d2495126b2ad312b884f51e0948d7e9af16c0c62c1",
+      "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9415,8 +9415,8 @@
     "mapped": 48,
     "structuralComplete": 7,
     "reviewedPlannerComplete": 7,
-    "partialLoop": 0,
-    "mappingOnly": 41,
+    "partialLoop": 1,
+    "mappingOnly": 40,
     "evidenceSlotsAuthored": 48,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
@@ -9443,7 +9443,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -9469,7 +9469,7 @@
    "reasons": [
     {
      "code": "reviewed_loop_missing",
-     "detail": "41 of 48 objective(s) have no reviewed loop the planner binds (0 partial, 41 mapping only; first: u.reading.ccss.l-1-4)",
+     "detail": "41 of 48 objective(s) have no reviewed loop the planner binds (1 partial, 40 mapping only; first: u.reading.ccss.l-1-4)",
      "owner": "curriculum-reading (subject specialist) with sage renderer owner"
     }
    ],
@@ -9538,7 +9538,7 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6a22cc4160a1855353f4faa8a9ec11cfb3b48915235681122ba259b516005f7a",
+      "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12261,7 +12261,7 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -12271,7 +12271,7 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15341,7 +15341,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -15436,7 +15436,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
+      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18010,7 +18010,7 @@
      {
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18574,7 +18574,7 @@
      {
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18594,7 +18594,7 @@
      {
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18878,7 +18878,7 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -18888,7 +18888,7 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19045,7 +19045,7 @@
      {
       "id": "math-1-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "72e2407099a5bef908788f058014a31c5f6870531416ada94bf799be9b4dbff6",
+      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19055,7 +19055,7 @@
      {
       "id": "math-2-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "9ecb9be292dd7a1bf05998d2495126b2ad312b884f51e0948d7e9af16c0c62c1",
+      "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19184,7 +19184,7 @@
      {
       "id": "math-1-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "72e2407099a5bef908788f058014a31c5f6870531416ada94bf799be9b4dbff6",
+      "contentDigest": "4e32490ef6de1ef55755380b4b233149fa61fcd46f24472a42bfbfc95b30272d",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19194,7 +19194,7 @@
      {
       "id": "math-2-fall-2026",
       "version": "2.1.0",
-      "contentDigest": "9ecb9be292dd7a1bf05998d2495126b2ad312b884f51e0948d7e9af16c0c62c1",
+      "contentDigest": "1cd11095c2079865a4abc419d0ee3955ffc4076d593cf2a5dc78cb797f83a079",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19466,7 +19466,7 @@
      {
       "id": "ela-1-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "189d0809a84fe16f1671396fc897a91c64ecb6f8e5e5bde2255bd3cc732e362a",
+      "contentDigest": "7e300cd5acab621d9acce13241ace0a7ac0b52abe88b8b5e8aabccacd4fbbd40",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19476,7 +19476,7 @@
      {
       "id": "ela-2-foundations-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "6a22cc4160a1855353f4faa8a9ec11cfb3b48915235681122ba259b516005f7a",
+      "contentDigest": "55f1322dcca495ad322459cfd8726b4ba26386d970b839eb715cbd80f801aa9f",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19601,7 +19601,7 @@
      {
       "id": "writing-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ed81fb6d48afbb1e1747e86486e52a5a043b14c3e68879bb00c8a9a57ca8c51a",
+      "contentDigest": "4280a2bcdd98822b9197ab0b665ac8a960ceb32016259e3df416424bc4560ad6",
       "gradeLabel": "1",
       "reviewOfRecord": {
        "kind": "owner_attested",
@@ -19611,7 +19611,7 @@
      {
       "id": "writing-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "375322b6fde4f1eed2cd94db4f60a142ac16bc132f1b3d814724b3530fbfc7bc",
+      "contentDigest": "76f373fce8c72232a5e3a6ae3f89dded87d61cbd15f56c18ab858faed549a9bd",
       "gradeLabel": "2",
       "reviewOfRecord": {
        "kind": "owner_attested",

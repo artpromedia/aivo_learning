@@ -4178,7 +4178,7 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
       "gradeLabel": "2",
       "exactGrade": false,
       "skillId": "c3.depth.2.civ.1",
@@ -5696,7 +5696,7 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "c3.depth.1.eco.1",
@@ -5746,6 +5746,7 @@
     ],
     "activityTypes": [
      "drag_drop",
+     "match",
      "multiple_choice",
      "narration"
     ]
@@ -7342,7 +7343,7 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "c3.depth.1.geo.1",
@@ -8872,7 +8873,7 @@
      {
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "c3.depth.1.his.1",
@@ -8921,6 +8922,7 @@
      "selection"
     ],
     "activityTypes": [
+     "match",
      "multiple_choice",
      "narration"
     ]
@@ -9630,7 +9632,7 @@
      {
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
       "gradeLabel": "2",
       "exactGrade": false,
       "skillId": "c3.depth.2.his.2",

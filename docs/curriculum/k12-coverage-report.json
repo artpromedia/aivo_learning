@@ -30,8 +30,8 @@
     "objectiveDepth": {
       "complete": 683,
       "loop_bound": 0,
-      "partial_loop": 132,
-      "mapping_only": 3613,
+      "partial_loop": 133,
+      "mapping_only": 3612,
       "full_gap": 0
     }
   },

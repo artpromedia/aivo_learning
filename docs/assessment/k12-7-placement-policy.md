@@ -19,23 +19,23 @@ which runs the real selection code over the real v2 bank under both delivery pol
 
 `scripts/deploy/deploy-from-manifest.sh:589-609` installs every service from the one chart
 `infra/helm/aivo-service` with `-f values-<env>.yaml` and, **only when the file exists**,
-`-f values-<env>-<service>.yaml`. There is no `values-production-assessment-svc.yaml` and no
-`values-staging-assessment-svc.yaml`, so an assessment-svc pod gets exactly:
+`-f values-<env>-<service>.yaml`. In Round 2 (`9c395fe8a`, A5), `values-production-assessment-svc.yaml`
+and `values-staging-assessment-svc.yaml` were added to pin `AIVO_BASELINE_ITEM_MODE: "reviewed_bank"`
+directly in `env:` (guarded by `scripts/ci/check-assessment-svc-item-mode.mjs`), without overriding
+`envFrom`. So an assessment-svc pod gets:
 
 | source | production | staging |
 |---|---|---|
-| `env:` block | `infra/helm/aivo-service/values-production.yaml:69-70` (`NODE_ENV: production`, …) | `infra/helm/aivo-service/values-staging.yaml:54-55` (`NODE_ENV: staging`, …) |
+| `env:` block | `values-production.yaml:69-70` (`NODE_ENV: production`, …) + `values-production-assessment-svc.yaml:31-32` (`AIVO_BASELINE_ITEM_MODE: "reviewed_bank"`) | `values-staging.yaml:54-55` (`NODE_ENV: staging`, …) + `values-staging-assessment-svc.yaml:24-25` (`AIVO_BASELINE_ITEM_MODE: "reviewed_bank"`) |
 | `envFrom` | `values-production.yaml:26-30`: Secret `aivo-common-env`, ConfigMap `aivo-svc-urls` | `values-staging.yaml:29-33`: the same two |
 
 The ConfigMap `aivo-enterprise-flags` (`infra/k8s/base/enterprise/feature-flags-configmap.yaml`) is
-**not** in that list. Only admin-svc, ai-svc and tutor-svc mount it (their own
-`values-<env>-<service>.yaml` add the `configMapRef`). So the three baseline values that ConfigMap
-declares — `AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"` (`:81`),
-`AIVO_FEATURE_BASELINE_LLM_PERSONALIZATION: "true"` (`:89`) and
-`AIVO_BASELINE_ITEM_MODE: "reviewed_bank"` (`:117`) — do not reach an assessment-svc pod through
-the committed configuration. In each case the code default is the same value the ConfigMap states,
-so the behaviour is the one the ConfigMap describes; but it is the default that produces it, and a
-change made only in that ConfigMap would not change assessment-svc.
+**not** mounted by assessment-svc (only admin-svc, ai-svc and tutor-svc mount it; mounting the full
+ConfigMap in `values-*-assessment-svc.yaml` is rejected by `check-assessment-svc-item-mode.mjs` so
+unrelated flags cannot shift silently). While `AIVO_BASELINE_ITEM_MODE` is now pinned explicitly in
+Helm values, `AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true"` (`:81`) and
+`AIVO_FEATURE_BASELINE_LLM_PERSONALIZATION: "true"` (`:89`) still reach assessment-svc from code
+defaults rather than that ConfigMap.
 
 ### 1.2 What the repository cannot show
 
@@ -60,11 +60,11 @@ not in any other committed file under `infra/`, `.github/workflows/` or `scripts
 | `AIVO_BASELINE_DISCOVERY_SECTIONS` | unset → code default | `legacy` selection for every NEW start (the four-area `discovery-v1` bundle is off) | `services/assessment-svc/src/services/baseline-coverage.ts:55-60` |
 | `AIVO_BASELINE_ESTIMATOR` | unset → code default | `sgd` serves; the posterior estimate is recorded as a shadow | `services/assessment-svc/src/routes/baseline-run.ts:527-529` |
 | `AIVO_SCALE_ARTIFACT_PINS` | unset → code default | no artifact pinned: every claim is a policy band (never a point or a range) | `services/assessment-svc/src/services/scale-artifacts.ts:124` |
-| `AIVO_BASELINE_ITEM_MODE` | unset in the pod (declared `reviewed_bank` only in the ConfigMap assessment-svc does not mount, §1.1) → code default | `reviewed_bank` | `services/assessment-svc/src/services/baseline-item-mode.ts:120-123` |
+| `AIVO_BASELINE_ITEM_MODE` | **set explicitly**: `reviewed_bank` in `values-production-assessment-svc.yaml:32` and `values-staging-assessment-svc.yaml:25` | `reviewed_bank` | `services/assessment-svc/src/services/baseline-item-mode.ts:120-123` |
 | `AIVO_FEATURE_ADAPTIVE_BASELINE_V2` | unset in the pod (same) → code default | `true`: `/api/baseline/*` is served | `packages/feature-flags/src/enterprise-flags.ts:733-740` |
 | `AIVO_FEATURE_BASELINE_LLM_PERSONALIZATION` | unset in the pod (same) → code default | `true`, and refused anyway in production/staging: an uncalibrated generated pool never serves there | `packages/feature-flags/src/enterprise-flags.ts:743-750`; `evaluateScoredPoolPersonalization`, `baseline-item-mode.ts` |
 | `AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL` | unset → code default | not allowed | `baseline-item-mode.ts:392` |
-| `AIVO_BASELINE_BANK_ACCEPT_NARROWER` (new, K12-7) | unset → code default | no narrower bank version is accepted as the default | `services/assessment-svc/src/services/assessment-bank-db.ts:261` |
+| `AIVO_BASELINE_BANK_ACCEPT_NARROWER` (new, K12-7) | unset → code default | no narrower bank version is accepted as the default; requires `<bankId>@<version>;approval=<ref>` (missing/blank approval refs are refused and audited) | `services/assessment-svc/src/services/assessment-bank-db.ts:296` |
 
 The only committed place that sets `AIVO_DELIVERY_POLICY` at all is a test harness
 (`e2e/utils/ix03-stack/client.ts:194`, value `2`), which is not a deployment.
@@ -161,8 +161,10 @@ coverage-monotonic (`selectServingBankVersion`, `assessment-bank-db.ts:296`;
 `baseline-core`, oldest first, a newer version takes over only when it keeps every pool and every
 start the current default validly serves; otherwise it is held with the typed reason
 `narrower_than_serving_default` (logged at load, listed by `pnpm assessment:bank:inventory`) and
-the older default keeps serving. `AIVO_BASELINE_BANK_ACCEPT_NARROWER=baseline-core@<version>` is the
-one explicit way to accept a deliberate narrowing; it is unset everywhere.
+the older default keeps serving. `AIVO_BASELINE_BANK_ACCEPT_NARROWER=baseline-core@<version>;approval=<ref>`
+is the one explicit way to accept a deliberate narrowing (`39cb0310`); entries without an approval
+reference are refused and audited (`audit_events`: `BASELINE_NARROWER_BANK_REFUSED` /
+`BASELINE_NARROWER_BANK_ACCEPTED`). The variable is unset everywhere.
 
 A session never follows the default after it starts: it rebuilds the version it pinned
 (`sessionSnapshotParams`, `baseline-bank-provider.ts`).

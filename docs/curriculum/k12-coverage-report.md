@@ -23,7 +23,7 @@ Item coverage uses the v3 reviewed bank (provenance ai_drafted; reviewer owner-a
 
 Instruction binding: template 15 · pack_bound 675 · template_and_pack 8 · none 3754. PreK entries served only through K-group content (not credited): 0.
 
-Reconciliation with the K12-5 objective-depth ledger (same entries, its own unit — never interchanged): complete 683, loop_bound 0, partial_loop 132, mapping_only 3613, full_gap 0.
+Reconciliation with the K12-5 objective-depth ledger (same entries, its own unit — never interchanged): complete 683, loop_bound 0, partial_loop 133, mapping_only 3612, full_gap 0.
 
 ## Incomplete entries
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T18:54:41.582Z",
+  "generatedAt": "2026-11-17T03:25:29.401Z",
   "baseline": "0d6c415fefcb36e942820a3bead9b417a45dda72",
   "layer": "tutor-svc runtime content binding only: coverageMatrix status + the seeded/starter pack the band-tier resolver (exact -> band group -> starter) serves. Not item-bank, scoring, renderer or qualification coverage.",
   "rows": [
@@ -45,7 +45,7 @@
       "servingPackId": "math-1-fall-2026@2.1.0",
       "servingPackBand": "1",
       "servingPackSubject": "math",
-      "activities": 50,
+      "activities": 62,
       "agentPedagogyPack": true
     },
     {
@@ -60,7 +60,7 @@
       "servingPackId": "math-2-fall-2026@2.1.0",
       "servingPackBand": "2",
       "servingPackSubject": "math",
-      "activities": 62,
+      "activities": 70,
       "agentPedagogyPack": true
     },
     {
@@ -689,7 +689,7 @@
       "servingPackId": "social-studies-1-fall-2026@1.0.0",
       "servingPackBand": "1",
       "servingPackSubject": "social_studies",
-      "activities": 31,
+      "activities": 33,
       "agentPedagogyPack": true
     },
     {

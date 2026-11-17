@@ -34,7 +34,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -130,8 +130,8 @@
        "skillId": "c3.depth.1.Eco.1",
        "evidenceChannel": "independent",
        "activityRefs": [
-        "ss1-eco-independent-01",
-        "ss1-eco-independent-02"
+        "ss1-eco-independent-03",
+        "ss1-eco-independent-01"
        ],
        "responseMethodOptions": [
         "selection"
@@ -188,7 +188,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -279,8 +279,8 @@
         "skillId": "c3.depth.1.Eco.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-eco-independent-01",
-         "ss1-eco-independent-02"
+         "ss1-eco-independent-03",
+         "ss1-eco-independent-01"
         ],
         "responseMethodOptions": [
          "selection",
@@ -339,7 +339,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -430,8 +430,8 @@
         "skillId": "c3.depth.1.Eco.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-eco-independent-01",
-         "ss1-eco-independent-02"
+         "ss1-eco-independent-03",
+         "ss1-eco-independent-01"
         ],
         "responseMethodOptions": [
          "selection",
@@ -490,7 +490,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -581,8 +581,8 @@
         "skillId": "c3.depth.1.Eco.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-eco-independent-01",
-         "ss1-eco-independent-02"
+         "ss1-eco-independent-03",
+         "ss1-eco-independent-01"
         ],
         "responseMethodOptions": [
          "selection",
@@ -678,7 +678,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -831,7 +831,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -980,7 +980,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1129,7 +1129,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1315,7 +1315,7 @@
       "id": "social-studies-1-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "1",
-      "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+      "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
       "source": "default:social-studies-1-fall-2026",
       "draftContent": false
      },
@@ -1411,8 +1411,8 @@
        "skillId": "c3.depth.1.His.1",
        "evidenceChannel": "independent",
        "activityRefs": [
-        "ss1-his-independent-01",
-        "ss1-his-independent-02"
+        "ss1-his-independent-03",
+        "ss1-his-independent-01"
        ],
        "responseMethodOptions": [
         "selection"
@@ -1469,7 +1469,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1560,8 +1560,8 @@
         "skillId": "c3.depth.1.His.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-his-independent-01",
-         "ss1-his-independent-02"
+         "ss1-his-independent-03",
+         "ss1-his-independent-01"
         ],
         "responseMethodOptions": [
          "selection",
@@ -1621,7 +1621,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1712,8 +1712,8 @@
         "skillId": "c3.depth.1.His.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-his-independent-01",
-         "ss1-his-independent-02"
+         "ss1-his-independent-03",
+         "ss1-his-independent-01"
         ],
         "responseMethodOptions": [
          "selection",
@@ -1773,7 +1773,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -1864,8 +1864,8 @@
         "skillId": "c3.depth.1.His.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-his-independent-01",
-         "ss1-his-independent-02"
+         "ss1-his-independent-03",
+         "ss1-his-independent-01"
         ],
         "responseMethodOptions": [
          "selection",
@@ -1932,7 +1932,7 @@
          "id": "social-studies-2-fall-2026",
          "version": "1.0.0",
          "gradeLabel": "2",
-         "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+         "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
          "source": "default:social-studies-2-fall-2026",
          "draftContent": false
         },
@@ -2124,7 +2124,7 @@
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
       "source": "default:social-studies-2-fall-2026",
       "draftContent": false
      },
@@ -2280,7 +2280,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2434,7 +2434,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2588,7 +2588,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -2782,7 +2782,7 @@
       "id": "social-studies-2-fall-2026",
       "version": "1.0.0",
       "gradeLabel": "2",
-      "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+      "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
       "source": "default:social-studies-2-fall-2026",
       "draftContent": false
      },
@@ -2938,7 +2938,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -3090,7 +3090,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -3242,7 +3242,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },
@@ -3398,7 +3398,7 @@
        "id": "social-studies-1-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "1",
-       "contentDigest": "7a31645efd7a6703f8850d8730428e199e05b3e462654801b5a33f3ec450e725",
+       "contentDigest": "b27362d4d64baa3a7d2d186421f7efc88afb71c1fbf72e75c654f3ce275cd281",
        "source": "default:social-studies-1-fall-2026",
        "draftContent": false
       },
@@ -3515,8 +3515,8 @@
         "skillId": "c3.depth.1.His.1",
         "evidenceChannel": "independent",
         "activityRefs": [
-         "ss1-his-independent-01",
-         "ss1-his-independent-02"
+         "ss1-his-independent-03",
+         "ss1-his-independent-01"
         ],
         "responseMethodOptions": [
          "selection"
@@ -3572,7 +3572,7 @@
        "id": "social-studies-2-fall-2026",
        "version": "1.0.0",
        "gradeLabel": "2",
-       "contentDigest": "d85a392abb9872cd0997c50628ee63a16ff5e90581c6ef5d30af4ba3ae19f791",
+       "contentDigest": "f5c3a62c996e488b9221e7ddd401eef81ec01406e6ee6eed7bfcaa31fe0cd4e9",
        "source": "default:social-studies-2-fall-2026",
        "draftContent": false
       },

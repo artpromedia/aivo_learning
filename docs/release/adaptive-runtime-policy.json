@@ -688,7 +688,7 @@
   {
    "flag": "AIVO_BASELINE_BANK_ACCEPT_NARROWER",
    "service": "assessment-svc",
-   "effect": "names one baseline-core version that may become the default although it covers fewer scopes than the version it replaces",
+   "effect": "names a baseline-core version with an approval reference (<bankId>@<version>;approval=<ref>) that may become the default although it covers fewer scopes; entries without an approval reference are refused and audited",
    "production": {
     "value": "unset (a narrower bank version is held)",
     "source": "code_default",

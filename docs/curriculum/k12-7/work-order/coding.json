@@ -1855,7 +1855,7 @@
      {
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "csta.depth.1.ap.11",
@@ -1894,6 +1894,7 @@
     ],
     "declaredLevelsNotBound": [],
     "responseModes": [
+     "drawing",
      "gesture",
      "manipulation",
      "pointing",
@@ -1901,6 +1902,7 @@
     ],
     "activityTypes": [
      "drag_drop",
+     "draw",
      "match",
      "multiple_choice",
      "narration"
@@ -1976,7 +1978,7 @@
      {
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "csta.depth.1.ap.12",
@@ -2015,6 +2017,7 @@
     ],
     "declaredLevelsNotBound": [],
     "responseModes": [
+     "drawing",
      "gesture",
      "manipulation",
      "pointing",
@@ -2095,7 +2098,7 @@
      {
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "gradeLabel": "2",
       "exactGrade": false,
       "skillId": "csta.depth.2.ap.13",
@@ -2339,7 +2342,7 @@
      {
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "gradeLabel": "2",
       "exactGrade": false,
       "skillId": "csta.depth.2.ap.15",
@@ -2855,7 +2858,7 @@
      {
       "id": "coding-1-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "bfb2f2ddca7f93dd7dda38eee570756fd0332bde5dd077eea7080363bf7667f9",
+      "contentDigest": "3bccafec2949961b2e8e1d8d886c4ac94a63facea71672af3b7a63d8a67abcf2",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "csta.depth.1.da.05",
@@ -2895,6 +2898,7 @@
     "declaredLevelsNotBound": [],
     "responseModes": [
      "aac_symbol",
+     "drawing",
      "eye_gaze",
      "gesture",
      "manipulation",
@@ -3612,7 +3616,7 @@
      {
       "id": "coding-2-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "cba7ff5caf97f216c3939264f8d85d07492259068a97997d6fab1cce1b2a893f",
+      "contentDigest": "3f469588f3aae07a24b418ea840ab5919b6564175a7e49580b483397a2fb595b",
       "gradeLabel": "2",
       "exactGrade": false,
       "skillId": "csta.depth.2.ni.04",
@@ -3657,6 +3661,7 @@
      "selection"
     ],
     "activityTypes": [
+     "drag_drop",
      "match",
      "multiple_choice",
      "narration"
