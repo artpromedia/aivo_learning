@@ -148,6 +148,16 @@ describe("delivery status is computed from evidence, one per row", () => {
     assert.equal(d.delivery.paths.find((p) => p.route === "lesson_shell_prepare").evidenceUnderCommittedPolicy, "scored_unqualified_practice");
   });
 
+  test("a lesson bound by graph skill id is found even when the ledger, which matches by display code, lists none", () => {
+    const c = ctx({
+      templatesById: new Map([["nova.comparing-fractions.v1", { id: "nova.comparing-fractions.v1", tutor: "nova", version: 1, gradeBand: "3", evidenceRole: "graph", teachingProgram: null, scoredSteps: 6, checks: 1 }]]),
+      templatesBySkill: new Map([[SKILL, ["nova.comparing-fractions.v1"]]]),
+    });
+    const d = deliveryFor(row(), depth({ templates: [] }), c);
+    assert.equal(d.status, "scored_teaching_unqualified");
+    assert.deepEqual(d.delivery.paths.find((p) => p.route === "lesson_shell_prepare").inventory.map((i) => i.id), ["nova.comparing-fractions.v1"]);
+  });
+
   test("a kindergarten objective whose loop is in a grade-1 pack is in inventory and not eligible on the kindergarten route", () => {
     const later = depth({ classification: "complete", missing: [], teaching: { boundPackLoops: [loop({ packGradeBand: "1" })], draftPhases: [] } });
     const k = deliveryFor(row({ grade: "K" }), later, ctx()).delivery.paths.find((p) => p.route === "k_lesson_session");

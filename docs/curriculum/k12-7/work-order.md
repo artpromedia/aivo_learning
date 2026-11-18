@@ -140,12 +140,12 @@ is never an executed journey: none is recorded for any objective.
 | Status | Objectives | Meaning |
 |---|---|---|
 | Qualified scored teaching | 0 | A reviewed scored loop is bound, an assessment item is accepted for the objective and the serving cell is supported |
-| Scored teaching, not yet qualified | 491 | A reviewed-of-record path with keyed scoring is bound; each row lists the qualification it still owes |
+| Scored teaching, not yet qualified | 495 | A reviewed-of-record path with keyed scoring is bound; each row lists the qualification it still owes |
 | Observed or rubric-based | 206 | Evidence is an adult observation (Pre-K) or a rubric judgement, by design |
 | Review pending | 3 | Content is authored and waits for a human review decision; disabled or practice only until then |
-| Policy-held | 1 | Content exists and a committed policy keeps it from serving |
+| Policy-held | 0 | Content exists and a committed policy keeps it from serving |
 | Unscored practice | 62 | Only practice that records nothing reaches the skill, by design of that practice |
-| Missing content | 3665 | Nothing teaches the skill, or teaching exists and is not bound at the grade |
+| Missing content | 3662 | Nothing teaches the skill, or teaching exists and is not bound at the grade |
 
 ### Status by subject
 
@@ -157,10 +157,10 @@ is never an executed journey: none is recorded for any objective.
 | executive-function | 0 | 25 | 14 | 0 | 0 | 0 | 157 | 196 |
 | geography | 0 | 23 | 18 | 0 | 0 | 7 | 204 | 252 |
 | life | 0 | 22 | 13 | 0 | 0 | 0 | 257 | 292 |
-| math | 0 | 62 | 16 | 2 | 1 | 21 | 447 | 549 |
+| math | 0 | 65 | 16 | 2 | 0 | 21 | 445 | 549 |
 | music | 0 | 23 | 12 | 0 | 0 | 7 | 192 | 234 |
 | physical-education | 0 | 21 | 9 | 0 | 0 | 1 | 177 | 208 |
-| reading | 0 | 68 | 15 | 1 | 0 | 0 | 313 | 397 |
+| reading | 0 | 69 | 15 | 1 | 0 | 0 | 312 | 397 |
 | science | 0 | 27 | 13 | 0 | 0 | 6 | 211 | 257 |
 | social | 0 | 16 | 15 | 0 | 0 | 4 | 175 | 210 |
 | social-studies | 0 | 83 | 13 | 0 | 0 | 1 | 386 | 483 |
@@ -174,9 +174,9 @@ is never an executed journey: none is recorded for any objective.
 |---|---|---|---|---|---|---|---|---|
 | PreK | 0 | 0 | 206 | 0 | 0 | 0 | 0 | 206 |
 | K-2 | 0 | 389 | 0 | 1 | 0 | 26 | 510 | 926 |
-| 3-5 | 0 | 53 | 0 | 2 | 1 | 18 | 982 | 1056 |
-| 6-8 | 0 | 8 | 0 | 0 | 0 | 13 | 1009 | 1030 |
-| 9-12 | 0 | 41 | 0 | 0 | 0 | 5 | 1164 | 1210 |
+| 3-5 | 0 | 55 | 0 | 2 | 0 | 18 | 981 | 1056 |
+| 6-8 | 0 | 9 | 0 | 0 | 0 | 13 | 1008 | 1030 |
+| 9-12 | 0 | 42 | 0 | 0 | 0 | 5 | 1163 | 1210 |
 
 ## Inventory, eligible to serve, served, evidence
 
@@ -190,9 +190,9 @@ Executed journey: a learner journey on a supported client.
 | Pre-K adult observation | 206 | 206 | 0 | 0 |
 | Kindergarten lesson route | 353 | 341 | 11 | 0 |
 | Tutor planner | 683 | 683 | 18 | 0 |
-| Lesson shell | 150 | 149 | 26 | 0 |
+| Lesson shell | 157 | 157 | 26 | 0 |
 
-Objectives with a planner audit (a static run of the real resolver and planner, not a route run): 47.
+Objectives with a planner audit (a static run of the real resolver and planner, not a route run): 59.
 Objectives with a fresh form held in reserve for a delayed check: 3.
 
 The tutor planner and the lesson shell select different material. The planner binds content packs; the lesson
@@ -223,10 +223,10 @@ missing coverage.
 | executive-function | 14/14 | 14/14 | 14/0 | 14/0 | 14/1 | 14/1 | 14/1 | 14/2 | 14/1 | 14/1 | 14/1 | 14/1 | 14/1 | 14/1 |
 | geography | 18/18 | 18/18 | 18/0 | 18/0 | 18/0 | 18/0 | 18/1 | 18/0 | 18/0 | 18/0 | 18/1 | 18/1 | 18/1 | 18/1 |
 | life | 13/13 | 19/19 | 21/0 | 21/0 | 21/1 | 21/1 | 21/1 | 21/0 | 21/0 | 21/0 | 21/0 | 21/0 | 25/0 | 25/0 |
-| math | 16/16 | 25/25 | 24/6 | 28/5 | 37/6 | 37/8 | 40/4 | 47/2 | 43/0 | 36/0 | 192/6 | B 8 | 12/0 | 12/0 |
+| math | 16/16 | 25/25 | 24/6 | 28/5 | 37/7 | 37/8 | 40/4 | 47/3 | 43/0 | 36/0 | 192/7 | B 8 | 12/0 | 12/0 |
 | music | 12/12 | 16/16 | 17/0 | 18/0 | 21/1 | 21/1 | 21/1 | 19/0 | 18/0 | 15/0 | 14/1 | 14/1 | 14/1 | 14/1 |
 | physical-education | 9/9 | 16/16 | 16/0 | 15/0 | 17/1 | 16/0 | 16/0 | 16/0 | 16/0 | 15/0 | 14/1 | 14/1 | 14/1 | 14/1 |
-| reading | 15/15 | 45/45 | 48/7 | 40/7 | 38/1 | 34/1 | 34/2 | 29/1 | 29/0 | 29/0 | 28/2 | B 3 | 28/2 | B 2 |
+| reading | 15/15 | 45/45 | 48/7 | 40/7 | 38/2 | 34/1 | 34/2 | 29/1 | 29/0 | 29/0 | 28/2 | B 3 | 28/2 | B 2 |
 | science | 13/13 | 17/17 | 13/0 | 15/1 | 22/2 | 18/1 | 17/2 | 63/0 | 4/0 | 4/0 | 71/4 | B 5 | B 5 | B 3 |
 | social | 15/15 | 15/15 | 15/1 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 |
 | social-studies | 13/13 | 80/80 | 14/0 | 14/0 | 87/1 | 15/0 | 14/0 | 87/0 | 14/0 | 14/0 | 89/2 | 14/0 | 14/0 | 14/0 |
@@ -250,7 +250,7 @@ recorded here, because none has been made.
 | coding | 8 | band sequence | 23 | 2 | missing content 2 |
 | coding | 10 | band sequence | 30 | 1 | scored teaching, not yet qualified 1 |
 | coding | 12 | band sequence | 58 | 1 | missing content 1 |
-| math | 10 | band sequence | 192 | 8 | scored teaching, not yet qualified 1; missing content 7 |
+| math | 10 | band sequence | 192 | 8 | scored teaching, not yet qualified 2; missing content 6 |
 | reading | 10 | band sequence | 56 | 3 | scored teaching, not yet qualified 1; missing content 2 |
 | reading | 12 | band sequence | 56 | 2 | scored teaching, not yet qualified 1; missing content 1 |
 | science | 10 | band sequence | 71 | 5 | scored teaching, not yet qualified 1; missing content 4 |
@@ -277,7 +277,7 @@ Each row's `work` names what is owed for that exact objective. An objective can 
 
 | Kind | Objectives | What it is |
 |---|---|---|
-| Content | 3776 | Author a teaching loop, complete a partial loop, add level variants, or replace an unscored practice with a scored lesson |
-| Review | 494 | A human decision: a content review, or the two reads each assessment item needs |
-| Runtime | 2 | Bind existing teaching at the grade, or change a policy that holds reviewed content |
-| Device | 697 | An executed learner journey on a supported client |
+| Content | 3773 | Author a teaching loop, complete a partial loop, add level variants, or replace an unscored practice with a scored lesson |
+| Review | 498 | A human decision: a content review, or the two reads each assessment item needs |
+| Runtime | 1 | Bind existing teaching at the grade, or change a policy that holds reviewed content |
+| Device | 701 | An executed learner journey on a supported client |

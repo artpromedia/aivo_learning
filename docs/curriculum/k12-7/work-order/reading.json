@@ -3009,7 +3009,12 @@
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-sage.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {
@@ -8603,6 +8608,31 @@
        "single_word",
        "verbal"
       ]
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "authored_lesson",
+        "id": "sage.all-tutors.v1",
+        "version": 1,
+        "gradeBand": "K-2",
+        "evidenceRole": "graph",
+        "scoredSteps": 3,
+        "checks": 1,
+        "reviewOfRecord": null
+       }
+      ],
+      "eligibleToServe": true,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
+      "responseMethods": []
      }
     ],
     "served": {
@@ -30809,6 +30839,31 @@
        "pointing",
        "selection"
       ]
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "authored_lesson",
+        "id": "sage.words-and-their-meanings.v1",
+        "version": 1,
+        "gradeBand": "3",
+        "evidenceRole": "graph",
+        "scoredSteps": 5,
+        "checks": 1,
+        "reviewOfRecord": null
+       }
+      ],
+      "eligibleToServe": true,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
+      "responseMethods": []
      }
     ],
     "served": {
@@ -31475,6 +31530,31 @@
       "evidenceUnderCommittedPolicy": "none",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": []
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "authored_lesson",
+        "id": "sage.reading-for-meaning.v1",
+        "version": 1,
+        "gradeBand": "3",
+        "evidenceRole": "graph",
+        "scoredSteps": 5,
+        "checks": 1,
+        "reviewOfRecord": null
+       }
+      ],
+      "eligibleToServe": true,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
+      "responseMethods": []
      }
     ],
     "served": {
@@ -31489,8 +31569,8 @@
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "an authored lesson-shell lesson binds the skill and records graph evidence; still owed: a content review of record for the lesson; no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
     "status": "not_applicable",
     "levelsNotBound": [],
@@ -31498,8 +31578,12 @@
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -55989,7 +56073,12 @@
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-sage.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {

@@ -46,12 +46,12 @@
   "joined": true,
   "byStatus": {
    "qualified_scored_teaching": 0,
-   "scored_teaching_unqualified": 491,
+   "scored_teaching_unqualified": 495,
    "observed_or_rubric": 206,
    "review_pending": 3,
-   "policy_held": 1,
+   "policy_held": 0,
    "unscored_practice": 62,
-   "missing_content": 3665
+   "missing_content": 3662
   },
   "byAccess": {
    "all_declared_levels_bound": 648,
@@ -78,19 +78,19 @@
     "executedJourneys": 0
    },
    "lesson_shell_prepare": {
-    "inInventory": 150,
-    "eligibleToServe": 149,
+    "inInventory": 157,
+    "eligibleToServe": 157,
     "withLocalRouteReceipt": 26,
     "executedJourneys": 0
    }
   },
-  "withPlannerAudit": 47,
+  "withPlannerAudit": 59,
   "withDelayedForm": 3,
   "workByType": {
-   "content": 3776,
-   "review": 494,
-   "runtime": 2,
-   "device": 697
+   "content": 3773,
+   "review": 498,
+   "runtime": 1,
+   "device": 701
   },
   "studioPracticeWrappers": {
    "ownerAttested": 126,
@@ -4861,10 +4861,10 @@
    "objectivesAnchored": 37,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 6,
+    "scored_teaching_unqualified": 7,
     "observed_or_rubric": 0,
     "review_pending": 2,
-    "policy_held": 1,
+    "policy_held": 0,
     "unscored_practice": 3,
     "missing_content": 25
    },
@@ -4957,12 +4957,12 @@
    "objectivesAnchored": 47,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 2,
+    "scored_teaching_unqualified": 3,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 1,
-    "missing_content": 44
+    "missing_content": 43
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5053,12 +5053,12 @@
    "objectivesAnchored": 192,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 6,
+    "scored_teaching_unqualified": 7,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 5,
-    "missing_content": 181
+    "missing_content": 180
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5105,8 +5105,8 @@
     "bandStandardsCoveringGrade": 192,
     "taughtAtThisGrade": 8,
     "taughtAtThisGradeByStatus": {
-     "scored_teaching_unqualified": 1,
-     "missing_content": 7
+     "scored_teaching_unqualified": 2,
+     "missing_content": 6
     },
     "objectiveIds": [
      "u.math.ccss-m.hsa-apr-b-3",
@@ -6200,12 +6200,12 @@
    "objectivesAnchored": 38,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 1,
+    "scored_teaching_unqualified": 2,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 37
+    "missing_content": 36
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -9694,7 +9694,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 477,
-   "sha256": "7e296c771788ebef28dec1a6bec24b3e2e5b4b4a777277455ebc0736f964a7ce"
+   "sha256": "12c173b226a680d429f765ddf8785d763a627807d87c0927a1ad6c3802884c3e"
   },
   {
    "subject": "music",
@@ -9715,21 +9715,21 @@
    "file": "work-order/reading.json",
    "rows": 397,
    "remaining": 314,
-   "sha256": "e58e3b88562b4224a41f6d82bdaecd7002255cb8ceb9053aa47512e195dafddf"
+   "sha256": "8b7345e4e5d8bce7b536c8a1fe7c1bf4b97113c35b9aa5eb25586007a9347425"
   },
   {
    "subject": "science",
    "file": "work-order/science.json",
    "rows": 257,
    "remaining": 218,
-   "sha256": "1ec90c2bfbf9b0b1cf6c08149e35c1789f57ca4fa8a0306318b9a1b3ad62bcf8"
+   "sha256": "e26369f1f85d14e19dba2d6525ccc2a5eb7065bf5e2ec4374dd17407a9d58202"
   },
   {
    "subject": "social",
    "file": "work-order/social.json",
    "rows": 210,
    "remaining": 181,
-   "sha256": "1e53145c3066c446400a06caee627166a36ce604777dd02591fa1cbdcf1ec001"
+   "sha256": "0895fc3da50a51f1e1ce1628fd77dc05be0fd419f0cc16518f0ad769762e4a9f"
   },
   {
    "subject": "social-studies",
@@ -9757,7 +9757,7 @@
    "file": "work-order/writing.json",
    "rows": 408,
    "remaining": 363,
-   "sha256": "ab498af7f4a422c3bf4e94886a5fb8b19fd8724048ac92fdeba1b72140e62c9a"
+   "sha256": "48aae5b84885f1effe96caaa2a9d1698287105a0f1f8ab48a35c5e877449b68d"
   }
  ]
 }

@@ -64,6 +64,7 @@ export function emptyDeliveryContext() {
   return {
     present: false,
     templatesById: new Map(),
+    templatesBySkill: new Map(),
     studioPracticeBySkill: new Map(),
     scoredLessonsBySkill: new Map(),
     studioPracticeReview: { attested: null, attestedCount: 0, pendingKeys: [] },
@@ -124,6 +125,14 @@ export async function loadDeliveryInputs(repoRoot, knownSkillIds) {
       scoredSteps: t.lesson.steps.filter((s) => ls.isScoredKind(s.kind) && s.kind !== "exit").length,
       checks: t.lesson.steps.filter((s) => s.isCheck).length,
     });
+    // The runtime binds a lesson to an objective by its declared graph skill
+    // ids (`graphSkillIdsMatchSkill`). The objective-depth ledger matches by
+    // the lesson's display code, which misses a lesson whose code is not the
+    // standard's own ("3.NF.d"), so the binding is read here as well.
+    for (const id of t.graphSkillIds ?? []) {
+      const key = normalizeSkillId(id);
+      ctx.templatesBySkill.set(key, [...(ctx.templatesBySkill.get(key) ?? []), t.id]);
+    }
   }
   for (const entry of ls.STUDIO_PRACTICE_MANIFEST) {
     const key = normalizeSkillId(entry.skillId);
@@ -284,7 +293,8 @@ export function deliveryFor(row, d, ctx) {
   }
 
   // ── Lesson shell ─────────────────────────────────────────────────────
-  const authored = [...new Set(d.templates ?? [])].map((id) => ctx.templatesById.get(id) ?? { id, tutor: row.tutor, version: null, gradeBand: null, evidenceRole: "graph", teachingProgram: null, scoredSteps: null, checks: null });
+  const authoredIds = [...new Set([...(d.templates ?? []), ...skillIds.flatMap((id) => ctx.templatesBySkill.get(id) ?? [])])].sort();
+  const authored = authoredIds.map((id) => ctx.templatesById.get(id) ?? { id, tutor: row.tutor, version: null, gradeBand: null, evidenceRole: "graph", teachingProgram: null, scoredSteps: null, checks: null });
   const practice = skillIds.flatMap((id) => ctx.studioPracticeBySkill.get(id) ?? []);
   const scored = skillIds.flatMap((id) => ctx.scoredLessonsBySkill.get(id) ?? []);
   if (authored.length || practice.length || scored.length) {

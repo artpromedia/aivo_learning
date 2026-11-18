@@ -901,7 +901,12 @@
        "evidenceClass": "ci-local-synthetic"
       }
      ],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-nova.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {
@@ -3905,12 +3910,42 @@
        "single_word",
        "verbal"
       ]
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "authored_lesson",
+        "id": "nova.all-tutors.v1",
+        "version": 1,
+        "gradeBand": "K-2",
+        "evidenceRole": "graph",
+        "scoredSteps": 3,
+        "checks": 1,
+        "reviewOfRecord": null
+       }
+      ],
+      "eligibleToServe": true,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
+      "responseMethods": []
      }
     ],
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-nova.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {
@@ -20436,6 +20471,26 @@
       "route": "lesson_shell_prepare",
       "inventory": [
        {
+        "kind": "authored_lesson",
+        "id": "nova.comparing-fractions.v1",
+        "version": 1,
+        "gradeBand": "3",
+        "evidenceRole": "graph",
+        "scoredSteps": 6,
+        "checks": 2,
+        "reviewOfRecord": null
+       },
+       {
+        "kind": "authored_lesson",
+        "id": "nova.fractions-number-line.v1",
+        "version": 1,
+        "gradeBand": "3",
+        "evidenceRole": "graph",
+        "scoredSteps": 4,
+        "checks": 1,
+        "reviewOfRecord": null
+       },
+       {
         "kind": "teaching_program_lesson",
         "id": "nova.unit-fractions.v1",
         "version": 1,
@@ -20449,15 +20504,15 @@
         "reviewOfRecord": null
        }
       ],
-      "eligibleToServe": false,
+      "eligibleToServe": true,
       "gate": [
        "AIVO_LESSON_SCRIPT_MODE = authored_only",
        "instruction-contract enforcement = record",
        "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
       ],
-      "heldBy": "the teaching-program gate is off in the committed configuration",
-      "evidenceUnderCommittedPolicy": "none",
-      "evidenceNote": "a studio practice lesson records no skill-graph evidence and moves no level",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
       "responseMethods": []
      }
     ],
@@ -20479,8 +20534,8 @@
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "policy_held",
-   "statusReason": "the only lesson for the skill is a teaching program whose rollout gate is off in the committed configuration",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "an authored lesson-shell lesson binds the skill and records graph evidence; still owed: a content review of record for the lesson; no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
     "status": "not_applicable",
     "levelsNotBound": [],
@@ -20492,8 +20547,12 @@
      "reason": "teaching exists (template only) but no runtime-bound pack at grade 3 carries the skill"
     },
     {
-     "type": "runtime",
-     "reason": "the only lesson for the skill is a teaching program whose rollout gate is off in the committed configuration"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -28599,6 +28658,31 @@
        "pointing",
        "selection"
       ]
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "authored_lesson",
+        "id": "nova.coordinate-plane.v1",
+        "version": 1,
+        "gradeBand": "6",
+        "evidenceRole": "graph",
+        "scoredSteps": 4,
+        "checks": 1,
+        "reviewOfRecord": null
+       }
+      ],
+      "eligibleToServe": true,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
+      "responseMethods": []
      }
     ],
     "served": {
@@ -35013,6 +35097,31 @@
       "evidenceUnderCommittedPolicy": "none",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": []
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "authored_lesson",
+        "id": "nova.balance-equations.v1",
+        "version": 1,
+        "gradeBand": "6",
+        "evidenceRole": "graph",
+        "scoredSteps": 4,
+        "checks": 1,
+        "reviewOfRecord": null
+       }
+      ],
+      "eligibleToServe": true,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
+      "responseMethods": []
      }
     ],
     "served": {
@@ -35063,8 +35172,8 @@
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "an authored lesson-shell lesson binds the skill and records graph evidence; still owed: a content review of record for the lesson; no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
     "status": "not_applicable",
     "levelsNotBound": [],
@@ -35072,8 +35181,12 @@
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -56011,6 +56124,31 @@
       "evidenceUnderCommittedPolicy": "none",
       "evidenceNote": "0 v3 assessment items are accepted for import, so lesson evidence is not yet backed by an accepted assessment item",
       "responseMethods": []
+     },
+     {
+      "route": "lesson_shell_prepare",
+      "inventory": [
+       {
+        "kind": "authored_lesson",
+        "id": "nova.linear-functions.v1",
+        "version": 1,
+        "gradeBand": "9-12",
+        "evidenceRole": "graph",
+        "scoredSteps": 4,
+        "checks": 1,
+        "reviewOfRecord": null
+       }
+      ],
+      "eligibleToServe": true,
+      "gate": [
+       "AIVO_LESSON_SCRIPT_MODE = authored_only",
+       "instruction-contract enforcement = record",
+       "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
+      ],
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "scored_unqualified_practice",
+      "evidenceNote": "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`",
+      "responseMethods": []
      }
     ],
     "served": {
@@ -56036,8 +56174,8 @@
     "delayedFormAvailable": false,
     "assessmentItemsAcceptedForImport": 0
    },
-   "status": "missing_content",
-   "statusReason": "reviewed teaching activities for the covering skill (no pack, no template)",
+   "status": "scored_teaching_unqualified",
+   "statusReason": "an authored lesson-shell lesson binds the skill and records graph evidence; still owed: a content review of record for the lesson; no assessment item is accepted for import for the objective; no serving coverage cell is `supported` for the subject and grade; no executed learner journey is recorded",
    "access": {
     "status": "not_applicable",
     "levelsNotBound": [],
@@ -56045,8 +56183,12 @@
    },
    "work": [
     {
-     "type": "content",
-     "reason": "reviewed teaching activities for the covering skill (no pack, no template)"
+     "type": "review",
+     "reason": "subject-specialist and assessment-reviewer reads of the objective's v3 items (0 accepted)"
+    },
+    {
+     "type": "device",
+     "reason": "an executed learner journey on a supported client; none is recorded"
     }
    ]
   },
@@ -60275,7 +60417,12 @@
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-nova.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {
@@ -60633,7 +60780,12 @@
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-nova.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {
@@ -60850,7 +61002,12 @@
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-nova.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {

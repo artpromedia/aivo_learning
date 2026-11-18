@@ -78,6 +78,29 @@ export const SEQUENCES = [
     tutor: "sage",
     skills: ["ccss-writing.1.L.2a", "ccss-writing.1.L.2b", "ccss-writing.1.W.1", "ccss-writing.1.W.5.topic-focus", "ccss-writing.2.W.1.reasons-closure", "ccss-writing.2.L.2a"],
   },
+  // Band exemplar objectives of the learner-experience release. These are
+  // NOT teaching sequences: each list is the exemplar objectives one tutor
+  // owns across bands, audited through the same resolver and planner so the
+  // record shows what the tutor planner composes for each, or that it
+  // composes nothing.
+  {
+    id: "band-exemplars-sage",
+    title: "Band exemplar objectives, Sage: Pre-K find named pictures; high-school textual evidence and argument writing",
+    tutor: "sage",
+    skills: ["aivo.reading.prek.find-named-pictures", "ccss-ela.RL.9-10.1", "ccss-writing.9.W.1"],
+  },
+  {
+    id: "band-exemplars-nova",
+    title: "Band exemplar objectives, Nova: Pre-K subitize to three; kindergarten count to 100; high-school linear versus exponential models",
+    tutor: "nova",
+    skills: ["aivo.math.prek.subitize-to-three", "ccss-math.K.CC.A.1", "ccss-math.HSF.LE.A.1"],
+  },
+  {
+    id: "band-exemplars-spark",
+    title: "Band exemplar objectives, Spark: Grade 5 mixing investigation; high-school force, mass and acceleration",
+    tutor: "spark",
+    skills: ["ngss.5-PS1-4", "ngss.HS-PS2-1"],
+  },
 ];
 
 async function importFrom(rel) {

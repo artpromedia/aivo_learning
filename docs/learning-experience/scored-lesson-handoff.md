@@ -1,0 +1,205 @@
+# scored-lesson/v1: handoff to backend, frontend and integration
+
+Two objective-bound scored lessons exist on the branch. This file says what each owner receives and what is
+still owed. It records what was built and run; where something was not run it says so.
+
+| Lesson | Skill | Grade | Review key and version | Content digest |
+|---|---|---|---|---|
+| `sage.self-correct-with-context.v1` | `ccss-ela.1.RF.4c` | 1 | `sage.self-correct-with-context` v1 | `ed6f94f4740ea9585716ec27a1e04a0db57cc384d0e1248282e19e32ab6b86f6` |
+| `nova.equivalent-fractions.v1` | `ccss-math.3.NF.A.3a` | 3 | `nova.equivalent-fractions` v1 | `be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846` |
+
+The digests are computed by the review registry and printed in `content-review-packet.md` (items 36 and 37).
+The packet check fails when a lesson changes, so a reviewer is never handed stale wording.
+
+**State.** Neither lesson has a recorded human review. `AIVO_FEATURE_SCORED_LESSONS` is `false` in both flag
+ConfigMaps, so neither is served: each skill keeps its studio practice lesson, exactly as before. With the flag
+on for a tenant the lesson is served as practice only until both reviewer groups approve the current digest.
+
+## 1. Backend
+
+### 1.1 What a definition carries
+
+`packages/lesson-shell/src/scored-lessons/`: `forms.ts` (the contract), `validate.ts` (the completeness gate),
+`registry.ts`, `review.ts` (the reviewer copy), and one file per lesson.
+
+| Field | Content |
+|---|---|
+| `targetSkillId`, `standardCode`, `gradeBand`, `locale` | The one graph skill the lesson credits, in the graph's spelling |
+| `goal` | The learner's goal (the graph's own "I can" statement) and the skill's evidence statements |
+| `template` | An ordinary `LessonTemplate` with `scoredLesson: { key, version }`. Not in `getAllTemplates()` or any rotation |
+| `forms[]` | One record per scored item: `formId` (its own root item id), `role`, `construct`, `evidenceStatement`, `family`, `parameters`, `context`, `stimulusFingerprint`, `scoring { rule, description, acceptableVariants }`, `disclosure` |
+| `reserve.recheck[]`, `reserve.delayed[]` | Stored steps that are never in the lesson script |
+| `misconceptions[]` | Id, what the learner appears to be doing, and the next action |
+| `aids` | `preserveIndependence[]` and `changeEvidence[]`, each with its effect |
+| `responseMethods` | `supported[]` and `notSupported[]` with the reason for each |
+
+Form roles: `guided`, `guided_reteach`, `practice`, `independent`, `transfer`, `recheck`, `delayed`.
+
+### 1.2 Forms and scoring
+
+| Lesson | Form | Role | Item family | Scoring rule |
+|---|---|---|---|---|
+| Sage | `sc-guided` | guided | `read.fix-the-miscue.one-sentence` | keyed choice "sand" |
+| Sage | `sc-fresh-lamp~reteach-followup` | guided_reteach | same | keyed choice "lamp" |
+| Sage | `sc-prove` | practice | `read.find-the-clue.one-sentence` | keyed choice "on her head" |
+| Sage | `sc-check` | independent | `read.fix-the-miscue.one-sentence` | keyed choice "cup" |
+| Sage | `sc-transfer` | transfer | `read.fix-the-miscue.clue-in-another-sentence` | keyed choice "shade" |
+| Sage | `sc-recheck-bike` | recheck | `read.fix-the-miscue.one-sentence` | keyed choice "bike" |
+| Sage | `sc-delayed-cake` | delayed | `read.fix-the-miscue.one-sentence` | keyed choice "cake" |
+| Nova | `ef-guided` | guided | `nf3a.find-equal-point.line-cut-finer` | tick 2 of 6 (1/3) |
+| Nova | `ef-fresh-strips~reteach-followup` | guided_reteach | `nf3a.equal-amount.two-strips` | keyed choice 2/8 |
+| Nova | `ef-wholes` | practice | `nf3a.same-size-wholes` | keyed statement |
+| Nova | `ef-size` | practice | `nf3a.judge-pair-by-size` | keyed statement |
+| Nova | `ef-check` | independent | `nf3a.find-equal-point.line-cut-finer` | tick 6 of 8 (3/4) |
+| Nova | `ef-transfer` | transfer | `nf3a.find-equal-point.measured-object` | tick 4 of 6 (2/3) |
+| Nova | `ef-recheck-half-on-eighths` | recheck | `nf3a.find-equal-point.line-cut-finer` | tick 4 of 8 (1/2) |
+| Nova | `ef-delayed-half-on-sixths` | delayed | `nf3a.find-equal-point.line-cut-finer` | tick 3 of 6 (1/2) |
+
+Every rule is deterministic and server-side: the stored step's keyed choice, or the scene's `count` rule. No
+rubric and no model scores anything. No form has an acceptable variant: only the key counts. Keys, the reply to
+each wrong answer, the reteach branch and the reserve forms never leave the server before an answer.
+
+### 1.3 Runtime rules added (all additive)
+
+| Rule | Where | Effect |
+|---|---|---|
+| Review gate | `services/learning-svc/src/services/scored-lesson-serve.ts`, read in prepare | `evidenceRole` is `graph` only when every required reviewer group has approved the current digest and no reviewer's latest decision asks for changes. Otherwise `practice_only`. An unreadable review table is `practice_only` |
+| Serve receipt | `quality_gate_result.scoredLesson` | `{ version: "scored-lesson-serve/v1", key, contentVersion, contentDigest, reviewStatus, missingGroups, changesRequested, evidenceRole, heldReason }` |
+| Selection | `selectLesson({ scoredLessons })` | Gate on: the lesson whose target is the validated objective comes first; a bridge skill's lesson comes ahead of studio practice. Offered once in a row. Gate off: unchanged |
+| Misconception reply | `scoreAnswer` | A wrong choice or tick that names a misconception returns its own reply in `revealHint` and `misconceptionId` on the outcome. The `scaffold_applied` row carries `{ kind: "misconception_reply", misconceptionId }` |
+| Guided practice | answer route, `scoredLessonPracticeFor` | `guided` and `guided_reteach` forms are `practice: "guided"`, reason `teaching_guided_phase` |
+| Return check | answer route, `scoredLessonFreshChecks` | After a failed check the recheck is the reserve form (`<formId>~recheck`), never the failed item |
+| Audio exposure | event route, `read_aloud_requested` | On a step with `readAloudScope: "directions_only"`, `payload.scope` of `stimulus` or `choices` adds the item to `state.adaptive.audioExposedItemIds`. The answer is `practice: "guided"`, reason `target_read_aloud`. No scope, or `directions`, changes nothing |
+
+Evidence ownership: every scored step names the target (`objectiveRole: "target"`, `constructId` = the skill).
+Nothing in either lesson credits another skill.
+
+### 1.4 Fresh-form and exposure rules
+
+1. Each form has its own root item id. The exposure ledger keys on the root, so exposing one form never exposes another.
+2. A fresh form (`guided_reteach`, `independent`, `transfer`, `recheck`, `delayed`) is held to every step that can precede it, the reteach included: none may state its key. The completeness gate checks this with the form's own `disclosure` tokens.
+3. `independent`, `recheck` and `delayed` share one item family. Whether their parameters make them equally hard is the subject reviewer's judgement; the packet shows the parameters beside each form.
+4. A shown answer (solve-together, show-me) exposes the item. A later answer to it is `guided`, `answer_exposed_by_support`, at a quarter of the credit.
+5. Audio of the sentence or choices is its own ledger. The answer was not shown, so credit follows the attempt and the evidence is guided.
+6. A lesson just completed is not selected again next: the skill falls back to the authored rotation or its studio practice lesson.
+
+### 1.5 Owed by backend
+
+| Item | Detail |
+|---|---|
+| Delayed check | `reserve.delayed` exists for both lessons and nothing serves it. `adaptive-domain-view.ts` reports `NextCheck.scheduled: false` and `retentionChecks.tracked: false`; no scheduler exists. Expected read model once built: a `retention` step from `scoredLessonDelayedForms(templateId)`, due `retentionCheckAfterDays` (7) after completion, served only if the form's root is not exposed, scored as an independent check when first-try and unassisted |
+| Planner preference | `authoredLessonPreference` counts only the authored rotation. With the gate on, the generic walk still prefers a skill an authored-rotation lesson teaches, so a new learner's ordinary launch does not reach either lesson (receipts `normal-entry-*`). Threading the gate into the planner and the hub readiness is a runtime decision with hub parity at stake; it was not made here |
+| Web in-process runtime | `apps/web` has its own prepare. The shared `scoreAnswer`, `planContinuation` and selection changes reach it; the review gate, the reserve recheck and the audio rule were added to learning-svc only. Production prepare is learning-svc |
+| Serving qualification | Every serve is `unqualified_practice`: no cell in `ml/evals/coverage/supported-matrix.json` is `supported`. Nothing here changes that, and no gate was relaxed |
+| Migration 0420 | Adds `scored_lesson_forms` to `learning_content_reviews_content_kind_check`. Down migration and rollback export are written; `db:check:down` passes. Not applied to any deployed database |
+
+## 2. Frontend
+
+### 2.1 What is on the wire
+
+The wire lesson is the ordinary `ClientLesson`. Additions a client can read:
+
+| Field | Meaning |
+|---|---|
+| `step.readAloudScope: "directions_only"` | The step's `readAloud` script is the directions. Speak that. If the client offers audio of the sentence or of the choices, send `read_aloud_requested` with `payload.scope` set to `stimulus` or `choices` |
+| `scene.bandActivity.displayDenominator` | Fraction number line only. The fraction to place is `numerator/displayDenominator`; the line is cut into `denominator` parts. Both renderers were changed to show it (`FractionLine.tsx`, `FractionLineNative.tsx`) |
+| `AnswerResponse.revealHint` | Unchanged field. On a first miss it now carries the reply written for that error |
+
+Nothing else changes for a client. A client that ignores both new fields renders the lessons correctly; the
+only loss is that audio of a sentence would not be recorded as exposure.
+
+### 2.2 Learner-safe copy
+
+All copy is in the two definition files and in the packet. Register: grade 1 (Sage) and grade 3 (Nova), short
+sentences, no grade, level or diagnosis named. A wrong answer is answered with what to look at next; the gate
+refuses replies containing words such as "wrong" or "mistake". No `already` list is asserted.
+
+| State | Copy or behaviour |
+|---|---|
+| Check-in | "Any answer is fine." Unscored; the third choice is the I'm-new route |
+| Help | Up to two hints, then "another way", then solve-together. The first hint on the independent check costs nothing |
+| Correction | The reply for the error picked, then a retry. A second miss is solved together and, on the check, followed by a reteach and a fresh check |
+| Assisted | The verdict's `practice` is `guided`. Show it as practice with help, never as a mark against the learner |
+| Unscored | While review is pending the session's `evidenceRole` is `practice_only`. The lesson looks the same; summaries must not claim progress on the skill |
+| Break | `break_started` / `break_ended`; the step index is unchanged |
+| Completion | The existing summary. `nextUp` names the next objective in learner words |
+
+### 2.3 Pictures, audio and rights
+
+| Asset | Source | Text equivalent |
+|---|---|---|
+| Sentence visuals (Sage) | Authored text rendered by the existing `sentence` visual | The sentence itself; the highlighted word is the miscue |
+| Scene captions | Emoji plus an authored caption | The caption |
+| Bars and number line (Nova) | The existing `bars` visual and `FractionLine` tool, drawn from numbers | Bar labels; the tool's tick labels ("Tick n of d") |
+
+No image, audio or third-party asset is used. All text was authored for this work. There is no recorded audio:
+read-aloud is device text-to-speech, and it was not listened to.
+
+### 2.4 Owed by frontend
+
+| Item | Detail |
+|---|---|
+| Audio scope | Send `payload.scope` on `read_aloud_requested`. No client sends it today, so a client that speaks a sentence would not be recorded |
+| Misconception reply | `revealHint` is already rendered. Confirm on both clients that the longer reply fits the hint surface at the grade 1 register |
+| Switch and AAC on the number line | Not verified. The lesson lists both as not supported for the number-line items |
+| Device runs | None. The web renderer test is jsdom and the native test is jest; neither is a device |
+
+## 3. Integration
+
+### 3.1 Entries and expected receipts
+
+All receipts are in `docs/adaptive-learning/fixtures/scored-lessons/`, class `ci-local-synthetic`: an automated
+test against the real routes on a local database with synthetic rows. None is a browser, native or deployed run.
+
+| Entry | Request | Expected | Receipt |
+|---|---|---|---|
+| Gate off, objective named | `prepare { tutorSlug, objectiveGraphSkillId }` | The studio practice lesson, `practice_only`, no `scoredLesson` receipt | `gate-off-{sage,nova}` |
+| Gate on, objective named | same | The scored lesson, `objectiveBinding: target`, `practice_only`, `reviewStatus: draft_pending_review`, both groups missing | `review-pending-{sage,nova}` |
+| Teacher-assigned, prerequisites met | `POST /assignments` with `objectiveSnapshot.skillIds`, then `prepare { entrySource: "teacher_assigned", assignmentId, assignmentVersion }` | `entry.objectiveBinding.state: bound`, the scored lesson, `servedRole: target` | `normal-entry-{sage,nova}` |
+| Teacher-assigned, prerequisites not met | same | The planner selects a prerequisite on the path; no authored lesson teaches it; `state: unbound`, `reason: no_lesson_for_objective` | `normal-entry-{sage,nova}` |
+| Ordinary launch, no evidence | `prepare { tutorSlug }` | Another skill is targeted; the scored lesson is not served | `normal-entry-{sage,nova}` |
+| Approved digest | Two approvals through `POST /content-reviews` | `evidenceRole: graph`; a clean walk writes `masteryAfter` under the skill and no other | `approved-binds-{sage,nova}` |
+| Stale digest | A review bound to another digest | The route returns 409 `review_digest_mismatch`; stored rows for another digest are ignored | `expired-content-version` |
+
+The reviewers in the approved case are test fixtures in a disposable database. They are not a review.
+
+### 3.2 Cases covered by the route suite
+
+`services/learning-svc/tests/scored-lessons.integration.test.ts`, 10 cases, all passing on PostgreSQL 16:
+misconception reply and reteach; a repeated lesson is not served next; fresh independent success; assisted
+answer (shown, and audio); a response method that would change the construct (audio of the sentence);
+paused lesson and resume; replayed answer; expired content version; one approval not enough; an unregistered
+subject teacher not enough; changes requested returns the lesson to practice only.
+
+### 3.3 Rollout and rollback
+
+1. Reviewers record decisions against the digests above through the review route.
+2. Open `AIVO_FEATURE_SCORED_LESSONS` for one tenant (`district_settings.feature_overrides.scoredLessons`).
+3. Verify a learner request with the objective named returns `evidenceRole: graph` and the `scoredLesson` receipt shows `reviewed`.
+
+Rollback: remove the tenant override, or set the flag false. New serves return to the studio practice lesson.
+Sessions already served keep their stored lesson, state, attempts and recorded evidence role: nothing in
+`lesson_sessions`, `lesson_shell_events` or `mastery_observations` is touched, and a stored session resolves its
+template by id (`getTemplateById`). The test `approved content binds…` asserts that a session served while
+approved stays `graph` after a later changes-requested decision. The down migration deletes review rows of the
+new kind after exporting them; it does not touch sessions.
+
+## 4. Tests run, not run, and approvals outstanding
+
+| Suite | Result |
+|---|---|
+| `packages/lesson-shell` `vitest run` | 247 files; 21,421 passed and 1 failed before the pinned export list in `entry-points.test.ts` was updated; that file then passed 7 of 7 and `scored-lessons.test.ts` passed 35 of 35. The full suite was not re-run after that fix |
+| `services/learning-svc` `scored-lessons.integration.test.ts` | 10 passed, 0 failed, 0 skipped |
+| `services/learning-svc`, 14 neighbouring database suites | 70 passed, 0 failed after the pinned item count in `lx-content-reviews` moved from 35 to 37 |
+| `packages/feature-flags` `vitest run` | 143 passed |
+| `apps/web` `FractionLine.equivalence.test.tsx`, `SupportLadder.test.tsx` | 16 passed |
+| `apps/mobile` `FractionLineNative.test.tsx` (jest, after `npm ci` in `apps/mobile`) | 8 passed, including the new equivalence case |
+| `scripts/ci/db-certification.mjs check-manifest`, `check-flag-parity`, `db:check:down`, packet check | pass |
+
+Not run: the full `learning-svc` suite; the full `apps/web` suite; the rest of the `apps/mobile` jest suite; Playwright;
+any browser, simulator or device; any assistive technology; text-to-speech. No GitHub Actions run exists for
+this branch.
+
+Outstanding human approvals: the subject reviewer and the access specialist for each lesson (four decisions);
+the frontend owner's confirmation of the two wire additions; the runtime owner's decision on the planner
+preference and the delayed check.

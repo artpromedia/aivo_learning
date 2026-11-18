@@ -49820,7 +49820,12 @@
     "served": {
      "executedJourney": "none",
      "localRouteReceipts": [],
-     "plannerAudits": []
+     "plannerAudits": [
+      {
+       "path": "docs/curriculum/k12-7/fixtures/band-exemplars-sage.json",
+       "evidenceClass": "static-audit"
+      }
+     ]
     }
    },
    "forms": {

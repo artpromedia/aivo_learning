@@ -156,7 +156,9 @@ pnpm k12:verify-pack packages/content-pack/src/seeds/<pack>.ts <exportName> <tut
 
 | Record | What it is |
 |---|---|
-| `work-order.md`, `work-order/<subject>.json` | One row per Pre-K–12 objective: authority, skills, serving packs with version and digest, evidence, loop, review of record, owner; and the delta against the base |
+| `learner-experience-release.md` | The learner-experience release (base `bd1552a7`): what each objective is served, the two scored lessons, the band exemplars, subjects, and what was and was not run |
+| `work-order.md`, `work-order/<subject>.json` | One row per Pre-K–12 objective: authority, skills, serving packs with version and digest, evidence, loop, review of record, owner; the delta against the base; and, since the learner-experience release, each route's inventory, eligibility, receipts and evidence, one computed status and access status, and all 224 grade and subject cells |
+| `docs/learning-experience/scored-lesson-handoff.md`, `docs/adaptive-learning/fixtures/scored-lessons/` | The scored-lesson contract for backend, frontend and integration, and the route receipts (local, synthetic) |
 | `band-sequence.md` | Where each band standard is taught within its band |
 | `fixtures/` | Planner receipts for each authored sequence: on-target, supported response, prerequisite bridge, stretch, insufficient evidence |
 | `review/` | Per-pack review notes, with the independent red-team pass |

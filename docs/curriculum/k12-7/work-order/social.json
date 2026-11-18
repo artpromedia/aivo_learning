@@ -5192,7 +5192,7 @@
       "inventory": [
        {
         "kind": "authored_lesson",
-        "id": "harmony.stage-handoff.v1",
+        "id": "harmony.all-tutors.v1",
         "version": 1,
         "gradeBand": "K-2",
         "evidenceRole": "graph",
@@ -5202,7 +5202,7 @@
        },
        {
         "kind": "authored_lesson",
-        "id": "harmony.all-tutors.v1",
+        "id": "harmony.stage-handoff.v1",
         "version": 1,
         "gradeBand": "K-2",
         "evidenceRole": "graph",
