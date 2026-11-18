@@ -201,12 +201,46 @@ pnpm review:sign
 
 `scripts/review/sign-scored-lesson-review.mjs` is a terminal front end to `POST /api/learning/content-reviews`.
 It needs Node 22 or later (the repository's `engines`) and no installed packages. It asks for the API base URL
-and, at a hidden prompt, the platform admin's access token: the `access_token` cookie of a signed-in admin
-session (a pasted `access_token=…` or `Bearer …` is accepted as is) or the `accessToken` returned by login.
-`AIVO_API_URL` and `AIVO_ADMIN_TOKEN` skip the prompts; do not set the token inline on a command line, where the
-shell keeps it in its history. Admin tokens live 15 minutes. The command prints when the token expires, and if
-it has expired or is refused by the time of sending, it asks for a fresh one, checks it, and keeps every answer
-already typed.
+and the platform admin's own access token, in one of two ways:
+
+- **Pasted, at a hidden prompt.** A deployed browser never holds the bare token: it sits inside the signed
+  session cookie. Paste the value of the platform console's `aivo_platform_session` cookie (or the web app's
+  `aivo_session`) and the command reads the token from it. A bare token, `Bearer …`, `access_token=…`, a
+  `Set-Cookie` line or a whole `Cookie:` header are accepted as well. A View As session is refused: its token is
+  the impersonated user's, and a decision must be recorded under the admin's own account.
+- **Signed in from the terminal**, with `--console <url>` (and `--console-host <host>` when the console is reached
+  under another name). The command asks for the email, the password (hidden) and the email, authenticator or
+  recovery code, and sends them only to the console's own `/api/auth/login` and `/api/auth/mfa`, which apply every
+  check they apply in a browser. The token is held in memory only. A passkey second factor cannot be completed in
+  a terminal; a recovery code can stand in for it. Plain `http` is accepted only to this machine (an SSH tunnel).
+
+`AIVO_API_URL`, `AIVO_ADMIN_TOKEN`, `AIVO_CONSOLE_URL` and `AIVO_CONSOLE_HOST` skip the prompts; do not set the
+token inline on a command line, where the shell keeps it in its history. Admin tokens live 15 minutes. The
+command prints when the token expires, and if it has expired or is refused by the time of sending, it asks for a
+fresh one (or signs in again), checks it, and keeps every answer already typed.
+
+**An environment with no public route to learning-svc.** Staging publishes neither learning-svc nor the platform
+console. Reach both through the bastion (`docs/devops/server-inventory.md`) with one SSH command. Look the
+ClusterIPs up first; they change when a Service is recreated:
+
+```bash
+ssh root@<bastion> kubectl -n aivo-staging get svc learning-svc web-platform-admin
+```
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:<learning-svc ClusterIP>:3000 -L 127.0.0.1:3200:<web-platform-admin ClusterIP>:3000 root@<bastion>
+```
+
+Leave that running, and in a second terminal:
+
+```bash
+pnpm review:sign --console http://127.0.0.1:3200 --console-host web-platform-admin.aivo-staging.svc.cluster.local
+```
+
+with `http://127.0.0.1:18080` as the API base URL. The console answers only the hosts on its allow list (any
+other returns 404, which the command names); the staging overlay allows
+`web-platform-admin.aivo-staging.svc.cluster.local`. A decision recorded this way is on the environment's own
+record, but an export through the tunnel is marked `local` (below) and the work order does not count it.
 
 | Step | What the command does |
 |---|---|
@@ -262,7 +296,7 @@ a supported serving cell and an executed learner journey are still owed.
 | `packages/lesson-shell` `vitest run` (full suite) | 247 files, 21,422 passed, 0 failed, 0 skipped. An earlier run failed 1 case, the pinned export list in `entry-points.test.ts`; the list was extended with the new server-only names and the suite re-run in full |
 | `services/learning-svc` `pnpm test` (full suite, real PostgreSQL) | 1,410 passed, 0 failed, 0 skipped, in the runner's three batches (11, 4 and 1,395). It includes the 10 cases of `scored-lessons.integration.test.ts` and `lx-content-reviews`, whose pinned item count moved from 35 to 37 |
 | `services/learning-svc` `scored-lessons.integration.test.ts`, re-run alone after the signing command's corrections, token renewal and confirmations were added | 12 passed, 0 failed, 0 skipped. The two signing cases run the command as a child process against the real routes over HTTP, including a corrected rerun that replaces a decision and a token that expires before the send. The full suite was not re-run after them |
-| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 17 passed |
+| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 22 passed, including sign-in through a stand-in console over HTTP (host override, a retried code, a wrong password, a wrong host) and the session-cookie and View As cases |
 | `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 26 passed, including the planted review-record cases |
 | `packages/feature-flags` `vitest run` | 143 passed |
 | `apps/web` `tsc --noEmit` | pass |

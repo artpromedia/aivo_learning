@@ -11,14 +11,18 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  accessTokenFrom,
   answersDigest,
   buildReviewPayload,
   buildReviewRecord,
   classifyEnvironment,
   clientRequestIdFor,
+  consoleSignIn,
+  consoleUrlProblem,
   describeState,
   localUrlReason,
   nonPublicAddressReason,
@@ -233,5 +237,103 @@ describe("what is on record, in words and as the exported record", () => {
     assert.deepEqual(none.items[0].missingGroups, ["subject_teacher", "access_specialist"]);
     assert.equal(scoredLessonReviewFor({ key: "nova.equivalent-fractions" }, current, none).status, "draft_pending_review");
     assert.throws(() => buildReviewRecord([lesson(reviewed)], at), /classification/);
+  });
+});
+
+describe("signing in from a deployed environment, where no browser holds a bare token", () => {
+  const jws = (claims) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.c2lnbmF0dXJl`;
+  const ADMIN_TOKEN = jws({ sub: "admin", role: "PLATFORM_ADMIN", exp: 1_800_000_000 });
+  const SESSION = jws({ s: { userId: "admin", role: "PLATFORM_ADMIN", accessToken: ADMIN_TOKEN, mfa: true } });
+
+  test("the admin's own token is read from the console or web session cookie, however it was copied", () => {
+    for (const pasted of [
+      SESSION,
+      `aivo_platform_session=${SESSION}; Path=/; HttpOnly; Secure; SameSite=strict`,
+      `Cookie: theme=dark; aivo_platform_session=${SESSION}; other=1`,
+      `aivo_session=${SESSION}`,
+      ADMIN_TOKEN,
+    ]) assert.deepEqual(accessTokenFrom(pasted), { token: ADMIN_TOKEN }, pasted.slice(0, 40));
+  });
+
+  test("a View As session, a session without a token, and a short paste are refused with the reason", () => {
+    const viewAs = jws({ s: { userId: "learner", accessToken: ADMIN_TOKEN, impersonator: { userId: "admin", role: "PLATFORM_ADMIN" } } });
+    assert.match(accessTokenFrom(viewAs).problem, /View As/);
+    assert.match(accessTokenFrom(jws({ sub: "learner", imp: true, act: "admin" })).problem, /View As/, "an impersonation token pasted bare");
+    assert.match(accessTokenFrom(jws({ s: { userId: "admin" } })).problem, /no access token/);
+    assert.ok(accessTokenFrom("short").problem);
+    assert.equal(accessTokenFrom(viewAs).token, undefined);
+  });
+
+  test("a password goes over plain http only to this machine", () => {
+    for (const ok of ["https://admin.example.org", "http://127.0.0.1:3200", "http://localhost:3200", "http://[::1]:3200"]) assert.equal(consoleUrlProblem(ok), null, ok);
+    for (const bad of ["http://10.43.51.227:3000", "http://admin.example.org", "ftp://127.0.0.1", "not a url"]) assert.ok(consoleUrlProblem(bad), bad);
+  });
+
+  /** A stand-in for the console's two sign-in routes, recording what reached it. */
+  async function fakeConsole(handler) {
+    const seen = [];
+    const server = createServer((req, res) => {
+      let body = "";
+      req.on("data", (c) => (body += c));
+      req.on("end", () => {
+        seen.push({ path: req.url, host: req.headers.host, cookie: req.headers.cookie ?? "", body: body ? JSON.parse(body) : null });
+        const [status, json, cookies = []] = handler(seen.at(-1));
+        res.writeHead(status, { "content-type": "application/json", "set-cookie": cookies });
+        res.end(JSON.stringify(json));
+      });
+    });
+    await new Promise((r) => server.listen(0, "127.0.0.1", r));
+    return { base: `http://127.0.0.1:${server.address().port}`, seen, close: () => new Promise((r) => server.close(r)) };
+  }
+  const HOST = "web-platform-admin.aivo-staging.svc.cluster.local";
+  const consoleRoutes = ({ path, body, cookie }) => {
+    if (path === "/api/auth/login") {
+      if (body.password !== "right password") return [401, { error: "INVALID_CREDENTIALS" }];
+      return [200, { next: "/login/mfa" }, ["aivo_platform_mfa_challenge=chal-1; Path=/; HttpOnly; Secure; SameSite=strict", "aivo_platform_mfa_method=totp; Path=/; HttpOnly"]];
+    }
+    if (path === "/api/auth/mfa") {
+      if (!cookie.includes("aivo_platform_mfa_challenge=chal-1")) return [440, { code: "CHALLENGE_EXPIRED" }];
+      if (body.code !== "123456") return [401, { code: "VERIFICATION_FAILED" }];
+      return [200, { next: "/platform" }, [`aivo_platform_session=${SESSION}; Path=/; HttpOnly; Secure; SameSite=strict`]];
+    }
+    return [404, {}];
+  };
+
+  test("the console's own routes sign the admin in, through a tunnel with the console's host name, and the session's token comes back", async () => {
+    const fake = await fakeConsole(consoleRoutes);
+    try {
+      const asked = [];
+      const token = await consoleSignIn(fake.base, {
+        host: HOST,
+        email: "admin@example.org",
+        password: "right password",
+        askCode: async (method, attempt) => (asked.push([method, attempt]), attempt === 1 ? "000000" : "123456"),
+      });
+      assert.equal(token, ADMIN_TOKEN);
+      assert.deepEqual(asked, [["totp", 1], ["totp", 2]], "a mistyped code is asked for again under the same challenge");
+      assert.deepEqual(fake.seen.map((s) => s.path), ["/api/auth/login", "/api/auth/mfa", "/api/auth/mfa"]);
+      assert.ok(fake.seen.every((s) => s.host === HOST), "every request names the console's host, not the tunnel's");
+      assert.deepEqual(fake.seen[0].body, { email: "admin@example.org", password: "right password" });
+    } finally {
+      await fake.close();
+    }
+  });
+
+  test("a wrong password can be typed again, a wrong host is named, and an empty code stops the sign-in", async () => {
+    const fake = await fakeConsole(consoleRoutes);
+    try {
+      const sign = (over) => consoleSignIn(fake.base, { host: HOST, email: "admin@example.org", password: "right password", askCode: async () => "123456", ...over });
+      await assert.rejects(sign({ password: "wrong" }), (err) => err.retry === true && /INVALID_CREDENTIALS/.test(err.message));
+      await assert.rejects(sign({ askCode: async () => "" }), (err) => !err.retry && /stopped/.test(err.message));
+      await assert.rejects(sign({ askCode: async () => "000000" }), (err) => err.retry === true && /not accepted/.test(err.message), "three wrong codes end this challenge");
+    } finally {
+      await fake.close();
+    }
+    const wrongHost = await fakeConsole(() => [404, {}]);
+    try {
+      await assert.rejects(consoleSignIn(wrongHost.base, { host: "localhost:3200", email: "a@b.c", password: "p", askCode: async () => "" }), /--console-host/);
+    } finally {
+      await wrongHost.close();
+    }
   });
 });

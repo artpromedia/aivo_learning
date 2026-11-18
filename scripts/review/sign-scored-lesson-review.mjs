@@ -7,6 +7,7 @@
  *   node scripts/review/sign-scored-lesson-review.mjs --dry-run  every step except the send
  *   node scripts/review/sign-scored-lesson-review.mjs --export --environment <name>
  *                                                                write what is on record to the work order's input
+ *   ... --console <url> [--console-host <host>]                  sign in through the platform console instead of pasting a token
  *
  * What it is. A front end to the existing review route
  * (`POST /api/learning/content-reviews`). The route accepts a decision only
@@ -21,6 +22,18 @@
  * and is never written anywhere. Access tokens are short-lived; when the token
  * has expired or is refused by the time of sending, the command asks for a
  * fresh one and keeps every answer already typed.
+ *
+ * Where the token comes from. A deployed browser never holds the bare token:
+ * it sits inside the signed session cookie (`aivo_platform_session` on the
+ * platform console, `aivo_session` on the web app). Either cookie's value can
+ * be pasted at the hidden prompt and the token is read from it; a View As
+ * session is refused, because its token is the impersonated user's. Or, with
+ * `--console <url> [--console-host <host>]`, the command signs the admin in
+ * through the console's own login and MFA routes (email, password and code
+ * typed here; the console and identity-svc apply every check they apply in a
+ * browser). The token is held in memory only and expires on its own; a
+ * passkey second factor cannot be completed in a terminal, but a recovery
+ * code can.
  *
  * Two checks before a decision can be sent:
  *   - the environment's digest for the lesson equals the digest in this
@@ -50,11 +63,14 @@
  *
  * Environment: AIVO_API_URL (base URL of the API that fronts learning-svc),
  * AIVO_ADMIN_TOKEN (the platform admin's own access token; prefer the hidden
- * prompt). Node 22 or later (the repository's `engines`), no dependencies.
+ * prompt), AIVO_CONSOLE_URL / AIVO_CONSOLE_HOST (same as --console /
+ * --console-host). Node 22 or later (the repository's `engines`), no dependencies.
  */
 import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import http from "node:http";
+import https from "node:https";
 import { isIP } from "node:net";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -270,27 +286,160 @@ export function buildReviewRecord(lessons, { environment, classification, export
 
 // ── Terminal ──────────────────────────────────────────────────────────────
 
-/** The token as pasted: a bare JWT, or one still carrying `Bearer ` or `access_token=`. */
+/** Signed session cookies that carry the identity access token inside them: the platform console's, then the web app's. */
+const SESSION_COOKIES = ["aivo_platform_session", "aivo_session"];
+const TOKEN_COOKIES = [...SESSION_COOKIES, "access_token"];
+
+/**
+ * The value as pasted: a bare token, or one still carrying `Bearer `, a
+ * cookie name, cookie attributes, quotes, or a whole `Cookie:` header (from
+ * which the session or access-token cookie is kept).
+ */
 export function normalizeToken(raw) {
-  return String(raw ?? "")
+  const text = String(raw ?? "").trim().replace(/^bearer\s+/i, "").replace(/^cookie:\s*/i, "");
+  const pairs = text.split(/;\s*/);
+  const named = TOKEN_COOKIES.map((name) => pairs.find((p) => p.startsWith(`${name}=`))).find(Boolean);
+  return (named ? named.slice(named.indexOf("=") + 1) : pairs[0])
     .trim()
-    .replace(/^bearer\s+/i, "")
-    .replace(/^access_token=/i, "")
-    .replace(/;.*$/, "")
     .replace(/^"(.*)"$/, "$1")
     .trim();
 }
 
-/** When the token says it expires (its `exp` claim); null when it carries none. Read only to warn: the server decides. */
-export function tokenExpiresAt(token) {
+/** The claims of a compact JWS, unverified. Read only to find the token and to warn; the server verifies everything. */
+function unverifiedClaims(token) {
   const part = String(token ?? "").split(".")[1];
   if (!part) return null;
   try {
-    const exp = JSON.parse(Buffer.from(part, "base64url").toString("utf8")).exp;
-    return Number.isFinite(exp) ? new Date(exp * 1000) : null;
+    const claims = JSON.parse(Buffer.from(part, "base64url").toString("utf8"));
+    return claims && typeof claims === "object" ? claims : null;
   } catch {
     return null;
   }
+}
+
+/**
+ * The admin's access token from what was pasted: the token itself, or a
+ * session cookie that carries it (`{ s: { accessToken } }`). A View As
+ * session is refused: its token is the impersonated user's, and a decision
+ * must be recorded under the admin's own account.
+ */
+export function accessTokenFrom(raw) {
+  const value = normalizeToken(raw);
+  if (value.length < 20) return { problem: "paste the access token, or the value of the aivo_platform_session cookie" };
+  const viewAs = "this is a View As session: its token is the impersonated user's, not yours. End View As, then copy the cookie again";
+  const session = unverifiedClaims(value)?.s;
+  let token = value;
+  if (session && typeof session === "object") {
+    if (session.impersonator) return { problem: viewAs };
+    token = typeof session.accessToken === "string" ? session.accessToken.trim() : "";
+    if (token.length < 20) return { problem: "this session cookie carries no access token. Sign in again and copy the cookie again" };
+  }
+  if (unverifiedClaims(token)?.imp === true) return { problem: viewAs };
+  return { token };
+}
+
+/** When the token says it expires (its `exp` claim); null when it carries none. Read only to warn: the server decides. */
+export function tokenExpiresAt(token) {
+  const exp = unverifiedClaims(token)?.exp;
+  return Number.isFinite(exp) ? new Date(exp * 1000) : null;
+}
+
+// ── Platform console sign-in ──────────────────────────────────────────────
+
+/** Why a console address may not carry a password, or null. Plain http is accepted only to this machine (an SSH tunnel). */
+export function consoleUrlProblem(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return "enter a full URL such as https://admin.example.org or http://127.0.0.1:3200";
+  }
+  if (u.protocol === "https:") return null;
+  if (u.protocol !== "http:") return "the console address must be https, or http to this machine";
+  const host = u.hostname.replace(/^\[|\]$/g, "");
+  return host === "localhost" || (isIP(host) && /^(127\.|::1$)/.test(host)) ? null : "a password is sent over plain http only to this machine (an SSH tunnel); use the console's https address";
+}
+
+/** One JSON request to the console, through node:http so a Host override (needed through a tunnel) is honoured. Bodies and cookies are never printed. */
+export function consoleRequest(base, { method, path, body, cookies = {}, host }) {
+  const url = new URL(path, base);
+  const payload = body === undefined ? undefined : JSON.stringify(body);
+  const cookie = Object.entries(cookies).map(([k, v]) => `${k}=${v}`).join("; ");
+  const headers = {
+    accept: "application/json",
+    ...(payload ? { "content-type": "application/json", "content-length": Buffer.byteLength(payload) } : {}),
+    ...(cookie ? { cookie } : {}),
+    ...(host ? { host } : {}),
+  };
+  return new Promise((resolve, reject) => {
+    const req = (url.protocol === "https:" ? https : http).request(url, { method, headers, timeout: 30_000 }, (res) => {
+      const chunks = [];
+      res.on("data", (c) => chunks.push(c));
+      res.on("end", () => {
+        const setCookies = {};
+        for (const line of res.headers["set-cookie"] ?? []) {
+          const pair = line.split(";")[0];
+          const eq = pair.indexOf("=");
+          if (eq > 0) setCookies[pair.slice(0, eq).trim()] = pair.slice(eq + 1).trim();
+        }
+        let json = null;
+        try {
+          json = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        } catch {
+          /* reported by status */
+        }
+        resolve({ status: res.statusCode ?? 0, json, setCookies });
+      });
+    });
+    req.on("timeout", () => req.destroy(new Error("the console did not answer in 30 seconds")));
+    req.on("error", (err) => reject(new Error(`could not reach the console at ${base}: ${err?.code ?? err?.message ?? err}`)));
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
+const consoleRefusal = (r) => `${r.status} ${r.json?.error ?? r.json?.code ?? ""}`.trim();
+/** A refusal the person can answer by typing again (a mistyped password or code, an expired challenge). */
+const retryable = (message) => Object.assign(new Error(message), { retry: true });
+
+/**
+ * Sign the admin in through the console's own routes and return the access
+ * token from the session it issues: `/api/auth/login` (password), then, when
+ * the console asks for it, `/api/auth/mfa` (an email or authenticator code,
+ * or a recovery code). The console and identity-svc apply every check they
+ * apply in a browser; this only carries what the person typed.
+ * `askCode(method, attempt)` returns the code, or "" to stop.
+ */
+export async function consoleSignIn(base, { host, email, password, askCode }, request = consoleRequest) {
+  const login = await request(base, { method: "POST", path: "/api/auth/login", body: { email, password }, host });
+  if (login.status === 404) throw new Error(`the console answered 404 to its own sign-in route: the Host it was sent (${host ?? new URL(base).host}) is not one it serves. Pass the console's own host name with --console-host.`);
+  if (login.status !== 200) {
+    const message = `the console refused the sign-in (${consoleRefusal(login)})`;
+    throw login.json?.error === "INVALID_CREDENTIALS" ? retryable(`${message}: the email or password is wrong`) : new Error(message);
+  }
+  let session = login.setCookies.aivo_platform_session;
+  if (!session && login.json?.next === "/login/mfa") {
+    const challenge = login.setCookies.aivo_platform_mfa_challenge;
+    if (!challenge) throw new Error("the console asked for a second factor but set no challenge cookie");
+    const method = login.setCookies.aivo_platform_mfa_method ?? "email";
+    for (let attempt = 1; ; attempt++) {
+      const code = String((await askCode(method, attempt)) ?? "").trim();
+      if (!code) throw new Error("sign-in stopped before the second factor; nothing was sent");
+      const mfa = await request(base, { method: "POST", path: "/api/auth/mfa", body: { code }, cookies: { aivo_platform_mfa_challenge: challenge }, host });
+      if (mfa.status === 200) {
+        session = mfa.setCookies.aivo_platform_session;
+        if (!session) throw new Error("the console accepted the code but set no session cookie");
+        break;
+      }
+      if (mfa.status === 440) throw retryable("the sign-in challenge expired (it lasts five minutes)");
+      if (mfa.json?.code === "ROLE_NOT_AUTHORIZED") throw new Error("this account is not a platform admin (403 ROLE_NOT_AUTHORIZED)");
+      if (attempt >= 3) throw retryable(`the second factor was not accepted (${consoleRefusal(mfa)})`);
+    }
+  }
+  if (!session) throw new Error(`the console did not issue a session (${consoleRefusal(login)})`);
+  const { token, problem } = accessTokenFrom(session);
+  if (problem) throw new Error(`the console's session could not be used: ${problem}`);
+  return token;
 }
 
 let rl = null;
@@ -380,15 +529,44 @@ async function main() {
   say("A decision is recorded only when the person at this keyboard types SIGN. Nothing here fills in a reviewer or a decision.");
   say();
   const base = (process.env.AIVO_API_URL || (await ask("API base URL of the environment (for example https://api.example.org):", { validate: (v) => (/^https?:\/\/\S+$/.test(v) ? null : "enter a full URL starting with http:// or https://") }))).replace(/\/+$/, "");
-  const tokenProblem = (v) => (normalizeToken(v).length >= 20 ? null : "paste the access token");
-  let token = normalizeToken(process.env.AIVO_ADMIN_TOKEN || (await ask("Your platform-admin access token (hidden):", { hidden: true, validate: tokenProblem })));
+  const consoleUrl = (argValue("--console") || process.env.AIVO_CONSOLE_URL || "").replace(/\/+$/, "");
+  const consoleHost = argValue("--console-host") || process.env.AIVO_CONSOLE_HOST || undefined;
+  if (process.argv.includes("--console") && !argValue("--console")) throw new Error("--console needs the console's address, for example --console http://127.0.0.1:3200");
+  if (consoleUrl && consoleUrlProblem(consoleUrl)) throw new Error(`--console ${consoleUrl}: ${consoleUrlProblem(consoleUrl)}`);
+  const tokenProblem = (v) => accessTokenFrom(v).problem ?? null;
+  const pasteToken = async (question) => accessTokenFrom(await ask(question, { hidden: true, validate: tokenProblem })).token;
+  const codePrompt = (method, attempt) =>
+    (attempt > 1 ? "That code was not accepted. " : "") +
+    (method === "webauthn"
+      ? "Your second factor is a passkey, which cannot be completed in a terminal. Type a recovery code (it is used up), or press Enter to stop:"
+      : `Code from your ${method === "totp" ? "authenticator app" : "sign-in email"} (or a recovery code; Enter to stop):`);
+  let email = null;
+  /** Sign in through the console, asking again after a mistyped password or code. */
+  const signInAtConsole = async () => {
+    say(`Sign in to the platform console at ${consoleUrl}${consoleHost ? ` (host ${consoleHost})` : ""}. Your password and code go only to the console and are not kept.`);
+    email ??= await ask("Platform-admin email:", { validate: (v) => (/^\S+@\S+$/.test(v) ? null : "enter the email you sign in with") });
+    for (;;) {
+      const password = await ask("Password (hidden):", { hidden: true, validate: (v) => (v ? null : "enter your password") });
+      try {
+        const signedIn = await consoleSignIn(consoleUrl, { host: consoleHost, email, password, askCode: (method, attempt) => ask(codePrompt(method, attempt)) });
+        say("Signed in.");
+        return signedIn;
+      } catch (err) {
+        if (!err.retry) throw err;
+        say(`  ${err.message}. Try again.`);
+      }
+    }
+  };
+  const envToken = process.env.AIVO_ADMIN_TOKEN && !consoleUrl ? accessTokenFrom(process.env.AIVO_ADMIN_TOKEN) : null;
+  if (envToken?.problem) throw new Error(`AIVO_ADMIN_TOKEN: ${envToken.problem}`);
+  let token = consoleUrl ? await signInAtConsole() : envToken?.token ?? (await pasteToken("Your platform-admin access token, or the aivo_platform_session cookie value (hidden):"));
 
-  /** Ask for a fresh token, checked against the status route, keeping everything typed so far. */
+  /** Get a fresh token, checked against the status route, keeping everything typed so far. */
   const renewToken = async (why) => {
     say();
-    say(`${why} Sign in again and paste a fresh platform-admin access token. Nothing typed so far is lost.`);
+    say(`${why} ${consoleUrl ? "Sign in again." : "Paste a fresh platform-admin access token or session cookie."} Nothing typed so far is lost.`);
     for (;;) {
-      const fresh = normalizeToken(await ask("Fresh platform-admin access token (hidden):", { hidden: true, validate: tokenProblem }));
+      const fresh = consoleUrl ? await signInAtConsole() : await pasteToken("Fresh platform-admin access token or session cookie (hidden):");
       const check = await api(base, fresh, "GET", ITEMS_PATH);
       if (check.status === 200) return fresh;
       say(`  that token was not accepted (${refusal(check)})`);
@@ -435,7 +613,7 @@ async function main() {
   if (expiresAt) {
     const minutes = Math.max(0, Math.round((expiresAt.getTime() - Date.now()) / 60_000));
     say();
-    say(`Your access token expires at ${expiresAt.toLocaleTimeString()} (in about ${minutes} minute${minutes === 1 ? "" : "s"}). If it runs out before the send, you will be asked for a fresh one.`);
+    say(`Your access token expires at ${expiresAt.toLocaleTimeString()} (in about ${minutes} minute${minutes === 1 ? "" : "s"}). If it runs out before the send, you will be asked to sign in again.`);
   }
 
   say();
