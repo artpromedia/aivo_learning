@@ -1,9 +1,9 @@
 export {
-  ceremonyFromCompletion, reduceRecognition, presentationMarkerKey, shouldPlayCeremony, markCeremonyPresented,
+  ceremonyFromCompletion, extractGovernedEvidenceOutcome, reduceRecognition, presentationMarkerKey, shouldPlayCeremony, markCeremonyPresented,
 } from "./learner/recognition.js";
 export type { CompletionRecognitionResult, CeremonyMarkerStore } from "./learner/recognition.js";
 export {
-  todayTargetHref, selectTodayTasks, resolveTodaySources, missionToToday,
+  todayTargetHref, todayTargetHrefV2, canLaunchTodayTask, selectTodayTasks, resolveTodaySources, missionToToday,
   todayScopeKey, initialTodayState, beginTodayRequest, reduceToday, createTodayLaunch,
   hydrateTodayCache, TODAY_MISSION_STALE_MS, TODAY_MISSION_MAX_AGE_MS,
 } from "./learner/today.js";

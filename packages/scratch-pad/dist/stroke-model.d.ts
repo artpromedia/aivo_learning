@@ -44,4 +44,18 @@ export declare function computeStrokeStats(strokes: ScratchPadStroke[]): StrokeS
  * raw learner content.
  */
 export declare function describeSnapshot(snapshot: ScratchPadCanvasSnapshot): string;
+/**
+ * G7: Normalize inbound stroke points so both tuple `[x, y, t?, pressure?]` and
+ * structured `{ x, y, t, pointerType, pressure? }` payloads round-trip without
+ * coordinate corruption while preserving validation guarantees.
+ */
+export declare function normalizeStrokePoint(raw: unknown, fallbackPointerType?: ScratchPadPointerType): ScratchPadPoint | null;
+export declare function normalizeStroke(raw: unknown): ScratchPadStroke;
+export declare function normalizeStrokes(raw: unknown[]): ScratchPadStroke[];
+/**
+ * G7: Resolve chronological `write -> erase -> rewrite` sequences into the
+ * remaining visible ink strokes. Earlier ink strokes intersected by a later
+ * `eraser` stroke are removed, and `eraser` strokes themselves are omitted.
+ */
+export declare function effectiveInkStrokes(strokes: ScratchPadStroke[]): ScratchPadStroke[];
 //# sourceMappingURL=stroke-model.d.ts.map

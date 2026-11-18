@@ -288,6 +288,20 @@ export async function emitMasterySignals(input: {
 export interface LessonCompletedEventPayload {
   completionId?: string;
   masteryStatus?: "mastered" | "practice-completed" | "pending";
+  evidenceOutcome?:
+    | "mastered"
+    | "progress"
+    | "retained_learning"
+    | "supported_practice"
+    | "access_barrier"
+    | "prerequisite_built"
+    | "participation_only"
+    | "pending_evidence";
+  objectiveId?: string | null;
+  targetSkillIds?: string[];
+  contentVersion?: string | null;
+  policyVersion?: string | null;
+  taskOccurrenceId?: string | null;
   sessionId: string;
   tenantId: string;
   learnerId: string;

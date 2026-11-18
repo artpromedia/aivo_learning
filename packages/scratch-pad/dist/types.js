@@ -26,4 +26,11 @@ export const ALL_TUTOR_KEYS = [
     "compass",
     "muse",
 ];
+export const SCRATCH_PAD_RECOURSE_OPTIONS = [
+    "confirm_interpreted",
+    "correct_text",
+    "typed_fallback",
+    "switch_fallback",
+    "rewrite_ink",
+];
 //# sourceMappingURL=types.js.map

@@ -98,19 +98,27 @@ export function learnerPreferencesFromPrefs(prefs: unknown): LearnerSupportPrefe
   if (!prefs || typeof prefs !== "object") return [];
   const p = prefs as Record<string, unknown>;
   const on = (flag: string, token: string): LearnerSupportPreference[] => (p[flag] === true ? [{ token, preference: "on" }] : []);
+  const off = (flag: string, token: string): LearnerSupportPreference[] => (p[flag] === true ? [{ token, preference: "off" }] : []);
   return [
     ...on("readAloud", "read_aloud"),
+    ...off("audioOff", "read_aloud"),
     ...on("captionsAlwaysOn", "captions"),
     ...on("largeText", "large_text"),
+    ...on("dyslexiaFont", "large_text"),
     ...on("highContrast", "high_contrast"),
     ...on("reducedMotion", "reduced_motion"),
+    ...on("quietCelebration", "reduced_motion"),
     ...on("visualSupports", "visual_supports"),
     ...on("audioFirst", "audio_description"),
     ...on("shorterSteps", "chunking"),
     ...on("breakReminders", "breaks"),
     ...on("extraWaitTime", "extended_time"),
+    ...on("extendedTime", "extended_time"),
     ...on("keyboardOptimized", "keyboard_input"),
+    ...on("switchAccess", "switch_access"),
+    ...on("switchScanning", "switch_access"),
     ...on("aacEnabled", "aac"),
+    ...on("speechToText", "speech_to_text"),
   ];
 }
 
@@ -145,9 +153,29 @@ export function resolveSessionSupports(args: {
   return { supports, subjectSlug: row?.slug ?? null };
 }
 
-/** Required supports' render flags applied to the profile the client renders. */
-export function enforceRequiredRenderFlags(profile: RenderProfile, supports: ContractSupports): RenderProfile {
-  return withRequiredRenderFlags(profile, requiredRenderFlags(supports));
+/** Required and construct-valid learner-selected supports' render flags applied to the profile the client renders. */
+export function enforceRequiredRenderFlags(
+  profile: RenderProfile,
+  supports: ContractSupports,
+  prefs?: unknown,
+): RenderProfile {
+  const selectedValidFlags = supports.requirements
+    .filter((r) => r.level === "learner_selected" && r.taskValidity === "valid")
+    .map((r) => SUPPORT_CATALOG[r.key]?.renderFlag)
+    .filter((f): f is NonNullable<typeof f> => Boolean(f));
+  const combinedFlags = [...new Set([...requiredRenderFlags(supports), ...selectedValidFlags])];
+  const withFlags = withRequiredRenderFlags(profile, combinedFlags);
+  const p = prefs && typeof prefs === "object" ? (prefs as Record<string, unknown>) : null;
+  if (!p) return withFlags;
+  const readAloudRequired = supports.requirements.some((r) => r.key === "read_aloud" && r.level === "required");
+  if ((p.audioOff === true || p.muteAudio === true) && !readAloudRequired && withFlags.readAloudAuto) {
+    return {
+      ...withFlags,
+      readAloudAuto: false,
+      supports: withFlags.supports.filter((chip) => chip !== "Read aloud"),
+    };
+  }
+  return withFlags;
 }
 
 /** The served task's support facts the readiness check needs. */
@@ -447,7 +475,7 @@ export function reconcileShellSupports(args: {
 }): ShellSupportReconciliation {
   const { supports, subjectSlug } = resolveSessionSupports(args);
   const profileRevisionId = args.lookup.status === "approved" ? args.lookup.revision.id : null;
-  const renderProfile = enforceRequiredRenderFlags(args.renderProfile, supports);
+  const renderProfile = enforceRequiredRenderFlags(args.renderProfile, supports, args.prefs);
   const capabilities = args.clientCapabilities ?? args.previous?.clientCapabilities ?? null;
   const attestations = args.adultAttestations.length > 0 ? args.adultAttestations : (args.previous?.adultAttestations ?? []);
   const readiness = reevaluateReadiness({

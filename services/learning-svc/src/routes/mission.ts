@@ -36,6 +36,7 @@ import { learnerMayNameClassGoal } from "../services/holiday-target.js";
 import { AUTHORITATIVE_CURRICULUM_SOURCES } from "../services/instructional-target.js";
 import { getLearnerMissionSchema } from "./schemas.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { resolveLearningDiscoveryReadiness } from "../services/discovery-today-readiness.js";
 
 /** Mission rungs (D2). Closed set; the client renders one card per rung. */
 export const MISSION_KINDS = ["continue", "homeworkFirst", "start", "chooseTutor"] as const;
@@ -672,20 +673,36 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
       now,
     });
 
+    const discovery = await resolveLearningDiscoveryReadiness(db, {
+      tenantId,
+      learnerId,
+      now,
+    });
+
     const mission = deriveMission(
-      {
-        resume,
-        due: earliestUpcomingDue(dueCandidates, now),
-        decision,
-        lastTutorSlug,
-        breakMode,
-      },
+      discovery.activeLearningPermitted
+        ? {
+            resume,
+            due: earliestUpcomingDue(dueCandidates, now),
+            decision,
+            lastTutorSlug,
+            breakMode,
+          }
+        : {
+            resume: null,
+            due: null,
+            decision: null,
+            lastTutorSlug: null,
+            breakMode,
+          },
       now,
     );
     const degraded = Object.values(sources).some((v) => v !== "ok");
+    reply.header("Cache-Control", "private, no-store, max-age=0");
     return {
       mission,
       breakMode,
+      discovery: discovery.projection,
       // Additive (C8 LearnerHome): explicit step and minutes descriptors.
       nextAction: missionNextActionDetail(mission),
       sources,

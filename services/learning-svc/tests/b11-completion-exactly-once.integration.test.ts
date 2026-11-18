@@ -790,3 +790,191 @@ test("B11-8 a placement probe establishes the subject's level with source placem
   assert.equal(e.lessonCompleted.length, 1);
   assert.equal(e.outboxTotal, e.outboxDistinctKeys);
 });
+
+// ---------------------------------------------------------------------------
+// 9. G8 simultaneous online lesson-shell finish vs offline package reconnect
+// ---------------------------------------------------------------------------
+
+test("B11-9 simultaneous online lesson-shell finish and offline package reconnect settle the Today occurrence, academic decision, and reward exactly once", { skip: SKIP }, async () => {
+  const prevOfflineFlag = process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES;
+  process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES = "true";
+  try {
+    const { computeObservationEvidenceHash } = await import("@aivo/aivo-intelligence-contracts");
+    const fam = await seedFamily({ grade: "3", mathPrior: 40 });
+    const adminToken = await signJWT({ sub: fam.parentId, tenantId: fam.tenantId, role: "PLATFORM_ADMIN" });
+
+    // Prepare online lesson-shell session first so we know its exact skill/objective.
+    const [occ] = await db
+      .insert(dbm.learnerPlanTaskOccurrences)
+      .values({
+        tenantId: fam.tenantId,
+        learnerId: fam.learnerId,
+        planId: `b11-plan-${Date.now()}`,
+        civilDay: "2026-11-18",
+        slotKey: "slot-math-race",
+        category: "required",
+        targetKind: "lesson",
+        tutorSlug: "nova",
+        evidenceMode: "scored",
+        state: "ready",
+      })
+      .returning();
+
+    const onlinePrep = await prepareFresh(fam, { taskOccurrenceId: occ.id });
+    const onlineSessionId = onlinePrep.sessionId;
+    await answerAllCorrect(fam, onlineSessionId);
+
+    // Author and approve a synthetic offline package bound to the same Today occurrence.
+    const pkgKey = `b11-g8-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+    const audioBytes = Buffer.from("synthetic-offline-audio-b11".repeat(8));
+    const pkgCreate = await L(adminToken, "POST", "/api/learning/offline/packages", {
+      packageKey: pkgKey,
+      version: 1,
+      title: "Offline Math Check",
+      subjectKey: "math",
+      objectiveRefs: [{ ref: "ccss-math.3.NF.A.3a", label: "Unit fractions" }],
+      languages: ["en"],
+      accessModes: ["standard", "read_aloud"],
+      supportedInteractions: ["choice", "tap"],
+      localFeedback: "practice_only",
+      stagePlan: {
+        title: "Fractions",
+        objective: "Identify equivalent unit fractions",
+        beats: [
+          {
+            id: "check-1",
+            type: "interaction",
+            narration: "Which fraction equals one half?",
+            surface: {
+              id: "s-check-1",
+              type: "choice_grid",
+              prompt: "Which fraction equals 1/2?",
+              accessibility: { altText: "Choose 2/4", keyboardAlternative: true, reduceMotionSafe: true },
+              choices: [
+                { id: "a", label: "2/4", correct: true },
+                { id: "b", label: "1/4", correct: false },
+              ],
+              gradingKey: { kind: "recall_cloze", rubricVersion: "recall-cloze/1" },
+            },
+          },
+        ],
+      },
+      assets: [
+        {
+          assetId: "narration-en",
+          kind: "audio",
+          mime: "audio/mp4",
+          required: true,
+          servesAccessModes: ["read_aloud"],
+          language: "en",
+          contentBase64: audioBytes.toString("base64"),
+        },
+      ],
+      validDays: 14,
+      maxOfflineHours: 72,
+      reviewStatus: "reviewed",
+    });
+    assert.equal(pkgCreate.status, 201, pkgCreate.raw.slice(0, 400));
+    const pkgId = pkgCreate.body.package.packageId as string;
+    const pkgApprove = await L(adminToken, "POST", `/api/learning/offline/packages/${pkgId}/approve`, {});
+    assert.equal(pkgApprove.status, 200, pkgApprove.raw.slice(0, 400));
+
+    const deviceId = `dev-b11-9-${Date.now()}`;
+    const grantRes = await L(fam.learnerToken, "POST", "/api/learning/offline/grants", {
+      clientRequestId: `req-b11-9-${Date.now()}`,
+      learnerId: fam.learnerId,
+      packageId: pkgId,
+      deviceId,
+      platform: "ios",
+      taskOccurrenceId: occ.id,
+    });
+    assert.equal(grantRes.status, 201, grantRes.raw.slice(0, 400));
+    const manifest = grantRes.body.manifest;
+    const offlineSessionId = manifest.lessonSessionId as string;
+
+    const baseObs = {
+      contractVersion: "2",
+      attemptId: `attempt-b11-9-${Date.now()}`,
+      sessionId: offlineSessionId,
+      contentVersion: manifest.contentVersion as string,
+      curriculumVersionId: null,
+      timings: {
+        startedAt: new Date(new Date(manifest.issuedAt).getTime() + 1000).toISOString(),
+        completedAt: new Date(new Date(manifest.issuedAt).getTime() + 25_000).toISOString(),
+        activeMs: 20_000,
+      },
+      observations: [
+        {
+          itemId: "check-1",
+          responseKind: "choice",
+          responseKey: "a",
+          correct: true,
+          responseMs: 5_000,
+          capturedAt: new Date(new Date(manifest.issuedAt).getTime() + 15_000).toISOString(),
+        },
+      ],
+    };
+    const offlinePayload = {
+      beatsCompleted: 1,
+      beatsTotal: 1,
+      ...baseObs,
+      evidenceHash: computeObservationEvidenceHash(baseObs as never),
+    };
+
+    // Fire BOTH completions concurrently against PostgreSQL!
+    const [onlineComplete, offlineComplete] = await Promise.all([
+      complete(fam, onlineSessionId),
+      L(fam.learnerToken, "POST", `/api/learning/sessions/${offlineSessionId}/complete`, offlinePayload),
+    ]);
+    assert.equal(onlineComplete.status, 200, onlineComplete.raw.slice(0, 400));
+    assert.equal(offlineComplete.status, 200, offlineComplete.raw.slice(0, 400));
+
+    const [settledOcc] = await db
+      .select()
+      .from(dbm.learnerPlanTaskOccurrences)
+      .where(orm.eq(dbm.learnerPlanTaskOccurrences.id, occ.id));
+    assert.equal(settledOcc.state, "completed");
+    assert.ok(
+      settledOcc.launchedSessionId === onlineSessionId || settledOcc.launchedSessionId === offlineSessionId,
+      "occurrence settled by exactly one of the racing sessions",
+    );
+
+    const onlineSuppressed = onlineComplete.body.settlement?.reason === "occurrence_already_settled";
+    const offlineSuppressed = offlineComplete.body.offline?.reason === "occurrence_already_settled";
+    assert.equal(
+      Number(onlineSuppressed) + Number(offlineSuppressed),
+      1,
+      `exactly one session wins academic settlement and one saves work unscored (online=${JSON.stringify(onlineComplete.body.settlement ?? null)}, offline=${JSON.stringify(offlineComplete.body.offline ?? null)})`,
+    );
+
+    const bothOutbox = await db
+      .select()
+      .from(dbm.adaptiveEventOutbox)
+      .where(
+        orm.and(
+          orm.inArray(dbm.adaptiveEventOutbox.aggregateId, [onlineSessionId, offlineSessionId]),
+          orm.eq(dbm.adaptiveEventOutbox.sourceService, "learning-svc"),
+        ),
+      );
+    const masteryObservationEvents = bothOutbox.filter(
+      (r: any) =>
+        r.eventType === "learning.mastery_observations" || r.eventType === "learning.mastery_observation_batch",
+    );
+    assert.equal(masteryObservationEvents.length, 1, "exactly 1 mastery observation event across both racing sessions");
+
+    const milestones = await count(
+      "select count(*)::int as n from learner_milestones where learner_id = $1 and type = 'lesson_completed'",
+      [fam.learnerId],
+    );
+    assert.equal(milestones, 1, "exactly 1 lesson_completed milestone across both racing sessions");
+
+    // Completion reconciler must NOT backfill suppressed outbox rows for the losing session.
+    const recStats = await reconcileCompletedSessionsOnce(db, log, { windowHours: 1 });
+    assert.equal(recStats.enqueuedObservations, 0);
+    assert.equal(recStats.enqueuedSignals, 0);
+  } finally {
+    if (prevOfflineFlag === undefined) delete process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES;
+    else process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES = prevOfflineFlag;
+  }
+});
+

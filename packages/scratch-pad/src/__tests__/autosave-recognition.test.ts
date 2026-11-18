@@ -13,7 +13,14 @@ import {
   decideRecognitionOutcome,
 } from "../recognition.js";
 import { sanitizeAnalyticsPayload } from "../analytics.js";
-import { computeStrokeStats, describeSnapshot, simplifyPoints, validateStroke } from "../stroke-model.js";
+import {
+  computeStrokeStats,
+  describeSnapshot,
+  effectiveInkStrokes,
+  normalizeStroke,
+  simplifyPoints,
+  validateStroke,
+} from "../stroke-model.js";
 import { buildHandwritingEvidence, deriveEducationalInsights, glyphSetForLocale, nextGuideLevel } from "../handwriting.js";
 import { resolveAdaptation } from "../adaptation.js";
 import { getModeDefinition } from "../mode-registry.js";
@@ -327,3 +334,76 @@ describe("activity request builder", () => {
     ).toThrow(/prompt_contains_markup/);
   });
 });
+
+describe("G7 stroke normalization & write -> erase -> rewrite", () => {
+  it("normalizes tuple [x, y, t, pressure] points without coordinate corruption", () => {
+    const normalized = normalizeStroke({
+      id: "tuple-1",
+      tool: "pen",
+      color: "#111827",
+      width: 4,
+      points: [
+        [100, 120, 0, 0.7],
+        [130, 120, 18, 0.8],
+      ],
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+    expect(validateStroke(normalized)).toEqual([]);
+    expect(normalized.points).toEqual([
+      { x: 100, y: 120, t: 0, pointerType: "pen", pressure: 0.7 },
+      { x: 130, y: 120, t: 18, pointerType: "pen", pressure: 0.8 },
+    ]);
+  });
+
+  it("resolves write -> erase -> rewrite to only the rewritten strokes", () => {
+    const firstAttempt = normalizeStroke({
+      id: "wrong-digit",
+      tool: "pen",
+      color: "#111827",
+      width: 4,
+      points: [
+        [100, 100, 0],
+        [100, 140, 20],
+      ],
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+    const eraserSwipe = normalizeStroke({
+      id: "erase-1",
+      tool: "eraser",
+      color: "#000000",
+      width: 14,
+      points: [
+        [90, 120, 0],
+        [115, 120, 15],
+      ],
+      createdAt: "2026-01-01T00:00:01.000Z",
+    });
+    const rewrittenDigit1 = normalizeStroke({
+      id: "rewrite-7",
+      tool: "pen",
+      color: "#111827",
+      width: 4,
+      points: [
+        [160, 100, 0],
+        [185, 100, 10],
+        [170, 140, 25],
+      ],
+      createdAt: "2026-01-01T00:00:02.000Z",
+    });
+    const rewrittenDigit2 = normalizeStroke({
+      id: "rewrite-2",
+      tool: "pen",
+      color: "#111827",
+      width: 4,
+      points: [
+        [200, 105, 0],
+        [220, 120, 12],
+        [200, 140, 24],
+      ],
+      createdAt: "2026-01-01T00:00:03.000Z",
+    });
+    const active = effectiveInkStrokes([firstAttempt, eraserSwipe, rewrittenDigit1, rewrittenDigit2]);
+    expect(active.map((s) => s.id)).toEqual(["rewrite-7", "rewrite-2"]);
+  });
+});
+

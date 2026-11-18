@@ -16,6 +16,8 @@ const KIND_LABELS: Record<ReviewableItem["kind"], string> = {
   cross_domain_no_bridge: "No-valid-bridge decision (one skill)",
   studio_practice_wrapper: "Studio practice lessons: shared lesson frame (shown to learners)",
   studio_practice_lessons: "Studio practice lessons: one tutor's lesson list (shown to learners)",
+  concept_bundle: "Concept instruction bundle (target lesson + prerequisite bridge)",
+  objective_teaching_pack: "Objective teaching pack (worked example, check, post-help & delayed forms)",
 };
 
 const STEP_KIND_LABELS: Record<string, string> = {
@@ -148,6 +150,37 @@ function renderContent(item: ReviewableItem): string[] {
       out.push(`**Skill:** ${c.label} (\`${c.skillId}\`, ${c.subject}, grade band ${c.gradeBand})`, "");
       out.push(`**Relations currently naming this skill:** ${c.relationsNamingSkill.length ? c.relationsNamingSkill.join(", ") : "none"}`, "");
       out.push("**Decision being recorded:** no valid cross-domain bridge exists for this skill in the current relation catalogue.", "");
+      break;
+    }
+    case "concept_bundle": {
+      out.push(`**Concept:** \`${c.conceptId}\` · **Subject:** ${c.subjectKey} · **Target skill:** \`${c.targetSkillId}\``, "");
+      out.push(`**Target lesson:** "${c.template.lesson.title}" — ${c.template.lesson.objective}`, "");
+      for (const s of c.template.lesson.steps ?? []) {
+        if (!s.prompt) continue;
+        out.push(`- [${s.stage}/${s.kind}] ${s.prompt}`);
+      }
+      out.push("");
+      const prereqEntries = Object.entries(c.prerequisiteTemplates ?? {}) as Array<[string, any]>;
+      if (prereqEntries.length) {
+        out.push("**Prerequisite bridge lessons:**", "");
+        for (const [skillId, tpl] of prereqEntries) {
+          out.push(`- \`${skillId}\` — "${tpl.lesson.title}": ${tpl.lesson.objective}`);
+        }
+        out.push("");
+      }
+      out.push(`**Fresh post-help checks:** ${(c.freshChecks ?? []).length} · **Delayed review forms:** ${(c.delayedReviewForms ?? []).length}`, "");
+      break;
+    }
+    case "objective_teaching_pack": {
+      out.push(`**Skill:** \`${c.skillId}\` (\`${c.standardCode}\`) · **Tutor:** ${c.tutorSlug} · **Subject:** ${c.subjectKey} · **Grade band:** ${c.gradeBand}${c.expectedStudioKind ? ` · **Studio:** \`${c.expectedStudioKind}\`` : ""}`, "");
+      out.push(`**Lesson:** "${c.template.lesson.title}" — ${c.template.lesson.objective}`, "");
+      for (const s of c.template.lesson.steps ?? []) {
+        if (!s.prompt) continue;
+        out.push(`- [${s.stage}/${s.kind}] ${s.prompt}`);
+      }
+      out.push("");
+      out.push(`**Fresh post-help forms:** ${(c.freshChecks ?? []).map((f: any) => `"${esc(f.prompt)}"`).join(" | ")}`, "");
+      out.push(`**Equivalent delayed-review forms:** ${(c.delayedReviewForms ?? []).map((f: any) => `"${esc(f.prompt)}"`).join(" | ")}`, "");
       break;
     }
   }

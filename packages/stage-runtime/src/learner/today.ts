@@ -1,9 +1,26 @@
-import { TodayMissionSourceSchema, TodayTargetSchema, TodayTasksVMSchema, TodayTaskSchema } from "@aivo/tutor-surface-protocol";
-import type { TodayEvent, TodayTarget, TodayTask, TodayTasksVM } from "@aivo/tutor-surface-protocol";
+import {
+  TodayMissionSourceSchema,
+  TodayTargetSchema,
+  TodayTargetV2Schema,
+  TodayTasksVMSchema,
+  TodayTaskSchema,
+  deriveTaskActivationCommandId,
+} from "@aivo/tutor-surface-protocol";
+import type {
+  TodayDiscoveryProjection,
+  TodayEvent,
+  TodayTarget,
+  TodayTargetV2,
+  TodayTask,
+  TodayTaskV2,
+  TodayTasksV2VM,
+  TodayTasksVM,
+} from "@aivo/tutor-surface-protocol";
 
 export type TodayScope = Readonly<{ accountId: string; tenantId: string; learnerId: string }>;
 export const todayScopeKey = (scope: TodayScope) => JSON.stringify([scope.accountId, scope.tenantId, scope.learnerId]);
-const eligible = (task: TodayTask) => task.state === "ready" || task.state === "in-progress";
+const eligible = (task: Pick<TodayTask | TodayTaskV2, "state">) =>
+  task.state === "ready" || task.state === "in-progress";
 
 export function todayTargetHref(input: TodayTarget): string | null {
   const target = TodayTargetSchema.parse(input);
@@ -27,22 +44,80 @@ export function todayTargetHref(input: TodayTarget): string | null {
   }
 }
 
+export function todayTargetHrefV2(input: TodayTarget | TodayTargetV2): string | null {
+  const target = TodayTargetV2Schema.parse(input);
+  const stage = (tutor: string, query: Record<string, string> = {}) => {
+    const suffix = new URLSearchParams(query).toString();
+    return `/learner/stage/${encodeURIComponent(tutor)}${suffix ? `?${suffix}` : ""}`;
+  };
+  switch (target.kind) {
+    case "discovery": {
+      if (target.action === "hold") return null;
+      return target.sessionId
+        ? `/learner/baseline?sessionId=${encodeURIComponent(target.sessionId)}`
+        : "/learner/baseline";
+    }
+    case "lesson": {
+      const query: Record<string, string> = {};
+      if (target.lessonId) query.lessonId = target.lessonId;
+      if (target.objectiveId) query.objectiveId = target.objectiveId;
+      return stage(target.tutorId, query);
+    }
+    case "enrichment": {
+      return `/learner/enrichment/${encodeURIComponent(target.offerId)}?kind=${encodeURIComponent(target.activityKind)}&subject=${encodeURIComponent(target.subjectKey)}`;
+    }
+    default:
+      return todayTargetHref(target);
+  }
+}
+
+export function canLaunchTodayTask(
+  task: TodayTask | TodayTaskV2,
+  discovery?: TodayDiscoveryProjection | null,
+): boolean {
+  if (!eligible(task)) return false;
+  if (task.target.kind === "discovery") {
+    if ("action" in task.target && task.target.action === "hold") return false;
+    if (discovery && !discovery.launchAllowed) return false;
+    if (discovery && discovery.status === "complete") return false;
+    return true;
+  }
+  if (task.target.kind === "calm") return true;
+  if (
+    discovery &&
+    (discovery.status === "learner_ready" ||
+      discovery.status === "paused_resumable" ||
+      discovery.status === "awaiting_adult" ||
+      discovery.status === "awaiting_server")
+  ) {
+    return false;
+  }
+  return todayTargetHrefV2(task.target) !== null;
+}
+
 export function selectTodayTasks(vm: TodayTasksVM, requiredPriority: readonly string[] = []): TodayTasksVM {
   const all = [vm.primary, ...vm.additional].filter((task): task is TodayTask => task !== null);
   const unique = all.filter((task, index) => all.findIndex((candidate) => candidate.id === task.id) === index);
   const primary = requiredPriority.map((id) => unique.find((task) => task.id === id && eligible(task))).find(Boolean)
     ?? unique.find((task) => task.target.kind === "resume" && eligible(task))
-    ?? unique.find(eligible) ?? null;
+    ?? unique.find((task) => task.target.kind !== "calm" && eligible(task))
+    ?? null;
   return { ...vm, primary, additional: unique.filter((task) => task.id !== primary?.id) };
 }
 
 export function resolveTodaySources(input: {
   plan: TodayTasksVM | null; mission: TodayTasksVM | null;
   discovery?: TodayTask | null; discoveryAsOf?: string; requiredPriority?: readonly string[];
+  dayComplete?: boolean;
 }): TodayTasksVM | null {
   const plan = input.plan ? selectTodayTasks(input.plan, input.requiredPriority) : null;
   const mission = input.mission ? selectTodayTasks(input.mission) : null;
-  const selected = plan?.primary && (plan.availability === "live" || plan.availability === "partial") ? plan : mission?.primary ? mission : plan ?? mission;
+  const selected =
+    plan && (plan.primary || input.dayComplete === true) && (plan.availability === "live" || plan.availability === "partial")
+      ? plan
+      : mission?.primary
+        ? mission
+        : plan ?? mission;
   if (!selected && input.discovery && eligible(input.discovery) && input.discoveryAsOf) return TodayTasksVMSchema.parse({
     schemaVersion: 1, source: "mission", planId: null, civilDay: null, civilDayEndsAt: null, timeZone: null,
     asOf: input.discoveryAsOf, primary: input.discovery, additional: [], availability: "live",
@@ -117,33 +192,86 @@ export function reduceToday(state: TodayState, event: TodayEvent): TodayState {
 }
 
 export function createTodayLaunch(options: {
+  scope?: TodayScope;
   commandId: () => string;
   navigate: (href: string, target: TodayTarget) => void;
   record: (planId: string, taskId: string, commandId: string) => Promise<unknown>;
   onSync?: (pending: boolean) => void;
 }) {
-  let command: { id: string; planId: string; taskId: string } | null = null;
+  let command: { id: string; planId: string; taskId: string; occurrenceId?: string } | null = null;
   let locked = false;
+  let cancelledGeneration = 0;
+  const attemptCounts = new Map<string, number>();
+
   const sync = async () => {
     if (!command) return;
     const accepted = command;
+    const gen = cancelledGeneration;
     options.onSync?.(true);
-    try { await options.record(accepted.planId, accepted.taskId, accepted.id); options.onSync?.(false); }
-    catch { /* A retry retains the accepted operation identity. */ }
+    try {
+      await options.record(accepted.planId, accepted.taskId, accepted.id);
+      if (gen === cancelledGeneration && command?.id === accepted.id) {
+        options.onSync?.(false);
+      }
+    } catch {
+      /* A retry retains the accepted operation identity unless cancelled on account switch. */
+    }
   };
   return {
-    activate(task: TodayTask, vm: TodayTasksVM) {
-      if (locked || !eligible(task) || vm.availability === "cached" || vm.availability === "unavailable") return false;
-      const href = todayTargetHref(task.target);
+    activate(task: TodayTask | TodayTaskV2, vm: TodayTasksVM | TodayTasksV2VM) {
+      const discovery = "discovery" in vm ? vm.discovery : null;
+      if (locked || !canLaunchTodayTask(task, discovery) || vm.availability === "cached" || vm.availability === "unavailable") {
+        return false;
+      }
+      const href = todayTargetHrefV2(task.target);
       if (!href) return false;
       locked = true;
-      const id = options.commandId();
-      if (vm.planId && task.target.kind !== "discovery") command = { id, planId: vm.planId, taskId: task.id };
-      try { options.navigate(href, task.target); } catch { locked = false; return false; }
+      const occurrenceId = "occurrenceId" in task ? task.occurrenceId : undefined;
+      const id =
+        occurrenceId && options.scope
+          ? (() => {
+              const nextOrdinal = (attemptCounts.get(occurrenceId) ?? 0) + 1;
+              attemptCounts.set(occurrenceId, nextOrdinal);
+              return deriveTaskActivationCommandId({
+                tenantId: options.scope.tenantId,
+                learnerId: options.scope.learnerId,
+                occurrenceId,
+                attemptOrdinal: nextOrdinal,
+              });
+            })()
+          : options.commandId();
+      if (vm.planId && task.target.kind !== "discovery") {
+        command = { id, planId: vm.planId, taskId: task.id, occurrenceId };
+      }
+      try {
+        const navTarget: TodayTarget =
+          task.target.kind === "discovery"
+            ? { kind: "discovery" }
+            : task.target.kind === "lesson"
+              ? task.target.lessonId
+                ? { kind: "lesson", tutorId: task.target.tutorId, lessonId: task.target.lessonId }
+                : { kind: "lesson", tutorId: task.target.tutorId }
+              : task.target.kind === "enrichment"
+                ? task.target.tutorId
+                  ? { kind: "lesson", tutorId: task.target.tutorId }
+                  : { kind: "browse" }
+                : task.target;
+        options.navigate(href, navTarget);
+      } catch {
+        locked = false;
+        return false;
+      }
       void sync();
       return id;
     },
     retrySync: sync,
+    cancel() {
+      cancelledGeneration += 1;
+      command = null;
+      locked = false;
+      attemptCounts.clear();
+      options.onSync?.(false);
+    },
   };
 }
 
@@ -170,3 +298,4 @@ export function hydrateTodayCache(input: unknown, scope: TodayScope, now: Date,
   return { ...parsed.data, availability: "cached", primary: hints[0] ?? null,
     additional: hints.slice(1), civilDay: null, civilDayEndsAt: null, timeZone: null };
 }
+

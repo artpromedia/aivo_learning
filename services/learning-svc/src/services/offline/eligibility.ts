@@ -10,7 +10,7 @@
  * the work is kept, the score is not (saved_not_scored).
  */
 import { and, eq, inArray } from "drizzle-orm";
-import { offlinePackageGrants, offlinePackages, resolveLearnerAccess, users } from "@aivo/db";
+import { learnerPlanTaskOccurrences, offlinePackageGrants, offlinePackages, resolveLearnerAccess, users } from "@aivo/db";
 import type { OfflineGrantStatus } from "@aivo/aivo-intelligence-contracts";
 import { activeQuarantinesFor } from "../corrections/quarantine.js";
 
@@ -24,6 +24,8 @@ export type GrantIneligibleReason =
   | "expired_beyond_policy"
   | "completed_after_validity"
   | "update_required"
+  | "incompatible_content_version"
+  | "occurrence_already_settled"
   | "grant_not_found";
 
 export interface GrantStanding {
@@ -45,13 +47,27 @@ export async function evaluateGrantStanding(db: any, grant: any, pkg: any, now: 
   const reasons: GrantIneligibleReason[] = [];
   let status: OfflineGrantStatus = grant.status;
   let quarantineIncidentId: string | null = null;
-  if (grant.status === "revoked") reasons.push("grant_revoked");
+  const SPECIFIC_REVOKE_REASONS = new Set<GrantIneligibleReason>([
+    "occurrence_already_settled",
+    "account_relationship_ended",
+  ]);
+  if (grant.status === "revoked") {
+    if (typeof grant.revokeReason === "string" && SPECIFIC_REVOKE_REASONS.has(grant.revokeReason as GrantIneligibleReason)) {
+      reasons.push(grant.revokeReason as GrantIneligibleReason);
+    } else {
+      reasons.push("grant_revoked");
+    }
+  }
   if (grant.status === "removed") reasons.push("grant_removed");
   if (grant.status === "recalled" || pkg?.status === "recalled") {
     reasons.push("package_recalled");
     if (LIVE.has(status)) status = "recalled";
   }
   if (!pkg) reasons.push("package_recalled");
+  if (pkg?.contentVersion && pkg.contentVersion !== grant.contentVersion) {
+    reasons.push("incompatible_content_version");
+    if (LIVE.has(status)) status = "update_required";
+  }
   const quarantines = await activeQuarantinesFor(db, { contentVersion: grant.contentVersion });
   if (quarantines.length) {
     reasons.push("content_quarantined");
@@ -61,6 +77,33 @@ export async function evaluateGrantStanding(db: any, grant: any, pkg: any, now: 
   if (!(await accountStillAuthorized(db, grant))) {
     reasons.push("account_relationship_ended");
     if (LIVE.has(status)) status = "revoked";
+  }
+  if (grant.taskOccurrenceId) {
+    const [occ] = await db
+      .select({
+        state: learnerPlanTaskOccurrences.state,
+        launchedSessionId: learnerPlanTaskOccurrences.launchedSessionId,
+        contentVersion: learnerPlanTaskOccurrences.contentVersion,
+      })
+      .from(learnerPlanTaskOccurrences)
+      .where(
+        and(
+          eq(learnerPlanTaskOccurrences.id, grant.taskOccurrenceId),
+          eq(learnerPlanTaskOccurrences.tenantId, grant.tenantId),
+          eq(learnerPlanTaskOccurrences.learnerId, grant.learnerId),
+        ),
+      )
+      .limit(1);
+    if (occ) {
+      if (occ.state === "completed" && occ.launchedSessionId && occ.launchedSessionId !== grant.lessonSessionId) {
+        reasons.push("occurrence_already_settled");
+        if (LIVE.has(status)) status = "revoked";
+      }
+      if (occ.contentVersion && occ.contentVersion !== grant.contentVersion) {
+        reasons.push("incompatible_content_version");
+        if (LIVE.has(status)) status = "update_required";
+      }
+    }
   }
   if (pkg?.status === "retired" && LIVE.has(status)) {
     reasons.push("update_required");

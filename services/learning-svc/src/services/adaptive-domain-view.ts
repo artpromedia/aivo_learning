@@ -85,6 +85,7 @@ export interface MasteryEvidenceRowLike {
   lessonSessionId: string;
   createdAt: string | null;
   modelVersion: string | null;
+  sourceSurface?: string | null;
 }
 
 export interface SessionRowLike {

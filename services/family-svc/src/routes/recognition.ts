@@ -150,24 +150,77 @@ export function stampDto(row: typeof learnerRecognitionStamps.$inferSelect) {
   });
 }
 
-async function readCollection(db: any, learnerId: string) {
-  const cards = await db.select().from(learnerKnowledgeCards).where(eq(learnerKnowledgeCards.learnerId, learnerId)).orderBy(desc(learnerKnowledgeCards.earnedAt));
-  const inventory = await db.select().from(avatarInventory).where(and(
-    eq(avatarInventory.learnerId, learnerId), eq(avatarInventory.acquisitionSource, "recognition_tier"),
-  )).orderBy(desc(avatarInventory.purchasedAt));
-  const grants = await db.select().from(learnerRecognitionGrants).where(eq(learnerRecognitionGrants.learnerId, learnerId)).orderBy(desc(learnerRecognitionGrants.grantedAt));
-  const stamps = await db.select().from(learnerRecognitionStamps).where(eq(learnerRecognitionStamps.learnerId, learnerId)).orderBy(desc(learnerRecognitionStamps.createdAt));
-  const acquisitionTimes = new Map<string, string>(inventory.filter((item: any) => item.acquisitionCompletionId)
-    .map((item: any) => [item.acquisitionCompletionId, item.purchasedAt.toISOString()]));
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function readCollection(db: any, learnerId: string, tenantId?: string | null) {
+  const validTenantId = typeof tenantId === "string" && UUID_RE.test(tenantId) ? tenantId : null;
+  const cards = await db
+    .select()
+    .from(learnerKnowledgeCards)
+    .where(
+      validTenantId
+        ? and(eq(learnerKnowledgeCards.learnerId, learnerId), eq(learnerKnowledgeCards.tenantId, validTenantId))
+        : eq(learnerKnowledgeCards.learnerId, learnerId),
+    )
+    .orderBy(desc(learnerKnowledgeCards.earnedAt));
+  const inventory = await db
+    .select()
+    .from(avatarInventory)
+    .where(and(eq(avatarInventory.learnerId, learnerId), eq(avatarInventory.acquisitionSource, "recognition_tier")))
+    .orderBy(desc(avatarInventory.purchasedAt));
+  const allGrants = await db
+    .select()
+    .from(learnerRecognitionGrants)
+    .where(
+      validTenantId
+        ? and(eq(learnerRecognitionGrants.learnerId, learnerId), eq(learnerRecognitionGrants.tenantId, validTenantId))
+        : eq(learnerRecognitionGrants.learnerId, learnerId),
+    )
+    .orderBy(desc(learnerRecognitionGrants.grantedAt));
+  const stamps = await db
+    .select()
+    .from(learnerRecognitionStamps)
+    .where(
+      validTenantId
+        ? and(eq(learnerRecognitionStamps.learnerId, learnerId), eq(learnerRecognitionStamps.tenantId, validTenantId))
+        : eq(learnerRecognitionStamps.learnerId, learnerId),
+    )
+    .orderBy(desc(learnerRecognitionStamps.createdAt));
+
+  // G3: Exclude retracted recognition grants (and knowledge cards / stamps tied to retracted completions)
+  // while keeping committed rows intact for auditability.
+  const retractedCompletionIds = new Set<string>(
+    (allGrants as Array<{ completionId: string; retractedAt?: Date | string | null }>)
+      .filter((g) => g.retractedAt != null)
+      .map((g) => g.completionId),
+  );
+  const grants = (allGrants as Array<typeof learnerRecognitionGrants.$inferSelect>).filter((g) => g.retractedAt == null);
+  const activeCards = (cards as Array<typeof learnerKnowledgeCards.$inferSelect>).filter(
+    (c) => !retractedCompletionIds.has(c.completionId),
+  );
+  const activeStamps = (stamps as Array<typeof learnerRecognitionStamps.$inferSelect>).filter(
+    (st) => !retractedCompletionIds.has(st.completionId),
+  );
+
+  const acquisitionTimes = new Map<string, string>(
+    inventory
+      .filter((item: any) => item.acquisitionCompletionId && !retractedCompletionIds.has(item.acquisitionCompletionId))
+      .map((item: any) => [item.acquisitionCompletionId, item.purchasedAt.toISOString()]),
+  );
   return KnowledgeCollectionSchema.parse({
-    cards: cards.map((card: typeof learnerKnowledgeCards.$inferSelect) => ({
-      cardId: card.cardId, catalogVersion: card.catalogVersion, completionId: card.completionId, earnedAt: card.earnedAt.toISOString(),
+    cards: activeCards.map((card) => ({
+      cardId: card.cardId,
+      catalogVersion: card.catalogVersion,
+      completionId: card.completionId,
+      earnedAt: card.earnedAt.toISOString(),
     })),
-    avatarUnlocks: grants.flatMap((grant: typeof learnerRecognitionGrants.$inferSelect) => {
+    avatarUnlocks: grants.flatMap((grant) => {
       const acquiredAt = acquisitionTimes.get(grant.completionId);
-      return acquiredAt ? grant.avatarUnlockIds.map((unlockId) => ({ unlockId, completionId: grant.completionId, acquiredAt })) : [];
+      return acquiredAt
+        ? grant.avatarUnlockIds.map((unlockId) => ({ unlockId, completionId: grant.completionId, acquiredAt }))
+        : [];
     }),
-    stamps: stamps.map(stampDto),
+    stamps: activeStamps.map(stampDto),
   });
 }
 
@@ -215,7 +268,7 @@ export async function registerRecognitionRoutes(app: FastifyInstance) {
         learnerId,
         wins,
         quietMode: await readQuietMode(db, learnerId),
-        collection: await readCollection(db, learnerId),
+        collection: await readCollection(db, learnerId, claims.tenantId ?? null),
       };
     },
   );

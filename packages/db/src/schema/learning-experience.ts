@@ -806,6 +806,7 @@ export const offlinePackageGrants = pgTable(
     revokedAt: ts("revoked_at"),
     revokeReason: text("revoke_reason"),
     clientRequestId: text("client_request_id").notNull(),
+    taskOccurrenceId: uuid("task_occurrence_id"),
     version: integer("version").notNull().default(1),
     createdAt: ts("created_at").notNull().defaultNow(),
     updatedAt: ts("updated_at").notNull().defaultNow(),
@@ -817,6 +818,7 @@ export const offlinePackageGrants = pgTable(
       .where(sql`status IN ('issued','ready')`),
     index("offline_package_grants_learner_idx").on(t.tenantId, t.learnerId, t.status),
     index("offline_package_grants_session_idx").on(t.lessonSessionId),
+    index("offline_package_grants_occurrence_idx").on(t.taskOccurrenceId),
   ],
 );
 

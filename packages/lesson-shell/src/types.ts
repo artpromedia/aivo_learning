@@ -1289,6 +1289,15 @@ export const speechAnswerSchema = z.object({
 });
 export type SpeechAnswer = z.infer<typeof speechAnswerSchema>;
 
+/** G7: verified scratch-pad attempt receipt carried on a lesson-shell answer. */
+export const scratchPadAnswerSchema = z.object({
+  scratchPadSessionId: z.string().min(1).max(128),
+  recognitionId: z.string().min(1).max(128),
+  artifactRevision: z.number().int().min(1).max(10_000).optional(),
+  receiptDigest: z.string().regex(/^[0-9a-f]{64}$/),
+});
+export type ScratchPadAnswer = z.infer<typeof scratchPadAnswerSchema>;
+
 export const answerRequestSchema = z.object({
   stepId: z.string().min(1),
   /** Renderer response payload: {choiceIndex} | {order: number[]} | {transcript} | {text} | {acknowledged: true} */
@@ -1302,7 +1311,7 @@ export const answerRequestSchema = z.object({
    * mid-lesson (D1). Never scored differently: an answer given by switch or
    * partner-assisted scanning earns exactly what the same answer earns by tap.
    */
-  inputMode: z.enum(["tap", "type", "voice", "aac", "switch", "partner", "look"]).default("tap"),
+  inputMode: z.enum(["tap", "type", "pen", "voice", "aac", "switch", "partner", "look", "draw", "ink"]).default("tap"),
   /**
    * Idempotency key (the attempt key): retried submissions must not
    * double-score. C04: validated against the attempt-key namespace — `:` is
@@ -1339,6 +1348,11 @@ export const answerRequestSchema = z.object({
    * what scores. A speak step answered without this is a `typed_fallback`.
    */
   speech: speechAnswerSchema.optional(),
+  /**
+   * G7: a scratch-pad handwriting/work-surface receipt bound to the learner,
+   * lesson session, step, artifact revision, and scoring construct.
+   */
+  scratchPad: scratchPadAnswerSchema.optional(),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
 

@@ -1,21 +1,23 @@
 /**
  * GET /api/learn/retention/checks/:checkId — one Keep-It-Fresh delayed
- * retrieval check (design_handoff_aivo_day_one_intelligence
- * LEARNER-RETENTION-03, backend dep 2, web-local self-contained topology).
+ * retrieval check (G5).
  *
- * The wire shape NEVER carries correctness flags — the stored step's answer
- * key stays server-side and scoring happens in /respond (acceptance-matrix
- * negative test: hidden assessment help / answer leakage).
+ * Supports both learner self and authorized adults (guardian / caseload /
+ * tenant admin via assertCanReadLearner; cross-learner/unauthorized calls 404
+ * so existence stays hidden).
  *
- * Scope: learner self only (F-15); existence stays hidden (404 for any check
- * that is not this learner's).
+ * The wire shape NEVER carries correctness flags (`correct` stays server-side
+ * only). Includes review metadata (`formId`, `contentVersion`, `evidenceMode`,
+ * `initialChoiceId`, `assistanceUsed`, `retryChoiceId`, and authored
+ * `explanation` once answered) without leaking any future form's answer key.
  */
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
+import { assertCanReadLearner } from "@/server/core/scope";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
-import { checkDelayDays, toReviewCheckVM } from "@/server/services/adaptive-plan/composer";
+import { checkDelayDays, toReviewCheckHistoryVM } from "@/server/services/adaptive-plan/composer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,9 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ checkId
   return guard(async () => {
     const auth = await authorizeLearnerRead("progress:read");
     if (auth instanceof NextResponse) return auth;
-    if (auth.actor.role !== "learner") {
-      return fail("FORBIDDEN", "Reviews are a learner surface", 403);
-    }
+
     const { checkId } = await params;
     const db = await getDb();
     const [check] = await db
@@ -36,15 +36,52 @@ export async function GET(_req: Request, { params }: { params: Promise<{ checkId
         and(
           eq(s.webRetentionChecks.tenantId, auth.actor.tenantId),
           eq(s.webRetentionChecks.id, checkId),
-          eq(s.webRetentionChecks.learnerId, auth.actor.id),
         ),
       );
     if (!check) return fail("NOT_FOUND", "Review not found", 404);
+
+    if (auth.actor.role === "learner") {
+      if (auth.actor.id !== check.learnerId) {
+        return fail("NOT_FOUND", "Review not found", 404);
+      }
+    } else if (!(await assertCanReadLearner(db, auth.actor, check.learnerId))) {
+      return fail("NOT_FOUND", "Review not found", 404);
+    }
+
+    // Look up whether a subsequent cycle form has already been spawned and is due (ID only, never its answer key).
+    const [nextCheck] = await db
+      .select({
+        id: s.webRetentionChecks.id,
+        scheduledFor: s.webRetentionChecks.scheduledFor,
+        outcome: s.webRetentionChecks.outcome,
+      })
+      .from(s.webRetentionChecks)
+      .where(
+        and(
+          eq(s.webRetentionChecks.tenantId, check.tenantId),
+          eq(s.webRetentionChecks.sessionId, check.sessionId),
+          eq(s.webRetentionChecks.cycle, check.cycle + 1),
+        ),
+      )
+      .limit(1);
+
+    const now = new Date();
     const delayDays = await checkDelayDays(db, check);
-    return ok({
+    const historyVm = toReviewCheckHistoryVM(check, delayDays);
+    const retryCheckId =
+      nextCheck && nextCheck.outcome == null && nextCheck.scheduledFor <= now
+        ? nextCheck.id
+        : null;
+
+    const res = ok({
       state: "live",
-      data: toReviewCheckVM(check, delayDays),
-      asOf: new Date().toISOString(),
+      data: {
+        ...historyVm,
+        retryCheckId,
+      },
+      asOf: now.toISOString(),
     });
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return res;
   });
 }

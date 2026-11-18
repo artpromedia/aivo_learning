@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 35 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 43 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -61,6 +61,14 @@ Until every listed group has approved an item, the product keeps showing it as *
 33. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Compass (Executive Function & Life Skills): 4 lessons** (`studio-practice-lessons.compass` v1)
 34. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Muse (Art): 12 lessons** (`studio-practice-lessons.muse` v1)
 35. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Nova (Math) with a pinned studio: 2 lessons** (`studio-practice-lessons.nova.pinned-studio` v1)
+36. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Plant and animal cells (science.cells.plant-animal)** (`bundle.science.cells.plant-animal` v1)
+37. Concept instruction bundle (target lesson + prerequisite bridge): **Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)** (`bundle.science.ecosystems.matter-energy` v1)
+38. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)** (`pack.nova.ccss-math.3.NF.A.3a` v1)
+39. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)** (`pack.sage.ccss-ela.1.RF.4c` v1)
+40. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)** (`pack.nova.ccss-math.5.NF.A.1` v1)
+41. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)** (`pack.sage.ccss-ela.4.RL.1` v1)
+42. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)** (`pack.sage.ccss-ela.5.RI.2` v1)
+43. Objective teaching pack (worked example, check, post-help & delayed forms): **Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)** (`pack.sage.ccss-writing.4.W.1` v1)
 
 ---
 
@@ -2993,6 +3001,664 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
     "id": "<reviewer email or SSO id>",
     "name": "<name>",
     "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 36. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Plant and animal cells (science.cells.plant-animal)
+
+`concept_bundle` · key `bundle.science.cells.plant-animal` · version 1 · fingerprint `40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6`
+
+**Where it is used:** Served when a learner or authorized adult launches concept science.cells.plant-animal. Includes the target lesson (spark.plant-animal-cells.v1), optional prerequisite bridge lessons, fresh post-help checks, and delayed review forms.
+
+### Content
+
+**Concept:** `science.cells.plant-animal` · **Subject:** science · **Target skill:** `aivo.sci.cells.parts-functions`
+
+**Target lesson:** "Plant and animal cells" — Explain what a few cell parts do, and compare typical plant and animal cells.
+
+- [ready/mcq] Warm-up: which of these is made of cells?
+- [learn/teach] Every living thing is made of one or more cells.
+- [learn/teach] Each part of a cell has a job. Here are three that plant AND animal cells share.
+- [guided/guided] Let's try one together. Which part controls what goes into and out of a cell?
+- [learn/teach] Plant and animal cells share a lot. Here is what's different.
+- [guided/guided] A plant cell has a cell wall. Does it also have a cell membrane?
+- [practice/mcq] Which part do BOTH plant cells and animal cells have?
+- [practice/mcq] A cell from a carrot root grows underground, in the dark. Which part is it LEAST likely to have?
+- [show/mcq] Show what you know: a scientist looks at a cell under a microscope. It has a cell membrane, a nucleus, mitochondria and a stiff cell wall — but no chloroplasts. Could it be a plant cell?
+- [show/mcq] Why does a plant cell have a cell wall that an animal cell doesn't?
+- [reflect/reflect] Which idea from today would you explain to a friend?
+- [reflect/exit] Exit ticket: true or false — animal cells have a cell membrane but no cell wall.
+
+**Fresh post-help checks:** 1 · **Delayed review forms:** 0
+
+### Checklist
+
+- [ ] The target lesson and prerequisite bridge lessons are scientifically/academically accurate and age-respectful for the intended grade band.
+- [ ] Every check item has one unambiguous correct answer and never leaks the answer key in teaching chunks.
+- [ ] Prerequisite checks assess only the prerequisite skill and never claim target-grade credit.
+- [ ] Wording and diagrams work across read-aloud, high-contrast, reduced-choices, and alternative input modes.
+
+### Sign-off
+
+**Certified science teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-bundle.science.cells.plant-animal-v1-<reviewer>",
+  "contentKind": "concept_bundle",
+  "contentKey": "bundle.science.cells.plant-animal",
+  "contentVersion": 1,
+  "contentDigest": "40167cf3de85385ae4de48efe0177310c77ff77624703425dc02f35572ccd5b6",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 37. Concept instruction bundle (target lesson + prerequisite bridge): Concept bundle: Matter loops, energy flows one way (science.ecosystems.matter-energy)
+
+`concept_bundle` · key `bundle.science.ecosystems.matter-energy` · version 1 · fingerprint `44ad4a77aa080c560e79db8a01e16fa0938c2d89310dda01a6011a093063b7d9`
+
+**Where it is used:** Served when a learner or authorized adult launches concept science.ecosystems.matter-energy. Includes the target lesson (spark.ecosystems-matter-energy.g7.v1), optional prerequisite bridge lessons, fresh post-help checks, and delayed review forms.
+
+### Content
+
+**Concept:** `science.ecosystems.matter-energy` · **Subject:** science · **Target skill:** `aivo.sci.g7.ecosystems-matter-energy`
+
+**Target lesson:** "Matter loops, energy flows one way" — Show how matter bits loop between living and nonliving parts of an ecosystem while energy flows one way.
+
+- [learn/teach] In a sea kelp bed, kelp, sea urchins, otters, microbes, sea water, and sun rays all link up.
+- [guided/guided] A sealed glass globe holds green algae, tiny shrimp, microbes, water, and air. Why does it need light from a window even though the glass stays shut?
+- [show/mcq] Suppose all microbes and fungi vanished from a woods while sun light stayed bright. What breaks first in the matter loop?
+- [show/mcq] A hawk eats a field mouse that ate grass seeds. How do the carbon atoms and the energy from those seeds act differently?
+- [show/mcq] Where do most of the new matter bits in a growing kelp blade come from?
+- [reflect/reflect] Which part of the ecosystem model felt clearest today?
+
+**Prerequisite bridge lessons:**
+
+- `ngss.5-PS1-1` — "Tracking unseen bits of matter": Use a particle model to show that clear air and dissolved stuff still have mass.
+
+**Fresh post-help checks:** 1 · **Delayed review forms:** 1
+
+### Checklist
+
+- [ ] The target lesson and prerequisite bridge lessons are scientifically/academically accurate and age-respectful for the intended grade band.
+- [ ] Every check item has one unambiguous correct answer and never leaks the answer key in teaching chunks.
+- [ ] Prerequisite checks assess only the prerequisite skill and never claim target-grade credit.
+- [ ] Wording and diagrams work across read-aloud, high-contrast, reduced-choices, and alternative input modes.
+
+### Sign-off
+
+**Certified science teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-bundle.science.ecosystems.matter-energy-v1-<reviewer>",
+  "contentKind": "concept_bundle",
+  "contentKey": "bundle.science.ecosystems.matter-energy",
+  "contentVersion": 1,
+  "contentDigest": "44ad4a77aa080c560e79db8a01e16fa0938c2d89310dda01a6011a093063b7d9",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 38. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: When two fractions name the same amount (ccss-math.3.NF.A.3a)
+
+`objective_teaching_pack` · key `pack.nova.ccss-math.3.NF.A.3a` · version 1 · fingerprint `b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f`
+
+**Where it is used:** Equips target objective ccss-math.3.NF.A.3a (nova, grade 3) with worked example, guided activity, independent check, misconception reteach, fresh post-help form, and equivalent delayed-review form.
+
+### Content
+
+**Skill:** `ccss-math.3.NF.A.3a` (`3.NF.A.3a`) · **Tutor:** nova · **Subject:** math · **Grade band:** 3 · **Studio:** `fraction_ops`
+
+**Lesson:** "When two fractions name the same amount" — Understand two fractions as equivalent if they are the same size or land on the same point on a number line.
+
+- [learn/teach] Take one granola bar split into 2 equal parts and shade 1/2. Split each half in two to make 4 equal parts: the exact same shaded length is now 2/4.
+- [guided/guided] Try one together: on two matching 0-to-1 number lines, one shows thirds and one shows sixths. Which sixths fraction lands on the exact same point as 1/3?
+- [show/mcq] Two identical fruit strips are cut differently. Strip A has 3 out of 4 equal parts left (3/4). Strip B is cut into 8 equal parts and has the exact same length left. What fraction of Strip B is left?
+- [reflect/reflect] Which picture helped you see equal fractions best?
+
+**Fresh post-help forms:** "A runner stops at 2/3 of a 1-mile track. Markers also divide the same 1-mile track into 6 equal parts. Which marker is at the exact same spot as 2/3?"
+
+**Equivalent delayed-review forms:** "Two garden beds are the exact same size. Mia plants carrots in 1/4 of Bed 1. Leo divides Bed 2 into 8 equal sections and plants the exact same area. What fraction of Bed 2 did Leo plant?"
+
+### Checklist
+
+- [ ] Worked example, guided activity, independent item, fresh post-help form, and delayed-review form all assess the exact objective named.
+- [ ] Each form is distinct (no cloned answer keys across independent, post-help, and delayed review).
+- [ ] Accommodations preserve the construct measured (e.g. decoding/self-correction vs quantitative reasoning).
+- [ ] No deficit, diagnosis, or babyish phrasing appears anywhere.
+
+### Sign-off
+
+**Certified mathematics teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pack.nova.ccss-math.3.NF.A.3a-v1-<reviewer>",
+  "contentKind": "objective_teaching_pack",
+  "contentKey": "pack.nova.ccss-math.3.NF.A.3a",
+  "contentVersion": 1,
+  "contentDigest": "b033d7d0446ff8649e0502e769099b1abdbb438dcfdc6ccf59713a6b33946e7f",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 39. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Does that word make sense here? (ccss-ela.1.RF.4c)
+
+`objective_teaching_pack` · key `pack.sage.ccss-ela.1.RF.4c` · version 1 · fingerprint `322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506`
+
+**Where it is used:** Equips target objective ccss-ela.1.RF.4c (sage, grade 1) with worked example, guided activity, independent check, misconception reteach, fresh post-help form, and equivalent delayed-review form.
+
+### Content
+
+**Skill:** `ccss-ela.1.RF.4c` (`1.RF.4c`) · **Tutor:** sage · **Subject:** reading · **Grade band:** 1 · **Studio:** `phrase_reader`
+
+**Lesson:** "Does that word make sense here?" — Use sentence context and letter-sound clues to notice a reading slip and self-correct.
+
+- [learn/teach] A reader sees: 'The green frog hopped onto a wet log.' At first they say 'wet dog' — wait! Frogs sit on pond logs, and l-o-g starts with /l/. Rereading fixes it to 'wet log.'
+- [guided/guided] Try one together! Sentence: 'Ben zipped up his warm ___ before walking in the snow.' Someone read 'warm goat' for c-o-a-t. Which word fixes the sentence and matches c-o-a-t?
+- [show/mcq] Read the sentence: 'The happy pup wagged its furry ___ when Dad came home.' If a reader says 'furry pail' by mistake, which word self-corrects the sentence?
+- [reflect/reflect] What do you do when a word sounds silly in a sentence?
+
+**Fresh post-help forms:** "Read the sentence: 'Mom poured warm cocoa into a ceramic ___.' A reader first said 'ceramic rug' and noticed you cannot pour cocoa into a floor rug! Which phrase fixes it?"
+
+**Equivalent delayed-review forms:** "Read the sentence: 'A little bird built a twig ___ in the tree.' If someone read 'twig vest' and stopped because birds don't wear vests, which word self-corrects it?"
+
+### Checklist
+
+- [ ] Worked example, guided activity, independent item, fresh post-help form, and delayed-review form all assess the exact objective named.
+- [ ] Each form is distinct (no cloned answer keys across independent, post-help, and delayed review).
+- [ ] Accommodations preserve the construct measured (e.g. decoding/self-correction vs quantitative reasoning).
+- [ ] No deficit, diagnosis, or babyish phrasing appears anywhere.
+
+### Sign-off
+
+**Certified reading teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pack.sage.ccss-ela.1.RF.4c-v1-<reviewer>",
+  "contentKind": "objective_teaching_pack",
+  "contentKey": "pack.sage.ccss-ela.1.RF.4c",
+  "contentVersion": 1,
+  "contentDigest": "322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 40. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Adding fractions with unlike denominators (ccss-math.5.NF.A.1)
+
+`objective_teaching_pack` · key `pack.nova.ccss-math.5.NF.A.1` · version 1 · fingerprint `20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588`
+
+**Where it is used:** Equips target objective ccss-math.5.NF.A.1 (nova, grade 5) with worked example, guided activity, independent check, misconception reteach, fresh post-help form, and equivalent delayed-review form.
+
+### Content
+
+**Skill:** `ccss-math.5.NF.A.1` (`5.NF.A.1`) · **Tutor:** nova · **Subject:** math · **Grade band:** 5
+
+**Lesson:** "Adding fractions with unlike denominators" — Add and subtract fractions with unlike denominators by rewriting them with an equivalent common unit.
+
+- [learn/teach] Rewrite 1/2 as 3/6 and 1/3 as 2/6 so both fractions count equal sixths: 3/6 + 2/6 = 5/6.
+- [guided/guided] Together: what is 1/4 + 3/8?
+- [show/mcq] A trail mix recipe uses 2/3 cup of oats and 1/6 cup of raisins. How many cups is that altogether?
+- [reflect/reflect] What is your first move when two fractions have different denominators?
+
+**Fresh post-help forms:** "Elena biked 3/4 mile before lunch and 1/8 mile after lunch. What total distance did she bike?"
+
+**Equivalent delayed-review forms:** "A painter had 5/6 liter of blue paint and used 1/2 liter. How much blue paint remains?"
+
+### Checklist
+
+- [ ] Worked example, guided activity, independent item, fresh post-help form, and delayed-review form all assess the exact objective named.
+- [ ] Each form is distinct (no cloned answer keys across independent, post-help, and delayed review).
+- [ ] Accommodations preserve the construct measured (e.g. decoding/self-correction vs quantitative reasoning).
+- [ ] No deficit, diagnosis, or babyish phrasing appears anywhere.
+
+### Sign-off
+
+**Certified mathematics teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pack.nova.ccss-math.5.NF.A.1-v1-<reviewer>",
+  "contentKind": "objective_teaching_pack",
+  "contentKey": "pack.nova.ccss-math.5.NF.A.1",
+  "contentVersion": 1,
+  "contentDigest": "20ffeeb029e7be0b4aca20e82d44b4df695731a685c826c3f81ef18164d29588",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 41. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Backing up an inference with story details (ccss-ela.4.RL.1)
+
+`objective_teaching_pack` · key `pack.sage.ccss-ela.4.RL.1` · version 1 · fingerprint `d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab`
+
+**Where it is used:** Equips target objective ccss-ela.4.RL.1 (sage, grade 4) with worked example, guided activity, independent check, misconception reteach, fresh post-help form, and equivalent delayed-review form.
+
+### Content
+
+**Skill:** `ccss-ela.4.RL.1` (`4.RL.1`) · **Tutor:** sage · **Subject:** reading · **Grade band:** 4
+
+**Lesson:** "Backing up an inference with story details" — Refer to explicit details and examples in a story when drawing an inference.
+
+- [learn/teach] Passage: 'Tariq checked the wall clock three times in two minutes and tapped his sneaker by the front door.' Inference: Tariq is eager or anxious for someone to arrive, proven by checking the clock repeatedly and waiting by the door.
+- [guided/guided] Passage: 'Maya tucked the ribbon-wrapped box behind her back as Leo walked into the kitchen.' Which inference is best supported by this detail?
+- [show/mcq] Passage: 'Even after the rain stopped, Jonah carried his folded umbrella and stepped around every dark puddle on the sidewalk.' Which detail best supports the inference that Jonah wanted to stay clean and dry?
+- [reflect/reflect] How do you check whether an inference fits a story?
+
+**Fresh post-help forms:** "Passage: 'Nora erased the bridge sketch for the third time, measured the ruler marks again, and drew each cable with slow, steady lines.' What inference do these details support?"
+
+**Equivalent delayed-review forms:** "Passage: 'Sam set two bowls of water in the shade and whistled softly until the stray dog crept closer.' Which inference is supported by the text?"
+
+### Checklist
+
+- [ ] Worked example, guided activity, independent item, fresh post-help form, and delayed-review form all assess the exact objective named.
+- [ ] Each form is distinct (no cloned answer keys across independent, post-help, and delayed review).
+- [ ] Accommodations preserve the construct measured (e.g. decoding/self-correction vs quantitative reasoning).
+- [ ] No deficit, diagnosis, or babyish phrasing appears anywhere.
+
+### Sign-off
+
+**Certified reading teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pack.sage.ccss-ela.4.RL.1-v1-<reviewer>",
+  "contentKind": "objective_teaching_pack",
+  "contentKey": "pack.sage.ccss-ela.4.RL.1",
+  "contentVersion": 1,
+  "contentDigest": "d823c29708ac44efc2037c62ecd9fd29806e0d39e3de6166be54e7905a5273ab",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 42. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Tracking two main ideas in informational text (ccss-ela.5.RI.2)
+
+`objective_teaching_pack` · key `pack.sage.ccss-ela.5.RI.2` · version 1 · fingerprint `6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9`
+
+**Where it is used:** Equips target objective ccss-ela.5.RI.2 (sage, grade 5) with worked example, guided activity, independent check, misconception reteach, fresh post-help form, and equivalent delayed-review form.
+
+### Content
+
+**Skill:** `ccss-ela.5.RI.2` (`5.RI.2`) · **Tutor:** sage · **Subject:** reading · **Grade band:** 5
+
+**Lesson:** "Tracking two main ideas in informational text" — Identify two main ideas in an informational passage and explain how key details support each.
+
+- [learn/teach] Article summary: Paragraph 1 shows how tangled mangrove roots trap mud and soften storm waves along coasts. Paragraph 2 shows how young fish and crabs hide among those roots to grow safely. Two main ideas: mangroves shield coastlines AND shelter young sea life.
+- [guided/guided] In the mangrove passage, which detail supports the SECOND main idea (that mangroves shelter young sea life)?
+- [show/mcq] Passage: 'Rooftop gardens cool city buildings in summer by shading dark tar roofs and releasing moisture. These same rooftops also grow fresh tomatoes, herbs, and greens steps away from neighborhood kitchens.' Which pair states the passage's TWO main ideas?
+- [reflect/reflect] How do you tell a main idea apart from a single detail?
+
+**Fresh post-help forms:** "Passage: 'Beaver dams slow fast mountain streams into deep ponds that store water during dry months. Those new ponds also create wetland homes for frogs, herons, and dragonflies.' Which statement captures BOTH main ideas?"
+
+**Equivalent delayed-review forms:** "Passage: 'Library bookmobiles bring thousands of books to rural towns far from a branch building. Librarians aboard also help residents use Wi-Fi tablets to apply for jobs and classes.' What are the TWO main ideas?"
+
+### Checklist
+
+- [ ] Worked example, guided activity, independent item, fresh post-help form, and delayed-review form all assess the exact objective named.
+- [ ] Each form is distinct (no cloned answer keys across independent, post-help, and delayed review).
+- [ ] Accommodations preserve the construct measured (e.g. decoding/self-correction vs quantitative reasoning).
+- [ ] No deficit, diagnosis, or babyish phrasing appears anywhere.
+
+### Sign-off
+
+**Certified reading teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pack.sage.ccss-ela.5.RI.2-v1-<reviewer>",
+  "contentKind": "objective_teaching_pack",
+  "contentKey": "pack.sage.ccss-ela.5.RI.2",
+  "contentVersion": 1,
+  "contentDigest": "6bc610304a28ad7db1635b706c394fc226045ce158548b959b1469803329e4e9",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 43. Objective teaching pack (worked example, check, post-help & delayed forms): Objective pack: Grouping reasons and facts to support an opinion (ccss-writing.4.W.1)
+
+`objective_teaching_pack` · key `pack.sage.ccss-writing.4.W.1` · version 1 · fingerprint `d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87`
+
+**Where it is used:** Equips target objective ccss-writing.4.W.1 (sage, grade 4) with worked example, guided activity, independent check, misconception reteach, fresh post-help form, and equivalent delayed-review form.
+
+### Content
+
+**Skill:** `ccss-writing.4.W.1` (`4.W.1`) · **Tutor:** sage · **Subject:** writing · **Grade band:** 4
+
+**Lesson:** "Grouping reasons and facts to support an opinion" — Support a clear opinion claim with logically grouped reasons and specific facts.
+
+- [learn/teach] Claim: 'Our school should add a 15-minute afternoon outdoor break.' Strong grouped support: 'For instance, after fresh air and movement, fourth graders in our pilot week finished math stations with fewer off-task reminders.'
+- [guided/guided] Claim: 'The town park needs a refillable water station.' Which sentence best supports the reason that it reduces plastic trash?
+- [show/mcq] A writer's opinion is: 'Fourth graders should care for a classroom herb box.' Which revision gives the strongest grouped reason and fact?
+- [reflect/reflect] What makes an opinion paragraph convincing to a reader?
+
+**Fresh post-help forms:** "Claim: 'The cafeteria should post next week's menu outside the gym.' Which sentence best links a reason and supporting detail?"
+
+**Equivalent delayed-review forms:** "Which concluding sentence best wraps up an opinion essay arguing for a neighborhood bike lane?"
+
+### Checklist
+
+- [ ] Worked example, guided activity, independent item, fresh post-help form, and delayed-review form all assess the exact objective named.
+- [ ] Each form is distinct (no cloned answer keys across independent, post-help, and delayed review).
+- [ ] Accommodations preserve the construct measured (e.g. decoding/self-correction vs quantitative reasoning).
+- [ ] No deficit, diagnosis, or babyish phrasing appears anywhere.
+
+### Sign-off
+
+**Certified writing teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-pack.sage.ccss-writing.4.W.1-v1-<reviewer>",
+  "contentKind": "objective_teaching_pack",
+  "contentKey": "pack.sage.ccss-writing.4.W.1",
+  "contentVersion": 1,
+  "contentDigest": "d563b46ed4d512ea6d24c14a9ea1e2f0dc6a619bf8e8a75c1a7078ceac753b87",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
     "qualificationDetail": "<subject, grade band, licence>"
   },
   "decision": "<approved | changes_requested>",

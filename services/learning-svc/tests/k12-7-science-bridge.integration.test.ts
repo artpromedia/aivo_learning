@@ -44,6 +44,13 @@ import { getTemplatesForTutor } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { walkGraphFor } from "../src/services/adaptive-lesson-planner.js";
 import { conceptCatalogEntry } from "../src/services/concepts/registry.js";
+import { findReviewableItem } from "../src/services/content-review/registry.js";
+import {
+  ECOSYSTEMS_BUNDLE_ID,
+  ECOSYSTEMS_CONCEPT_ID,
+  ECOSYSTEMS_PREREQ_SKILL_ID,
+  ECOSYSTEMS_TARGET_SKILL_ID,
+} from "../src/services/concepts/science-ecosystems-bundle.js";
 import {
   bootHarness,
   call,
@@ -348,3 +355,161 @@ test("closest slice with in-lesson prerequisite content (DRAFT cells bundle): sa
     },
   });
 });
+
+test("G4 curriculum-reviewed Grade 7 science target -> genuine Grade 5 prerequisite bridge -> separate evidence -> scored return to Grade 7 target", { skip: SKIP }, async () => {
+  const fam = await seedFamily(h, { grade: "7", deliveryLevel: "5", label: "g4-sci-bridge" });
+  const reviewable = findReviewableItem("concept_bundle", ECOSYSTEMS_BUNDLE_ID);
+  assert.ok(reviewable, "ecosystems concept bundle is registered in content-review registry");
+
+  const insertedReviewIds: string[] = [];
+  try {
+    // 1. Scoped refusal when human review is absent under production draft policy (`deny`).
+    const unreviewedPrep = await withEnv({ AIVO_DRAFT_CONCEPT_CONTENT: "deny" }, () =>
+      prepare(h, fam, { tutorSlug: "spark", conceptId: ECOSYSTEMS_CONCEPT_ID }),
+    );
+    assert.equal(unreviewedPrep.body.status, "empty_curriculum");
+    assert.equal(unreviewedPrep.body.stateContext.reason, "concept_content_pending_review");
+
+    // 2. Stale/mismatched digest review never promotes the bundle.
+    const staleDigest = "0".repeat(64);
+    for (const [qual, detail] of [
+      ["certified_teacher", "Middle-school Science licence, grades 5-8"],
+      ["sped_specialist", "Special-education & UDL specialist"],
+    ] as const) {
+      const [row] = await h.db
+        .insert(h.dbm.learningContentReviews)
+        .values({
+          contentKind: "concept_bundle",
+          contentKey: ECOSYSTEMS_BUNDLE_ID,
+          contentVersion: reviewable.version,
+          contentDigest: staleDigest,
+          reviewerId: `stale-${qual}@aivo.test`,
+          reviewerName: `Stale ${qual}`,
+          reviewerQualification: qual,
+          qualificationDetail: detail,
+          decision: "approved",
+          reviewedAt: new Date(),
+          recordedByUserId: randomUUID(),
+          clientRequestId: randomUUID(),
+        })
+        .returning({ id: h.dbm.learningContentReviews.id });
+      insertedReviewIds.push(row.id);
+    }
+
+    const stalePrep = await withEnv({ AIVO_DRAFT_CONCEPT_CONTENT: "deny" }, () =>
+      prepare(h, fam, { tutorSlug: "spark", conceptId: ECOSYSTEMS_CONCEPT_ID }),
+    );
+    assert.equal(stalePrep.body.status, "empty_curriculum");
+    assert.equal(stalePrep.body.stateContext.reason, "concept_content_pending_review");
+
+    // 3. Record current-digest human approvals from both required specialist groups.
+    for (const [qual, detail] of [
+      ["certified_teacher", "Certified Science Educator, NGSS grades 5-8"],
+      ["sped_specialist", "Certified Special-Education & AAC Specialist"],
+    ] as const) {
+      const [row] = await h.db
+        .insert(h.dbm.learningContentReviews)
+        .values({
+          contentKind: "concept_bundle",
+          contentKey: ECOSYSTEMS_BUNDLE_ID,
+          contentVersion: reviewable.version,
+          contentDigest: reviewable.digest,
+          reviewerId: `approved-${qual}@aivo.test`,
+          reviewerName: `Reviewer ${qual}`,
+          reviewerQualification: qual,
+          qualificationDetail: detail,
+          decision: "approved",
+          reviewedAt: new Date(),
+          recordedByUserId: randomUUID(),
+          clientRequestId: randomUUID(),
+        })
+        .returning({ id: h.dbm.learningContentReviews.id });
+      insertedReviewIds.push(row.id);
+    }
+
+    // 4. Entry check is now available under `AIVO_DRAFT_CONCEPT_CONTENT=deny` and diagnoses a Grade 5 gap.
+    await withEnv({ AIVO_DRAFT_CONCEPT_CONTENT: "deny" }, async () => {
+      const ecBase = `/api/learning/learners/${fam.learnerId}/entry-check`;
+      const openEc = await call(h, fam.parentToken, "POST", ecBase, {
+        domain: "science",
+        conceptId: ECOSYSTEMS_CONCEPT_ID,
+      });
+      assert.equal(openEc.status, 201, openEc.raw.slice(0, 300));
+      const ecId = openEc.body.session.id as string;
+      await call(h, fam.parentToken, "PATCH", `${ecBase}/${ecId}/access-check`, { audio: "ok" });
+      for (const [taskId, choiceId] of [
+        ["se1", "b"],
+        ["se2", "unsure"],
+      ] as const) {
+        const att = await call(h, fam.parentToken, "POST", `${ecBase}/${ecId}/attempts`, {
+          attemptKey: randomUUID(),
+          taskId,
+          choiceId,
+        });
+        assert.equal(att.status, 201);
+      }
+      const ecDone = await call(h, fam.parentToken, "POST", `${ecBase}/${ecId}/complete`, {});
+      assert.equal(ecDone.status, 200);
+
+      // 5. Run sessions: Grade 5 prerequisite bridge (`ngss.5-PS1-1`) serves first with
+      //    age-respectful middle-school delivery and separate skill evidence, then returns
+      //    to the scored Grade 7 target (`aivo.sci.g7.ecosystems-matter-energy`).
+      let bridgeSessions = 0;
+      let targetReturned = false;
+      for (let n = 1; n <= 4 && !targetReturned; n++) {
+        const prep = await prepare(h, fam, {
+          tutorSlug: "spark",
+          conceptId: ECOSYSTEMS_CONCEPT_ID,
+          startFresh: true,
+        });
+        assert.equal(prep.body.status, "ready", prep.raw.slice(0, 300));
+        assert.equal(prep.body.concept.reviewStatus, "reviewed");
+
+        // Age-respectful delivery: child-facing goal card never exposes grade labels or deficit language.
+        assert.doesNotMatch(String(prep.body.lessonGoal?.goal ?? ""), /grade\s*5|below\s*level/i);
+        assert.doesNotMatch(String(prep.body.lessonGoal?.warmUp ?? ""), /grade\s*5|below\s*level/i);
+
+        const sessionId = prep.body.sessionId as string;
+        const shell = await storedShell(h, sessionId);
+        const plan = await planRow(h, sessionId);
+        assert.equal(plan.targetStandard.targetGrade, "7", "Grade 7 goal is preserved throughout bridge");
+        assert.equal(plan.targetStandard.targetSkillId, ECOSYSTEMS_TARGET_SKILL_ID);
+
+        const answered = await runCorrect(h, fam, sessionId);
+        const done = await complete(h, fam, sessionId);
+        assert.equal(done.body.status, "COMPLETED");
+        const sRow = await sessionRow(h, sessionId);
+        const ev = await evidenceRows(sessionId);
+
+        if (shell.templateId === "spark.particle-matter-bridge.g5.v1") {
+          bridgeSessions += 1;
+          assert.equal(shell.servedRole, "bridge");
+          assert.deepEqual(shell.graphSkillIds, [ECOSYSTEMS_PREREQ_SKILL_ID]);
+          assert.ok(ECOSYSTEMS_PREREQ_SKILL_ID in sRow.masteryAfter, "bridge credits Grade 5 prerequisite");
+          assert.ok(!(ECOSYSTEMS_TARGET_SKILL_ID in sRow.masteryAfter), "bridge never credits Grade 7 target");
+          assert.ok(ev.every((e) => e.skillId === ECOSYSTEMS_PREREQ_SKILL_ID), "separate evidence row for Grade 5 prerequisite");
+        } else {
+          assert.equal(shell.templateId, "spark.ecosystems-matter-energy.g7.v1");
+          assert.equal(shell.servedRole, "target");
+          assert.deepEqual(shell.graphSkillIds, [ECOSYSTEMS_TARGET_SKILL_ID]);
+          const checks = answered.filter((a) => a.isCheck && a.objectiveRole === "target");
+          assert.ok(checks.length >= 2 && checks.every((c) => c.result === "correct" && c.practice === null));
+          assert.ok(ECOSYSTEMS_TARGET_SKILL_ID in sRow.masteryAfter, "scored return credits Grade 7 target");
+          assert.ok(!(ECOSYSTEMS_PREREQ_SKILL_ID in sRow.masteryAfter), "target session keeps evidence separate from prerequisite");
+          assert.ok(ev.some((e) => e.skillId === ECOSYSTEMS_TARGET_SKILL_ID), "separate evidence row for Grade 7 target");
+          targetReturned = true;
+        }
+      }
+
+      assert.ok(bridgeSessions >= 1, "Grade 5 prerequisite bridge served before Grade 7 target");
+      assert.equal(targetReturned, true, "returned to scored Grade 7 target once Grade 5 prerequisite met criterion");
+    });
+  } finally {
+    if (insertedReviewIds.length > 0) {
+      await h.db
+        .delete(h.dbm.learningContentReviews)
+        .where(h.orm.inArray(h.dbm.learningContentReviews.id, insertedReviewIds));
+    }
+  }
+});
+

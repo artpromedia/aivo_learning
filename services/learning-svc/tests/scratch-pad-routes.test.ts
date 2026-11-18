@@ -586,3 +586,217 @@ test("status transitions are guarded", async () => {
   assert.equal(JSON.parse(resume.body).session.status, "active");
   await app.close();
 });
+
+test("G7: tuple strokes, spatial erase->rewrite, re-open revision bump, seq conflict, and confirm operationId conflict", async () => {
+  process.env.AIVO_ALLOW_TEST_FAULT_INJECTION = "1";
+  const store = new InMemoryScratchPadStore();
+  const app = await buildApp(store);
+  const created = await createSession(app, { recognitionPolicy: "scored" });
+  const { session, pageId } = JSON.parse(created.body);
+
+  // 1. Interrupted autosave rolls back cleanly and allows retry.
+  const crashed = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: { ...learnerHeaders, "x-aivo-test-fault": "autosave_mid_write" },
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [
+        {
+          id: "wrong-digit",
+          tool: "pen",
+          color: "#111827",
+          width: 4,
+          points: [
+            [10, 10, 0, 0.7],
+            [30, 30, 16, 0.7],
+          ],
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+  assert.equal(crashed.statusCode, 503);
+
+  const retrySeq1 = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [
+        {
+          id: "wrong-digit",
+          tool: "pen",
+          color: "#111827",
+          width: 4,
+          points: [
+            [10, 10, 0, 0.7],
+            [30, 30, 16, 0.7],
+          ],
+          createdAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+  assert.equal(retrySeq1.statusCode, 200);
+  assert.equal(JSON.parse(retrySeq1.body).applied, true);
+
+  // Divergent payload at seq 1 -> 409 autosave_seq_conflict.
+  const seqConflict = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 1,
+      strokes: [stroke("divergent-stroke")],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:01.000Z",
+      schemaVersion: 1,
+    },
+  });
+  assert.equal(seqConflict.statusCode, 409);
+  assert.equal(JSON.parse(seqConflict.body).error, "autosave_seq_conflict");
+
+  // 2. Spatial eraser stroke removes wrong-digit, then rewrite adds rewritten-digit.
+  await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/autosave`,
+    headers: learnerHeaders,
+    payload: {
+      sessionId: session.id,
+      pageId,
+      seq: 2,
+      strokes: [
+        {
+          id: "eraser-1",
+          tool: "eraser",
+          color: "#ffffff",
+          width: 12,
+          points: [
+            [8, 30, 20],
+            [32, 8, 36],
+          ],
+          createdAt: "2026-01-01T00:00:02.000Z",
+        },
+        {
+          id: "rewritten-digit",
+          tool: "pen",
+          color: "#111827",
+          width: 4,
+          points: [
+            [100, 100, 40, 0.8],
+            [120, 120, 56, 0.8],
+          ],
+          createdAt: "2026-01-01T00:00:03.000Z",
+        },
+      ],
+      objects: [],
+      removedStrokeIds: [],
+      removedObjectIds: [],
+      clientClock: "2026-01-01T00:00:03.000Z",
+      schemaVersion: 1,
+    },
+  });
+
+  const sub1 = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/submit`,
+    headers: learnerHeaders,
+    payload: {},
+  });
+  assert.equal(sub1.statusCode, 200);
+  const sub1Body = JSON.parse(sub1.body);
+  assert.equal(sub1Body.artifactRevision, 1);
+  // Only rewritten-digit survives spatial erasing!
+  assert.equal(sub1Body.strokeCount, 1);
+  assert.ok(Array.isArray(sub1Body.recognition.recourseOptions));
+
+  // 3. Re-open submitted session -> active, add work, re-submit -> artifactRevision 2.
+  const reopen = await app.inject({
+    method: "PATCH",
+    url: `/api/learning/scratch-pad/sessions/${session.id}`,
+    headers: learnerHeaders,
+    payload: { status: "active" },
+  });
+  assert.equal(reopen.statusCode, 200);
+  assert.equal(JSON.parse(reopen.body).session.status, "active");
+
+  const sub2 = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/submit`,
+    headers: learnerHeaders,
+    payload: {},
+  });
+  const sub2Body = JSON.parse(sub2.body);
+  assert.equal(sub2Body.artifactRevision, 2);
+
+  // 4. Confirm recourse with operationId idempotency and conflict detection.
+  const recId = sub2Body.recognition.recognitionId;
+  const conf1 = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/confirm`,
+    headers: learnerHeaders,
+    payload: {
+      recognitionId: recId,
+      operationId: "op-confirm-1",
+      resolutionMode: "typed_fallback",
+      correctedValue: "72",
+    },
+  });
+  assert.equal(conf1.statusCode, 200);
+  const conf1Body = JSON.parse(conf1.body);
+  assert.equal(conf1Body.duplicate, false);
+  assert.equal(conf1Body.selectedAnswer, "72");
+  assert.equal(conf1Body.receipt.artifactRevision, 2);
+
+  const confReplay = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/confirm`,
+    headers: learnerHeaders,
+    payload: {
+      recognitionId: recId,
+      operationId: "op-confirm-1",
+      resolutionMode: "typed_fallback",
+      correctedValue: "72",
+    },
+  });
+  assert.equal(confReplay.statusCode, 200);
+  assert.equal(JSON.parse(confReplay.body).duplicate, true);
+
+  const confConflict = await app.inject({
+    method: "POST",
+    url: `/api/learning/scratch-pad/sessions/${session.id}/confirm`,
+    headers: learnerHeaders,
+    payload: {
+      recognitionId: recId,
+      operationId: "op-confirm-1",
+      resolutionMode: "typed_fallback",
+      correctedValue: "99",
+    },
+  });
+  assert.equal(confConflict.statusCode, 409);
+  assert.equal(JSON.parse(confConflict.body).error, "operation_conflict");
+
+  delete process.env.AIVO_ALLOW_TEST_FAULT_INJECTION;
+  await app.close();
+});
+

@@ -52,3 +52,13 @@ export function createStagePerformanceReporter(options: StagePerformanceOptions)
     },
   };
 }
+
+export {
+  ADMISSIBLE_TELEMETRY_FIELDS,
+  FORBIDDEN_TELEMETRY_KEYS,
+  LearnerJourneyTelemetryEventSchema,
+  containsForbiddenTelemetryContent,
+  sanitizeLearnerJourneyTelemetry,
+  type LearnerJourneyTelemetryEvent,
+} from "@aivo/tutor-surface-protocol";
+

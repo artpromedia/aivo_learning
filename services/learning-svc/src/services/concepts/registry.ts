@@ -16,10 +16,17 @@
  * of a child.
  */
 import type { ConceptMapping, ConceptRegistry } from "@aivo/pedagogy";
+import { effectiveReviewStatus } from "../content-review/status.js";
 import { CELLS_TARGET_SKILL_ID, SCIENCE_CELLS_BUNDLE } from "./science-cells-bundle.js";
+import {
+  ECOSYSTEMS_CONCEPT_ID,
+  ECOSYSTEMS_PREREQ_SKILL_ID,
+  ECOSYSTEMS_TARGET_SKILL_ID,
+  SCIENCE_ECOSYSTEMS_BUNDLE,
+} from "./science-ecosystems-bundle.js";
 import type { ConceptCatalogEntry, ConceptContentBundle } from "./types.js";
 
-export const CONCEPT_REGISTRY_VERSION = "concept-registry/2026-10-19.1";
+export const CONCEPT_REGISTRY_VERSION = "concept-registry/2026-11-18.1";
 
 const CELLS: ConceptMapping = {
   conceptId: "science.cells.plant-animal",
@@ -97,22 +104,65 @@ const PHOTOSYNTHESIS: ConceptMapping = {
   reviewStatus: "draft_pending_review",
 };
 
-const BUNDLES: readonly ConceptContentBundle[] = [SCIENCE_CELLS_BUNDLE];
+const ECOSYSTEMS_MATTER_ENERGY: ConceptMapping = {
+  conceptId: ECOSYSTEMS_CONCEPT_ID,
+  version: "1",
+  label: "Matter cycling and energy flow in ecosystems",
+  subjectKey: "science",
+  aliases: [
+    "ecosystem matter and energy",
+    "matter cycling in ecosystems",
+    "energy flow in ecosystems",
+    "food web matter and energy",
+  ],
+  clarificationLabel: "How matter cycles and energy flows through ecosystems",
+  objectiveRefs: [{ framework: "NGSS", code: "MS-LS2-3", gradeBand: "6-8", applicability: "illustrative" }],
+  skillIds: [ECOSYSTEMS_TARGET_SKILL_ID, ECOSYSTEMS_PREREQ_SKILL_ID],
+  contentBundleId: SCIENCE_ECOSYSTEMS_BUNDLE.bundleId,
+  reviewStatus: "draft_pending_review",
+};
+
+export const CONCEPT_BUNDLES: readonly ConceptContentBundle[] = [
+  SCIENCE_CELLS_BUNDLE,
+  SCIENCE_ECOSYSTEMS_BUNDLE,
+];
 
 export const CONCEPT_REGISTRY: ConceptRegistry = {
   version: CONCEPT_REGISTRY_VERSION,
-  concepts: [CELLS, BATTERY_CELLS, SPREADSHEET_CELLS, PHOTOSYNTHESIS],
+  concepts: [CELLS, BATTERY_CELLS, SPREADSHEET_CELLS, PHOTOSYNTHESIS, ECOSYSTEMS_MATTER_ENERGY],
 };
 
 export function conceptCatalogEntry(conceptId: string): ConceptCatalogEntry | null {
   const mapping = CONCEPT_REGISTRY.concepts.find((c) => c.conceptId === conceptId);
   if (!mapping) return null;
-  const bundle = mapping.contentBundleId ? (BUNDLES.find((b) => b.bundleId === mapping.contentBundleId) ?? null) : null;
+  const bundle = mapping.contentBundleId ? (CONCEPT_BUNDLES.find((b) => b.bundleId === mapping.contentBundleId) ?? null) : null;
   return { mapping, bundle };
 }
 
 export function conceptBundleById(bundleId: string): ConceptContentBundle | null {
-  return BUNDLES.find((b) => b.bundleId === bundleId) ?? null;
+  return CONCEPT_BUNDLES.find((b) => b.bundleId === bundleId) ?? null;
+}
+
+/**
+ * Resolve a concept bundle's effective review status against human review
+ * records (`learning_content_reviews`) bound to the bundle's current digest.
+ * Unreviewed or digest-mismatched bundles remain `draft_pending_review`.
+ */
+export async function resolveEffectiveConceptBundle(
+  db: unknown,
+  bundle: ConceptContentBundle,
+): Promise<ConceptContentBundle> {
+  if (bundle.reviewStatus === "reviewed") return bundle;
+  if (!db) return bundle;
+  try {
+    const status = await effectiveReviewStatus(db, "concept_bundle", bundle.bundleId);
+    if (status === "reviewed") {
+      return { ...bundle, reviewStatus: "reviewed" };
+    }
+  } catch {
+    // Unreadable review table fails closed to static draft status.
+  }
+  return bundle;
 }
 
 export const DRAFT_CONCEPT_CONTENT_ENV = "AIVO_DRAFT_CONCEPT_CONTENT";

@@ -116,6 +116,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     // The caller's own obligations and one typed next action (contract ledger 2.3).
     { method: "GET", pattern: "/api/assessments/onboarding/:param/next-action" },
     { method: "GET", pattern: "/api/assessments/onboarding/:param/projection" },
+    { method: "POST", pattern: "/api/assessments/onboarding/stages" },
     { method: "GET", pattern: "/api/assessments/parent/:param/insights" },
     { method: "GET", pattern: "/api/baseline/:param/discovery" },
     // Canonical run reads (contract ledger 1.6, 1.7, 6.4). Without these three
@@ -685,6 +686,10 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/learners/:param/cross-domain" },
     { method: "POST", pattern: "/api/learning/learners/:param/cross-domain/controls" },
     { method: "POST", pattern: "/api/learning/learners/:param/cross-domain/controls/:param/revoke" },
+    { method: "GET", pattern: "/api/learning/learners/:param/enrichment" },
+    { method: "POST", pattern: "/api/learning/learners/:param/enrichment" },
+    { method: "POST", pattern: "/api/learning/learners/:param/enrichment/:param/done" },
+    { method: "POST", pattern: "/api/learning/learners/:param/enrichment/:param/progress" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check" },
     { method: "GET", pattern: "/api/learning/learners/:param/entry-check/:param" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check/:param/:param" },
@@ -776,7 +781,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/autosave" },
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/confirm" },
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/feedback" },
+    { method: "GET", pattern: "/api/learning/scratch-pad/sessions/:param/preview" },
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/recognize" },
+    { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/reopen" },
     { method: "POST", pattern: "/api/learning/scratch-pad/sessions/:param/submit" },
     { method: "POST", pattern: "/api/learning/sessions" },
     { method: "GET", pattern: "/api/learning/sessions/:param" },

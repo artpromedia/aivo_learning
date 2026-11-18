@@ -29,6 +29,7 @@ const Body = z.object({
   tutorSlug: z.string().min(1),
   mode: z.enum(["lesson", "homework"]).optional(),
   resumeSessionId: z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/).optional(),
+  taskOccurrenceId: z.string().min(1).max(200).regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/).optional(),
   startFresh: z.boolean().optional(),
   // Objective-pinning entries learning-svc validates and binds (teacher
   // assignment, confirmed homework intake, holiday-plan item, resolved
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
         tutorSlug: body.tutorSlug,
         mode: body.mode === "homework" ? "homework" : "lesson",
         resumeSessionId: body.resumeSessionId,
+        taskOccurrenceId: body.taskOccurrenceId,
         startFresh: body.startFresh,
         intakeId: body.intakeId,
         pinnedEntryFields: PINNED_ENTRY_FIELDS.filter((f) => body[f] !== undefined),

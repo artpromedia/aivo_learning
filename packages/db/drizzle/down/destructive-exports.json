@@ -1,4 +1,38 @@
 {
+  "0420_learner_experience_occurrences_and_enrichment": [
+    { "table": "learner_plan_task_occurrences" },
+    { "table": "learner_enrichment_sessions" },
+    {
+      "table": "lesson_sessions",
+      "columns": ["id", "task_occurrence_id", "assignment_id", "assignment_version"],
+      "where": "task_occurrence_id IS NOT NULL OR assignment_id IS NOT NULL OR assignment_version IS NOT NULL"
+    },
+    {
+      "table": "offline_package_grants",
+      "columns": ["id", "task_occurrence_id"],
+      "where": "task_occurrence_id IS NOT NULL"
+    },
+    {
+      "table": "learner_recognition_grants",
+      "columns": ["id", "evidence_outcome", "objective_id", "policy_version", "retracted_at", "retraction_reason"],
+      "where": "evidence_outcome IS NOT NULL OR objective_id IS NOT NULL OR policy_version IS NOT NULL OR retracted_at IS NOT NULL"
+    },
+    {
+      "table": "scratch_pad_strokes",
+      "columns": ["id", "payload_digest"],
+      "where": "payload_digest IS NOT NULL"
+    },
+    {
+      "table": "scratch_pad_artifacts",
+      "columns": ["id", "artifact_revision"],
+      "where": "artifact_revision > 1"
+    },
+    {
+      "table": "scratch_pad_recognition_results",
+      "columns": ["id", "artifact_id", "artifact_revision", "lesson_session_id", "lesson_step_id", "operation_id", "scoring_construct", "resolution_mode", "receipt_digest"],
+      "where": "artifact_id IS NOT NULL OR operation_id IS NOT NULL OR receipt_digest IS NOT NULL"
+    }
+  ],
   "0416_learner_completion_recognition": [
     { "table": "learner_recognition_grants" },
     { "table": "learner_knowledge_cards" },

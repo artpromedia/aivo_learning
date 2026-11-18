@@ -36,6 +36,12 @@ export declare function buildAutosavePayload(input: {
 export declare function autosaveIdempotencyKey(payload: ScratchPadAutosavePayload): string;
 export declare function estimatePayloadBytes(payload: ScratchPadAutosavePayload): number;
 /**
+ * G7: Canonical representation of an autosave delta (independent of clientClock
+ * retry jitter) so the server can distinguish an identical retry from a
+ * divergent reuse of the same `(sessionId, pageId, seq)`.
+ */
+export declare function canonicalAutosaveDelta(payload: ScratchPadAutosavePayload): string;
+/**
  * Server-side merge of an autosave payload into the persisted snapshot.
  * Pure so both learning-svc and the web BFF fallback share exact semantics.
  */

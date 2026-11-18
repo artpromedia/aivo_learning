@@ -1019,6 +1019,10 @@
         {
           "file": "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "src/server/__tests__/g1-g9-today-retention-enrichment.pg.test.ts",
+          "minCases": 3
         }
       ]
     },
@@ -1642,6 +1646,14 @@
         {
           "file": "tests/teacher-target-preview-coteacher.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/g4-objective-packs-and-isolation.integration.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts",
+          "minCases": 4
         }
       ]
     },

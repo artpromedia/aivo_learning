@@ -179,3 +179,7 @@ export * from "./grade-placement.js";
 // Whole-learner district policy: platform legal packs, district policy versions,
 // IEP/504 topic exclusions (0384). The jurisdiction columns live on district_settings.
 export * from "./whole-learner-policy.js";
+
+// G2 / G8 / G9: immutable Today task occurrences and post-completion optional enrichment (0420).
+export * from "./learner-plan-occurrences.js";
+

@@ -3,6 +3,7 @@
  * (problem-session-svc house pattern) so routes are testable without a DB
  * while production always persists via drizzle.
  */
+import { createHash } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import {
   scratchPadSessions,
@@ -20,8 +21,17 @@ import {
   type ScratchPadRecognitionResultRow,
   type ScratchPadFeedbackRow,
   type ScratchPadExportRow,
+  type ScratchPadActivityLinkRow,
 } from "@aivo/db";
-import { applyAutosavePayload, type ScratchPadAutosavePayload } from "@aivo/scratch-pad";
+import {
+  applyAutosavePayload,
+  canonicalAutosaveDelta,
+  type ScratchPadAutosavePayload,
+} from "@aivo/scratch-pad";
+
+export function computePayloadDigest(payload: ScratchPadAutosavePayload): string {
+  return createHash("sha256").update(canonicalAutosaveDelta(payload)).digest("hex");
+}
 
 export interface CreateSessionInput {
   id: string;
@@ -56,6 +66,19 @@ export interface AutosaveApplyResult {
   lastSeq: number;
   strokeCount: number;
   objectCount: number;
+  payloadDigest?: string;
+}
+
+export interface ConfirmRecognitionPatch {
+  operationId?: string | null;
+  artifactId?: string | null;
+  artifactRevision?: number;
+  lessonSessionId?: string | null;
+  lessonStepId?: string | null;
+  scoringConstruct?: string | null;
+  resolutionMode?: string | null;
+  receiptDigest?: string | null;
+  resultJson?: Record<string, unknown>;
 }
 
 export interface ScratchPadStore {
@@ -72,15 +95,18 @@ export interface ScratchPadStore {
     }>,
   ): Promise<void>;
   getPages(sessionId: string): Promise<ScratchPadPageRow[]>;
+  getActivityLinks(sessionId: string): Promise<ScratchPadActivityLinkRow[]>;
   applyAutosave(
     session: ScratchPadSessionRow,
     payload: ScratchPadAutosavePayload,
     ledgerId: string,
+    options?: { simulateMidWriteFailure?: boolean },
   ): Promise<AutosaveApplyResult>;
   insertArtifact(row: {
     id: string;
     sessionId: string;
     tenantId: string;
+    artifactRevision?: number;
     storageKey: string;
     previewStorageKey: string;
     mimeType: string;
@@ -96,6 +122,14 @@ export interface ScratchPadStore {
     id: string;
     sessionId: string;
     tenantId: string;
+    artifactId?: string | null;
+    artifactRevision?: number;
+    lessonSessionId?: string | null;
+    lessonStepId?: string | null;
+    operationId?: string | null;
+    scoringConstruct?: string | null;
+    resolutionMode?: string | null;
+    receiptDigest?: string | null;
     recognitionType: string;
     resultJson: Record<string, unknown>;
     confidence: number;
@@ -104,9 +138,15 @@ export interface ScratchPadStore {
     scoringRule: string;
     requiresHumanReview: boolean;
   }): Promise<void>;
+  getRecognition(recognitionId: string): Promise<ScratchPadRecognitionResultRow | null>;
+  findRecognitionByOperation(
+    sessionId: string,
+    operationId: string,
+  ): Promise<ScratchPadRecognitionResultRow | null>;
   confirmRecognition(
     recognitionId: string,
     by: "learner" | "adult",
+    patch?: ConfirmRecognitionPatch,
   ): Promise<ScratchPadRecognitionResultRow | null>;
   listRecognition(sessionId: string): Promise<ScratchPadRecognitionResultRow[]>;
   insertFeedback(row: {
@@ -175,30 +215,32 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
       pageCount: 1,
       lastSeq: 0,
     };
-    await this.db.insert(scratchPadSessions).values(values);
-    await this.db.insert(scratchPadPages).values({
-      id: input.pageId,
-      sessionId: input.id,
-      tenantId: input.tenantId,
-      pageIndex: 0,
-      strokesJson: [],
-      objectsJson: [],
-    });
-    if (input.activityLink) {
-      await this.db.insert(scratchPadActivityLinks).values({
-        id: input.activityLink.id,
+    await this.db.transaction(async (tx: any) => {
+      await tx.insert(scratchPadSessions).values(values);
+      await tx.insert(scratchPadPages).values({
+        id: input.pageId,
         sessionId: input.id,
         tenantId: input.tenantId,
-        lessonId: input.lessonId ?? "",
-        lessonSessionId: input.activityLink.lessonSessionId ?? "",
-        beatId: input.activityLink.beatId ?? "",
-        surfaceId: input.activityLink.surfaceId ?? "",
-        tutorKey: input.tutorKey ?? "",
-        skillId: input.skillId ?? "",
-        targetStandard: input.targetStandard ?? "",
-        expectedEvidenceJson: input.activityLink.expectedEvidence ?? [],
+        pageIndex: 0,
+        strokesJson: [],
+        objectsJson: [],
       });
-    }
+      if (input.activityLink) {
+        await tx.insert(scratchPadActivityLinks).values({
+          id: input.activityLink.id,
+          sessionId: input.id,
+          tenantId: input.tenantId,
+          lessonId: input.lessonId ?? "",
+          lessonSessionId: input.activityLink.lessonSessionId ?? "",
+          beatId: input.activityLink.beatId ?? "",
+          surfaceId: input.activityLink.surfaceId ?? "",
+          tutorKey: input.tutorKey ?? "",
+          skillId: input.skillId ?? "",
+          targetStandard: input.targetStandard ?? "",
+          expectedEvidenceJson: input.activityLink.expectedEvidence ?? [],
+        });
+      }
+    });
     const [row] = await this.db
       .select()
       .from(scratchPadSessions)
@@ -239,74 +281,105 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
       .orderBy(scratchPadPages.pageIndex);
   }
 
+  async getActivityLinks(sessionId: string): Promise<ScratchPadActivityLinkRow[]> {
+    return this.db
+      .select()
+      .from(scratchPadActivityLinks)
+      .where(eq(scratchPadActivityLinks.sessionId, sessionId));
+  }
+
   async applyAutosave(
     session: ScratchPadSessionRow,
     payload: ScratchPadAutosavePayload,
     ledgerId: string,
+    options?: { simulateMidWriteFailure?: boolean },
   ): Promise<AutosaveApplyResult> {
-    // Idempotency: the (session, page, seq) ledger row is unique. A replay
-    // hits the conflict path and returns duplicate=true without mutating.
-    const [existing] = await this.db
-      .select({ id: scratchPadStrokes.id })
-      .from(scratchPadStrokes)
-      .where(
-        and(
-          eq(scratchPadStrokes.sessionId, session.id),
-          eq(scratchPadStrokes.pageId, payload.pageId),
-          eq(scratchPadStrokes.seq, payload.seq),
-        ),
+    const payloadDigest = computePayloadDigest(payload);
+    return this.db.transaction(async (tx: any) => {
+      const [existing] = await tx
+        .select({
+          id: scratchPadStrokes.id,
+          payloadDigest: scratchPadStrokes.payloadDigest,
+          payloadJson: scratchPadStrokes.payloadJson,
+        })
+        .from(scratchPadStrokes)
+        .where(
+          and(
+            eq(scratchPadStrokes.sessionId, session.id),
+            eq(scratchPadStrokes.pageId, payload.pageId),
+            eq(scratchPadStrokes.seq, payload.seq),
+          ),
+        );
+      const [page] = await tx
+        .select()
+        .from(scratchPadPages)
+        .where(eq(scratchPadPages.id, payload.pageId));
+      if (!page || page.sessionId !== session.id) {
+        throw new Error("page_not_found");
+      }
+      if (existing) {
+        const storedDigest =
+          existing.payloadDigest ??
+          computePayloadDigest(existing.payloadJson as ScratchPadAutosavePayload);
+        if (storedDigest !== payloadDigest) {
+          throw new Error("autosave_seq_conflict");
+        }
+        const strokes = (page.strokesJson as unknown[]) ?? [];
+        const objects = (page.objectsJson as unknown[]) ?? [];
+        return {
+          applied: false,
+          duplicate: true,
+          lastSeq: session.lastSeq,
+          strokeCount: strokes.length,
+          objectCount: objects.length,
+          payloadDigest,
+        };
+      }
+      const merged = applyAutosavePayload(
+        {
+          strokes: (page.strokesJson as any[]) ?? [],
+          objects: (page.objectsJson as any[]) ?? [],
+        },
+        payload,
       );
-    const [page] = await this.db
-      .select()
-      .from(scratchPadPages)
-      .where(eq(scratchPadPages.id, payload.pageId));
-    if (!page || page.sessionId !== session.id) {
-      throw new Error("page_not_found");
-    }
-    if (existing) {
-      const strokes = (page.strokesJson as unknown[]) ?? [];
-      const objects = (page.objectsJson as unknown[]) ?? [];
+      await tx
+        .update(scratchPadPages)
+        .set({ strokesJson: merged.strokes, objectsJson: merged.objects, updatedAt: new Date() })
+        .where(eq(scratchPadPages.id, payload.pageId));
+      await tx.insert(scratchPadStrokes).values({
+        id: ledgerId,
+        sessionId: session.id,
+        pageId: payload.pageId,
+        tenantId: session.tenantId,
+        seq: payload.seq,
+        payloadJson: payload,
+        payloadDigest,
+        strokeCount: payload.strokes.length,
+      });
+      if (options?.simulateMidWriteFailure) {
+        throw new Error("simulated_autosave_crash");
+      }
+      const lastSeq = Math.max(session.lastSeq, payload.seq);
+      await tx
+        .update(scratchPadSessions)
+        .set({ lastSeq, updatedAt: new Date() })
+        .where(eq(scratchPadSessions.id, session.id));
       return {
-        applied: false,
-        duplicate: true,
-        lastSeq: session.lastSeq,
-        strokeCount: strokes.length,
-        objectCount: objects.length,
+        applied: true,
+        duplicate: false,
+        lastSeq,
+        strokeCount: merged.strokes.length,
+        objectCount: merged.objects.length,
+        payloadDigest,
       };
-    }
-    const merged = applyAutosavePayload(
-      {
-        strokes: (page.strokesJson as any[]) ?? [],
-        objects: (page.objectsJson as any[]) ?? [],
-      },
-      payload,
-    );
-    await this.db
-      .update(scratchPadPages)
-      .set({ strokesJson: merged.strokes, objectsJson: merged.objects, updatedAt: new Date() })
-      .where(eq(scratchPadPages.id, payload.pageId));
-    await this.db.insert(scratchPadStrokes).values({
-      id: ledgerId,
-      sessionId: session.id,
-      pageId: payload.pageId,
-      tenantId: session.tenantId,
-      seq: payload.seq,
-      payloadJson: payload,
-      strokeCount: payload.strokes.length,
     });
-    const lastSeq = Math.max(session.lastSeq, payload.seq);
-    await this.patchSession(session.id, { lastSeq });
-    return {
-      applied: true,
-      duplicate: false,
-      lastSeq,
-      strokeCount: merged.strokes.length,
-      objectCount: merged.objects.length,
-    };
   }
 
   async insertArtifact(row: Parameters<ScratchPadStore["insertArtifact"]>[0]): Promise<void> {
-    await this.db.insert(scratchPadArtifacts).values(row);
+    await this.db.insert(scratchPadArtifacts).values({
+      ...row,
+      artifactRevision: row.artifactRevision ?? 1,
+    });
   }
 
   async latestArtifact(sessionId: string): Promise<ScratchPadArtifactRow | null> {
@@ -314,7 +387,7 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
       .select()
       .from(scratchPadArtifacts)
       .where(eq(scratchPadArtifacts.sessionId, sessionId))
-      .orderBy(desc(scratchPadArtifacts.createdAt))
+      .orderBy(desc(scratchPadArtifacts.artifactRevision), desc(scratchPadArtifacts.createdAt))
       .limit(1);
     return row ?? null;
   }
@@ -322,18 +395,59 @@ export class DrizzleScratchPadStore implements ScratchPadStore {
   async insertRecognition(
     row: Parameters<ScratchPadStore["insertRecognition"]>[0],
   ): Promise<void> {
-    await this.db.insert(scratchPadRecognitionResults).values(row);
+    await this.db.insert(scratchPadRecognitionResults).values({
+      ...row,
+      artifactRevision: row.artifactRevision ?? 1,
+    });
+  }
+
+  async getRecognition(recognitionId: string): Promise<ScratchPadRecognitionResultRow | null> {
+    const [row] = await this.db
+      .select()
+      .from(scratchPadRecognitionResults)
+      .where(eq(scratchPadRecognitionResults.id, recognitionId))
+      .limit(1);
+    return row ?? null;
+  }
+
+  async findRecognitionByOperation(
+    sessionId: string,
+    operationId: string,
+  ): Promise<ScratchPadRecognitionResultRow | null> {
+    const [row] = await this.db
+      .select()
+      .from(scratchPadRecognitionResults)
+      .where(
+        and(
+          eq(scratchPadRecognitionResults.sessionId, sessionId),
+          eq(scratchPadRecognitionResults.operationId, operationId),
+        ),
+      )
+      .limit(1);
+    return row ?? null;
   }
 
   async confirmRecognition(
     recognitionId: string,
     by: "learner" | "adult",
+    patch?: ConfirmRecognitionPatch,
   ): Promise<ScratchPadRecognitionResultRow | null> {
-    const patch =
+    const updates: Record<string, unknown> =
       by === "learner" ? { learnerConfirmed: true } : { adultConfirmed: true };
+    if (patch) {
+      if (patch.operationId !== undefined) updates.operationId = patch.operationId;
+      if (patch.artifactId !== undefined) updates.artifactId = patch.artifactId;
+      if (patch.artifactRevision !== undefined) updates.artifactRevision = patch.artifactRevision;
+      if (patch.lessonSessionId !== undefined) updates.lessonSessionId = patch.lessonSessionId;
+      if (patch.lessonStepId !== undefined) updates.lessonStepId = patch.lessonStepId;
+      if (patch.scoringConstruct !== undefined) updates.scoringConstruct = patch.scoringConstruct;
+      if (patch.resolutionMode !== undefined) updates.resolutionMode = patch.resolutionMode;
+      if (patch.receiptDigest !== undefined) updates.receiptDigest = patch.receiptDigest;
+      if (patch.resultJson !== undefined) updates.resultJson = patch.resultJson;
+    }
     await this.db
       .update(scratchPadRecognitionResults)
-      .set(patch)
+      .set(updates)
       .where(eq(scratchPadRecognitionResults.id, recognitionId));
     const [row] = await this.db
       .select()
@@ -468,7 +582,20 @@ export class InMemoryScratchPadStore implements ScratchPadStore {
       updatedAt: now,
     });
     if (input.activityLink) {
-      this.links.push({ ...input.activityLink, sessionId: input.id });
+      this.links.push({
+        id: input.activityLink.id,
+        sessionId: input.id,
+        tenantId: input.tenantId,
+        lessonId: input.lessonId ?? "",
+        lessonSessionId: input.activityLink.lessonSessionId ?? "",
+        beatId: input.activityLink.beatId ?? "",
+        surfaceId: input.activityLink.surfaceId ?? "",
+        tutorKey: input.tutorKey ?? "",
+        skillId: input.skillId ?? "",
+        targetStandard: input.targetStandard ?? "",
+        expectedEvidenceJson: input.activityLink.expectedEvidence ?? [],
+        createdAt: now,
+      });
     }
     return session;
   }
@@ -489,25 +616,38 @@ export class InMemoryScratchPadStore implements ScratchPadStore {
       .sort((a, b) => a.pageIndex - b.pageIndex);
   }
 
+  async getActivityLinks(sessionId: string): Promise<any[]> {
+    return this.links.filter((l) => l.sessionId === sessionId);
+  }
+
   async applyAutosave(
     session: any,
     payload: ScratchPadAutosavePayload,
     ledgerId: string,
+    options?: { simulateMidWriteFailure?: boolean },
   ): Promise<AutosaveApplyResult> {
     const page = this.pages.get(payload.pageId);
     if (!page || page.sessionId !== session.id) throw new Error("page_not_found");
-    const duplicate = this.ledger.some(
+    const payloadDigest = computePayloadDigest(payload);
+    const existing = this.ledger.find(
       (l) =>
         l.sessionId === session.id && l.pageId === payload.pageId && l.seq === payload.seq,
     );
-    if (duplicate) {
+    if (existing) {
+      if (existing.payloadDigest && existing.payloadDigest !== payloadDigest) {
+        throw new Error("autosave_seq_conflict");
+      }
       return {
         applied: false,
         duplicate: true,
         lastSeq: session.lastSeq,
         strokeCount: page.strokesJson.length,
         objectCount: page.objectsJson.length,
+        payloadDigest,
       };
+    }
+    if (options?.simulateMidWriteFailure) {
+      throw new Error("simulated_autosave_crash");
     }
     const merged = applyAutosavePayload(
       { strokes: page.strokesJson, objects: page.objectsJson },
@@ -523,6 +663,7 @@ export class InMemoryScratchPadStore implements ScratchPadStore {
       tenantId: session.tenantId,
       seq: payload.seq,
       payloadJson: payload,
+      payloadDigest,
       strokeCount: payload.strokes.length,
     });
     session.lastSeq = Math.max(session.lastSeq, payload.seq);
@@ -532,34 +673,70 @@ export class InMemoryScratchPadStore implements ScratchPadStore {
       lastSeq: session.lastSeq,
       strokeCount: merged.strokes.length,
       objectCount: merged.objects.length,
+      payloadDigest,
     };
   }
 
   async insertArtifact(row: any): Promise<void> {
-    this.artifacts.push({ ...row, createdAt: new Date() });
+    this.artifacts.push({
+      ...row,
+      artifactRevision: row.artifactRevision ?? 1,
+      createdAt: new Date(),
+    });
   }
 
   async latestArtifact(sessionId: string): Promise<any> {
     const rows = this.artifacts
       .filter((a) => a.sessionId === sessionId)
-      .sort((a, b) => b.createdAt - a.createdAt);
+      .sort(
+        (a, b) =>
+          (b.artifactRevision ?? 1) - (a.artifactRevision ?? 1) || b.createdAt - a.createdAt,
+      );
     return rows[0] ?? null;
   }
 
   async insertRecognition(row: any): Promise<void> {
     this.recognitions.push({
       ...row,
+      artifactRevision: row.artifactRevision ?? 1,
       learnerConfirmed: false,
       adultConfirmed: false,
       createdAt: new Date(),
     });
   }
 
-  async confirmRecognition(recognitionId: string, by: "learner" | "adult"): Promise<any> {
+  async getRecognition(recognitionId: string): Promise<any> {
+    return this.recognitions.find((r) => r.id === recognitionId) ?? null;
+  }
+
+  async findRecognitionByOperation(sessionId: string, operationId: string): Promise<any> {
+    return (
+      this.recognitions.find(
+        (r) => r.sessionId === sessionId && r.operationId === operationId,
+      ) ?? null
+    );
+  }
+
+  async confirmRecognition(
+    recognitionId: string,
+    by: "learner" | "adult",
+    patch?: ConfirmRecognitionPatch,
+  ): Promise<any> {
     const row = this.recognitions.find((r) => r.id === recognitionId);
     if (!row) return null;
     if (by === "learner") row.learnerConfirmed = true;
     else row.adultConfirmed = true;
+    if (patch) {
+      if (patch.operationId !== undefined) row.operationId = patch.operationId;
+      if (patch.artifactId !== undefined) row.artifactId = patch.artifactId;
+      if (patch.artifactRevision !== undefined) row.artifactRevision = patch.artifactRevision;
+      if (patch.lessonSessionId !== undefined) row.lessonSessionId = patch.lessonSessionId;
+      if (patch.lessonStepId !== undefined) row.lessonStepId = patch.lessonStepId;
+      if (patch.scoringConstruct !== undefined) row.scoringConstruct = patch.scoringConstruct;
+      if (patch.resolutionMode !== undefined) row.resolutionMode = patch.resolutionMode;
+      if (patch.receiptDigest !== undefined) row.receiptDigest = patch.receiptDigest;
+      if (patch.resultJson !== undefined) row.resultJson = patch.resultJson;
+    }
     return row;
   }
 

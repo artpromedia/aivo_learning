@@ -211,3 +211,170 @@ test("nonterminal sessions have typed 409 and neither a receipt nor a grant; oth
   assert.equal((await recognition(fam, randomUUID())).status, 404);
   assert.equal((await app.inject({ method: "GET", url: `/api/learning/lesson-shell/${sessionId}/recognition` })).statusCode, 401);
 });
+
+test("G3 governed classifier: sub-criterion 20->21, retained_learning, supported_practice, construct-preserving, and participation_only", async () => {
+  const { deriveCompletionEvidenceOutcome } = await import("../src/services/learner-completion-projection.js");
+  const soloOutcome = { stepId: "s1", result: "correct", practice: "independent", hintsUsed: 0 } as any;
+
+  // 20 -> 21 sub-criterion estimate increase -> progress / practice-completed (never mastered)
+  const subCriterion = deriveCompletionEvidenceOutcome({ masteryFrom: 20, masteryTo: 21 }, [soloOutcome]);
+  assert.equal(subCriterion.evidenceOutcome, "progress");
+  assert.equal(subCriterion.masteryStatus, "practice-completed");
+  assert.equal(subCriterion.masteryCriterionMet, false);
+
+  // Qualifying independent check meeting criterion -> mastered
+  const mastered = deriveCompletionEvidenceOutcome(
+    { masteryFrom: 40, masteryTo: 65 },
+    [soloOutcome],
+    {
+      objectiveId: "3.NF.A.1",
+      graphSkillId: "ccss-math.3.NF.A.1",
+      targetSkillIds: ["ccss-math.3.NF.A.1"],
+      totalTargetScoredSteps: 4,
+      targetIndependentAttempted: 4,
+      hasQualifyingCheck: true,
+      targetMasteryOutcome: "mastered_independent",
+      targetStandardTaught: true,
+      alreadyMasteredBeforeSession: false,
+    },
+  );
+  assert.equal(mastered.evidenceOutcome, "mastered");
+  assert.equal(mastered.masteryStatus, "mastered");
+  assert.equal(mastered.masteryCriterionMet, true);
+
+  // Practicing an already-attained skill -> retained_learning (practice-completed on v1, no duplicate mastery card)
+  const retained = deriveCompletionEvidenceOutcome(
+    { masteryFrom: 82, masteryTo: 88 },
+    [soloOutcome],
+    {
+      objectiveId: "3.NF.A.1",
+      graphSkillId: "ccss-math.3.NF.A.1",
+      targetSkillIds: ["ccss-math.3.NF.A.1"],
+      totalTargetScoredSteps: 4,
+      targetIndependentAttempted: 4,
+      hasQualifyingCheck: true,
+      targetMasteryOutcome: "mastered_independent",
+      targetStandardTaught: true,
+      alreadyMasteredBeforeSession: true,
+    },
+  );
+  assert.equal(retained.evidenceOutcome, "retained_learning");
+  assert.equal(retained.masteryStatus, "practice-completed");
+  assert.equal(retained.masteryCriterionMet, true);
+
+  // Assisted-only completion -> supported_practice
+  const assisted = deriveCompletionEvidenceOutcome(
+    { masteryFrom: 40, masteryTo: 78 },
+    [{ ...soloOutcome, hintsUsed: 1 }],
+    {
+      totalTargetScoredSteps: 4,
+      targetIndependentAttempted: 4,
+      hasQualifyingCheck: false,
+      targetMasteryOutcome: "mastered_with_support",
+      targetHints: 1,
+    },
+  );
+  assert.equal(assisted.evidenceOutcome, "supported_practice");
+  assert.equal(assisted.masteryStatus, "practice-completed");
+
+  // Construct-preserving accommodation -> still eligible for mastered
+  const preserved = deriveCompletionEvidenceOutcome(
+    { masteryFrom: 40, masteryTo: 65 },
+    [soloOutcome],
+    {
+      accommodationTreatment: "construct_preserving",
+      totalTargetScoredSteps: 4,
+      targetIndependentAttempted: 4,
+      hasQualifyingCheck: true,
+      targetMasteryOutcome: "mastered_independent",
+      targetStandardTaught: true,
+    },
+  );
+  assert.equal(preserved.evidenceOutcome, "mastered");
+  assert.equal(preserved.accommodationTreatment, "construct_preserving");
+
+  // Unscored reflective / studio work -> participation_only
+  const reflective = deriveCompletionEvidenceOutcome(
+    { masteryFrom: 50, masteryTo: 50 },
+    [],
+    { practiceOnly: true, scoringMode: "unscored_reflective" },
+  );
+  assert.equal(reflective.evidenceOutcome, "participation_only");
+  assert.equal(reflective.masteryStatus, "practice-completed");
+});
+
+test("G3 integration: schemaVersion=2 cross-device receipt, retained_learning on second mastery, assisted practice, construct-preserving accommodation, and retracted grant", { skip: SKIP }, async () => {
+  const { LearnerRecognitionProjectionV2Schema } = await import("@aivo/tutor-surface-protocol");
+  transportMode = "ok";
+  const fam = await family();
+  // Enable construct-preserving dyslexiaFont preference on the learner
+  await db
+    .insert(schema.learnerAccessibilityPrefs)
+    .values({ learnerId: fam.learnerId, prefs: { dyslexiaFont: true, highContrast: false } })
+    .onConflictDoNothing();
+
+  // 1. First qualifying check -> mastered + card unlocked once + schemaVersion=2 valid
+  const firstSessionId = await prepare(fam);
+  const firstDone = await call(fam.token, "POST", `${firstSessionId}/complete`, {});
+  assert.equal(firstDone.status, 200, JSON.stringify(firstDone.body));
+  LearnerRecognitionProjectionSchema.parse(firstDone.body.learnerRecognition);
+  const v2First = LearnerRecognitionProjectionV2Schema.parse(firstDone.body.learnerRecognitionV2);
+  assert.equal(v2First.receipt.evidenceOutcome, "mastered");
+  assert.equal(v2First.receipt.accommodationTreatment, "construct_preserving");
+  assert.equal(v2First.receipt.masteryCardEligible, true);
+  assert.equal(typeof v2First.grant, "object");
+  if (typeof v2First.grant === "object") {
+    assert.deepEqual(v2First.grant.earnedCardIds, ["unit-fractions"]);
+  }
+  const v2CrossDevice = await call(fam.token, "GET", `${firstSessionId}/recognition?schemaVersion=2`);
+  assert.equal(v2CrossDevice.status, 200);
+  assert.deepEqual(v2CrossDevice.body, v2First);
+
+  // 2. Practicing the already-attained skill -> retained_learning, effort stars granted, no duplicate mastery card
+  const secondSessionId = await prepare(fam);
+  const secondDone = await call(fam.token, "POST", `${secondSessionId}/complete`, {});
+  assert.equal(secondDone.status, 200, JSON.stringify(secondDone.body));
+  const v2Second = LearnerRecognitionProjectionV2Schema.parse(secondDone.body.learnerRecognitionV2);
+  assert.equal(v2Second.receipt.evidenceOutcome, "retained_learning");
+  assert.equal(v2Second.receipt.masteryCardEligible, false);
+  assert.equal(typeof v2Second.grant, "object");
+  if (typeof v2Second.grant === "object") {
+    assert.ok(v2Second.grant.effortStars >= 1);
+    assert.deepEqual(v2Second.grant.earnedCardIds, []);
+  }
+
+  // 3. Assisted completion (with hints) -> supported_practice, effort stars granted, no mastery card
+  const famAssisted = await family();
+  const assistedPrepared = await call(famAssisted.token, "POST", "prepare", { learnerId: famAssisted.learnerId, tutorSlug: "nova", startFresh: true });
+  const assistedId = assistedPrepared.body.sessionId as string;
+  for (const step of (await row(assistedId)).sessionData.lessonShell.lesson.steps as Step[]) {
+    const res = await call(famAssisted.token, "POST", `${assistedId}/answer`, {
+      stepId: step.id,
+      response: correctAnswerFor(step),
+      hintsUsed: step.isCheck ? 1 : 0,
+      inputMode: "tap",
+      clientEventId: randomUUID(),
+    });
+    assert.equal(res.status, 200);
+  }
+  const assistedDone = await call(famAssisted.token, "POST", `${assistedId}/complete`, {});
+  assert.equal(assistedDone.status, 200);
+  const v2Assisted = LearnerRecognitionProjectionV2Schema.parse(assistedDone.body.learnerRecognitionV2);
+  assert.equal(v2Assisted.receipt.evidenceOutcome, "supported_practice");
+  assert.equal(v2Assisted.receipt.masteryCardEligible, false);
+  assert.equal(typeof v2Assisted.grant, "object");
+  if (typeof v2Assisted.grant === "object") {
+    assert.ok(v2Assisted.grant.effortStars >= 1);
+    assert.deepEqual(v2Assisted.grant.earnedCardIds, []);
+  }
+
+  // 4. Retracted grant -> recognition re-read reports grant: "ineligible"
+  await db
+    .update(schema.learnerRecognitionGrants)
+    .set({ retractedAt: new Date(), retractionReason: "wrong_answer_key", retractionIncidentId: "inc-test-1" })
+    .where(orm.eq(schema.learnerRecognitionGrants.completionId, v2First.receipt.completionId));
+  const afterRetract = await call(fam.token, "GET", `${firstSessionId}/recognition?schemaVersion=2`);
+  assert.equal(afterRetract.status, 200);
+  assert.equal(afterRetract.body.grant, "ineligible");
+});
+

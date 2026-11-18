@@ -23,8 +23,9 @@ import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt 
 import { createHash, randomUUID } from "node:crypto";
 import { projectLearnerStageScaffold, LearnerStageCapabilitiesSchema, type LearnerStageScaffoldResult } from "@aivo/lesson-shell";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
+import { verifyScratchPadReceiptInDb } from "../services/scratch-pad-policy.js";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
   assignmentCompletionLedger,
@@ -42,6 +43,8 @@ import {
   lessonSessionExplainers,
   lessonPreparationRequests,
   idempotencyKeys,
+  adaptiveMasteryEvidence,
+  learnerPlanTaskOccurrences,
 } from "@aivo/db";
 import {
   decideLessonReadiness,
@@ -69,6 +72,7 @@ import {
   type AnswerResult,
   classifyPracticeEvidence,
   composeLesson,
+  type ComposedLesson,
   revalidateTeachingAttachment,
   withholdStudioAboveReadingDemand,
   teachingAttachContextFor,
@@ -92,6 +96,7 @@ import {
   independentMasteryEstimate,
   initShellState,
   isResumable,
+  isScoredKind,
   listTutorShells,
   mayBeNarratedItem,
   narratedWorkedExample,
@@ -283,7 +288,15 @@ import {
   type CompletionStage,
 } from "../lib/lesson-shell-completion.js";
 import { completionReceipt, outboxDeliveryFreshness } from "../services/completion-receipt.js";
-import { learnerMasteryStatus, projectLearnerCompletion, learnerRecognitionResponseSchema } from "../services/learner-completion-projection.js";
+import {
+  deriveCompletionEvidenceOutcome,
+  learnerMasteryStatus,
+  projectLearnerCompletion,
+  projectLearnerCompletionV2,
+  learnerRecognitionResponseSchema,
+  learnerRecognitionV2ResponseSchema,
+  type GovernedCompletionContext,
+} from "../services/learner-completion-projection.js";
 import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
@@ -336,7 +349,9 @@ import {
   type PriorFrontierRow,
 } from "../services/adaptive-teaching-prepare.js";
 import { learnerMayNameClassGoal, learnerSessionProvenance, loadHolidayLaunch, type HolidayLaunch } from "../services/holiday-target.js";
-import { conceptBundleById, conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
+import { conceptBundleById, conceptCatalogEntry, draftContentDecision, resolveEffectiveConceptBundle } from "../services/concepts/registry.js";
+import { effectiveReviewStatus } from "../services/content-review/status.js";
+import { findObjectiveTeachingPackBySkill, findObjectiveTeachingPackByTemplateId } from "../services/objective-teaching-packs.js";
 import { readTeacherAlignmentPolicy } from "../services/objective-skill-mapping.js";
 import {
   adaptiveContextFor,
@@ -386,6 +401,7 @@ import { pickNextSkill } from "../services/skill-sequencer.js";
 import {
   alignmentWithGovernedPlacements,
   brainStateSeqOf,
+  classifyMasteryOutcome,
   completeAdaptiveLessonPlan,
   persistAdaptiveLessonPlan,
   persistMasteryEvidence,
@@ -512,6 +528,8 @@ export interface ShellSessionData {
      * Absent on sessions prepared before it (read as "not evaluated").
      */
     supportLedger?: SessionSupportLedger | null;
+    /** G2: immutable Today task occurrence bound to this launched session. */
+    taskOccurrenceId?: string | null;
     /** D05: the entry provenance (teacher_assigned | homework_upload) the
      * serve was bound under — persisted with the session so a deep-link
      * replay resolves it and the completion ledger cites the version. */
@@ -521,6 +539,7 @@ export interface ShellSessionData {
       assignmentVersion: number | null;
       intakeId: string | null;
       objective: Record<string, unknown> | null;
+      taskOccurrenceId?: string | null;
       objectiveBinding?: {
         state: "bound" | "bridge" | "unbound" | "disabled_by_policy";
         reason: string | null;
@@ -793,7 +812,7 @@ const LOOSE = { type: "object", additionalProperties: true } as const;
  */
 function summaryForReader<T>(summary: T, self: boolean): T {
   if (!self || summary === null || typeof summary !== "object" || Array.isArray(summary)) return summary;
-  const { templateId: _templateId, ...rest } = summary as Record<string, unknown>;
+  const { templateId: _templateId, governedCompletion: _governedCompletion, ...rest } = summary as Record<string, unknown>;
   return rest as T;
 }
 
@@ -1680,6 +1699,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           lmsAssignmentId: { type: "string", format: "uuid" },
           assignmentVersion: { type: "number" },
           intakeId: { type: "string" },
+          /** G2: immutable Today task occurrence bound to this launch. */
+          taskOccurrenceId: { type: "string", maxLength: 160 },
           /**
            * A concept resolved through concept intake (POST
            * /api/learning/learners/:learnerId/concepts/resolve). The server
@@ -1744,6 +1765,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       assignmentId?: string;
       assignmentVersion?: number;
       intakeId?: string;
+      /** G2: immutable Today task occurrence bound to this launch. */
+      taskOccurrenceId?: string;
       /** B3: a concept resolved through concept intake (server re-validates). */
       conceptId?: string;
       /** BX03: intake-resolved graph objective (server re-validates). */
@@ -1758,6 +1781,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       acceptsStatuses?: string[];
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
+    const taskOccurrenceId =
+      typeof body.taskOccurrenceId === "string" && body.taskOccurrenceId.trim().length > 0
+        ? body.taskOccurrenceId.trim().slice(0, 160)
+        : null;
 
     if (!isTutorKey(body.tutorSlug)) {
       return reply.code(404).send({ error: "Unknown tutor", tutorSlug: body.tutorSlug });
@@ -2183,13 +2210,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
       if (entry.bundle) {
-        const draft = draftContentDecision(entry.bundle);
+        const resolvedBundle = await resolveEffectiveConceptBundle(db, entry.bundle);
+        const draft = draftContentDecision(resolvedBundle);
         if (!draft.serve) {
           return state("empty_curriculum", {
             stateContext: { reason: "concept_content_pending_review", subject: identity.subject, conceptId: entry.mapping.conceptId },
           });
         }
-        conceptBundle = entry.bundle;
+        conceptBundle = resolvedBundle;
       }
       conceptTarget = conceptTargetFrom(entry, identity.subject);
       if (!conceptTarget) {
@@ -2518,7 +2546,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // B3/P06: an approved REQUIRED accommodation reaches the renderer even
     // when the brain-derived render profile lacks it, before composition
     // (chunking, reduced choices … shape the composed steps).
-    adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports);
+    adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports, accessibilityPrefs);
 
     // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
     // authoritative target — live brain-svc resolver + policy-filtered
@@ -2665,7 +2693,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       : { ...targetBundle.provenance.curriculumProvenance, ...holidayProv, ...weeklyPlanProv };
 
     // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
-    let composed;
+    let composed: ComposedLesson;
     /** The attach context composition used, for the final answer-isolation re-check. */
     let teachingAttachCtx: TeachingAttachContext | null = null;
     /** SERVER-ONLY keyed answers of a bank item bound after composition. Never served or logged. */
@@ -3382,21 +3410,50 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // B8: a concept bundle's lesson is selected ONLY through its resolved
       // concept request — it is never registered for band selection, so it
       // cannot reach a learner who did not ask for that concept.
+      const activeConceptBridgeEntry =
+        conceptBundle?.prerequisiteTemplates &&
+        adaptivePlan?.prerequisiteWalk &&
+        adaptivePlan.prerequisiteWalk.status !== "clear"
+          ? (adaptivePlan.prerequisiteWalk.frontier
+              .map((f) =>
+                conceptBundle!.prerequisiteTemplates?.[f.skillId]
+                  ? ([f.skillId, conceptBundle!.prerequisiteTemplates[f.skillId]!] as const)
+                  : null,
+              )
+              .find((x): x is readonly [string, LessonTemplate] => x !== null) ?? null)
+          : null;
       selection = conceptBundle
-        ? {
-            template: conceptBundle.template,
-            context: {
-              tutorSlug,
-              subject: adaptation.subject,
-              skillCode: conceptBundle.template.skillCode,
-              templateId: conceptBundle.template.id,
-              lessonVersion: conceptBundle.template.version,
-              difficultyBand: adaptation.difficultyBand,
-              objectiveBinding: "target" as const,
-              rationale: `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
-              learnerRationale: `Let's explore ${conceptTarget!.label.toLowerCase()}.`,
-            },
-          }
+        ? activeConceptBridgeEntry
+          ? {
+              template: activeConceptBridgeEntry[1],
+              context: {
+                tutorSlug,
+                subject: adaptation.subject,
+                skillCode: activeConceptBridgeEntry[1].skillCode,
+                templateId: activeConceptBridgeEntry[1].id,
+                lessonVersion: activeConceptBridgeEntry[1].version,
+                difficultyBand: adaptation.difficultyBand,
+                objectiveBinding: "bridge" as const,
+                boundSkillId: activeConceptBridgeEntry[0],
+                rationale: `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) prerequisite bridge ${activeConceptBridgeEntry[0]} toward ${conceptBundle.targetSkillId}`,
+                learnerRationale: `Let's warm up with one key idea before ${conceptTarget!.label.toLowerCase()}.`,
+              },
+            }
+          : {
+              template: conceptBundle.template,
+              context: {
+                tutorSlug,
+                subject: adaptation.subject,
+                skillCode: conceptBundle.template.skillCode,
+                templateId: conceptBundle.template.id,
+                lessonVersion: conceptBundle.template.version,
+                difficultyBand: adaptation.difficultyBand,
+                objectiveBinding: "target" as const,
+                boundSkillId: conceptBundle.targetSkillId,
+                rationale: `concept bundle ${conceptBundle.bundleId}@${conceptBundle.version} (${conceptBundle.reviewStatus}) for concept ${conceptBundle.conceptId}`,
+                learnerRationale: `Let's explore ${conceptTarget!.label.toLowerCase()}.`,
+              },
+            }
         : openTopicServe
         ? {
             // BX03 item 7: the generated open-topic lesson IS the selection —
@@ -3498,6 +3555,52 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             );
             selection = authoredPick;
           }
+        }
+      }
+      if (
+        mode === "lesson" &&
+        !conceptBundle &&
+        !openTopicServe &&
+        (!selection ||
+          Boolean(selection.template.studioPractice) ||
+          selection.context.objectiveBinding === "unbound")
+      ) {
+        const candidateSkills: Array<{ skillId: string; role: "target" | "bridge" }> = [];
+        const primaryTargetSkill =
+          instructionContract?.skills.targetSkill?.id ??
+          intakeObjectiveSkillId ??
+          adaptivePlan?.skill?.skillId ??
+          null;
+        if (primaryTargetSkill) candidateSkills.push({ skillId: primaryTargetSkill, role: "target" });
+        for (const bridge of instructionContract?.skills.bridgeSkills ?? []) {
+          if (!candidateSkills.some((c) => c.skillId === bridge.id)) {
+            candidateSkills.push({ skillId: bridge.id, role: "bridge" });
+          }
+        }
+        for (const candidate of candidateSkills) {
+          const pack = findObjectiveTeachingPackBySkill(candidate.skillId);
+          if (!pack || pack.tutorSlug !== tutorSlug) continue;
+          const packStatus = await effectiveReviewStatus(db, "objective_teaching_pack", pack.packId);
+          if (packStatus !== "reviewed") continue;
+          selection = {
+            template: pack.template,
+            context: {
+              tutorSlug,
+              subject: adaptation.subject,
+              skillCode: pack.template.skillCode,
+              templateId: pack.template.id,
+              lessonVersion: pack.template.version,
+              difficultyBand: adaptation.difficultyBand,
+              objectiveBinding: candidate.role,
+              boundSkillId: pack.skillId,
+              rationale: `digest-reviewed objective teaching pack ${pack.packId}@${pack.version} (${pack.digest.slice(0, 19)}) for ${pack.skillId}`,
+              learnerRationale:
+                candidate.role === "bridge"
+                  ? `Let's warm up with ${pack.template.lesson.title.toLowerCase()}.`
+                  : `Let's work on ${pack.template.lesson.title.toLowerCase()}.`,
+            },
+          };
+          break;
         }
       }
       if (!selection) {
@@ -4256,7 +4359,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // A02/B6: the bundle's authored lesson cites the bundle digest it was
       // pinned with; anything else served under a bundle contract cites
       // nothing, and required_sources stays unresolved (never relabelled).
-      const servedBundleTemplate = conceptBundle !== null && composed.templateId === conceptBundle.template.id;
+      const servedBundleTemplate =
+        conceptBundle !== null &&
+        (composed.templateId === conceptBundle.template.id ||
+          Object.values(conceptBundle.prerequisiteTemplates ?? {}).some((t) => t.id === composed.templateId));
       const boundContract = instructionContract;
       const conformanceOf = (measuredReadabilityGrade: number | null) =>
         checkLessonConformance(boundContract, {
@@ -4407,7 +4513,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // honest unavailable state — never silently with a different lesson.
       if (conceptTarget) {
         const conceptRef = { id: conceptTarget.skill.id, title: conceptTarget.skill.title, gradeBand: conceptTarget.skill.gradeBand, standardCode: conceptTarget.skill.standardCode };
-        if (!skillCodeMatchesSkill(effectiveSkillCode, conceptRef)) {
+        const matchesConceptTarget = skillCodeMatchesSkill(effectiveSkillCode, conceptRef);
+        const matchesConceptBridge =
+          conceptBundle !== null &&
+          Object.entries(conceptBundle.prerequisiteTemplates ?? {}).some(
+            ([prereqSkillId, tpl]) =>
+              tpl.id === composed.templateId &&
+              (adaptivePlan?.prerequisiteBridge.some((b) => b.skillId === prereqSkillId) ?? false),
+          );
+        if (!matchesConceptTarget && !matchesConceptBridge) {
           learningRouteLog.logger.warn(
             { event: "lesson_shell.concept_content_unavailable", learnerId, tutorSlug, conceptId: conceptTarget.conceptId, servedSkillCode: effectiveSkillCode, contentSource: provenance.contentSource },
             "no content teaches the requested concept; refusing instead of serving an unrelated lesson",
@@ -4806,7 +4920,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         openTopic: openTopicServe
           ? { subjectText: openTopicServe.subjectText, slug: openTopicServe.slug }
           : null,
-        entry: assignmentEntry,
+        taskOccurrenceId,
+        entry: assignmentEntry
+          ? { ...assignmentEntry, ...(taskOccurrenceId ? { taskOccurrenceId } : {}) }
+          : null,
         concept: conceptTarget
           ? { conceptId: conceptTarget.conceptId, bundleId: conceptBundle?.bundleId ?? null, bundleVersion: conceptBundle?.version ?? null }
           : null,
@@ -4883,6 +5000,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           contentHash,
         })
         .returning();
+      if (taskOccurrenceId) {
+        const occIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskOccurrenceId);
+        await tx
+          .update(learnerPlanTaskOccurrences)
+          .set({
+            launchedSessionId: row.id,
+            state: "in-progress",
+            startedAt: sql`coalesce(${learnerPlanTaskOccurrences.startedAt}, now())`,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(learnerPlanTaskOccurrences.tenantId, tenantId),
+              eq(learnerPlanTaskOccurrences.learnerId, learnerId),
+              occIsUuid
+                ? eq(learnerPlanTaskOccurrences.id, taskOccurrenceId)
+                : eq(learnerPlanTaskOccurrences.slotKey, taskOccurrenceId),
+              inArray(learnerPlanTaskOccurrences.state, ["ready", "in-progress"]),
+            ),
+          );
+      }
       const sourcePayload: ContentSourceServedPayload = {
         learnerId,
         sessionId: row.id,
@@ -5347,7 +5485,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "answerLessonShellStep",
       summary: "Submit a step response; scored server-side with the hint ladder",
       body: LOOSE,
-      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 500: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 500: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -5396,9 +5534,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // B10: a speech receipt is part of the attempt's input — the stored
     // response names it, so a replay digests identically and a reuse of the
     // key with another receipt is refused like any other changed input.
-    const submittedResponse: Record<string, unknown> = body.speech
-      ? { ...body.response, speechReceipt: { attemptId: body.speech.attemptId, digest: body.speech.digest } }
-      : body.response;
+    const submittedResponse: Record<string, unknown> = {
+      ...body.response,
+      ...(body.speech
+        ? { speechReceipt: { attemptId: body.speech.attemptId, digest: body.speech.digest } }
+        : {}),
+      ...(body.scratchPad
+        ? {
+            scratchPadReceipt: {
+              scratchPadSessionId: body.scratchPad.scratchPadSessionId,
+              recognitionId: body.scratchPad.recognitionId,
+              ...(body.scratchPad.artifactRevision !== undefined
+                ? { artifactRevision: body.scratchPad.artifactRevision }
+                : {}),
+              receiptDigest: body.scratchPad.receiptDigest,
+            },
+          }
+        : {}),
+    };
     const inputDigest = answerInputDigest(body.stepId, submittedResponse);
 
     let committed: AnswerCommit;
@@ -5550,6 +5703,54 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 ? { validity: "inconclusive" as const, reasonCode: speechEvidence.reason, countsTowardMastery: false }
                 : { validity: "unscored" as const, reasonCode: "typed_fallback", countsTowardMastery: false }
             : null;
+        // G7: Verify any scratch-pad attempt receipt against the recorded
+        // session, step, principal, final artifact revision, and scoring construct.
+        let scratchPadVerified: Awaited<ReturnType<typeof verifyScratchPadReceiptInDb>> | null = null;
+        if (body.scratchPad) {
+          scratchPadVerified = await verifyScratchPadReceiptInDb(tx, {
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            lessonSessionId: sessionId,
+            stepId: step.id,
+            scratchPad: body.scratchPad,
+          });
+          if (!scratchPadVerified.ok) {
+            throw new AnswerReject(scratchPadVerified.status, {
+              error: scratchPadVerified.error,
+              detail: scratchPadVerified.detail,
+              stepId: step.id,
+              scratchPadSessionId: body.scratchPad.scratchPadSessionId,
+            });
+          }
+        }
+        const scratchPadNonEquivalent = Boolean(
+          scratchPadVerified?.ok && scratchPadVerified.nonEquivalentFallback,
+        );
+        const effectiveResponseForScoring: Record<string, unknown> = (() => {
+          if (!scratchPadVerified?.ok || scratchPadVerified.nonEquivalentFallback) {
+            return body.response;
+          }
+          const resolved = scratchPadVerified.resolvedAnswer;
+          if (!resolved) return body.response;
+          if (
+            Array.isArray(step.choices) &&
+            step.choices.length > 0 &&
+            typeof body.response.choiceIndex !== "number"
+          ) {
+            const normTarget = resolved.replace(/\s+/g, " ").trim().toLowerCase();
+            const matchedIdx = step.choices.findIndex(
+              (c) => c.t.replace(/\s+/g, " ").trim().toLowerCase() === normTarget,
+            );
+            if (matchedIdx >= 0) {
+              return { ...body.response, choiceIndex: matchedIdx };
+            }
+          }
+          return {
+            ...body.response,
+            ...(body.response.text === undefined ? { text: resolved } : {}),
+            ...(body.response.value === undefined ? { value: resolved } : {}),
+          };
+        })();
         // BH-09 (P8 district approval + release flag, answer time): the same
         // trusted policy that decides what the wire serves decides what an
         // answer may score. A step the policy withholds NOW — the release
@@ -5717,10 +5918,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // shell's typed fallback (recorded). Gentle shells fall through.
           : speechScoring?.outcome
           ? speechScoring.outcome
+          // G7: where a handwriting construct legitimately requires strokes, a
+          // non-equivalent typed/switch fallback permits completion as
+          // participation without a mastery claim.
+          : scratchPadNonEquivalent
+          ? {
+              result: "recorded" as const,
+              masteryDelta: 0,
+              starsDelta: 0,
+              revealHint: null,
+              revealAnotherWay: null,
+              advance: true,
+              feedback: "",
+            }
           : scoreAnswer({
               step,
               shell: shellDef,
-              answer: body.response as never,
+              answer: effectiveResponseForScoring as never,
               priorAttempts: prior.attempts,
               hintsUsed: Math.max(prior.hintLevel, body.hintsUsed),
               // BX07: an item whose answer the server already modelled (the
@@ -5784,9 +5998,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           outcome.result === "support" && revealFor(step) !== null
             ? markItemExposed(applied.state, step.id)
             : applied.state;
-        const freshRecheckCandidates = current.concept?.bundleId
-          ? conceptBundleById(current.concept.bundleId)?.freshChecks ?? []
-          : [];
+        const stepConstructSkill = step.constructId ?? lesson.skillCode;
+        const bundleForRecheck = current.concept?.bundleId ? conceptBundleById(current.concept.bundleId) : null;
+        const packForRecheck = findObjectiveTeachingPackByTemplateId(current.templateId);
+        const freshRecheckCandidates = [
+          ...(bundleForRecheck?.prerequisiteFreshChecks?.[stepConstructSkill] ?? []),
+          ...(bundleForRecheck && (!bundleForRecheck.prerequisiteTemplates || current.templateId === bundleForRecheck.template.id)
+            ? bundleForRecheck.freshChecks
+            : []),
+          ...(packForRecheck?.freshChecks ?? []),
+        ];
         const freshRecheck =
           freshRecheckCandidates.find(
             (c) =>
@@ -5916,6 +6137,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // B10: the speak step's response-mode record and validity ride the
           // verdict so a replay says exactly how the response was given.
           ...(speechEvidence ? { speechEvidence, ...(speechValidity ?? {}) } : {}),
+          ...(scratchPadVerified?.ok
+            ? {
+                scratchPadEvidence: {
+                  scratchPadSessionId: body.scratchPad!.scratchPadSessionId,
+                  recognitionId: body.scratchPad!.recognitionId,
+                  artifactRevision: scratchPadVerified.artifactRevision,
+                  scoringConstruct: scratchPadVerified.scoringConstruct,
+                  resolutionMode: scratchPadVerified.resolutionMode,
+                  countsTowardMastery: !scratchPadVerified.nonEquivalentFallback,
+                },
+                ...(scratchPadVerified.nonEquivalentFallback
+                  ? {
+                      validity: "unscored" as const,
+                      reasonCode: "non_equivalent_handwriting_fallback",
+                      countsTowardMastery: false,
+                    }
+                  : {}),
+              }
+            : {}),
         };
         const verdictRow = await recordShellEventStrict(tx, {
           ...scope,
@@ -6913,7 +7153,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "completeLessonShellSession",
       summary: "Close the lesson: reconcile usage, roll mastery into brain/gradebook/BKT, persist the session summary",
       body: LOOSE,
-      response: { 200: { ...LOOSE, required: ["learnerRecognition"], properties: { learnerRecognition: learnerRecognitionResponseSchema } }, 400: LOOSE, 404: LOOSE, 409: LOOSE, 500: LOOSE, 503: LOOSE },
+      response: {
+        200: {
+          ...LOOSE,
+          required: ["learnerRecognition"],
+          properties: {
+            learnerRecognition: learnerRecognitionResponseSchema,
+            learnerRecognitionV2: learnerRecognitionV2ResponseSchema,
+          },
+        },
+        400: LOOSE,
+        404: LOOSE,
+        409: LOOSE,
+        500: LOOSE,
+        503: LOOSE,
+      },
     },
     // P04: ANY exception the handler throws outside the claim's own catch
     // (a read, the summary build, a post-claim step) answers the same typed,
@@ -7200,7 +7454,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           attempted: s.n,
           correct: s.correct,
           supports: independent.filter(
-            (o) => evidenceKeying.keyOf(o) === skillCode && o.result === "support",
+            (o) =>
+              evidenceKeying.keyOf(o) === skillCode &&
+              (o.result === "support" || Boolean(taskObservationFields(o).supported)),
           ).length,
           guided: s.guided,
         }),
@@ -7257,6 +7513,231 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
         : undefined;
 
+      // Mastery-evidence inputs (spec §12/§16) — read-only lookups for both
+      // governed completion projection (G3) and transactional writes below.
+      const [planRow] = await db
+        .select({
+          targetStandard: adaptiveLessonPlansTable.targetStandard,
+          accessPlan: adaptiveLessonPlansTable.accessPlan,
+          prerequisiteBridge: adaptiveLessonPlansTable.prerequisiteBridge,
+          scaffoldStart: adaptiveLessonPlansTable.scaffoldStart,
+          profileVersion: adaptiveLessonPlansTable.profileVersion,
+          profileRevisionId: adaptiveLessonPlansTable.profileRevisionId,
+          plannerVersion: adaptiveLessonPlansTable.plannerVersion,
+        })
+        .from(adaptiveLessonPlansTable)
+        .where(eq(adaptiveLessonPlansTable.lessonSessionId, sessionId))
+        .orderBy(desc(adaptiveLessonPlansTable.createdAt))
+        .limit(1);
+      const [checkpointRow] = await db
+        .select({ version: learnerObservedStateCheckpoints.version })
+        .from(learnerObservedStateCheckpoints)
+        .where(eq(learnerObservedStateCheckpoints.learnerId, row.learnerId))
+        .orderBy(desc(learnerObservedStateCheckpoints.version))
+        .limit(1);
+      const accessibilityFallbackEvents = planRow
+        ? (
+            await db
+              .select({ id: lessonShellEvents.id })
+              .from(lessonShellEvents)
+              .where(and(
+                eq(lessonShellEvents.lessonSessionId, sessionId),
+                eq(lessonShellEvents.eventType, "voice_fallback_used"),
+              ))
+          ).length
+        : 0;
+      const attemptRows = planRow
+        ? await db
+            .select({
+              eventType: lessonShellEvents.eventType,
+              stepId: lessonShellEvents.stepId,
+              clientEventId: lessonShellEvents.clientEventId,
+              payload: lessonShellEvents.payload,
+            })
+            .from(lessonShellEvents)
+            .where(and(
+              eq(lessonShellEvents.lessonSessionId, sessionId),
+              eq(lessonShellEvents.eventType, ATTEMPT_EVENT_TYPE),
+            ))
+            .orderBy(lessonShellEvents.createdAt, lessonShellEvents.id)
+        : [];
+      const skillByStep = new Map<string, string>();
+      for (const o of graded) skillByStep.set(o.stepId, evidenceKeying.keyOf(o));
+      const telemetryBySkill = aggregateAttemptTelemetry(attemptRows, (stepId) => skillByStep.get(stepId));
+
+      // G3: Governed objective-level completion context.
+      const planTarget = (planRow?.targetStandard ?? {}) as {
+        standardCode?: string;
+        targetGrade?: string;
+        targetStatus?: string;
+        creditsTargetGrade?: boolean;
+      };
+      const servedRoleAtCompletion = shellData.servedRole ?? null;
+      const targetStandardTaught =
+        servedRoleAtCompletion !== "unbound" &&
+        servedRoleAtCompletion !== "open_topic" &&
+        !(planTarget.targetStatus === "bridge_only" && planTarget.creditsTargetGrade === false);
+      const completionBridgeSkillIds = new Set(
+        ((planRow?.prerequisiteBridge ?? []) as Array<{ skillId?: string }>)
+          .map((b) => b.skillId)
+          .filter((x): x is string => typeof x === "string"),
+      );
+      for (const st of shellData.lesson.steps) {
+        if (st.objectiveRole === "bridge" && st.constructId) {
+          completionBridgeSkillIds.add(st.constructId);
+        }
+      }
+      const targetSkillIds = evidenceKeying.practiceOnly
+        ? []
+        : evidenceKeying.graphSkillIds.filter((id) => !completionBridgeSkillIds.has(id));
+      const primaryTargetKey =
+        targetSkillIds.find((id) => perSkill.has(id)) ??
+        evidenceKeying.primaryGraphSkillId ??
+        shellData.lesson.skillCode;
+      const guidedStepIds = new Set(graded.filter((o) => o.practice === "guided").map((o) => o.stepId));
+      const isGradableTargetStep = (st: Step): boolean => {
+        if ((st.objectiveRole ?? "target") !== "target") return false;
+        if (guidedStepIds.has(st.id)) return false;
+        const ext = st as {
+          domainTask?: unknown;
+          speechTask?: { expectedUtterance?: string | null } | null;
+          taskSupport?: unknown;
+        };
+        if (st.kind === "speak") {
+          return Boolean(ext.speechTask?.expectedUtterance || ext.domainTask || ext.taskSupport);
+        }
+        return isScoredKind(st.kind) || Boolean(ext.domainTask || ext.speechTask || ext.taskSupport);
+      };
+      const targetScoredSteps = shellData.lesson.steps.filter(isGradableTargetStep);
+      const independentTargetOutcomes = independent.filter((o) => {
+        const st = shellData.lesson.steps.find((s) => s.id === o.stepId);
+        return (st?.objectiveRole ?? "target") === "target";
+      });
+      const answeredTargetStepIds = new Set(independentTargetOutcomes.map((o) => o.stepId));
+      const targetIndependentAttempted = targetScoredSteps.filter((st) => answeredTargetStepIds.has(st.id)).length;
+      const qualifyingCheckSteps = targetScoredSteps.filter((st) => Boolean(st.isCheck) || st.kind === "exit");
+      const hasQualifyingCheck =
+        qualifyingCheckSteps.length > 0
+          ? qualifyingCheckSteps.every((st) => {
+              const out = independentTargetOutcomes.find((o) => o.stepId === st.id);
+              return Boolean(
+                out &&
+                  out.result === "correct" &&
+                  (out.hintsUsed ?? 0) === 0 &&
+                  !taskObservationFields(out).supported,
+              );
+            })
+          : targetScoredSteps.length >= 2;
+      const targetSkillStats = perSkill.get(primaryTargetKey);
+      const targetSupportsCount = graded.filter(
+        (o) =>
+          evidenceKeying.keyOf(o) === primaryTargetKey &&
+          (o.result === "support" || Boolean(taskObservationFields(o).supported)),
+      ).length;
+      const targetHintsCount = graded
+        .filter((o) => evidenceKeying.keyOf(o) === primaryTargetKey)
+        .reduce((acc, o) => acc + (o.hintsUsed ?? 0), 0);
+      const scaffoldRungAtStart = planRow?.scaffoldStart ?? 1;
+      const targetMasteryOutcome = targetSkillStats
+        ? classifyMasteryOutcome({
+            correct: targetSkillStats.correct,
+            attempted: targetSkillStats.n,
+            supports: targetSupportsCount,
+            hints: targetHintsCount,
+            scaffoldRung: scaffoldRungAtStart,
+            isBridgeSkill: completionBridgeSkillIds.has(primaryTargetKey),
+            accessibilityFallbackEvents,
+          })
+        : null;
+      const priorMasteredRows =
+        !evidenceKeying.practiceOnly && targetSkillIds.length > 0
+          ? await db
+              .select({ id: adaptiveMasteryEvidence.id })
+              .from(adaptiveMasteryEvidence)
+              .where(
+                and(
+                  eq(adaptiveMasteryEvidence.tenantId, row.tenantId),
+                  eq(adaptiveMasteryEvidence.learnerId, row.learnerId),
+                  ne(adaptiveMasteryEvidence.lessonSessionId, sessionId),
+                  inArray(adaptiveMasteryEvidence.skillId, targetSkillIds),
+                  eq(adaptiveMasteryEvidence.outcome, "mastered_independent"),
+                ),
+              )
+              .limit(1)
+          : [];
+      const alreadyMasteredBeforeSession =
+        priorMasteredRows.length > 0 ||
+        (hasOwnPrior(primaryTargetKey) && (savedMastery[primaryTargetKey] ?? 0) >= 70);
+      const supportRequirements = shellData.supportLedger?.supports?.requirements ?? [];
+      const hasConstructAlteringSupport =
+        independentTargetOutcomes.some((o) => Boolean(taskObservationFields(o).supported)) ||
+        supportRequirements.some(
+          (r) => r.taskValidity === "declared_change" && shellData.supportLedger?.delivery?.[r.key]?.state === "used",
+        );
+      const activeAccommodationsList = Array.isArray(
+        (planRow?.accessPlan as { activeAccommodations?: unknown } | null)?.activeAccommodations,
+      )
+        ? ((planRow?.accessPlan as { activeAccommodations: string[] }).activeAccommodations ?? [])
+        : [];
+      const hasConstructPreservingAccommodation =
+        !hasConstructAlteringSupport &&
+        (activeAccommodationsList.length > 0 ||
+          supportRequirements.some((r) => r.taskValidity === "valid") ||
+          Boolean(
+            shellData.renderProfile &&
+              (shellData.renderProfile.largeText ||
+                shellData.renderProfile.highContrast ||
+                shellData.renderProfile.reducedMotion ||
+                shellData.renderProfile.readAloudAuto ||
+                shellData.renderProfile.switchScan ||
+                shellData.renderProfile.extraWaitTime ||
+                shellData.renderProfile.breakReminders),
+          ));
+      const accommodationTreatment = hasConstructAlteringSupport
+        ? ("construct_altering" as const)
+        : hasConstructPreservingAccommodation
+          ? ("construct_preserving" as const)
+          : ("none" as const);
+      const contentVersionAtCompletion = servedContentVersion(shellData.lesson.steps as unknown[]);
+      const boundTaskOccurrenceId = shellData.entry?.taskOccurrenceId ?? null;
+      const objectiveIdAtCompletion =
+        planTarget.standardCode && planTarget.standardCode !== "authored"
+          ? planTarget.standardCode
+          : primaryTargetKey || null;
+      const governedCompletionBase: GovernedCompletionContext = {
+        objectiveId: objectiveIdAtCompletion,
+        graphSkillId: evidenceKeying.primaryGraphSkillId ?? (primaryTargetKey || null),
+        targetSkillIds,
+        accommodationTreatment,
+        contentVersion: contentVersionAtCompletion,
+        policyVersion: decision?.sequencerVersion ?? planRow?.plannerVersion ?? undefined,
+        taskOccurrenceId: boundTaskOccurrenceId,
+        practiceOnly: evidenceKeying.practiceOnly,
+        scoringMode: (shellDef as { scoringMode?: "graded" | "gentle" | "unscored_reflective" }).scoringMode ?? null,
+        servedRole: servedRoleAtCompletion,
+        targetStatus: planTarget.targetStatus ?? null,
+        targetStandardTaught,
+        totalTargetScoredSteps: targetScoredSteps.length,
+        targetIndependentAttempted,
+        hasQualifyingCheck,
+        targetMasteryOutcome,
+        targetHints: targetHintsCount,
+        targetSupports: targetSupportsCount,
+        scaffoldRung: scaffoldRungAtStart,
+        alreadyMasteredBeforeSession,
+      };
+      const derivedCompletion = deriveCompletionEvidenceOutcome(
+        completionQuarantine ? { ...summary, masteryDerived: false } : summary,
+        state.outcomes,
+        governedCompletionBase,
+      );
+      const governedCompletion: GovernedCompletionContext = {
+        ...governedCompletionBase,
+        evidenceOutcome: derivedCompletion.evidenceOutcome,
+        masteryCriterionMet: derivedCompletion.masteryCriterionMet,
+        policyVersion: derivedCompletion.policyVersion,
+      };
+
       // BX04: everything engagement-svc needs to compute the award from
       // SERVER-GRADED evidence — independent vs supported counts, the graph
       // skills, first-evidence detection against the durable per-skill
@@ -7275,7 +7756,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         (learnerRow?.gradeLevel ?? null);
       const lessonCompletedPayload: LessonCompletedEventPayload = {
         completionId: deriveCompletionId(row.tenantId, row.learnerId, sessionId),
-        masteryStatus: learnerMasteryStatus(completionQuarantine ? { ...summary, masteryDerived: false } : summary, state.outcomes),
+        masteryStatus: derivedCompletion.masteryStatus,
+        evidenceOutcome: derivedCompletion.evidenceOutcome,
+        objectiveId: derivedCompletion.objectiveId,
+        targetSkillIds: derivedCompletion.targetSkillIds,
+        contentVersion: derivedCompletion.contentVersion,
+        policyVersion: derivedCompletion.policyVersion,
+        taskOccurrenceId: derivedCompletion.taskOccurrenceId,
         sessionId,
         tenantId: row.tenantId,
         learnerId: row.learnerId,
@@ -7316,67 +7803,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         scaffoldChanges = foldResult.changes;
       }
 
-      // Mastery-evidence inputs (spec §12/§16) — read-only lookups for the
-      // transactional writes below.
-      const [planRow] = await db
-        .select({
-          targetStandard: adaptiveLessonPlansTable.targetStandard,
-          prerequisiteBridge: adaptiveLessonPlansTable.prerequisiteBridge,
-          scaffoldStart: adaptiveLessonPlansTable.scaffoldStart,
-          profileVersion: adaptiveLessonPlansTable.profileVersion,
-          profileRevisionId: adaptiveLessonPlansTable.profileRevisionId,
-          plannerVersion: adaptiveLessonPlansTable.plannerVersion,
-        })
-        .from(adaptiveLessonPlansTable)
-        .where(eq(adaptiveLessonPlansTable.lessonSessionId, sessionId))
-        .orderBy(desc(adaptiveLessonPlansTable.createdAt))
-        .limit(1);
-      // Observed-state checkpoint in force at lesson time (Phase 4:
-      // evidence cites the exact versions that shaped it).
-      const [checkpointRow] = await db
-        .select({ version: learnerObservedStateCheckpoints.version })
-        .from(learnerObservedStateCheckpoints)
-        .where(eq(learnerObservedStateCheckpoints.learnerId, row.learnerId))
-        .orderBy(desc(learnerObservedStateCheckpoints.version))
-        .limit(1);
-      const accessibilityFallbackEvents = planRow
-        ? (
-            await db
-              .select({ id: lessonShellEvents.id })
-              .from(lessonShellEvents)
-              .where(and(
-                eq(lessonShellEvents.lessonSessionId, sessionId),
-                eq(lessonShellEvents.eventType, "voice_fallback_used"),
-              ))
-          ).length
-        : 0;
-      // Captured client telemetry, PER SKILL, from the real attempt rows
-      // (D-A: this read `answer_graded`, a type nothing writes, so every
-      // evidence row carried null). Graded attempts only; access-barrier
-      // attempts and runtime `<key>:…` rows are excluded — see
-      // aggregateAttemptTelemetry. Absent values stay null — an uncaptured
-      // metric is never rendered as a value.
-      const attemptRows = planRow
-        ? await db
-            .select({
-              eventType: lessonShellEvents.eventType,
-              stepId: lessonShellEvents.stepId,
-              clientEventId: lessonShellEvents.clientEventId,
-              payload: lessonShellEvents.payload,
-            })
-            .from(lessonShellEvents)
-            .where(and(
-              eq(lessonShellEvents.lessonSessionId, sessionId),
-              eq(lessonShellEvents.eventType, ATTEMPT_EVENT_TYPE),
-            ))
-            .orderBy(lessonShellEvents.createdAt, lessonShellEvents.id)
-        : [];
-      // A step's attempts key to the skill its graded outcome landed on (the
-      // same keyOf the per-skill evidence uses).
-      const skillByStep = new Map<string, string>();
-      for (const o of graded) skillByStep.set(o.stepId, evidenceKeying.keyOf(o));
-      const telemetryBySkill = aggregateAttemptTelemetry(attemptRows, (stepId) => skillByStep.get(stepId));
-
       // ---- Atomic completion (F05): the status claim and EVERY same-DB
       // learning effect share ONE transaction, using the in-file precedent
       // of the prepare route (session insert + source event) and the
@@ -7406,6 +7832,35 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ) {
           return { claimed: false as const, stale: true as const };
         }
+        const lockedOccurrenceId = lockedShell.entry?.taskOccurrenceId ?? boundTaskOccurrenceId;
+        const lockedOccIsUuid =
+          lockedOccurrenceId !== null &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lockedOccurrenceId);
+        const [lockedOcc] = await tx
+          .select()
+          .from(learnerPlanTaskOccurrences)
+          .where(
+            and(
+              eq(learnerPlanTaskOccurrences.tenantId, row.tenantId),
+              eq(learnerPlanTaskOccurrences.learnerId, row.learnerId),
+              lockedOccurrenceId
+                ? or(
+                    lockedOccIsUuid
+                      ? eq(learnerPlanTaskOccurrences.id, lockedOccurrenceId)
+                      : eq(learnerPlanTaskOccurrences.slotKey, lockedOccurrenceId),
+                    eq(learnerPlanTaskOccurrences.launchedSessionId, sessionId),
+                  )
+                : eq(learnerPlanTaskOccurrences.launchedSessionId, sessionId),
+            ),
+          )
+          .for("update");
+        const occurrenceSettledElsewhere = Boolean(
+          lockedOcc &&
+            lockedOcc.state === "completed" &&
+            lockedOcc.launchedSessionId &&
+            lockedOcc.launchedSessionId !== sessionId,
+        );
+        const suppressAcademicSettlement = Boolean(completionQuarantine) || occurrenceSettledElsewhere;
         const finalState = tickClock(
           lockedShell.state.completedAt ? lockedShell.state : { ...lockedShell.state, completedAt: now.toISOString() },
           now,
@@ -7424,26 +7879,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // sequencer's mastered/recent evidence and the upward rule's
             // snapshots read the same ids the planner walks. Sessions with
             // no graph annotation keep the legacy display key.
-            masteryAfter: {
-              ...Object.fromEntries(
-                evidenceKeying.masteryAfterKeys.map((k) => [k, independentMasteryEstimate(shellData.lesson, state)]),
-              ),
-              ...(!evidenceKeying.practiceOnly
-                ? Object.fromEntries(
-                    [...perSkill.entries()]
-                      .filter(([skillId, s]) => s.n > 0 && !evidenceKeying.masteryAfterKeys.includes(skillId))
-                      .map(([skillId, s]) => [skillId, Math.round((s.correct / s.n) * 100)]),
-                  )
-                : {}),
+            masteryAfter: occurrenceSettledElsewhere
+              ? {}
+              : {
+                  ...Object.fromEntries(
+                    evidenceKeying.masteryAfterKeys.map((k) => [k, independentMasteryEstimate(shellData.lesson, state)]),
+                  ),
+                  ...(!evidenceKeying.practiceOnly
+                    ? Object.fromEntries(
+                        [...perSkill.entries()]
+                          .filter(([skillId, s]) => s.n > 0 && !evidenceKeying.masteryAfterKeys.includes(skillId))
+                          .map(([skillId, s]) => [skillId, Math.round((s.correct / s.n) * 100)]),
+                      )
+                    : {}),
+                },
+            // A quarantined or already-settled completion is SAVED WORK: its
+            // lesson-completed event is suppressed below, so no XP is ever
+            // awarded for it.
+            xpEarned: suppressAcademicSettlement ? 0 : state.stars * 10,
+            sessionData: {
+              ...(lockedRow.sessionData as Record<string, unknown>),
+              lessonShell: {
+                ...lockedShell,
+                state: finalState,
+                ...(occurrenceSettledElsewhere ? { settlementSuppressedReason: "occurrence_already_settled" } : {}),
+              },
             },
-            // A quarantined completion is SAVED WORK: its lesson-completed
-            // event is suppressed below, so no XP is ever awarded for it —
-            // advertising stars×10 here showed learners XP that nothing
-            // granted (launch red-team review, confirmed P2). Zero is the
-            // honest display until a revalidation re-award flow exists; the
-            // suppression is recorded on the session's quarantine marker.
-            xpEarned: completionQuarantine ? 0 : state.stars * 10,
-            sessionData: { ...(lockedRow.sessionData as Record<string, unknown>), lessonShell: { ...lockedShell, state: finalState } },
           })
           .where(and(eq(lessonSessions.id, sessionId), ne(lessonSessions.status, "COMPLETED")))
           .returning({ id: lessonSessions.id });
@@ -7465,7 +7926,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // external assignment and must not mutate brain subject mastery, web
         // mastery stores, or mastery-gain policy rewards.
         const eligibleForSubjectMastery =
-          independent.length > 0 && !completionQuarantine && !evidenceKeying.practiceOnly;
+          independent.length > 0 && !suppressAcademicSettlement && !evidenceKeying.practiceOnly;
         if (eligibleForSubjectMastery) {
           at("brain_fold");
           const fold = await proposeSessionMasteryToBrainState(tx, learningRouteLog.logger, {
@@ -7488,7 +7949,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // reflection-only, all-guided or quarantined completion MOVED the
         // subject (down from a strong prior, up from a weak one) on no
         // evidence at all — and emitted that movement as a signal.
-        const masteryUpdates: Record<string, number> = evidenceKeying.practiceOnly
+        const masteryUpdates: Record<string, number> = evidenceKeying.practiceOnly || occurrenceSettledElsewhere
           ? {}
           : {
               // Percent in, percent out — the same scale as the owner's subjectAfter.
@@ -7523,6 +7984,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             masteryBefore: before,
             masteryAfter: after,
             practiceOnly: evidenceKeying.practiceOnly,
+            ...(occurrenceSettledElsewhere ? { settlementSuppressedReason: "occurrence_already_settled" } : {}),
           },
           policyVersion: decision?.sequencerVersion ?? "deterministic-scorer/unpinned",
         });
@@ -7539,7 +8001,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // evidence only — a reflection-only or all-guided completion is
         // recorded (summary, milestone, session row) but moves no mastery.
         // Studio/homework practice never moves it either.
-        if (!completionQuarantine && !evidenceKeying.practiceOnly && independent.length > 0 && Object.keys(masteryUpdates).length > 0) {
+        if (!suppressAcademicSettlement && !evidenceKeying.practiceOnly && independent.length > 0 && Object.keys(masteryUpdates).length > 0) {
           await writeMasteryToWebStore(tx, learningRouteLog.logger, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
         }
         learningRouteLog.logger.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates), independentEvidence: independent.length, practiceOnly: evidenceKeying.practiceOnly }, "mastery/progress persisted from lesson session");
@@ -7556,7 +8018,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // INDEPENDENT evidence — the subject-movement fallback below is
         // reached only when at least one independent outcome exists
         // (completion-reconciler expectedOutboxKeys mirrors this gate).
-        if (!completionQuarantine && !evidenceKeying.practiceOnly && independent.length > 0) await emitMasterySignals({
+        if (!suppressAcademicSettlement && !evidenceKeying.practiceOnly && independent.length > 0) await emitMasterySignals({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -7585,7 +8047,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // `supported`); with none, the emitter would degrade to one
         // subject-level proxy observation marked correct — a mastery claim
         // from a reflection-only completion.
-        if (!completionQuarantine && !evidenceKeying.practiceOnly && graded.length > 0) await emitMasteryObservations({
+        if (!suppressAcademicSettlement && !evidenceKeying.practiceOnly && graded.length > 0) await emitMasteryObservations({
           db: tx,
           tenantId: row.tenantId,
           learnerId: row.learnerId,
@@ -7615,7 +8077,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
 
         // Scaffold evidence to the ladder's owner (same tx).
-        if (brainNow) {
+        if (brainNow && !occurrenceSettledElsewhere) {
           at("scaffold_command");
           const scaffoldCommand = await enqueueScaffoldEvidenceCommand(tx, {
             tenantId: row.tenantId,
@@ -7670,7 +8132,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // (spec §12/§16): outcomes distinguish independent vs supported
         // mastery, bridge skills never credit the standard, and access-signal
         // failures are recorded as barriers, not low ability.
-        if (planRow) {
+        if (planRow && !occurrenceSettledElsewhere) {
           const target = (planRow.targetStandard ?? {}) as {
             standardCode?: string;
             targetGrade?: string;
@@ -7709,7 +8171,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               {
                 ...sst,
                 supports: graded.filter(
-                  (o) => evidenceKeying.keyOf(o) === skillCode && o.result === "support",
+                  (o) =>
+                    evidenceKeying.keyOf(o) === skillCode &&
+                    (o.result === "support" || Boolean(taskObservationFields(o).supported)),
                 ).length,
                 // Phase 3 fix: REAL per-skill hint totals from the graded
                 // step outcomes (this was hardcoded 0).
@@ -7725,7 +8189,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           at("mastery_evidence");
           // BX01: practice_only sessions write no graph-skill evidence rows —
           // display-code rows are exactly what the progress view cannot read.
-          if (!evidenceKeying.practiceOnly) await persistMasteryEvidence(tx, {
+          if (!evidenceKeying.practiceOnly && !completionQuarantine) await persistMasteryEvidence(tx, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
             lessonSessionId: sessionId,
@@ -7771,7 +8235,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // starting band (coarse, source-labelled placement_probe; see
         // services/placement-probe.ts). Same tx as the claim; the helper
         // refuses to overwrite a θ-measured or parent-approved band.
-        if (shellData.placementProbe && !completionQuarantine) {
+        if (shellData.placementProbe && !suppressAcademicSettlement) {
           at("placement_probe");
           const probeTemplate = getTemplateById(shellData.templateId);
           // The span the probe was served at: the authored template's own,
@@ -7781,6 +8245,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           const probeBand = probeBandFromAccuracy({
             independentCorrect: correct,
             independentAttempted: independent.length,
+            hasAccessBarrierOrDeclinedAid:
+              accessibilityFallbackEvents > 0 ||
+              shellData.supportLedger?.readiness.status === "blocked_recoverable",
             templateGradeBand:
               probeTemplate?.gradeBand ?? shellData.placementProbe.deliveryLevel ?? undefined,
             enrolledBand:
@@ -7799,9 +8266,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
         // Engagement (streaks, milestones, badges) — committed with the
         // claim, so a retry after an abort lands them exactly once instead
-        // of never.
-        at("engagement");
-        await recordLessonEngagement(tx, learningRouteLog.logger, { learnerId: row.learnerId, subject: row.subject, sessionId });
+        // of never. Suppressed when the Today occurrence was already settled.
+        if (!occurrenceSettledElsewhere) {
+          at("engagement");
+          await recordLessonEngagement(tx, learningRouteLog.logger, { learnerId: row.learnerId, subject: row.subject, sessionId });
+        }
 
         // BX04: the ONE reward event — engagement-svc computes the XP from
         // its server policy and server-graded evidence (idempotent per
@@ -7809,7 +8278,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // Cross-domain learning transfer: one target-side trial per served
         // bridge, scored from THIS lesson's own independent check, in the
         // same transaction (outbox; idempotent per session × relation).
-        if (!completionQuarantine) {
+        if (!suppressAcademicSettlement) {
           await emitTransferTrials(tx, {
             sessionId,
             tenantId: row.tenantId,
@@ -7820,7 +8289,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
         at("lesson_completed_event");
-        if (!completionQuarantine) {
+        if (!suppressAcademicSettlement) {
           await emitLessonCompletedEvent({
             db: tx,
             payload: lessonCompletedPayload,
@@ -7859,7 +8328,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             completed: true,
             summary: {
               ...summary,
-              ...(completionQuarantine ? { masteryDerived: false } : {}),
+              governedCompletion: occurrenceSettledElsewhere
+                ? { ...governedCompletion, evidenceOutcome: "participation_only", masteryCriterionMet: false }
+                : governedCompletion,
+              ...(suppressAcademicSettlement ? { masteryDerived: false } : {}),
+              ...(occurrenceSettledElsewhere ? { settlementSuppressedReason: "occurrence_already_settled" } : {}),
               ...(row.contentSource ? { contentSource: row.contentSource } : {}),
               ...(row.generationMode ? { generationMode: row.generationMode } : {}),
               ...(row.fallbackReason ? { fallbackReason: row.fallbackReason } : {}),
@@ -7868,12 +8341,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .onConflictDoNothing();
         learningRouteLog.logger.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
 
+        // G2 & G8: Settle bound Today task occurrence inside the same completion tx
+        // only when eligible and not already settled elsewhere.
+        if (lockedOcc && !occurrenceSettledElsewhere && !completionQuarantine) {
+          await tx
+            .update(learnerPlanTaskOccurrences)
+            .set({
+              state: "completed",
+              launchedSessionId: sessionId,
+              completionId: lessonCompletedPayload.completionId,
+              completedAt: now,
+              updatedAt: now,
+            })
+            .where(eq(learnerPlanTaskOccurrences.id, lockedOcc.id));
+        }
+
         // D05: the durable completion ledger — one row when every TARGET-role
         // step was answered under this assignment+version. Bridge-only
         // completion never writes it; the unique key makes a replay of
         // complete return the same evidence row.
         const progress = progressFor(lockedShell);
-        if (progress.assignment && progress.assignment.answered === progress.assignment.total && lockedShell.entry?.assignmentId) {
+        if (
+          !suppressAcademicSettlement &&
+          progress.assignment &&
+          progress.assignment.answered === progress.assignment.total &&
+          lockedShell.entry?.assignmentId
+        ) {
           await tx
             .insert(assignmentCompletionLedger)
             .values({
@@ -7895,7 +8388,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           payload: { stars: state.stars, hintsUsed: state.hintsUsed, breaks: state.breaks, masteryFrom: summary.masteryFrom, masteryTo: summary.masteryTo },
         });
         at("commit");
-        return { claimed: true as const };
+        return { claimed: true as const, occurrenceSettledElsewhere };
       }).catch((err: unknown) => ({ claimed: false as const, aborted: sanitizeDbFailure(err) }));
 
       if (!txOut.claimed && "aborted" in txOut) {
@@ -7926,7 +8419,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // outbox row committed with the claim; this call hits the same
         // idempotent endpoint so the client can render rewards NOW. A failure
         // leaves rewards off the response (drain worker still lands the award).
-        if (!completionQuarantine) {
+        if (!completionQuarantine && !txOut.occurrenceSettledElsewhere) {
           try {
             const echo = await deliverLessonCompletedNow(
               lessonCompletedPayload,
@@ -7980,15 +8473,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
 
     const [completedRow] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    const completedSuppressedReason =
+      ((completedRow?.sessionData as { lessonShell?: { settlementSuppressedReason?: string } } | null)?.lessonShell
+        ?.settlementSuppressedReason) ?? null;
     const learnerRecognition = await projectLearnerCompletion(db, completedRow, echoRecognitionGrant);
     if (!learnerRecognition) return reply.code(409).send({ error: "completion_not_committed", sessionId });
+    const learnerRecognitionV2 = await projectLearnerCompletionV2(db, completedRow, echoRecognitionGrant);
     return {
       sessionId,
       status: "COMPLETED",
       learnerRecognition,
+      ...(learnerRecognitionV2 ? { learnerRecognitionV2 } : {}),
       // The stored summary keeps its template id; the child's own read does not (IX03).
       summary: summaryForReader(
-        completionQuarantine ? { ...summary, masteryDerived: false } : summary,
+        completionQuarantine || completedSuppressedReason ? { ...summary, masteryDerived: false } : summary,
         access.relationship === "self",
       ),
       ...(completionQuarantine
@@ -7999,6 +8497,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               replacementRef: completionQuarantine.replacementRef,
             },
           }
+        : {}),
+      ...(completedSuppressedReason
+        ? { settlement: { evidenceState: "saved_not_scored", reason: completedSuppressedReason } }
         : {}),
       ...(holidayCompletion ? { holiday: holidayCompletion } : {}),
       // BX04: server-computed award (engagement-svc policy) — the client
@@ -8198,14 +8699,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
   app.get("/api/learning/lesson-shell/:sessionId/recognition", {
     schema: {
-      tags: ["LessonShell"], operationId: "getLessonShellRecognition", summary: "Read the durable learner completion and recognition grant",
-      response: { 200: learnerRecognitionResponseSchema, 403: LOOSE, 404: LOOSE, 409: LOOSE },
+      tags: ["LessonShell"],
+      operationId: "getLessonShellRecognition",
+      summary: "Read the durable learner completion and recognition grant",
+      querystring: {
+        type: "object",
+        additionalProperties: true,
+        properties: { schemaVersion: { type: "string" } },
+      },
+      response: {
+        200: { anyOf: [learnerRecognitionResponseSchema, learnerRecognitionV2ResponseSchema] },
+        403: LOOSE,
+        404: LOOSE,
+        409: LOOSE,
+      },
     },
   }, async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
     const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
     if (!row) return reply.code(404).send({ error: "Session not found" });
     if (!(await requireLearnerAccess(request, reply, db, row.learnerId))) return;
+    const requestedVersion = String((request.query as { schemaVersion?: unknown } | undefined)?.schemaVersion ?? "1");
+    if (requestedVersion === "2") {
+      const projectionV2 = await projectLearnerCompletionV2(db, row);
+      if (!projectionV2) return reply.code(409).send({ error: "completion_not_committed", sessionId });
+      return projectionV2;
+    }
     const projection = await projectLearnerCompletion(db, row);
     if (!projection) return reply.code(409).send({ error: "completion_not_committed", sessionId });
     return projection;
@@ -8422,7 +8941,7 @@ interface AnswerCommit {
 
 /** A typed non-2xx answer the transaction aborts with (rolled back, never a 500). */
 class AnswerReject extends Error {
-  constructor(readonly status: 400 | 404 | 409 | 422 | 503, readonly body: Record<string, unknown>) {
+  constructor(readonly status: 400 | 403 | 404 | 409 | 422 | 503, readonly body: Record<string, unknown>) {
     super(`answer_rejected:${status}`);
     this.name = "AnswerReject";
   }

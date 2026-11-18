@@ -46,7 +46,7 @@ import {
   type EntryCheckPolicy,
   type EntryCheckTask,
 } from "../services/entry-check/policy.js";
-import { draftContentDecision } from "../services/concepts/registry.js";
+import { conceptCatalogEntry, draftContentDecision, resolveEffectiveConceptBundle } from "../services/concepts/registry.js";
 
 const OPEN_STATUSES = ["offered", "access_setup", "active", "paused"] as const;
 
@@ -166,7 +166,15 @@ export function registerEntryCheckRoutes(app: FastifyInstance, db: any) {
     }
     // A draft item bank serves only where the content policy allows it
     // (fail closed): unreviewed items never reach a learner by default.
-    if (policy.contentReviewStatus !== "reviewed" && !draftContentDecision({ reviewStatus: policy.contentReviewStatus }).serve) {
+    let effectiveStatus = policy.contentReviewStatus;
+    if (effectiveStatus !== "reviewed" && conceptId) {
+      const cat = conceptCatalogEntry(conceptId);
+      if (cat?.bundle) {
+        const eff = await resolveEffectiveConceptBundle(db, cat.bundle);
+        if (eff.reviewStatus === "reviewed") effectiveStatus = "reviewed";
+      }
+    }
+    if (effectiveStatus !== "reviewed" && !draftContentDecision({ reviewStatus: effectiveStatus }).serve) {
       return reply.send({ status: "unavailable", reason: "content_pending_review", policyVersion: policy.version });
     }
 
