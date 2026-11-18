@@ -117,8 +117,12 @@ function authorityOf(entry, frameworkEditions, universeVersion) {
   };
 }
 
+const SKILL_GRAPHS_NOT_BUILT = "packages/skill-graphs is not built in this checkout. Run `pnpm install`, then `pnpm --filter @aivo/skill-graphs... build`, and run this again.";
+
 export async function loadInputs() {
-  const sg = await import(pathToFileURL(join(REPO_ROOT, "packages/skill-graphs/dist/index.js")).href);
+  const skillGraphs = join(REPO_ROOT, "packages/skill-graphs/dist/index.js");
+  if (!existsSync(skillGraphs)) throw new Error(SKILL_GRAPHS_NOT_BUILT);
+  const sg = await import(pathToFileURL(skillGraphs).href);
   const universeDocs = readdirSync(UNIVERSE_DIR).filter((f) => f.endsWith(".json")).sort().map((f) => readJson(join(UNIVERSE_DIR, f))).filter((d) => Array.isArray(d.entries));
   const frameworkEditions = new Map(readdirSync(FRAMEWORK_DIR).filter((f) => f.endsWith(".json")).map((f) => [f, readJson(join(FRAMEWORK_DIR, f)).framework ?? null]));
   const ledger = readJson(join(DEPTH_DIR, "objective-depth-ledger.json"));
@@ -658,6 +662,7 @@ async function main() {
     return;
   }
   const check = process.argv.includes("--check");
+  if (!existsSync(join(REPO_ROOT, "packages/skill-graphs/dist/index.js"))) { console.error(`k12-7 work order: ${SKILL_GRAPHS_NOT_BUILT}`); process.exit(2); }
   const doc = buildWorkOrder(await loadInputs(), findBaseline(INTEGRATION_BASE), findBaseline(AUDIT_BASE));
   const files = layout(doc);
   if (check) {

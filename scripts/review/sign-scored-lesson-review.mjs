@@ -17,28 +17,45 @@
  * What it never does. It supplies no reviewer, no qualification, no decision
  * and no date: every one of those is typed by the person at the keyboard,
  * and nothing is sent until that person types SIGN. It holds no credential:
- * the admin's access token comes from `AIVO_ADMIN_TOKEN` or a hidden prompt
- * and is never written anywhere.
+ * the admin's access token comes from a hidden prompt (or `AIVO_ADMIN_TOKEN`)
+ * and is never written anywhere. Access tokens are short-lived; when the token
+ * has expired or is refused by the time of sending, the command asks for a
+ * fresh one and keeps every answer already typed.
  *
  * Two checks before a decision can be sent:
  *   - the environment's digest for the lesson equals the digest in this
  *     checkout's review packet, so the wording the reviewer read is the
  *     wording that will be served;
  *   - the person types the first eight characters of the fingerprint printed
- *     on the reviewer's packet page.
+ *     on the reviewer's packet page. While signing, the command never prints
+ *     a fingerprint before that check, so it can only come from the page.
+ *
+ * Corrections. The route keeps each reviewer's latest decision for a version
+ * (by signing date, then by when it was recorded) and nothing can be
+ * withdrawn. The request id is derived from every typed answer: an identical
+ * rerun is the same record, and a rerun with corrected answers for the same
+ * reviewer id records a new decision that replaces the earlier one. A wrong
+ * reviewer id, or a date later than the true one, cannot be replaced that
+ * way, so both are typed twice.
  *
  * `--export` reads the same status route and writes
  * `docs/curriculum/k12-7/scored-lesson-review-record.json`, the one file
  * through which a recorded review reaches the objective work order. It
  * carries versions, digests, groups and dates, and no reviewer name or id.
- * An export from a loopback address is marked `local`, which the work order
- * does not count: only a deployed environment's record is a review of record.
+ * The record is marked `deployed` only when the URL is https, names a DNS
+ * host that is not a local or internal name, and that host resolves only to
+ * public addresses. Anything else is marked `local`, with the reason, and the
+ * work order does not count it: only a deployed environment's record is a
+ * review of record.
  *
  * Environment: AIVO_API_URL (base URL of the API that fronts learning-svc),
- * AIVO_ADMIN_TOKEN (the platform admin's own access token). Node 20 or later,
- * no dependencies.
+ * AIVO_ADMIN_TOKEN (the platform admin's own access token; prefer the hidden
+ * prompt). Node 22 or later (the repository's `engines`), no dependencies.
  */
+import { createHash } from "node:crypto";
+import { lookup } from "node:dns/promises";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { isIP } from "node:net";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
@@ -47,6 +64,7 @@ import { SCORED_REVIEW_RECORD_KIND as RECORD_KIND, SCORED_REVIEW_RECORD_PATH as 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PACKET = "docs/learning-experience/content-review-packet.md";
 const KIND = "scored_lesson_forms";
+const ITEMS_PATH = "/api/learning/content-reviews/items";
 const EXPORT = process.argv.includes("--export");
 const STATUS_ONLY = process.argv.includes("--status") || EXPORT;
 const DRY_RUN = process.argv.includes("--dry-run");
@@ -70,27 +88,46 @@ export function packetItems(markdown, kind = KIND) {
   return out;
 }
 
-/** A request id the route accepts: one per reviewer, lesson version, decision and day. */
-export function clientRequestIdFor({ key, version, reviewerId, decision, day }) {
-  const who = reviewerId.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
-  return `review-${key}-v${version}-${who}-${decision === "approved" ? "approved" : "changes"}-${day.replaceAll("-", "")}`.slice(0, 128);
+/** A short hash of every typed answer and the content it is bound to. */
+export function answersDigest(item, typed) {
+  const canonical = JSON.stringify([
+    item.kind, item.key, item.version, item.digest,
+    typed.reviewerId.trim(), typed.reviewerName.trim(), typed.qualification, typed.qualificationDetail.trim(),
+    typed.decision, (typed.notes ?? "").trim(), typed.standardsChecked ?? [], typed.day,
+  ]);
+  return createHash("sha256").update(canonical).digest("hex").slice(0, 12);
 }
 
-/** The instant sent as `reviewedAt`: now for today, noon UTC for an earlier day. Never the future. */
+/**
+ * A request id the route accepts. It carries the answers digest, so an
+ * identical rerun replays the same record and a corrected rerun is a new
+ * decision that supersedes the earlier one. The digest is never truncated away.
+ */
+export function clientRequestIdFor({ key, version, reviewerId, decision, day, answers }) {
+  if (!/^[0-9a-f]{12}$/.test(answers ?? "")) throw new Error("a request id needs the 12-character answers digest");
+  const who = reviewerId.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+  const tail = `-${decision === "approved" ? "approved" : "changes"}-${day.replaceAll("-", "")}-${answers}`;
+  return `review-${key}-v${version}-${who}`.slice(0, 128 - tail.length) + tail;
+}
+
+/**
+ * The instant sent as `reviewedAt`: noon UTC on the signing day, or now if
+ * that is still ahead. For one day it never decreases from run to run, so a
+ * corrected rerun is always the reviewer's latest decision. Never the future.
+ */
 export function reviewedAtFor(day, now = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
   const local = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  if (day === local) return now.toISOString();
-  const at = new Date(`${day}T12:00:00Z`);
-  if (!Number.isFinite(at.getTime()) || at.getTime() > now.getTime()) return null;
-  return at.toISOString();
+  const noon = new Date(`${day}T12:00:00Z`);
+  if (!Number.isFinite(noon.getTime()) || noon.toISOString().slice(0, 10) !== day || day > local) return null;
+  return new Date(Math.min(noon.getTime(), now.getTime())).toISOString();
 }
 
 /** The body for the review route. Every reviewer field comes from `typed`; nothing is filled in. */
 export function buildReviewPayload(item, typed) {
   const day = typed.day;
   return {
-    clientRequestId: clientRequestIdFor({ key: item.key, version: item.version, reviewerId: typed.reviewerId, decision: typed.decision, day }),
+    clientRequestId: clientRequestIdFor({ key: item.key, version: item.version, reviewerId: typed.reviewerId, decision: typed.decision, day, answers: answersDigest(item, typed) }),
     contentKind: item.kind,
     contentKey: item.key,
     contentVersion: item.version,
@@ -124,14 +161,81 @@ export function describeState(item) {
   return `${r.status === "reviewed" ? "REVIEWED" : "pending"} (${groups}${changes ? `; ${changes} change request${changes === 1 ? "" : "s"} open` : ""})`;
 }
 
-/** True for an address on this machine: a record from one is never a review of record. */
-export function isLoopback(base) {
-  try {
-    const host = new URL(base).hostname.replace(/^\[|\]$/g, "");
-    return host === "localhost" || host === "::1" || host === "0.0.0.0" || /^127\./.test(host);
-  } catch {
-    return true;
+/** Why an IP address is not a public one; null when it is public. */
+export function nonPublicAddressReason(ip) {
+  const s = String(ip ?? "").toLowerCase().replace(/^\[|\]$/g, "");
+  const version = isIP(s);
+  if (version === 4) {
+    const [a, b] = s.split(".").map(Number);
+    if (a === 127) return "loopback";
+    if (a === 0) return "unspecified";
+    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "private network";
+    if (a === 169 && b === 254) return "link-local";
+    if (a === 100 && b >= 64 && b <= 127) return "carrier-grade NAT";
+    if (a >= 224) return "multicast or reserved";
+    return null;
   }
+  if (version === 6) {
+    if (s === "::1") return "loopback";
+    if (s === "::") return "unspecified";
+    const dotted = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(s);
+    if (dotted) return nonPublicAddressReason(dotted[1]);
+    const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(s);
+    if (hex) {
+      const [hi, lo] = [parseInt(hex[1], 16), parseInt(hex[2], 16)];
+      return nonPublicAddressReason(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
+    if (/^f[cd]/.test(s)) return "private network";
+    if (/^fe[89ab]/.test(s)) return "link-local";
+    return null;
+  }
+  return "not an IP address";
+}
+
+const LOCAL_NAME_SUFFIXES = ["localhost", "local", "internal", "intranet", "lan", "home", "home.arpa", "localdomain", "corp", "private", "test", "example", "invalid"];
+
+/** Why a base URL cannot be a deployed environment's address, judged from the URL alone; null when it may be one. */
+export function localUrlReason(base) {
+  let url;
+  try {
+    url = new URL(base);
+  } catch {
+    return "the address cannot be parsed";
+  }
+  const host = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();
+  if (isIP(host)) {
+    const why = nonPublicAddressReason(host);
+    return `${host} is an IP address${why ? ` (${why})` : ""}, not the environment's DNS name`;
+  }
+  const suffix = LOCAL_NAME_SUFFIXES.find((s) => host === s || host.endsWith(`.${s}`));
+  if (suffix) return `${host} is a local or internal host name (${suffix})`;
+  if (!host.includes(".")) return `${host} is a single-label host name (a machine or container name)`;
+  if (url.protocol !== "https:") return "the address is not https";
+  return null;
+}
+
+/**
+ * Where an export comes from. `deployed` only when the URL passes
+ * `localUrlReason` and its host resolves, from this machine, only to public
+ * addresses (a hosts-file entry or a tunnel to this machine is caught here).
+ * Anything that cannot be confirmed is `local`.
+ */
+export async function classifyEnvironment(base, resolveAll = (host) => lookup(host, { all: true, verbatim: true })) {
+  const reason = localUrlReason(base);
+  if (reason) return { class: "local", basis: reason };
+  const host = new URL(base).hostname.replace(/\.$/, "").toLowerCase();
+  let addresses;
+  try {
+    addresses = (await resolveAll(host)).map((a) => a.address);
+  } catch (err) {
+    return { class: "local", basis: `${host} could not be resolved (${err?.code ?? err?.message ?? err})` };
+  }
+  if (!addresses.length) return { class: "local", basis: `${host} resolved to no address` };
+  for (const address of addresses) {
+    const why = nonPublicAddressReason(address);
+    if (why) return { class: "local", basis: `${host} resolves to ${address} (${why})` };
+  }
+  return { class: "deployed", basis: `${host} is an https DNS name that resolves only to public addresses` };
 }
 
 /**
@@ -139,13 +243,14 @@ export function isLoopback(base) {
  * scored lesson's current digest. No reviewer name or id leaves the
  * environment; an approval is listed by qualification and date only.
  */
-export function buildReviewRecord(lessons, { environment, base, exportedAt }) {
+export function buildReviewRecord(lessons, { environment, classification, exportedAt }) {
+  if (classification?.class !== "local" && classification?.class !== "deployed") throw new Error("an export needs the environment's classification");
   return {
     kind: RECORD_KIND,
     statement:
       "Exported from the review status route of the named environment. It reports what human reviewers recorded there; it is not itself a review, and editing it by hand records nothing. " +
       "The work order counts a lesson as reviewed only when this record is from a deployed environment and names the lesson's current version and digest.",
-    source: { environment, class: isLoopback(base) ? "local" : "deployed", exportedAt, exportedBy: "scripts/review/sign-scored-lesson-review.mjs --export" },
+    source: { environment, class: classification.class, basis: classification.basis, exportedAt, exportedBy: "scripts/review/sign-scored-lesson-review.mjs --export" },
     items: lessons
       .map((l) => ({
         kind: l.kind,
@@ -164,6 +269,29 @@ export function buildReviewRecord(lessons, { environment, base, exportedAt }) {
 }
 
 // ── Terminal ──────────────────────────────────────────────────────────────
+
+/** The token as pasted: a bare JWT, or one still carrying `Bearer ` or `access_token=`. */
+export function normalizeToken(raw) {
+  return String(raw ?? "")
+    .trim()
+    .replace(/^bearer\s+/i, "")
+    .replace(/^access_token=/i, "")
+    .replace(/;.*$/, "")
+    .replace(/^"(.*)"$/, "$1")
+    .trim();
+}
+
+/** When the token says it expires (its `exp` claim); null when it carries none. Read only to warn: the server decides. */
+export function tokenExpiresAt(token) {
+  const part = String(token ?? "").split(".")[1];
+  if (!part) return null;
+  try {
+    const exp = JSON.parse(Buffer.from(part, "base64url").toString("utf8")).exp;
+    return Number.isFinite(exp) ? new Date(exp * 1000) : null;
+  } catch {
+    return null;
+  }
+}
 
 let rl = null;
 const pendingLines = [];
@@ -200,6 +328,16 @@ async function ask(question, { validate = () => null, hidden = false } = {}) {
 
 const say = (text = "") => console.log(text);
 
+/** For an answer a later run cannot correct: typed twice, and asked again until both entries agree. */
+async function askTwice(question, options = {}) {
+  for (;;) {
+    const first = await ask(question, options);
+    const second = await ask("Type it again to confirm:");
+    if (second === first) return first;
+    say("  the two entries differ; enter it again");
+  }
+}
+
 async function api(base, token, method, path, body) {
   let res;
   try {
@@ -226,7 +364,7 @@ const codeOf = (r) => r.json?.error?.code ?? r.json?.code ?? null;
 const refusal = (r) => `${r.status} ${codeOf(r) ?? ""} ${r.json?.error?.message ?? r.json?.message ?? (r.json ? "" : r.text?.slice(0, 200)) ?? ""}`.replace(/\s+/g, " ").trim();
 
 async function loadLessons(base, token) {
-  const r = await api(base, token, "GET", "/api/learning/content-reviews/items");
+  const r = await api(base, token, "GET", ITEMS_PATH);
   if (r.status === 401) throw new Error("the token was not accepted (401). Sign in again and pass a fresh platform-admin access token.");
   if (r.status === 403) throw new Error(`this account may not read review status (${refusal(r)}). The review routes need a platform admin.`);
   if (r.status !== 200 || !Array.isArray(r.json?.items)) throw new Error(`the review route answered ${refusal(r)}`);
@@ -242,7 +380,28 @@ async function main() {
   say("A decision is recorded only when the person at this keyboard types SIGN. Nothing here fills in a reviewer or a decision.");
   say();
   const base = (process.env.AIVO_API_URL || (await ask("API base URL of the environment (for example https://api.example.org):", { validate: (v) => (/^https?:\/\/\S+$/.test(v) ? null : "enter a full URL starting with http:// or https://") }))).replace(/\/+$/, "");
-  const token = process.env.AIVO_ADMIN_TOKEN || (await ask("Your platform-admin access token (hidden):", { hidden: true, validate: (v) => (v.length >= 20 ? null : "paste the access token") }));
+  const tokenProblem = (v) => (normalizeToken(v).length >= 20 ? null : "paste the access token");
+  let token = normalizeToken(process.env.AIVO_ADMIN_TOKEN || (await ask("Your platform-admin access token (hidden):", { hidden: true, validate: tokenProblem })));
+
+  /** Ask for a fresh token, checked against the status route, keeping everything typed so far. */
+  const renewToken = async (why) => {
+    say();
+    say(`${why} Sign in again and paste a fresh platform-admin access token. Nothing typed so far is lost.`);
+    for (;;) {
+      const fresh = normalizeToken(await ask("Fresh platform-admin access token (hidden):", { hidden: true, validate: tokenProblem }));
+      const check = await api(base, fresh, "GET", ITEMS_PATH);
+      if (check.status === 200) return fresh;
+      say(`  that token was not accepted (${refusal(check)})`);
+    }
+  };
+  /** A call that, refused for an expired or rejected token, asks for a fresh one and tries again. */
+  const call = async (method, path, body) => {
+    for (;;) {
+      const r = await api(base, token, method, path, body);
+      if (r.status !== 401) return r;
+      token = await renewToken("The access token was not accepted (401), most likely because it expired.");
+    }
+  };
 
   const lessons = await loadLessons(base, token);
   if (!lessons.length) throw new Error("this environment lists no scored lessons for review. Its build predates them, so nothing can be signed there yet.");
@@ -251,7 +410,8 @@ async function main() {
   say(`Environment: ${base}`);
   lessons.forEach((l, i) => {
     const p = packet.get(l.key);
-    say(`  ${i + 1}. ${l.key} v${l.version}  fingerprint ${l.digest.slice(0, 16)}…  ${describeState(l)}`);
+    // While signing, no fingerprint is printed before the check: it must be read from the reviewer's page.
+    say(`  ${i + 1}. ${l.key} v${l.version}  ${STATUS_ONLY ? `fingerprint ${l.digest.slice(0, 16)}…  ` : ""}${describeState(l)}`);
     say(`     ${l.title}`);
     say(`     packet: ${p ? `item ${p.number} of ${PACKET}${p.digest === l.digest && p.version === l.version ? "" : "  (DIFFERENT CONTENT from this environment)"}` : `not in this checkout's ${PACKET}`}`);
   });
@@ -260,15 +420,23 @@ async function main() {
     if (!environment || !/^[A-Za-z0-9][A-Za-z0-9._-]{1,62}$/.test(environment)) throw new Error("name the environment the record comes from: --export --environment <name> (letters, digits, dot, dash, underscore)");
     const out = argValue("--out");
     const target = out ? (isAbsolute(out) ? out : join(process.cwd(), out)) : join(REPO_ROOT, RECORD_PATH);
-    const record = buildReviewRecord(lessons, { environment, base, exportedAt: new Date().toISOString() });
+    const classification = await classifyEnvironment(base);
+    const record = buildReviewRecord(lessons, { environment, classification, exportedAt: new Date().toISOString() });
     writeFileSync(target, `${JSON.stringify(record, null, 2)}\n`);
     say();
     say(`Wrote ${out ? target : RECORD_PATH} (environment ${environment}, class ${record.source.class}).`);
-    if (record.source.class !== "deployed") say("This address is on this machine, so the record is marked local and the work order will not count it.");
+    if (record.source.class !== "deployed") say(`Marked local because ${classification.basis}. The work order will not count it; export from the deployed environment's public https address.`);
     else say("Regenerate the work order (pnpm k12:work-order) and commit both files.");
     return;
   }
   if (STATUS_ONLY) return;
+
+  const expiresAt = tokenExpiresAt(token);
+  if (expiresAt) {
+    const minutes = Math.max(0, Math.round((expiresAt.getTime() - Date.now()) / 60_000));
+    say();
+    say(`Your access token expires at ${expiresAt.toLocaleTimeString()} (in about ${minutes} minute${minutes === 1 ? "" : "s"}). If it runs out before the send, you will be asked for a fresh one.`);
+  }
 
   say();
   const pick = await ask(`Which lesson is being signed? [1-${lessons.length}]`, { validate: (v) => (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= lessons.length ? null : "enter the number of a lesson above") });
@@ -290,8 +458,8 @@ async function main() {
   const group = groups[Number(groupPick) - 1];
 
   say();
-  say("Enter the reviewer's details exactly as on the signed sign-off table.");
-  const reviewerId = await ask("Reviewer id (work email or SSO id):", { validate: (v) => (v.length >= 3 && v.length <= 255 ? null : "3 to 255 characters") });
+  say("Enter the reviewer's details exactly as on the signed sign-off table. The reviewer id and the date are typed twice: a later run cannot correct them.");
+  const reviewerId = await askTwice("Reviewer id (work email or SSO id):", { validate: (v) => (v.length >= 3 && v.length <= 255 ? null : "3 to 255 characters") });
   const reviewerName = await ask("Reviewer full name:", { validate: (v) => (v.length >= 1 && v.length <= 200 ? null : "1 to 200 characters") });
   const qualification = await ask(`Qualification code [${group.anyOf.join(" | ")}]:`, { validate: (v) => (group.anyOf.includes(v) ? null : `type one of: ${group.anyOf.join(", ")}`) });
   const qualificationDetail = await ask("Qualification detail (subject, grade band, licence or registration):", { validate: (v) => (v.length >= 3 && v.length <= 300 ? null : "3 to 300 characters") });
@@ -299,7 +467,7 @@ async function main() {
   const notes = await ask(decision === "changes_requested" ? "Notes (required: what must change):" : "Notes (optional, Enter to skip):", { validate: (v) => (v.length > 2000 ? "at most 2000 characters" : decision === "changes_requested" && !v ? "a change request needs notes" : null) });
   const standards = await ask("Standards the reviewer checked, comma separated (optional, Enter to skip):", { validate: (v) => (v.split(",").some((s) => s.trim().length > 80) ? "each code is at most 80 characters" : null) });
   let reviewedAt = null;
-  const day = await ask("Date the reviewer signed (YYYY-MM-DD):", {
+  const day = await askTwice("Date the reviewer signed (YYYY-MM-DD):", {
     validate: (v) => {
       reviewedAt = reviewedAtFor(v);
       return reviewedAt ? null : "enter a date as YYYY-MM-DD, today or earlier";
@@ -314,7 +482,7 @@ async function main() {
   // A subject group counts an approval only from a reviewer registered for the subject.
   let registration = null;
   if (group.subjectKey) {
-    const list = await api(base, token, "GET", "/api/learning/content-reviewers");
+    const list = await call("GET", "/api/learning/content-reviewers");
     if (list.status !== 200) throw new Error(`could not read the reviewer registry: ${refusal(list)}`);
     const existing = (list.json?.reviewers ?? []).find((r) => r.reviewerId === payload.reviewer.id) ?? null;
     const gap = registrationGap(existing, { qualification, subjectKey: group.subjectKey });
@@ -346,8 +514,11 @@ async function main() {
   say(`  decision      ${payload.decision}`);
   if (payload.notes) say(`  notes         ${payload.notes}`);
   if (payload.standardsChecked) say(`  standards     ${payload.standardsChecked.join(", ")}`);
-  say(`  signed on     ${day}`);
+  say(`  signed on     ${day} (${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })})`);
   if (registration) say(`  and register  ${registration.reviewerId} for ${registration.subjectKeys.join(", ")}`);
+  say();
+  say("A recorded decision cannot be withdrawn. If the name, qualification, detail, notes or decision prove wrong, run this again");
+  say("with the right values, the same reviewer id and the same date: the newer decision replaces this one. A wrong reviewer id cannot be replaced.");
   say();
   if (DRY_RUN) {
     say("Dry run: nothing was sent. The request would be:");
@@ -360,19 +531,23 @@ async function main() {
     return;
   }
 
+  const expiry = tokenExpiresAt(token);
+  if (expiry && expiry.getTime() - Date.now() < 30_000) token = await renewToken("Your access token has expired or is about to.");
+
   if (registration) {
-    const reg = await api(base, token, "POST", "/api/learning/content-reviewers", registration);
+    const reg = await call("POST", "/api/learning/content-reviewers", registration);
     if (reg.status !== 201 && reg.status !== 200) throw new Error(`the reviewer was not registered (${refusal(reg)}), so the decision was not sent.`);
     say(`Registered ${registration.reviewerId}.`);
   }
-  const sent = await api(base, token, "POST", "/api/learning/content-reviews", payload);
+  const sent = await call("POST", "/api/learning/content-reviews", payload);
   if (sent.status === 409 && codeOf(sent) === "review_digest_mismatch") throw new Error("the content changed while you were signing (409 review_digest_mismatch). Nothing was recorded. The reviewer must read the current wording.");
   if (sent.status === 409 && codeOf(sent) === "assignment_held_by_other") throw new Error("this review is leased to another reviewer in the review queue (409 assignment_held_by_other). Nothing was recorded. Release the lease in the queue, then run this again.");
-  if (sent.status === 409 && codeOf(sent) === "idempotency_key_conflict") throw new Error("a different decision from this reviewer for this lesson was already recorded today under the same request id (409). Nothing was recorded.");
+  if (sent.status === 409 && codeOf(sent) === "idempotency_key_conflict") throw new Error("a different decision was already recorded under this request id (409 idempotency_key_conflict). Nothing was recorded.");
   if (sent.status < 200 || sent.status >= 300) throw new Error(`the decision was not recorded: ${refusal(sent)}${sent.json?.fields ? ` (fields: ${sent.json.fields.join(", ")})` : ""}`);
-  say(`Recorded${sent.json?.replayed ? " (this exact decision was already on record)" : ""}.`);
+  say(`Recorded${sent.json?.replayed ? " (this exact decision, with these exact answers, was already on record; nothing new was added)" : ""}.`);
 
-  const after = (await loadLessons(base, token)).find((l) => l.key === lesson.key);
+  const readBack = await call("GET", ITEMS_PATH);
+  const after = readBack.status === 200 ? (readBack.json?.items ?? []).find((l) => l.kind === KIND && l.key === lesson.key) : null;
   say();
   say(`${lesson.key} v${lesson.version}: ${after ? describeState(after) : "state could not be read back"}`);
   if (after?.review?.status === "reviewed") {

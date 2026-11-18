@@ -196,39 +196,61 @@ A review is recorded by a person. The route refuses a service token, so no agent
 its own, and the command below sends nothing until the person at the keyboard types `SIGN`.
 
 ```bash
-AIVO_API_URL=https://<api of the environment> AIVO_ADMIN_TOKEN=<your platform-admin access token> pnpm review:sign
+pnpm review:sign
 ```
 
 `scripts/review/sign-scored-lesson-review.mjs` is a terminal front end to `POST /api/learning/content-reviews`.
-It needs Node 20 or later and nothing else. Without the two variables it asks for the URL and, hidden, the token.
+It needs Node 22 or later (the repository's `engines`) and no installed packages. It asks for the API base URL
+and, at a hidden prompt, the platform admin's access token: the `access_token` cookie of a signed-in admin
+session (a pasted `access_token=…` or `Bearer …` is accepted as is) or the `accessToken` returned by login.
+`AIVO_API_URL` and `AIVO_ADMIN_TOKEN` skip the prompts; do not set the token inline on a command line, where the
+shell keeps it in its history. Admin tokens live 15 minutes. The command prints when the token expires, and if
+it has expired or is refused by the time of sending, it asks for a fresh one, checks it, and keeps every answer
+already typed.
 
 | Step | What the command does |
 |---|---|
-| Status | Lists both lessons with version, fingerprint and what is on record for each role |
+| Status | Lists both lessons with version and what is on record for each role. While signing it prints no fingerprint; `--status` and `--export` do |
 | Digest check | Refuses to continue when the environment's digest differs from this checkout's packet: the reviewer read other wording |
-| Reviewer | Asks for the reviewer's id, name, qualification code, qualification detail, decision, notes and signing date. It has no default for any of them; a qualification outside the role or a decision not typed in full is asked again |
-| Fingerprint | Asks for the first eight characters of the fingerprint printed on the reviewer's packet page |
-| Registry | For the subject role, checks the reviewer registry. An approval counts only from a reviewer registered for `reading` (Sage) or `math` (Nova); the command offers to register them and does so only on `REGISTER` |
-| Send | Shows the record, then sends it only on `SIGN`, under the admin's own account (`recordedByUserId`) |
+| Reviewer | Asks for the reviewer's id, name, qualification code, qualification detail, decision, notes and signing date. It has no default for any of them; a qualification outside the role or a decision not typed in full is asked again. The reviewer id and the date are typed twice and asked again until both entries agree |
+| Fingerprint | Asks for the first eight characters of the fingerprint printed on the reviewer's packet page. Nothing on screen shows it first, so it can only come from the page |
+| Registry | For the subject role, checks the reviewer registry. An approval counts only from a reviewer registered for `reading` (Sage) or `math` (Nova); the command offers to register (or reactivate) them and does so only on `REGISTER` |
+| Send | Shows the record with the signing date's weekday, then sends it only on `SIGN`, under the admin's own account (`recordedByUserId`) |
 | Read back | Prints the lesson's state again: `REVIEWED`, or which role is still needed |
 
 Run it once per reviewer per lesson: four runs for the two lessons. `--status` only reads. `--dry-run` asks
 everything and prints the request without sending it.
 
+Corrections. Nothing recorded can be withdrawn; the review status keeps each reviewer's latest decision for a
+version. The request id is derived from every typed answer, so running again with identical answers is the same
+record (reported as already on record), and running again with a corrected name, qualification, detail, notes or
+decision for the same reviewer id and date records a new decision that replaces the first. A wrong reviewer id
+creates a separate reviewer and a date later than the true one outranks a correction, which is why those two are
+typed twice.
+
 The work order cannot read a review table, so a recorded review reaches it through one exported file:
 
 ```bash
-AIVO_API_URL=https://<api of the environment> AIVO_ADMIN_TOKEN=<token> pnpm review:sign --export --environment <name>
+pnpm review:sign --export --environment <name>
 ```
 
 ```bash
 pnpm k12:work-order
 ```
 
+`pnpm k12:work-order` reads `packages/skill-graphs/dist`. In a fresh checkout run `pnpm install` and
+`pnpm --filter @aivo/skill-graphs... build` first; without the build it stops and says so. On Windows with
+`core.autocrlf=true`, `pnpm k12:work-order --check` reports the committed files as stale because of line endings
+alone; the generator writes LF, which is what is committed.
+
 The export writes `docs/curriculum/k12-7/scored-lesson-review-record.json`: versions, digests, roles and dates,
-and no reviewer name or id. The generator counts a lesson as reviewed only when that record is from a deployed
-environment (an export from a loopback address is marked `local` and ignored), names the lesson's current
-version and digest, and shows both roles approved with no change requested. A reviewed lesson moves from
+and no reviewer name or id. The record is marked `deployed` only when the URL is https, names a DNS host that is
+not a local or internal name (`localhost`, `*.local`, `*.internal`, `host.docker.internal`, a single-label
+machine or container name, and the like), and that host resolves from the exporting machine only to public
+addresses. An IP address, a private, loopback, link-local or NAT address, or a name that does not resolve marks it
+`local`, with the reason in `source.basis`. An environment reachable only over a VPN or private network is
+therefore marked `local`. The generator counts a lesson as reviewed only when that record is `deployed`, names
+the lesson's current version and digest, and shows both roles approved with no change requested. A reviewed lesson moves from
 `review_pending` to `policy_held` while the gate is off in the committed configuration, and to
 `scored_teaching_unqualified` once it is on. A review never makes a row `qualified`: accepted assessment items,
 a supported serving cell and an executed learner journey are still owed.
@@ -239,8 +261,8 @@ a supported serving cell and an executed learner journey are still owed.
 |---|---|
 | `packages/lesson-shell` `vitest run` (full suite) | 247 files, 21,422 passed, 0 failed, 0 skipped. An earlier run failed 1 case, the pinned export list in `entry-points.test.ts`; the list was extended with the new server-only names and the suite re-run in full |
 | `services/learning-svc` `pnpm test` (full suite, real PostgreSQL) | 1,410 passed, 0 failed, 0 skipped, in the runner's three batches (11, 4 and 1,395). It includes the 10 cases of `scored-lessons.integration.test.ts` and `lx-content-reviews`, whose pinned item count moved from 35 to 37 |
-| `services/learning-svc` `scored-lessons.integration.test.ts`, re-run alone after the signing command was added | 12 passed, 0 failed, 0 skipped. The two new cases run the command as a child process against the real routes over HTTP. The full suite was not re-run after them |
-| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 12 passed |
+| `services/learning-svc` `scored-lessons.integration.test.ts`, re-run alone after the signing command's corrections, token renewal and confirmations were added | 12 passed, 0 failed, 0 skipped. The two signing cases run the command as a child process against the real routes over HTTP, including a corrected rerun that replaces a decision and a token that expires before the send. The full suite was not re-run after them |
+| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 17 passed |
 | `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 26 passed, including the planted review-record cases |
 | `packages/feature-flags` `vitest run` | 143 passed |
 | `apps/web` `tsc --noEmit` | pass |

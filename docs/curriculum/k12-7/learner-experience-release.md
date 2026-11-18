@@ -280,10 +280,10 @@ Run on one local machine, Node 22, PostgreSQL 16 migrated from the repository jo
 | Suite | Result |
 |---|---|
 | `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 26 passed |
-| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 12 passed |
+| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 17 passed |
 | `scripts/curriculum/__tests__/k12-7-tooling.test.mjs` | 11 passed |
 | `services/learning-svc` full suite, real PostgreSQL (includes the 10 scored-lesson cases) | 1,410 passed, 0 failed, 0 skipped |
-| `services/learning-svc` scored-lesson file alone, after the signing command was added (12 cases) | 12 passed, 0 failed, 0 skipped; the full suite was not re-run after them |
+| `services/learning-svc` scored-lesson file alone, after the signing command and its corrections, token renewal and confirmations were added (12 cases) | 12 passed, 0 failed, 0 skipped; the full suite was not re-run after them |
 | `services/assessment-svc` `prek-observation-evidence.test.ts` | 12 passed |
 | `services/tutor-svc` `k12-7-k-lessons-objective.test.ts` | 9 passed |
 | `packages/lesson-shell` full suite (247 files, includes the 35 scored-lesson cases) | 21,422 passed, 0 failed |

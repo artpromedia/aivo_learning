@@ -14,14 +14,19 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  answersDigest,
   buildReviewPayload,
   buildReviewRecord,
+  classifyEnvironment,
   clientRequestIdFor,
   describeState,
-  isLoopback,
+  localUrlReason,
+  nonPublicAddressReason,
+  normalizeToken,
   packetItems,
   registrationGap,
   reviewedAtFor,
+  tokenExpiresAt,
 } from "../sign-scored-lesson-review.mjs";
 import { SCORED_REVIEW_RECORD_KIND, scoredLessonReviewFor } from "../../curriculum/k12-7-delivery.mjs";
 
@@ -53,9 +58,9 @@ describe("the packet is the source of the digest a reviewer signs", () => {
 
 describe("the request carries what was typed and nothing else", () => {
   test("every reviewer field comes from the typed values, bound to the lesson's version and digest", () => {
-    const payload = buildReviewPayload(lesson(), TYPED);
+    const { clientRequestId, ...payload } = buildReviewPayload(lesson(), TYPED);
+    assert.match(clientRequestId, /^review-nova\.equivalent-fractions-v1-synthetic\.reviewer-test\.local-approved-20261102-[0-9a-f]{12}$/);
     assert.deepEqual(payload, {
-      clientRequestId: "review-nova.equivalent-fractions-v1-synthetic.reviewer-test.local-approved-20261102",
       contentKind: "scored_lesson_forms",
       contentKey: "nova.equivalent-fractions",
       contentVersion: 1,
@@ -70,27 +75,56 @@ describe("the request carries what was typed and nothing else", () => {
     const payload = buildReviewPayload(lesson(), { ...TYPED, decision: "changes_requested", notes: " The key on item 3 is wrong ", standardsChecked: ["3.NF.A.3a"] });
     assert.equal(payload.notes, "The key on item 3 is wrong");
     assert.deepEqual(payload.standardsChecked, ["3.NF.A.3a"]);
-    assert.match(payload.clientRequestId, /-changes-20261102$/);
+    assert.match(payload.clientRequestId, /-changes-20261102-[0-9a-f]{12}$/);
   });
 
-  test("the request id is one the route accepts, and differs by reviewer, decision and day", () => {
-    const base = { key: "sage.self-correct-with-context", version: 1, reviewerId: "A Reviewer <a.reviewer+x@district.test.local>", decision: "approved", day: "2026-11-02" };
+  test("the request id is one the route accepts, differs by reviewer, decision and day, and keeps the answers digest", () => {
+    const base = { key: "sage.self-correct-with-context", version: 1, reviewerId: "A Reviewer <a.reviewer+x@district.test.local>", decision: "approved", day: "2026-11-02", answers: "0123456789ab" };
     const id = clientRequestIdFor(base);
     assert.match(id, /^[A-Za-z0-9._:-]{1,128}$/);
     assert.notEqual(id, clientRequestIdFor({ ...base, decision: "changes_requested" }));
     assert.notEqual(id, clientRequestIdFor({ ...base, day: "2026-11-03" }));
     assert.notEqual(id, clientRequestIdFor({ ...base, reviewerId: "b.reviewer@district.test.local" }));
-    assert.ok(clientRequestIdFor({ ...base, reviewerId: "x".repeat(300) }).length <= 128);
+    const long = clientRequestIdFor({ ...base, key: "k".repeat(200), reviewerId: "x".repeat(300) });
+    assert.ok(long.length <= 128);
+    assert.ok(long.endsWith("-approved-20261102-0123456789ab"), "a long key or id never truncates the answers digest away");
+    assert.throws(() => clientRequestIdFor({ ...base, answers: undefined }));
+  });
+
+  test("a rerun with corrected answers is a new decision; an identical rerun is the same request", () => {
+    const first = buildReviewPayload(lesson(), TYPED).clientRequestId;
+    assert.equal(buildReviewPayload(lesson(), { ...TYPED, reviewerName: "Synthetic Reviewer  ", reviewedAt: "2026-11-02T12:00:01.000Z" }).clientRequestId, first, "spacing and the sent instant are not answers");
+    for (const corrected of [
+      { reviewerName: "Synthetic Reviewr" },
+      { qualification: "speech_language_pathologist" },
+      { qualificationDetail: "Synthetic test fixture; grade 3 to 5" },
+      { notes: "Checked the reserve form" },
+      { standardsChecked: ["3.NF.A.3a"] },
+    ]) assert.notEqual(buildReviewPayload(lesson(), { ...TYPED, ...corrected }).clientRequestId, first, JSON.stringify(corrected));
+    assert.notEqual(answersDigest(lesson(), TYPED), answersDigest({ ...lesson(), digest: "d".repeat(64) }, TYPED), "the digest binds the answers to the content");
   });
 
   test("the signing date is never in the future and never guessed", () => {
-    const now = new Date(2026, 10, 18, 9, 30, 0);
-    assert.equal(reviewedAtFor("2026-11-18", now), now.toISOString(), "today is sent as the present instant");
+    const now = new Date(Date.UTC(2026, 10, 18, 9, 30, 0));
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    assert.ok(reviewedAtFor(today, now) <= now.toISOString(), "today is never sent ahead of now");
     assert.equal(reviewedAtFor("2026-11-02", now), "2026-11-02T12:00:00.000Z");
-    assert.equal(reviewedAtFor("2026-11-19", now), null, "tomorrow is refused");
+    assert.equal(reviewedAtFor("2026-11-20", now), null, "a later day is refused");
     assert.equal(reviewedAtFor("", now), null, "an empty answer is not today");
     assert.equal(reviewedAtFor("02/11/2026", now), null);
     assert.equal(reviewedAtFor("2026-13-40", now), null);
+    assert.equal(reviewedAtFor("2026-02-30", now), null);
+  });
+
+  test("for one signing day, a later run never sends an earlier instant, so a correction is the latest decision", () => {
+    const day = "2026-11-02";
+    const runs = [Date.UTC(2026, 10, 2, 8), Date.UTC(2026, 10, 2, 11, 59), Date.UTC(2026, 10, 2, 18), Date.UTC(2026, 10, 3, 9), Date.UTC(2026, 11, 1)].map((t) => reviewedAtFor(day, new Date(t)));
+    // The first two may still be the day before where this test runs; every later run must be accepted.
+    assert.ok(runs.slice(2).every(Boolean));
+    const sent = runs.filter(Boolean);
+    for (let i = 1; i < sent.length; i++) assert.ok(sent[i] >= sent[i - 1], `${sent[i]} after ${sent[i - 1]}`);
+    assert.equal(runs[2], "2026-11-02T12:00:00.000Z", "signed late on the day, then corrected the next day: the same instant, so the newer record wins");
+    assert.equal(runs[3], runs[2]);
   });
 });
 
@@ -124,15 +158,57 @@ describe("what is on record, in words and as the exported record", () => {
     assert.equal(describeState(lesson(undefined)), "pending (subject_teacher: not on record; access_specialist: not on record)");
   });
 
-  test("an address on this machine is never a deployed environment", () => {
-    for (const base of ["http://localhost:3005", "http://127.0.0.1:41233", "http://127.9.9.9", "http://[::1]:3005", "http://0.0.0.0:3005", "not a url"]) assert.equal(isLoopback(base), true, base);
-    for (const base of ["https://api.staging.example.org", "http://10.2.3.4:3005"]) assert.equal(isLoopback(base), false, base);
+  test("an address that is not a public https DNS name is never a deployed environment", () => {
+    for (const base of [
+      "http://localhost:3005", "https://localhost", "http://127.0.0.1:41233", "http://[::1]:3005", "http://0.0.0.0:3005", "not a url",
+      "https://10.2.3.4", "https://192.168.1.20:3005", "https://203.0.113.9", "https://[fd00::1]",
+      "https://host.docker.internal:3005", "https://api.dev.local", "https://learning-svc", "https://devbox:3005", "https://api.corp",
+      "http://api.staging.example.org",
+    ]) assert.ok(localUrlReason(base), base);
+    assert.equal(localUrlReason("https://api.staging.example.org"), null);
+    assert.equal(localUrlReason("https://api.staging.example.org:8443/"), null);
   });
 
+  test("an address is public only outside loopback, private, link-local and NAT ranges, in either IP form", () => {
+    for (const ip of ["127.0.0.1", "10.0.0.5", "172.16.0.1", "172.31.255.255", "192.168.0.1", "169.254.1.1", "100.64.0.1", "0.0.0.0", "::1", "fd12::3", "fe80::1", "::ffff:10.1.2.3", "::ffff:7f00:1"]) assert.ok(nonPublicAddressReason(ip), ip);
+    for (const ip of ["8.8.8.8", "172.32.0.1", "100.128.0.1", "2606:4700::1111", "::ffff:8.8.8.8"]) assert.equal(nonPublicAddressReason(ip), null, ip);
+  });
+
+  test("an export is deployed only when the name resolves, from here, to public addresses alone", async () => {
+    const base = "https://api.staging.example.org";
+    const resolvesTo = (...addresses) => async () => addresses.map((address) => ({ address }));
+    assert.equal((await classifyEnvironment(base, resolvesTo("203.0.114.7", "2606:4700::1111"))).class, "deployed");
+    for (const [why, resolver] of [
+      ["hosts-file entry", resolvesTo("127.0.0.1")],
+      ["split DNS to a private address", resolvesTo("8.8.8.8", "10.1.2.3")],
+      ["no address", resolvesTo()],
+      ["lookup failure", async () => { throw Object.assign(new Error("not found"), { code: "ENOTFOUND" }); }],
+    ]) {
+      const c = await classifyEnvironment(base, resolver);
+      assert.equal(c.class, "local", why);
+      assert.ok(c.basis.length > 0, why);
+    }
+    let asked = false;
+    assert.equal((await classifyEnvironment("http://127.0.0.1:3005", async () => { asked = true; return []; })).class, "local");
+    assert.equal(asked, false, "a URL that is local on its face is not looked up");
+  });
+
+  test("the token is accepted as pasted from a cookie or header, and its expiry is read for a warning only", () => {
+    const payload = Buffer.from(JSON.stringify({ sub: "admin", exp: 1_800_000_000 })).toString("base64url");
+    const jwt = `eyJhbGciOiJIUzI1NiJ9.${payload}.c2lnbmF0dXJl`;
+    for (const pasted of [jwt, ` ${jwt}\n`, `Bearer ${jwt}`, `access_token=${jwt}; Path=/; HttpOnly`, `"${jwt}"`]) assert.equal(normalizeToken(pasted), jwt, pasted);
+    assert.equal(tokenExpiresAt(jwt)?.toISOString(), new Date(1_800_000_000 * 1000).toISOString());
+    assert.equal(tokenExpiresAt("opaque-session-token-without-claims"), null);
+    assert.equal(tokenExpiresAt("a.!!!.c"), null);
+  });
+
+  const DEPLOYED = { class: "deployed", basis: "api.staging.example.org is an https DNS name that resolves only to public addresses" };
+  const LOCAL = { class: "local", basis: "127.0.0.1 is an IP address (loopback), not the environment's DNS name" };
+
   test("the record carries versions, digests, roles and dates, and no reviewer name or id", () => {
-    const record = buildReviewRecord([lesson(reviewed)], { environment: "staging", base: "https://api.staging.example.org", exportedAt: "2026-11-18T10:00:00.000Z" });
+    const record = buildReviewRecord([lesson(reviewed)], { environment: "staging", classification: DEPLOYED, exportedAt: "2026-11-18T10:00:00.000Z" });
     assert.equal(record.kind, SCORED_REVIEW_RECORD_KIND);
-    assert.deepEqual(record.source, { environment: "staging", class: "deployed", exportedAt: "2026-11-18T10:00:00.000Z", exportedBy: "scripts/review/sign-scored-lesson-review.mjs --export" });
+    assert.deepEqual(record.source, { environment: "staging", class: "deployed", basis: DEPLOYED.basis, exportedAt: "2026-11-18T10:00:00.000Z", exportedBy: "scripts/review/sign-scored-lesson-review.mjs --export" });
     assert.deepEqual(record.items, [{
       kind: "scored_lesson_forms", key: "nova.equivalent-fractions", version: 1, digest: DIGEST, status: "reviewed",
       requiredGroups: ["subject_teacher", "access_specialist"], satisfiedGroups: ["subject_teacher", "access_specialist"], missingGroups: [], changesRequested: 0,
@@ -144,17 +220,18 @@ describe("what is on record, in words and as the exported record", () => {
   test("the work order counts a deployed record of the current digest, and nothing else", () => {
     const current = { version: 1, digest: DIGEST };
     const at = { environment: "staging", exportedAt: "2026-11-18T10:00:00.000Z" };
-    const deployed = buildReviewRecord([lesson(reviewed)], { ...at, base: "https://api.staging.example.org" });
+    const deployed = buildReviewRecord([lesson(reviewed)], { ...at, classification: DEPLOYED });
     assert.equal(scoredLessonReviewFor({ key: "nova.equivalent-fractions" }, current, deployed).status, "reviewed");
     // The same decisions exported from this machine are not a review of record.
-    const local = buildReviewRecord([lesson(reviewed)], { ...at, base: "http://127.0.0.1:3005" });
+    const local = buildReviewRecord([lesson(reviewed)], { ...at, classification: LOCAL });
     assert.equal(local.source.class, "local");
     assert.equal(scoredLessonReviewFor({ key: "nova.equivalent-fractions" }, current, local).status, "draft_pending_review");
     // One role on record is not a review.
-    assert.equal(scoredLessonReviewFor({ key: "nova.equivalent-fractions" }, current, buildReviewRecord([lesson(half)], { ...at, base: "https://api.staging.example.org" })).status, "draft_pending_review");
+    assert.equal(scoredLessonReviewFor({ key: "nova.equivalent-fractions" }, current, buildReviewRecord([lesson(half)], { ...at, classification: DEPLOYED })).status, "draft_pending_review");
     // A lesson with nothing on record exports as pending with both roles missing.
-    const none = buildReviewRecord([lesson(undefined)], { ...at, base: "https://api.staging.example.org" });
+    const none = buildReviewRecord([lesson(undefined)], { ...at, classification: DEPLOYED });
     assert.deepEqual(none.items[0].missingGroups, ["subject_teacher", "access_specialist"]);
     assert.equal(scoredLessonReviewFor({ key: "nova.equivalent-fractions" }, current, none).status, "draft_pending_review");
+    assert.throws(() => buildReviewRecord([lesson(reviewed)], at), /classification/);
   });
 });
