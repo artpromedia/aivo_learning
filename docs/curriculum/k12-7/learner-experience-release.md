@@ -272,18 +272,26 @@ Run on one local machine, Node 22, PostgreSQL 16 migrated from the repository jo
 |---|---|
 | `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 23 passed |
 | `scripts/curriculum/__tests__/k12-7-tooling.test.mjs` | 11 passed |
-| `services/learning-svc` scored lessons | 10 passed |
-| `services/learning-svc`, 14 neighbouring database suites | 70 passed |
+| `services/learning-svc` full suite, real PostgreSQL (includes the 10 scored-lesson cases) | 1,410 passed, 0 failed, 0 skipped |
 | `services/assessment-svc` `prek-observation-evidence.test.ts` | 12 passed |
 | `services/tutor-svc` `k12-7-k-lessons-objective.test.ts` | 9 passed |
 | `packages/lesson-shell` full suite (247 files, includes the 35 scored-lesson cases) | 21,422 passed, 0 failed |
 | `packages/feature-flags` | 143 passed |
-| `apps/web` number-line tests | 16 passed |
+| `apps/web` typecheck | pass |
+| `apps/web` lesson shell, stage and server tests (395 files) | 5,072 passed, 0 failed; 6 database-only files (22 cases) skipped for want of a database URL in that run |
+| `apps/mobile` typecheck; `FractionLineNative.test.tsx` | pass; 8 passed |
 | Freshness checks: depth, coverage, band sequence, work order, fixtures, course inventory, runtime policy, scope matrix, packet, manifest, flag parity, down migrations | pass |
 
-Not run: the full service suites; the full web suite; Playwright; any browser, simulator or device; any
-assistive technology; text-to-speech; `helm`-based checks; `release:adaptive-gates`; GitHub Actions. The runtime
-receipts under `fixtures/k12-7` were not regenerated, so the two new exemplar cases have no committed receipt.
+Not run: the full suites of `assessment-svc` and `tutor-svc` (one file each ran, named above); the web tests
+outside the lesson shell, stage and server directories; the rest of the mobile jest suite; Playwright; any browser,
+simulator or device; any assistive technology; text-to-speech; `helm`-based checks; `release:adaptive-gates`;
+GitHub Actions. The runtime receipts under `fixtures/k12-7` were not regenerated, so the two new exemplar cases
+have no committed receipt.
+
+The sealed evidence packet in `docs/release/k12-7-evidence` does not describe this branch. Its `verify` command
+already reported two files that differ at the audit commit (`k12-7-runtime-flags.json` and
+`adaptive-runtime-policy.json`), and reports a third here (`work-order.json`). I did not seal a new packet:
+`HANDOFF.md` makes that a separate commit after the receipts and the gate list are regenerated on a clean tree.
 
 Outstanding human decisions: four review decisions for the two lessons; the Grade 7 science goal and relation;
 the high-school course map (open item A7); whether a repeated spoken word is a prompt in Pre-K; the planner

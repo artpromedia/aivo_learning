@@ -189,16 +189,17 @@ new kind after exporting them; it does not touch sessions.
 | Suite | Result |
 |---|---|
 | `packages/lesson-shell` `vitest run` (full suite) | 247 files, 21,422 passed, 0 failed, 0 skipped. An earlier run failed 1 case, the pinned export list in `entry-points.test.ts`; the list was extended with the new server-only names and the suite re-run in full |
-| `services/learning-svc` `scored-lessons.integration.test.ts` | 10 passed, 0 failed, 0 skipped |
-| `services/learning-svc`, 14 neighbouring database suites | 70 passed, 0 failed after the pinned item count in `lx-content-reviews` moved from 35 to 37 |
+| `services/learning-svc` `pnpm test` (full suite, real PostgreSQL) | 1,410 passed, 0 failed, 0 skipped, in the runner's three batches (11, 4 and 1,395). It includes the 10 cases of `scored-lessons.integration.test.ts` and `lx-content-reviews`, whose pinned item count moved from 35 to 37 |
 | `packages/feature-flags` `vitest run` | 143 passed |
-| `apps/web` `FractionLine.equivalence.test.tsx`, `SupportLadder.test.tsx` | 16 passed |
+| `apps/web` `tsc --noEmit` | pass |
+| `apps/web` `vitest run` over `src/lib/lesson-shell`, `src/components/learner/lesson-shell`, `src/components/learner/stage` and `src/server/__tests__` | 389 files and 5,072 cases passed, 0 failed. 6 files (22 cases) skipped: the `*.pg.test.ts` files, which skip by their own guard when the run has no database URL. None of them reads lesson content |
+| `apps/mobile` `tsc --noEmit` | pass with a 6 GB heap. The default heap ran out of memory before it reported anything |
 | `apps/mobile` `FractionLineNative.test.tsx` (jest, after `npm ci` in `apps/mobile`) | 8 passed, including the new equivalence case |
 | `scripts/ci/db-certification.mjs check-manifest`, `check-flag-parity`, `db:check:down`, packet check | pass |
 
-Not run: the full `learning-svc` suite; the full `apps/web` suite; the rest of the `apps/mobile` jest suite; Playwright;
-any browser, simulator or device; any assistive technology; text-to-speech. No GitHub Actions run exists for
-this branch.
+Not run: the `apps/web` tests outside the four directories named above; the six web database files that skipped;
+the rest of the `apps/mobile` jest suite; Playwright; any browser, simulator or device; any assistive technology;
+text-to-speech. No GitHub Actions run exists for this branch.
 
 Outstanding human approvals: the subject reviewer and the access specialist for each lesson (four decisions);
 the frontend owner's confirmation of the two wire additions; the runtime owner's decision on the planner
