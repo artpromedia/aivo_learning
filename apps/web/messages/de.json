@@ -10711,6 +10711,7 @@
         "science": "Sachkunde"
       },
       "gradeLabel": "Klasse {grade}",
+      "dateLabel": "Vorschaudatum",
       "emptyTitle": "Noch keine Lernenden",
       "emptyBody": "Lernende erscheinen hier, sobald eine Familie Ihre Lehrkraft-Verbindung annimmt.",
       "degradedLine": "Eingeschränkt: {reason} — dieser Lernende lernt aus einem ehrlichen Fallback, nie aus einer Vermutung.",

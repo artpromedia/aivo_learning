@@ -11237,6 +11237,7 @@
         "science": "Science"
       },
       "gradeLabel": "Grade {grade}",
+      "dateLabel": "Preview date",
       "emptyTitle": "No students yet",
       "emptyBody": "Students appear here once a family accepts your teacher connection.",
       "degradedLine": "Degraded: {reason} — this student is taught from an honest fallback, never a guess.",

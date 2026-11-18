@@ -10711,6 +10711,7 @@
         "science": "Sciences"
       },
       "gradeLabel": "Niveau {grade}",
+      "dateLabel": "Date de l’aperçu",
       "emptyTitle": "Pas encore d'élèves",
       "emptyBody": "Les élèves apparaissent ici quand une famille accepte votre connexion enseignant.",
       "degradedLine": "Dégradé : {reason} — cet élève apprend depuis un repli honnête, jamais une supposition.",

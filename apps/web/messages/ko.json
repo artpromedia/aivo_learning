@@ -10711,6 +10711,7 @@
         "science": "과학"
       },
       "gradeLabel": "{grade}학년",
+      "dateLabel": "미리보기 날짜",
       "emptyTitle": "아직 학생이 없어요",
       "emptyBody": "가족이 교사 연결을 수락하면 학생이 여기에 나타나요.",
       "degradedLine": "저하됨: {reason} — 이 학생은 정직한 대체 경로로 배우고 있으며, 절대 추측이 아닙니다.",

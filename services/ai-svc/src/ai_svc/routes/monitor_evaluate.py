@@ -26,11 +26,12 @@ import os
 import re
 from typing import Any, Literal
 
-import httpx
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ai_svc.internal_secret import internal_sender_secret
+from ai_svc.routing.redaction import extract_text
+from ai_svc.services.self_hosted_route import is_aivo_model, self_hosted_models, try_self_hosted
 
 logger = logging.getLogger(__name__)
 
@@ -321,29 +322,39 @@ def _deterministic_safe_proposals(
     )
 
 
+_MONITOR_SYSTEM_PROMPT = (
+    "Return strict JSON {\"proposals\": [...]} citing only "
+    "allowedEvidenceIds, never diagnosing or asserting causation."
+)
+_MONITOR_MAX_NEW_TOKENS = 1024
+
+
 async def _try_self_hosted_monitor_model(
     request: MonitorEvaluateRequest,
 ) -> list[MonitorAgentProposalModel] | None:
-    """Attempt live self-hosted inference only when owned model gateway is configured.
+    """Attempt live self-hosted inference through the governed serving route.
 
-    Never contacts external hosted vendors and performs zero side effects when
-    ``request.shadow`` is True.
+    ai-svc addresses the model plane only through
+    ``services.self_hosted_route.try_self_hosted``. That seam applies the
+    global AI kill switch, the self-hosted allowlist and tenant rollout,
+    workload-token authentication, capacity context, the SLO halt and the
+    circuit breaker; the gateway then enforces the pool's signed serving
+    ceiling against the declared traffic class. The prompt carries a real
+    learner's context, so it is declared ``real_learner`` (the restrictive
+    class) in shadow mode too.
+
+    Returns None whenever the plane does not serve (not configured, not in
+    rollout, refused, unavailable, or an answer that fails validation); the
+    caller then uses the deterministic proposals. Never contacts a hosted
+    vendor and performs no side effects.
     """
-    gateway_url = (os.environ.get("AIVO_MODEL_GATEWAY_URL") or "").strip()
-    if not gateway_url:
-        return None
     configured_model = (os.environ.get("AIVO_MONITOR_MODEL") or "").strip()
     if not configured_model:
-        allowlist = [
-            m.strip()
-            for m in (os.environ.get("AIVO_SELF_HOSTED_MODELS") or "").split(",")
-            if m.strip().startswith("aivo-")
-        ]
+        allowlist = sorted(m for m in self_hosted_models() if is_aivo_model(m))
         configured_model = allowlist[0] if allowlist else ""
-    if not configured_model or not configured_model.startswith("aivo-"):
+    if not configured_model or not is_aivo_model(configured_model):
         return None
 
-    endpoint = f"{gateway_url.rstrip('/')}/v1/chat/completions"
     prompt_text = request.prompt or json.dumps(
         {
             "learnerId": request.learnerId,
@@ -352,35 +363,19 @@ async def _try_self_hosted_monitor_model(
             "openFindings": [f.model_dump() for f in request.context.openFindings],
         }
     )
+    payload: dict[str, Any] = {
+        "prompt": f"{_MONITOR_SYSTEM_PROMPT}\n\n{prompt_text}",
+        "maxNewTokens": _MONITOR_MAX_NEW_TOKENS,
+        "temperature": 0.0,
+        "responseSchema": {"type": "json_object"},
+        "trafficDataClass": "real_learner",
+    }
     try:
-        async with httpx.AsyncClient(timeout=8.0, trust_env=False) as client:
-            resp = await client.post(
-                endpoint,
-                json={
-                    "model": configured_model,
-                    "messages": [
-                        {
-                            "role": "system",
-                            "content": (
-                                "Return strict JSON {\"proposals\": [...]} citing only "
-                                "allowedEvidenceIds, never diagnosing or asserting causation."
-                            ),
-                        },
-                        {"role": "user", "content": prompt_text},
-                    ],
-                    "temperature": 0.0,
-                    "response_format": {"type": "json_object"},
-                },
-            )
-        if resp.status_code != 200:
+        result = await try_self_hosted(configured_model, payload, tenant_id=request.tenantId)
+        if result is None or result.get("terminalRefusal"):
             return None
-        payload = resp.json()
-        content = (
-            payload.get("choices", [{}])[0]
-            .get("message", {})
-            .get("content", "")
-        )
-        parsed = json.loads(content) if isinstance(content, str) else content
+        content, _usage = extract_text(result.get("output"))
+        parsed = json.loads(content)
         if not isinstance(parsed, dict) or not isinstance(parsed.get("proposals"), list):
             return None
         return _validate_proposals_for_request(parsed["proposals"], request)

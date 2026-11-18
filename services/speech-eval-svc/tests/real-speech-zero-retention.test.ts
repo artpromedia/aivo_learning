@@ -298,6 +298,37 @@ test(
     assert.equal(eraseRes.json().counts.speech_eval_attempts, 1);
     assert.equal(await countLearnerAttempts(f.learnerId), 0);
 
+    // Both governance operations are on the audit chain, with the count they
+    // reported and no end-user actor (the caller is the orchestrator).
+    const { auditEvents } = await import("@aivo/db");
+    const { and, inArray } = await import("drizzle-orm");
+    const audited = await db
+      .select()
+      .from(auditEvents)
+      .where(
+        and(
+          eq(auditEvents.tenantId, f.tenantId),
+          inArray(auditEvents.eventType, ["SPEECH_ATTEMPTS_EXPORTED", "SPEECH_ATTEMPTS_ERASED"]),
+        ),
+      );
+    const forLearner = audited.filter((r: any) => r.details?.subjectId === f.learnerId);
+    assert.deepEqual(forLearner.map((r: any) => r.eventType).sort(), ["SPEECH_ATTEMPTS_ERASED", "SPEECH_ATTEMPTS_EXPORTED"]);
+    for (const row of forLearner) {
+      assert.equal(row.userId, null);
+      assert.equal(row.details.attemptCount, 1);
+    }
+
+    // The peer-service gate refuses a missing or wrong key before the handler runs.
+    for (const headers of [{}, { "x-internal-key": "not-the-key" }]) {
+      const refused = await app.inject({
+        method: "POST",
+        url: "/__governance/erase",
+        headers: { ...headers, "content-type": "application/json" },
+        payload: { tenantId: f.tenantId, subjectId: f.learnerId, subjectType: "learner" },
+      });
+      assert.equal(refused.statusCode, 401);
+    }
+
     // Subsequent capture attempt is blocked immediately with 0 ASR calls and 0 DB rows
     transcribeCalls = 0;
     const blocked = await postAttempt(f);

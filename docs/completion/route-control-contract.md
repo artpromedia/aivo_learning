@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 378 | 291 | 735 |
+| apps/web | 381 | 293 | 735 |
 | apps/platform-admin | 81 | 17 | 707 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 296 |
-| **Repo** | **474 + 108 screens** | **318** | **1808** |
+| **Repo** | **477 + 108 screens** | **320** | **1808** |
 
 ## apps/web
 
@@ -218,6 +218,9 @@ this contract — drift means an unreviewed surface shipped.
 | `/legal/ferpa` | public | — |
 | `/legal/privacy` | public | — |
 | `/legal/terms` | public | — |
+| `/lti/activities/[assignmentId]` | any_authenticated | — |
+| `/lti/deep-link` | any_authenticated | — |
+| `/lti/launch` | any_authenticated | — |
 | `/onboarding` | parent | — |
 | `/onboarding/assessment` | parent | confirmAffiliation (service → services/identity-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/onboarding/baseline` | parent | submitBaseline (next-local → web-bff) |

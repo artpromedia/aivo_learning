@@ -10711,6 +10711,7 @@
         "science": "理科"
       },
       "gradeLabel": "{grade}年生",
+      "dateLabel": "プレビュー日",
       "emptyTitle": "生徒はまだいません",
       "emptyBody": "ご家庭が教師接続を承認すると、生徒がここに表示されます。",
       "degradedLine": "劣化：{reason} — この生徒は誠実なフォールバックから学んでおり、推測ではありません。",

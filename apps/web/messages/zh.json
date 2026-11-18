@@ -10711,6 +10711,7 @@
         "science": "科学"
       },
       "gradeLabel": "{grade}年级",
+      "dateLabel": "预览日期",
       "emptyTitle": "还没有学生",
       "emptyBody": "家庭接受您的教师连接后，学生会出现在这里。",
       "degradedLine": "降级：{reason} —— 这名学生学的是诚实的兜底内容，绝不是猜测。",

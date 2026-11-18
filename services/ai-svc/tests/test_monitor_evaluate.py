@@ -111,47 +111,60 @@ def test_monitor_evaluate_strict_input_schema_rejects_unknown_fields() -> None:
     assert res.status_code == 422
 
 
+def _model_proposal(evidence_ids: list[str]) -> dict[str, Any]:
+    return {
+        "findingType": "explanation",
+        "learnerId": "00000000-0000-4000-8000-000000000101",
+        "tenantId": "00000000-0000-4000-8000-000000000201",
+        "subjectKey": "math",
+        "skillId": "math.nf.1",
+        "evidenceIds": evidence_ids,
+        "currentState": "p=0.4",
+        "priorState": "p=0.8",
+        "trend": "declining",
+        "confidence": 0.7,
+        "evidenceSufficiency": "adequate",
+        "conflicts": [],
+        "possibleContributingFactors": [],
+        "explanation": "Decline observed across sessions.",
+        "proposedAction": None,
+        "requiredAudience": ["parent", "teacher"],
+        "requiredApprovals": ["parent"],
+        "iepRelevant": False,
+        "expiresAt": None,
+        "modelVersion": "monitor-agent-v1",
+        "promptVersion": "monitor-agent-prompt-v1",
+        "policyVersion": "monitor-policy-v1",
+    }
+
+
+def _governed_plane(monkeypatch: pytest.MonkeyPatch, answer: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """Replace the governed serving seam the route calls and record its calls.
+
+    The route must reach the model plane only through
+    ``services.self_hosted_route.try_self_hosted`` (never a direct HTTP call),
+    so the seam is the one place a test needs to stand in for the plane.
+    """
+    calls: list[dict[str, Any]] = []
+
+    async def fake_try_self_hosted(
+        model_id: str, payload: dict[str, Any], tenant_id: str | None = None
+    ) -> dict[str, Any] | None:
+        calls.append({"model": model_id, "payload": payload, "tenantId": tenant_id})
+        return answer
+
+    monkeypatch.setattr("ai_svc.routes.monitor_evaluate.try_self_hosted", fake_try_self_hosted)
+    return calls
+
+
 def test_monitor_evaluate_rejects_hallucinated_model_citations_and_falls_back(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://self-hosted-gateway.internal")
     monkeypatch.setenv("AIVO_MONITOR_MODEL", "aivo-reasoner-8b")
-
-    async def fake_post(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
-        hallucinated = {
-            "proposals": [
-                {
-                    "findingType": "explanation",
-                    "learnerId": "00000000-0000-4000-8000-000000000101",
-                    "tenantId": "00000000-0000-4000-8000-000000000201",
-                    "subjectKey": "math",
-                    "skillId": "math.nf.1",
-                    "evidenceIds": ["hallucinated-id-999"],
-                    "currentState": "p=0.4",
-                    "priorState": "p=0.8",
-                    "trend": "declining",
-                    "confidence": 0.7,
-                    "evidenceSufficiency": "adequate",
-                    "conflicts": [],
-                    "possibleContributingFactors": [],
-                    "explanation": "Decline observed across sessions.",
-                    "proposedAction": None,
-                    "requiredAudience": ["parent", "teacher"],
-                    "requiredApprovals": ["parent"],
-                    "iepRelevant": False,
-                    "expiresAt": None,
-                    "modelVersion": "monitor-agent-v1",
-                    "promptVersion": "monitor-agent-prompt-v1",
-                    "policyVersion": "monitor-policy-v1",
-                }
-            ]
-        }
-        return httpx.Response(
-            200,
-            json={"choices": [{"message": {"content": json.dumps(hallucinated)}}]},
-        )
-
-    monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
+    calls = _governed_plane(
+        monkeypatch,
+        {"output": {"text": json.dumps({"proposals": [_model_proposal(["hallucinated-id-999"])]})}},
+    )
 
     client = TestClient(app)
     res = client.post(
@@ -164,6 +177,90 @@ def test_monitor_evaluate_rejects_hallucinated_model_citations_and_falls_back(
     assert body["servingMode"] == "deterministic_fallback"
     assert body["sideEffectsCommitted"] is False
     assert set(body["proposals"][0]["evidenceIds"]).issubset({"fnd-1", "ev-1"})
+    assert len(calls) == 1
+
+
+def test_monitor_evaluate_reaches_the_plane_only_through_the_governed_route(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("AIVO_MONITOR_MODEL", "aivo-reasoner-8b")
+    # A direct HTTP call from this route would bypass the kill switch, rollout
+    # and serving-ceiling enforcement; any attempt fails the test.
+    async def no_direct_http(self: httpx.AsyncClient, url: str, **kwargs: Any) -> httpx.Response:
+        raise AssertionError(f"monitor_evaluate made a direct HTTP call to {url}")
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", no_direct_http)
+    calls = _governed_plane(monkeypatch, None)
+
+    client = TestClient(app)
+    res = client.post(
+        "/internal/monitor/evaluate",
+        headers=_svc_headers(),
+        json=_sample_request(shadow=True),
+    )
+    assert res.status_code == 200
+    assert res.json()["servingMode"] == "deterministic_fallback"
+    assert [c["model"] for c in calls] == ["aivo-reasoner-8b"]
+    assert calls[0]["tenantId"] == "00000000-0000-4000-8000-000000000201"
+    # The prompt carries a real learner's context, in shadow mode too.
+    assert calls[0]["payload"]["trafficDataClass"] == "real_learner"
+    assert "messages" not in calls[0]["payload"]
+
+
+def test_monitor_evaluate_serves_a_valid_plane_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("AIVO_MONITOR_MODEL", "aivo-reasoner-8b")
+    _governed_plane(
+        monkeypatch,
+        {"output": {"text": json.dumps({"proposals": [_model_proposal(["fnd-1"])]})}},
+    )
+
+    client = TestClient(app)
+    res = client.post(
+        "/internal/monitor/evaluate",
+        headers=_svc_headers(),
+        json=_sample_request(shadow=True),
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["servingMode"] == "self_hosted_model"
+    assert body["sideEffectsCommitted"] is False
+    assert body["proposals"][0]["evidenceIds"] == ["fnd-1"]
+
+
+def test_monitor_evaluate_does_not_serve_a_terminal_refusal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("AIVO_MONITOR_MODEL", "aivo-reasoner-8b")
+    _governed_plane(monkeypatch, {"terminalRefusal": True, "output": None})
+
+    client = TestClient(app)
+    res = client.post(
+        "/internal/monitor/evaluate",
+        headers=_svc_headers(),
+        json=_sample_request(shadow=True),
+    )
+    assert res.status_code == 200
+    assert res.json()["servingMode"] == "deterministic_fallback"
+
+
+def test_monitor_evaluate_skips_the_plane_when_no_aivo_model_is_configured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("AIVO_MONITOR_MODEL", raising=False)
+    monkeypatch.delenv("AIVO_SELF_HOSTED_MODELS", raising=False)
+    calls = _governed_plane(monkeypatch, {"output": {"text": "{}"}})
+
+    client = TestClient(app)
+    res = client.post(
+        "/internal/monitor/evaluate",
+        headers=_svc_headers(),
+        json=_sample_request(shadow=True),
+    )
+    assert res.status_code == 200
+    assert res.json()["servingMode"] == "deterministic_fallback"
+    assert calls == []
 
 
 def test_monitor_evaluate_honors_kill_switch(monkeypatch: pytest.MonkeyPatch) -> None:

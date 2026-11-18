@@ -10711,6 +10711,7 @@
         "science": "Ciencias"
       },
       "gradeLabel": "Grado {grade}",
+      "dateLabel": "Fecha de vista previa",
       "emptyTitle": "Aún no hay estudiantes",
       "emptyBody": "Los estudiantes aparecen aquí cuando una familia acepta tu conexión de maestro.",
       "degradedLine": "Degradado: {reason} — este estudiante aprende desde un respaldo honesto, nunca una suposición.",

@@ -6,9 +6,9 @@
  * purges persisted attempt metadata, transcripts, scores, and receipts for a
  * learner on DSAR export/erasure and `speech_capture` consent withdrawal.
  */
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
-import { learners, speechEvalAttempts } from "@aivo/db";
+import { appendAudit, auditEvents, learners, speechEvalAttempts } from "@aivo/db";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 
@@ -33,12 +33,57 @@ async function resolveLearnerIds(db: any, subjectId: string, tenantId: string | 
   return [...new Set([subjectId, ...rows.map((r: { id: string }) => r.id)])].filter(isUuid);
 }
 
+/**
+ * Peer-service gate. The only caller is data-governance-svc's orchestrator,
+ * which presents the shared INTERNAL_SERVICE_KEY in `x-internal-key`; there is
+ * no end-user principal on these routes and a user bearer is never accepted.
+ */
+async function requireInternalKey(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  const expected = internalSenderSecret("INTERNAL_SERVICE_KEY");
+  if (!matchesLegacyInternalSecret(request.headers["x-internal-key"], expected)) {
+    // Returning the sent reply ends the request here; the handler never runs.
+    return reply.code(401).send({ error: "unauthorized" });
+  }
+}
+
+/**
+ * Append the governance operation to the hash-chained audit log. The receipt
+ * returned to the orchestrator is the operation's result; a failed audit
+ * append is logged and does not turn a completed erase or export into a
+ * failure the orchestrator would retry.
+ */
+async function recordGovernanceAudit(
+  db: any,
+  request: FastifyRequest,
+  operation: "erase" | "export",
+  subject: { subjectId: string; subjectType: string; tenantId: string | null; dsarId: string | null },
+  attemptCount: number,
+): Promise<void> {
+  try {
+    await appendAudit(db, "audit_events", auditEvents, {
+      tenantId: isUuid(subject.tenantId) ? subject.tenantId : null,
+      userId: null,
+      onBehalfOfId: null,
+      eventType: operation === "erase" ? "SPEECH_ATTEMPTS_ERASED" : "SPEECH_ATTEMPTS_EXPORTED",
+      resourceType: "speech_eval_attempt",
+      resourceId: null,
+      details: {
+        subjectId: subject.subjectId,
+        subjectType: subject.subjectType,
+        dsarId: subject.dsarId,
+        attemptCount,
+        caller: "data-governance-svc",
+      },
+      ipAddress: request.ip || null,
+      userAgent: request.headers["user-agent"] ?? null,
+    });
+  } catch (err) {
+    request.log.warn({ err, operation }, "speech governance audit append failed");
+  }
+}
+
 export function registerGovernanceRoutes(app: FastifyInstance, db: any | null): void {
-  app.post<{ Body: GovernanceBody }>("/__governance/erase", async (request, reply) => {
-    const expected = internalSenderSecret("INTERNAL_SERVICE_KEY");
-    if (!matchesLegacyInternalSecret(request.headers["x-internal-key"], expected)) {
-      return reply.code(401).send({ error: "unauthorized" });
-    }
+  app.post<{ Body: GovernanceBody }>("/__governance/erase", { preHandler: [requireInternalKey] }, async (request, reply) => {
     const body = request.body ?? {};
     const subjectId = typeof body.subjectId === "string" ? body.subjectId.trim() : "";
     if (!subjectId) {
@@ -75,6 +120,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any | null): 
         .returning({ id: speechEvalAttempts.id });
       erasedCount = deleted.length;
     }
+    await recordGovernanceAudit(db, request, "erase", { subjectId, subjectType, tenantId, dsarId }, erasedCount);
 
     return {
       receiptVersion: 1,
@@ -89,11 +135,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any | null): 
     };
   });
 
-  app.post<{ Body: GovernanceBody }>("/__governance/export", async (request, reply) => {
-    const expected = internalSenderSecret("INTERNAL_SERVICE_KEY");
-    if (!matchesLegacyInternalSecret(request.headers["x-internal-key"], expected)) {
-      return reply.code(401).send({ error: "unauthorized" });
-    }
+  app.post<{ Body: GovernanceBody }>("/__governance/export", { preHandler: [requireInternalKey] }, async (request, reply) => {
     const body = request.body ?? {};
     const subjectId = typeof body.subjectId === "string" ? body.subjectId.trim() : "";
     if (!subjectId) {
@@ -146,6 +188,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: any | null): 
         createdAt: r.createdAt instanceof Date ? r.createdAt.toISOString() : r.createdAt,
       }));
     }
+    await recordGovernanceAudit(db, request, "export", { subjectId, subjectType, tenantId, dsarId }, exportedRows.length);
 
     return {
       receiptVersion: 1,

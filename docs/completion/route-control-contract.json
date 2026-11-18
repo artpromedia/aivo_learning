@@ -4,8 +4,8 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 378,
-        "apis": 291,
+        "routes": 381,
+        "apis": 293,
         "controls": 735
       },
       "platform-admin": {
@@ -25,8 +25,8 @@
       }
     },
     "repo": {
-      "routes": 474,
-      "apis": 318,
+      "routes": 477,
+      "apis": 320,
       "screens": 108,
       "controls": 1808
     }
@@ -3602,6 +3602,24 @@
           "route": "/legal/terms",
           "file": "apps/web/src/app/legal/terms/page.tsx",
           "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/lti/activities/[assignmentId]",
+          "file": "apps/web/src/app/lti/activities/[assignmentId]/page.tsx",
+          "persona": "any_authenticated",
+          "controls": []
+        },
+        {
+          "route": "/lti/deep-link",
+          "file": "apps/web/src/app/lti/deep-link/page.tsx",
+          "persona": "any_authenticated",
+          "controls": []
+        },
+        {
+          "route": "/lti/launch",
+          "file": "apps/web/src/app/lti/launch/page.tsx",
+          "persona": "any_authenticated",
           "controls": []
         },
         {
@@ -8030,6 +8048,14 @@
           ]
         },
         {
+          "route": "/api/compliance/consent/speech-capture",
+          "methods": [
+            "DELETE",
+            "GET",
+            "PUT"
+          ]
+        },
+        {
           "route": "/api/content",
           "methods": [
             "GET",
@@ -8087,6 +8113,12 @@
         },
         {
           "route": "/api/devices/enrollments/[id]/cancel",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/devices/focus/enroll",
           "methods": [
             "POST"
           ]

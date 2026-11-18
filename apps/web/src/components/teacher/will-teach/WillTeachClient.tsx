@@ -90,7 +90,7 @@ export function WillTeachClient({ initialOn }: { initialOn?: string } = {}) {
 
         <div className="flex flex-col gap-1">
           <label htmlFor="will-teach-date" className="text-xs font-extrabold text-muted-strong">
-            {t.has("dateLabel") ? t("dateLabel") : "Preview date"}
+            {t("dateLabel")}
           </label>
           <input
             id="will-teach-date"

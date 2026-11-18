@@ -94,10 +94,13 @@ interface AuthorizedLearnerContext {
   };
 }
 
+// `request, reply` lead the parameter list so the route handlers read as
+// `authorizeGuardianOwner(request, reply, …)`: the shape scripts/check-rbac-audit.mjs
+// recognises as a handler delegating authentication and learner scope to a gate.
 async function authorizeGuardianOwner(
-  db: any,
   request: FastifyRequest,
   reply: FastifyReply,
+  db: any,
   learnerId: string,
 ): Promise<AuthorizedLearnerContext | null> {
   const auth = await authenticateRequest(request, reply);
@@ -259,7 +262,7 @@ export async function registerSpeechCaptureConsentRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/speech-capture/consent",
     { schema: getSpeechCaptureConsentSchema },
     async (request, reply) => {
-      const ctx = await authorizeGuardianOwner(db, request, reply, request.params.learnerId);
+      const ctx = await authorizeGuardianOwner(request, reply, db, request.params.learnerId);
       if (!ctx) return;
       const { learner } = ctx;
       const subjects = [learner.id, learner.userId].filter((v): v is string => isUuid(v));
@@ -320,7 +323,7 @@ export async function registerSpeechCaptureConsentRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/speech-capture/consent",
     { schema: putSpeechCaptureConsentSchema },
     async (request, reply) => {
-      const ctx = await authorizeGuardianOwner(db, request, reply, request.params.learnerId);
+      const ctx = await authorizeGuardianOwner(request, reply, db, request.params.learnerId);
       if (!ctx) return;
       const body = (request.body ?? {}) as Record<string, unknown>;
       if (body.granted !== undefined && typeof body.granted !== "boolean") {
@@ -444,7 +447,7 @@ export async function registerSpeechCaptureConsentRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/speech-capture/consent",
     { schema: deleteSpeechCaptureConsentSchema },
     async (request, reply) => {
-      const ctx = await authorizeGuardianOwner(db, request, reply, request.params.learnerId);
+      const ctx = await authorizeGuardianOwner(request, reply, db, request.params.learnerId);
       if (!ctx) return;
       const result = await revokeSpeechCaptureConsentAndPurgeAttempts(db, request, ctx);
       return reply.send(result);
