@@ -80,9 +80,16 @@ async function loadOverrides(tenantId: string): Promise<{ iepCanonicalCutover: b
   return { iepCanonicalCutover: !!body.enabled };
 }
 
+const IEP_CUTOVER_CACHE_TTL_MS = 5_000;
+
 let resolver: TenantFlagResolver | null = null;
 function getResolver(): TenantFlagResolver {
-  if (!resolver) resolver = createTenantFlagResolver({ loadOverrides });
+  if (!resolver) {
+    resolver = createTenantFlagResolver({
+      loadOverrides,
+      cacheTtlMs: IEP_CUTOVER_CACHE_TTL_MS,
+    });
+  }
   return resolver;
 }
 
@@ -96,7 +103,9 @@ export function __resetIepCutoverResolverForTests(): void {
 export function __setIepCutoverLoaderForTests(
   loader: ((tenantId: string) => Promise<{ iepCanonicalCutover: boolean } | null>) | null,
 ): void {
-  resolver = loader ? createTenantFlagResolver({ loadOverrides: loader }) : null;
+  resolver = loader
+    ? createTenantFlagResolver({ loadOverrides: loader, cacheTtlMs: IEP_CUTOVER_CACHE_TTL_MS })
+    : null;
 }
 
 /**

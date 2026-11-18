@@ -205,27 +205,49 @@ test("RT-2: model-supplied foreign ids cannot cross the session's pinned scope",
   const attacker = await parentWorld(db);
 
   // The victim family has a real draft plan with an item.
-  const created = await app.inject({
-    method: "POST",
-    url: `/api/family/learners/${victim.learner.id}/holiday-plans`,
-    headers: victim.headers,
-    payload: {
-      breakId: victim.brk.id,
-      days: [
+  const victimDays = [
+    {
+      date: victim.breakStart,
+      kind: "activity",
+      activities: [
         {
-          date: victim.breakStart,
-          kind: "activity",
-          activities: [
-            {
-              subject: "math", activityType: "review", minutes: 15,
-              objectiveText: "x", whySelected: "y", adaptationExpected: "z",
-              optional: false, sourceRef: { kind: "maintenance", label: "m" },
-            },
-          ],
+          subject: "math", activityType: "review", minutes: 15,
+          objectiveText: "x", whySelected: "y", adaptationExpected: "z",
+          optional: false, sourceRef: { kind: "maintenance", label: "m" },
         },
       ],
     },
-  });
+  ];
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === "string" ? input : (input?.url ?? input));
+    if (url.includes("/holiday-plan/recommend")) {
+      return new Response(
+        JSON.stringify({
+          days: victimDays,
+          totals: { plannedMinutes: 15, activeDays: 1, restDays: 0 },
+          workloadWarning: null,
+          provenance: { recommendationInputs: ["maintenance"], generatedAt: "2026-12-01T00:00:00Z" },
+          generationPolicyVersion: "holiday-planner/1",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+  let created: any;
+  try {
+    created = await app.inject({
+      method: "POST",
+      url: `/api/family/learners/${victim.learner.id}/holiday-plans`,
+      headers: victim.headers,
+      payload: {
+        breakId: victim.brk.id,
+        days: victimDays,
+      },
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+  }
   assert.equal(created.statusCode, 201, created.body);
   const victimPlanId = created.json().id;
   const [victimItem] = await db

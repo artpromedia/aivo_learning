@@ -31,7 +31,8 @@ import {
   externalLearnerAssignments,
   learnerInstructionalQueue,
 } from "@aivo/db";
-import { isFeatureEnabled } from "../lib/feature-gate.js";
+import { isFeatureEnabled, isFeatureKilled } from "../lib/feature-gate.js";
+import { resolveTenantSyncFlags } from "./capabilities.js";
 import { machineStateFromLegacyReview } from "./alignment.js";
 
 export const PRIORITY_BANDS = {
@@ -94,7 +95,9 @@ export function planQueueEntry(input: {
 }): QueueEntryPlan | null {
   const { item, alignment, provenance } = input;
   const now = input.now ?? new Date();
-  const focusInfluence = input.focusInfluenceEnabled ?? isFeatureEnabled("classroomSyncFocus");
+  const focusKilled = isFeatureKilled("classroomSync") || isFeatureKilled("classroomSyncFocus");
+  const focusInfluence =
+    !focusKilled && (input.focusInfluenceEnabled ?? isFeatureEnabled("classroomSyncFocus"));
   if (item.deletedAt || item.sourceState !== "PUBLISHED") return null;
   // B05: an item the provider has not made available yet is not queueable —
   // the audit probe enqueued a future-availableAt item as ACTIVE work. The
@@ -166,6 +169,8 @@ export async function rebuildLearnerQueue(
   learnerId: string,
 ): Promise<{ active: number; superseded: number }> {
   const now = new Date();
+  const syncFlags = await resolveTenantSyncFlags(db, tenantId);
+  const focusInfluenceEnabled = syncFlags.classroomSync && syncFlags.classroomSyncFocus;
 
   const rows = await db
     .select({
@@ -213,6 +218,7 @@ export async function rebuildLearnerQueue(
         sourceUpdatedAt: row.item.sourceUpdatedAt,
       },
       now,
+      focusInfluenceEnabled,
     });
     if (plan) plans.push(plan);
   }

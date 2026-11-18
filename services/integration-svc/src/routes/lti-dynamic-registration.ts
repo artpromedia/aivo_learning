@@ -33,7 +33,8 @@ import * as jose from "jose";
 import { verifyJWT } from "@aivo/security";
 import { assertSafeOutboundUrl, type OutboundLookup } from "@aivo/security/outbound-url";
 import { audited } from "@aivo/audit-client";
-import { requireFeature } from "../lib/feature-gate.js";
+import { createTenantFeatureGate, type TenantFeatureGate } from "../lib/tenant-feature-gate.js";
+import { assertLtiNotKilled, assertTenantLtiAllowed } from "../lti/tenant-runtime-gate.js";
 import { PlatformOwnedByAnotherTenantError } from "../lti/persistence.js";
 import type { LtiRuntimeStore } from "../lti/store.js";
 import { isUuid } from "../lti/jit.js";
@@ -69,6 +70,10 @@ export interface DynamicRegistrationOptions {
   secret: () => Uint8Array;
   /** The tool's launch redirect URI (toolLaunchRedirectUri()). */
   launchRedirectUri: () => string;
+  /** Optional database handle for tenant/provider policy checks. */
+  db?: any;
+  /** Shared tenant feature gate. */
+  gate?: TenantFeatureGate;
   /** Outbound fetch (tests stub the platform). */
   fetchImpl?: typeof fetch;
   /** DNS resolver for the SSRF guard (tests). */
@@ -226,6 +231,8 @@ export function registerLtiDynamicRegistrationAdminRoutes(
   app: FastifyInstance,
   opts: DynamicRegistrationOptions,
 ): void {
+  const gate = opts.gate ?? createTenantFeatureGate(opts.db ?? null);
+
   app.post<{ Body: { label?: unknown; tenantId?: unknown } }>(
     "/api/lti/dynamic-registration/tokens",
     {
@@ -235,6 +242,7 @@ export function registerLtiDynamicRegistrationAdminRoutes(
       }),
     },
     async (request, reply) => {
+      if (!assertLtiNotKilled(reply)) return;
       const claims = await requireRole(request.headers, reply, TOKEN_ROLES);
       if (!claims) return;
       const requestedTenant = request.body?.tenantId;
@@ -249,6 +257,13 @@ export function registerLtiDynamicRegistrationAdminRoutes(
         targetTenantId = requestedTenant;
       }
       if (!isUuid(targetTenantId)) return reply.code(400).send({ error: "Token is missing a tenant" });
+      const gateCheck = await assertTenantLtiAllowed({
+        db: opts.db,
+        gate,
+        tenantId: targetTenantId,
+        reply,
+      });
+      if (!gateCheck.ok) return;
       const rawLabel = request.body?.label;
       if (rawLabel !== undefined && (typeof rawLabel !== "string" || rawLabel.length > MAX_LABEL)) {
         return reply.code(400).send({ error: "invalid_request", field: "label" });
@@ -278,8 +293,16 @@ export function registerLtiDynamicRegistrationAdminRoutes(
   );
 
   app.get("/api/lti/tool-configuration", async (request, reply) => {
+    if (!assertLtiNotKilled(reply)) return;
     const claims = await requireRole(request.headers, reply, TOOL_CONFIG_ROLES);
     if (!claims) return;
+    const gateCheck = await assertTenantLtiAllowed({
+      db: opts.db,
+      gate,
+      tenantId: claims.tenantId || null,
+      reply,
+    });
+    if (!gateCheck.ok) return;
     return reply.send(toolConfiguration(opts.launchRedirectUri()));
   });
 }
@@ -356,18 +379,20 @@ export function registerLtiDynamicRegistrationPublicRoutes(
   store: LtiRuntimeStore,
   opts: DynamicRegistrationOptions,
 ): void {
+  const gate = opts.gate ?? createTenantFeatureGate(opts.db ?? null);
+
   app.get<{
     Querystring: { aivo_registration?: string; openid_configuration?: string; registration_token?: string };
   }>(
     "/api/lti/register",
     {
-      preHandler: requireFeature("lti13"),
       ...audited("lti.dynreg.registered", {
         entityType: "lti_registration",
         entityId: () => "lti_dynamic_registration",
       }),
     },
     async (request, reply) => {
+      if (!assertLtiNotKilled(reply)) return;
       const q = request.query ?? {};
       // ── the signed, tenant-bound, single-use registration token ──────────
       let tenantId: string;
@@ -384,6 +409,8 @@ export function registerLtiDynamicRegistrationPublicRoutes(
           typeof payload.jti !== "string" ||
           typeof payload.exp !== "number"
         ) {
+          const gateCheck = await assertTenantLtiAllowed({ db: opts.db, gate, tenantId: null, reply });
+          if (!gateCheck.ok) return;
           return sendPage(reply, 401, { ok: false, code: "registration_token_invalid" });
         }
         tenantId = payload.tenant_id;
@@ -391,8 +418,12 @@ export function registerLtiDynamicRegistrationPublicRoutes(
         jti = payload.jti;
         expiresAt = new Date(payload.exp * 1000);
       } catch {
+        const gateCheck = await assertTenantLtiAllowed({ db: opts.db, gate, tenantId: null, reply });
+        if (!gateCheck.ok) return;
         return sendPage(reply, 401, { ok: false, code: "registration_token_invalid" });
       }
+      const gateCheck = await assertTenantLtiAllowed({ db: opts.db, gate, tenantId, reply });
+      if (!gateCheck.ok) return;
       // Consumed BEFORE any outbound call: a leaked URL registers at most once.
       const fresh = await store.consumeSingleUseKey({ tenantId, route: DYNREG_ROUTE, key: jti, expiresAt });
       if (!fresh) {

@@ -36,17 +36,20 @@ import { schoologyInstructional } from "../instructional/schoology.js";
 
 const FLAG = "AIVO_FEATURE_CLASSROOM_SYNC";
 const SUB_FLAG = "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS";
+const NOTIF_FLAG = "AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS";
 const savedEnv: Record<string, string | undefined> = {};
 
 beforeEach(() => {
   savedEnv[FLAG] = process.env[FLAG];
   savedEnv[SUB_FLAG] = process.env[SUB_FLAG];
+  savedEnv[NOTIF_FLAG] = process.env[NOTIF_FLAG];
   delete process.env[FLAG];
   delete process.env[SUB_FLAG];
+  delete process.env[NOTIF_FLAG];
 });
 
 afterEach(() => {
-  for (const key of [FLAG, SUB_FLAG]) {
+  for (const key of [FLAG, SUB_FLAG, NOTIF_FLAG]) {
     if (savedEnv[key] === undefined) delete process.env[key];
     else process.env[key] = savedEnv[key];
   }
@@ -149,9 +152,27 @@ describe("resolveCapabilities — resolution ladder", () => {
     expect(stateOf(states, "COURSE_DISCOVERY").status).toBe("ACTIVE");
   });
 
+  it("gates CHANGE_NOTIFICATIONS on the classroomSyncNotifications sub-flag", () => {
+    process.env[FLAG] = "true";
+    // notifications sub-flag left off
+    const connector = fakeConnector(["COURSE_DISCOVERY", "CHANGE_NOTIFICATIONS"]);
+    const states = resolveCapabilities({
+      connector,
+      ctx: ctxWith({ config: { syncMode: "classwork" } }),
+      connectionStatus: "active",
+      probe: { ok: true },
+    });
+    expect(stateOf(states, "CHANGE_NOTIFICATIONS")).toMatchObject({
+      status: "DISABLED_BY_POLICY",
+      reason: "notifications_flag_off",
+    });
+    expect(stateOf(states, "COURSE_DISCOVERY").status).toBe("ACTIVE");
+  });
+
   it("mode gating: roster mode allows nothing", () => {
     process.env[FLAG] = "true";
     process.env[SUB_FLAG] = "true";
+    process.env[NOTIF_FLAG] = "true";
     const connector = fakeConnector(["COURSE_DISCOVERY", "CLASSWORK_READ", "SUBMISSION_READ"]);
     const states = resolveCapabilities({
       connector,
@@ -167,6 +188,7 @@ describe("resolveCapabilities — resolution ladder", () => {
   it("mode gating: classwork mode allows classwork reads but not SUBMISSION_READ", () => {
     process.env[FLAG] = "true";
     process.env[SUB_FLAG] = "true"; // sub-flag ON, so the block reason is the MODE
+    process.env[NOTIF_FLAG] = "true";
     const connector = fakeConnector([
       "COURSE_DISCOVERY",
       "TOPIC_SYNC",

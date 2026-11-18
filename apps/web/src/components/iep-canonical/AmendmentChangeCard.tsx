@@ -81,12 +81,12 @@ export function deriveAmendmentDecision({
   const stale =
     consent.binding !== undefined
       ? consent.binding !== null && consent.binding.state === "stale"
-      : // The version the change binds to — `sped_recommendations.base_version_id`
-        // when the wire carries the bound change (the exact version its patches
-        // were computed against), else `sped_consents.version_id` (the request
-        // route pins the two equal) — against the plan's current
-        // `active_version_id`. Unknown on either side is NOT staleness.
-        (() => {
+      : (() => {
+          // The version the change binds to — `sped_recommendations.base_version_id`
+          // when the wire carries the bound change (the exact version its patches
+          // were computed against), else `sped_consents.version_id` (the request
+          // route pins the two equal) — against the plan's current
+          // `active_version_id`. Unknown on either side is NOT staleness.
           const boundVersionId = consent.boundChange?.baseVersionId ?? consent.versionId;
           return Boolean(activeVersionId) && Boolean(boundVersionId) && boundVersionId !== activeVersionId;
         })();

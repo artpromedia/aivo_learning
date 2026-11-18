@@ -24,8 +24,11 @@
  * authored_only.
  */
 
+import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
+
 export const LESSON_SCRIPT_MODE_ENV = "AIVO_LESSON_SCRIPT_MODE";
 export const GENERATED_LESSONS_FLAG_ENV = "AIVO_FEATURE_GENERATED_LESSONS";
+export const GENERATED_LESSONS_KILL_ENV = killSwitchEnvVar("generatedLessons");
 
 export const LESSON_SCRIPT_MODES = ["llm_required", "llm_preferred", "authored_only"] as const;
 export type LessonScriptMode = (typeof LESSON_SCRIPT_MODES)[number];
@@ -57,8 +60,14 @@ export function parseLessonScriptMode(env: EnvSource = defaultEnv()): ParsedLess
   return { ok: false, raw };
 }
 
-/** True when AIVO_FEATURE_GENERATED_LESSONS is EXPLICITLY set falsy. */
+/**
+ * True when the standard incident kill switch `AIVO_KILL_GENERATED_LESSONS` is
+ * truthy OR back-compat `AIVO_FEATURE_GENERATED_LESSONS` is EXPLICITLY set falsy.
+ */
 export function generatedLessonsKillSwitchEngaged(env: EnvSource = defaultEnv()): boolean {
+  if (readBooleanFromSource(env, GENERATED_LESSONS_KILL_ENV, false)) {
+    return true;
+  }
   const raw = env[GENERATED_LESSONS_FLAG_ENV];
   if (raw === undefined || raw === null) return false;
   return FALSY.has(String(raw).trim().toLowerCase());
@@ -66,7 +75,7 @@ export function generatedLessonsKillSwitchEngaged(env: EnvSource = defaultEnv())
 
 /**
  * The effective serving mode for this process: parsed mode with the
- * back-compat kill switch applied; unknown values resolve to authored_only
+ * kill switch applied; unknown values resolve to authored_only
  * (the boot assertion has already failed loudly by then — this runtime
  * resolver only ever fails SAFE, never louder than the boot check).
  */

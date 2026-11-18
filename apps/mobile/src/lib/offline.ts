@@ -39,12 +39,17 @@ import { IEP_CREATE_DRAFT_KEY, IepCanonicalCache } from "./iepCanonicalCache";
 import { LearningProfileCache } from "./learningProfileCache";
 import { LearningProfileAckOutbox } from "./learningProfileAckOutbox";
 import { boundFetch } from "./boundFetch";
-import { purgeLearningExperienceDurableStores } from "@mobile/lib/learning-experience/persistence";
+import {
+  getOrCreateOfflineDeviceId,
+  offlinePackageStore,
+  purgeLearningExperienceDurableStores,
+} from "@mobile/lib/learning-experience/persistence";
 import { flushLearningExperienceOfflineOperations } from "@mobile/lib/learning-experience/operationAdapter";
 import { purgeMobileHomeworkScratchpads } from "@mobile/components/homeworkJourney";
 import { purgeTeachingStudioState, setTeachingStudioAccount } from "@mobile/lib/teachingStudioState";
 import { purgeNativeStageJournals } from "@mobile/lib/stageJournalStorage";
 import { purgeRecognitionMarkers, setRecognitionAccount } from "@mobile/lib/recognitionStorage";
+import { clearLessonRewards } from "./lastLessonRewards";
 import { todayHintCache } from "./todayCache";
 
 /**
@@ -61,6 +66,9 @@ let durableAccount: string | null = null;
 
 export function setDurableAccount(accountId: string | null): void {
   const previousAccountId = durableAccount;
+  if (previousAccountId && previousAccountId !== accountId) {
+    clearLessonRewards(previousAccountId);
+  }
   if (previousAccountId && accountId && previousAccountId !== accountId) {
     void purgeNativeStageJournals(previousAccountId).catch(() => undefined);
     void todayHintCache.purge(previousAccountId);
@@ -186,6 +194,46 @@ export async function flushOutbox(): Promise<void> {
   }
 }
 
+async function notifyOfflineGrantRemovalsForSignOut(deps: {
+  fetchFn: typeof boundFetch;
+  apiBase: string;
+  authHeader: string;
+  accountId: string;
+}): Promise<void> {
+  try {
+    const records = await offlinePackageStore.list(deps.accountId).catch(() => []);
+    const activeGrantIds = [
+      ...new Set(
+        records
+          .filter((record) => record.grantStatus !== "removed" && Boolean(record.manifest?.grantId))
+          .map((record) => record.manifest.grantId),
+      ),
+    ];
+    if (activeGrantIds.length === 0) return;
+    const deviceId = await getOrCreateOfflineDeviceId().catch(() => "");
+    if (!deviceId) return;
+    await Promise.all(
+      activeGrantIds.map((grantId) =>
+        deps
+          .fetchFn(
+            `${deps.apiBase}/api/bff/learning/api/learning/offline/grants/${encodeURIComponent(grantId)}/remove`,
+            {
+              method: "POST",
+              headers: {
+                Authorization: deps.authHeader,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ deviceId }),
+            },
+          )
+          .catch(() => undefined),
+      ),
+    );
+  } catch {
+    /* best-effort grant removal on sign-out must never block local teardown */
+  }
+}
+
 /**
  * P04: drop the LEARNER-scoped durable data of the account that is signing
  * out — its queued lesson writes (and their dead letters; ops another
@@ -201,6 +249,7 @@ export async function flushOutbox(): Promise<void> {
  * owns and the account's dead letters go (purgeForSignOut).
  */
 export async function purgeLearnerDurableStores(accountId: string | null): Promise<void> {
+  clearLessonRewards(accountId);
   await Promise.all(
     [
       outbox.purgeAccount(accountId),
@@ -232,11 +281,8 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
  * P04: sign-out teardown of learner data, started BEFORE the tokens are
  * dropped (it captures the credential synchronously) and never delaying
  * them: one bounded, best-effort replay of the signing-out account's queues
- * with the credential it still holds, then the purge. A finished lesson's
- * completion that still could not land is not lost: its final verdict is
- * already on the server, whose unclaimed-completion sweeper finishes the
- * claim. An assessment submit / profile correction that could not land is
- * kept for its account (see purgeLearnerDurableStores).
+ * (plus server offline-grant removal notifications so device counts stay
+ * accurate) with the credential it still holds, then the purge.
  */
 export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
   const accountId = durableAccount;
@@ -249,6 +295,7 @@ export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
         assessmentSubmitOutbox.flush(deps).catch(() => undefined),
         brainCorrectionOutbox.flush(deps).catch(() => undefined),
         learningProfileAckOutbox.flush(deps).catch(() => undefined),
+        notifyOfflineGrantRemovalsForSignOut(deps),
       ]);
       await Promise.race([replay, new Promise((r) => setTimeout(r, timeoutMs))]);
     }

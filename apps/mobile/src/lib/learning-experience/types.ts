@@ -134,6 +134,14 @@ export interface SupportAudience {
   label: string;
   policyRequiredAdult: boolean;
 }
+export interface SupportCardSharePreview {
+  audienceId: string;
+  cardVersion: number;
+  subjectId: string;
+  previewDigest: string;
+  recipients: string[];
+  policyNotice: string | null;
+}
 export type CoLearningState = CoLearningStatus;
 export type CoLearningSession = AdultCoLearningStatus;
 export type CoachView = CoLearningCoachView;

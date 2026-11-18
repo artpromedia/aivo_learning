@@ -21,6 +21,7 @@ import { EVENTS, type FocusDeviceLinkPayload } from "../../events/types";
 import { hashEnrollToken } from "../devices/policy";
 import { resolveLearnerFocusEntitlement } from "./entitlement";
 import { safelyEndActiveFocusSessions } from "./sessions";
+import { clampDeviceFocusCapability, resolveFocusTenantRollout } from "./rollout";
 
 export interface FocusPairingView {
   id: string;
@@ -38,7 +39,11 @@ async function toView(db: Db, row: s.FocusPairingCodeRow): Promise<FocusPairingV
   let device: FocusPairingView["device"] = null;
   if (row.deviceId) {
     const [d] = await db.select().from(s.devices).where(eq(s.devices.id, row.deviceId));
-    if (d) device = { name: d.name, platform: d.platform, managementMode: d.managementMode, capability: d.focusCapability };
+    if (d) {
+      const rollout = await resolveFocusTenantRollout(row.tenantId);
+      const clamped = clampDeviceFocusCapability(d, d.focusCapability, rollout);
+      device = { name: d.name, platform: d.platform, managementMode: d.managementMode, capability: clamped.capability };
+    }
   }
   return {
     id: row.id,
@@ -245,6 +250,8 @@ export async function redeemPairingCode(
   let device = input.existingDevice ?? null;
   let deviceToken: string | null = null;
 
+  const rollout = await resolveFocusTenantRollout(settled.tenantId);
+
   if (device) {
     if (device.tenantId !== settled.tenantId) {
       // Cross-tenant redemption → generic denial, audited on the CODE's tenant.
@@ -261,6 +268,23 @@ export async function redeemPairingCode(
         subjectId: settled.learnerId,
         outcome: "Blocked",
         details: { reason: "tenant_mismatch" },
+      });
+      return denied;
+    }
+    if (device.managementMode === "android_device_owner" && !rollout.focusManagedAndroid) {
+      await db
+        .update(s.focusPairingCodes)
+        .set({ state: "denied", resolvedAt: new Date() })
+        .where(and(eq(s.focusPairingCodes.id, settled.id), eq(s.focusPairingCodes.state, "code_minted")));
+      await appendAudit(db, {
+        tenantId: settled.tenantId,
+        actorId: `device:${device.id}`,
+        actorRole: "device",
+        action: "focus_pair_redeem",
+        resource: `focus/pairing/${settled.id}`,
+        subjectId: settled.learnerId,
+        outcome: "Blocked",
+        details: { reason: "managed_android_disabled" },
       });
       return denied;
     }
@@ -299,6 +323,12 @@ export async function redeemPairingCode(
 
     deviceToken = `aivofocus_${randomBytes(24).toString("base64url")}`;
     const rep = input.report.capabilityReport ?? null;
+    const derivedMode = byodManagementMode(input.report.platform);
+    const clampedCap = clampDeviceFocusCapability(
+      { platform: input.report.platform, managementMode: derivedMode },
+      rep?.capability ?? "unavailable",
+      rollout,
+    );
     [device] = await db
       .insert(s.devices)
       .values({
@@ -314,11 +344,11 @@ export async function redeemPairingCode(
         deviceClass: "tablet",
         // SERVER-derived: BYOD pairing mints only unmanaged modes. The
         // report's own managementMode/platform stay telemetry (audit F07).
-        managementMode: byodManagementMode(input.report.platform),
+        managementMode: derivedMode,
         mdmProvider: "none",
         enrollmentProvenance: "byod_pairing",
         setupState: "device_connected",
-        focusCapability: rep?.capability ?? "unavailable",
+        focusCapability: clampedCap.capability,
         focusCapabilityStatus: rep?.capabilityStatus ?? "setup_incomplete",
         appVersion: rep?.appVersion ?? "",
         osVersion: rep?.osVersion ?? "",
@@ -338,10 +368,15 @@ export async function redeemPairingCode(
   // persisted enrollment identity for a re-attaching device) — the parent
   // confirmation card must never render a client claim as authority.
   const rep = input.report.capabilityReport ?? null;
+  const clampedSnapshotCap = clampDeviceFocusCapability(
+    device,
+    rep?.capability ?? "unavailable",
+    rollout,
+  );
   const snapshot = {
     platform: device.platform,
     managementMode: device.managementMode,
-    capability: rep?.capability ?? "unavailable",
+    capability: clampedSnapshotCap.capability,
     iosSelection: rep?.iosSelection
       ? {
           apps: rep.iosSelection.apps,

@@ -122,6 +122,14 @@ export interface TurnInput {
   authHeaders: Record<string, string>;
 }
 
+export interface AssistantServingMetadata {
+  mode: string | null;
+  model: string | null;
+  receiptId: string | null;
+  deploymentId: string | null;
+  stage: string | null;
+}
+
 export interface TurnOutcome {
   kind: "action" | "fallback";
   displayMessage: string | null;
@@ -132,6 +140,26 @@ export interface TurnOutcome {
   toolRuns: number;
   replayed: boolean;
   servingMode: string | null;
+  servingModel: string | null;
+  servingReceiptId: string | null;
+}
+
+function strOrNull(v: unknown, max = 160): string | null {
+  return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+}
+
+function extractServingMetadata(raw: unknown): AssistantServingMetadata {
+  if (!raw || typeof raw !== "object") {
+    return { mode: null, model: null, receiptId: null, deploymentId: null, stage: null };
+  }
+  const s = raw as Record<string, unknown>;
+  return {
+    mode: strOrNull(s.mode, 32),
+    model: strOrNull(s.model, 160) ?? strOrNull(s.model_id, 160),
+    receiptId: strOrNull(s.receipt_id, 160) ?? strOrNull(s.receiptId, 160),
+    deploymentId: strOrNull(s.deployment_id, 160) ?? strOrNull(s.deploymentId, 160),
+    stage: strOrNull(s.stage, 64),
+  };
 }
 
 function digest(v: unknown): string {
@@ -241,6 +269,15 @@ export async function runAssistantTurn(
             eq(planningAssistantTurns.seq, prior.seq + 1),
           ),
         );
+      const bySeq = (session.contextSnapshot?.turnServingBySeq ?? {}) as Record<
+        string,
+        Record<string, unknown>
+      >;
+      const priorServing = extractServingMetadata(
+        (assistantTurn ? bySeq[String(assistantTurn.seq)] : null) ??
+          session.contextSnapshot?.lastModelServing ??
+          null,
+      );
       return {
         kind: assistantTurn?.structuredAction ? "action" : "fallback",
         displayMessage: assistantTurn?.visibleContent ?? null,
@@ -250,7 +287,9 @@ export async function runAssistantTurn(
         sessionVersion: session.sessionVersion,
         toolRuns: 0,
         replayed: true,
-        servingMode: null,
+        servingMode: priorServing.mode,
+        servingModel: priorServing.model,
+        servingReceiptId: priorServing.receiptId,
       };
     }
   }
@@ -277,6 +316,8 @@ export async function runAssistantTurn(
       toolRuns: 0,
       replayed: false,
       servingMode: null,
+      servingModel: null,
+      servingReceiptId: null,
     };
   }
   session.sessionVersion += 1;
@@ -307,7 +348,13 @@ export async function runAssistantTurn(
   let toolResults: Array<{ name: string; result: Record<string, unknown> }> = [];
   let toolRunCount = 0;
   let usage = { prompt: 0, completion: 0 };
-  let servingMode: string | null = null;
+  let servingMeta: AssistantServingMetadata = {
+    mode: null,
+    model: null,
+    receiptId: null,
+    deploymentId: null,
+    stage: null,
+  };
   let outcome: TurnOutcome | null = null;
 
   for (let roundtrip = 0; roundtrip <= MAX_TOOL_ROUNDTRIPS; roundtrip += 1) {
@@ -357,7 +404,9 @@ export async function runAssistantTurn(
         sessionVersion: session.sessionVersion,
         toolRuns: toolRunCount,
         replayed: false,
-        servingMode: null,
+        servingMode: servingMeta.mode,
+        servingModel: servingMeta.model,
+        servingReceiptId: servingMeta.receiptId,
       };
       break;
     }
@@ -367,7 +416,18 @@ export async function runAssistantTurn(
       prompt: usage.prompt + Number(aiUsage.prompt_tokens ?? 0),
       completion: usage.completion + Number(aiUsage.completion_tokens ?? 0),
     };
-    servingMode = String((ai.serving as Record<string, unknown>)?.mode ?? "") || null;
+    const nextServing = extractServingMetadata(ai.serving);
+    servingMeta = {
+      mode: nextServing.mode ?? servingMeta.mode,
+      model: nextServing.model ?? servingMeta.model,
+      receiptId: nextServing.receiptId ?? servingMeta.receiptId,
+      deploymentId: nextServing.deploymentId ?? servingMeta.deploymentId,
+      stage: nextServing.stage ?? servingMeta.stage,
+    };
+    if (servingMeta.mode || servingMeta.model || servingMeta.receiptId) {
+      snapshotPatch.lastModelServing = servingMeta;
+      session.contextSnapshot.lastModelServing = servingMeta;
+    }
 
     if (ai.kind === "tool_request" && Array.isArray(ai.tool_calls)) {
       toolResults = [];
@@ -402,7 +462,9 @@ export async function runAssistantTurn(
           sessionVersion: session.sessionVersion,
           toolRuns: toolRunCount,
           replayed: false,
-          servingMode,
+          servingMode: servingMeta.mode,
+          servingModel: servingMeta.model,
+          servingReceiptId: servingMeta.receiptId,
         };
         break;
       }
@@ -422,14 +484,28 @@ export async function runAssistantTurn(
         input.userMessage,
         display,
       ]);
+      const existingBySeq = (session.contextSnapshot?.turnServingBySeq ?? {}) as Record<
+        string,
+        unknown
+      >;
+      const nextBySeqEntries = [
+        ...Object.entries(existingBySeq),
+        [String(seqBase + 1), servingMeta] as const,
+      ].slice(-20);
       await db
         .update(planningAssistantSessions)
         .set({
           status: stateAfter,
-          contextSnapshot: { ...session.contextSnapshot, ...snapshotPatch, historyDigest },
+          contextSnapshot: {
+            ...session.contextSnapshot,
+            ...snapshotPatch,
+            historyDigest,
+            lastModelServing: servingMeta,
+            turnServingBySeq: Object.fromEntries(nextBySeqEntries),
+          },
           promptTokensUsed: sql`${planningAssistantSessions.promptTokensUsed} + ${usage.prompt}`,
           completionTokensUsed: sql`${planningAssistantSessions.completionTokensUsed} + ${usage.completion}`,
-          lastModelServingMode: servingMode,
+          lastModelServingMode: servingMeta.mode,
           lastErrorCode: null,
           updatedAt: new Date(),
         })
@@ -443,7 +519,9 @@ export async function runAssistantTurn(
         sessionVersion: session.sessionVersion,
         toolRuns: toolRunCount,
         replayed: false,
-        servingMode,
+        servingMode: servingMeta.mode,
+        servingModel: servingMeta.model,
+        servingReceiptId: servingMeta.receiptId,
       };
       break;
     }
@@ -458,7 +536,9 @@ export async function runAssistantTurn(
       sessionVersion: session.sessionVersion,
       toolRuns: toolRunCount,
       replayed: false,
-      servingMode,
+      servingMode: servingMeta.mode,
+      servingModel: servingMeta.model,
+      servingReceiptId: servingMeta.receiptId,
     };
     break;
   }
@@ -473,7 +553,9 @@ export async function runAssistantTurn(
       sessionVersion: session.sessionVersion,
       toolRuns: toolRunCount,
       replayed: false,
-      servingMode,
+      servingMode: servingMeta.mode,
+      servingModel: servingMeta.model,
+      servingReceiptId: servingMeta.receiptId,
     };
   }
 
@@ -496,7 +578,7 @@ export async function runAssistantTurn(
         promptTokensUsed: sql`${planningAssistantSessions.promptTokensUsed} + ${usage.prompt}`,
         completionTokensUsed: sql`${planningAssistantSessions.completionTokensUsed} + ${usage.completion}`,
         lastErrorCode: outcome.fallbackReason?.slice(0, 64) ?? null,
-        ...(servingMode ? { lastModelServingMode: servingMode } : {}),
+        ...(servingMeta.mode ? { lastModelServingMode: servingMeta.mode } : {}),
         updatedAt: new Date(),
       })
       .where(eq(planningAssistantSessions.id, session.id));

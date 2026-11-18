@@ -26,8 +26,9 @@
  * production — a restart must never forget a parent's consent decision).
  */
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
-import { consents } from "@aivo/db";
+import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { consents, learners, speechEvalAttempts } from "@aivo/db";
+import { purgeSpeechEvalSubscriberOnWithdrawal } from "../orchestrator/subscribers.js";
 
 /**
  * GL-A3-1 — the charter's six machine-enforced purposes. Twin literal of
@@ -44,13 +45,25 @@ export const DATA_PURPOSES = [
 ] as const;
 export type DataPurpose = (typeof DATA_PURPOSES)[number];
 
+/**
+ * Canonical consent ledger purposes: the charter's six intelligence purposes
+ * plus `speech-evaluation` for dedicated guardian `speech_capture` consent
+ * (real-speech evaluation / transient audio scoring, never intelligence training).
+ */
+export const CONSENT_PURPOSES = [
+  ...DATA_PURPOSES,
+  "speech-evaluation",
+] as const;
+export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
+
 /** Known consent types → the purposes they authorize (fail closed). */
-export const CONSENT_TYPE_PURPOSES: Readonly<Record<string, readonly DataPurpose[]>> = {
+export const CONSENT_TYPE_PURPOSES: Readonly<Record<string, readonly ConsentPurpose[]>> = {
   child_data_collection: ["runtime-personalization"],
   ai_personalization: ["runtime-personalization"],
   service_improvement: ["tenant-service-improvement"],
   model_training: ["cross-tenant-model-training"],
   research_participation: ["research"],
+  speech_capture: ["speech-evaluation"],
 } as const;
 
 /**
@@ -61,7 +74,7 @@ export const CONSENT_TYPE_PURPOSES: Readonly<Record<string, readonly DataPurpose
  * nothing else (sensitive answers are never training or analytics data).
  */
 export const WHOLE_LEARNER_CONSENT_TYPE_PREFIX = "whole_learner.";
-const WHOLE_LEARNER_CONSENT_PURPOSES: readonly DataPurpose[] = ["runtime-personalization"];
+const WHOLE_LEARNER_CONSENT_PURPOSES: readonly ConsentPurpose[] = ["runtime-personalization"];
 
 /**
  * Purposes a consent type authorizes: the exact map first, then the
@@ -69,7 +82,7 @@ const WHOLE_LEARNER_CONSENT_PURPOSES: readonly DataPurpose[] = ["runtime-persona
  * Use this, never `CONSENT_TYPE_PURPOSES[type]`, so a whole-learner row is
  * never read as an unknown type.
  */
-export function purposesForConsentType(consentType: string): readonly DataPurpose[] {
+export function purposesForConsentType(consentType: string): readonly ConsentPurpose[] {
   const exact = CONSENT_TYPE_PURPOSES[consentType];
   if (exact) return exact;
   if (consentType.startsWith(WHOLE_LEARNER_CONSENT_TYPE_PREFIX) && consentType.length > WHOLE_LEARNER_CONSENT_TYPE_PREFIX.length) {
@@ -80,6 +93,10 @@ export function purposesForConsentType(consentType: string): readonly DataPurpos
 
 export function isDataPurpose(value: string): value is DataPurpose {
   return (DATA_PURPOSES as readonly string[]).includes(value);
+}
+
+export function isConsentPurpose(value: string): value is ConsentPurpose {
+  return (CONSENT_PURPOSES as readonly string[]).includes(value);
 }
 
 /** A grant is temporally active at `at`: not-yet-effective or expired
@@ -159,7 +176,7 @@ const uuidOrNull = (v: string | null | undefined): string | null => (isUuid(v) ?
 // ── in-memory implementation (tests / dbless local dev only) ────────────────
 
 function assertValidPurpose(input: RecordConsentInput): void {
-  if (input.purpose != null && !isDataPurpose(input.purpose)) {
+  if (input.purpose != null && !isConsentPurpose(input.purpose)) {
     throw new Error(`unknown consent purpose: ${input.purpose}`);
   }
   if (
@@ -169,6 +186,36 @@ function assertValidPurpose(input: RecordConsentInput): void {
   ) {
     throw new Error("effectiveUntil must be after effectiveFrom");
   }
+}
+
+/**
+ * Immediately purge persisted `speech_eval_attempts` rows for a learner when
+ * `speech_capture` consent is withdrawn or erased. Matches `subjectId` whether
+ * it names `learners.id` or `learners.userId`.
+ */
+export async function purgeLearnerSpeechEvalAttempts(
+  db: any,
+  input: { subjectId: string; tenantId?: string | null },
+): Promise<number> {
+  if (!db || !isUuid(input.subjectId)) return 0;
+  const tenantId = uuidOrNull(input.tenantId);
+  const learnerConds = [or(eq(learners.id, input.subjectId), eq(learners.userId, input.subjectId))!];
+  if (tenantId) learnerConds.push(eq(learners.tenantId, tenantId));
+  const matched = await db
+    .select({ id: learners.id })
+    .from(learners)
+    .where(and(...learnerConds));
+  const learnerIds = [...new Set([input.subjectId, ...matched.map((r: { id: string }) => r.id)])].filter(isUuid);
+  if (learnerIds.length === 0) return 0;
+  const deleteConds = [inArray(speechEvalAttempts.learnerId, learnerIds)];
+  if (tenantId) {
+    deleteConds.push(or(eq(speechEvalAttempts.tenantId, tenantId), isNull(speechEvalAttempts.tenantId))!);
+  }
+  const deleted = await db
+    .delete(speechEvalAttempts)
+    .where(and(...deleteConds))
+    .returning({ id: speechEvalAttempts.id });
+  return deleted.length;
 }
 
 export class InMemoryConsentStore implements ConsentStore {
@@ -256,6 +303,12 @@ export class InMemoryConsentStore implements ConsentStore {
       createdAt: now,
     };
     this.ledger.push(revocation);
+    if (input.consentType === "speech_capture") {
+      void purgeSpeechEvalSubscriberOnWithdrawal({
+        subjectId: input.subjectId,
+        tenantId: input.tenantId ?? null,
+      }).catch(() => {});
+    }
     return { ...revocation };
   }
 
@@ -425,6 +478,16 @@ export class PostgresConsentStore implements ConsentStore {
         revokedAt: now,
       })
       .returning();
+    if (input.consentType === "speech_capture") {
+      await purgeLearnerSpeechEvalAttempts(this.db, {
+        subjectId: input.subjectId,
+        tenantId: input.tenantId ?? null,
+      });
+      void purgeSpeechEvalSubscriberOnWithdrawal({
+        subjectId: input.subjectId,
+        tenantId: input.tenantId ?? null,
+      }).catch(() => {});
+    }
     return rowToRecord(row);
   }
 

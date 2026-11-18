@@ -89,7 +89,8 @@ export const BUILTIN_CONNECTOR_DEFINITIONS: readonly BuiltinConnectorDefinition[
     name: "Canvas LMS",
     status: "available",
     category: "lms",
-    description: "Connect with Instructure Canvas for rosters and read-only classwork import.",
+    description:
+      "Connect with Instructure Canvas for rosters and read-only classwork and course calendar import.",
     icon: "canvas",
     features: ["roster_sync", "class_sync", "classwork_read", "material_read", "submission_state_read"],
     authType: "api_key",
@@ -105,7 +106,8 @@ export const BUILTIN_CONNECTOR_DEFINITIONS: readonly BuiltinConnectorDefinition[
     name: "Schoology",
     status: "available",
     category: "lms",
-    description: "Roster and class sync via Schoology/PowerSchool Learning, with read-only classwork import.",
+    description:
+      "Roster and class sync via Schoology/PowerSchool Learning, with read-only classwork and course calendar import.",
     icon: "schoology",
     features: ["roster_sync", "class_sync", "teacher_sync", "classwork_read"],
     authType: "oauth2",
@@ -141,12 +143,31 @@ const BUILTIN_BY_ID = new Map<string, BuiltinConnectorDefinition>(
 const LMS_WRITE_CONNECTORS = new Set(["google_classroom", "canvas_lms", "schoology"]);
 const LMS_WRITE_FEATURES = ["assignment_create", "grade_passback"] as const;
 
+export const LTI_1_3_CANONICAL_ID = "lti_1_3";
+export const LTI_1_3_CAPABILITIES = [
+  "SSO",
+  "DEEP_LINKING",
+  "NRPS_READ",
+  "AGS_LINEITEM",
+  "AGS_SCORE_WRITE",
+] as const;
+export const LTI_1_3_DEFAULT_SCOPES = [
+  "https://purl.imsglobal.org/spec/lti-ags/scope/lineitem",
+  "https://purl.imsglobal.org/spec/lti-ags/scope/score",
+  "https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly",
+  "https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly",
+] as const;
+
 export function isInstalledAdapterFamily(family: string): boolean {
+  if (family === LTI_1_3_CANONICAL_ID) return true;
   if (getInstructionalConnector(family) !== null) return true;
   return (ROSTER_BUILTIN_FAMILIES as readonly string[]).includes(family);
 }
 
 export function implementedCapabilitiesForFamily(family: string): string[] {
+  if (family === LTI_1_3_CANONICAL_ID) {
+    return [...LTI_1_3_CAPABILITIES];
+  }
   const instructional = getInstructionalConnector(family);
   if (instructional) {
     return [...(instructional.implementedCapabilities() as string[])];
@@ -156,6 +177,9 @@ export function implementedCapabilitiesForFamily(family: string): string[] {
 }
 
 export function defaultScopesForFamily(family: string): string[] {
+  if (family === LTI_1_3_CANONICAL_ID) {
+    return [...LTI_1_3_DEFAULT_SCOPES];
+  }
   const instructional = getInstructionalConnector(family);
   if (instructional) {
     return [...new Set(instructional.implementedCapabilities().flatMap((c) => instructional.requiredScopes(c)))];
@@ -264,6 +288,25 @@ export interface EffectiveProviderPolicy {
 }
 
 function defaultBuiltinPolicy(canonicalId: string): EffectiveProviderPolicy | null {
+  if (canonicalId === LTI_1_3_CANONICAL_ID) {
+    return {
+      canonicalId: LTI_1_3_CANONICAL_ID,
+      adapterFamily: LTI_1_3_CANONICAL_ID,
+      displayName: "LTI 1.3 Advantage",
+      lifecycle: "PUBLISHED",
+      allowed: true,
+      reason: "ok",
+      publishedVersion: 1,
+      publishedVersionId: null,
+      capabilities: [...LTI_1_3_CAPABILITIES],
+      requiredScopes: [...LTI_1_3_DEFAULT_SCOPES],
+      approvedOrigins: [],
+      availability: { mode: "all", tenantIds: [] },
+      authType: "oauth2",
+      configSchema: [],
+      builtin: true,
+    };
+  }
   const meta = BUILTIN_BY_ID.get(canonicalId);
   if (!meta) return null;
   return {
@@ -347,7 +390,7 @@ export async function resolvePublishedProviderPolicy(
       .from(integrationProviders)
       .where(eq(integrationProviders.canonicalId, canonicalId))
       .limit(1);
-    if (!row) {
+    if (!row || row.canonicalId !== canonicalId || typeof row.lifecycle !== "string") {
       return defaultBuiltinPolicy(canonicalId);
     }
     let versionRow: any | null = null;
@@ -380,6 +423,54 @@ export function providerPolicyRejection(policy: EffectiveProviderPolicy): {
       lifecycle: policy.lifecycle,
     },
   };
+}
+
+/**
+ * Whether an effective `lti_1_3` provider policy permits AGS score write-back.
+ * Default built-in `lti_1_3` policy includes `AGS_SCORE_WRITE` and the AGS
+ * score scope; an operator snapshot that pauses/retires `lti_1_3` or narrows
+ * out `AGS_SCORE_WRITE` / `score` scope disables write-back immediately.
+ */
+export function ltiScoreWriteAllowedByPolicy(policy: EffectiveProviderPolicy | null): boolean {
+  if (!policy) return true;
+  if (!policy.allowed) return false;
+  if (
+    policy.capabilities.length > 0 &&
+    !policy.capabilities.includes("AGS_SCORE_WRITE") &&
+    !policy.capabilities.includes("GRADE_WRITEBACK") &&
+    !policy.capabilities.includes("SUBMISSION_WRITE")
+  ) {
+    return false;
+  }
+  if (
+    policy.requiredScopes.length > 0 &&
+    !policy.requiredScopes.includes("https://purl.imsglobal.org/spec/lti-ags/scope/score")
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Whether an effective API LMS provider policy permits submission/grade write-back.
+ * Built-in instructional definitions list `SUBMISSION_READ`/`CLASSWORK_READ` by default;
+ * if an operator publishes a narrowed snapshot removing submission/write capabilities
+ * (e.g. `READ_ONLY` or roster/classwork-only without `SUBMISSION_READ`/`SUBMISSION_WRITE`),
+ * write-back is blocked.
+ */
+export function apiSubmissionWriteAllowedByPolicy(policy: EffectiveProviderPolicy | null): boolean {
+  if (!policy) return true;
+  if (!policy.allowed) return false;
+  if (policy.capabilities.includes("READ_ONLY")) return false;
+  if (
+    policy.capabilities.length > 0 &&
+    !policy.capabilities.includes("SUBMISSION_WRITE") &&
+    !policy.capabilities.includes("GRADE_WRITEBACK") &&
+    !policy.capabilities.includes("SUBMISSION_READ")
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function featuresFromPolicy(

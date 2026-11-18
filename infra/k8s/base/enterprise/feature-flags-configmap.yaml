@@ -236,3 +236,11 @@ data:
   # learning-svc serves no health/SEL task to any tenant regardless of
   # district approval. Never flip in an environment file without sign-off.
   AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL: "false"
+  # Shared web+backend rollout controls declared explicitly at "false" so
+  # Helm-deployed backend consumers (identity-svc, family-svc, learning-svc,
+  # speech-eval-svc, integration-svc, iep-svc) never split-brain from aivo-web-flags.
+  AIVO_FEATURE_LEARNER_STAGE_V1: "false"
+  AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "false"
+  AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false"
+  AIVO_FEATURE_EDFI_SEDM_61: "false"
+

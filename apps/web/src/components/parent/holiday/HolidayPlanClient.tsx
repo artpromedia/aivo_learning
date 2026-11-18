@@ -21,6 +21,7 @@ import {
   archiveHolidayPlan,
   createHolidayPlanDraft,
   createLearningPeriod,
+  declineHolidayPlan,
   getHolidayEligibility,
   getHolidayPlan,
   listHolidayPlans,
@@ -29,11 +30,14 @@ import {
   previewHolidayPlan,
   replanHolidayPlan,
   resumeHolidayPlan,
+  updateHolidayPlanDraft,
   type HolidayActivity,
   type HolidayPlan,
   type HolidayPlanDay,
+  type HolidayPlanEditRequest,
   type HolidayPlanPreview,
   type HolidayPreferences,
+  type HolidaySelectionBasis,
 } from "@/lib/api/holiday";
 import {
   LEARNING_PERIOD_GOALS,
@@ -87,6 +91,34 @@ function restDaysFor(startDate: string, endDate: string): HolidayPlanDay[] {
     cur = new Date(cur.getTime() + 86_400_000);
   }
   return days;
+}
+
+function selectionBasisLabel(basis: HolidaySelectionBasis | null | undefined): string | null {
+  switch (basis) {
+    case "teacher_syllabus":
+      return "Next unit in the class plan";
+    case "skill_graph":
+      return "Next in the skill path";
+    case "unmastered_review":
+      return "A skill from this term to strengthen";
+    default:
+      return null;
+  }
+}
+
+function fmtDateInTimezone(isoInstant: string, timeZone: string | null | undefined): string {
+  const d = new Date(isoInstant);
+  if (Number.isNaN(d.getTime())) return String(isoInstant).slice(0, 10);
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: timeZone || "America/Chicago",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(d);
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
 }
 
 function planStateCode(status: string): StateCode {
@@ -304,7 +336,17 @@ function PreviewView({
     const r = await createHolidayPlanDraft(learnerId, {
       breakId,
       preferences: prefs,
-      days: preview.days,
+      days: preview.days.map((d) => ({
+        date: d.date,
+        kind: d.kind,
+        activities: d.activities.map((a) => ({
+          subject: a.subject,
+          activityType: a.activityType,
+          ...(a.objectiveId ? { objectiveId: a.objectiveId } : {}),
+          minutes: a.minutes,
+          optional: a.optional,
+        })),
+      })),
       provenance: {
         ...preview.provenance,
         ...(periodType ? { periodType } : {}),
@@ -361,7 +403,7 @@ function PreviewView({
 
 /* ------------------------------ Day rendering ---------------------------- */
 
-function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderActions?: (a: HolidayActivity) => React.ReactNode }) {
+function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderActions?: (a: HolidayActivity, dayDate: string) => React.ReactNode }) {
   const t = useTranslations("parent.holiday");
   const tsn = useTranslations("subjectNames");
   return (
@@ -375,16 +417,29 @@ function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderAction
             </p>
           </div>
           {d.activities.length > 0 && (
-            <ul className="mt-1.5 flex flex-col gap-1.5">
-              {d.activities.map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center gap-x-2.5 gap-y-1  font-semibold text-muted-strong">
-                  <span className="font-extrabold text-ink">{a.objectiveText || subjectDisplayName(a.subject, tsn)}</span>
-                  <span>{t("day.activityMeta", { subject: a.subject, type: a.activityType, minutes: a.minutes })}</span>
-                  {a.optional && <span className="rounded-pill bg-surface px-2 py-0.5  font-extrabold text-muted-strong">{t("day.optional")}</span>}
-                  {a.status !== "planned" && <span className="rounded-pill bg-emerald-50 px-2 py-0.5  font-extrabold text-emerald-700">{t(`itemStatus.${a.status}`)}</span>}
-                  {renderActions?.(a)}
-                </li>
-              ))}
+            <ul className="mt-1.5 flex flex-col gap-2">
+              {d.activities.map((a) => {
+                const basisChip = selectionBasisLabel(a.selectionBasis);
+                return (
+                  <li key={a.id} className="flex flex-col gap-1 font-semibold text-muted-strong">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <span className="font-extrabold text-ink">{a.objectiveText || subjectDisplayName(a.subject, tsn)}</span>
+                      <span>{t("day.activityMeta", { subject: a.subject, type: a.activityType, minutes: a.minutes })}</span>
+                      {basisChip && (
+                        <span className="rounded-pill border border-default bg-surface px-2 py-0.5 text-xs font-extrabold text-ink-2">
+                          {basisChip}
+                        </span>
+                      )}
+                      {a.optional && <span className="rounded-pill bg-surface px-2 py-0.5 font-extrabold text-muted-strong">{t("day.optional")}</span>}
+                      {a.status !== "planned" && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 font-extrabold text-emerald-700">{t(`itemStatus.${a.status}`)}</span>}
+                      {renderActions?.(a, d.date)}
+                    </div>
+                    {a.whySelected ? (
+                      <p className="text-xs font-semibold text-muted">{a.whySelected}</p>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           )}
           {d.activities.length === 0 && <p className="mt-1  font-semibold text-muted">{t("day.nothingPlanned")}</p>}
@@ -396,20 +451,50 @@ function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderAction
 
 /* ------------------------------- Plan view ------------------------------- */
 
+function buildEditDaysPayload(
+  days: HolidayPlanDay[],
+  mutate: (dayDate: string, activity: HolidayActivity) => { minutes?: number; optional?: boolean } | null,
+): HolidayPlanEditRequest["days"] {
+  return days.map((d) => {
+    if (d.kind !== "activity") {
+      return { date: d.date, kind: d.kind, activities: [] };
+    }
+    const kept: Array<{ id: string; minutes?: number; optional?: boolean }> = [];
+    for (const a of d.activities) {
+      const next = mutate(d.date, a);
+      if (next === null) continue;
+      kept.push({
+        id: a.id,
+        minutes: next.minutes ?? a.minutes,
+        optional: next.optional ?? a.optional,
+      });
+    }
+    return {
+      date: d.date,
+      kind: kept.length === 0 ? "rest" : "activity",
+      activities: kept,
+    };
+  });
+}
+
 function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId: string; onChanged: () => void }) {
   const t = useTranslations("parent.holiday");
   const errorText = useErrorText();
   const { toast } = useToast();
   const plan = useResult(() => getHolidayPlan(learnerId, planId), [learnerId, planId]);
-  const [confirm, setConfirm] = React.useState<"end" | "replan" | null>(null);
+  const [confirm, setConfirm] = React.useState<"end" | "replan" | "decline" | null>(null);
   const [busy, setBusy] = React.useState(false);
 
-  const run = async (fn: () => Promise<{ status: string; error?: { message: string } }>, okKey: string) => {
+  const run = async (
+    fn: () => Promise<{ status: string; error?: { message: string } }>,
+    toastMessage: string,
+    useTranslationKey = true,
+  ) => {
     setBusy(true);
     const r = await fn();
     setBusy(false);
     if (r.status === "success") {
-      toast(t(okKey), { tone: "success" });
+      toast(useTranslationKey ? t(toastMessage) : toastMessage, { tone: "success" });
       plan.reload();
       onChanged();
     } else {
@@ -423,6 +508,9 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
         const readOnly = !!p.readOnly;
         const today = todayIso();
         const todayDay = p.days.find((d) => d.date === today) ?? null;
+        const autoStarted =
+          p.lifecycle?.activation?.basis === "automatic" ? p.lifecycle.activation : null;
+
         const mark = (a: HolidayActivity, action: "complete" | "skip") =>
           run(
             () =>
@@ -432,6 +520,19 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
               }),
             action === "complete" ? "markedDoneToast" : "markedSkippedToast",
           );
+
+        const editDraft = (
+          mutate: (dayDate: string, activity: HolidayActivity) => { minutes?: number; optional?: boolean } | null,
+        ) =>
+          run(
+            () =>
+              updateHolidayPlanDraft(learnerId, p.id, {
+                expectedVersion: p.version,
+                days: buildEditDaysPayload(p.days, mutate),
+              }),
+            "draftSavedToast",
+          );
+
         return (
           <div className="mt-4">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -445,6 +546,20 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
                 {t("plan.range", { start: fmtDate(p.breakRef.startDate), end: fmtDate(p.breakRef.endDate), version: p.version })}
               </p>
             </div>
+
+            {autoStarted && (
+              <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-3 text-sm font-semibold text-sky-900">
+                Started automatically on {fmtDateInTimezone(autoStarted.at, p.breakRef.timezone)}; ends {p.breakRef.endDate}
+              </div>
+            )}
+
+            {p.proposed && p.status === "DRAFT" && (
+              <div className="mt-3 rounded-lg border border-default bg-surface px-3.5 py-3 text-sm font-semibold text-muted-strong">
+                {p.proposal?.holidayLearning === "automatic"
+                  ? "Proposed for this break — starts automatically on the break's first day unless declined."
+                  : "Proposed for this break — waiting for your approval."}
+              </div>
+            )}
 
             {p.status === "PAUSED" && (
               <div className="mt-3  border border-amber-200 bg-amber-50 px-3.5 py-3  font-semibold text-amber-800">
@@ -495,7 +610,53 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
             )}
 
             <h3 className="mt-5 font-heading text-base font-bold text-ink">{t("plan.wholeBreak")}</h3>
-            <DayList days={p.days} />
+            <DayList
+              days={p.days}
+              renderActions={
+                !readOnly && p.status === "DRAFT"
+                  ? (a) => (
+                      <div className="ml-auto flex flex-wrap items-center gap-1.5 text-xs">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={busy || a.minutes <= 5}
+                          onClick={() =>
+                            void editDraft((_d, item) =>
+                              item.id === a.id ? { minutes: Math.max(5, item.minutes - 5), optional: item.optional } : { minutes: item.minutes, optional: item.optional },
+                            )
+                          }
+                        >
+                          −5m
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={busy}
+                          onClick={() =>
+                            void editDraft((_d, item) =>
+                              item.id === a.id ? { minutes: item.minutes, optional: !item.optional } : { minutes: item.minutes, optional: item.optional },
+                            )
+                          }
+                        >
+                          {a.optional ? "Make core" : "Make optional"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={busy}
+                          onClick={() =>
+                            void editDraft((_d, item) =>
+                              item.id === a.id ? null : { minutes: item.minutes, optional: item.optional },
+                            )
+                          }
+                        >
+                          Remove
+                        </Button>
+                      </div>
+                    )
+                  : undefined
+              }
+            />
 
             {p.provenance.recommendationInputs.length > 0 && (
               <div className="mt-4  border border-default bg-surface px-3.5 py-3">
@@ -511,9 +672,20 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
             {!readOnly && (
               <div className="mt-5 flex flex-wrap gap-2.5">
                 {p.status === "DRAFT" && (
-                  <Button disabled={busy} onClick={() => run(() => approveHolidayPlan(learnerId, p.id, { expectedVersion: p.version }), "approvedToast")}>
-                    {t("plan.approve")}
-                  </Button>
+                  <>
+                    <Button disabled={busy} onClick={() => run(() => approveHolidayPlan(learnerId, p.id, { expectedVersion: p.version }), "approvedToast")}>
+                      {t("plan.approve")}
+                    </Button>
+                    {p.proposed ? (
+                      <Button variant="ghost" disabled={busy} onClick={() => setConfirm("decline")}>
+                        Decline plan
+                      </Button>
+                    ) : (
+                      <Button variant="ghost" disabled={busy} onClick={() => setConfirm("end")}>
+                        {t("plan.end")}
+                      </Button>
+                    )}
+                  </>
                 )}
                 {p.status === "APPROVED" && (
                   <Button disabled={busy} onClick={() => run(() => activateHolidayPlan(learnerId, p.id), "activatedToast")}>
@@ -521,12 +693,12 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
                   </Button>
                 )}
                 {p.status === "ACTIVE" && (
-                  <Button variant="secondary" disabled={busy} onClick={() => run(() => pauseHolidayPlan(learnerId, p.id), "pausedToast")}>
+                  <Button variant="secondary" disabled={busy} onClick={() => run(() => pauseHolidayPlan(learnerId, p.id, { expectedVersion: p.version }), "pausedToast")}>
                     {t("plan.pause")}
                   </Button>
                 )}
                 {p.status === "PAUSED" && (
-                  <Button disabled={busy} onClick={() => run(() => resumeHolidayPlan(learnerId, p.id), "resumedToast")}>
+                  <Button disabled={busy} onClick={() => run(() => resumeHolidayPlan(learnerId, p.id, { expectedVersion: p.version }), "resumedToast")}>
                     {t("plan.resume")}
                   </Button>
                 )}
@@ -543,6 +715,19 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
               </div>
             )}
 
+            <ConfirmDialog
+              open={confirm === "decline"}
+              onClose={() => setConfirm(null)}
+              onConfirm={() => {
+                setConfirm(null);
+                void run(() => declineHolidayPlan(learnerId, p.id), "Holiday plan declined.", false);
+              }}
+              title="Decline this holiday plan?"
+              body="AIVO won't start this break plan or propose another one for the same break."
+              confirmLabel="Decline plan"
+              cancelLabel={t("plan.endCancel")}
+              tone="danger"
+            />
             <ConfirmDialog
               open={confirm === "end"}
               onClose={() => setConfirm(null)}

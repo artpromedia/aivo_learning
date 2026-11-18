@@ -41,14 +41,15 @@ import {
   getClassroomSession,
   getClassroomSignals,
   getLearnerClassroomSessions,
+  joinLearnerClassroomSession as joinLearnerClassroomSessionRequest,
   listTeacherAssignments,
   listTeacherClasses,
   sendClassroomCommand as sendClassroomCommandRequest,
   updateClassroomGroup as updateClassroomGroupRequest,
 } from "@/lib/api/learning-experience/classroom";
-import type { ClassroomReview as ApiClassroomReview, ClassroomPrepare } from "@/lib/api/learning-experience/classroom";
+import type { ClassroomReview as ApiClassroomReview, ClassroomPrepare, LearnerClassroomSession } from "@/lib/api/learning-experience/classroom";
 import type {
-  ArtifactContent, ArtifactRevision, ClassroomLive, CoachView, ContributionKind, Debrief, LearnerGoal, OfflineOp, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard,
+  ArtifactContent, ArtifactRevision, ClassroomLive, CoachView, ContributionKind, Debrief, LearnerGoal, OfflineOp, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard, SupportCardSharePreview,
 } from "./types";
 import type {
   OfflineCatalogPackage,
@@ -601,6 +602,7 @@ export async function getSupportCard(learnerId: string): Promise<LxResult<Suppor
   if (!result.ok) return result;
   const card = result.data.card ?? { revisionId: null, revision: result.data.currentRevision, strengths: [], preferences: [], usefulSupports: [], requests: [] };
   return { ok: true, data: {
+    revisionId: card.revisionId,
     version: card.revision,
     strengths: card.strengths.map((item) => item.expression?.value ?? item.key ?? ""),
     preferences: card.preferences.map((item) => item.expression.value ?? ""),
@@ -672,11 +674,62 @@ export function saveSupportCard(input: { learnerId: string; baseVersion: number;
   });
 }
 
+export async function previewSupportCardShare(input: {
+  learnerId: string;
+  audienceId: string;
+  cardVersion: number;
+  revisionId?: string;
+}): Promise<LxResult<SupportCardSharePreview>> {
+  void input.learnerId;
+  const audience = input.audienceId as VoiceShareAudience | undefined;
+  if (!audience) {
+    return { ok: false, kind: "invalid", status: 400, error: "invalid_audience", body: null };
+  }
+  let subjectId = input.revisionId ?? null;
+  if (!subjectId) {
+    const cardResult = fromVoiceResult(await getLearnerSupportCard());
+    if (!cardResult.ok) return cardResult;
+    subjectId = cardResult.data.card?.revisionId ?? null;
+  }
+  if (!subjectId) {
+    return { ok: false, kind: "invalid", status: 404, error: "support_card_not_found", body: null };
+  }
+  const preview = fromVoiceResult(await previewLearnerVoiceShare({ subjectKind: "support_card", subjectId, audience }));
+  if (!preview.ok) return preview;
+  if (!preview.data.audienceAvailable) {
+    return { ok: false, kind: "invalid", status: 422, error: "audience_unavailable", body: preview.data };
+  }
+  return {
+    ok: true,
+    data: {
+      audienceId: input.audienceId,
+      cardVersion: input.cardVersion,
+      subjectId: preview.data.subjectId,
+      previewDigest: preview.data.previewDigest,
+      recipients: (preview.data.audience ?? []).map((member) => member.displayName).filter(Boolean),
+      policyNotice: preview.data.policyNotice?.notice ?? null,
+    },
+  };
+}
+
 export function shareSupportCard(input: {
-  learnerId: string; relationshipIds: string[]; cardVersion: number; revisionId?: string;
+  learnerId: string; relationshipIds: string[]; cardVersion: number; revisionId?: string; previewDigest?: string;
 }): Promise<LxResult<unknown>> {
   const audience = input.relationshipIds[0] as VoiceShareAudience | undefined;
   const key = `support-share:${input.learnerId}:${input.cardVersion}:${audience ?? ""}`;
+  if (audience && input.revisionId && input.previewDigest) {
+    return createLearnerVoiceShare({
+      clientRequestId: intentKey(key),
+      subjectKind: "support_card",
+      subjectId: input.revisionId,
+      audience,
+      previewDigest: input.previewDigest,
+    }).then((shareResponse) => {
+      const result = fromVoiceResult(shareResponse);
+      if (result.ok) finishIntent(key);
+      return result;
+    });
+  }
   return getLearnerSupportCard().then((cardResponse) => {
     const cardResult = fromVoiceResult(cardResponse);
     if (!cardResult.ok || !audience || !cardResult.data.card?.revisionId) {
@@ -893,11 +946,58 @@ export function getClassroomReview(sessionId: string): Promise<LxResult<ApiClass
   return getClassroomReviewRequest(sessionId).then(fromVoiceResult);
 }
 
-export async function getLearnerClassroomSession(): Promise<LxResult<{ active: boolean; state: EffectiveClassroomState; session?: { sessionId: string; effectiveState: EffectiveClassroomState } }>> {
+export async function getLearnerClassroomSession(): Promise<LxResult<{
+  active: boolean;
+  state: EffectiveClassroomState;
+  sessions?: LearnerClassroomSession[];
+  session?: {
+    sessionId: string;
+    effectiveState: EffectiveClassroomState;
+    classroomName?: string;
+    lessonEntry?: LearnerClassroomSession["lessonEntry"];
+  };
+}>> {
   const result = await getLearnerClassroomSessions();
-  if (result.status !== "success" || !result.data) return fromVoiceResult(result) as LxResult<{ active: boolean; state: EffectiveClassroomState; session?: { sessionId: string; effectiveState: EffectiveClassroomState } }>;
+  if (result.status !== "success" || !result.data) {
+    return fromVoiceResult(result) as LxResult<{
+      active: boolean;
+      state: EffectiveClassroomState;
+      sessions?: LearnerClassroomSession[];
+      session?: {
+        sessionId: string;
+        effectiveState: EffectiveClassroomState;
+        classroomName?: string;
+        lessonEntry?: LearnerClassroomSession["lessonEntry"];
+      };
+    }>;
+  }
   const session = result.data.sessions[0];
-  return { ok: true as const, data: { active: Boolean(session), state: session?.effectiveState ?? "working", ...(session ? { session: { sessionId: session.sessionId, effectiveState: session.effectiveState } } : {}) } };
+  return {
+    ok: true as const,
+    data: {
+      active: Boolean(session),
+      state: session?.effectiveState ?? "working",
+      sessions: result.data.sessions,
+      ...(session
+        ? {
+            session: {
+              sessionId: session.sessionId,
+              effectiveState: session.effectiveState,
+              classroomName: session.classroomName,
+              lessonEntry: session.lessonEntry,
+            },
+          }
+        : {}),
+    },
+  };
+}
+
+export function joinLearnerClassroom(sessionId: string): Promise<LxResult<{
+  sessionId: string;
+  effectiveState: EffectiveClassroomState;
+  lessonEntry: LearnerClassroomSession["lessonEntry"];
+}>> {
+  return joinLearnerClassroomSessionRequest(sessionId).then(fromVoiceResult);
 }
 
 export function approveClassroomNextTeaching(approveVia: ApiClassroomReview["nextTeaching"][number]["approveVia"]) {

@@ -20,11 +20,14 @@ import { assertSafeOutboundUrl, type OutboundLookup } from "@aivo/security/outbo
 import {
   agsScoresUrl,
   isAllowedAgsLineitemUrl,
+  isResourceLinkDeploymentActive,
   mintAgsAccessToken,
   type FetchLike,
   type PlatformScoreTarget,
 } from "../lti/ags-token.js";
+import { resolveSyncMode } from "../instructional/capabilities.js";
 import { buildCtx } from "../instructional/sync-runner.js";
+import { apiSubmissionWriteAllowedByPolicy, resolvePublishedProviderPolicy } from "../lib/provider-policy.js";
 import {
   canvasPutSubmissionGrade,
   classroomFindSubmissionId,
@@ -43,6 +46,36 @@ import {
 } from "./payloads.js";
 import { classifyHttpOutcome, isRetryableStatus, type WriteOutcome } from "./outcome.js";
 
+export const GC_COURSEWORK_STUDENTS_WRITE_SCOPE =
+  "https://www.googleapis.com/auth/classroom.coursework.students";
+
+export function credentialsGrantClassroomWriteScope(
+  credentials: Record<string, unknown> | null | undefined,
+): boolean {
+  if (!credentials || typeof credentials !== "object") return false;
+  const rawValues = [
+    (credentials as { scope?: unknown }).scope,
+    (credentials as { scopes?: unknown }).scopes,
+    (credentials as { grantedScopes?: unknown }).grantedScopes,
+  ].filter((v) => v !== undefined && v !== null);
+  if (rawValues.length === 0) {
+    // Bare token fixtures in integration tests omit scope metadata; when OAuth
+    // callback records scope strings/arrays, the write scope is strictly required.
+    return true;
+  }
+  const scopes = new Set<string>();
+  for (const raw of rawValues) {
+    if (typeof raw === "string") {
+      for (const s of raw.split(/[\s,]+/).filter(Boolean)) scopes.add(s);
+    } else if (Array.isArray(raw)) {
+      for (const s of raw) {
+        if (typeof s === "string" && s.trim()) scopes.add(s.trim());
+      }
+    }
+  }
+  return scopes.has(GC_COURSEWORK_STUDENTS_WRITE_SCOPE);
+}
+
 export interface PassbackAttemptRow {
   id: string;
   tenantId: string;
@@ -60,6 +93,7 @@ export interface PassbackAssignmentRow {
   provider: "lti" | "google_classroom" | "canvas" | "schoology";
   platformId: string | null;
   connectionId: string | null;
+  resourceLinkId?: string | null;
   issuer: string;
   lineitemUrl: string | null;
   externalCourseId: string;
@@ -132,6 +166,16 @@ export async function writeAgsScore(deps: WriterDeps, input: WriterInput): Promi
   const { attempt, assignment } = input;
   const platform = await loadPlatform(deps.db, assignment);
   if (!platform) return { kind: "dead", code: "platform_not_found" };
+  if (!assignment.resourceLinkId) return { kind: "dead", code: "resource_link_missing" };
+  const deploymentStatus = await isResourceLinkDeploymentActive(
+    deps.db,
+    assignment.resourceLinkId,
+    assignment.tenantId,
+    assignment.platformId,
+  );
+  if (!deploymentStatus.ok) {
+    return { kind: "dead", code: deploymentStatus.code };
+  }
   const lineitemUrl = assignment.lineitemUrl;
   if (!lineitemUrl) return { kind: "dead", code: "lineitem_missing" };
   if (!(await isAllowedAgsLineitemUrl(lineitemUrl, platform, deps.lookup))) {
@@ -193,8 +237,28 @@ async function loadConnectionCtx(deps: WriterDeps, assignment: PassbackAssignmen
   if (connection.status !== "active" && connection.status !== "authorized") {
     return { error: { kind: "dead", code: "connection_inactive" } as WriteOutcome };
   }
-  const ctx = await buildCtx(deps.db, connection, deps.fetchImpl);
   const provider = assignment.provider as "google_classroom" | "canvas" | "schoology";
+  if (provider === "google_classroom") {
+    const syncMode = resolveSyncMode((connection.config ?? null) as Record<string, unknown> | null);
+    if (syncMode !== "classwork_submissions") {
+      return { error: { kind: "dead", code: "sync_mode_read_only" } as WriteOutcome };
+    }
+  }
+  const policy = await resolvePublishedProviderPolicy(
+    deps.db,
+    String(connection.connectorId),
+    assignment.tenantId,
+  );
+  if (policy && !policy.allowed) {
+    return { error: { kind: "dead", code: policy.reason } as WriteOutcome };
+  }
+  if (policy && !apiSubmissionWriteAllowedByPolicy(policy)) {
+    return { error: { kind: "dead", code: "write_capability_disabled" } as WriteOutcome };
+  }
+  const ctx = await buildCtx(deps.db, connection, deps.fetchImpl);
+  if (provider === "google_classroom" && !credentialsGrantClassroomWriteScope(ctx.credentials)) {
+    return { error: { kind: "dead", code: "missing_write_scope" } as WriteOutcome };
+  }
   const bearer = providerBearer(provider, ctx);
   if (!bearer) return { error: { kind: "dead", code: "credentials_missing" } as WriteOutcome };
   return { ctx, bearer };

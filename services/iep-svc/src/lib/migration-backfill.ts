@@ -14,12 +14,13 @@
  * as blocked with the constraint that held. Human work is never removed to
  * make a rollback succeed.
  */
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import {
   districtSettings,
   iepGoals,
   iepPresentLevels,
   iepProfiles,
+  iepRecords,
   iepServices,
   iepSignatures,
   learners,
@@ -30,6 +31,7 @@ import {
   spedIepPlans,
   spedIepVersions,
   spedMigrationConflicts,
+  spedMigrationReceipts,
   spedMigrationRuns,
   spedModifications,
   spedPresentLevels,
@@ -37,6 +39,7 @@ import {
   type Database,
   type SpedMigrationRunRow,
 } from "@aivo/db";
+import { createTenantFlagResolver, isValidFlagKey, type TenantOverrides } from "@aivo/feature-flags";
 import {
   LEGACY_SNAPSHOT_FORMAT,
   LEGACY_SOURCE_SYSTEMS,
@@ -360,10 +363,33 @@ export async function rollbackBackfill(tx: Tx, run: SpedMigrationRunRow): Promis
   }
 }
 
-/** The tenant's `iepCanonicalCutover` override, exactly as the legacy writers' gate reads it. */
+/**
+ * Resolve the tenant's effective `iepCanonicalCutover` flag via
+ * `@aivo/feature-flags` `createTenantFlagResolver` backed by durable
+ * `district_settings.feature_overrides` (`drizzle-orm` / `@aivo/db`), so
+ * `AIVO_KILL_IEP_CANONICAL_CUTOVER` overrides a tenant's `true` row immediately.
+ */
 export async function isCutoverFlagOn(db: Database, tenantId: string): Promise<boolean> {
-  const [row] = await db.select({ featureOverrides: districtSettings.featureOverrides }).from(districtSettings).where(eq(districtSettings.tenantId, tenantId));
-  return (row?.featureOverrides as Record<string, unknown> | null)?.iepCanonicalCutover === true;
+  const resolver = createTenantFlagResolver({
+    cacheTtlMs: 0,
+    loadOverrides: async (tid: string): Promise<TenantOverrides> => {
+      const [row] = await db
+        .select({ featureOverrides: districtSettings.featureOverrides })
+        .from(districtSettings)
+        .where(eq(districtSettings.tenantId, tid))
+        .limit(1);
+      const raw = (row?.featureOverrides ?? {}) as Record<string, unknown>;
+      const out: TenantOverrides = {};
+      for (const [key, value] of Object.entries(raw)) {
+        if (isValidFlagKey(key) && typeof value === "boolean") {
+          out[key] = value;
+        }
+      }
+      return out;
+    },
+  });
+  const flags = await resolver.resolveForTenant(tenantId);
+  return flags.iepCanonicalCutover;
 }
 
 export interface CutoverReadiness {
@@ -377,23 +403,47 @@ export interface CutoverReadiness {
   migratedPlans: number;
 }
 
+function parseCleanParityTimestamp(ref: string | null | undefined): Date | null {
+  if (!ref || !ref.startsWith("parity:clean:0:")) return null;
+  const isoStr = ref.slice("parity:clean:0:".length).trim();
+  if (!isoStr) return null;
+  const parsed = new Date(isoStr);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
 /**
  * Whether the tenant can retire its legacy IEP writers. Ready means: a
- * migration was applied and is still in place, nothing is half-run, the last
- * parity comparison of every applied run was clean, and every IEP that was in
- * force in the legacy store is in force in the canonical one.
+ * migration was applied with a signed non-dry-run receipt and is still in
+ * place, nothing is half-run, zero unresolved conflicts remain, the last
+ * parity comparison of every applied run was clean with zero post-parity
+ * legacy source mutations, and every IEP that was in force in the legacy
+ * store has been adopted (`active_version_id`) in the canonical store.
  */
 export async function cutoverReadiness(db: Database, tenantId: string): Promise<CutoverReadiness> {
   const runs = await db.select().from(spedMigrationRuns).where(eq(spedMigrationRuns.tenantId, tenantId));
   const applied = runs.filter((r) => r.state === "applied");
-  const open = runs.filter((r) => ["inventory", "dry_run", "conflicts_pending", "ready_to_apply", "applying", "failed"].includes(r.state));
+  const open = runs.filter((r) =>
+    ["created", "inventory", "dry_run", "conflicts_pending", "ready_to_apply", "applying", "failed"].includes(r.state),
+  );
   // Every plan carrying a migrated legacy record — whether the run created
   // the plan or attached the record to an existing plan head.
   const migrated = await db
-    .selectDistinct({ id: spedIepPlans.id, learnerId: spedIepPlans.learnerId, lifecycleState: spedIepPlans.lifecycleState, activeVersionId: spedIepPlans.activeVersionId })
+    .selectDistinct({
+      id: spedIepPlans.id,
+      learnerId: spedIepPlans.learnerId,
+      lifecycleState: spedIepPlans.lifecycleState,
+      activeVersionId: spedIepPlans.activeVersionId,
+    })
     .from(spedIepVersions)
     .innerJoin(spedIepPlans, eq(spedIepPlans.id, spedIepVersions.planId))
-    .where(and(eq(spedIepVersions.tenantId, tenantId), eq(spedIepVersions.reason, "migration"), inArray(spedIepVersions.sourceSystem, [...LEGACY_SOURCE_SYSTEMS]), sql`${spedIepVersions.migrationRunId} IS NOT NULL`));
+    .where(
+      and(
+        eq(spedIepVersions.tenantId, tenantId),
+        eq(spedIepVersions.reason, "migration"),
+        inArray(spedIepVersions.sourceSystem, [...LEGACY_SOURCE_SYSTEMS]),
+        sql`${spedIepVersions.migrationRunId} IS NOT NULL`,
+      ),
+    );
   const adoptionRequired = migrated
     .filter((p) => !p.activeVersionId && p.lifecycleState !== "archived" && p.lifecycleState !== "superseded")
     .map((p) => ({ learnerId: p.learnerId, planId: p.id, lifecycleState: p.lifecycleState }));
@@ -401,17 +451,152 @@ export async function cutoverReadiness(db: Database, tenantId: string): Promise<
   const blockers: string[] = [];
   if (applied.length === 0) blockers.push("no_applied_migration_run");
   if (open.length > 0) blockers.push("migration_run_in_progress");
-  for (const run of applied) {
-    if (!run.reconciliationReportRef) blockers.push(`parity_not_run:${run.id}`);
-    else if (!run.reconciliationReportRef.startsWith("parity:clean:")) blockers.push(`parity_drift:${run.id}`);
+
+  if (applied.length > 0) {
+    const appliedIds = applied.map((r) => r.id);
+    const [openConflicts, receipts, tenantProfileIdsRows] = await Promise.all([
+      db
+        .select({ id: spedMigrationConflicts.id })
+        .from(spedMigrationConflicts)
+        .where(
+          and(
+            eq(spedMigrationConflicts.tenantId, tenantId),
+            inArray(spedMigrationConflicts.runId, appliedIds),
+            eq(spedMigrationConflicts.state, "open"),
+          ),
+        ),
+      db
+        .select()
+        .from(spedMigrationReceipts)
+        .where(
+          and(
+            eq(spedMigrationReceipts.tenantId, tenantId),
+            inArray(spedMigrationReceipts.runId, appliedIds),
+          ),
+        ),
+      db
+        .select({ id: iepProfiles.id })
+        .from(iepProfiles)
+        .innerJoin(learners, eq(learners.id, iepProfiles.learnerId))
+        .where(eq(learners.tenantId, tenantId)),
+    ]);
+
+    if (openConflicts.length > 0) {
+      blockers.push(`unresolved_conflicts:${openConflicts.length}`);
+    }
+
+    const profileIds = tenantProfileIdsRows.map((p) => p.id);
+
+    for (const run of applied) {
+      if (!run.signedBy) {
+        blockers.push(`unsigned_migration_run:${run.id}`);
+      }
+      const matchingReceipt = receipts.find(
+        (rec) =>
+          rec.runId === run.id &&
+          rec.runState === "applied" &&
+          rec.dryRun === false &&
+          Boolean(rec.signedBy) &&
+          (!run.rollbackRef || rec.id === run.rollbackRef),
+      );
+      if (!matchingReceipt) {
+        blockers.push(`missing_migration_receipt:${run.id}`);
+      }
+
+      if (!run.reconciliationReportRef) {
+        blockers.push(`parity_not_run:${run.id}`);
+        continue;
+      }
+      if (!run.reconciliationReportRef.startsWith("parity:clean:0:")) {
+        blockers.push(`parity_drift:${run.id}`);
+        continue;
+      }
+      const parityAt = parseCleanParityTimestamp(run.reconciliationReportRef);
+      if (!parityAt) {
+        blockers.push(`invalid_parity_timestamp:${run.id}`);
+        continue;
+      }
+
+      const [driftedProfiles, driftedGoals, driftedRecords] = await Promise.all([
+        db
+          .select({ id: iepProfiles.id })
+          .from(iepProfiles)
+          .innerJoin(learners, eq(learners.id, iepProfiles.learnerId))
+          .where(and(eq(learners.tenantId, tenantId), gt(iepProfiles.updatedAt, parityAt)))
+          .limit(1),
+        db
+          .select({ id: iepGoals.id })
+          .from(iepGoals)
+          .innerJoin(learners, eq(learners.id, iepGoals.learnerId))
+          .where(and(eq(learners.tenantId, tenantId), gt(iepGoals.updatedAt, parityAt)))
+          .limit(1),
+        db
+          .select({ id: iepRecords.id })
+          .from(iepRecords)
+          .innerJoin(learners, eq(learners.id, iepRecords.learnerId))
+          .where(and(eq(learners.tenantId, tenantId), gt(iepRecords.createdAt, parityAt)))
+          .limit(1),
+      ]);
+
+      let subRowDrifted = false;
+      if (profileIds.length > 0) {
+        const [plDrift, svcDrift] = await Promise.all([
+          db
+            .select({ id: iepPresentLevels.id })
+            .from(iepPresentLevels)
+            .where(
+              and(
+                inArray(iepPresentLevels.iepProfileId, profileIds),
+                gt(iepPresentLevels.updatedAt, parityAt),
+              ),
+            )
+            .limit(1),
+          db
+            .select({ id: iepServices.id })
+            .from(iepServices)
+            .where(
+              and(
+                inArray(iepServices.iepProfileId, profileIds),
+                gt(iepServices.updatedAt, parityAt),
+              ),
+            )
+            .limit(1),
+        ]);
+        subRowDrifted = plDrift.length > 0 || svcDrift.length > 0;
+      }
+
+      if (run.sourceSystem === PLATFORM_LEGACY_SOURCE && Array.isArray(run.sourceFiles)) {
+        const profEntry = (run.sourceFiles as { name?: string; rows?: number }[]).find(
+          (f) => f.name === "iep_profiles",
+        );
+        if (profEntry && typeof profEntry.rows === "number" && profEntry.rows !== profileIds.length) {
+          subRowDrifted = true;
+        }
+      }
+
+      if (
+        driftedProfiles.length > 0 ||
+        driftedGoals.length > 0 ||
+        driftedRecords.length > 0 ||
+        subRowDrifted
+      ) {
+        blockers.push(`stale_parity_source_changed:${run.id}`);
+      }
+    }
   }
+
   if (adoptionRequired.length > 0) blockers.push(`adoption_required:${adoptionRequired.length}`);
 
   return {
     ready: blockers.length === 0,
     cutoverFlagOn: await isCutoverFlagOn(db, tenantId),
     blockers,
-    appliedRuns: applied.map((r) => ({ id: r.id, sourceSystem: r.sourceSystem, appliedAt: r.appliedAt ? r.appliedAt.toISOString() : null, parity: r.reconciliationReportRef })),
+    appliedRuns: applied.map((r) => ({
+      id: r.id,
+      sourceSystem: r.sourceSystem,
+      appliedAt: r.appliedAt ? r.appliedAt.toISOString() : null,
+      parity: r.reconciliationReportRef,
+    })),
     openRuns: open.map((r) => ({ id: r.id, state: r.state })),
     adoptionRequired,
     migratedPlans: migrated.length,

@@ -13,7 +13,8 @@ import { registerHealthRoutes } from "./routes/health.js";
 import { registerEvaluateRoute } from "./routes/evaluate.js";
 import { registerCapabilitiesRoute } from "./routes/capabilities.js";
 import { registerAttemptsRoute, registerInternalAttemptLookupRoute } from "./routes/attempts.js";
-import { createDb } from "@aivo/db";
+import { registerGovernanceRoutes } from "./routes/governance.js";
+import { closeDb, createDb } from "@aivo/db";
 import { getAsrProvider } from "./services/asr-provider.js";
 import { assertProductionReady } from "./services/mode.js";
 
@@ -65,13 +66,19 @@ export async function buildApp() {
   // typed 503 (the idempotency + consent contract cannot be honoured
   // without a durable store — it never evaluates anyway).
   const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
+  if (db) {
+    app.addHook("onClose", async () => {
+      await closeDb(db);
+    });
+  }
 
   registerHealthRoutes(app);
-  registerEvaluateRoute(app);
+  registerEvaluateRoute(app, db);
   registerCapabilitiesRoute(app, db);
   registerAttemptsRoute(app, db);
   // B10: learning-svc verifies a speak-step receipt here before scoring.
   registerInternalAttemptLookupRoute(app, db);
+  registerGovernanceRoutes(app, db);
 
   return app;
 }

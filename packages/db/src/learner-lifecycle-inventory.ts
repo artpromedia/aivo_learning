@@ -1195,7 +1195,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "speechEvalAttempts",
     "speech_eval_attempts",
     ["learner_id"],
-    "review_required",
+    "learning-svc/export+erase",
   ],
   [
     "standardAlignments",

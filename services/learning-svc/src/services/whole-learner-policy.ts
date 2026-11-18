@@ -80,6 +80,14 @@ import {
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import type { Lesson, Step } from "@aivo/lesson-shell";
+import { stableDigest } from "../lib/learning-experience.js";
+import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
+import { loadDomainItem } from "./domain-item-bank.js";
+import {
+  isWholeLearnerAnySchema,
+  verifyWholeLearnerItemApproval,
+  type WholeLearnerScopeCheckContext,
+} from "./whole-learner-approval.js";
 import { wholeLearnerSchemaOf } from "./whole-learner-safety.js";
 
 export const WHOLE_LEARNER_POLICY_VERSION = "whole-learner-policy@v2" as const;
@@ -87,7 +95,7 @@ export const WHOLE_LEARNER_POLICY_VERSION = "whole-learner-policy@v2" as const;
 /** `WholeLearnerServePolicy.version` when the district has no active policy version. */
 export const WHOLE_LEARNER_NO_DISTRICT_VERSION = "none" as const;
 
-/** The reasons a step is withheld / an answer to it is recorded neutrally (design §4, in order). */
+/** The reasons a step is withheld / an answer to it is recorded neutrally (design §4 + approval digest/scope, in order). */
 export const WHOLE_LEARNER_WITHHOLD_REASONS = [
   "feature_disabled",
   "topic_unknown",
@@ -100,6 +108,8 @@ export const WHOLE_LEARNER_WITHHOLD_REASONS = [
   "rights_transferred_consent_required",
   "iep_excluded",
   "crisis_protocol_required",
+  "approval_digest_mismatch",
+  "scope_not_approved",
 ] as const;
 export type WholeLearnerWithholdReason = (typeof WHOLE_LEARNER_WITHHOLD_REASONS)[number];
 
@@ -118,6 +128,8 @@ export interface WholeLearnerServePolicy {
   source: "district_policy" | "platform_default";
   /** The learner's policy grade band from `learners.grade_level`; null when unknown (withheld). */
   gradeBand: WholeLearnerGradeBand | null;
+  /** Resolved statutory floors when active policy packs are loaded (null otherwise). */
+  floors?: ResolvedWholeLearnerFloors | null;
   /** Why `topic` may not be served to this learner in band `band`, or null when it may. */
   decide(topic: WholeLearnerPolicyTopic, band: WholeLearnerGradeBand | null): WholeLearnerWithhold | null;
 }
@@ -125,6 +137,13 @@ export interface WholeLearnerServePolicy {
 /** The release flag, resolved through the one base resolver (kill switch honoured). */
 export function wholeLearnerHealthSelEnabled(): boolean {
   return resolveEnterpriseFlags().wholeLearnerHealthSel;
+}
+
+export async function wholeLearnerHealthSelEnabledForTenant(
+  db: WholeLearnerPolicyDb,
+  tenantId: string | null | undefined,
+): Promise<boolean> {
+  return isTenantFlagEnabled(db, tenantId, "wholeLearnerHealthSel");
 }
 
 /** A complete crisis protocol: the three fields the district screen collects, each non-blank (same rule as proposal validation). */
@@ -154,8 +173,25 @@ function releaseDisabledPolicy(): WholeLearnerServePolicy {
     version: WHOLE_LEARNER_NO_DISTRICT_VERSION,
     source: "platform_default",
     gradeBand: null,
+    floors: null,
     decide: (topic) => (topic === null ? null : { reason: "feature_disabled" }),
   };
+}
+
+function packLayersMatchLegalDigest(packs: WholeLearnerPackResolution | null): boolean {
+  if (!packs || packs.status !== "active") return false;
+  for (const layer of packs.layers) {
+    const activeRow = packs.packs.find((p) => p.id === layer.packId);
+    const legalReview = (activeRow?.legalReview ?? null) as unknown as Record<string, unknown> | null;
+    if (
+      legalReview &&
+      typeof legalReview.rulesDigest === "string" &&
+      stableDigest(activeRow?.rules ?? []) !== legalReview.rulesDigest
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -171,7 +207,7 @@ function decideFromFacts(facts: WholeLearnerPolicyFacts, topic: WholeLearnerPoli
 
   // 2. jurisdiction on record.
   if (!facts.jurisdiction) return { reason: "jurisdiction_unknown" };
-  // 3. every required pack layer active.
+  // 3. every required pack layer active (and matching any counsel-bound rulesDigest).
   if (!facts.packs || facts.packs.status !== "active" || !facts.floors) return { reason: "pack_not_active" };
   const floor = facts.floors.full.get(topic);
   if (!floor) return { reason: "pack_not_active" };
@@ -222,11 +258,12 @@ export async function wholeLearnerServePolicy(
   db: WholeLearnerPolicyDb,
   args: { tenantId: string; learnerId: string },
 ): Promise<WholeLearnerServePolicy> {
-  if (!wholeLearnerHealthSelEnabled()) return releaseDisabledPolicy();
+  if (!(await wholeLearnerHealthSelEnabledForTenant(db, args.tenantId))) return releaseDisabledPolicy();
   const now = new Date();
   const jurisdiction = await loadDistrictJurisdiction(db, args.tenantId);
   const packs = jurisdiction ? await loadActivePacks(db, jurisdiction.country, jurisdiction.subdivision) : null;
-  const floors = packs?.status === "active" ? resolveWholeLearnerFloors(packs.layers) : null;
+  const packsValid = packLayersMatchLegalDigest(packs);
+  const floors = packs?.status === "active" && packsValid ? resolveWholeLearnerFloors(packs.layers) : null;
   const version = await loadActiveDistrictPolicy(db, args.tenantId);
   const learner = await loadLearnerPolicyFacts(db, { tenantId: args.tenantId, learnerId: args.learnerId });
   const consentRows =
@@ -249,6 +286,7 @@ export async function wholeLearnerServePolicy(
     version: version?.id ?? WHOLE_LEARNER_NO_DISTRICT_VERSION,
     source: version ? "district_policy" : "platform_default",
     gradeBand: gradeBandForGradeLevel(learner?.gradeLevel ?? null),
+    floors,
     decide: (topic, band) => decideFromFacts(facts, topic, band),
   };
 }
@@ -290,14 +328,84 @@ export function wholeLearnerStepGate(
   step: { domainTask?: { schema?: string; payload?: Record<string, unknown> } | null },
   policy: WholeLearnerServePolicy,
 ): WholeLearnerWithhold | null {
-  const schema = wholeLearnerSchemaOf(step.domainTask?.schema);
+  const rawSchema = step.domainTask?.schema;
+  const schema =
+    wholeLearnerSchemaOf(rawSchema) ??
+    (typeof rawSchema === "string" && isWholeLearnerHealthSelSchema(rawSchema) ? rawSchema : null);
   if (!schema) return null;
   if (isWholeLearnerHealthSelSchema(schema) && !policy.releaseEnabled) return { reason: "feature_disabled" };
   return policy.decide(wholeLearnerStepTopic(step), policy.gradeBand);
 }
 
+/**
+ * Full serve/answer gate including banked `domain_items` approval + content/
+ * rubric/pack digest + review scope verification whenever `step.domainTask`
+ * references a banked Whole-Learner item.
+ */
+export async function wholeLearnerBankedStepGate(
+  db: any,
+  step: {
+    domainTask?: {
+      schema?: string;
+      payload?: Record<string, unknown>;
+      itemRef?: { itemKey: string; version: number } | null;
+    } | null;
+  },
+  policy: WholeLearnerServePolicy,
+  context?: Omit<WholeLearnerScopeCheckContext, "gradeBand" | "topic">,
+): Promise<WholeLearnerWithhold | null> {
+  const policyGate = wholeLearnerStepGate(step, policy);
+  if (policyGate) return policyGate;
+  const rawSchema = step.domainTask?.schema;
+  const ref = step.domainTask?.itemRef;
+  if (!db || !ref || !isWholeLearnerAnySchema(rawSchema)) return null;
+  const item = await loadDomainItem(db, ref.itemKey, ref.version);
+  if (!item || item.status !== "approved") {
+    return isWholeLearnerHealthSelSchema(rawSchema) ? { reason: "approval_digest_mismatch" } : null;
+  }
+  // Also evaluate policy topic from the authoritative banked payload so an
+  // item hydrated/stored under a sensitive topic cannot bypass topic checks.
+  const effectiveTopic =
+    wholeLearnerTopicForStep(item.schema, (item.payload ?? undefined) as Record<string, unknown> | undefined) ??
+    wholeLearnerStepTopic(step);
+  const itemPolicyDecision = policy.decide(effectiveTopic, policy.gradeBand);
+  if (itemPolicyDecision) return itemPolicyDecision;
+  const verified = verifyWholeLearnerItemApproval(item, {
+    gradeBand: policy.gradeBand,
+    topic: typeof effectiveTopic === "string" ? effectiveTopic : null,
+    ...context,
+  });
+  if (!verified.ok) return { reason: verified.reason };
+  return null;
+}
+
 export const WHOLE_LEARNER_WITHHELD_TITLE = "Not available right now";
 export const WHOLE_LEARNER_WITHHELD_PROMPT = "This activity isn't available right now. Tap next to keep going.";
+
+function withheldPlaceholderStep(step: Step): Step {
+  return {
+    id: step.id,
+    stage: step.stage,
+    kind: "teach",
+    prompt: WHOLE_LEARNER_WITHHELD_PROMPT,
+    hints: [],
+    title: WHOLE_LEARNER_WITHHELD_TITLE,
+  };
+}
+
+function stampServedWholeLearnerStep(step: Step, policy: WholeLearnerServePolicy): Step {
+  if (step.domainTask?.schema === "VIG-LIT@v1") {
+    const districtApproved = policy.decide(wholeLearnerStepTopic(step), policy.gradeBand) === null;
+    return {
+      ...step,
+      domainTask: {
+        ...step.domainTask,
+        payload: { ...step.domainTask.payload, districtApproved },
+      } as Step["domainTask"],
+    };
+  }
+  return step;
+}
 
 /**
  * The step a client receives for a gated task: a neutral teach card that
@@ -309,13 +417,9 @@ export const WHOLE_LEARNER_WITHHELD_PROMPT = "This activity isn't available righ
  */
 export function withholdWholeLearnerStep(step: Step, policy: WholeLearnerServePolicy): Step {
   if (wholeLearnerStepGate(step, policy)) {
-    return { id: step.id, stage: step.stage, kind: "teach", prompt: WHOLE_LEARNER_WITHHELD_PROMPT, hints: [], title: WHOLE_LEARNER_WITHHELD_TITLE };
+    return withheldPlaceholderStep(step);
   }
-  if (step.domainTask?.schema === "VIG-LIT@v1") {
-    const districtApproved = policy.decide(wholeLearnerStepTopic(step), policy.gradeBand) === null;
-    return { ...step, domainTask: { ...step.domainTask, payload: { ...step.domainTask.payload, districtApproved } } as Step["domainTask"] };
-  }
-  return step;
+  return stampServedWholeLearnerStep(step, policy);
 }
 
 export function withholdWholeLearnerStepList(steps: readonly Step[], policy: WholeLearnerServePolicy): Step[] {
@@ -326,3 +430,41 @@ export function withholdWholeLearnerStepList(steps: readonly Step[], policy: Who
 export function withholdWholeLearnerSteps(lesson: Lesson, policy: WholeLearnerServePolicy): Lesson {
   return { ...lesson, steps: withholdWholeLearnerStepList(lesson.steps, policy) };
 }
+
+export async function withholdWholeLearnerStepResolved(
+  db: any,
+  step: Step,
+  policy: WholeLearnerServePolicy,
+  context?: Omit<WholeLearnerScopeCheckContext, "gradeBand" | "topic">,
+): Promise<Step> {
+  if (await wholeLearnerBankedStepGate(db, step, policy, context)) {
+    return withheldPlaceholderStep(step);
+  }
+  return stampServedWholeLearnerStep(step, policy);
+}
+
+export async function withholdWholeLearnerStepListResolved(
+  db: any,
+  steps: readonly Step[],
+  policy: WholeLearnerServePolicy,
+  context?: Omit<WholeLearnerScopeCheckContext, "gradeBand" | "topic">,
+): Promise<Step[]> {
+  const out: Step[] = [];
+  for (const step of steps) {
+    out.push(await withholdWholeLearnerStepResolved(db, step, policy, context));
+  }
+  return out;
+}
+
+export async function withholdWholeLearnerStepsResolved(
+  db: any,
+  lesson: Lesson,
+  policy: WholeLearnerServePolicy,
+  context?: Omit<WholeLearnerScopeCheckContext, "gradeBand" | "topic">,
+): Promise<Lesson> {
+  return {
+    ...lesson,
+    steps: await withholdWholeLearnerStepListResolved(db, lesson.steps, policy, context),
+  };
+}
+

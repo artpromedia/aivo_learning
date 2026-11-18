@@ -84,3 +84,91 @@ export function pickWhyLessonSentence(session: {
 export function isPreSymbolic(functioningLevel: string | null | undefined): boolean {
   return /pre[_-]?symbolic/i.test(functioningLevel ?? "");
 }
+
+/* ------------------ WhyLessonPanel parity helpers (Slice 1) ----------------- */
+
+export const KNOWN_DEGRADATION_REASONS = [
+  "learner_not_found",
+  "no_authoritative_curriculum_source",
+  "no_catalogue_units_for_grade",
+  "no_next_grade_catalogue_units",
+  "resolver_unavailable",
+  "feature_disabled",
+] as const;
+
+export type KnownDegradationReason = (typeof KNOWN_DEGRADATION_REASONS)[number];
+
+export function degradationReasonKey(reason: string | null | undefined): string {
+  if (!reason) return "generic";
+  return (KNOWN_DEGRADATION_REASONS as readonly string[]).includes(reason) ? reason : "generic";
+}
+
+export type FreshnessBucket =
+  | { kind: "today" }
+  | { kind: "days"; days: number }
+  | { kind: "staleDays"; days: number };
+
+export function freshnessBucket(checkedAt: string | null | undefined, now: Date = new Date()): FreshnessBucket | null {
+  if (!checkedAt) return null;
+  const at = new Date(checkedAt);
+  if (Number.isNaN(at.getTime())) return null;
+  const ms = now.getTime() - at.getTime();
+  if (ms < 0) return { kind: "today" };
+  const days = Math.floor(ms / 86_400_000);
+  if (days < 1) return { kind: "today" };
+  if (days < 7) return { kind: "days", days };
+  return { kind: "staleDays", days };
+}
+
+export const WHY_LESSON_PROVIDER_NAMES: Record<string, string> = {
+  google_classroom: "Google Classroom",
+  canvas_lms: "Canvas",
+  schoology: "Schoology",
+};
+
+const LEARNER_SOURCE_KEYS: Record<string, string> = {
+  teacher_uploaded_plan: "schoolPlan",
+  school_curriculum: "schoolPlan",
+  district_curriculum: "schoolPlan",
+  jurisdictional_curriculum: "standards",
+  homeschool_framework: "homeschool",
+  grade_level_fallback: "gradeLevel",
+  holiday_plan: "holidayPlan",
+  summer_bridge: "summerBridge",
+};
+
+export interface LearnerSourceProvenanceModel {
+  sourceKey:
+    | { kind: "gradeLevelWithGrade"; grade: string }
+    | { kind: "simple"; key: string };
+  freshness: FreshnessBucket | null;
+  stale: boolean;
+}
+
+export function resolveLearnerSourceProvenance(input: {
+  source: string | null | undefined;
+  checkedAt?: string | null;
+  degradationReason?: string | null;
+  gradeBand?: string | null;
+  now?: Date;
+}): LearnerSourceProvenanceModel | null {
+  const { source, checkedAt, degradationReason, gradeBand, now } = input;
+  const trimmedGrade = typeof gradeBand === "string" && gradeBand.trim() ? gradeBand.trim() : null;
+  let sourceKey: LearnerSourceProvenanceModel["sourceKey"] | null = null;
+  if (degradationReason === "no_authoritative_curriculum_source" || source === "grade_level_fallback") {
+    sourceKey = trimmedGrade
+      ? { kind: "gradeLevelWithGrade", grade: trimmedGrade }
+      : { kind: "simple", key: "gradeLevel" };
+  } else {
+    const mapped = source ? LEARNER_SOURCE_KEYS[source] : null;
+    if (mapped) sourceKey = { kind: "simple", key: mapped };
+  }
+  if (!sourceKey) return null;
+  const freshness = freshnessBucket(checkedAt ?? null, now);
+  return {
+    sourceKey,
+    freshness,
+    stale: freshness?.kind === "staleDays",
+  };
+}
+

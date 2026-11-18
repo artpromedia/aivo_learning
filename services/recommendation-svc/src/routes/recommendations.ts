@@ -355,9 +355,11 @@ export function registerRecommendationRoutes(
       // sweep never registered → off; DB → the deterministic monitor runs;
       // the agent flag upgrades the label to model-assisted.
       if (!db) return { findings: [], monitoring: "off" };
-      const { monitorAgentMode } = await import("../services/monitor-agent.js");
-      const monitoring = monitorAgentMode() !== "off" ? "model" : "deterministic";
-      const { mainBrainFindings } = await import("@aivo/db");
+      const {
+        resolveEffectiveMonitoringDisclosure,
+        sanitizeAgentAnnotation,
+      } = await import("../services/monitor-agent.js");
+      const { learners, mainBrainFindings } = await import("@aivo/db");
       const { and, desc, eq } = await import("drizzle-orm");
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const dbAny = db as any;
@@ -374,6 +376,30 @@ export function registerRecommendationRoutes(
         )
         .orderBy(desc(mainBrainFindings.createdAt))
         .limit(max);
+      let learnerTenantId: string | null =
+        typeof rows?.[0]?.tenantId === "string"
+          ? rows[0].tenantId
+          : request.enterpriseContext?.tenant?.tenantId ?? null;
+      if (!learnerTenantId) {
+        try {
+          const [lrn] = await dbAny
+            .select({ tenantId: learners.tenantId })
+            .from(learners)
+            .where(eq(learners.id, request.params.learnerId))
+            .limit(1);
+          learnerTenantId = lrn?.tenantId ?? null;
+        } catch {
+          learnerTenantId = null;
+        }
+      }
+      const disclosure = await resolveEffectiveMonitoringDisclosure(dbAny, learnerTenantId);
+      const hasValidAgentAnnotation = rows.some((f: Record<string, unknown>) =>
+        Boolean(
+          sanitizeAgentAnnotation(((f.explanation ?? {}) as Record<string, unknown>).agentAnnotation),
+        ),
+      );
+      const monitoring =
+        disclosure.monitoring === "model" && hasValidAgentAnnotation ? "model" : "deterministic";
       const audienceKey =
         scope.relationship === "teacher" ||
         scope.relationship === "school_admin" ||
@@ -387,7 +413,29 @@ export function registerRecommendationRoutes(
       const fullTrend = scope.relationship !== "caregiver" && scope.relationship !== "self";
       return {
         findings: rows.map((f: Record<string, unknown>) => {
-          const explanation = (f.explanation ?? {}) as Record<string, string>;
+          const explanation = (f.explanation ?? {}) as Record<string, unknown>;
+          const rawAnnotation =
+            monitoring === "model" && scope.relationship !== "self"
+              ? sanitizeAgentAnnotation(explanation.agentAnnotation)
+              : null;
+          const audienceAllowed =
+            !rawAnnotation?.requiredAudience ||
+            rawAnnotation.requiredAudience.length === 0 ||
+            rawAnnotation.requiredAudience.includes(audienceKey) ||
+            (scope.relationship === "school_admin" &&
+              rawAnnotation.requiredAudience.includes("school_admin"));
+          const agentAnnotation =
+            rawAnnotation && audienceAllowed
+              ? {
+                  findingType: rawAnnotation.findingType,
+                  explanation: rawAnnotation.explanation,
+                  conflicts: rawAnnotation.conflicts,
+                  possibleContributingFactors: rawAnnotation.possibleContributingFactors,
+                  proposedAction: rawAnnotation.proposedAction,
+                  modelVersion: rawAnnotation.modelVersion,
+                  promptVersion: rawAnnotation.promptVersion,
+                }
+              : undefined;
           return {
             id: f.id,
             findingType: f.findingType,
@@ -398,7 +446,12 @@ export function registerRecommendationRoutes(
             confidence: f.confidence,
             evidenceSufficiency: f.evidenceSufficiency,
             explanation:
-              explanation[audienceKey] ?? explanation.parent ?? "",
+              typeof explanation[audienceKey] === "string"
+                ? explanation[audienceKey]
+                : typeof explanation.parent === "string"
+                  ? explanation.parent
+                  : "",
+            ...(agentAnnotation ? { agentAnnotation } : {}),
             ...(fullTrend ? { trend: f.trend } : {}),
             windowStart: f.windowStart,
             windowEnd: f.windowEnd,

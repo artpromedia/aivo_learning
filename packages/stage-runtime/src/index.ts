@@ -45,10 +45,17 @@ export {
 } from "./voice-selection.js";
 export {
   useSpeechInput,
+  HOMEWORK_SPEECH_CAPTURE_BUILD,
   type SpeechInputStatus,
   type SpeechInputError,
   type SpeechInputApi,
   type UseSpeechInputOptions,
 } from "./useSpeechInput.js";
+export {
+  STAGE_CAPTURE_CLIENT_BUILD,
+  HOMEWORK_CAPTURE_CLIENT_BUILD,
+  DEFAULT_APPROVED_STAGE_CAPTURE_BUILDS,
+  isCaptureClientBuildApproved,
+} from "./learner/speech.js";
 export { matchVoiceAnswer, normalizeAnswer, type MatchResult } from "./voiceMatch.js";
 export { VOICE_MATCH_LOCALE_DATA, type VoiceMatchLocaleData } from "./voiceMatch-locales.js";

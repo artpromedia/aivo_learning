@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
+import { resolveParentLearnerAccess } from "@/server/services/family/access";
+import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
 import { EmptyState } from "@/components/states/EmptyState";
+import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { HolidayPlanClient } from "@/components/parent/holiday/HolidayPlanClient";
 
 /**
@@ -19,15 +21,30 @@ export default async function HolidayPlanPage({
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { learnerId } = await params;
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  if (!flags.holidayPlans) {
+  const access = await resolveParentLearnerAccess(user, learnerId);
+  if (!access.allowed) {
+    const tProfile = await getTranslations("parent.learnerProfile");
+    return (
+      <div className="mx-auto max-w-md py-10">
+        <PermissionDenied actionLabel={tProfile("back")} actionHref="/parent/home" />
+      </div>
+    );
+  }
+  const rawTenantId =
+    (access.learner as { tenantId?: string | null } | null)?.tenantId || user.tenantId;
+  const tenantId = rawTenantId && rawTenantId !== "tenant-demo" ? rawTenantId : null;
+  const holidayPlansEnabled = await isWebTenantFlagEnabled(tenantId, "holidayPlans");
+  if (!holidayPlansEnabled) {
     const t = await getTranslations("parent.holiday");
     return <EmptyState title={t("disabledTitle")} body={t("disabledBody")} variant="feature" />;
   }
+  const planningEnabled = await isWebTenantFlagEnabled(tenantId, "planningAssistant");
+  const holidayAssistantEnabled =
+    planningEnabled && (await isWebTenantFlagEnabled(tenantId, "holidayLearningAssistant"));
   return (
     <HolidayPlanClient
       learnerId={learnerId}
-      assistantEnabled={Boolean(flags.planningAssistant && flags.holidayLearningAssistant)}
+      assistantEnabled={Boolean(holidayAssistantEnabled)}
     />
   );
 }

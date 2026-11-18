@@ -120,6 +120,16 @@ export const GOVERNANCE_OWNERS: readonly GovernanceOwner[] = [
       "/__governance/erase": "/internal/speech-buddy/transcripts/delete",
     },
   },
+  {
+    // Stage assessed speech attempts (data class `speech_eval_attempts`, see
+    // services/catalog-store.ts). Raw audio is zero-retention; speech-eval-svc
+    // exports and purges persisted attempt metadata/transcripts/scores via
+    // `/__governance/export` and `/__governance/erase` (and on withdrawal).
+    name: "speech-eval-svc",
+    envVar: "SPEECH_EVAL_SVC_URL",
+    devPort: 3080,
+    dataClasses: ["speech_eval_attempts"],
+  },
 ];
 
 /** Every data-owner name the fan-out must reach for a complete DSAR. */
@@ -301,3 +311,29 @@ export const httpGovernanceFetch: GovernanceFetch = async (subscriber, path, bod
     };
   }
 };
+
+/**
+ * Dispatch an immediate `speech_eval_attempts` erase to `speech-eval-svc` when
+ * `speech_capture` consent is withdrawn (complementing the direct DB delete in
+ * PostgresConsentStore.revoke). Uses `fetchImpl` in tests or `httpGovernanceFetch`
+ * when `SPEECH_EVAL_SVC_URL` is configured.
+ */
+export async function purgeSpeechEvalSubscriberOnWithdrawal(
+  ctx: { subjectId: string; subjectType?: string; tenantId?: string | null },
+  opts: { fetchImpl?: GovernanceFetch; baseUrl?: string } = {},
+): Promise<SubscriberResult | null> {
+  const configuredUrl = opts.baseUrl ?? process.env.SPEECH_EVAL_SVC_URL;
+  if (!configuredUrl && !opts.fetchImpl) return null;
+  const sub: Subscriber = {
+    name: "speech-eval-svc",
+    baseUrl: configuredUrl || "http://localhost:3080",
+  };
+  const dispatch = opts.fetchImpl ?? httpGovernanceFetch;
+  return dispatch(sub, "/__governance/erase", {
+    subjectId: ctx.subjectId,
+    subjectType: ctx.subjectType ?? "learner",
+    tenantId: ctx.tenantId ?? null,
+    dsarId: null,
+    reason: "consent_withdrawn",
+  });
+}

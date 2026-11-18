@@ -50,7 +50,7 @@ import {
   UUID_RE,
   callerOf,
   emitExperienceEvent,
-  experienceEnabled,
+  experienceEnabledForTenant,
   featureDisabled,
   isUniqueViolation,
   refuse,
@@ -497,7 +497,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
   app.post("/api/learning/classes/:classroomId/groups", async (req: Req, reply) => {
     const scope = await requireClassTeacherAccess(db, req, reply, req.params.classroomId);
     if (!scope) return;
-    if (!experienceEnabled(FLAG)) return featureDisabled(reply, "classroom");
+    if (!(await experienceEnabledForTenant(db, req, FLAG, { tenantId: scope.classroom.tenantId }))) return featureDisabled(reply, "classroom");
     const body = (req.body ?? {}) as { clientRequestId?: string; objectiveRef?: string; displayName?: string; learnerIds?: string[] };
     if (!CLIENT_KEY_RE.test(String(body.clientRequestId ?? ""))) return refuse(reply, 400, "invalid_client_request_id", "clientRequestId required");
     const objectiveRef = String(body.objectiveRef ?? "").trim().slice(0, 160);
@@ -613,7 +613,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     try {
       const scope = await requireClassTeacherAccess(db, req, reply, req.params.classroomId);
       if (!scope) return;
-      if (!experienceEnabled(FLAG)) return featureDisabled(reply, "classroom");
+      if (!(await experienceEnabledForTenant(db, req, FLAG, { tenantId: scope.classroom.tenantId }))) return featureDisabled(reply, "classroom");
       const body = (req.body ?? {}) as { clientRequestId?: string; assignmentId?: string };
       if (!CLIENT_KEY_RE.test(String(body.clientRequestId ?? ""))) return refuse(reply, 400, "invalid_client_request_id", "clientRequestId required");
       if (!UUID_RE.test(String(body.assignmentId ?? ""))) return refuse(reply, 400, "invalid_assignment_id", "assignmentId must be a uuid");
@@ -741,7 +741,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
   app.post("/api/learning/classroom-sessions/:sessionId/join", async (req: Req, reply) => {
     const done = timeRoute("classroom", "join");
     try {
-      if (!experienceEnabled(FLAG)) return featureDisabled(reply, "classroom");
+      if (!(await experienceEnabledForTenant(db, req, FLAG))) return featureDisabled(reply, "classroom");
       const scope = await learnerScope(db, req, reply, req.params.sessionId, { createIfMissing: true });
       if (!scope) return;
       if (scope.session.status !== "live")
@@ -996,7 +996,7 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
       if (!CLIENT_KEY_RE.test(String(body.clientCommandId ?? ""))) return refuse(reply, 400, "invalid_client_command_id", "clientCommandId required");
       const kind = body.kind as ClassroomCommandKind;
       if (!(CLASSROOM_COMMAND_KINDS as readonly string[]).includes(kind)) return refuse(reply, 400, "invalid_command", "unknown command kind");
-      if (kind !== "end_session" && !experienceEnabled(FLAG)) return featureDisabled(reply, "classroom");
+      if (kind !== "end_session" && !(await experienceEnabledForTenant(db, req, FLAG, { tenantId: pre.classroom.tenantId }))) return featureDisabled(reply, "classroom");
       const targetKind =
         kind === "start_group_instruction" || kind === "end_group_instruction" ? "group" : kind === "stop_learner" || kind === "resume_learner" ? "learner" : "all";
       if (body.targetKind !== undefined && body.targetKind !== targetKind) return refuse(reply, 400, "invalid_target", `${kind} targets ${targetKind}`);

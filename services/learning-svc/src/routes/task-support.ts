@@ -35,7 +35,7 @@ import {
 } from "@aivo/lesson-shell";
 import { extractAuth } from "../lib/tenant.js";
 import { requireLearnerRelationshipAccess } from "../lib/learning-experience.js";
-import { contentFactsFor, taskSupportBindingEnabled } from "../services/task-support/runtime.js";
+import { contentFactsFor, taskSupportBindingEnabledForTenant } from "../services/task-support/runtime.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 const GRADE_BANDS = new Set(["K-2", "3-5", "6-8", "9-12"]);
@@ -54,21 +54,22 @@ export function registerTaskSupportRoutes(app: FastifyInstance, db: any): void {
     if (q.method && !(COMPOSITION_METHODS as readonly string[]).includes(q.method)) {
       return reply.code(400).send({ error: "unknown_method", allowed: COMPOSITION_METHODS });
     }
-    const bindingEnabled = taskSupportBindingEnabled();
+    const bindingEnabled = await taskSupportBindingEnabledForTenant(db, auth.tenantId);
     const subjects = q.subject ? [q.subject] : [...SUBJECT_IDS];
     const rows = [];
     for (const subject of subjects) {
       const policy = SUBJECT_TASK_SUPPORT_POLICIES[subject as keyof typeof SUBJECT_TASK_SUPPORT_POLICIES];
       const families = [];
       for (const family of TASK_FAMILIES) {
+        const method = (q.method as CompositionMethod | undefined) ?? null;
         const content = policy.explicitInstruction.includes(family)
-          ? await contentFactsFor(db, { subject, family, gradeBand: q.gradeBand ?? null, targetLanguage: q.targetLanguage ?? null })
-          : { approved: 0, inReview: 0, methods: [] as CompositionMethod[] };
+          ? await contentFactsFor(db, { subject, family, gradeBand: q.gradeBand ?? null, targetLanguage: q.targetLanguage ?? null, method })
+          : { approved: 0, inReview: 0, scoredApproved: 0, methods: [] as CompositionMethod[] };
         const resolution = resolveTaskSupportCapability({
           subject,
           family,
           targetLanguage: q.targetLanguage ?? null,
-          method: (q.method as CompositionMethod | undefined) ?? null,
+          method,
           content,
           bindingEnabled,
         });

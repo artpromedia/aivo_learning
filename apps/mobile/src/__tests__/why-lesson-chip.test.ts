@@ -4,9 +4,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import {
+  degradationReasonKey,
+  freshnessBucket,
   isPreSymbolic,
   learnerSafeUnit,
   pickWhyLessonSentence,
+  resolveLearnerSourceProvenance,
 } from "../lib/whyLessonChip.ts";
 
 /**
@@ -139,3 +142,54 @@ test("(d) the native chip reads the real session + decision and hides itself hon
 test("(d) TutorStage mounts the chip only with a real session id + authenticated learner", () => {
   assert.match(stageSrc, /session\.sessionId && learnerId \? \(\s*<WhyLessonChip sessionId=\{session\.sessionId\} learnerId=\{learnerId\} objectiveRole=\{goalObjectiveRole\(session\.lessonGoal\)\} \/>/);
 });
+
+test("(e) WhyLessonSheet parity: degraded.reason, checkedAt freshness, assignmentContext, offline banner, and SourceProvenance", () => {
+  assert.equal(degradationReasonKey("no_authoritative_curriculum_source"), "no_authoritative_curriculum_source");
+  assert.equal(degradationReasonKey("resolver_unavailable"), "resolver_unavailable");
+  assert.equal(degradationReasonKey("unknown_future_code"), "generic");
+  assert.equal(degradationReasonKey(null), "generic");
+
+  const now = new Date("2026-10-20T12:00:00.000Z");
+  assert.deepEqual(freshnessBucket("2026-10-20T08:00:00.000Z", now), { kind: "today" });
+  assert.deepEqual(freshnessBucket("2026-10-17T08:00:00.000Z", now), { kind: "days", days: 3 });
+  assert.deepEqual(freshnessBucket("2026-10-10T08:00:00.000Z", now), { kind: "staleDays", days: 10 });
+  assert.equal(freshnessBucket(null, now), null);
+
+  assert.deepEqual(
+    resolveLearnerSourceProvenance({
+      source: "school_curriculum",
+      checkedAt: "2026-10-10T08:00:00.000Z",
+      now,
+    }),
+    {
+      sourceKey: { kind: "simple", key: "schoolPlan" },
+      freshness: { kind: "staleDays", days: 10 },
+      stale: true,
+    },
+  );
+  assert.deepEqual(
+    resolveLearnerSourceProvenance({
+      source: "grade_level_fallback",
+      gradeBand: "5",
+      checkedAt: "2026-10-20T08:00:00.000Z",
+      now,
+    }),
+    {
+      sourceKey: { kind: "gradeLevelWithGrade", grade: "5" },
+      freshness: { kind: "today" },
+      stale: false,
+    },
+  );
+  assert.equal(resolveLearnerSourceProvenance({ source: "unrecognized_source" }), null);
+
+  // Native WhyLessonSheet renders typed degraded.reason, stale checkedAt, offline banner, assignmentContext, and SourceProvenanceNative
+  assert.match(nativeChipSrc, /degradationReasonKey\(degraded\.reason\)/);
+  assert.match(nativeChipSrc, /degraded\.\$\{reasonKey\}\.title/);
+  assert.match(nativeChipSrc, /staleTitle/);
+  assert.match(nativeChipSrc, /offlineTitle/);
+  assert.match(nativeChipSrc, /descriptor\.assignmentContext/);
+  assert.match(nativeChipSrc, /assignment\.due/);
+  assert.match(nativeChipSrc, /assignment\.note/);
+  assert.match(nativeChipSrc, /SourceProvenanceNative/);
+});
+

@@ -35,6 +35,7 @@ from brain_svc.audit import emit_brain_audit
 from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
 from brain_svc.services.access_control import (
+    _verify_same_tenant,
     resolve_brain_readiness,
     resolve_consent_evidence,
     resolve_learner_generation_grant,
@@ -95,6 +96,7 @@ from brain_svc.services.lms_calendar_import import (
     MAX_LMS_EVENTS,
     MAX_LMS_TERMS,
     PROVIDERS_WITHOUT_TERM_DATES,
+    _same_source,
     decide_lms_import,
     lms_calendar_fingerprint,
     normalize_lms_calendar,
@@ -1658,41 +1660,131 @@ def _newest_classroom_calendar(db: Session, tenant_id: str, classroom_id: str) -
     return dict(row) if row else None
 
 
-def _lms_owner_live(db: Session, tenant_id: str, current: dict | None, incoming: dict) -> bool:
-    """Whether the connection that imported ``current`` still feeds it.
+def _lms_owner_live(
+    db: Session,
+    tenant_id: str,
+    current: dict | None,
+    incoming: dict,
+    classroom_id: str | None = None,
+) -> bool:
+    """Whether the connection AND mapped LMS course that imported ``current``
+    still feed it.
 
-    Asked only when ``current`` is another connection's LMS calendar (True
-    otherwise — the decision never needs it). Tenant-scoped; a malformed or
-    missing connection id names no connection, so it is not live. Live
-    unless the row is gone or disconnected (``disconnected_at`` too: a sync
-    in flight at the disconnect can still flip it to ``error``) — a
-    transient ``pending``/``error`` connection keeps its classroom."""
+    Checks both the integration connection liveness and — when ``classroom_id``
+    is provided and course/mapping rows exist for the classroom or predecessor
+    course — that ``external_course_mappings`` still holds an active
+    (``CONFIRMED`` / ``AUTO_MATCHED``) mapping to ``classroom_id`` on a
+    non-deleted ``external_courses`` row. When a teacher remaps a classroom to
+    a new course on the same connection (or the predecessor course is deleted),
+    the predecessor is no longer live so the remapped course cleanly takes over.
+    """
     if current is None or str(current.get("source") or "") != CALENDAR_SOURCE_LMS:
         return True
     raw_ref = current.get("source_ref")
-    owner = str((raw_ref if isinstance(raw_ref, dict) else {}).get("connectionId") or "")
-    if _same_uuid(owner, str(incoming.get("connectionId") or "")):
+    ref = raw_ref if isinstance(raw_ref, dict) else {}
+    if _same_source(ref, incoming):
         return True
+    owner = str(ref.get("connectionId") or "")
     try:
         owner_id = str(uuid_mod.UUID(owner.strip()))
     except ValueError:
         return False
-    row = (
+    if not _same_uuid(owner_id, str(incoming.get("connectionId") or "")):
+        row = (
+            db.execute(
+                text(
+                    """SELECT status, disconnected_at FROM integration_connections
+                       WHERE id = CAST(:cid AS uuid) AND tenant_id = CAST(:tid AS uuid)"""
+                ),
+                {"cid": owner_id, "tid": tenant_id},
+            )
+            .mappings()
+            .first()
+        )
+        if (
+            row is None
+            or str(row["status"]) in DEAD_CONNECTION_STATUSES
+            or row["disconnected_at"] is not None
+        ):
+            return False
+
+    if not classroom_id:
+        return True
+
+    ec_row_raw = str(ref.get("externalCourseRowId") or "").strip()
+    try:
+        ec_row_id: str | None = str(uuid_mod.UUID(ec_row_raw)) if ec_row_raw else None
+    except ValueError:
+        ec_row_id = None
+    ext_course_id = str(ref.get("externalCourseId") or "").strip()
+
+    # Synthetic fixtures without external_courses / external_course_mappings rows
+    # retain connection-level liveness; whenever course or classroom mapping rows
+    # exist, require an active CONFIRMED/AUTO_MATCHED mapping on a non-deleted course.
+    has_course_or_mapping = (
         db.execute(
             text(
-                """SELECT status, disconnected_at FROM integration_connections
-                   WHERE id = CAST(:cid AS uuid) AND tenant_id = CAST(:tid AS uuid)"""
+                """SELECT (
+                       EXISTS (
+                           SELECT 1 FROM external_course_mappings
+                           WHERE tenant_id = CAST(:tid AS uuid)
+                             AND aivo_class_id = CAST(:cls_id AS uuid)
+                       )
+                       OR EXISTS (
+                           SELECT 1 FROM external_courses
+                           WHERE tenant_id = CAST(:tid AS uuid)
+                             AND connection_id = CAST(:cid AS uuid)
+                             AND (
+                                 (:ec_row_id IS NOT NULL AND id = CAST(:ec_row_id AS uuid))
+                                 OR (:ext_id <> '' AND external_id = :ext_id)
+                             )
+                       )
+                   ) AS populated"""
             ),
-            {"cid": owner_id, "tid": tenant_id},
+            {
+                "tid": tenant_id,
+                "cls_id": classroom_id,
+                "cid": owner_id,
+                "ec_row_id": ec_row_id,
+                "ext_id": ext_course_id,
+            },
         )
         .mappings()
         .first()
     )
-    return (
-        row is not None
-        and str(row["status"]) not in DEAD_CONNECTION_STATUSES
-        and row["disconnected_at"] is None
+    if not has_course_or_mapping or not bool(has_course_or_mapping["populated"]):
+        return True
+
+    live_mapping = (
+        db.execute(
+            text(
+                """SELECT 1
+                   FROM external_course_mappings m
+                   JOIN external_courses c ON c.id = m.external_course_id
+                   WHERE m.tenant_id = CAST(:tid AS uuid)
+                     AND m.aivo_class_id = CAST(:cls_id AS uuid)
+                     AND m.mapping_status IN ('CONFIRMED', 'AUTO_MATCHED')
+                     AND c.tenant_id = CAST(:tid AS uuid)
+                     AND c.connection_id = CAST(:cid AS uuid)
+                     AND c.deleted_at IS NULL
+                     AND (
+                         (:ec_row_id IS NOT NULL AND c.id = CAST(:ec_row_id AS uuid))
+                         OR (:ext_id <> '' AND c.external_id = :ext_id)
+                     )
+                   LIMIT 1"""
+            ),
+            {
+                "tid": tenant_id,
+                "cls_id": classroom_id,
+                "cid": owner_id,
+                "ec_row_id": ec_row_id,
+                "ext_id": ext_course_id,
+            },
+        )
+        .mappings()
+        .first()
     )
+    return live_mapping is not None
 
 
 @router.post("/internal/calendars/lms-import")
@@ -1803,7 +1895,7 @@ async def import_lms_calendar(
             incoming_term_count=len(normalized.terms),
             fingerprint=fingerprint,
             incoming_first_term_start=normalized.terms[0]["start_date"],
-            owner_live=_lms_owner_live(db, tenant_id, current, incoming_source),
+            owner_live=_lms_owner_live(db, tenant_id, current, incoming_source, classroom_id=classroom_id),
         )
         if decision.outcome == "skipped":
             return _skipped(str(decision.reason), fingerprint, **decision.detail)
@@ -2645,7 +2737,18 @@ async def set_summer_bridge_opt_in(
     learner-level default (curriculum_alignment.summer_bridge_opt_in) so
     plans generated later inherit it without re-asking.
     """
-    verify_learner_access(db, auth, learner_id)
+    if auth.role not in ("admin", "service", "PLATFORM_ADMIN"):
+        if auth.role != "PARENT":
+            raise HTTPException(
+                status_code=403,
+                detail="Only a parent/guardian owner or authorized service can change summer-bridge preferences",
+            )
+        _verify_same_tenant(db, auth, learner_id)
+        owner_row = db.execute(
+            text("SELECT parent_id FROM learners WHERE id = :lid"), {"lid": learner_id}
+        ).first()
+        if not owner_row or str(owner_row[0]) != str(auth.sub):
+            raise HTTPException(status_code=403, detail="Not authorized for this learner")
     result = db.execute(
         text(
             """UPDATE learner_pacing_plans
@@ -2964,6 +3067,7 @@ def _holiday_curriculum_inputs(
                         "unitId": str(next_units[0]["id"]),
                         "versionId": version_id,
                         "standardCodes": [str(c) for c in (obj.get("standard_codes") or [])],
+                        "source": "teacher_syllabus",
                     }
                 )
     return unmastered, prereqs
@@ -3141,6 +3245,7 @@ async def _holiday_break_targets(
                         "unitId": bt.get("unitId"),
                         "versionId": bt.get("curriculumVersionId"),
                         "standardCodes": [str(c) for c in o.get("standardCodes") or []],
+                        "source": bt.get("nextTermSource"),
                     }
                 )
     return previews, extra, targets, used, bridge

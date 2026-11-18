@@ -19,14 +19,34 @@ export interface StageCaptureState {
 }
 const IDLE: StageCaptureState = { status: "idle", stage: null, captureId: null, policy: null, reason: null, commandId: null, receipt: null, transcript: null, announcement: null };
 
-/** Fail-closed capture policy: org flag, per-learner speech_capture consent, connectivity, served modality, engine and advertised service languages. */
+export const STAGE_CAPTURE_CLIENT_BUILD = "web-stage@1" as const;
+export const HOMEWORK_CAPTURE_CLIENT_BUILD = "web-homework@1" as const;
+export const DEFAULT_APPROVED_STAGE_CAPTURE_BUILDS = Object.freeze([
+  STAGE_CAPTURE_CLIENT_BUILD,
+  HOMEWORK_CAPTURE_CLIENT_BUILD,
+  "mobile-stage@1",
+] as const);
+
+export function isCaptureClientBuildApproved(
+  captureBuild: unknown,
+  approvedBuilds: readonly string[] = DEFAULT_APPROVED_STAGE_CAPTURE_BUILDS,
+): boolean {
+  if (typeof captureBuild !== "string") return false;
+  const trimmed = captureBuild.trim();
+  return trimmed.length > 0 && trimmed.length <= 128 && approvedBuilds.includes(trimmed);
+}
+
+/** Fail-closed capture policy: org flag, per-learner speech_capture consent, approved client build, connectivity, served modality, engine and advertised service languages. */
 export function resolveCapturePolicy(facts: {
   organizationEnabled: boolean; consented: boolean; online: boolean; engineSupported: boolean;
   workspace: Workspace | null; servedLocale: string; serviceLocales: readonly string[] | null;
   purpose: CapturePurpose; policyVersion: string | null;
+  approvedCaptureBuild?: boolean; captureBuild?: string | null;
 }): CapturePolicy {
   const disabled = (reason: Extract<CapturePolicy, { kind: "disabled" }>["reason"]): CapturePolicy => ({ kind: "disabled", reason });
   if (!facts.organizationEnabled || !facts.consented) return disabled("no-consent");
+  if (facts.approvedCaptureBuild === false) return disabled("unsupported");
+  if (facts.captureBuild !== undefined && !isCaptureClientBuildApproved(facts.captureBuild)) return disabled("unsupported");
   if (facts.workspace?.kind === "speech" && facts.workspace.audioPolicy === "alternative-required") return disabled("construct");
   if (facts.purpose === "assessed-speech" && facts.workspace?.kind !== "speech") return disabled("construct");
   if (!facts.online) return disabled("offline");

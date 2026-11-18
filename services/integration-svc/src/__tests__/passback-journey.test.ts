@@ -99,6 +99,9 @@ interface World {
   learnerUserId: string;
   classroomId: string;
   platformId: string;
+  deploymentRowId: string;
+  contextRowId: string;
+  resourceLinkId: string;
   issuer: string;
   host: string;
   lineitemUrl: string;
@@ -107,11 +110,17 @@ interface World {
   learnerEmail: string;
 }
 
-async function seedWorld(opts: { linkLearner?: boolean } = {}): Promise<World> {
+async function seedWorld(opts: { linkLearner?: boolean; consent?: boolean } = {}): Promise<World> {
   const r = randomUUID().slice(0, 8);
   const tenantId = randomUUID();
   runTenants.push(tenantId);
   await db.insert(S.tenants).values({ id: tenantId, name: `IX04 District ${r}`, type: "B2B_DISTRICT" });
+  if (opts.consent !== false) {
+    await db
+      .insert(S.tenantStudentDataConsent)
+      .values({ tenantId, basis: "ferpa_school_official" })
+      .onConflictDoNothing();
+  }
   const mkUser = async (role: string, name: string, email: string) => {
     const [u] = await db.insert(S.users).values({ tenantId, name, role, email, emailVerified: true }).returning();
     return u;
@@ -146,6 +155,31 @@ async function seedWorld(opts: { linkLearner?: boolean } = {}): Promise<World> {
       authLoginUrl: `${issuer}/auth`,
     })
     .returning();
+  const [deployment] = await db
+    .insert(S.ltiDeployments)
+    .values({
+      platformId: platform.id,
+      deploymentId: `deploy-${r}`,
+      registered: true,
+      label: "Active district deployment",
+    })
+    .returning();
+  const [ltiCtx] = await db
+    .insert(S.ltiContexts)
+    .values({
+      deploymentId: deployment.id,
+      ltiContextId: "context-1",
+      title: `Class ${r}`,
+    })
+    .returning();
+  const [resourceLink] = await db
+    .insert(S.ltiResourceLinks)
+    .values({
+      contextId: ltiCtx.id,
+      resourceLinkId: `rl-${r}`,
+      title: "Fractions practice",
+    })
+    .returning();
   const platformSub = `platform-sub-${r}`;
   if (opts.linkLearner !== false) {
     await db.insert(S.lmsUserLinks).values({
@@ -160,7 +194,7 @@ async function seedWorld(opts: { linkLearner?: boolean } = {}): Promise<World> {
     });
   }
   // The stub platform: client-credentials token + scores container.
-  responders.push((c) => (c.url === `${issuer}/token` ? { status: 200, json: { access_token: `ags-${r}` } } : undefined));
+  responders.push((c) => (c.url === `${issuer}/token` ? { status: 200, json: { access_token: `ags-${r}`, scope: "https://purl.imsglobal.org/spec/lti-ags/scope/score" } } : undefined));
   responders.push((c) => (c.url.startsWith(`${issuer}/api/lti/`) && c.url.includes("/scores") ? { status: 200, json: {} } : undefined));
   return {
     tenantId,
@@ -169,6 +203,9 @@ async function seedWorld(opts: { linkLearner?: boolean } = {}): Promise<World> {
     learnerUserId: learnerUser.id,
     classroomId: classroom.id,
     platformId: platform.id,
+    deploymentRowId: deployment.id,
+    contextRowId: ltiCtx.id,
+    resourceLinkId: resourceLink.id,
     issuer,
     host,
     lineitemUrl: `${issuer}/api/lti/courses/1/line_items/${r}?type_id=aivo`,
@@ -180,14 +217,47 @@ async function seedWorld(opts: { linkLearner?: boolean } = {}): Promise<World> {
 
 async function ltiAssignment(
   w: World,
-  over: { activityType?: string; activityId?: string; gradingMode?: string; scoreMaximum?: number; status?: string; lineitemUrl?: string } = {},
+  over: {
+    activityType?: string;
+    activityId?: string;
+    gradingMode?: string;
+    scoreMaximum?: number;
+    status?: string;
+    lineitemUrl?: string;
+    resourceLinkId?: string | null;
+  } = {},
 ) {
+  let effectiveResourceLinkId: string | null;
+  if (over.resourceLinkId !== undefined) {
+    effectiveResourceLinkId = over.resourceLinkId;
+  } else {
+    const { eq } = await import("drizzle-orm");
+    const existing = await db
+      .select({ id: S.lmsAssignments.id })
+      .from(S.lmsAssignments)
+      .where(eq(S.lmsAssignments.resourceLinkId, w.resourceLinkId))
+      .limit(1);
+    if (existing.length === 0) {
+      effectiveResourceLinkId = w.resourceLinkId;
+    } else {
+      const [extraLink] = await db
+        .insert(S.ltiResourceLinks)
+        .values({
+          contextId: w.contextRowId,
+          resourceLinkId: `rl-${randomUUID().slice(0, 8)}`,
+          title: "Fractions practice",
+        })
+        .returning();
+      effectiveResourceLinkId = extraLink.id;
+    }
+  }
   const [row] = await db
     .insert(S.lmsAssignments)
     .values({
       tenantId: w.tenantId,
       provider: "lti",
       platformId: w.platformId,
+      resourceLinkId: effectiveResourceLinkId,
       issuer: w.issuer,
       lineitemUrl: over.lineitemUrl ?? w.lineitemUrl,
       externalCourseId: "context-1",
@@ -263,6 +333,7 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     process.env.INTERNAL_SERVICE_TOKEN = TOKEN;
     process.env.AIVO_FEATURE_CLASSROOM_SYNC = "true";
     process.env.AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS = "true";
+    process.env.AIVO_FEATURE_LTI_13 = "true";
     S = await import("@aivo/db");
     const { initKeys } = await import("@aivo/security");
     await initKeys();
@@ -276,8 +347,10 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     const Fastify = (await import("fastify")).default;
     const { registerLmsEventRoutes } = await import("../routes/lms-events.js");
     const { registerLmsAssignmentRoutes } = await import("../routes/lms-assignments.js");
+    const { registerLtiOidcRoutes } = await import("../routes/lti.js");
     app = Fastify({ logger: false });
     registerLmsEventRoutes(app, db);
+    registerLtiOidcRoutes(app, db);
     registerLmsAssignmentRoutes(app, db, {
       fetchImpl: stubFetch,
       lookup,
@@ -285,9 +358,6 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       appUrl: "https://app.example.test",
     });
     await app.ready();
-    // Rows earlier, finished runs left pending/failed on this database must
-    // not ride along in the drains below. Only stale rows: a concurrently
-    // running suite's rows are never touched.
     await settleStaleAttempts(db, S);
   }, 120_000);
 
@@ -747,7 +817,7 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       // live district consent basis the passback links it (matched_by roster).
       const googleUserId = `g-user-${r}`;
       await db.insert(S.integrationRosterMappings).values({ connectionId: conn.id, externalId: googleUserId, externalType: "student", aivoId: w.learnerId, aivoType: "learner" });
-      await db.insert(S.tenantStudentDataConsent).values({ tenantId: w.tenantId, basis: "ferpa_school_official" });
+      await db.insert(S.tenantStudentDataConsent).values({ tenantId: w.tenantId, basis: "ferpa_school_official" }).onConflictDoNothing();
       responders.push((c) =>
         c.method === "GET" && c.url.startsWith(`https://classroom.googleapis.com/v1/courses/${courseId}/courseWork/cw-${r}/studentSubmissions?userId=`)
           ? { status: 200, json: { studentSubmissions: [{ id: `sub-${r}`, userId: googleUserId }] } }
@@ -782,7 +852,7 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     });
 
     it("Google Classroom: no live consent basis → no roster link, the attempt is skipped", async () => {
-      const w = await seedWorld();
+      const w = await seedWorld({ consent: false });
       const r = randomUUID().slice(0, 8);
       const conn = await connection(w, "google_classroom", {}, { accessToken: "t" });
       await db.insert(S.integrationRosterMappings).values({ connectionId: conn.id, externalId: `g-${r}`, externalType: "student", aivoId: w.learnerId, aivoType: "learner" });
@@ -984,6 +1054,247 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
       for (const x of canvasRows) expect(x).toMatchObject({ status: "pending", attempts: 0, nextAttemptAt: old });
       expect(calls.some((c) => c.url.startsWith(canvasOrigin))).toBe(false);
       expect(calls.some((c) => c.url.includes("/li/archived-hol"))).toBe(false);
+    });
+
+    it("blocks queued LTI passback when resourceLinkId is null, deployment is revoked, or kill switch is engaged", async () => {
+      const { eq } = await import("drizzle-orm");
+      await resetRunAttempts(runTenants);
+
+      // 1) resourceLinkId === null → dead as resource_link_missing, 0 outbound calls
+      const wMissingLink = await seedWorld();
+      const missingLinkAssignment = await ltiAssignment(wMissingLink, { resourceLinkId: null });
+      await postEvent(lessonEvent(wMissingLink));
+      await drain();
+      expect(scoreCalls(wMissingLink)).toHaveLength(0);
+      expect((await attemptsFor(wMissingLink.learnerId)).find((x: any) => x.assignmentId === missingLinkAssignment.id)).toMatchObject({
+        status: "dead",
+        lastError: "resource_link_missing",
+      });
+
+      // 2) queued before deployment revocation → skipped as deployment_inactive, 0 outbound calls
+      const wRevoked = await seedWorld();
+      const revokedAssignment = await ltiAssignment(wRevoked);
+      await postEvent(lessonEvent(wRevoked));
+      await db.update(S.ltiDeployments).set({ label: "revoked" }).where(eq(S.ltiDeployments.id, wRevoked.deploymentRowId));
+      await drain();
+      expect(scoreCalls(wRevoked)).toHaveLength(0);
+      expect((await attemptsFor(wRevoked.learnerId)).find((x: any) => x.assignmentId === revokedAssignment.id)).toMatchObject({
+        status: "dead",
+        lastError: "deployment_inactive",
+      });
+
+      // 3) queued before AIVO_KILL_LTI_13=true → untouched while killed, posts once kill switch clears
+      const wKill = await seedWorld();
+      const killAssignment = await ltiAssignment(wKill);
+      await postEvent(lessonEvent(wKill));
+      process.env.AIVO_KILL_LTI_13 = "true";
+      try {
+        const whileKilled = await drain();
+        expect(whileKilled.sent).toBe(0);
+        expect(scoreCalls(wKill)).toHaveLength(0);
+        expect((await attemptsFor(wKill.learnerId)).find((x: any) => x.assignmentId === killAssignment.id)).toMatchObject({
+          status: "pending",
+          attempts: 0,
+        });
+      } finally {
+        delete process.env.AIVO_KILL_LTI_13;
+      }
+      await drain();
+      expect(scoreCalls(wKill)).toHaveLength(1);
+      expect((await attemptsFor(wKill.learnerId)).find((x: any) => x.assignmentId === killAssignment.id)).toMatchObject({
+        status: "posted",
+      });
+    });
+
+    it("enforces syncMode=classwork_submissions and write scopes on Google Classroom assignment creation and passback", async () => {
+      await resetRunAttempts(runTenants);
+      const w = await seedWorld();
+      const r = randomUUID().slice(0, 8);
+      const courseId = `gc-ro-${r}`;
+      const { signJWT } = await import("@aivo/security");
+      const teacherToken = await signJWT({ sub: w.teacherId, role: "TEACHER", tenantId: w.tenantId });
+
+      // Read-only syncMode ("roster") refuses POST /api/lms/assignments with 409 sync_mode_read_only
+      const roConn = await connection(w, "google_classroom", { syncMode: "roster" }, { accessToken: `gc-ro-tok-${r}` });
+      await db.insert(S.lmsCourseLinks).values({
+        tenantId: w.tenantId,
+        provider: "google_classroom",
+        issuer: "https://classroom.googleapis.com",
+        externalCourseId: courseId,
+        classroomId: w.classroomId,
+        title: "Read Only Course",
+      });
+      const refusedMode = await app.inject({
+        method: "POST",
+        url: "/api/lms/assignments",
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: {
+          connectionId: roConn.id,
+          externalCourseId: courseId,
+          activityType: "tutor_unit",
+          activityId: "fractions",
+          title: "Blocked by roster mode",
+          gradingMode: "graded",
+        },
+      });
+      expect(refusedMode.statusCode).toBe(409);
+      expect(refusedMode.json()).toEqual({ error: "sync_mode_read_only" });
+
+      // Read-only granted scopes (no classroom.coursework.students) refuse assignment creation & queued passback
+      const roScopeConn = await connection(
+        w,
+        "google_classroom",
+        { syncMode: "classwork_submissions" },
+        {
+          accessToken: `gc-roscope-${r}`,
+          scopes: [
+            "https://www.googleapis.com/auth/classroom.courses.readonly",
+            "https://www.googleapis.com/auth/classroom.student-submissions.students.readonly",
+          ],
+        },
+      );
+      responders.push((c) =>
+        c.url === "http://tenant-svc.test/internal/lms/course-link" && c.body?.externalCourseId === courseId
+          ? { status: 200, json: { classroomId: w.classroomId, created: false } }
+          : undefined,
+      );
+      const refusedScope = await app.inject({
+        method: "POST",
+        url: "/api/lms/assignments",
+        headers: { authorization: `Bearer ${teacherToken}` },
+        payload: {
+          connectionId: roScopeConn.id,
+          externalCourseId: courseId,
+          activityType: "tutor_unit",
+          activityId: "fractions",
+          title: "Blocked by read-only scope",
+          gradingMode: "graded",
+        },
+      });
+      expect(refusedScope.statusCode).toBe(409);
+      expect(refusedScope.json()).toEqual({ error: "missing_write_scope" });
+
+      const [existingRow] = await db
+        .insert(S.lmsAssignments)
+        .values({
+          tenantId: w.tenantId,
+          provider: "google_classroom",
+          connectionId: roScopeConn.id,
+          issuer: "https://classroom.googleapis.com",
+          externalCourseId: courseId,
+          externalAssignmentId: `cw-roscope-${r}`,
+          classroomId: w.classroomId,
+          activityType: "tutor_unit",
+          activityId: "fractions",
+          title: "Queued before scope downgrade",
+          gradingMode: "graded",
+        })
+        .returning();
+      await db.insert(S.lmsUserLinks).values({
+        tenantId: w.tenantId,
+        provider: "google_classroom",
+        issuer: "https://classroom.googleapis.com",
+        externalUserId: `g-ro-${r}`,
+        aivoUserId: w.learnerUserId,
+        aivoLearnerId: w.learnerId,
+        aivoRole: "LEARNER",
+        matchedBy: "roster",
+      });
+      await postEvent(lessonEvent(w));
+      await drain();
+      expect(calls.some((c) => c.url.includes(`cw-roscope-${r}`))).toBe(false);
+      expect((await attemptsFor(w.learnerId)).find((x: any) => x.assignmentId === existingRow.id)).toMatchObject({
+        status: "dead",
+        lastError: "missing_write_scope",
+      });
+    });
+
+    it("GET /api/lti/assignments/:assignmentId resolves bound activity for launched learner/teacher and rejects cross-tenant or revoked launches", async () => {
+      const { eq } = await import("drizzle-orm");
+      const { listCatalogActivities } = await import("../lti/activity-catalog.js");
+      const sampleActivity = listCatalogActivities({ limit: 1 }).activities[0];
+      const wA = await seedWorld();
+      const wB = await seedWorld();
+      const a = await ltiAssignment(wA, {
+        activityType: sampleActivity.activityType,
+        activityId: sampleActivity.activityId,
+      });
+      const { signJWT } = await import("@aivo/security");
+
+      // Tenant A enabled via district_settings while Tenant B disabled when fleet flag is false
+      await db.insert(S.districtSettings).values([
+        { tenantId: wA.tenantId, featureOverrides: { lti13: true } },
+        { tenantId: wB.tenantId, featureOverrides: { lti13: false } },
+      ]);
+      const bAssignment = await ltiAssignment(wB);
+
+      process.env.AIVO_FEATURE_LTI_13 = "false";
+      try {
+        const learnerAToken = await signJWT({ sub: wA.learnerUserId, role: "LEARNER", tenantId: wA.tenantId });
+        const teacherAToken = await signJWT({ sub: wA.teacherId, role: "TEACHER", tenantId: wA.tenantId });
+        const learnerBToken = await signJWT({ sub: wB.learnerUserId, role: "LEARNER", tenantId: wB.tenantId });
+
+        const okLearner = await app.inject({
+          method: "GET",
+          url: `/api/lti/assignments/${a.id}`,
+          headers: { authorization: `Bearer ${learnerAToken}` },
+        });
+        expect(okLearner.statusCode).toBe(200);
+        expect(okLearner.json()).toMatchObject({
+          assignment: {
+            id: a.id,
+            tenantId: wA.tenantId,
+            provider: "lti",
+            activityType: sampleActivity.activityType,
+            activityId: sampleActivity.activityId,
+            resourceLinkBound: true,
+            lineitemBound: true,
+          },
+          activity: {
+            activityType: sampleActivity.activityType,
+            activityId: sampleActivity.activityId,
+          },
+          viewerRole: "LEARNER",
+          learnerId: wA.learnerId,
+        });
+
+        const okTeacher = await app.inject({
+          method: "GET",
+          url: `/api/lti/assignments/${a.id}`,
+          headers: { authorization: `Bearer ${teacherAToken}` },
+        });
+        expect(okTeacher.statusCode).toBe(200);
+        expect(okTeacher.json().viewerRole).toBe("TEACHER");
+
+        // Cross-tenant learner B reading Tenant A assignment → 404
+        const crossTenant = await app.inject({
+          method: "GET",
+          url: `/api/lti/assignments/${a.id}`,
+          headers: { authorization: `Bearer ${learnerBToken}` },
+        });
+        expect(crossTenant.statusCode).toBe(404);
+
+        // Tenant B own assignment while Tenant B lti13=false → 409 feature_disabled
+        const disabledTenant = await app.inject({
+          method: "GET",
+          url: `/api/lti/assignments/${bAssignment.id}`,
+          headers: { authorization: `Bearer ${learnerBToken}` },
+        });
+        expect(disabledTenant.statusCode).toBe(409);
+        expect(disabledTenant.json()).toMatchObject({ error: "feature_disabled", feature: "lti13" });
+
+        // Revoked deployment on Tenant A → 409 deployment_inactive
+        await db.update(S.ltiDeployments).set({ label: "revoked" }).where(eq(S.ltiDeployments.id, wA.deploymentRowId));
+        const revoked = await app.inject({
+          method: "GET",
+          url: `/api/lti/assignments/${a.id}`,
+          headers: { authorization: `Bearer ${learnerAToken}` },
+        });
+        expect(revoked.statusCode).toBe(409);
+        expect(revoked.json()).toMatchObject({ error: "deployment_inactive" });
+      } finally {
+        process.env.AIVO_FEATURE_LTI_13 = "true";
+      }
     });
   });
 });

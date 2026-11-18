@@ -19,6 +19,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { MonitorSmartphone, Smartphone, Tablet, TabletSmartphone } from "lucide-react";
+import { capabilityLabelKey } from "@aivo/focus-contract";
 import * as api from "@/lib/api";
 import type { FocusDeviceWire, FocusSessionWire } from "@/lib/api/wire/focus";
 import { Card } from "@/components/primitives/Card";
@@ -27,6 +28,21 @@ import { Modal } from "@/components/primitives/Modal";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { formatDate, formatTime, relativeTime } from "@/lib/time";
 import { FocusTierBadge } from "./FocusTierBadge";
+import { useFocusRollout, type FocusRolloutUiState } from "./FocusRolloutContext";
+
+function effectiveDeviceCapabilityForUi(d: FocusDeviceWire, rollout: FocusRolloutUiState): string {
+  if (d.capability === "unavailable" || d.capability === "in_app_focus_only") return d.capability;
+  if (d.managementMode === "aivo_pad" || d.platform === "aivoos") {
+    return rollout.focusSessions && rollout.focusSessionV2Protocol ? d.capability : "in_app_focus_only";
+  }
+  if (d.platform === "ios") {
+    return rollout.focusIosShields ? d.capability : "in_app_focus_only";
+  }
+  if (d.managementMode === "android_device_owner") {
+    return rollout.focusManagedAndroid ? d.capability : "in_app_focus_only";
+  }
+  return rollout.focusAndroidPinning ? d.capability : "in_app_focus_only";
+}
 
 function PlatformIcon({ platform, deviceClass }: { platform: string; deviceClass: string }) {
   const cls = "size-[18px] shrink-0 text-muted-strong";
@@ -50,8 +66,11 @@ export function FocusDevicesCard({
   onChanged: () => void;
 }) {
   const t = useTranslations("parent.focus.devices");
+  const tProtection = useTranslations("parent.focus.deviceSetup.protection");
+  const tGlobal = useTranslations();
   const errorText = useErrorText();
   const tPair = useTranslations("parent.focus.pairing");
+  const rollout = useFocusRollout();
   const [detailsFor, setDetailsFor] = React.useState<FocusDeviceWire | null>(null);
   const [removeFor, setRemoveFor] = React.useState<FocusDeviceWire | null>(null);
   const [removeBusy, setRemoveBusy] = React.useState(false);
@@ -89,13 +108,14 @@ export function FocusDevicesCard({
         <ul className="mt-3 flex flex-col gap-3">
           {devices.map((d) => {
             const lastSession = history.find((s) => s.deviceId === d.id) ?? null;
+            const effectiveCapability = effectiveDeviceCapabilityForUi(d, rollout);
             return (
               // Anchor id supports the /parent/focus#device-<id> deep link (doc 00).
               <li key={d.id} id={`device-${d.id}`} className="scroll-mt-24 rounded-xl border border-default p-4">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <PlatformIcon platform={d.platform} deviceClass={d.deviceClass} />
                   <span className="text-sm font-extrabold text-ink">{d.name}</span>
-                  <FocusTierBadge capability={d.capability} status={d.capabilityStatus} />
+                  <FocusTierBadge capability={effectiveCapability} status={d.capabilityStatus} />
                   <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-extrabold text-muted-strong">
                     {tPair(`state.${d.setupState || "setup_pending"}`)}
                   </span>
@@ -131,36 +151,51 @@ export function FocusDevicesCard({
                   </p>
                 )}
 
-                {/* iOS — counts ONLY, plus the honest on-device note. */}
+                {/* iOS — counts ONLY when iOS shields are active; honest guard_only otherwise. */}
                 {d.platform === "ios" && (
                   <div className="mt-2 rounded-lg bg-surface px-3 py-2 text-xs text-muted">
-                    <p className="font-bold text-muted-strong">
-                      {t("ios.shieldCounts", {
-                        apps: d.iosSelection?.apps ?? 0,
-                        categories: d.iosSelection?.categories ?? 0,
-                        websites: d.iosSelection?.domains ?? 0,
-                      })}
-                    </p>
-                    <p className="mt-0.5">
-                      {t("ios.authorization")}: {t(`ios.auth.${d.iosAuthorization ?? "notDetermined"}`)}
-                      {d.lastFocusTestAt ? ` · ${t("ios.lastConfigured", { when: relativeTime(d.lastFocusTestAt) })}` : ""}
-                    </p>
-                    <p className="mt-0.5">{t("ios.privacyNote")}</p>
+                    {rollout.focusIosShields ? (
+                      <>
+                        <p className="font-bold text-muted-strong">
+                          {t("ios.shieldCounts", {
+                            apps: d.iosSelection?.apps ?? 0,
+                            categories: d.iosSelection?.categories ?? 0,
+                            websites: d.iosSelection?.domains ?? 0,
+                          })}
+                        </p>
+                        <p className="mt-0.5">
+                          {t("ios.authorization")}: {t(`ios.auth.${d.iosAuthorization ?? "notDetermined"}`)}
+                          {d.lastFocusTestAt ? ` · ${t("ios.lastConfigured", { when: relativeTime(d.lastFocusTestAt) })}` : ""}
+                        </p>
+                        <p className="mt-0.5">{t("ios.privacyNote")}</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="font-bold text-muted-strong">
+                          {tGlobal(capabilityLabelKey("in_app_focus_only"))}
+                        </p>
+                        <p className="mt-0.5">{tProtection("moduleAbsent")}</p>
+                      </>
+                    )}
                   </div>
                 )}
 
-                {/* Android — pinning readiness; PINNED is honestly not LOCKED. */}
+                {/* Android — pinning readiness; PINNED is honestly not LOCKED; managed option gated on focusManagedAndroid. */}
                 {d.platform === "android" && (
                   <div className="mt-2 rounded-lg bg-surface px-3 py-2 text-xs text-muted">
                     <p className="font-bold text-muted-strong">
-                      {d.lockTaskState === "LOCK_TASK_MODE_LOCKED"
+                      {d.lockTaskState === "LOCK_TASK_MODE_LOCKED" && rollout.focusManagedAndroid
                         ? t("android.locked")
-                        : d.lockTaskState === "LOCK_TASK_MODE_PINNED"
+                        : d.lockTaskState === "LOCK_TASK_MODE_PINNED" && rollout.focusAndroidPinning
                           ? t("android.pinned")
-                          : t("android.pinningReady")}
+                          : rollout.focusAndroidPinning
+                            ? t("android.pinningReady")
+                            : tGlobal(capabilityLabelKey("in_app_focus_only"))}
                     </p>
-                    {d.lockTaskState === "LOCK_TASK_MODE_PINNED" && <p className="mt-0.5">{t("android.pinnedHonest")}</p>}
-                    {d.managementMode !== "android_device_owner" && (
+                    {d.lockTaskState === "LOCK_TASK_MODE_PINNED" && rollout.focusAndroidPinning && (
+                      <p className="mt-0.5">{t("android.pinnedHonest")}</p>
+                    )}
+                    {d.managementMode !== "android_device_owner" && rollout.focusManagedAndroid && (
                       <details className="mt-1">
                         <summary className="cursor-pointer font-bold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
                           {t("android.managedOption")}

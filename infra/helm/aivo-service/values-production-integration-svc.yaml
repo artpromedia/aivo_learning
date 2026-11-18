@@ -1,0 +1,13 @@
+# integration-svc production overrides — mounts aivo-enterprise-flags so
+# SIS sync, Classroom Sync (all 5 controls), LTI 1.3, district readiness
+# center, and Ed-Fi SEDM 6.1 resolve from the canonical ConfigMap + tenant overrides.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false

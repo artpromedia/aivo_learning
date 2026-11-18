@@ -61,6 +61,8 @@ export interface DowntreamCallContext {
   learnerId?: string;
   /** Optional tracker the route handler created for this request. */
   tracker?: DegradationTracker;
+  /** Optional AbortSignal (e.g. bounded timeout for non-blocking home reads). */
+  signal?: AbortSignal;
 }
 
 export interface DowntreamFailureInput extends DowntreamCallContext {

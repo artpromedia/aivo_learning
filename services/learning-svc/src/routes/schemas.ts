@@ -598,7 +598,19 @@ export const getLearnerMissionSchema = {
       type: "object",
       required: ["mission"],
       additionalProperties: true,
-      properties: { mission: missionSchema },
+      properties: {
+        mission: missionSchema,
+        breakMode: {
+          type: ["object", "null"],
+          additionalProperties: false,
+          required: ["onBreak", "breakKind", "upcoming"],
+          properties: {
+            onBreak: { type: "boolean" },
+            breakKind: { type: ["string", "null"], enum: ["break", "summer", null] },
+            upcoming: { type: ["string", "null"], enum: ["next_term", "next_year", null] },
+          },
+        },
+      },
     },
     401: errorResponse,
     403: errorResponse,
@@ -681,4 +693,61 @@ export const healthRootSchema = {
   operationId: "learningHealthRoot",
   summary: "Service health probe (root)",
   response: { 200: healthResponseSchema },
+} as const;
+
+const readyResponseSchema = {
+  type: "object",
+  required: ["status", "service", "timestamp", "database", "capabilities"],
+  additionalProperties: false,
+  properties: {
+    status: { type: "string" },
+    service: { type: "string" },
+    timestamp: { type: "string", format: "date-time" },
+    sha: { type: ["string", "null"] },
+    database: { type: "boolean" },
+    capabilities: {
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "projectMediaS3Configured",
+        "projectMediaStorageReady",
+        "explainerMediaS3Configured",
+        "explainerMediaStorageReady",
+        "offlineManifestSigningConfigured",
+        "offlineManifestSigningReady",
+        "offlineManifestKeyRotationActive",
+        "portfolioLinkSigningConfigured",
+        "portfolioLinkSigningReady",
+        "portfolioKeyRotationActive",
+        "malwareScannerConfigured",
+      ],
+      properties: {
+        projectMediaS3Configured: { type: "boolean" },
+        projectMediaStorageReady: { type: "boolean" },
+        explainerMediaS3Configured: { type: "boolean" },
+        explainerMediaStorageReady: { type: "boolean" },
+        offlineManifestSigningConfigured: { type: "boolean" },
+        offlineManifestSigningReady: { type: "boolean" },
+        offlineManifestKeyRotationActive: { type: "boolean" },
+        portfolioLinkSigningConfigured: { type: "boolean" },
+        portfolioLinkSigningReady: { type: "boolean" },
+        portfolioKeyRotationActive: { type: "boolean" },
+        malwareScannerConfigured: { type: "boolean" },
+      },
+    },
+  },
+} as const;
+
+export const readySchema = {
+  tags: ["Health"],
+  operationId: "learningReady",
+  summary: "Service readiness probe with safe boolean capability metadata",
+  response: { 200: readyResponseSchema, 503: readyResponseSchema },
+} as const;
+
+export const readyRootSchema = {
+  tags: ["Health"],
+  operationId: "learningReadyRoot",
+  summary: "Service readiness probe (root)",
+  response: { 200: readyResponseSchema, 503: readyResponseSchema },
 } as const;

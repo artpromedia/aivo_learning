@@ -27,9 +27,11 @@ import {
   lessonSessions,
   teacherLessonAssignments,
 } from "@aivo/db";
+import type { LearnerBreakMode } from "@aivo/aivo-intelligence-contracts";
 import { isResumable, type Lesson, type LessonShellState } from "@aivo/lesson-shell";
 import { TUTOR_SKU_TO_KEY, isTutorSku } from "@aivo/billing-entitlements";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { resolveLearnerBreakMode } from "../services/break-mode.js";
 import { learnerMayNameClassGoal } from "../services/holiday-target.js";
 import { AUTHORITATIVE_CURRICULUM_SOURCES } from "../services/instructional-target.js";
 import { getLearnerMissionSchema } from "./schemas.js";
@@ -177,6 +179,12 @@ export interface MissionEvidence {
   decision: MissionDecisionEvidence | null;
   /** The tutor of the learner's most recent run, when there is one. */
   lastTutorSlug: string | null;
+  /**
+   * FX08 / LS-A (§20): break state in the learner's effective calendar.
+   * When explicitly null (calendar unreadable) or `onBreak === true`, the
+   * mission withholds any `class_goal_focus` / `whyKey: "classGoal"` claim.
+   */
+  breakMode?: LearnerBreakMode | null;
 }
 
 /** A due item is "imminent" inside this window (D2). */
@@ -346,7 +354,18 @@ export function deriveMission(evidence: MissionEvidence, now: Date): MissionDTO 
     !Number.isNaN(dueMs) &&
     dueMs >= now.getTime() &&
     dueMs - now.getTime() <= DUE_IMMINENT_HOURS * 60 * 60 * 1000;
-  const recommendationReasonCode = recommendationReasonCodeFrom(evidence.decision);
+  // FX08 / LS-A (§20): When breakMode is null (calendar unreadable) or
+  // onBreak is true, never emit recommendationReasonCode "class_goal_focus"
+  // or whyKey "classGoal" — even if the latest pre-break decision bound a
+  // class objective. Fall through to the next reason code / whyKey "nextSkill".
+  const suppressClassClaim =
+    evidence.breakMode !== undefined &&
+    (evidence.breakMode === null || evidence.breakMode.onBreak === true);
+  const effectiveDecision =
+    suppressClassClaim && evidence.decision?.classGoalClaimed
+      ? { ...evidence.decision, classGoalClaimed: false }
+      : evidence.decision;
+  const recommendationReasonCode = recommendationReasonCodeFrom(effectiveDecision);
 
   const base = {
     lessonId: null,
@@ -644,18 +663,29 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
       sources.decision = "unavailable";
     }
 
+    const breakMode = await resolveLearnerBreakMode({
+      db,
+      learnerId,
+      tenantId,
+      tutorSlug: resume?.tutorSlug ?? lastTutorSlug,
+      correlationId: String(request.id ?? ""),
+      now,
+    });
+
     const mission = deriveMission(
       {
         resume,
         due: earliestUpcomingDue(dueCandidates, now),
         decision,
         lastTutorSlug,
+        breakMode,
       },
       now,
     );
     const degraded = Object.values(sources).some((v) => v !== "ok");
     return {
       mission,
+      breakMode,
       // Additive (C8 LearnerHome): explicit step and minutes descriptors.
       nextAction: missionNextActionDetail(mission),
       sources,

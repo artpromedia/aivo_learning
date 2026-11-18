@@ -1,4 +1,4 @@
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
 import {
   NOVA_CANONICAL_SKILLS,
   NOVA_PROPOSED_TOPICS,
@@ -11,19 +11,48 @@ import {
 } from "@aivo/lesson-shell";
 import type { TeachingSegment } from "@aivo/lesson-shell/client";
 import { getTranslations } from "next-intl/server";
+import { requireRole } from "@/lib/auth/session";
+import { RoleDenied } from "@/components/shell/RoleDenied";
 import { TeacherPageHeader, TeacherStatePanel } from "@/components/teacher/ui/TeacherPage";
 import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
 import { TeachingPreviewClient, type PreviewTopic } from "@/components/teacher/teaching-preview/TeachingPreviewClient";
+import { resolveWebTenantFlags } from "@/server/services/tenant-flags";
 
+/**
+ * Static Teacher Teaching Preview (`/teacher/teaching-preview`).
+ *
+ * Security & rollout guarantees:
+ *   - Requires authenticated `teacher` role (`requireRole(["teacher"])` redirects
+ *     anonymous callers to `/signin` and renders `RoleDenied` for non-teachers).
+ *   - Honors tenant-resolved `flags.teacherTeachingPreview` (`AIVO_FEATURE_TEACHER_TEACHING_PREVIEW`)
+ *     and live break-glass `AIVO_KILL_TEACHER_TEACHING_PREVIEW` kill switch.
+ *   - Completely independent of `teacherWillTeachPreview` (`AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW`).
+ *   - Renders strictly from deterministic `@aivo/lesson-shell` static fixtures
+ *     with ZERO live learner PII, roster, or database reads.
+ */
 export default async function TeacherTeachingPreviewPage({
   searchParams,
 }: {
   searchParams: Promise<{ topic?: string }>;
 }) {
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  const { user, allowed } = await requireRole(["teacher"]);
+  if (!allowed) return <RoleDenied user={user} />;
+
+  const killed = readBooleanFromSource(
+    process.env as Record<string, string | undefined>,
+    killSwitchEnvVar("teacherTeachingPreview"),
+    false,
+  );
+  const flags = await resolveWebTenantFlags(user.tenantId);
   const t = await getTranslations("teacher.teachingPreview");
-  if (!flags.teacherTeachingPreview) {
-    return <TeacherSurface className="max-w-5xl space-y-5"><TeacherPageHeader title={t("title")} description={t("subtitle")} /><TeacherStatePanel kind="denied" title={t("disabledTitle")} body={t("disabledBody")} /></TeacherSurface>;
+
+  if (!flags.teacherTeachingPreview || killed) {
+    return (
+      <TeacherSurface className="max-w-5xl space-y-5">
+        <TeacherPageHeader title={t("title")} description={t("subtitle")} />
+        <TeacherStatePanel kind="denied" title={t("disabledTitle")} body={t("disabledBody")} />
+      </TeacherSurface>
+    );
   }
 
   const topics: PreviewTopic[] = [

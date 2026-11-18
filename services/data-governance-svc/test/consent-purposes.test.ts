@@ -21,6 +21,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 import { randomUUID } from "node:crypto";
 
 import {
+  CONSENT_PURPOSES,
   CONSENT_TYPE_PURPOSES,
   DATA_PURPOSES,
   InMemoryConsentStore,
@@ -30,7 +31,7 @@ import {
   purposesForConsentType,
 } from "../src/services/consent-store.js";
 
-test("purpose vocabulary parity with the frozen contract artifact", () => {
+test("purpose vocabulary parity with the frozen contract artifact and speech_capture mapping", () => {
   const artifact = JSON.parse(
     readFileSync(
       join(
@@ -43,8 +44,14 @@ test("purpose vocabulary parity with the frozen contract artifact", () => {
   );
   const frozen = artifact.definitions.PurposeGrant.properties.purpose.enum;
   assert.deepEqual([...DATA_PURPOSES], frozen);
-  for (const purposes of Object.values(CONSENT_TYPE_PURPOSES)) {
-    for (const p of purposes) assert.ok(frozen.includes(p));
+  assert.deepEqual(purposesForConsentType("speech_capture"), ["speech-evaluation"]);
+  for (const [consentType, purposes] of Object.entries(CONSENT_TYPE_PURPOSES)) {
+    for (const p of purposes) {
+      assert.ok((CONSENT_PURPOSES as readonly string[]).includes(p));
+      if (consentType !== "speech_capture") {
+        assert.ok(frozen.includes(p));
+      }
+    }
   }
 });
 

@@ -35,9 +35,16 @@ import { and, asc, eq, gt, inArray, isNull, lte, or, type SQL } from "drizzle-or
 import { integrationConnections, lmsAssignments, lmsPassbackAttempts } from "@aivo/db";
 import type { OutboundLookup } from "@aivo/security/outbound-url";
 import type { EnterpriseFeatureFlags } from "@aivo/feature-flags";
-import { isFeatureEnabled, type GatedFeature } from "../lib/feature-gate.js";
+import { isFeatureEnabled, isFeatureKilled, type GatedFeature } from "../lib/feature-gate.js";
 import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
-import { resolvePublishedProviderPolicy } from "../lib/provider-policy.js";
+import {
+  LTI_1_3_CANONICAL_ID,
+  apiSubmissionWriteAllowedByPolicy,
+  ltiScoreWriteAllowedByPolicy,
+  resolvePublishedProviderPolicy,
+} from "../lib/provider-policy.js";
+import { isResourceLinkDeploymentActive, isTenantActive } from "../lti/ags-token.js";
+import { hasLiveStudentDataConsent } from "../lti/assignment-binding.js";
 import { attemptPatchFor, type WriteOutcome } from "./outcome.js";
 import { findLearnerExternalUserId } from "./links.js";
 import { writerFor, type PassbackAssignmentRow, type PassbackAttemptRow } from "./writers.js";
@@ -71,7 +78,13 @@ export interface DrainResult {
   settled: number;
 }
 
+export function isProviderKilled(provider: string): boolean {
+  if (provider === "lti") return isFeatureKilled("lti13");
+  return isFeatureKilled("classroomSync") || isFeatureKilled("classroomSyncSubmissions");
+}
+
 export function providerEnabled(provider: string, isEnabled: (f: GatedFeature) => boolean): boolean {
+  if (isProviderKilled(provider)) return false;
   if (provider === "lti") return isEnabled("lti13");
   return isEnabled("classroomSync") && isEnabled("classroomSyncSubmissions");
 }
@@ -192,11 +205,14 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
 
       const tuplePredicates: SQL[] = [];
       for (const c of candidates) {
+        if (isProviderKilled(c.provider)) continue;
         const tid = String(c.tenantId);
         const flags = flagsByTenant.get(tid);
         if (!flags) continue;
         if (c.provider === "lti") {
           if (!flags.lti13) continue;
+          const ltiPolicy = await resolvePublishedProviderPolicy(db, LTI_1_3_CANONICAL_ID, tid);
+          if (ltiPolicy && (!ltiPolicy.allowed || !ltiScoreWriteAllowedByPolicy(ltiPolicy))) continue;
           tuplePredicates.push(
             and(eq(lmsAssignments.tenantId, c.tenantId), eq(lmsAssignments.provider, "lti"))!,
           );
@@ -205,7 +221,7 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
         if (!flags.classroomSync || !flags.classroomSyncSubmissions) continue;
         const connectorKey = connectorKeyForAssignment(c, c.connectorId);
         const policy = await resolvePublishedProviderPolicy(db, connectorKey, tid);
-        if (policy && !policy.allowed) continue;
+        if (policy && (!policy.allowed || !apiSubmissionWriteAllowedByPolicy(policy))) continue;
         tuplePredicates.push(
           and(
             eq(lmsAssignments.tenantId, c.tenantId),
@@ -278,10 +294,13 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
     let outcome: WriteOutcome;
     let attempts = Number(attempt.attempts);
     try {
-      // Re-evaluate live policy + tenant flags at consume time so an operator
-      // pause/retire or kill-switch change mid-pass prevents external delivery.
+      // Re-evaluate live kill switches, tenant flags, tenant status, and
+      // published provider policy at consume time so jobs queued before a
+      // revocation, pause, or break-glass kill never post grades externally.
       let pausedCode: string | null = null;
-      if (!opts.isEnabled) {
+      if (isProviderKilled(assignment.provider)) {
+        pausedCode = "feature_disabled";
+      } else if (!opts.isEnabled) {
         const tenantGate = createTenantFeatureGate(db);
         const tenantFlags = await tenantGate.flagsFor(attempt.tenantId);
         const allowedByFlags =
@@ -293,9 +312,36 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
         }
       } else if (!providerEnabled(assignment.provider, isEnabled)) {
         pausedCode = "feature_disabled";
+      } else {
+        const tenantGate = createTenantFeatureGate(db);
+        if (assignment.provider === "lti") {
+          if ((await tenantGate.overrideFor(attempt.tenantId, "lti13")) === false) {
+            pausedCode = "feature_disabled";
+          }
+        } else if (
+          (await tenantGate.overrideFor(attempt.tenantId, "classroomSync")) === false ||
+          (await tenantGate.overrideFor(attempt.tenantId, "classroomSyncSubmissions")) === false
+        ) {
+          pausedCode = "feature_disabled";
+        }
       }
 
-      if (!pausedCode && assignment.provider !== "lti") {
+      if (!pausedCode && !(await isTenantActive(db, String(attempt.tenantId)))) {
+        pausedCode = "tenant_inactive";
+      }
+
+      if (!pausedCode && assignment.provider === "lti") {
+        const ltiPolicy = await resolvePublishedProviderPolicy(
+          db,
+          LTI_1_3_CANONICAL_ID,
+          String(attempt.tenantId),
+        );
+        if (ltiPolicy && !ltiPolicy.allowed) {
+          pausedCode = ltiPolicy.reason;
+        } else if (ltiPolicy && !ltiScoreWriteAllowedByPolicy(ltiPolicy)) {
+          pausedCode = "write_capability_disabled";
+        }
+      } else if (!pausedCode && assignment.provider !== "lti") {
         let connectorId: string | null = null;
         if (assignment.connectionId) {
           const [conn] = await db
@@ -312,6 +358,8 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
         );
         if (policy && !policy.allowed) {
           pausedCode = policy.reason;
+        } else if (policy && !apiSubmissionWriteAllowedByPolicy(policy)) {
+          pausedCode = "write_capability_disabled";
         }
       }
 
@@ -356,6 +404,30 @@ export async function drainLmsPassbackOnce(db: any, opts: DrainOptions = {}): Pr
         });
         if (!externalUserId) {
           outcome = { kind: "skipped", code: "learner_not_linked" };
+        } else if (!(await hasLiveStudentDataConsent(db, String(attempt.tenantId)))) {
+          outcome = { kind: "skipped", code: "consent_basis_missing" };
+        } else if (assignment.provider === "lti") {
+          const depCheck = await isResourceLinkDeploymentActive(
+            db,
+            assignment.resourceLinkId,
+            String(attempt.tenantId),
+            assignment.platformId,
+          );
+          if (!depCheck.ok) {
+            attempts += 1;
+            outcome = { kind: "dead", code: depCheck.code };
+          } else {
+            attempts += 1;
+            const writer = writerFor(assignment.provider);
+            outcome = await writer(
+              { db, fetchImpl: opts.fetchImpl, lookup: opts.lookup },
+              {
+                attempt: attempt as PassbackAttemptRow,
+                assignment: assignment as PassbackAssignmentRow,
+                externalUserId,
+              },
+            );
+          }
         } else {
           attempts += 1;
           const writer = writerFor(assignment.provider);

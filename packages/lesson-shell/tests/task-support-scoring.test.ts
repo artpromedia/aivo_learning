@@ -480,7 +480,19 @@ describe("canonical subject policy (T14 T15 T25)", () => {
     expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: null, content: { ...content, approved: 0, inReview: 2 }, bindingEnabled: true }).state).toBe("practice_only");
     expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: null, content: { approved: 0, inReview: 0, methods: [] }, bindingEnabled: true }).state).toBe("awaiting_reviewed_content");
     expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: null, content, bindingEnabled: false }).state).toBe("practice_only");
-    expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: "text", content, bindingEnabled: true }).state).toBe("usable");
+    expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: "text", content, bindingEnabled: true, scoringMode: "unscored" })).toEqual({
+      state: "practice_only",
+      reasonCode: "item_scoring_mode_unscored",
+    });
+    expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: "text", content, bindingEnabled: true, scorerQualified: false })).toEqual({
+      state: "practice_only",
+      reasonCode: "scorer_not_qualified",
+    });
+    expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: "text", content: { ...content, scoredApproved: 0 }, bindingEnabled: true })).toEqual({
+      state: "practice_only",
+      reasonCode: "no_scored_items_at_scope",
+    });
+    expect(resolveTaskSupportCapability({ subject: "writing", family: "tense", targetLanguage: "en", method: "text", content, bindingEnabled: true, scoringMode: "auto", scorerQualified: true }).state).toBe("usable");
   });
 });
 

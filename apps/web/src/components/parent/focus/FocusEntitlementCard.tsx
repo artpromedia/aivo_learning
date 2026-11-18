@@ -27,6 +27,7 @@ import { BadgeCheck, CreditCard, ExternalLink, Info, RefreshCw, Sparkles, Tablet
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { FocusEntitlementWire } from "@/lib/api/wire/billing";
+import { capabilityLabelKey } from "@aivo/focus-contract";
 import { Card } from "@/components/primitives/Card";
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
@@ -34,6 +35,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/time";
 import { deriveFocusDisplayState, canOfferWebPurchase } from "@/lib/focus/entitlement";
+import { useFocusRollout } from "./FocusRolloutContext";
 
 const CONFIRM_POLL_MS = 3_000;
 const CONFIRM_POLL_MAX = 10;
@@ -70,8 +72,12 @@ export function FocusEntitlementCard({
   hasPadDevice?: boolean;
 }) {
   const t = useTranslations("parent.focus.entitlement");
+  const tFocus = useTranslations("parent.focus");
+  const tPolicy = useTranslations("parent.focus.policy");
+  const tGlobal = useTranslations();
   const errorText = useErrorText();
   const tc = useTranslations("common");
+  const rollout = useFocusRollout();
   const ent = useResult(() => api.getFocusEntitlement(learnerId), [learnerId]);
 
   // Checkout return: poll the SERVER entitlement until the projection lands.
@@ -106,17 +112,20 @@ export function FocusEntitlementCard({
     return <ErrorState onRetry={ent.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   }
   const wire: FocusEntitlementWire = ent.data;
+  const focusRolloutActive = rollout.focusSessions && rollout.focusSessionV2Protocol;
   // This card doubles as the web purchase surface, so a foreign-origin grant
   // honestly reads "managed on <origin>" (cross-origin guard, board 1b).
   const state = deriveFocusDisplayState(wire, { checkoutPending: confirming, purchaseSurface: true });
-  const canPurchase = !confirming && canOfferWebPurchase(wire);
+  const eligibleForPurchase = !confirming && canOfferWebPurchase(wire);
+  const canPurchase = eligibleForPurchase && focusRolloutActive && rollout.checkoutConfigured;
   const managedOrigin = wire.manage.origin;
   const validUntil = wire.resolution.validUntil ? formatDate(new Date(wire.resolution.validUntil).toISOString()) : null;
   const originLabel = managedOrigin ? t(`origin.${managedOrigin}`) : null;
   const padIncluded = state === "included_on_aivo_pad";
+  const guardOnlyLabel = tGlobal(capabilityLabelKey("in_app_focus_only"));
 
   const startCheckout = async () => {
-    if (!consent || busy) return;
+    if (!consent || busy || !canPurchase) return;
     setBusy(true);
     setPurchaseError(null);
     const res = await api.startFocusAddonCheckout(tenantId, { learnerId, termsAccepted: consent });
@@ -157,6 +166,50 @@ export function FocusEntitlementCard({
       <p className="mt-3 text-sm leading-relaxed text-muted">
         {t(`stateBody.${state}`, { learner: learnerName, origin: originLabel ?? "", date: validUntil ?? "" })}
       </p>
+
+      {/* Honest enforcement tier availability for this tenant's active Focus flags. */}
+      <div
+        data-testid="focus-tier-availability"
+        className="mt-3 rounded-xl border border-default bg-surface px-4 py-3 text-xs text-muted"
+      >
+        {!focusRolloutActive ? (
+          <p className="font-bold text-muted-strong">{tFocus("reason.rollout")}</p>
+        ) : (
+          <>
+            <p className="font-semibold text-ink">{tPolicy("reduced.honest")}</p>
+            <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+              <li data-testid="focus-tier-browser">
+                <span className="font-bold text-ink">{guardOnlyLabel}:</span>{" "}
+                <span>{t("state.active")}</span>
+              </li>
+              <li data-testid="focus-tier-ios">
+                <span className="font-bold text-ink">iPhone / iPad:</span>{" "}
+                <span>
+                  {rollout.focusIosShields
+                    ? tGlobal(capabilityLabelKey("ios_family_controls"))
+                    : guardOnlyLabel}
+                </span>
+              </li>
+              <li data-testid="focus-tier-android">
+                <span className="font-bold text-ink">Android:</span>{" "}
+                <span>
+                  {rollout.focusAndroidPinning
+                    ? tGlobal(capabilityLabelKey("android_screen_pinning"))
+                    : guardOnlyLabel}
+                </span>
+              </li>
+              <li data-testid="focus-tier-managed-android">
+                <span className="font-bold text-ink">{tGlobal(capabilityLabelKey("managed_android_lock_task"))}:</span>{" "}
+                <span>
+                  {rollout.focusManagedAndroid
+                    ? tGlobal(capabilityLabelKey("managed_android_lock_task"))
+                    : guardOnlyLabel}
+                </span>
+              </li>
+            </ul>
+          </>
+        )}
+      </div>
 
       {confirming && (
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-bold text-sky-800">
@@ -221,7 +274,19 @@ export function FocusEntitlementCard({
         </div>
       )}
 
-      {/* Web purchase CTA — only when NO origin holds a live entitlement. */}
+      {/* Honest unavailable state when Focus checkout price is unconfigured. */}
+      {eligibleForPurchase && !padIncluded && focusRolloutActive && !rollout.checkoutConfigured && (
+        <div
+          role="status"
+          data-testid="focus-checkout-unavailable"
+          className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-[#92400E]"
+        >
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{t("purchase.failed")}</span>
+        </div>
+      )}
+
+      {/* Web purchase CTA — only when Focus is enabled, checkout is configured, and NO origin holds a live entitlement. */}
       {canPurchase && !padIncluded && (
         <div className="mt-4 rounded-xl border border-default bg-surface p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

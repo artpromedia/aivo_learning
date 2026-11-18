@@ -39,6 +39,7 @@ afterAll(async () => {
 afterEach(() => {
   process.env.AIVO_FEATURE_LTI_13 = "true";
   process.env.AIVO_FEATURE_SIS_SYNC = "true";
+  delete process.env.AIVO_KILL_LTI_13;
 });
 
 const LTI_RUNTIME_ROUTES: Array<{ method: "GET" | "POST"; url: string }> = [
@@ -50,12 +51,10 @@ const LTI_RUNTIME_ROUTES: Array<{ method: "GET" | "POST"; url: string }> = [
   { method: "POST", url: "/api/lti/ags/score" },
   { method: "POST", url: "/api/lti/token" },
   { method: "GET", url: "/api/lti/nrps/contexts/ctx-1/memberships" },
-  { method: "GET", url: "/.well-known/jwks.json" },
-  { method: "GET", url: "/api/lti/jwks" },
 ];
 
 describe("AIVO_FEATURE_LTI_13", () => {
-  it("OFF: every runtime protocol leg answers the 409 feature_disabled envelope", async () => {
+  it("OFF: every runtime protocol leg answers the 409 feature_disabled envelope while JWKS stays public", async () => {
     process.env.AIVO_FEATURE_LTI_13 = "false";
     for (const route of LTI_RUNTIME_ROUTES) {
       const res = await app.inject({
@@ -64,6 +63,19 @@ describe("AIVO_FEATURE_LTI_13", () => {
         ...(route.method === "POST" ? { payload: {} } : {}),
       });
       expect(res.statusCode, `${route.method} ${route.url}`).toBe(409);
+      expect(res.json()).toMatchObject({ error: "feature_disabled", feature: "lti13" });
+    }
+    for (const jwksUrl of ["/.well-known/jwks.json", "/api/lti/jwks"]) {
+      const res = await app.inject({ method: "GET", url: jwksUrl });
+      expect(res.statusCode, jwksUrl).toBe(200);
+    }
+  });
+
+  it("KILL: AIVO_KILL_LTI_13=true disables JWKS as well as protocol legs", async () => {
+    process.env.AIVO_KILL_LTI_13 = "true";
+    for (const jwksUrl of ["/.well-known/jwks.json", "/api/lti/jwks"]) {
+      const res = await app.inject({ method: "GET", url: jwksUrl });
+      expect(res.statusCode, jwksUrl).toBe(409);
       expect(res.json()).toMatchObject({ error: "feature_disabled", feature: "lti13" });
     }
   });

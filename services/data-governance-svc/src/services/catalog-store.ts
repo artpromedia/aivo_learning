@@ -90,6 +90,15 @@ export const DATA_CATALOG: DataClass[] = [
     erasable: true,
   },
   {
+    dataClass: "speech_eval_attempts",
+    owningService: "speech-eval-svc",
+    sensitivity: "restricted",
+    description:
+      "Evaluated learner speech-attempt metadata, transcripts, scores, and verifiable receipts (raw audio is zero-retention and never persisted).",
+    defaultRetentionDays: 365,
+    erasable: true,
+  },
+  {
     dataClass: "baseline_readiness_policies",
     owningService: "assessment-svc",
     sensitivity: "high",

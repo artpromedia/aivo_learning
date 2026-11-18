@@ -71,6 +71,7 @@ import {
   recordExplainerPlayback,
 } from "../lib/metrics.js";
 import { decideServingLocale, lessonSubjectsFor } from "./instructional-locale.js";
+import { isTenantFlagEnabled, resolveLearningTenantFlags } from "../lib/tenant-flags.js";
 
 export const LESSON_EXPLAINER_MODE_ENV = "AIVO_LESSON_EXPLAINER_MODE";
 export const LESSON_EXPLAINER_KILL_ENV = "AIVO_KILL_LESSON_EXPLAINERS";
@@ -228,8 +229,9 @@ async function resolveGenerationStrategy(
   tenantId: string,
   env: EnvSource = process.env,
 ): Promise<{ strategy: "profile_cell" | "session_unique"; quotaDegraded: boolean }> {
-  const flags = resolveEnterpriseFlags(env as Record<string, string | undefined>);
-  if (!flags.sessionUniqueExplainers) return { strategy: "profile_cell", quotaDegraded: false };
+  const flags = await resolveLearningTenantFlags(db, tenantId, env);
+  const sessionUniqueEnabled = flags.sessionUniqueExplainers;
+  if (!sessionUniqueEnabled) return { strategy: "profile_cell", quotaDegraded: false };
   const capRaw = Number(env[SESSION_UNIQUE_DAILY_CAP_ENV]);
   const cap = Number.isFinite(capRaw) && capRaw >= 0 ? capRaw : SESSION_UNIQUE_DAILY_CAP_DEFAULT;
   if (cap === 0) return { strategy: "profile_cell", quotaDegraded: true };

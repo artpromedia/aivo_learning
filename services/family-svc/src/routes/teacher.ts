@@ -10,7 +10,16 @@ import {
   lessonSessions,
   gradebookEntries,
   syllabusUploads,
+  holidayLearningPlans,
+  holidayLearningPlanItems,
+  holidayLearningPreferences,
 } from "@aivo/db";
+import {
+  HOLIDAY_FOCUS_MODES,
+  canonicalizeSubject,
+  type HolidayFocusMode,
+  type TeacherHolidaySummary,
+} from "@aivo/aivo-intelligence-contracts";
 import { authenticateRequest, isUuid } from "../auth.js";
 import {
   authorizeLearnerReadTiers,
@@ -45,6 +54,9 @@ import {
   type TodayRole,
 } from "../lib/teacher-today.js";
 import { familyRouteLog } from "../lib/route-log.js";
+import { todayInTimezone } from "../lib/holiday-calendar.js";
+import { isFamilyFlagKilled, isFamilyTenantFlagEnabled } from "../lib/tenant-flags.js";
+import { isItemQuarantined } from "./holiday-plans.js";
 
 /**
  * A mastery BAND, only where there is a measurement to band.
@@ -244,6 +256,129 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     return d;
   }
 
+  function normalizeHolidayFocus(raw: unknown): HolidayFocusMode {
+    const val = String(raw ?? "").trim().toLowerCase();
+    if (val === "preview") return "prepare";
+    if ((HOLIDAY_FOCUS_MODES as readonly string[]).includes(val)) {
+      return val as HolidayFocusMode;
+    }
+    return "balanced";
+  }
+
+  async function loadTeacherHolidaySummaries(
+    learnerIds: readonly string[],
+    fallbackTenantId: string | null,
+  ): Promise<Map<string, TeacherHolidaySummary>> {
+    const summaries = new Map<string, TeacherHolidaySummary>();
+    if (learnerIds.length === 0 || isFamilyFlagKilled("holidayPlans")) {
+      return summaries;
+    }
+    try {
+      const activePlans = await db
+        .select({
+          id: holidayLearningPlans.id,
+          learnerId: holidayLearningPlans.learnerId,
+          tenantId: holidayLearningPlans.tenantId,
+          learnerTenantId: learners.tenantId,
+          startDate: holidayLearningPlans.startDate,
+          endDate: holidayLearningPlans.endDate,
+          timezone: holidayLearningPlans.timezone,
+          sourceSnapshot: holidayLearningPlans.sourceSnapshot,
+        })
+        .from(holidayLearningPlans)
+        .leftJoin(learners, eq(learners.id, holidayLearningPlans.learnerId))
+        .where(
+          and(
+            inArray(holidayLearningPlans.learnerId, [...learnerIds]),
+            eq(holidayLearningPlans.status, "ACTIVE"),
+          ),
+        )
+        .orderBy(desc(holidayLearningPlans.updatedAt), desc(holidayLearningPlans.id));
+
+      if (activePlans.length === 0) return summaries;
+
+      const tenantFlagCache = new Map<string, boolean>();
+      const checkTenantEnabled = async (tenantId: string | null): Promise<boolean> => {
+        const key = tenantId ?? "__null__";
+        const cached = tenantFlagCache.get(key);
+        if (cached !== undefined) return cached;
+        const enabled = await isFamilyTenantFlagEnabled(db, tenantId, "holidayPlans");
+        tenantFlagCache.set(key, enabled);
+        return enabled;
+      };
+
+      const matchedByLearner = new Map<string, (typeof activePlans)[number]>();
+      for (const plan of activePlans) {
+        if (matchedByLearner.has(plan.learnerId)) continue;
+        const effectiveTenantId = plan.learnerTenantId ?? plan.tenantId ?? fallbackTenantId ?? null;
+        if (!(await checkTenantEnabled(effectiveTenantId))) continue;
+        const today = todayInTimezone(String(plan.timezone ?? "America/Chicago"));
+        const start = String(plan.startDate);
+        const end = String(plan.endDate);
+        if (start <= today && today <= end) {
+          matchedByLearner.set(plan.learnerId, plan);
+        }
+      }
+
+      if (matchedByLearner.size === 0) return summaries;
+
+      const matchedLearnerIds = [...matchedByLearner.keys()];
+      const matchedPlanIds = [...matchedByLearner.values()].map((p) => p.id);
+
+      const [prefRows, itemRows] = await Promise.all([
+        db
+          .select({
+            learnerId: holidayLearningPreferences.learnerId,
+            planningMode: holidayLearningPreferences.planningMode,
+          })
+          .from(holidayLearningPreferences)
+          .where(inArray(holidayLearningPreferences.learnerId, matchedLearnerIds)),
+        db
+          .select({
+            planId: holidayLearningPlanItems.planId,
+            subject: holidayLearningPlanItems.subject,
+            adaptationPlan: holidayLearningPlanItems.adaptationPlan,
+          })
+          .from(holidayLearningPlanItems)
+          .where(inArray(holidayLearningPlanItems.planId, matchedPlanIds)),
+      ]);
+
+      const prefByLearner = new Map<string, string | null>();
+      for (const p of prefRows) {
+        prefByLearner.set(p.learnerId, p.planningMode ?? null);
+      }
+
+      const subjectsByPlan = new Map<string, Set<string>>();
+      for (const item of itemRows) {
+        if (isItemQuarantined(item)) continue;
+        const canonical = canonicalizeSubject(item.subject);
+        if (!canonical) continue;
+        let bucket = subjectsByPlan.get(item.planId);
+        if (!bucket) {
+          bucket = new Set<string>();
+          subjectsByPlan.set(item.planId, bucket);
+        }
+        bucket.add(canonical);
+      }
+
+      for (const [learnerId, plan] of matchedByLearner.entries()) {
+        const snapshot = (plan.sourceSnapshot ?? {}) as Record<string, any>;
+        const rawFocus =
+          prefByLearner.get(learnerId) ??
+          snapshot?.preferences?.focus ??
+          snapshot?.focus ??
+          "balanced";
+        const focus = normalizeHolidayFocus(rawFocus);
+        const subjects = [...(subjectsByPlan.get(plan.id) ?? [])].sort().slice(0, 6);
+        summaries.set(learnerId, { focus, subjects });
+      }
+      return summaries;
+    } catch (err) {
+      familyRouteLog.logger.warn({ err }, "teacher roster: family holiday summary lookup failed");
+      return new Map();
+    }
+  }
+
   /**
    * Roster list — D03's `RosterPage`: bounded, paginated, and each row
    * carries its mastery STATUS so "no evidence" renders as a neutral chip
@@ -262,8 +397,22 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     if (!facts) return;
     const rows = facts.learners.map(projectRosterRow);
     const paged = query.cursor !== undefined || query.limit !== undefined || query.page !== undefined;
-    if (!paged) return rows;
-    return pageRoster(rows, query.cursor ?? null, resolvePageSize(query.limit), facts.truncated);
+    if (!paged) {
+      const summaries = await loadTeacherHolidaySummaries(
+        rows.map((r) => r.id),
+        claims.tenantId ?? null,
+      );
+      return rows.map((r) => ({ ...r, familyHolidayPlan: summaries.get(r.id) ?? null }));
+    }
+    const page = pageRoster(rows, query.cursor ?? null, resolvePageSize(query.limit), facts.truncated);
+    const summaries = await loadTeacherHolidaySummaries(
+      page.rows.map((r) => r.id),
+      claims.tenantId ?? null,
+    );
+    return {
+      ...page,
+      rows: page.rows.map((r) => ({ ...r, familyHolidayPlan: summaries.get(r.id) ?? null })),
+    };
   });
 
   app.get("/api/family/teacher/kpis", async (request, reply) => {

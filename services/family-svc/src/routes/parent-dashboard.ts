@@ -13,6 +13,13 @@ import {
   brainStates,
   lessonRuns,
   learnerParents,
+  holidayLearningPlans,
+  holidayLearningProgressEvents,
+  auditEvents,
+  appendAudit,
+  readSummerBridgeOptIn,
+  writeSummerBridgeOptIn,
+  type SummerBridgeOptInState,
 } from "@aivo/db";
 import { resolveGuardianSeat } from "../lib/policy.js";
 import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
@@ -70,14 +77,14 @@ function isUuid(value: unknown): value is string {
 type ParentLearnerRow = Record<string, unknown> & { id: string };
 
 /**
- * BX06 contract G — learner_settings.alignment_preferences. CLOSED keys and
- * values owned by this route (BX08 adds holidayLearning here): anything
- * else is a 400, never stored. `null` clears a key back to the tenant
- * default (tenants.settings.teacherAlignmentDefault, platform default 'on';
- * tenants.settings.holidayLearningDefault, platform default 'ask_me' —
- * decision D-28).
+ * BX06 contract G + FAM-HOL (§18) — closed alignment preference keys and values.
+ * `teacherAlignment` and `holidayLearning` persist in
+ * `learner_settings.alignment_preferences`; `summerBridge` writes to
+ * `learners.curriculum_alignment.summer_bridge_opt_in` + active
+ * `learner_pacing_plans.opt_in_summer_bridge` (never duplicated into
+ * `learner_settings.alignment_preferences`).
  */
-export const ALIGNMENT_PREFERENCE_KEYS = ["teacherAlignment", "holidayLearning"] as const;
+export const ALIGNMENT_PREFERENCE_KEYS = ["teacherAlignment", "holidayLearning", "summerBridge"] as const;
 export type AlignmentPreferenceKey = (typeof ALIGNMENT_PREFERENCE_KEYS)[number];
 export const TEACHER_ALIGNMENT_VALUES = ["on", "off"] as const;
 export type TeacherAlignment = (typeof TEACHER_ALIGNMENT_VALUES)[number];
@@ -94,6 +101,10 @@ export const PLATFORM_TEACHER_ALIGNMENT_DEFAULT: TeacherAlignment = "on";
 export const HOLIDAY_LEARNING_VALUES = ["automatic", "ask_me", "off"] as const;
 export type HolidayLearning = (typeof HOLIDAY_LEARNING_VALUES)[number];
 export const PLATFORM_HOLIDAY_LEARNING_DEFAULT: HolidayLearning = "ask_me";
+
+export const SUMMER_BRIDGE_VALUES = ["on", "off"] as const;
+export type SummerBridge = (typeof SUMMER_BRIDGE_VALUES)[number];
+export const PLATFORM_SUMMER_BRIDGE_DEFAULT: SummerBridge = "off";
 
 export function validateAlignmentPreferencesPatch(
   raw: unknown,
@@ -119,6 +130,9 @@ export function validateAlignmentPreferencesPatch(
     }
     if (k === "holidayLearning" && !(HOLIDAY_LEARNING_VALUES as readonly unknown[]).includes(value)) {
       return { ok: false, error: "holidayLearning must be 'automatic', 'ask_me' or 'off'", field: k };
+    }
+    if (k === "summerBridge" && !(SUMMER_BRIDGE_VALUES as readonly unknown[]).includes(value)) {
+      return { ok: false, error: "summerBridge must be 'on' or 'off'", field: k };
     }
     set[k] = value as string;
   }
@@ -153,6 +167,33 @@ export function effectiveHolidayLearning(
   return { holidayLearning: PLATFORM_HOLIDAY_LEARNING_DEFAULT, source: "platform_default" };
 }
 
+/** Effective summerBridge (§18): explicit learner opt-in OR any active opted-in pacing plan; never inferred from tenant. */
+export function effectiveSummerBridge(
+  state: SummerBridgeOptInState,
+): { summerBridge: SummerBridge; source: "learner" | "platform_default" } {
+  const hasLearnerDecision = state.explicit !== null || state.anyActivePlan;
+  return {
+    summerBridge: state.on ? "on" : PLATFORM_SUMMER_BRIDGE_DEFAULT,
+    source: hasLearnerDecision ? "learner" : "platform_default",
+  };
+}
+
+function projectAlignmentPreferencesWithSummerBridge(
+  rawPrefs: unknown,
+  summerBridgeEffective: { summerBridge: SummerBridge; source: "learner" | "platform_default" },
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {
+    ...(rawPrefs && typeof rawPrefs === "object" && !Array.isArray(rawPrefs)
+      ? (rawPrefs as Record<string, unknown>)
+      : {}),
+  };
+  delete out.summerBridge;
+  if (summerBridgeEffective.source === "learner") {
+    out.summerBridge = summerBridgeEffective.summerBridge;
+  }
+  return out;
+}
+
 export async function registerParentDashboardRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
@@ -171,6 +212,14 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
     }
   };
 
+  const safeReadSummerBridge = async (learnerId: string): Promise<SummerBridgeOptInState> => {
+    try {
+      return await readSummerBridgeOptIn(db, learnerId);
+    } catch {
+      return { on: false, explicit: null, anyActivePlan: false };
+    }
+  };
+
   app.get(
     "/api/family/learner-settings/:learnerId",
     { schema: getLearnerSettingsByLearnerIdSchema },
@@ -178,19 +227,6 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
-      // READ (decision 3, workstream G): the learner's settings are part of
-      // the learner profile (LEARNER_DETAIL_READ: learning goals, tutor
-      // preferences, effective alignment / holiday-learning state). Two parts
-      // are tiered:
-      //   - `accommodations` (read-aloud, extended time, visual supports …)
-      //     is the learner's accessibility floor — ACCOMMODATION_REQUESTS_READ,
-      //     the clinical-category policy accommodation requests already use;
-      //   - `notifications` and the raw `alignmentPreferences` are the
-      //     parent's own configuration (which alerts THEY receive, what THEY
-      //     chose) and stay with the parent / co-parent (and PLATFORM_ADMIN);
-      //     a grantee sees the effective alignment state instead.
-      // A tier the caller does not hold is omitted from the body. Editing
-      // settings (PUT) stays parent-only.
       const tiers = await authorizeLearnerReadTiers(db, auth, learnerId, LEARNER_DETAIL_READ, {
         accommodations: ACCOMMODATION_REQUESTS_READ,
       });
@@ -209,19 +245,36 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         .select()
         .from(learnerSettings)
         .where(eq(learnerSettings.learnerId, learnerId));
-      const tenantSettings = await learnerTenantSettings(learnerId);
+      const [tenantSettings, summerBridgeState] = await Promise.all([
+        learnerTenantSettings(learnerId),
+        safeReadSummerBridge(learnerId),
+      ]);
       const alignmentEffective = effectiveTeacherAlignment(existing?.alignmentPreferences ?? {}, tenantSettings);
       const holidayLearningEffective = effectiveHolidayLearning(
         existing?.alignmentPreferences ?? {},
         tenantSettings,
       );
-      if (existing) return project({ ...existing, alignmentEffective, holidayLearningEffective });
+      const summerBridgeEffective = effectiveSummerBridge(summerBridgeState);
+      const alignmentPreferences = projectAlignmentPreferencesWithSummerBridge(
+        existing?.alignmentPreferences ?? {},
+        summerBridgeEffective,
+      );
+      if (existing) {
+        return project({
+          ...existing,
+          alignmentPreferences,
+          alignmentEffective,
+          holidayLearningEffective,
+          summerBridgeEffective,
+        });
+      }
 
       return project({
         learnerId,
-        alignmentPreferences: {},
+        alignmentPreferences,
         alignmentEffective,
         holidayLearningEffective,
+        summerBridgeEffective,
         accommodations: {
           readAloud: true,
           simplifiedUI: false,
@@ -265,7 +318,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const body = (req.body ?? {}) as any;
-      // BX06: closed-key alignment preferences, validated before any write.
+      // BX06 + FAM-HOL (§18): closed-key alignment preferences, validated before any write.
       let alignmentPatch: ReturnType<typeof validateAlignmentPreferencesPatch> | null = null;
       if (body.alignmentPreferences !== undefined) {
         alignmentPatch = validateAlignmentPreferencesPatch(body.alignmentPreferences);
@@ -277,41 +330,162 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
           });
         }
       }
+
       const [existing] = await db
         .select()
         .from(learnerSettings)
         .where(eq(learnerSettings.learnerId, learnerId));
+      const tenantSettings = await learnerTenantSettings(learnerId);
       const nextAlignment = (() => {
         const base = { ...((existing?.alignmentPreferences as Record<string, unknown> | null) ?? {}) };
+        delete base.summerBridge;
         if (!alignmentPatch || !alignmentPatch.ok) return base;
-        for (const k of alignmentPatch.clear) delete base[k];
-        return { ...base, ...alignmentPatch.set };
+        for (const k of alignmentPatch.clear) {
+          if (k !== "summerBridge") delete base[k];
+        }
+        for (const [k, v] of Object.entries(alignmentPatch.set)) {
+          if (k !== "summerBridge") base[k] = v;
+        }
+        return base;
       })();
 
-      if (existing) {
-        await db
-          .update(learnerSettings)
-          .set({
-            accommodations: body.accommodations ?? existing.accommodations,
-            learningGoals: body.learningGoals ?? existing.learningGoals,
-            notifications: body.notifications ?? existing.notifications,
-            tutorPreferences: body.tutorPreferences ?? existing.tutorPreferences,
+      const summerBridgeMutation: boolean | null | undefined =
+        alignmentPatch && alignmentPatch.ok
+          ? alignmentPatch.clear.includes("summerBridge")
+            ? null
+            : alignmentPatch.set.summerBridge !== undefined
+              ? alignmentPatch.set.summerBridge === "on"
+              : undefined
+          : undefined;
+
+      const nextHolidayEffective = effectiveHolidayLearning(nextAlignment, tenantSettings);
+
+      const endedPlanIds: string[] = [];
+      let summerBridgePlansUpdated = 0;
+
+      await db.transaction(async (tx: any) => {
+        if (existing) {
+          await tx
+            .update(learnerSettings)
+            .set({
+              accommodations: body.accommodations ?? existing.accommodations,
+              learningGoals: body.learningGoals ?? existing.learningGoals,
+              notifications: body.notifications ?? existing.notifications,
+              tutorPreferences: body.tutorPreferences ?? existing.tutorPreferences,
+              alignmentPreferences: nextAlignment,
+              updatedAt: new Date(),
+              updatedBy: auth.sub,
+            })
+            .where(eq(learnerSettings.learnerId, learnerId));
+        } else {
+          await tx.insert(learnerSettings).values({
+            learnerId,
+            accommodations: body.accommodations ?? {},
+            learningGoals: body.learningGoals ?? {},
+            notifications: body.notifications ?? {},
+            tutorPreferences: body.tutorPreferences ?? {},
             alignmentPreferences: nextAlignment,
-            updatedAt: new Date(),
             updatedBy: auth.sub,
-          })
-          .where(eq(learnerSettings.learnerId, learnerId));
-      } else {
-        await db.insert(learnerSettings).values({
-          learnerId,
-          accommodations: body.accommodations ?? {},
-          learningGoals: body.learningGoals ?? {},
-          notifications: body.notifications ?? {},
-          tutorPreferences: body.tutorPreferences ?? {},
-          alignmentPreferences: nextAlignment,
-          updatedBy: auth.sub,
-        });
-      }
+          });
+        }
+
+        if (summerBridgeMutation !== undefined) {
+          const sbRes = await writeSummerBridgeOptIn(tx, learnerId, summerBridgeMutation);
+          summerBridgePlansUpdated = sbRes.plansUpdated;
+        }
+
+        // FAM-HOL (§18): when effective holidayLearning becomes "off", end any
+        // unstarted (DRAFT / APPROVED) system-proposed holiday plans atomically;
+        // ACTIVE / PAUSED plans stay untouched.
+        if (nextHolidayEffective.holidayLearning === "off") {
+          const pendingSystemPlans = await tx
+            .select()
+            .from(holidayLearningPlans)
+            .where(
+              and(
+                eq(holidayLearningPlans.learnerId, learnerId),
+                inArray(holidayLearningPlans.status, ["DRAFT", "APPROVED"]),
+                sql`${holidayLearningPlans.sourceSnapshot} ->> 'proposedBy' = 'system'`,
+              ),
+            )
+            .for("update");
+          const now = new Date();
+          for (const plan of pendingSystemPlans) {
+            const fromStatus = String(plan.status);
+            const prevSnap =
+              plan.sourceSnapshot &&
+              typeof plan.sourceSnapshot === "object" &&
+              !Array.isArray(plan.sourceSnapshot)
+                ? (plan.sourceSnapshot as Record<string, unknown>)
+                : {};
+            const prevLifecycle =
+              prevSnap.lifecycle &&
+              typeof prevSnap.lifecycle === "object" &&
+              !Array.isArray(prevSnap.lifecycle)
+                ? (prevSnap.lifecycle as Record<string, unknown>)
+                : {};
+            await tx
+              .update(holidayLearningPlans)
+              .set({
+                status: "ENDED",
+                completedAt: now,
+                updatedAt: now,
+                sourceSnapshot: {
+                  ...prevSnap,
+                  endedReason: "preference_disabled",
+                  lifecycle: {
+                    ...prevLifecycle,
+                    endedAt: now.toISOString(),
+                    endReason: "declined",
+                    endedReason: "preference_disabled",
+                  },
+                },
+              })
+              .where(eq(holidayLearningPlans.id, plan.id));
+            await tx
+              .insert(holidayLearningProgressEvents)
+              .values({
+                tenantId: plan.tenantId ?? auth.tenantId ?? null,
+                planId: plan.id,
+                itemId: null,
+                learnerId,
+                eventType: "plan_ended",
+                payload: {
+                  from: fromStatus,
+                  to: "ENDED",
+                  actorId: auth.sub,
+                  reason: "declined",
+                  endedReason: "preference_disabled",
+                  via: "holiday_learning_off",
+                },
+                idempotencyKey: `holiday-plan-ended|holiday_learning_off|${plan.id}`,
+              })
+              .onConflictDoNothing({ target: holidayLearningProgressEvents.idempotencyKey });
+            await appendAudit(tx, "audit_events", auditEvents, {
+              tenantId: plan.tenantId ?? auth.tenantId ?? null,
+              userId: auth.sub,
+              onBehalfOfId: null,
+              eventType: "HOLIDAY_PLAN_ARCHIVED",
+              resourceType: "holiday_plan",
+              resourceId: plan.id,
+              details: {
+                learnerId,
+                callerRole: auth.role ?? "PARENT",
+                from: fromStatus,
+                to: "ENDED",
+                reason: "declined",
+                endedReason: "preference_disabled",
+                via: "holiday_learning_off",
+                planVersion: plan.planVersion,
+                breakId: plan.breakId ?? null,
+              },
+              ipAddress: req.ip ?? null,
+              userAgent: (req.headers?.["user-agent"] as string | undefined) ?? null,
+            });
+            endedPlanIds.push(String(plan.id));
+          }
+        }
+      });
 
       await emitFamilyAudit({
         db,
@@ -324,17 +498,24 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
           ...(alignmentPatch && alignmentPatch.ok
             ? { alignment: { set: alignmentPatch.set, cleared: alignmentPatch.clear } }
             : {}),
+          ...(summerBridgeMutation !== undefined ? { summerBridgePlansUpdated } : {}),
+          ...(endedPlanIds.length > 0 ? { endedSystemHolidayPlanIds: endedPlanIds } : {}),
         },
       });
-      const [updated] = await db
-        .select()
-        .from(learnerSettings)
-        .where(eq(learnerSettings.learnerId, learnerId));
-      const tenantSettings = await learnerTenantSettings(learnerId);
+      const [[updated], summerBridgeState] = await Promise.all([
+        db.select().from(learnerSettings).where(eq(learnerSettings.learnerId, learnerId)),
+        safeReadSummerBridge(learnerId),
+      ]);
+      const summerBridgeEffective = effectiveSummerBridge(summerBridgeState);
       return {
         ...updated,
+        alignmentPreferences: projectAlignmentPreferencesWithSummerBridge(
+          updated?.alignmentPreferences ?? {},
+          summerBridgeEffective,
+        ),
         alignmentEffective: effectiveTeacherAlignment(updated?.alignmentPreferences ?? {}, tenantSettings),
         holidayLearningEffective: effectiveHolidayLearning(updated?.alignmentPreferences ?? {}, tenantSettings),
+        summerBridgeEffective,
       };
     },
   );

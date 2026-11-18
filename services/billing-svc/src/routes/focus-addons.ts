@@ -33,7 +33,20 @@ import {
   focusAddonEvents,
   enterpriseContracts,
   enterpriseContractEntitlements,
+  districtSettings,
 } from "@aivo/db";
+import {
+  createTenantFlagResolver,
+  isFocusGloballyKilled,
+  killSwitchEnvVar,
+  readBooleanFromSource,
+} from "@aivo/feature-flags";
+import {
+  authorizeEnrollment,
+  certificationRequestContext,
+  hasEnrollmentPolicy,
+  UnsupportedEnrollmentError,
+} from "../lib/enrollment-qualification.js";
 import {
   ADDON_CATALOG,
   getAddOnDisplayPrice,
@@ -175,6 +188,29 @@ async function requireServiceToken(req: any, reply: any) {
 
 const FOCUS: AddOnId = "focus";
 
+async function isFocusCheckoutAllowedForTenant(db: any, tenantId: string): Promise<boolean> {
+  if (isFocusGloballyKilled(process.env)) return false;
+  if (readBooleanFromSource(process.env, killSwitchEnvVar("focusSessions"), false)) return false;
+  const resolver = createTenantFlagResolver({
+    loadOverrides: async (tid: string) => {
+      try {
+        const [row] = await db
+          .select()
+          .from(districtSettings)
+          .where(eq(districtSettings.tenantId, tid))
+          .limit(1);
+        return (row?.featureOverrides as Record<string, boolean> | null | undefined) ?? null;
+      } catch {
+        return null;
+      }
+    },
+    env: process.env,
+    cacheTtlMs: 0,
+  });
+  const flags = await resolver.resolveForTenant(tenantId);
+  return Boolean(flags.focusSessions);
+}
+
 export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
   // GET entitlement resolution ----------------------------------------------
   app.get<{ Params: { learnerId: string } }>(
@@ -261,6 +297,29 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
         code: "ADDON_NOT_ELIGIBLE_FOR_PLAN",
         planId: eff.planId,
       });
+    }
+    if (!(await isFocusCheckoutAllowedForTenant(db, tenantId))) {
+      return reply.code(409).send({
+        error: "AIVO Focus is not enabled for this tenant",
+        code: "FOCUS_SESSIONS_DISABLED",
+      });
+    }
+    if (hasEnrollmentPolicy(db) || req.headers["x-aivo-certification-token"]) {
+      try {
+        await authorizeEnrollment(db, {
+          operation: "checkout",
+          paymentProvider: "stripe",
+          tenantId,
+          learnerId: scope.learner.id,
+          planId: FOCUS,
+          ...certificationRequestContext(scope.user, req.headers, "focus-addon-checkout"),
+        });
+      } catch (err) {
+        if (err instanceof UnsupportedEnrollmentError) {
+          return reply.code(err.statusCode).send({ error: err.message, code: err.code });
+        }
+        throw err;
+      }
     }
     // One live paid entitlement per (tenant, learner, add-on) across ALL
     // rails. Same-origin duplicates are also refused — the live Stripe
