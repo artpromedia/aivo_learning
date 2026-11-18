@@ -1190,5 +1190,15 @@
       ],
       "where": "district_released_at IS NOT NULL"
     }
+  ],
+  "0420_scored_lesson_review_kind": [
+    {
+      "table": "content_review_assignments",
+      "where": "content_kind IN ('scored_lesson_forms')"
+    },
+    {
+      "table": "learning_content_reviews",
+      "where": "content_kind IN ('scored_lesson_forms')"
+    }
   ]
 }

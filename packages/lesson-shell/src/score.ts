@@ -161,6 +161,12 @@ export interface ScoreOutcome {
   /** May the learner advance to the next step? */
   advance: boolean;
   feedback: string;
+  /**
+   * scored-lesson/v1, additive: the misconception the picked wrong choice
+   * shows, when the stored choice names one. Adult surfaces and the
+   * next-action decision read it; it never reaches the learner as a label.
+   */
+  misconceptionId?: string;
 }
 
 const DEFAULT_DELTA = 8;
@@ -413,16 +419,23 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
     };
   }
 
+  // scored-lesson/v1: a wrong choice that names the misconception it shows is
+  // answered with the reply written for that misconception, in place of the
+  // step's generic first hint. Same slot, same charge: the client renders
+  // `revealHint` exactly as before.
+  const misconception = pickedMisconception(step, answer);
+
   if (priorAttempts === 0) {
     return {
       result: "incorrect",
       masteryDelta: 0,
       starsDelta: 0,
-      revealHint: step.hints[0] ?? null,
+      revealHint: misconception?.feedback ?? step.hints[0] ?? null,
       revealAnotherWay:
-        step.hints.length === 0 ? (step.anotherWay ?? null) : null,
+        !misconception && step.hints.length === 0 ? (step.anotherWay ?? null) : null,
       advance: false,
       feedback: pick(TRY_AGAIN, step.id),
+      ...(misconception ? { misconceptionId: misconception.id } : {}),
     };
   }
 
@@ -436,7 +449,23 @@ function scoreInterpretedAnswer(input: ScoreInput): ScoreOutcome {
     revealAnotherWay: step.anotherWay ?? null,
     advance: true,
     feedback: WITH_SUPPORT,
+    ...(misconception ? { misconceptionId: misconception.id } : {}),
   };
+}
+
+/** The misconception the picked choice names on the stored step, or null. */
+function pickedMisconception(step: Step, answer: ScoreInput["answer"]): { id: string; feedback: string } | null {
+  // A scene response (number line, counter): the stored step lists the wrong
+  // values that show a known misconception.
+  const value = answer.sceneResponse?.value;
+  if (value !== undefined && step.responseMisconceptions?.length) {
+    const hit = step.responseMisconceptions.find((m) => String(m.value) === String(value));
+    return hit ? { id: hit.id, feedback: hit.feedback } : null;
+  }
+  const index = (answer as { choiceIndex?: unknown }).choiceIndex;
+  if (typeof index !== "number" || !Number.isInteger(index)) return null;
+  const choice = step.choices?.[index];
+  return choice && !choice.correct && choice.misconception ? choice.misconception : null;
 }
 
 /**

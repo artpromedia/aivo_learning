@@ -213,6 +213,12 @@ data:
   # teaching-program/v1: target-bound teaching programs in lesson selection.
   # Rollout gate, OFF until a tenant cohort is opted in.
   AIVO_FEATURE_TEACHING_PROGRAMS: "false"
+  # scored-lesson/v1: objective-bound scored lessons in lesson selection
+  # (Sage ccss-ela.1.RF.4c, Nova ccss-math.3.NF.A.3a). Rollout gate, OFF
+  # until a tenant cohort is opted in. ON does not make a lesson scored:
+  # until qualified reviewers approve the current digest of its forms
+  # (content review kind scored_lesson_forms) it is served as practice only.
+  AIVO_FEATURE_SCORED_LESSONS: "false"
   # studio-practice/v1: compiled, unscored practice lessons for skills no
   # authored lesson teaches (one per teaching-studio kind). Selected only by
   # objective and only in authored_only serving; at a grade where the tutor

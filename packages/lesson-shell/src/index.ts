@@ -97,3 +97,7 @@ export * from "./teaching/index.js";
 export * from "./cross-domain.js";
 export * from "./teaching-runtime.js";
 export * from "./teaching-source-label.js";
+// scored-lesson/v1: objective-bound scored lessons with their forms, the
+// completeness gate, the registry and the reviewer copy. Server-side only:
+// a definition carries keys, so it is never exported from `./client`.
+export * from "./scored-lessons/index.js";

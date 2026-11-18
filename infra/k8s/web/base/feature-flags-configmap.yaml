@@ -124,6 +124,7 @@ data:
   AIVO_FEATURE_LTI_13: "false"
   AIVO_FEATURE_TASK_SUPPORT_BINDING: "false"
   AIVO_FEATURE_TEACHING_PROGRAMS: "false"
+  AIVO_FEATURE_SCORED_LESSONS: "false"
   AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL: "false"
   # Planning Assistant program (dark launch; kill switches derive as
   # AIVO_KILL_<NAME> and are honored by the base resolver).

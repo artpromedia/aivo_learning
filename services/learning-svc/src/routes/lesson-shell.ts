@@ -108,6 +108,10 @@ import {
   applyAdaptation,
   isItemExposed,
   markItemExposed,
+  isItemAudioExposed,
+  markItemAudioExposed,
+  scoredLessonFreshChecks,
+  scoredLessonPracticeFor,
   rootItemId,
   applyTeachingEvent,
   isTeachingShellEventType,
@@ -375,10 +379,12 @@ import {
   getExplainerForSession,
   lessonExplainersEnabledForTenant,
   teachingProgramsEnabledForTenant,
+  scoredLessonsEnabledForTenant,
   studioPracticeLessonsEnabledForTenant,
   crossDomainSupportEnabledForTenant,
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
+import { scoredLessonServeFor } from "../services/scored-lesson-serve.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
 import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesson-explanations.js";
 import { lessonScriptMode, type LessonScriptMode } from "../services/lesson-script-mode.js";
@@ -3419,6 +3425,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         : selectLesson((authoredSelectInput = {
         // teaching-program/v1 rollout gate (per tenant, default OFF).
         teachingPrograms: await teachingProgramsEnabledForTenant(db, tenantId),
+        // scored-lesson/v1 rollout gate (per tenant, default OFF).
+        scoredLessons: await scoredLessonsEnabledForTenant(db, tenantId),
         studioPractice: studioPracticeOn,
         tutorSlug,
         adaptation,
@@ -4052,6 +4060,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // session). A generated template's skillCode is already a graph id.
       servedGraphSkillIds = template.graphSkillIds ?? [];
       servedEvidenceRole = template.evidenceRole ?? "graph";
+
+      // scored-lesson/v1: whether this serve is SCORED is the human review
+      // record's decision, read now for the lesson's CURRENT digest. Unless
+      // every required reviewer group has approved exactly this content the
+      // lesson is served as practice only: the same words and items, no
+      // graph-skill evidence and no level movement. The receipt (key,
+      // version, digest, status, the groups still missing) is stored with
+      // the serve, so a session stays attributable to the content version
+      // and the review state it was served under.
+      if (template.scoredLesson) {
+        const scoredServe = await scoredLessonServeFor(db, template);
+        if (scoredServe) {
+          servedEvidenceRole = scoredServe.evidenceRole;
+          provenance = {
+            ...provenance,
+            qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { scoredLesson: scoredServe.receipt }),
+          };
+        }
+      }
 
       // The studio is resolved for the skill this serve is bound to (the
       // contract target, or the bridge that selected the template), never
@@ -5747,9 +5774,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           ? taskAttempt.practice
           : (await practiceEvidenceFor(tx, sessionId, lesson, step)) ??
           (isItemExposed(prior, step.id) ? { mode: "guided" as const, reason: "answer_exposed_by_support" as const } : null) ??
+          // scored-lesson/v1: audio read this item's stimulus or choices on a
+          // directions-only step, so the reading was done for the learner.
+          // The answer was not shown: credit follows the attempt, the
+          // evidence is guided practice.
+          (isItemAudioExposed(prior, step.id) ? { mode: "guided" as const, reason: "target_read_aloud" as const } : null) ??
           (await coLearningPracticeForStep(tx, sessionId, step.id)) ??
           // teaching-program/v1: a guided-phase task is guided practice by design.
-          teachingPracticeFor(step);
+          teachingPracticeFor(step) ??
+          // scored-lesson/v1: the guided item and a reteach follow-up of a
+          // scored lesson are worked with the tutor.
+          scoredLessonPracticeFor(current.templateId, step.id);
         const appliedRaw = applyAnswer({
           state: prior,
           lesson,
@@ -5784,9 +5819,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           outcome.result === "support" && revealFor(step) !== null
             ? markItemExposed(applied.state, step.id)
             : applied.state;
+        // A concept bundle's fresh checks, or (scored-lesson/v1) the scored
+        // lesson's reserve recheck forms: the return after a reteach is on a
+        // fresh equivalent item, never the item the learner just failed.
         const freshRecheckCandidates = current.concept?.bundleId
           ? conceptBundleById(current.concept.bundleId)?.freshChecks ?? []
-          : [];
+          : scoredLessonFreshChecks(current.templateId);
         const freshRecheck =
           freshRecheckCandidates.find(
             (c) =>
@@ -5798,7 +5836,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         let finalState = stateWithExposure;
         let contPlan: ReturnType<typeof planContinuation> = null;
         if (!applied.completedLesson && outcome.advance) {
-          contPlan = planContinuation({ lesson, state: stateWithExposure, step, result: outcome.result, freshRecheck, now: new Date() });
+          contPlan = planContinuation({
+            lesson, state: stateWithExposure, step, result: outcome.result, freshRecheck,
+            // A scored lesson's reserve form passed the completeness gate's
+            // own freshness rule against the whole lesson.
+            freshRecheckVetted: !current.concept?.bundleId && freshRecheck !== null,
+            now: new Date(),
+          });
           if (contPlan) {
             replacementSteps = contPlan.steps;
             finalState = contPlan.state;
@@ -5929,10 +5973,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // support ladder: `scaffold_applied · auto hint`), logged distinctly from
         // the solve-together scaffold above.
         if (outcome.result === "incorrect" && outcome.revealHint) {
+          // scored-lesson/v1: when the wrong answer named a misconception the
+          // reply was written for it; the id is recorded with the scaffold so
+          // adult surfaces and the next plan can read what the answer showed.
+          const misconceptionId = (outcome as { misconceptionId?: string }).misconceptionId;
           await recordShellEventStrict(tx, {
             ...scope,
             eventType: "scaffold_applied", stepId: step.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.scaffold}`,
-            payload: { kind: "auto_hint" },
+            payload: misconceptionId ? { kind: "misconception_reply", misconceptionId } : { kind: "auto_hint" },
           });
         }
         // Stage boundary: emit stage_started when the advance crosses into a new
@@ -6237,7 +6285,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
           break;
         }
-        case "read_aloud_requested":
+        case "read_aloud_requested": {
+          // scored-lesson/v1: on a step whose read-aloud is directions only,
+          // audio of the stimulus or of the choices reads the target for the
+          // learner. The client says what it spoke (`payload.scope`); the
+          // exposure is recorded in its own ledger and the answer is guided
+          // practice (`target_read_aloud`). Spoken directions, and a client
+          // that sends no scope (it speaks the step's read-aloud script,
+          // which on such a step is the directions), change nothing.
+          const step = body.stepId
+            ? shellData.lesson.steps.find((s) => s.id === body.stepId)
+            : shellData.lesson.steps[state.stepIndex];
+          const scope = (body.payload as { scope?: unknown }).scope;
+          if (step?.readAloudScope === "directions_only" && (scope === "stimulus" || scope === "choices")) {
+            state = markItemAudioExposed(state, step.id);
+          }
+          state = tickClock(state, now);
+          break;
+        }
         case "voice_fallback_used":
         case "chat_message":
           state = tickClock(state, now);

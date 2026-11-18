@@ -1,0 +1,86 @@
+{
+  "receipt": "normal-entry-nova",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows on a local database. Not a learner outcome, not a measurement of learning, not an educator review, and not a device or browser run.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/scored-lessons.integration.test.ts",
+  "client": "none (HTTP injected into the Fastify app; no browser or native client)",
+  "flags": {
+    "AIVO_LESSON_SCRIPT_MODE": "authored_only",
+    "AIVO_FEATURE_SCORED_LESSONS": "true unless the case says otherwise",
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": "unset (record)"
+  },
+  "observed": {
+    "skillId": "ccss-math.3.NF.A.3a",
+    "enrolledGrade": "3",
+    "ordinaryLaunchNoEvidence": {
+      "entry": "ordinary launch, no objective named by the caller",
+      "servedTemplate": "nova.comparing-fractions.v1",
+      "objectiveBinding": "target",
+      "lessonGoal": {
+        "goal": "Understand unit fractions",
+        "kind": "objective",
+        "warmUp": null,
+        "role": "target",
+        "supports": [
+          "visuals"
+        ],
+        "bridgeKind": null,
+        "plannedSessions": null
+      }
+    },
+    "teacherAssignedPrerequisitesNotMet": {
+      "entry": "teacher_assigned (POST /api/learning/assignments, then prepare with assignmentId and assignmentVersion)",
+      "entryObjectiveBinding": {
+        "state": "unbound",
+        "reason": "no_lesson_for_objective",
+        "teacherAlignment": "on",
+        "matchedSkillIds": [
+          "ccss-math.3.NF.A.3a"
+        ],
+        "classClaimAllowed": false
+      },
+      "plannerSelectedSkill": "ccss-math.3.NF.A.2a",
+      "plannerReasons": [
+        "canonical-target-prerequisite-path",
+        "topological-order-first-eligible"
+      ],
+      "servedTemplate": "nova.comparing-fractions.v1",
+      "servedRole": "unbound"
+    },
+    "teacherAssignedPrerequisitesMet": {
+      "priorEvidence": "two completed sessions (mastery 85, then 90) on the 12 skills of the prerequisite path",
+      "entryObjectiveBinding": {
+        "state": "bound",
+        "reason": null,
+        "teacherAlignment": "on",
+        "matchedSkillIds": [
+          "ccss-math.3.NF.A.3a"
+        ],
+        "classClaimAllowed": true
+      },
+      "plannerSelectedSkill": "ccss-math.3.NF.A.3a",
+      "plannerReasons": [
+        "canonical-target-focus",
+        "topological-order-first-eligible"
+      ],
+      "servedTemplate": "nova.equivalent-fractions.v1",
+      "servedRole": "target",
+      "evidenceRole": "practice_only",
+      "scoredLesson": {
+        "key": "nova.equivalent-fractions",
+        "version": "scored-lesson-serve/v1",
+        "heldReason": "review_pending",
+        "evidenceRole": "practice_only",
+        "reviewStatus": "draft_pending_review",
+        "contentDigest": "be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846",
+        "missingGroups": [
+          "subject_teacher",
+          "access_specialist"
+        ],
+        "contentVersion": 1,
+        "changesRequested": false
+      }
+    }
+  }
+}

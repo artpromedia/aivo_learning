@@ -115,6 +115,26 @@ export function markItemExposed(state: LessonShellState, stepId: string): Lesson
   };
 }
 
+/** scored-lesson/v1: whether audio read this item's stimulus or choices on a directions-only step. */
+export function isItemAudioExposed(state: LessonShellState, stepId: string): boolean {
+  const exposed = adaptiveLedgerOf(state).audioExposedItemIds ?? [];
+  return exposed.includes(stepId) || exposed.includes(rootItemId(stepId));
+}
+
+/**
+ * scored-lesson/v1: record that audio read an item's stimulus or choices
+ * (root id). The answer was not shown, so this is its own ledger: a later
+ * answer is guided practice (`target_read_aloud`) at the credit its own
+ * attempt earns, never independent evidence.
+ */
+export function markItemAudioExposed(state: LessonShellState, stepId: string): LessonShellState {
+  const ledger = adaptiveLedgerOf(state);
+  const root = rootItemId(stepId);
+  const exposed = ledger.audioExposedItemIds ?? [];
+  if (exposed.includes(root)) return state;
+  return { ...state, adaptive: { ...ledger, audioExposedItemIds: [...exposed, root] } };
+}
+
 function correctChoiceText(step: Step): string | null {
   return step.choices?.find((c) => c.correct)?.t ?? null;
 }

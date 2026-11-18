@@ -365,12 +365,20 @@ const literacyOptionSchema = z.object({ id: z.string().min(1), text: z.string().
 export const sceneBandActivitySchema = z.discriminatedUnion("kind", [
   novaMathActivitySchema,
   mathWorkbenchSchema,
-  /** Fraction number line: 0..1 cut into `denominator`, find `numerator`/denominator. */
+  /**
+   * Fraction number line: 0..1 cut into `denominator`, find `numerator`/denominator.
+   * With `displayDenominator` the fraction to place is
+   * `numerator`/`displayDenominator` while the line stays cut into
+   * `denominator` parts: an equivalence item ("find 3/4 on a line cut into
+   * eighths"). The fraction shown is then never the tick that answers it;
+   * the keyed tick lives only in the scene's server-held `answer`.
+   */
   z
     .object({
       kind: z.literal("fracline"),
       denominator: z.number().int().min(2).max(12),
       numerator: z.number().int().min(0),
+      displayDenominator: z.number().int().min(2).max(12).optional(),
     })
     .strict(),
   /** Angle tool: rotate the ray to the target degrees (± tolerance in answer). */

@@ -53,6 +53,10 @@ export function FractionLine({ scene, register, tutor, awaitingNext, sound, ladd
   const activity = scene.bandActivity?.kind === "fracline" ? scene.bandActivity : null;
   const denominator = activity?.denominator ?? 4;
   const numerator = activity?.numerator ?? 1;
+  // An equivalence item names the fraction in its own denominator while the
+  // line is cut into `denominator` parts; the badge shows the fraction to
+  // place, never the tick that answers it.
+  const shownDenominator = activity?.displayDenominator ?? denominator;
 
   const [selected, setSelected] = React.useState(-1);
   const [wrongTick, setWrongTick] = React.useState(-1);
@@ -155,11 +159,11 @@ export function FractionLine({ scene, register, tutor, awaitingNext, sound, ladd
             <span className={cn("font-extrabold uppercase tracking-[.08em] text-slate-500", quiet ? "text-xs" : "text-sm")}>
               {t("placeFraction")}
             </span>
-            <span className="sr-only">{`${numerator}/${denominator}`}</span>
+            <span className="sr-only">{`${numerator}/${shownDenominator}`}</span>
             <span aria-hidden className={cn("flex flex-col items-center font-heading font-bold leading-[1.05] text-slate-900", quiet ? "text-xl" : "text-2xl")}>
               <span>{numerator}</span>
               <span className="my-[2px] h-[3px] w-[26px] rounded-sm bg-slate-900" />
-              <span>{denominator}</span>
+              <span>{shownDenominator}</span>
             </span>
           </div>
 
