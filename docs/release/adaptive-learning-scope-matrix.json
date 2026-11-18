@@ -112,7 +112,7 @@
      "value": "true",
      "source": "explicit",
      "via": "mounted_configmap",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227"
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:233"
     }
    },
    {
@@ -133,6 +133,16 @@
      "source": "explicit",
      "via": "mounted_configmap",
      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215"
+    }
+   },
+   {
+    "flag": "AIVO_FEATURE_SCORED_LESSONS",
+    "service": "learning-svc",
+    "production": {
+     "value": "false",
+     "source": "explicit",
+     "via": "mounted_configmap",
+     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:221"
     }
    },
    {
@@ -515,29 +525,29 @@
  ],
  "inputs": {
   "docs/release/adaptive-learning-scope.source.json": "57b92e20b328ef5874735e907aaef05a8f725b667f0810240c725c8ddddf56e7",
-  "docs/curriculum/k12-7/work-order.json": "c27b65334f5b62b0a0b223382c3a32627892f627f3a2b2775581d0081a7a203a",
+  "docs/curriculum/k12-7/work-order.json": "36fc30ee5adeabd3ce658a6f03be3aff83551bbcfd4613b4489161171a678780",
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
-  "docs/release/adaptive-runtime-policy.json": "07f0f013cf88a193a476a90d9a7b9f8665b6f7a5fd3637c86465dfe2220a3680",
+  "docs/release/adaptive-runtime-policy.json": "2f9e6a0ae76c95a019fd3b4198d337d85fa03f05397971b39a37b43f6e3f8b10",
   "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
-  "docs/curriculum/k12-7/work-order/art.json": "e8d3b2b3e1bc9b0d378acf71266c04d0007e064d6cef6b522e5a1df1d883e46a",
-  "docs/curriculum/k12-7/work-order/coding.json": "70611c54b691d8881330a3281455ad011777c7cea4a7693e132f2ef750287bb3",
-  "docs/curriculum/k12-7/work-order/engineering.json": "cee22ada281300b9068415455925c472392388ba44f6cddc894a8e380f49475a",
-  "docs/curriculum/k12-7/work-order/executive-function.json": "4a28b0d363783fd94f7cabdcbbc5a9e9163a3af942e69effa721ab4e9672a5a1",
-  "docs/curriculum/k12-7/work-order/geography.json": "6e0182bcc63f5bef63e76b803ef712f28bbb836d02cedfc70f27aa3e7dd00faa",
-  "docs/curriculum/k12-7/work-order/life.json": "40bd34c34a19ab7c589ec746546bb9df4c589a1f1441d5b4c4fd49beba17f98f",
-  "docs/curriculum/k12-7/work-order/math.json": "cc916d7fff6af6651dec1c5e86a57648610b64a823fdd4b6dc86cfd7acf7afb6",
-  "docs/curriculum/k12-7/work-order/music.json": "0c0b5b4618d1f7a94c400d7d66481891eb35ae743c4a31aaf8484068a35330e4",
-  "docs/curriculum/k12-7/work-order/physical-education.json": "e570277f2a04f64db88e3386b44f64a3ddd1f69cbee6d94f9f919a37d9b80845",
-  "docs/curriculum/k12-7/work-order/reading.json": "f00e87b965874a98e4cc48654ce2dfd7989286f715af07e3ae43016970374db9",
-  "docs/curriculum/k12-7/work-order/science.json": "53916b139100b11f7fd24030d2ccb2d93f59c33fc1a5e192916f65c3324126be",
-  "docs/curriculum/k12-7/work-order/social.json": "13cd94b813eabe26bf21e28a5df84432570ce1568f28c359318c7014f113f7f3",
-  "docs/curriculum/k12-7/work-order/social-studies.json": "e9c96a50ef2a269141e5417dcedbee9ce9147ab7bc8cbd280c7f5fc8285bd37a",
-  "docs/curriculum/k12-7/work-order/speech.json": "cbfeb40229d6ff5211a65b6f133156625f4633405c11ae4e6b1c0f07c4bff06e",
-  "docs/curriculum/k12-7/work-order/world-languages.json": "a29caa79e98d902a6cbabff98d6c097414068a37294e65479d4c3e8045383eb8",
-  "docs/curriculum/k12-7/work-order/writing.json": "c6b716341ebc9445140786c9a10729aacec5224b1b956e30750badd2ecc587c5",
+  "docs/curriculum/k12-7/work-order/art.json": "4b79e0e4ac2684d48e6e94904b49bb4450d7906bead12583c8c357ac057087de",
+  "docs/curriculum/k12-7/work-order/coding.json": "3e3324f8d7dd8a5d4b78690671345e8dcd11456def57e84159d2dfd2016578b7",
+  "docs/curriculum/k12-7/work-order/engineering.json": "1abc5f9746f240aae79505c83f279279213b33cad9995a3397e84fa38e91453a",
+  "docs/curriculum/k12-7/work-order/executive-function.json": "5aa8bfbbfe77564184a3fdf0e1af985cb2fa711542a8d92359e51076977ac8e5",
+  "docs/curriculum/k12-7/work-order/geography.json": "0c80e2433b5183c6871567ff8a479e4ae81b9de0c23fed4f56e69a996193b715",
+  "docs/curriculum/k12-7/work-order/life.json": "dac7e270dfcf2b6146ee4345e759f2980173dc0b28bf884c943e757fa8a78655",
+  "docs/curriculum/k12-7/work-order/math.json": "0c121d49cbf1f37217d53d8cc5813a889517a1d5564e8869aa714b68c71ea073",
+  "docs/curriculum/k12-7/work-order/music.json": "80c26b08094a45507a147e75cbf1827a918471cf7822e54aa88402215a1490aa",
+  "docs/curriculum/k12-7/work-order/physical-education.json": "f53ace58bdafae3f9ed037a926f20b55ba8c1ed56826fbcbd3144681dcfd3fcf",
+  "docs/curriculum/k12-7/work-order/reading.json": "4601c5f682c920a6b2b122f0b6c72b690c14ba31158b8478d9e235732a2b3f24",
+  "docs/curriculum/k12-7/work-order/science.json": "e26369f1f85d14e19dba2d6525ccc2a5eb7065bf5e2ec4374dd17407a9d58202",
+  "docs/curriculum/k12-7/work-order/social.json": "0895fc3da50a51f1e1ce1628fd77dc05be0fd419f0cc16518f0ad769762e4a9f",
+  "docs/curriculum/k12-7/work-order/social-studies.json": "6a3509a5d395886341ac0002dbe46bf08eb3909b4da93dfb68e0fd95fc54eb83",
+  "docs/curriculum/k12-7/work-order/speech.json": "f1594b2769f928cd1f04639871e36f1e681f2f9af31becab8042fc9894f2906e",
+  "docs/curriculum/k12-7/work-order/world-languages.json": "780c94b95e0b7e818719360cef25434400a0df213cd254157396fdc4f311d986",
+  "docs/curriculum/k12-7/work-order/writing.json": "48aae5b84885f1effe96caaa2a9d1698287105a0f1f8ab48a35c5e877449b68d",
   "scripts/ci/db-certification-manifest.json#cited-suites": "73a785abcdd081c2ba4a201a437baf5b5ab4b8288bc5b3f7514ece178692a41b"
  },
  "rows": [

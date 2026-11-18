@@ -26,3 +26,13 @@ it("serves the server's I'm-stuck rung", async () => {
   await waitFor(() => expect(api.getAllByText(/Server hint/).length).toBeGreaterThan(0));
   expect(onStuck).toHaveBeenCalledTimes(1);
 });
+
+it("an equivalence item shows the fraction to place in its own denominator, never the tick that answers it", () => {
+  // Find 3/4 on a line cut into eighths: the badge reads 3/4, the line has
+  // eight parts, and nothing rendered before a choice names 6/8.
+  const equivalence = bandScene("fracline", { kind: "fracline", denominator: 8, numerator: 3, displayDenominator: 4 });
+  const api = renderBand(equivalence, jest.fn());
+  expect(api.getAllByText("3/4").length).toBeGreaterThan(0);
+  expect(api.queryByText("3/8")).toBeNull();
+  expect(api.queryByText("6/8")).toBeNull();
+});

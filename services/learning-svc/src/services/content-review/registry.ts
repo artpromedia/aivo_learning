@@ -18,12 +18,15 @@ import { OFFSCREEN_TEMPLATES, type OffscreenTemplate } from "../co-learning/offs
 import { CO_LEARNING_GENERIC_CUE_SET, DEFAULT_GENERIC_CUE, GENERIC_CUE } from "../co-learning/cues.js";
 import {
   EXPLANATION_EXTENSIONS,
+  SCORED_LESSON_DEFINITIONS,
   STUDIO_PRACTICE_VERSION,
   TUTOR_SHELLS,
   studioPracticeFrameCopy,
   studioPracticeLessonsCopy,
   studioPracticePinnedLessonsCopy,
+  scoredLessonReviewCopy,
   type AuthoredExplanationExtension,
+  type ScoredLessonDefinition,
 } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { noBridgeItem, relationItems } from "./cross-domain-items.js";
@@ -51,6 +54,16 @@ export const CONTENT_REVIEW_KINDS = [
   // which the record lists as pending: no one has reviewed them.
   "studio_practice_wrapper",
   "studio_practice_lessons",
+  // Objective-bound scored lessons (migration 0420, scored-lesson/v1): one
+  // item per lesson, covering its goal, every word a learner meets, every
+  // key, every reply to a wrong answer, the reteach, the reserve recheck and
+  // delayed forms, how each form is scored, and the aids. UNLIKE the studio
+  // practice kinds, serving IS gated on this review: until every required
+  // group approves the current digest the lesson is served as practice only
+  // (no skill-graph evidence, no level movement). No review row exists for
+  // either lesson and none may be written by anything but a qualified
+  // reviewer's own decision.
+  "scored_lesson_forms",
 ] as const;
 export type ContentReviewKind = (typeof CONTENT_REVIEW_KINDS)[number];
 
@@ -102,6 +115,20 @@ const SUBJECT_TEACHER = (subject: string): RequiredReviewGroup => ({
   label: `Certified ${subject} teacher for the stated grade band`,
   anyOf: ["certified_teacher", "curriculum_specialist"],
   why: "Checks accuracy of the content and that it fits the age/grade it is offered to.",
+});
+/**
+ * The subject group of a SCORED lesson. It names the subject, so an approval
+ * counts only from a reviewer registered for that subject in
+ * `content_reviewers` (the queue-routing rule cross-domain relations use):
+ * a scored inference about a skill needs that subject's eyes, not any
+ * teacher's.
+ */
+const SCORED_SUBJECT_REVIEWER = (subjectName: string, subjectKey: string): RequiredReviewGroup => ({
+  id: "subject_teacher",
+  label: `Certified ${subjectName} teacher or curriculum specialist, registered for ${subjectKey}, for the stated grade`,
+  anyOf: ["certified_teacher", "curriculum_specialist"],
+  why: "Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.",
+  subjectKey,
 });
 const ACCESS_SPECIALIST: RequiredReviewGroup = {
   id: "access_specialist",
@@ -208,6 +235,41 @@ const PRACTICE_PINNED_LESSONS_CHECKLIST = [
   "The studio pinned in each lesson (its example, numbers, captions and guided choices) is correct and is a sensible model of the skill named beside it, although it is not the studio the skill gets in other lessons.",
   "The worked example's answer is right, and the guided try's choices include exactly one right answer.",
 ] as const;
+
+const SCORED_LESSON_CHECKLIST = [
+  "The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.",
+  "Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.",
+  "Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.",
+  "The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.",
+  "The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.",
+  "Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.",
+  "The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.",
+  "The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.",
+  "Nothing names a grade, a level, a diagnosis or a deficit to the learner.",
+] as const;
+const SCORED_LESSON_ACCESS_CHECKLIST = [
+  "Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.",
+  "The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.",
+  "Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.",
+  "For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.",
+] as const;
+
+/** The review item of one scored lesson (what `scored_lesson_forms` covers). */
+export function scoredLessonReviewItem(def: ScoredLessonDefinition): ReviewableItem {
+  return item({
+    kind: "scored_lesson_forms",
+    key: def.key,
+    version: def.version,
+    title: `Scored lesson for ${def.standardCode} (${def.targetSkillId}), grade ${def.gradeBand} ${def.subjectName}: ${def.template.lesson.title}`,
+    intendedUse:
+      `Shown to learners whose objective is ${def.targetSkillId}. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.`,
+    usedBy:
+      "POST /api/learning/lesson-shell/prepare when the scored lesson is selected (AIVO_FEATURE_SCORED_LESSONS). GATED on this review: an unapproved digest is served with evidenceRole practice_only.",
+    content: scoredLessonReviewCopy(def),
+    requiredGroups: [SCORED_SUBJECT_REVIEWER(def.subjectName, def.subjectKey), ACCESS_SPECIALIST],
+    checklist: [...SCORED_LESSON_CHECKLIST, ...SCORED_LESSON_ACCESS_CHECKLIST],
+  });
+}
 
 function item(base: Omit<ReviewableItem, "digest">): ReviewableItem {
   return { ...base, digest: stableDigest(base.content) };
@@ -344,6 +406,10 @@ export function listReviewableItems(): ReviewableItem[] {
       }),
     );
   }
+  // Scored lessons: one item per authored definition. Listed from the
+  // authored set (not the gated registry) so a definition the completeness
+  // gate refused is still visible to reviewers and operators as draft.
+  for (const def of SCORED_LESSON_DEFINITIONS) items.push(scoredLessonReviewItem(def));
   return items;
 }
 

@@ -1,0 +1,32 @@
+{
+  "receipt": "expired-content-version",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows on a local database. Not a learner outcome, not a measurement of learning, not an educator review, and not a device or browser run.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/scored-lessons.integration.test.ts",
+  "client": "none (HTTP injected into the Fastify app; no browser or native client)",
+  "flags": {
+    "AIVO_LESSON_SCRIPT_MODE": "authored_only",
+    "AIVO_FEATURE_SCORED_LESSONS": "true unless the case says otherwise",
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": "unset (record)"
+  },
+  "observed": {
+    "skillId": "ccss-ela.1.RF.4c",
+    "staleDigestRefusedByRoute": "review_digest_mismatch",
+    "evidenceRoleWithOnlyStaleApprovals": "practice_only",
+    "scoredLesson": {
+      "key": "sage.self-correct-with-context",
+      "version": "scored-lesson-serve/v1",
+      "heldReason": "review_pending",
+      "evidenceRole": "practice_only",
+      "reviewStatus": "draft_pending_review",
+      "contentDigest": "ed6f94f4740ea9585716ec27a1e04a0db57cc384d0e1248282e19e32ab6b86f6",
+      "missingGroups": [
+        "subject_teacher",
+        "access_specialist"
+      ],
+      "contentVersion": 1,
+      "changesRequested": false
+    }
+  }
+}

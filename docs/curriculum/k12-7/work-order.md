@@ -116,3 +116,170 @@ grade; see `band-sequence.md` for the grade AIVO's sequence teaches each one at.
 | speech | 0 | 42 | 59 | 56 | 52 | 209 |
 | world-languages | 0 | 32 | 45 | 48 | 64 | 189 |
 | writing | 0 | 47 | 131 | 116 | 69 | 363 |
+
+## Scope
+
+Scope version **2026-11-18.1**: 4428 Pre-K–12 objective ids (sha256 of the sorted id list `1771220d00bda090`); adult entries counted separately: 24.
+Against the audit baseline `bd1552a71bc8` (4428 ids): 0 added, 0 removed.
+
+| Count | Audit baseline | This tree |
+|---|---|---|
+| Reviewed planner loop complete | 683 | 683 |
+| Partial loop | 133 | 133 |
+| Mapping only | 3612 | 3612 |
+| Structural coverage complete | 698 | 698 |
+
+No objective was added or removed in this release. The denominator is the audit baseline's 4,428 Pre-K–12 objective ids; the 24 adult entries stay counted separately.
+
+## What a learner receives
+
+Every objective has one computed status. It is a different measure from the reviewed-planner count above: that
+count says a reviewed loop exists; the status says what the committed routes and policy do with it. A status
+is never an executed journey: none is recorded for any objective.
+
+| Status | Objectives | Meaning |
+|---|---|---|
+| Qualified scored teaching | 0 | A reviewed scored loop is bound, an assessment item is accepted for the objective and the serving cell is supported |
+| Scored teaching, not yet qualified | 495 | A reviewed-of-record path with keyed scoring is bound; each row lists the qualification it still owes |
+| Observed or rubric-based | 206 | Evidence is an adult observation (Pre-K) or a rubric judgement, by design |
+| Review pending | 3 | Content is authored and waits for a human review decision; disabled or practice only until then |
+| Policy-held | 0 | Content exists and a committed policy keeps it from serving |
+| Unscored practice | 62 | Only practice that records nothing reaches the skill, by design of that practice |
+| Missing content | 3662 | Nothing teaches the skill, or teaching exists and is not bound at the grade |
+
+### Status by subject
+
+| Subject | Qualified scored teaching | Scored teaching, not yet qualified | Observed or rubric-based | Review pending | Policy-held | Unscored practice | Missing content | Total |
+|---|---|---|---|---|---|---|---|---|
+| art | 0 | 14 | 12 | 0 | 0 | 6 | 203 | 235 |
+| coding | 0 | 24 | 12 | 0 | 0 | 2 | 94 | 132 |
+| engineering | 0 | 12 | 9 | 0 | 0 | 2 | 93 | 116 |
+| executive-function | 0 | 25 | 14 | 0 | 0 | 0 | 157 | 196 |
+| geography | 0 | 23 | 18 | 0 | 0 | 7 | 204 | 252 |
+| life | 0 | 22 | 13 | 0 | 0 | 0 | 257 | 292 |
+| math | 0 | 65 | 16 | 2 | 0 | 21 | 445 | 549 |
+| music | 0 | 23 | 12 | 0 | 0 | 7 | 192 | 234 |
+| physical-education | 0 | 21 | 9 | 0 | 0 | 1 | 177 | 208 |
+| reading | 0 | 69 | 15 | 1 | 0 | 0 | 312 | 397 |
+| science | 0 | 27 | 13 | 0 | 0 | 6 | 211 | 257 |
+| social | 0 | 16 | 15 | 0 | 0 | 4 | 175 | 210 |
+| social-studies | 0 | 83 | 13 | 0 | 0 | 1 | 386 | 483 |
+| speech | 0 | 20 | 21 | 0 | 0 | 1 | 208 | 250 |
+| world-languages | 0 | 13 | 7 | 0 | 0 | 4 | 185 | 209 |
+| writing | 0 | 38 | 7 | 0 | 0 | 0 | 363 | 408 |
+
+### Status by grade group
+
+| Grade group | Qualified scored teaching | Scored teaching, not yet qualified | Observed or rubric-based | Review pending | Policy-held | Unscored practice | Missing content | Total |
+|---|---|---|---|---|---|---|---|---|
+| PreK | 0 | 0 | 206 | 0 | 0 | 0 | 0 | 206 |
+| K-2 | 0 | 389 | 0 | 1 | 0 | 26 | 510 | 926 |
+| 3-5 | 0 | 55 | 0 | 2 | 0 | 18 | 981 | 1056 |
+| 6-8 | 0 | 9 | 0 | 0 | 0 | 13 | 1008 | 1030 |
+| 9-12 | 0 | 42 | 0 | 0 | 0 | 5 | 1163 | 1210 |
+
+## Inventory, eligible to serve, served, evidence
+
+Four columns that are never substituted for each other. Inventory: content exists for the objective on the
+route. Eligible: the committed policy lets the route serve it to a learner enrolled at the objective's grade.
+Local route receipt: a committed receipt of a local, synthetic run through the real route names the skill.
+Executed journey: a learner journey on a supported client.
+
+| Route | In inventory | Eligible to serve | With a local route receipt | Executed journeys |
+|---|---|---|---|---|
+| Pre-K adult observation | 206 | 206 | 0 | 0 |
+| Kindergarten lesson route | 353 | 341 | 11 | 0 |
+| Tutor planner | 683 | 683 | 18 | 0 |
+| Lesson shell | 157 | 157 | 26 | 0 |
+
+Objectives with a planner audit (a static run of the real resolver and planner, not a route run): 59.
+Objectives with a fresh form held in reserve for a delayed check: 3.
+
+The tutor planner and the lesson shell select different material. The planner binds content packs; the lesson
+shell serves lesson-shell lessons and never a pack. An objective the planner can teach is not thereby taught by
+an ordinary lesson-shell launch, and each row lists both routes separately.
+
+## Access
+
+| Access status | Objectives |
+|---|---|
+| Every level the tutor declares is bound | 648 |
+| Inaccessible response method (a declared level has no bound loop) | 35 |
+| Not applicable (no loop is bound at any level) | 3745 |
+
+## The 224 grade and subject cells
+
+All 224 cells are in `work-order.json` (`cells`): 208 have objectives anchored at that exact grade, 15 resolve to a band sequence, 1 record missing coverage.
+
+Each entry below is `objectives anchored / of those with scored, observed or rubric-based teaching of record`.
+`B n` marks a cell with no exact-grade objective that the band sequence teaches n standards at; `none` marks
+missing coverage.
+
+| Subject | PreK | K | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| art | 12/12 | 14/14 | 16/0 | 17/0 | 18/0 | 18/0 | 17/0 | 18/0 | 18/0 | 18/0 | 18/0 | 18/0 | 17/0 | 16/0 |
+| coding | 12/12 | 18/18 | B 3 | B 3 | 21/4 | B 1 | B 2 | 23/0 | none | B 2 | 30/1 | B 1 | 28/1 | B 1 |
+| engineering | 9/9 | 6/6 | 6/0 | 6/0 | 12/2 | 9/0 | 9/0 | 13/1 | 9/0 | 9/0 | 10/3 | 6/0 | 6/0 | 6/0 |
+| executive-function | 14/14 | 14/14 | 14/0 | 14/0 | 14/1 | 14/1 | 14/1 | 14/2 | 14/1 | 14/1 | 14/1 | 14/1 | 14/1 | 14/1 |
+| geography | 18/18 | 18/18 | 18/0 | 18/0 | 18/0 | 18/0 | 18/1 | 18/0 | 18/0 | 18/0 | 18/1 | 18/1 | 18/1 | 18/1 |
+| life | 13/13 | 19/19 | 21/0 | 21/0 | 21/1 | 21/1 | 21/1 | 21/0 | 21/0 | 21/0 | 21/0 | 21/0 | 25/0 | 25/0 |
+| math | 16/16 | 25/25 | 24/6 | 28/5 | 37/7 | 37/8 | 40/4 | 47/3 | 43/0 | 36/0 | 192/7 | B 8 | 12/0 | 12/0 |
+| music | 12/12 | 16/16 | 17/0 | 18/0 | 21/1 | 21/1 | 21/1 | 19/0 | 18/0 | 15/0 | 14/1 | 14/1 | 14/1 | 14/1 |
+| physical-education | 9/9 | 16/16 | 16/0 | 15/0 | 17/1 | 16/0 | 16/0 | 16/0 | 16/0 | 15/0 | 14/1 | 14/1 | 14/1 | 14/1 |
+| reading | 15/15 | 45/45 | 48/7 | 40/7 | 38/2 | 34/1 | 34/2 | 29/1 | 29/0 | 29/0 | 28/2 | B 3 | 28/2 | B 2 |
+| science | 13/13 | 17/17 | 13/0 | 15/1 | 22/2 | 18/1 | 17/2 | 63/0 | 4/0 | 4/0 | 71/4 | B 5 | B 5 | B 3 |
+| social | 15/15 | 15/15 | 15/1 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 | 15/0 |
+| social-studies | 13/13 | 80/80 | 14/0 | 14/0 | 87/1 | 15/0 | 14/0 | 87/0 | 14/0 | 14/0 | 89/2 | 14/0 | 14/0 | 14/0 |
+| speech | 21/21 | 20/20 | 21/0 | 21/0 | 21/0 | 19/0 | 19/0 | 19/0 | 19/0 | 18/0 | 18/0 | 8/0 | 18/0 | 8/0 |
+| world-languages | 7/7 | 10/10 | 16/0 | 16/0 | 16/1 | 16/1 | 16/1 | 16/0 | 16/0 | 16/0 | 16/0 | 16/0 | 16/0 | 16/0 |
+| writing | 7/7 | 23/23 | 28/4 | 25/2 | 46/1 | 46/2 | 44/2 | 40/0 | 37/0 | 39/0 | 37/2 | B 2 | 36/2 | B 2 |
+
+### Cells with no objective anchored at the exact grade
+
+A band standard is anchored once, at the first grade of its band, and still counts once. These cells are the
+other grades of a band. The resolution is read from the reviewed skill graph; no applicability decision is
+recorded here, because none has been made.
+
+| Subject | Grade | Resolution | Band standards covering the grade | Taught at this grade | Of those, status |
+|---|---|---|---|---|---|
+| coding | 1 | band sequence | 18 | 3 | scored teaching, not yet qualified 3 |
+| coding | 2 | band sequence | 18 | 3 | scored teaching, not yet qualified 3 |
+| coding | 4 | band sequence | 21 | 1 | scored teaching, not yet qualified 1 |
+| coding | 5 | band sequence | 21 | 2 | scored teaching, not yet qualified 1; missing content 1 |
+| coding | 7 | missing coverage | 23 | 0 | none |
+| coding | 8 | band sequence | 23 | 2 | missing content 2 |
+| coding | 10 | band sequence | 30 | 1 | scored teaching, not yet qualified 1 |
+| coding | 12 | band sequence | 58 | 1 | missing content 1 |
+| math | 10 | band sequence | 192 | 8 | scored teaching, not yet qualified 2; missing content 6 |
+| reading | 10 | band sequence | 56 | 3 | scored teaching, not yet qualified 1; missing content 2 |
+| reading | 12 | band sequence | 56 | 2 | scored teaching, not yet qualified 1; missing content 1 |
+| science | 10 | band sequence | 71 | 5 | scored teaching, not yet qualified 1; missing content 4 |
+| science | 11 | band sequence | 71 | 5 | scored teaching, not yet qualified 1; missing content 4 |
+| science | 12 | band sequence | 71 | 3 | scored teaching, not yet qualified 1; missing content 2 |
+| writing | 10 | band sequence | 73 | 2 | scored teaching, not yet qualified 1; missing content 1 |
+| writing | 12 | band sequence | 73 | 2 | scored teaching, not yet qualified 1; missing content 1 |
+
+## Reviews of record that this layer reads
+
+Studio practice lessons: 126 wrappers carry the owner attestation `owner-attested:2026-11-14` (wrapper copy only; it names no individual reviewer and is not a qualified-educator review). 2 are pending and reviewed by no one (`studio-practice-lessons.nova.pinned-studio`).
+
+Scored lessons (content review kind `scored_lesson_forms`). The decisions live in the review table of the
+environment where reviewers record them. They count here only through the exported record
+`docs/curriculum/k12-7/scored-lesson-review-record.json`, for the exact digest below.
+No record is committed, so no review is counted: each lesson is disabled by its rollout gate and served as practice only if the gate is opened before review.
+
+| Skill | Lesson | Review key and version | Content digest | Review status | Approvals counted | Basis | Completeness gate |
+|---|---|---|---|---|---|---|---|
+| `ccss.ela.1.rf.4c` | `sage.self-correct-with-context.v1` | `sage.self-correct-with-context` v1 | `ed6f94f4740ea958` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `ccss.math.3.nf.a.3a` | `nova.equivalent-fractions.v1` | `nova.equivalent-fractions` v1 | `be506f9d2d6f7aaa` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+
+## Work owed, by kind
+
+Each row's `work` names what is owed for that exact objective. An objective can owe more than one kind.
+
+| Kind | Objectives | What it is |
+|---|---|---|
+| Content | 3773 | Author a teaching loop, complete a partial loop, add level variants, or replace an unscored practice with a scored lesson |
+| Review | 498 | A human decision: a content review, or the two reads each assessment item needs |
+| Runtime | 1 | Bind existing teaching at the grade, or change a policy that holds reviewed content |
+| Device | 701 | An executed learner journey on a supported client |

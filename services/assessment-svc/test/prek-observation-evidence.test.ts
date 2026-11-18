@@ -701,3 +701,85 @@ test("db(A2): missing or revoked guardian consent is refused with 409 guardian_c
     .where(sql`${auditEvents.details}->>'learnerId' = ${learner.id}`);
   assert.ok(audits.some((a: any) => a.eventType === "OBSERVATION_CONSENT_BLOCKED"));
 });
+
+// ── Band exemplar: Sage "Find the picture I hear" ─────────────────────────
+//
+// The Pre-K acceptance demonstration of the learner-experience release, at
+// the evidence layer, on the exact reading protocol
+// `aivo.reading.prek.find-named-pictures` (and Nova's
+// `aivo.math.prek.subitize-to-three` beside it). The play routine itself is
+// the reviewed pack content; what this proves is what an authorized adult's
+// record does and does not become.
+const READING_FIND = "aivo.reading.prek.find-named-pictures";
+
+test("db exemplar: find-named-pictures keeps independent, prompted, partner-assisted and not-observed distinct; one assisted response is never a demonstrated skill or a placement", { skip: SKIP }, async () => {
+  const protocol = resolvePrekProtocol(READING_FIND);
+  assert.ok(protocol, "the exemplar skill is a Pre-K observation protocol");
+  assert.equal(protocol.graphId, "k12w5-prek-reading");
+  assert.equal(protocol.subject, "reading");
+  assert.equal(protocol.entryPoint, true);
+
+  const fam = await seedFamily("PreK");
+  const summaryOf = async () => {
+    const res = await app.inject({ method: "GET", url: `/api/assessment/prek/observations?learnerId=${fam.learner.id}`, headers: { authorization: `Bearer ${fam.parentToken}` } });
+    assert.equal(res.statusCode, 200, res.body);
+    return res.json() as any;
+  };
+  const alignmentOf = async () => {
+    const { learners } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db.select().from(learners).where(eq(learners.id, fam.learner.id));
+    return (row.curriculumAlignment ?? {}) as Record<string, any>;
+  };
+
+  // 1. A declined opportunity: recorded as not observed, a state and never a
+  // score. The subject stays not measured and the protocol is still offered.
+  const declined = await record(fam.parentToken, { learnerId: fam.learner.id, observations: [{ skillId: READING_FIND, level: "not_observed", note: "wanted to play with the blocks" }] }, "ex-declined");
+  assert.equal(declined.statusCode, 201, declined.body);
+  assert.deepEqual(declined.json().statuses, { reading: "not_measured" });
+  let s = await summaryOf();
+  assert.equal(s.statuses.reading, "not_measured");
+  assert.ok(s.nextSteps.some((n: any) => n.skillId === READING_FIND), "an unobserved protocol is still offered as a next play routine");
+  assert.ok(s.nextSteps.filter((n: any) => n.subject === "reading").length > 1, "and other play is offered beside it");
+
+  // 2. ONE partner-assisted response (hand-over-hand to the picture): the
+  // subject is emerging. Nothing is demonstrated and nothing is placed.
+  const assisted = await record(fam.linkedTeacherToken, { learnerId: fam.learner.id, observations: [{ skillId: READING_FIND, level: "partner_assisted", cue: "guided the hand to the duck" }] }, "ex-assisted");
+  assert.equal(assisted.statusCode, 201, assisted.body);
+  assert.deepEqual(assisted.json().statuses, { reading: "emerging" });
+  let alignment = await alignmentOf();
+  assert.equal(alignment.prek_observation_status?.reading ?? alignment.prek_observation_statuses?.reading ?? "emerging", "emerging");
+  assert.equal(alignment.delivery_levels_status?.reading ?? "not_measured", "not_measured", "an observation never produces a measured delivery level");
+  assert.ok(!("baseline_theta" in alignment) && !("theta" in alignment), "and never a numeric placement");
+
+  // 3. A prompted response, then an independent one, on the same skill: four
+  // distinct counts, kept by observer; the best level is independent.
+  await record(fam.parentToken, { learnerId: fam.learner.id, observations: [{ skillId: READING_FIND, level: "prompted", cue: "narrowed the page to two pictures" }] }, "ex-prompted");
+  const independent = await record(fam.parentToken, { learnerId: fam.learner.id, observations: [{ skillId: READING_FIND, level: "independent", cue: "" }] }, "ex-independent");
+  assert.equal(independent.statusCode, 201, independent.body);
+  // One skill, however independent, is not the subject demonstrated: that
+  // needs MIN_SKILLS distinct skills across MIN_OCCASIONS occasions.
+  assert.deepEqual(independent.json().statuses, { reading: "emerging" });
+  s = await summaryOf();
+  const reading = s.subjects.find((x: any) => x.subject === "reading");
+  const find = reading.skills.find((k: any) => k.skillId === READING_FIND);
+  assert.deepEqual(find.counts, { independent: 1, prompted: 1, partner_assisted: 1, not_observed: 1 });
+  assert.equal(s.statuses.reading, "emerging");
+  assert.ok(PREK_OBSERVED_INDEPENDENT_MIN_SKILLS > 1 && PREK_OBSERVED_INDEPENDENT_MIN_OCCASIONS > 1);
+
+  const { prekObservationEvidence } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const rows = await db.select().from(prekObservationEvidence).where(eq(prekObservationEvidence.learnerId, fam.learner.id));
+  assert.deepEqual(rows.map((r: any) => `${r.observerRole}:${r.level}`).sort(), ["PARENT:independent", "PARENT:not_observed", "PARENT:prompted", "TEACHER:partner_assisted"]);
+  assert.ok(rows.every((r: any) => r.protocolRevision === "prek-observation/1" && typeof r.consentBasisRef === "string" && r.consentBasisRef.startsWith("consent:")), "every row names the protocol revision and the consent in force");
+  alignment = await alignmentOf();
+  assert.equal(alignment.delivery_levels_status?.reading ?? "not_measured", "not_measured");
+
+  // 4. Nova's subitizing protocol beside it: a different subject, its own status.
+  const math = await record(fam.parentToken, { learnerId: fam.learner.id, observations: [{ skillId: MATH.subitize, level: "partner_assisted", cue: "counted the dots together" }] }, "ex-math");
+  assert.equal(math.statusCode, 201, math.body);
+  assert.deepEqual(math.json().statuses, { math: "emerging" });
+  s = await summaryOf();
+  assert.equal(s.statuses.math, "emerging");
+  assert.equal(s.statuses.reading, "emerging");
+});

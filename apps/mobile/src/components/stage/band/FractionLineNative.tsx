@@ -9,6 +9,9 @@ export function FractionLineNative({ scene, tutor, awaitingNext, ladder, t, soun
   const activity = scene.bandActivity?.kind === "fracline" ? scene.bandActivity : null;
   const denominator = activity?.denominator ?? 4;
   const numerator = activity?.numerator ?? 1;
+  // An equivalence item names the fraction in its own denominator while the
+  // line is cut into `denominator` parts (see scene-spec `fracline`).
+  const shownDenominator = activity?.displayDenominator ?? denominator;
   const [selected, setSelected] = React.useState(0);
   const { message, check, checking } = useBandStatus(scene, ladder, t);
   const locked = ladder.resolved || ladder.pending || awaitingNext || checking;
@@ -20,7 +23,7 @@ export function FractionLineNative({ scene, tutor, awaitingNext, ladder, t, soun
     <View style={styles.card}>
       <BandStatusNative>{message}</BandStatusNative>
       <Text style={styles.prompt}>{t("placeFraction")}</Text>
-      <Text accessibilityRole="text" style={styles.fraction}>{`${numerator}/${denominator}`}</Text>
+      <Text accessibilityRole="text" style={styles.fraction}>{`${numerator}/${shownDenominator}`}</Text>
       <ScrollView horizontal contentContainerStyle={styles.lineScroll} accessibilityLabel={t("a11yLine", { total: denominator })}>
         <Svg width={width} height={86} accessibilityLabel={t("a11yLine", { total: denominator })}>
           <Line x1={xAt(0)} y1={34} x2={xAt(denominator)} y2={34} stroke={C.primary} strokeWidth={4} />

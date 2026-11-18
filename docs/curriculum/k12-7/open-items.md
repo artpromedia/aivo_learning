@@ -105,3 +105,27 @@ Note: Human subject-specialist verification of all Round 2 additions and rewrite
 - Text-to-speech of oral-blending phoneme prompts and practice secrets was not listened to; no recorded phoneme audio exists.
 - No claim about learning gains, measurement stability or equity: those need a separately designed, supervised pilot.
 
+## L. Learner-experience release (branch `claude/new-session-4i1kjm`, base `bd1552a7`)
+
+Found or left open by the curriculum and assessment work recorded in `learner-experience-release.md`. Nothing
+here is waived.
+
+| # | Item | Status and what remains | Owner |
+|---|---|---|---|
+| L1 | **Two scored lessons have no human review.** `sage.self-correct-with-context` v1 (`ccss-ela.1.RF.4c`) and `nova.equivalent-fractions` v1 (`ccss-math.3.NF.A.3a`). | **Open.** Each needs a subject reviewer registered for the subject and an access specialist to decide on the current digest (items 36 and 37 of `content-review-packet.md`). Until then the lessons are disabled by `AIVO_FEATURE_SCORED_LESSONS` and practice only if it is opened. | Curriculum-reading, curriculum-math, accessibility owner |
+| L2 | **The delayed check is authored and never served.** Both lessons carry a reserve delayed form; `NextCheck.scheduled` is false and no scheduler exists. | **Open.** | Runtime owner (learning-svc) |
+| L3 | **The planner's authored-lesson preference does not count scored lessons, and neither does hub readiness.** With the gate on, a new learner's ordinary launch still targets another skill. `lesson-readiness.ts` builds the hub's state from the template catalogue and the studio practice lessons only. For a target that only a scored lesson teaches, the hub reports practice only or unavailable while prepare, with the gate on, serves the scored lesson. | **Open.** Both changes belong together: the hub and prepare must agree. | Runtime owner |
+| L4 | **No client reports what a read-aloud spoke.** The server records audio of a sentence as exposure only when `read_aloud_requested` carries `payload.scope`. | **Open.** | Frontend owners (web, mobile) |
+| L5 | **No screen records a Pre-K observation.** `recordPrekObservation` has no caller in `apps/web` or `apps/mobile`. | **Open.** The route and its evidence rules pass. | Frontend owners |
+| L6 | **Pre-K: is a repeated spoken word a prompt?** `ela-prek-find-independent` says each word is said once; the acceptance demonstration asks for a repeatable spoken cue. | **Open.** A decision about the protocol, not about the code. | Early-childhood curriculum owner |
+| L7 | **Grade 7 science bridge.** The reviewed graph has no Grade 7 to Grade 5 edge; four two-step paths exist. Every prerequisite on them is missing content. | **Open.** Needs a reviewer's choice of goal and relation, then a warm-up, a bridge check and a return lesson. None was authored. | Curriculum-science |
+| L8 | **Grade 5 science `ngss.5-PS1-4` has only an unscored practice lesson.** The planner audit refuses it (`no_usable_content`). | **Open.** | Curriculum-science |
+| L9 | **High-school transfer forms ask for a selection, not a justification.** `HSF.LE.A.1`, `RL.9-10.1` and `HS-PS2-1` do not elicit or score the explanation the acceptance demonstration names. | **Open.** Content and rubric work. | High-school curriculum owners |
+| L10 | **Advanced tracks have no content and no course.** `aivo.math.11.derivative-as-limit` and `aivo.math.12.two-sample-inference` are mapping only. Two draft transfer forms are in the release record, unreviewed and unserved. Nothing supports an AP claim. | **Open.** Depends on A7. | Curriculum-math |
+| L11 | **Coding grade 7 is missing coverage.** 23 CSTA Level 2 standards cover the grade; the reviewed graph places none at exactly grade 7. | **Open.** | Curriculum-coding |
+| L12 | **The objective-depth ledger matches lesson-shell lessons by display code.** It misses lessons bound by graph skill id (for example the two authored lessons for `ccss-math.3.NF.A.1`). The work order's delivery layer reads the runtime's binding; the ledger was not changed. | **Open.** Changing the ledger moves the partial-loop count. | Curriculum tooling owner |
+| L13 | **The studio practice lesson for `ccss-ela.1.RF.4c` mounts a phrasing studio.** Phrasing is not the skill's construct. | **Open.** The topic-map row is `unreviewed`. | Curriculum-reading |
+| L14 | **Teacher objective pins are written and never read by prepare.** | **Open.** | Runtime owner |
+| L15 | **The lesson-shell coverage matrix cannot tell a scored serve from an unscored practice serve.** An `S` cell means target or bridge, not scored. | **Open.** | Release owner |
+| L16 | **Web in-process runtime parity.** The review gate, the reserve recheck and the audio rule were added to learning-svc only. | **Open.** Production prepare is learning-svc. | Web owner |
+| L17 | **The approvals reported on 2026-11-18 are not on record.** The owner reported that the subject reviewer and the access specialist approved both scored lessons. No review row for either digest is readable from this repository, and no exported record is committed. | **Open.** Record each decision with `pnpm review:sign`, export with `--export --environment <name>`, regenerate the work order. Until then both lessons stay `draft_pending_review`. | Review owner, platform admin |

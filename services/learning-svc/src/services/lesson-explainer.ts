@@ -175,6 +175,23 @@ export async function teachingProgramsEnabledForTenant(
 }
 
 /**
+ * scored-lesson/v1 rollout gate with the tenant layer applied (same
+ * resolver). Resolver failure degrades to the env default, never to a
+ * silently widened rollout.
+ */
+export async function scoredLessonsEnabledForTenant(
+  db: any,
+  tenantId: string | null | undefined,
+  env: EnvSource = process.env,
+): Promise<boolean> {
+  try {
+    return (await resolverFor(db).resolveForTenant(tenantId)).scoredLessons;
+  } catch {
+    return resolveEnterpriseFlags(env as Record<string, string | undefined>).scoredLessons;
+  }
+}
+
+/**
  * studio-practice/v1 rollout gate with the tenant layer applied (same
  * resolver). Resolver failure degrades to the env default, never to a
  * silently widened rollout.

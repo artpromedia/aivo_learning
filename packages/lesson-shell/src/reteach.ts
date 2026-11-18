@@ -158,6 +158,15 @@ export function composeReteachSteps(input: {
   failedStep: Step;
   diagnosis: CheckFailureDiagnosis;
   freshRecheck?: Step | null;
+  /**
+   * scored-lesson/v1: the candidate is a scored lesson's RESERVE form. The
+   * completeness gate already held it to the whole lesson, the reteach
+   * included, with the form's own disclosure rule (what states THIS key),
+   * so the conservative matcher below is not asked again. That matcher
+   * reads every number in the teaching material as a possible answer, which
+   * refuses any numeric form beside a lesson that mentions the same digit.
+   */
+  freshRecheckVetted?: boolean;
   state?: LessonShellState;
 }): Step[] | null {
   const { lesson, failedStep, diagnosis, freshRecheck, state } = input;
@@ -212,7 +221,7 @@ export function composeReteachSteps(input: {
     Boolean(freshRecheck) &&
     (!state || !isItemExposed(state, freshRecheck!.id)) &&
     !lesson.steps.some((s) => rootItemId(s.id) === rootItemId(freshRecheck!.id)) &&
-    !teachingShowsAnswer(lesson, scoredAnswersOfSteps(lesson, [freshRecheck!]));
+    (input.freshRecheckVetted === true || !teachingShowsAnswer(lesson, scoredAnswersOfSteps(lesson, [freshRecheck!])));
   const recheckSource = canUseFreshRecheck ? freshRecheck! : failedStep;
   const recheck: Step = {
     ...recheckSource,
@@ -280,6 +289,8 @@ export function planContinuation(input: {
   step: Step;
   result: AnswerResult;
   freshRecheck?: Step | null;
+  /** See `composeReteachSteps`: the candidate is a scored lesson's gated reserve form. */
+  freshRecheckVetted?: boolean;
   now: Date;
 }): ContinuationPlan | null {
   const { lesson, state, step, result, freshRecheck, now } = input;
@@ -320,7 +331,7 @@ export function planContinuation(input: {
     !step.id.endsWith("~recheck")
   ) {
     const diagnosis = diagnoseCheckFailure(state, step);
-    const reteachSteps = composeReteachSteps({ lesson, failedStep: step, diagnosis, freshRecheck, state });
+    const reteachSteps = composeReteachSteps({ lesson, failedStep: step, diagnosis, freshRecheck, freshRecheckVetted: input.freshRecheckVetted, state });
     if (reteachSteps) {
       const remaining = lesson.steps.slice(state.stepIndex);
       const recheckStep = reteachSteps[reteachSteps.length - 1]!;

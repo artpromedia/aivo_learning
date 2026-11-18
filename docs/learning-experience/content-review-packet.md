@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 35 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 37 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -61,6 +61,8 @@ Until every listed group has approved an item, the product keeps showing it as *
 33. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Compass (Executive Function & Life Skills): 4 lessons** (`studio-practice-lessons.compass` v1)
 34. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Muse (Art): 12 lessons** (`studio-practice-lessons.muse` v1)
 35. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Nova (Math) with a pinned studio: 2 lessons** (`studio-practice-lessons.nova.pinned-studio` v1)
+36. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for RF.1.4c (ccss-ela.1.RF.4c), grade 1 reading: Does that word make sense here?** (`sage.self-correct-with-context` v1)
+37. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): **Scored lesson for 3.NF.A.3a (ccss-math.3.NF.A.3a), grade 3 mathematics: Equal fractions: same amount, same point** (`nova.equivalent-fractions` v1)
 
 ---
 
@@ -2993,6 +2995,701 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
     "id": "<reviewer email or SSO id>",
     "name": "<name>",
     "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 36. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for RF.1.4c (ccss-ela.1.RF.4c), grade 1 reading: Does that word make sense here?
+
+`scored_lesson_forms` · key `sage.self-correct-with-context` · version 1 · fingerprint `ed6f94f4740ea9585716ec27a1e04a0db57cc384d0e1248282e19e32ab6b86f6`
+
+**Where it is used:** Shown to learners whose objective is ccss-ela.1.RF.4c. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.
+
+### Content
+
+**Skill:** `ccss-ela.1.RF.4c` (RF.1.4c), written for grade 1 reading, language en.
+
+**Learner's goal:** "I can catch a reading mistake because the sentence stops making sense, and go back to fix it."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. After a miscue that breaks the meaning, pauses, rereads, and corrects the word, or picks the word that fits the sentence
+1. Explains or shows how the rest of the sentence proves which word is right
+
+**How the idea is shown.** Worked model: think-aloud on a printed sentence: hear the meaning break, reread, say each sound. Reteach: picture the meaning first, then match the picture to the printed word.
+
+**Lesson card.** Title: "Does that word make sense here?" · Goal: "Notice when a word does not make sense, go back, and fix it." · Why: "When you fix your own mixed-up words, the story stays clear." · By the end: "You'll read a sentence, spot the word that does not fit, and choose the one that does." · Next: "Reading a whole page and fixing words as you go"
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "Before we start: has a word ever come out mixed up when you were reading? Any answer is fine."
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Yes, lots of times |
+| Sometimes |
+| I'm not sure. Show me |
+
+**Step 2 (learn). Worked model.** Stop, go back, fix it.
+
+Directions: "Watch how I fix a word that comes out mixed up."
+
+Read aloud: "Every reader says a mixed-up word now and then. Good readers listen for it. I read this one: Sam fed his pet dish. Wait. A dish is not a pet. That does not make sense. So I stop and go back. I look at the whole word and say each sound. Fish! Sam fed his pet fish. Now it makes sense."
+
+- Sentence the learner reads: "Sam fed his pet **fish.**" (bold = the highlighted word)
+- Clue words lit on a hint or the answer: "fed", "pet"
+
+Words explained: "make sense: the words fit together and mean something"
+
+What the tutor says, one idea at a time:
+
+1. Every reader says a mixed-up word now and then. Good readers listen for it.
+2. I read this one: “Sam fed his pet dish.” Wait. A dish is not a pet. That does not make sense.
+3. So I stop and go back. I look at the whole word and say each sound: f, i, sh. Fish!
+4. Now I read it again: “Sam fed his pet fish.” The words “fed” and “pet” tell me I have it. Now it makes sense.
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Let's do one together. I read: “Jen can dig in the sad.” That sounds mixed up. Read it again with me. Which word makes it make sense?"
+
+Read aloud: "Let's do one together. I read: Jen can dig in the sad. That sounds mixed up. Read it again with me. Which word makes it make sense?"
+
+- Sentence the learner reads: "Jen can dig in the **sad.**" (bold = the highlighted word)
+- Clue words lit on a hint or the answer: "dig", "in"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| sad | no | `kept_the_miscue` | That is the word I said. Read the sentence again: can you dig in something sad? Look at every letter of the word. |
+| sand | **yes** |  |  |
+| send | no | `chose_a_look_alike` | That word looks close. Think about what Jen can dig in, then check every letter. |
+
+Hints, in order: "Read the whole sentence again. Think about what someone can dig in." → "The word begins with s and ends with d. Say the sounds in the middle."
+
+Another way to explain it: "You dig with a spade at the beach. What is all over the beach?"
+
+After a right answer: "Yes. Jen can dig in the sand. You went back and fixed it."
+
+If the learner does not get this on the first try, the lesson reteaches (`kept_the_miscue`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Picture it first.
+>
+> Directions: "Let's try it another way. This time we make a picture in our heads."
+>
+> Read aloud: "Let's try it another way. Picture someone digging. What could they be digging in? It has to be something you can dig in. Now look at the word again and say each sound. When the word and the picture agree, you have it."
+>
+> - Picture described as: "A child digging with a small spade."
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Close your eyes for a moment. Picture someone digging. What could they be digging in?
+> 2. It has to be something you can dig in. A picture in your head tells you what kind of word to look for.
+> 3. Now look at the word again and say each sound. Does the word you see match your picture? When the word and the picture agree, you have it.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. Picture it first. Then read the sentence and tap the word that fits."
+>
+> Read aloud (directions only; the sentence and the choices are never spoken): "Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+>
+> - Sentence the learner reads: "Lee lit the **lap.**" (bold = the highlighted word)
+> - Clue words lit on a hint or the answer: "lit"
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | lap | no | `kept_the_miscue` | Picture it. Can you light a lap? Say each sound in the word and try again. |
+> | limp | no | `chose_a_look_alike` | That word looks close. Picture what Lee is lighting, then check every letter. |
+> | lamp | **yes** |  |  |
+>
+> Hints, in order: "Picture what someone can light." → "The word begins with l and ends with p. One more sound hides in the middle."
+>
+> Another way to explain it: "Something you light gives off a glow. Say the sounds slowly: l, a, m, p."
+>
+> After a right answer: "Yes. You can light a lamp. The picture and the word agree."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "A reader said “hot” here, then went back and read “hat”. Which words in the sentence show that “hat” is right?"
+
+Read aloud (directions only; the sentence and the choices are never spoken): "A reader fixed one word in this sentence. Read the sentence yourself. Then tap the words that show the fixed word is right."
+
+- Sentence the learner reads: "Kim put the **hat** on her head." (bold = the highlighted word)
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Kim put | no | `clue_not_located` | Those words tell who did it. Look for the words that tell where the hat went. |
+| on her head | **yes** |  |  |
+| the hat | no | `clue_not_located` | That is the word itself. Look for the other words that tell where it went. |
+
+Hints, in order: "Read past the word. What comes after it?" → "Find the words that tell where the hat went."
+
+Another way to explain it: "Cover the word with your finger and read the rest. The words that help you guess the covered word are the clue."
+
+After a right answer: "Yes. “On her head” is the clue. A hat goes on a head."
+
+**Step 5 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "On your own. Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+
+Read aloud (directions only; the sentence and the choices are never spoken): "Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+
+- Sentence the learner reads: "I drink milk from a **cap.**" (bold = the highlighted word)
+- Clue words lit on a hint or the answer: "drink", "milk"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| cup | **yes** |  |  |
+| cap | no | `kept_the_miscue` | Read the sentence again. What do you drink from? Look at the middle of the word. |
+| cub | no | `chose_a_look_alike` | That word looks close. Think about what holds milk, then check every letter. |
+
+Hints, in order: "Read the whole sentence again. Think about what holds a drink."
+
+Another way to explain it: "Milk needs something to hold it. Which word names something that holds a drink?"
+
+After a right answer: "Yes. You drink milk from a cup. You fixed it on your own."
+
+**Step 6 (show). Transfer item (same skill, new setting).**
+
+Directions: "This time the clue is in the other sentence. Read both sentences yourself. One word does not fit. Tap the word that makes it make sense."
+
+Read aloud (directions only; the sentence and the choices are never spoken): "Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+
+- Sentence the learner reads: "It is hot. Tess sat in the **shape.**" (bold = the highlighted word)
+- Clue words lit on a hint or the answer: "hot."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| shape | no | `kept_the_miscue` | Read the first sentence again. Where would you sit on a hot day? Look at the last sounds of the word. |
+| shake | no | `chose_a_look_alike` | That word looks close. Think about a cool place to sit, then check every letter. |
+| shade | **yes** |  |  |
+
+Hints, in order: "Read the first sentence again. It tells you about the day."
+
+Another way to explain it: "On a hot day people look for a cool spot under a tree. What is that cool spot called?"
+
+After a right answer: "Yes. On a hot day Tess sat in the shade. The first sentence gave you the clue."
+
+**Step 7 (reflect). Reflection (not scored).**
+
+Directions: "What helped you fix a word today?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Reading it again |
+| Thinking about what makes sense |
+| Looking at every letter |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+
+Read aloud (directions only; the sentence and the choices are never spoken): "Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+
+- Sentence the learner reads: "Meg has a bell on her **bake.**" (bold = the highlighted word)
+- Clue words lit on a hint or the answer: "bell", "on", "her"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| bake | no | `kept_the_miscue` | Read the sentence again. Where would Meg put a bell? Look at the middle of the word. |
+| bike | **yes** |  |  |
+| bite | no | `chose_a_look_alike` | That word looks close. Think about where a bell goes, then check every letter. |
+
+Hints, in order: "Read the whole sentence again. Think about where a bell can go."
+
+Another way to explain it: "A bell rings when you ride. What do you ride that has a bell on it?"
+
+After a right answer: "Yes. A bell goes on a bike. You used the sentence to fix the word."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+
+Read aloud (directions only; the sentence and the choices are never spoken): "Read the sentence yourself. One word does not fit. Tap the word that makes the sentence make sense."
+
+- Sentence the learner reads: "Nan will bake a big **cape.**" (bold = the highlighted word)
+- Clue words lit on a hint or the answer: "bake"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| cake | **yes** |  |  |
+| cape | no | `kept_the_miscue` | Read the sentence again. What can someone bake? Look at the last sounds of the word. |
+| cane | no | `chose_a_look_alike` | That word looks close. Think about what goes in an oven, then check every letter. |
+
+Hints, in order: "Read the whole sentence again. Think about what someone can bake."
+
+Another way to explain it: "Baking happens in an oven, and what comes out is good to eat. Which word names something to eat?"
+
+After a right answer: "Yes. Nan will bake a cake. You still know how to fix a word."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `sc-guided` | guided | 0 | `read.fix-the-miscue.one-sentence` | sentenceWords: 6; targetIsLastWord: true; targetSyllables: 1; choices: 3; lookAlikesDifferByOneLetterOrSound: true | one sentence, read with the tutor | Correct when the learner selects “sand”, the only offered word that fits the sentence. |
+| `sc-fresh-lamp~reteach-followup` | guided_reteach | 0 | `read.fix-the-miscue.one-sentence` | sentenceWords: 4; targetIsLastWord: true; targetSyllables: 1; choices: 3; lookAlikesDifferByOneLetterOrSound: true | one sentence, after picturing the meaning | Correct when the learner selects “lamp”, the only offered word that fits the sentence. |
+| `sc-prove` | practice | 1 | `read.find-the-clue.one-sentence` | sentenceWords: 7; clueFollowsTheWord: true; choices: 3 | one sentence with the fixed word given | Correct when the learner selects “on her head”, the words that show a hat is meant. |
+| `sc-check` | independent | 0 | `read.fix-the-miscue.one-sentence` | sentenceWords: 6; targetIsLastWord: true; targetSyllables: 1; choices: 3; lookAlikesDifferByOneLetterOrSound: true | one sentence, read alone | Correct when the learner selects “cup”, the only offered word that fits the sentence. |
+| `sc-transfer` | transfer | 0 | `read.fix-the-miscue.clue-in-another-sentence` | sentenceWords: 8; targetIsLastWord: true; targetSyllables: 1; choices: 3; lookAlikesDifferByOneLetterOrSound: true | two sentences, the clue is in the other sentence | Correct when the learner selects “shade”, the only offered word that fits the sentence. |
+| `sc-recheck-bike` | recheck | 0 | `read.fix-the-miscue.one-sentence` | sentenceWords: 7; targetIsLastWord: true; targetSyllables: 1; choices: 3; lookAlikesDifferByOneLetterOrSound: true | one sentence, read alone | Correct when the learner selects “bike”, the only offered word that fits the sentence. |
+| `sc-delayed-cake` | delayed | 0 | `read.fix-the-miscue.one-sentence` | sentenceWords: 6; targetIsLastWord: true; targetSyllables: 1; choices: 3; lookAlikesDifferByOneLetterOrSound: true | one sentence, read alone | Correct when the learner selects “cake”, the only offered word that fits the sentence. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `kept_the_miscue` | Keeps the miscue: reads on without noticing that the sentence stopped making sense. | Reteach by picturing the meaning before looking at the word, then a fresh supported sentence, then the independent check on a fresh sentence. |
+| `chose_a_look_alike` | Picks another word that looks similar: attends to the letters and does not check the meaning. | Prompt to check meaning and then every letter; if it recurs on the check, reteach and return on the reserve form. |
+| `clue_not_located` | Cannot yet point to the words that confirm a fixed word. | Cover-the-word routine in the alternative explanation; more clue-finding practice before the next check. |
+
+**Aids that leave the response the learner's own:**
+
+- Spoken directions, repeated as often as the learner asks. The directions say what to do and speak neither the sentence nor a choice.
+- Large text, a dyslexia-friendly font, a line focus or reading ruler. They change how the print looks, not who reads it.
+- A break, with the place kept. The lesson has no timer; the learner returns to the same step.
+- Answering by touch, keyboard, switch scanning or an AAC selection. Each selects one of the same three printed words.
+- One penalty-free hint on the independent check. The first hint restates the strategy and names no word.
+
+**Help that changes the evidence:**
+
+- Audio that reads the sentence or the choices. The word recognition is supplied. The server records the exposure and the answer is guided practice (target_read_aloud), never independent evidence.
+- A second hint, or the alternative explanation. The answer is supported practice at half credit.
+- Solve-together or show-me. The key is shown. The item is exposed; a later answer to it is guided at the shown tier, and the return check uses the reserve form.
+- An adult or partner reading or pointing. Recorded as partner-assisted through co-learning; never independent evidence.
+
+**Ways to answer every scored form:** touch or click a word; keyboard selection; switch scanning over the three words; AAC selection of a word.
+
+**Not available, or would change what is measured:**
+
+- saying the word aloud: No qualified speech scorer exists for this item; a spoken answer is recorded as participation and gives no evidence.
+- eye gaze: No lesson-shell renderer for gaze selection has been verified on a device.
+- braille or a tactile word card: No braille or tactile form of the sentences exists.
+
+Once approved, this lesson stands in for the unscored practice lesson `sage.studio-practice.phrase_reader.v1` for the same skill.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+
+### Sign-off
+
+**Certified reading teacher or curriculum specialist, registered for reading, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-sage.self-correct-with-context-v1-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "sage.self-correct-with-context",
+  "contentVersion": 1,
+  "contentDigest": "ed6f94f4740ea9585716ec27a1e04a0db57cc384d0e1248282e19e32ab6b86f6",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 37. Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved): Scored lesson for 3.NF.A.3a (ccss-math.3.NF.A.3a), grade 3 mathematics: Equal fractions: same amount, same point
+
+`scored_lesson_forms` · key `nova.equivalent-fractions` · version 1 · fingerprint `be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846`
+
+**Where it is used:** Shown to learners whose objective is ccss-math.3.NF.A.3a. A worked model, a guided item with a reteach for a learner who misses it, scored practice, one independent check on a fresh item, and a transfer item; a reserve fresh check for the return after a reteach and a delayed form for a later check. A first-try, unhinted, unexposed answer on the independent check is independent evidence for the skill. Until this item is approved the lesson is served as practice only and records no evidence.
+
+### Content
+
+**Skill:** `ccss-math.3.NF.A.3a` (3.NF.A.3a), written for grade 3 mathematics, language en.
+
+**Learner's goal:** "I can show that two fractions are equal when they cover the same amount or land on the same spot."
+
+**What the skill graph says counts as evidence of this skill:**
+
+0. Shows with two number lines or two same-size models that a pair of fractions sits at the same point or covers the same amount
+1. Sorts fraction pairs into equivalent and not equivalent, using size reasoning rather than a rule
+
+**How the idea is shown.** Worked model: two same-size bars and one point on a number line. Reteach: two same-size paper strips with every part folded in two.
+
+**Lesson card.** Title: "Equal fractions: same amount, same point" · Goal: "Show that two fractions are equal when they cover the same amount or land on the same point." · Why: "Half a glass and two quarter glasses fill the same space. Knowing that lets you measure, share and compare." · By the end: "You'll find the point on a number line where a second fraction equals the first." · Next: "Making your own equal fractions"
+
+**Step 1 (ready). Check-in (not scored).**
+
+Directions: "Before we start: have you seen two fractions that look different but mean the same amount? Any answer is fine."
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| Yes, I have |
+| A little |
+| I'm new to this. Show me |
+
+**Step 2 (learn). Worked model.** Same amount, same point.
+
+Directions: "Watch how two different fractions can be the same number."
+
+Read aloud: "Here are two bars, the same size. The top bar is cut into two equal parts and one part is shaded. That is one half. The bottom bar is cut into four equal parts and two parts are shaded. That is two fourths. The shading covers the same amount on both bars. On the number line, one hop of a half and two hops of a fourth stop at the very same point. So one half and two fourths are equal."
+
+- Picture: same-size bars: "1/2" (1 of 2 equal parts shaded); "2/4" (2 of 4 equal parts shaded)
+- Number line from 0 to 1 with a point marked "1/2 and 2/4"
+
+Words explained: "equal fractions: fractions that name the same amount" · "whole: the one thing we cut into parts"
+
+What the tutor says, one idea at a time:
+
+1. Here are two bars. They are the same size. That matters: we can only compare parts of same-size wholes.
+2. The top bar is cut into 2 equal parts, and 1 part is shaded. That is 1/2.
+3. The bottom bar is cut into 4 equal parts, and 2 parts are shaded. That is 2/4. Look: the shading covers the same amount on both bars.
+4. Now the number line. One hop of a half and two hops of a fourth stop at the very same point. Same amount, same point: 1/2 and 2/4 are equal.
+
+**Step 3 (guided). Guided item (worked with the tutor; never evidence).**
+
+Directions: "Together now. This line is cut into sixths. Tap the tick that is the same point as 1/3. Think: how many sixths fit inside one third?"
+
+- Number-line tool: a line from 0 to 1 cut into 6 equal parts. The fraction shown to place is 1/3. The learner taps a tick and presses Check.
+
+Right answer: tick **2** (counting hops from 0).
+
+| Wrong tick | What it shows | Reply the learner gets |
+|---|---|---|
+| 1 | `took_the_top_number_of_hops` | You took as many hops as the top number. On this line one hop is one sixth, and sixths are smaller than thirds. Think how many sixths fit inside one third. |
+| 3 | `took_the_bottom_number_of_hops` | You took as many hops as the bottom number. The bottom number tells how many equal parts make the whole. It does not tell how far to go. |
+
+Any other wrong tick: "That tick is not the same point yet. Start again from 0."
+
+Hints, in order: "Cut each third into two equal pieces and you get sixths. So how many sixths make one third?"
+
+Another way to explain it: "Picture a bar cut into 3 parts with 1 shaded. Cut every part in two. Count the small shaded parts: that is how many hops to take."
+
+After a right answer: "Yes. Two sixths ends at the same point as one third. Same point, same number."
+
+If the learner does not get this on the first try, the lesson reteaches (`took_the_top_number_of_hops`) and then asks a fresh item:
+
+> **Reteach 1 of 2 (re-model).** Two strips, same size.
+>
+> Directions: "Let's look at it with two paper strips instead of a line."
+>
+> Read aloud: "Here are two strips of paper, exactly the same length. The top strip is folded into three equal parts, and one part is coloured. The bottom strip starts the same way, then every part is folded in two. Now it has six equal parts and the coloured piece is two of them. The colour covers the same amount on both strips. So one third and two sixths are equal."
+>
+> - Picture: same-size bars: "1/3" (1 of 3 equal parts shaded); "2/6" (2 of 6 equal parts shaded)
+>
+> What the tutor says, one idea at a time:
+>
+> 1. Here are two strips of paper. They are exactly the same length. That matters: we can only compare parts of same-size wholes.
+> 2. The top strip is folded into 3 equal parts, and 1 part is coloured. That is 1/3 of the strip.
+> 3. The bottom strip starts the same way. Then every part is folded in two. Now it has 6 equal parts, and the coloured piece is 2 of them.
+> 4. The colour covers the same amount on both strips. So 1/3 and 2/6 are the same amount. They are equal.
+>
+> **Reteach 2 of 2 (fresh supported item).**
+>
+> Directions: "A new one, together. The top strip shows 1/4. The bottom strip is the same size, folded into eighths. How much of the bottom strip covers the same amount?"
+>
+> - Picture: same-size bars: "1/4" (1 of 4 equal parts shaded); "eighths" (0 of 8 equal parts shaded)
+>
+> | Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+> |---|---|---|---|
+> | 1/8 | no | `took_the_top_number_of_hops` | You kept the top number. One eighth is a smaller piece than one fourth. Look how many small parts sit under the coloured part. |
+> | 4/8 | no | `took_the_bottom_number_of_hops` | You used the bottom number. That many small parts covers much more of the strip. Look only at the parts under the coloured part. |
+> | 2/8 | **yes** |  |  |
+>
+> Hints, in order: "Each fourth is folded in two to make eighths." → "Count the small parts that sit under the coloured fourth."
+>
+> Another way to explain it: "Fold one fourth in half and you get two small parts. Those small parts are eighths."
+>
+> After a right answer: "Yes. Two eighths covers the same amount as one fourth."
+>
+
+**Step 4 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "A long paper strip and a short paper strip each have 1/2 coloured. Is the coloured part the same amount of paper on both?"
+
+- Picture described as: "A long strip and a short strip. Half of each strip is coloured."
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| Yes. One half is always the same amount. | no | `ignored_the_size_of_the_whole` | Half of a long strip is longer than half of a short strip. Look at how big each whole strip is. |
+| No. The strips are different sizes, so the halves are different amounts. | **yes** |  |  |
+| Yes. Each strip has one part coloured. | no | `ignored_the_size_of_the_whole` | Both have one part coloured, but the parts are not the same size. Look at how big each whole strip is. |
+
+Hints, in order: "Picture half of a long strip next to half of a short strip." → "We can only compare fractions of wholes that are the same size."
+
+Another way to explain it: "Half of a big pizza is more pizza than half of a small pizza. The fraction is the same, the whole is not."
+
+After a right answer: "Yes. Fractions are equal only when the wholes are the same size."
+
+**Step 5 (practice). Scored practice (credit, never an independent observation).**
+
+Directions: "Lena says 1/3 and 1/6 are the same point on a number line, because both have a 1 on top. Is Lena right?"
+
+| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |
+|---|---|---|---|
+| No. Sixths are smaller than thirds, so 1/6 stops before 1/3. | **yes** |  |  |
+| Yes. The top numbers match. | no | `matched_the_top_numbers` | The top number counts parts. It does not tell how big each part is. Compare the size of a sixth with the size of a third. |
+| Yes. 6 is double 3, so they match. | no | `used_a_rule_without_size` | Doubling only the bottom number makes each part smaller. Picture both fractions on one line and see where each one stops. |
+
+Hints, in order: "Picture one line cut into thirds and the same line cut into sixths." → "Which is the longer hop: one third or one sixth?"
+
+Another way to explain it: "Cut a bar into 3 parts and shade 1. Cut the same bar into 6 parts and shade 1. The second shaded part is half as big."
+
+After a right answer: "Yes. One sixth is a smaller hop than one third, so they are not the same point."
+
+**Step 6 (show). INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence).**
+
+Directions: "On your own. This line is cut into eighths. Tap the tick that is the same point as 3/4, then check it."
+
+- Number-line tool: a line from 0 to 1 cut into 8 equal parts. The fraction shown to place is 3/4. The learner taps a tick and presses Check.
+
+Right answer: tick **6** (counting hops from 0).
+
+| Wrong tick | What it shows | Reply the learner gets |
+|---|---|---|
+| 3 | `took_the_top_number_of_hops` | You took as many hops as the top number. On this line one hop is one eighth, and eighths are smaller than fourths. Think how many eighths fit inside one fourth. |
+| 4 | `took_the_bottom_number_of_hops` | You took as many hops as the bottom number. The bottom number tells how many equal parts make the whole. It does not tell how far to go. |
+
+Any other wrong tick: "That tick is not the same point yet. Start again from 0."
+
+Hints, in order: "Think how many eighths fit inside one fourth. Then count that many for each fourth."
+
+Another way to explain it: "Picture a bar cut into 4 parts with 3 shaded. Cut every part in two. Count the small shaded parts: that is how many hops to take."
+
+After a right answer: "Yes. That tick is the same point as three fourths. You showed two fractions are the same number."
+
+**Step 7 (show). Transfer item (same skill, new setting).**
+
+Directions: "A ribbon has marks that cut it into sixths. The pattern says to cut at 2/3 of the ribbon. Tap the mark where the cut goes."
+
+- Number-line tool: a line from 0 to 1 cut into 6 equal parts. The fraction shown to place is 2/3. The learner taps a tick and presses Check.
+
+Right answer: tick **4** (counting hops from 0).
+
+| Wrong tick | What it shows | Reply the learner gets |
+|---|---|---|
+| 2 | `took_the_top_number_of_hops` | You took as many hops as the top number. On this line one hop is one sixth, and sixths are smaller than thirds. Think how many sixths fit inside one third. |
+| 3 | `took_the_bottom_number_of_hops` | You took as many hops as the bottom number. The bottom number tells how many equal parts make the whole. It does not tell how far to go. |
+
+Any other wrong tick: "That tick is not the same point yet. Start again from 0."
+
+Hints, in order: "Think how many sixths fit inside one third. Then count that many for each third."
+
+Another way to explain it: "Picture the ribbon folded into 3 equal parts, with 2 of them coloured. Fold every part in two. Count the small coloured parts."
+
+After a right answer: "Yes. That mark is the same point as two thirds of the ribbon. The idea works on a ribbon too."
+
+**Step 8 (reflect). Reflection (not scored).**
+
+Directions: "What helped you see that two fractions can be equal?"
+
+| Choice (any answer is accepted; nothing is scored) |
+|---|
+| The two bars |
+| The number line |
+| Cutting parts in two |
+
+**Reserve forms (never shown during the lesson):**
+
+**RESERVE: fresh equivalent check for the return after a reteach.**
+
+Directions: "A fresh line. This one is cut into eighths. Tap the tick that is the same point as 1/2, then check it."
+
+- Number-line tool: a line from 0 to 1 cut into 8 equal parts. The fraction shown to place is 1/2. The learner taps a tick and presses Check.
+
+Right answer: tick **4** (counting hops from 0).
+
+| Wrong tick | What it shows | Reply the learner gets |
+|---|---|---|
+| 1 | `took_the_top_number_of_hops` | You took as many hops as the top number. On this line one hop is one eighth, and eighths are smaller than halves. Think how many eighths fit inside one half. |
+| 2 | `took_the_bottom_number_of_hops` | You took as many hops as the bottom number. The bottom number tells how many equal parts make the whole. It does not tell how far to go. |
+
+Any other wrong tick: "That tick is not the same point yet. Start again from 0."
+
+Hints, in order: "Think how many eighths fit inside one half."
+
+Another way to explain it: "Picture a bar cut into 2 parts with 1 shaded. Cut every part into four. Count the small shaded parts: that is how many hops to take."
+
+After a right answer: "Yes. That tick is the same point as one half. Same point, same number."
+
+**RESERVE: delayed form for a later check of the same skill.**
+
+Directions: "This line is cut into sixths. Tap the tick that is the same point as 1/2, then check it."
+
+- Number-line tool: a line from 0 to 1 cut into 6 equal parts. The fraction shown to place is 1/2. The learner taps a tick and presses Check.
+
+Right answer: tick **3** (counting hops from 0).
+
+| Wrong tick | What it shows | Reply the learner gets |
+|---|---|---|
+| 1 | `took_the_top_number_of_hops` | You took as many hops as the top number. On this line one hop is one sixth, and sixths are smaller than halves. Think how many sixths fit inside one half. |
+| 2 | `took_the_bottom_number_of_hops` | You took as many hops as the bottom number. The bottom number tells how many equal parts make the whole. It does not tell how far to go. |
+
+Any other wrong tick: "That tick is not the same point yet. Start again from 0."
+
+Hints, in order: "Think how many sixths fit inside one half."
+
+Another way to explain it: "Picture a bar cut into 2 parts with 1 shaded. Cut every part into three. Count the small shaded parts: that is how many hops to take."
+
+After a right answer: "Yes. That tick is the same point as one half. You still know how to find an equal fraction."
+
+**Forms and how each is scored:**
+
+| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |
+|---|---|---|---|---|---|---|
+| `ef-guided` | guided | 0 | `nf3a.find-equal-point.line-cut-finer` | lineParts: 6; fraction: 1/3; partsPerNamedPart: 2; unitFraction: true; keyDiffersFromTopAndBottomNumber: true | a number line, with the tutor | Correct when the learner selects tick 2 of 6 (counting hops from 0), the point of 1/3. Scored by the scene's count rule on the server. |
+| `ef-fresh-strips~reteach-followup` | guided_reteach | 0 | `nf3a.equal-amount.two-strips` | fraction: 1/4; partsOfSecondStrip: 8; choices: 3 | two same-size paper strips | Correct when the learner selects 2/8, the amount of the eighths strip that covers the same as 1/4. |
+| `ef-wholes` | practice | 0 | `nf3a.same-size-wholes` | wholes: different sizes; fraction: 1/2; choices: 3 | two paper strips of different lengths | Correct when the learner selects the statement that the halves are different amounts because the strips are different sizes. |
+| `ef-size` | practice | 1 | `nf3a.judge-pair-by-size` | pair: 1/3 and 1/6; equal: false; choices: 3 | a classmate's claim about two fractions | Correct when the learner selects the statement that 1/6 stops before 1/3 because sixths are smaller. |
+| `ef-check` | independent | 0 | `nf3a.find-equal-point.line-cut-finer` | lineParts: 8; fraction: 3/4; partsPerNamedPart: 2; unitFraction: false; keyDiffersFromTopAndBottomNumber: true | a number line, alone | Correct when the learner selects tick 6 of 8 (counting hops from 0), the point of 3/4. Scored by the scene's count rule on the server. |
+| `ef-transfer` | transfer | 0 | `nf3a.find-equal-point.measured-object` | lineParts: 6; fraction: 2/3; partsPerNamedPart: 2; unitFraction: false; keyDiffersFromTopAndBottomNumber: true | a ribbon marked in equal parts | Correct when the learner selects tick 4 of 6 (counting hops from 0), the point of 2/3. Scored by the scene's count rule on the server. |
+| `ef-recheck-half-on-eighths` | recheck | 0 | `nf3a.find-equal-point.line-cut-finer` | lineParts: 8; fraction: 1/2; partsPerNamedPart: 4; unitFraction: true; keyDiffersFromTopAndBottomNumber: true | a number line, alone | Correct when the learner selects tick 4 of 8 (counting hops from 0), the point of 1/2. Scored by the scene's count rule on the server. |
+| `ef-delayed-half-on-sixths` | delayed | 0 | `nf3a.find-equal-point.line-cut-finer` | lineParts: 6; fraction: 1/2; partsPerNamedPart: 3; unitFraction: true; keyDiffersFromTopAndBottomNumber: true | a number line, alone | Correct when the learner selects tick 3 of 6 (counting hops from 0), the point of 1/2. Scored by the scene's count rule on the server. |
+
+The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under "What varies" make them equally hard is for the subject reviewer to judge.
+
+**Misconceptions and what the lesson does next:**
+
+| Id | What the learner appears to be doing | Next action |
+|---|---|---|
+| `took_the_top_number_of_hops` | Takes as many hops (or parts) as the numerator, treating the line's smaller parts as if they were the named parts: a denominator error. | Reteach with two same-size strips, every part folded in two, then a fresh pair on strips; return to a fresh number line. |
+| `took_the_bottom_number_of_hops` | Takes as many hops (or parts) as the denominator: reads the bottom number as a distance. | Reply that the bottom number counts the parts of the whole; if it recurs on the check, reteach and return on the reserve form. If it persists, teach the prerequisite: placing a fraction on a line by stepping off unit fractions (ccss-math.3.NF.A.2b). |
+| `ignored_the_size_of_the_whole` | Judges two fractions equal without checking that the wholes are the same size: the unequal-whole error. | Alternative explanation with two pizzas of different sizes; the model is replayed with attention on the same-size bars. |
+| `matched_the_top_numbers` | Calls two fractions equal because their numerators match. | Compare the size of one part of each fraction on one line. |
+| `used_a_rule_without_size` | Applies a number rule (doubling one term) without reasoning about size. | Return to the picture: both fractions on one bar or one line. |
+
+**Aids that leave the response the learner's own:**
+
+- Spoken directions, including the fraction read aloud, repeated as often as the learner asks. Reading the words is not what is measured; the directions name the fraction to place and never the tick.
+- Large text and high-contrast ticks. They change how the line looks, not where the point is.
+- Counting hops aloud or with a finger, and the hop arcs the tool draws. The tool counts the hops the learner chose; it never marks the target.
+- A break, with the place kept. The lesson has no timer; the learner returns to the same step.
+- Answering by touch, keyboard, or the one-tick-at-a-time stepper on a phone or tablet. Each selects a tick on the same line.
+- One penalty-free hint on the independent check. The first hint restates the strategy and names no tick.
+
+**Help that changes the evidence:**
+
+- A second hint, or the alternative explanation. The answer is supported practice at half credit.
+- Solve-together or show-me. The key is shown. The item is exposed; a later answer to it is guided at the shown tier, and the return check uses the reserve form.
+- An adult or partner pointing to or choosing the tick. Recorded as partner-assisted through co-learning; never independent evidence.
+
+**Ways to answer every scored form:** touch or click a tick; keyboard selection of a tick; stepper buttons (one tick at a time) in the native app; touch, keyboard, switch scanning or AAC selection on the choice items.
+
+**Not available, or would change what is measured:**
+
+- saying or writing the equal fraction: No qualified speech or handwriting scorer is bound to these items; the number-line response is the scored one.
+- switch scanning or AAC selection on the number-line tool: The tool's tick targets have not been verified with a switch or an AAC device.
+- physical fraction strips judged by an adult: No adult-observation route exists for this lesson; such work can be recorded through co-learning as partner-assisted.
+
+Once approved, this lesson stands in for the unscored practice lesson `nova.studio-practice.fraction_ops.v1` for the same skill.
+
+### Checklist
+
+- [ ] The lesson teaches the named skill and nothing else: the worked model, the guided item and every scored form measure the skill's evidence statements quoted with the goal.
+- [ ] Every key is right and is the only right answer offered; every wrong choice or listed wrong response is a plausible error for this age, and the misconception named beside it is the one that choice shows.
+- [ ] Each reply to a wrong answer is accurate, neutral, says what to look at next, and does not give the answer away.
+- [ ] The worked model is correct and complete; the reteach really shows the idea a different way; the alternative explanation of each item would help a learner who missed it.
+- [ ] The independent check, the reserve recheck and the delayed form ask the same thing the same way and are equally hard (see each form's parameters); the transfer form is a fair new setting for the same skill.
+- [ ] Nothing a learner sees before a fresh form gives that form's answer away, including the model, the guided item, the hints and the reteach.
+- [ ] The words, names, sentences and pictures suit the stated grade, are free of bias and stereotype, and contain nothing a district would object to.
+- [ ] The aids listed as preserving independence do not supply any part of the answer, and the stated effect of each aid that changes the evidence is right.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit to the learner.
+- [ ] Each supported response method is a fair way to answer every scored form, and none of them changes what is being measured.
+- [ ] The methods listed as not supported are correctly excluded, and a learner who needs one of them is not penalised: the work is kept and no scored inference is made.
+- [ ] Spoken directions can be repeated, a break keeps the learner's place, and no step depends on speed.
+- [ ] For a reading lesson: audio that reads the sentence or the choices is correctly treated as reading done for the learner, and spoken directions alone leave the evidence untouched.
+
+### Sign-off
+
+**Certified mathematics teacher or curriculum specialist, registered for math, for the stated grade** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks that every item measures the named skill, that each key and each reply to a wrong answer is correct, and that the forms said to be equivalent are equally hard.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+**Special-education teacher or speech-language pathologist** (qualification: `sped_specialist` or `speech_language_pathologist`) — Checks the response methods (AAC, scribing, pictures, audio) and adult guidance work for neurodiverse learners.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-nova.equivalent-fractions-v1-<reviewer>",
+  "contentKind": "scored_lesson_forms",
+  "contentKey": "nova.equivalent-fractions",
+  "contentVersion": 1,
+  "contentDigest": "be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist | sped_specialist | speech_language_pathologist>",
     "qualificationDetail": "<subject, grade band, licence>"
   },
   "decision": "<approved | changes_requested>",

@@ -2,9 +2,10 @@
  * Qualified human content review (master prompt §9) — operator routes.
  *
  *   GET  /api/learning/content-reviews/items — every reviewable item with its
- *        current version, digest, required reviewer groups, checklist and
- *        effective status (what is still missing). PLATFORM_ADMIN or a named
- *        internal service (content tooling).
+ *        current version, digest, required reviewer groups, checklist,
+ *        effective status (what is still missing) and each reviewer's latest
+ *        decision on the current digest. PLATFORM_ADMIN or a named internal
+ *        service (content tooling).
  *   POST /api/learning/content-reviews — record ONE human reviewer's decision
  *        on ONE exact content version. PLATFORM_ADMIN with a user token only:
  *        a service token (and therefore an agent) can never record a review.
@@ -20,7 +21,7 @@ import { and, eq } from "drizzle-orm";
 import { appendAudit, auditEvents, learningContentReviews } from "@aivo/db";
 import { CLIENT_KEY_RE, callerOf, refuse } from "../lib/learning-experience.js";
 import { CONTENT_REVIEW_KINDS, REVIEWER_QUALIFICATIONS, findReviewableItem, listReviewableItems } from "../services/content-review/registry.js";
-import { deriveItemState, listItemReviewStates, loadReviewerSubjects } from "../services/content-review/status.js";
+import { deriveItemState, listItemReviewRecords, loadReviewerSubjects } from "../services/content-review/status.js";
 import {
   assignReview,
   buildQueue,
@@ -42,8 +43,8 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
     if (!(caller.role === "PLATFORM_ADMIN" || (caller.isService && caller.serviceName))) return refuse(reply, 403, "platform_admin_required", "content review status is an operator view");
-    const states = await listItemReviewStates(db);
-    const items = listReviewableItems().map((i, idx) => ({
+    const records = await listItemReviewRecords(db);
+    const items = records.map(({ item: i, state, latest }) => ({
       kind: i.kind,
       key: i.key,
       version: i.version,
@@ -53,7 +54,10 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
       requiredGroups: i.requiredGroups,
       checklist: i.checklist,
       content: i.content,
-      review: states[idx],
+      review: state,
+      // Each reviewer's latest decision on this digest, so a signing client
+      // can bind a new decision to the one it supersedes.
+      latestDecisions: latest.map((r) => ({ reviewerId: r.reviewerId, decision: r.decision, reviewedAt: r.reviewedAt.toISOString(), clientRequestId: r.clientRequestId })),
     }));
     return { contract: CONTRACT, items, reviewed: items.filter((i) => i.review.status === "reviewed").length, total: items.length };
   });

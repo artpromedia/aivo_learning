@@ -48,20 +48,28 @@ export async function loadReviewerSubjects(db: any): Promise<ReviewerSubjects> {
 }
 
 /**
+ * Each reviewer's latest decision on the item's CURRENT version and digest:
+ * the latest signing time, then the latest recording time.
+ */
+export function latestDecisionsByReviewer(item: ReviewableItem, rows: readonly ReviewRow[]): ReviewRow[] {
+  const latestByReviewer = new Map<string, ReviewRow>();
+  for (const r of rows) {
+    if (r.contentKind !== item.kind || r.contentKey !== item.key || r.contentVersion !== item.version || r.contentDigest !== item.digest) continue;
+    const prior = latestByReviewer.get(r.reviewerId);
+    const later = !prior || r.reviewedAt.getTime() > prior.reviewedAt.getTime() || (r.reviewedAt.getTime() === prior.reviewedAt.getTime() && r.recordedAt.getTime() > prior.recordedAt.getTime());
+    if (later) latestByReviewer.set(r.reviewerId, r);
+  }
+  return [...latestByReviewer.values()];
+}
+
+/**
  * A group that names a `subjectKey` is satisfied only by an approval from a
  * reviewer REGISTERED for that subject, and two subject groups need two
  * different reviewers (a cross-domain relation needs both subjects' eyes).
  * Groups without a subject keep the original qualification-only rule.
  */
 export function deriveItemState(item: ReviewableItem, rows: readonly ReviewRow[], reviewerSubjects: ReviewerSubjects = new Map()): ItemReviewState {
-  const current = rows.filter((r) => r.contentKind === item.kind && r.contentKey === item.key && r.contentVersion === item.version && r.contentDigest === item.digest);
-  const latestByReviewer = new Map<string, ReviewRow>();
-  for (const r of current) {
-    const prior = latestByReviewer.get(r.reviewerId);
-    const later = !prior || r.reviewedAt.getTime() > prior.reviewedAt.getTime() || (r.reviewedAt.getTime() === prior.reviewedAt.getTime() && r.recordedAt.getTime() > prior.recordedAt.getTime());
-    if (later) latestByReviewer.set(r.reviewerId, r);
-  }
-  const latest = [...latestByReviewer.values()];
+  const latest = latestDecisionsByReviewer(item, rows);
   const approvals = latest.filter((r) => r.decision === "approved");
   const changes = latest.filter((r) => r.decision === "changes_requested");
   const usedForSubject = new Set<string>();
@@ -92,12 +100,16 @@ export function deriveItemState(item: ReviewableItem, rows: readonly ReviewRow[]
   };
 }
 
-/** Every reviewable item's state in one query. */
-export async function listItemReviewStates(db: any): Promise<ItemReviewState[]> {
+/**
+ * Every reviewable item's state and each reviewer's latest decision on its
+ * current digest, from one read of the review table. The decisions name
+ * reviewers, so only operator surfaces may return them.
+ */
+export async function listItemReviewRecords(db: any): Promise<Array<{ item: ReviewableItem; state: ItemReviewState; latest: ReviewRow[] }>> {
   const items = listReviewableItems();
   const rows: ReviewRow[] = await db.select().from(learningContentReviews);
   const subjects = await loadReviewerSubjects(db);
-  return items.map((i) => deriveItemState(i, rows, subjects));
+  return items.map((item) => ({ item, state: deriveItemState(item, rows, subjects), latest: latestDecisionsByReviewer(item, rows) }));
 }
 
 /** One item's effective status (unknown items are never reviewed). */

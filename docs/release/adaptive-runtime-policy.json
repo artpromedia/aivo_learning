@@ -125,13 +125,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:156",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:157",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:156",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:157",
      "value": "false"
     }
    ]
@@ -180,13 +180,13 @@
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:233"
    },
    "staging": {
     "value": "true",
     "source": "explicit",
     "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227"
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:233"
    },
    "declaredButNotMounted": []
   },
@@ -248,6 +248,37 @@
      "environment": "staging",
      "configMap": "aivo-web-flags",
      "where": "infra/k8s/web/base/feature-flags-configmap.yaml:126",
+     "value": "false"
+    }
+   ]
+  },
+  {
+   "flag": "AIVO_FEATURE_SCORED_LESSONS",
+   "service": "learning-svc",
+   "effect": "off: objective-bound scored lessons (worked model, guided item with reteach, independent check on a fresh item, transfer, reserve recheck and delayed forms) are not selected and their skills keep their studio practice lesson. on: the lesson is selected for its exact skill, and is served as practice only until qualified reviewers approve the current digest of its forms (content review kind scored_lesson_forms)",
+   "production": {
+    "value": "false",
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:221"
+   },
+   "staging": {
+    "value": "false",
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:221"
+   },
+   "declaredButNotMounted": [
+    {
+     "environment": "production",
+     "configMap": "aivo-web-flags",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
+     "value": "false"
+    },
+    {
+     "environment": "staging",
+     "configMap": "aivo-web-flags",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:127",
      "value": "false"
     }
    ]

@@ -456,6 +456,7 @@
                 "tests/pv-oversight.integration.test.ts": 6,
                 "tests/pv-supports.integration.test.ts": 7,
                 "tests/r2-entry-integrity.integration.test.ts": 3,
+                "tests/scored-lessons.integration.test.ts": 12,
                 "tests/studio-authored-only-prepare.integration.test.ts": 6,
                 "tests/studio-practice-prepare.integration.test.ts": 6,
                 "tests/task-support-runtime.test.ts": 4,

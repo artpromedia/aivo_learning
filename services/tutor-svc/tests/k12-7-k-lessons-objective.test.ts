@@ -525,3 +525,48 @@ describe("K12-7 K lessons — an assigned objective", { skip: SKIP }, () => {
     assert.equal(sessions.length, 0, "no session row");
   });
 });
+
+/* ---------------- band exemplar: the plain kindergarten launch ---------------- */
+
+describe("Band exemplar — a plain kindergarten launch with Nova serves a real K objective (ccss-math.K.CC.A.1)", { skip: SKIP }, () => {
+  it("no objective is named by anyone: rotation plans counting to 100 from the kindergarten pack, taught before it is asked, with no key on the wire", async () => {
+    const kinder = await seedKinder("exemplar-kcc");
+    asLearner(kinder);
+    // The body names no objective, no assignment and no skill: this is the
+    // plain entry the kindergarten stage makes.
+    const opened = await open(kinder, "nova");
+    assert.equal(opened.status, 200, opened.raw.slice(0, 300));
+    assert.equal(opened.body.skill.skillId, "ccss-math.K.CC.A.1", "the first plain K lesson with Nova is counting to 100");
+    assert.equal(exactKClosable("nova")[0]!.skillId, "ccss-math.K.CC.A.1", "and that is the lead exact-K pack's first closable skill, by the route's own resolver and planner");
+    const plan = (await planRowFor(opened.body.sessionId)).document;
+    const ref = plan.provenance.contentPackRefs[0];
+    assert.equal(ref.packId ?? ref.id, "math-k-lessons-fall-2026");
+    assert.match(JSON.stringify(await planCreatedAudit(opened.body.sessionId)), /"objectiveSource":"(k_rotation|derived_k_rotation)"/);
+
+    // Teach first: the lesson opens with instruction, then guided work, and
+    // independent work only after both.
+    const steps = opened.body.steps as Step[];
+    const phases = steps.map((s) => s.phase);
+    const firstOf = (phase: string) => phases.indexOf(phase);
+    assert.ok(firstOf("instruction") >= 0 && firstOf("guided_practice") > firstOf("instruction"), `phases: ${phases.join(", ")}`);
+    assert.ok(firstOf("independent_practice") > firstOf("guided_practice"), `phases: ${phases.join(", ")}`);
+    // No answer key leaves the server: a choice is an id and a label.
+    assert.ok(!/"correct"\s*:/.test(opened.raw), "no keyed choice on the wire");
+    for (const step of steps) for (const choice of step.choices ?? []) assert.deepEqual(Object.keys(choice).filter((k) => !["id", "label", "hearLabel", "say", "image", "imageAlt"].includes(k)), [], `${step.stepId}: a choice carries nothing that marks it right`);
+
+    const { scored } = await workAndComplete(opened.body, "nova");
+    assert.ok(scored >= 1, "the lesson recorded scored work");
+    // The next plain launch moves on: the completed skill is not planned again.
+    const next = await open(kinder, "nova");
+    assert.equal(next.status, 200, next.raw.slice(0, 300));
+    assert.notEqual(next.body.skill.skillId, "ccss-math.K.CC.A.1");
+    writeReceipt("exemplar-plain-k-nova-counting", {
+      entry: "plain kindergarten launch: POST /api/tutor/k-lessons/open with learnerId and tutorKey only",
+      objective: { skillId: opened.body.skill.skillId, source: "rotation over the kindergarten-labelled packs" },
+      pack: ref,
+      phasesServed: phases,
+      scoredAnswers: scored,
+      nextPlainLaunch: next.body.skill.skillId,
+    });
+  });
+});

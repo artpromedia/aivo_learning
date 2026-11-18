@@ -16,6 +16,7 @@ const KIND_LABELS: Record<ReviewableItem["kind"], string> = {
   cross_domain_no_bridge: "No-valid-bridge decision (one skill)",
   studio_practice_wrapper: "Studio practice lessons: shared lesson frame (shown to learners)",
   studio_practice_lessons: "Studio practice lessons: one tutor's lesson list (shown to learners)",
+  scored_lesson_forms: "Scored lesson: the lesson and every form it is assessed with (shown to learners; scored once approved)",
 };
 
 const STEP_KIND_LABELS: Record<string, string> = {
@@ -144,6 +145,10 @@ function renderContent(item: ReviewableItem): string[] {
       }
       break;
     }
+    case "scored_lesson_forms": {
+      out.push(...scoredLessonLines(c));
+      break;
+    }
     case "cross_domain_no_bridge": {
       out.push(`**Skill:** ${c.label} (\`${c.skillId}\`, ${c.subject}, grade band ${c.gradeBand})`, "");
       out.push(`**Relations currently naming this skill:** ${c.relationsNamingSkill.length ? c.relationsNamingSkill.join(", ") : "none"}`, "");
@@ -255,5 +260,115 @@ function bridgeToolLines(tool: any): string[] {
     );
   }
   out.push(`Shown after "Check my thinking": "${tool.explanation}"`, "");
+  return out;
+}
+
+
+// ---------------------------------------------------------------------------
+// scored-lesson/v1: a scored lesson as its reviewers read it.
+// ---------------------------------------------------------------------------
+
+const FORM_ROLE_LABELS: Record<string, string> = {
+  guided: "Guided item (worked with the tutor; never evidence)",
+  guided_reteach: "Fresh supported item at the end of the reteach (never evidence)",
+  practice: "Scored practice (credit, never an independent observation)",
+  independent: "INDEPENDENT CHECK (a first-try, unhinted answer is independent evidence)",
+  transfer: "Transfer item (same skill, new setting)",
+  recheck: "RESERVE: fresh equivalent check for the return after a reteach",
+  delayed: "RESERVE: delayed form for a later check of the same skill",
+};
+
+/** What a learner sees on a step, in words: the sentence, bars, line or scene. */
+function stimulusLines(step: any): string[] {
+  const out: string[] = [];
+  const v = step.visual;
+  if (v?.type === "sentence") {
+    const hot = new Set<number>(v.hot ?? []);
+    const clue = new Set<number>(v.clue ?? []);
+    out.push(`Sentence the learner reads: "${v.words.map((w: string, i: number) => (hot.has(i) ? `**${w}**` : w)).join(" ")}" (bold = the highlighted word)`);
+    if (clue.size) out.push(`Clue words lit on a hint or the answer: ${v.words.filter((_: string, i: number) => clue.has(i)).map((w: string) => `"${w}"`).join(", ")}`);
+  }
+  if (v?.type === "bars") {
+    out.push(`Picture: same-size bars: ${v.bars.map((b: any) => `"${b.label}" (${b.fill} of ${b.den} equal parts shaded)`).join("; ")}`);
+    if (v.numberline) out.push(`Number line from ${v.numberline.fromLabel} to ${v.numberline.toLabel} with a point marked "${v.numberline.points.map((pt: any) => pt.label).join('", "')}"`);
+  }
+  if (v?.type === "scene") out.push(`Picture described as: "${v.caption}"`);
+  const a = step.scene?.bandActivity;
+  if (a?.kind === "fracline") {
+    out.push(`Number-line tool: a line from 0 to 1 cut into ${a.denominator} equal parts. The fraction shown to place is ${a.numerator}/${a.displayDenominator ?? a.denominator}. The learner taps a tick and presses Check.`);
+  }
+  return out;
+}
+
+function scoredStepLines(step: any, heading: string): string[] {
+  const out: string[] = [`**${heading}**${step.title ? ` ${step.title}.` : ""}`, ""];
+  if (step.prompt) out.push(`Directions: "${step.prompt}"`, "");
+  if (step.readAloud && step.readAloudScope === "directions_only") out.push(`Read aloud (directions only; the sentence and the choices are never spoken): "${step.readAloud}"`, "");
+  else if (step.readAloud) out.push(`Read aloud: "${step.readAloud}"`, "");
+  const stimulus = stimulusLines(step);
+  if (stimulus.length) out.push(...stimulus.map((l) => `- ${l}`), "");
+  if (step.vocab?.length) out.push(`Words explained: ${step.vocab.map((t: string) => `"${t}"`).join(" · ")}`, "");
+  if (step.chunks?.length) out.push("What the tutor says, one idea at a time:", "", ...step.chunks.map((t: string, i: number) => `${i + 1}. ${t}`), "");
+  if (step.choices?.length) {
+    const scored = step.choices.some((ch: any) => ch.correct);
+    out.push(scored ? "| Choice | Right answer? | What a wrong pick shows | Reply the learner gets |" : "| Choice (any answer is accepted; nothing is scored) |", scored ? "|---|---|---|---|" : "|---|");
+    for (const ch of step.choices) {
+      out.push(scored ? `| ${esc(ch.t)} | ${ch.correct ? "**yes**" : "no"} | ${ch.misconception ? `\`${ch.misconception.id}\`` : ""} | ${ch.misconception ? esc(ch.misconception.feedback) : ""} |` : `| ${esc(ch.t)} |`);
+    }
+    out.push("");
+  }
+  if (step.scene?.answer?.kind === "count") {
+    out.push(`Right answer: tick **${step.scene.answer.target}** (counting hops from 0).`, "");
+    if (step.responseMisconceptions?.length) {
+      out.push("| Wrong tick | What it shows | Reply the learner gets |", "|---|---|---|");
+      for (const m of step.responseMisconceptions) out.push(`| ${m.value} | \`${m.id}\` | ${esc(m.feedback)} |`);
+      out.push("");
+    }
+    if (step.scene.oops) out.push(`Any other wrong tick: "${step.scene.oops}"`, "");
+  }
+  const hints: string[] = step.hints?.length ? step.hints : step.scene?.nudge ? [step.scene.nudge] : [];
+  if (hints.length) out.push(`Hints, in order: ${hints.map((h) => `"${h}"`).join(" → ")}`, "");
+  const another = step.anotherWay ?? step.scene?.another;
+  if (another) out.push(`Another way to explain it: "${another}"`, "");
+  const right = step.feedbackRight ?? step.scene?.win;
+  if (right) out.push(`After a right answer: "${right}"`, "");
+  if (step.misconceptionReteach) {
+    out.push(`If the learner does not get this on the first try, the lesson reteaches (\`${step.misconceptionReteach.misconceptionId}\`) and then asks a fresh item:`, "");
+    step.misconceptionReteach.steps.forEach((r: any, i: number) => out.push(...scoredStepLines(r, `Reteach ${i + 1} of ${step.misconceptionReteach.steps.length} (${r.kind === "teach" ? "re-model" : "fresh supported item"}).`).map((l) => (l ? `> ${l}` : ">"))));
+    out.push("");
+  }
+  return out;
+}
+
+function scoredLessonLines(c: any): string[] {
+  const out: string[] = [];
+  out.push(`**Skill:** \`${c.targetSkillId}\` (${c.standardCode}), written for grade ${c.gradeBand} ${c.subject}, language ${c.locale}.`, "");
+  out.push(`**Learner's goal:** "${c.goal.learner}"`, "");
+  out.push("**What the skill graph says counts as evidence of this skill:**", "", ...c.goal.evidenceStatements.map((t: string, i: number) => `${i}. ${t}`), "");
+  out.push(`**How the idea is shown.** Worked model: ${c.representations.model}. Reteach: ${c.representations.reteach}.`, "");
+  out.push(`**Lesson card.** Title: "${c.lesson.title}" · Goal: "${c.lesson.objective}" · Why: "${c.lesson.why}" · By the end: "${c.lesson.byEnd}" · Next: "${c.lesson.nextUp}"`, "");
+  const formOf = new Map<string, any>(c.forms.map((f: any) => [f.formId, f]));
+  let n = 0;
+  for (const step of c.lesson.steps) {
+    if (step.kind === "welcome") continue;
+    n += 1;
+    const form = formOf.get(step.id);
+    const label = form ? FORM_ROLE_LABELS[form.role] : step.kind === "teach" ? "Worked model" : step.kind === "checkin" ? "Check-in (not scored)" : step.kind === "reflect" ? "Reflection (not scored)" : step.kind;
+    out.push(...scoredStepLines(step, `Step ${n} (${step.stage}). ${label}.`));
+  }
+  out.push("**Reserve forms (never shown during the lesson):**", "");
+  for (const step of [...c.reserve.recheck, ...c.reserve.delayed]) out.push(...scoredStepLines(step, `${FORM_ROLE_LABELS[formOf.get(step.id)?.role] ?? "Reserve form"}.`));
+  out.push("**Forms and how each is scored:**", "", "| Form | Role | Evidence statement | Item family | What varies | Setting | Scoring rule |", "|---|---|---|---|---|---|---|");
+  for (const f of c.forms) {
+    out.push(`| \`${f.formId}\` | ${f.role} | ${f.evidenceStatement} | \`${f.family}\` | ${esc(Object.entries(f.parameters).map(([k, v]) => `${k}: ${v}`).join("; "))} | ${esc(f.context)} | ${esc(f.scoring.description)}${f.scoring.acceptableVariants.length ? ` Also accepted: ${esc(f.scoring.acceptableVariants.join("; "))}` : ""} |`);
+  }
+  out.push("", "The independent check, the reserve recheck and the delayed form are in one item family. Whether the values under \"What varies\" make them equally hard is for the subject reviewer to judge.", "");
+  out.push("**Misconceptions and what the lesson does next:**", "", "| Id | What the learner appears to be doing | Next action |", "|---|---|---|");
+  for (const m of c.misconceptions) out.push(`| \`${m.id}\` | ${esc(m.description)} | ${esc(m.nextAction)} |`);
+  out.push("", "**Aids that leave the response the learner's own:**", "", ...c.aids.preserveIndependence.map((a: any) => `- ${a.aid}. ${a.effect}`), "");
+  out.push("**Help that changes the evidence:**", "", ...c.aids.changeEvidence.map((a: any) => `- ${a.aid}. ${a.effect}`), "");
+  out.push(`**Ways to answer every scored form:** ${c.responseMethods.supported.join("; ")}.`, "");
+  out.push("**Not available, or would change what is measured:**", "", ...c.responseMethods.notSupported.map((r: any) => `- ${r.method}: ${r.reason}`), "");
+  if (c.replacesStudioPractice) out.push(`Once approved, this lesson stands in for the unscored practice lesson \`${c.replacesStudioPractice}\` for the same skill.`, "");
   return out;
 }

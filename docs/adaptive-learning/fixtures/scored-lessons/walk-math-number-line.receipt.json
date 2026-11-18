@@ -1,0 +1,34 @@
+{
+  "receipt": "walk-math-number-line",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows on a local database. Not a learner outcome, not a measurement of learning, not an educator review, and not a device or browser run.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/scored-lessons.integration.test.ts",
+  "client": "none (HTTP injected into the Fastify app; no browser or native client)",
+  "flags": {
+    "AIVO_LESSON_SCRIPT_MODE": "authored_only",
+    "AIVO_FEATURE_SCORED_LESSONS": "true unless the case says otherwise",
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": "unset (record)"
+  },
+  "observed": {
+    "skillId": "ccss-math.3.NF.A.3a",
+    "guidedMiss": {
+      "tick": 1,
+      "misconception": "took_the_top_number_of_hops"
+    },
+    "checkMiss": {
+      "tick": 4,
+      "misconception": "took_the_bottom_number_of_hops"
+    },
+    "checkSecondTry": {
+      "result": "correct",
+      "masteryDelta": 6
+    },
+    "wireBandActivity": {
+      "kind": "fracline",
+      "numerator": 3,
+      "denominator": 8,
+      "displayDenominator": 4
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "receipt": "walk-review-pending-reading",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows on a local database. Not a learner outcome, not a measurement of learning, not an educator review, and not a device or browser run.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/scored-lessons.integration.test.ts",
+  "client": "none (HTTP injected into the Fastify app; no browser or native client)",
+  "flags": {
+    "AIVO_LESSON_SCRIPT_MODE": "authored_only",
+    "AIVO_FEATURE_SCORED_LESSONS": "true unless the case says otherwise",
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": "unset (record)"
+  },
+  "observed": {
+    "skillId": "ccss-ela.1.RF.4c",
+    "outcomes": [
+      {
+        "stepId": "sc-welcome",
+        "result": "accepted",
+        "attempts": 1,
+        "practice": null,
+        "practiceReason": null,
+        "masteryDelta": 0
+      },
+      {
+        "stepId": "sc-checkin",
+        "result": "accepted",
+        "attempts": 1,
+        "practice": null,
+        "practiceReason": null,
+        "masteryDelta": 0
+      },
+      {
+        "stepId": "sc-model",
+        "result": "accepted",
+        "attempts": 1,
+        "practice": null,
+        "practiceReason": null,
+        "masteryDelta": 0
+      },
+      {
+        "stepId": "sc-guided",
+        "result": "correct",
+        "attempts": 2,
+        "practice": "guided",
+        "practiceReason": "teaching_guided_phase",
+        "masteryDelta": 0
+      },
+      {
+        "stepId": "sc-guided~reteach-model",
+        "result": "accepted",
+        "attempts": 1,
+        "practice": null,
+        "practiceReason": null,
+        "masteryDelta": 0
+      },
+      {
+        "stepId": "sc-fresh-lamp~reteach-followup",
+        "result": "correct",
+        "attempts": 1,
+        "practice": "guided",
+        "practiceReason": "teaching_guided_phase",
+        "masteryDelta": 0
+      },
+      {
+        "stepId": "sc-prove",
+        "result": "correct",
+        "attempts": 1,
+        "practice": "guided",
+        "practiceReason": "scored_lesson_practice",
+        "masteryDelta": 8
+      },
+      {
+        "stepId": "sc-check",
+        "result": "correct",
+        "attempts": 1,
+        "practice": null,
+        "practiceReason": null,
+        "masteryDelta": 12
+      },
+      {
+        "stepId": "sc-transfer",
+        "result": "correct",
+        "attempts": 1,
+        "practice": null,
+        "practiceReason": null,
+        "masteryDelta": 8
+      },
+      {
+        "stepId": "sc-reflect",
+        "result": "accepted",
+        "attempts": 1,
+        "practice": null,
+        "practiceReason": null,
+        "masteryDelta": 0
+      }
+    ],
+    "reteach": {
+      "entries": [
+        {
+          "at": "<timestamp>",
+          "passed": true,
+          "stepId": "sc-guided",
+          "practice": "guided",
+          "diagnosis": "misconception",
+          "skillCode": "RF.1.4c: use the sentence to confirm or fix a word",
+          "recheckStepId": "sc-fresh-lamp~reteach-followup"
+        }
+      ]
+    },
+    "evidenceRole": "practice_only",
+    "masteryAfterKeys": [
+      "RF.1.4c: use the sentence to confirm or fix a word"
+    ]
+  }
+}

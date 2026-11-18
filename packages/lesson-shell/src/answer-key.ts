@@ -363,14 +363,18 @@ export function projectStepForClient(step: Step, opts: ClientProjectionOptions =
     // follow-up item — server-held until the branch is actually inserted
     // (then it is projected like any other replacement step).
     misconceptionReteach: _misconceptionReteach,
+    // scored-lesson/v1: which wrong values show which misconception.
+    responseMisconceptions: _responseMisconceptions,
     ...rest
   } = step;
   // The ladder UI counts the rungs the SERVER will serve (the step's own,
   // else its scene's — see `effectiveScaffolds`).
   const served = effectiveScaffolds({ hints, anotherWay, feedbackRight: undefined, scene });
   const projected: ClientStep = { ...rest, hintCount: served.hints.length, hasAnotherWay: Boolean(served.anotherWay) };
-  if (choices) projected.choices = choices.map(({ correct: _correct, ...choice }) => choice);
-  if (subjects) projected.subjects = subjects.map(({ correct: _correct, ...subject }) => subject);
+  // `misconception` is server-held with `correct`: naming the misconception a
+  // choice shows would mark that choice as not the key.
+  if (choices) projected.choices = choices.map(({ correct: _correct, misconception: _misconception, ...choice }) => choice);
+  if (subjects) projected.subjects = subjects.map(({ correct: _correct, misconception: _misconception, ...subject }) => subject);
   if (reduced && opts.reducedChoices) projected.reduced = [...reduced];
   if (scene) projected.scene = { ...projectSceneForClient(scene, opts), skill: learnerSceneSkill(scene) };
   if (teaching) projected.teaching = { ...teaching, segmentId: clientTeachingSegmentId(teaching.segmentId) };

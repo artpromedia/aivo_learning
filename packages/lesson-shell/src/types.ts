@@ -124,6 +124,15 @@ export const choiceSchema = z.object({
    * right answer solely through `AnswerResponse.reveal` on a support verdict.
    */
   correct: z.boolean().optional(),
+  /**
+   * SERVER-HELD (scored-lesson/v1): what picking THIS wrong choice shows and
+   * the reply written for it. `id` names the misconception for adult
+   * surfaces and the next-action decision; `feedback` is the neutral,
+   * learner-facing line the wrong-answer verdict carries in place of the
+   * step's generic first hint. Stripped from the wire with `correct`: a
+   * choice that carries one is, by construction, not the keyed choice.
+   */
+  misconception: z.object({ id: z.string().min(1), feedback: z.string().min(1) }).optional(),
 });
 export type Choice = z.infer<typeof choiceSchema>;
 
@@ -319,6 +328,16 @@ export const stepSchema = z.object({
   /** TTS script when it should differ from the prompt. */
   readAloud: z.string().optional(),
   /**
+   * scored-lesson/v1: on this step the read-aloud script is the DIRECTIONS
+   * only. The stimulus and the choices are what the learner reads, so audio
+   * that speaks either one reads the target for the learner. A client that
+   * offers that audio reports it (`read_aloud_requested` with
+   * `payload.scope` "stimulus" or "choices"); the server records the
+   * exposure and the answer is guided practice (`target_read_aloud`), never
+   * independent evidence. Spoken directions leave the evidence untouched.
+   */
+  readAloudScope: z.enum(["directions_only"]).optional(),
+  /**
    * Presentation morph applied by the agent's accepted `switch_modality`
    * action (GAP TAP-12; the pure writer is `applySwitchModality` in
    * agent-structural.ts). NEVER authored in templates and never persisted
@@ -408,6 +427,16 @@ export const stepSchema = z.object({
       }),
       z.object({ kind: z.literal("observation_table"), instruction: z.string().min(1), claim: z.string().min(1), columns: z.array(z.string().min(1)).min(2).max(6), rows: z.array(z.array(z.string())).min(2).max(8), supportingRowIndex: z.number().int().min(0), explanation: z.string().min(1) }),
     ])
+    .optional(),
+  /**
+   * scored-lesson/v1, SERVER-HELD: for a scene-backed step (a number line, a
+   * counter), the wrong response VALUES that show a known misconception and
+   * the reply written for each. The scene analogue of a choice's
+   * `misconception`; stripped from the wire (a listed value is not the key).
+   */
+  responseMisconceptions: z
+    .array(z.object({ value: z.union([z.number(), z.string()]), id: z.string().min(1), feedback: z.string().min(1) }))
+    .max(8)
     .optional(),
   /**
    * teaching-program/v1, SERVER-HELD: the contingent reteach a guided step
@@ -516,7 +545,7 @@ export const lessonSchema: z.ZodType<Lesson, z.ZodTypeDef, LessonInput> = z
 // client step at the type level.
 
 /** A choice as the client sees it: label + emoji, never the key. */
-export type ClientChoice = Omit<Choice, "correct">;
+export type ClientChoice = Omit<Choice, "correct" | "misconception">;
 
 /**
  * Step copy the wire never carries before the answer (C03): each of these
@@ -526,7 +555,7 @@ export type ClientChoice = Omit<Choice, "correct">;
 export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hints"] as const;
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
-export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | StepServerHeldCopyField> & {
+export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | "misconceptionReteach" | "responseMisconceptions" | StepServerHeldCopyField> & {
   /** Exact tutor_served_surfaces row pin, only when supplied by the server. */
   servedSurfaceId?: string;
   surfaceId?: string;
@@ -709,7 +738,18 @@ export type PracticeGuidedReason =
    * right after the model, with contingent help) or a reteach follow-up.
    * Correct is good practice, never fresh independent evidence.
    */
-  | "teaching_guided_phase";
+  | "teaching_guided_phase"
+  /**
+   * scored-lesson/v1: the step is a `practice` form, scored practice on the
+   * target. It keeps the credit it earned and is never an independent
+   * observation.
+   */
+  | "scored_lesson_practice"
+  /**
+   * scored-lesson/v1: audio read the stimulus or the choices of a step whose
+   * read-aloud is directions only, so the word recognition was supplied.
+   */
+  | "target_read_aloud";
 
 /**
  * task-support@v1 summary of one step's per-dimension receipt, carried on
@@ -854,6 +894,13 @@ export interface AdaptiveShellLedger {
   planVersion: number;
   /** Items whose answer an adaptive action modelled: never independent evidence again. */
   exposedItemIds: string[];
+  /**
+   * scored-lesson/v1: items whose stimulus or choices were read aloud on a
+   * directions-only step (root ids). Kept apart from `exposedItemIds`: the
+   * answer was not shown, the reading was done for the learner. Absent on
+   * sessions stored before the field existed.
+   */
+  audioExposedItemIds?: string[];
   /** Per-item strategy history (keyed by the item's root step id). */
   items: Record<string, { representationsTried: string[]; representationsNotHelpful: string[]; reteaches: number }>;
   reteachesInSession: number;
@@ -1877,4 +1924,13 @@ export interface LessonTemplate {
    * objective, behind the studio-practice rollout gate.
    */
   studioPractice?: { kind: string; version: number };
+  /**
+   * scored-lesson/v1: an objective-bound scored lesson whose forms are a
+   * content-review item (`scored_lesson_forms`, key and version below). Like
+   * a studio practice lesson it is never in the authored rotation: it is
+   * eligible only by objective, behind `AIVO_FEATURE_SCORED_LESSONS`. Until
+   * qualified reviewers approve the CURRENT digest of its forms the server
+   * serves it as practice only (no graph evidence, no level movement).
+   */
+  scoredLesson?: { key: string; version: number };
 }

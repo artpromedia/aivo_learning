@@ -141,6 +141,13 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // decision. Rollout gate, default OFF: OFF serves the registered authored
   // rotation exactly as before; sessions already served keep their lesson.
   teachingPrograms: "AIVO_FEATURE_TEACHING_PROGRAMS",
+  // scored-lesson/v1: objective-bound scored lessons (worked model, guided
+  // item, independent check, transfer, reserve recheck and delayed forms)
+  // become eligible in lesson selection for their exact skill. Rollout
+  // gate, default OFF: OFF serves the authored rotation and studio practice
+  // exactly as before. ON while the lesson's forms are not yet approved by
+  // qualified reviewers serves it as practice only (no graph evidence).
+  scoredLessons: "AIVO_FEATURE_SCORED_LESSONS",
   // studio-practice/v1: compiled, unscored practice lessons that make a
   // teaching studio reachable for a skill no authored lesson teaches.
   // Selected only when the objective names that exact skill and no authored
@@ -439,6 +446,7 @@ export function resolveEnterpriseFlags(
     learnerVoice: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.learnerVoice, false),
     taskSupportBinding: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.taskSupportBinding, false),
     teachingPrograms: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.teachingPrograms, false),
+    scoredLessons: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.scoredLessons, false),
     studioPracticeLessons: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.studioPracticeLessons, true),
     crossDomainSupport: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.crossDomainSupport, true),
     wholeLearnerHealthSel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel, false),
@@ -1126,6 +1134,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "Teaching-first programs (teaching-program/v1)",
     description:
       "learning-svc lesson-shell prepare. ON: a compiled teaching program whose canonical target is the learner's validated objective (e.g. Nova unit fractions, 3.NF.A.1) is selected first and realized for the learner's qualified interest context via tutor-svc's interest constraint engine. OFF (default): teaching-program templates are not eligible and the authored rotation serves unchanged; sessions already served keep their lesson, state and receipts.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  scoredLessons: {
+    key: "scoredLessons",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.scoredLessons,
+    label: "Objective-bound scored lessons (scored-lesson/v1)",
+    description:
+      "learning-svc lesson-shell prepare. ON: when the learner's validated objective is the exact skill a scored lesson was written for (Sage ccss-ela.1.RF.4c, Nova ccss-math.3.NF.A.3a), that lesson is selected first: a worked model, a guided item with a misconception reteach, an independent check on a fresh item, a transfer item, and a fresh reserve form for the return after a reteach. Whether it is SCORED depends on the human review record, not on this flag: until qualified reviewers approve the current digest of the lesson's forms (content review kind scored_lesson_forms) it is served as practice only, so a completion records no skill-graph evidence and moves no level; an approved digest serves as graph evidence, and any later edit to the lesson returns it to practice only. OFF (default): scored lessons are not eligible and selection is exactly the authored rotation and studio practice; sessions already served keep their lesson, state and receipts. No qualified-educator review of either lesson is recorded.",
     surface: "ux",
     riskBand: "medium",
     defaultValue: false,

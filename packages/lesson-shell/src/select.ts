@@ -22,6 +22,7 @@ import {
 } from "@aivo/scoring";
 import { compileHomeworkProgramTemplate, type HomeworkProgramInput } from "./homework-program.js";
 import { getStudioPracticeTemplates } from "./studio-practice.js";
+import { getScoredLessonTemplates } from "./scored-lessons/registry.js";
 import { getTemplatesForTutor, HOMEWORK_TEMPLATE } from "./templates/index.js";
 import type {
   LessonTemplate,
@@ -81,6 +82,16 @@ export interface SelectInput {
    * nothing, selection is exactly the authored rotation.
    */
   studioPractice?: boolean;
+  /**
+   * scored-lesson/v1 rollout gate (`AIVO_FEATURE_SCORED_LESSONS`, per
+   * tenant, default off). When true, a scored lesson whose target IS the
+   * validated objective is selected first; when the objective is only
+   * reachable through a bridge that no authored lesson teaches, the scored
+   * lesson for that bridge skill is selected ahead of studio practice. When
+   * the caller passes false or nothing, scored lessons are not eligible and
+   * selection is exactly the authored rotation and studio practice.
+   */
+  scoredLessons?: boolean;
   /**
    * Homework Teaching Studio (`homework-program/v1`): confirmed source-bound
    * homework task metadata. When present in `homework` mode, compiles a
@@ -185,6 +196,37 @@ export function selectLesson(input: SelectInput): SelectResult | null {
   // target skill wins; else one that teaches a bridge skill; only then the
   // legacy band heuristic — and the result SAYS which of the three it was.
   const objective = input.objective ?? null;
+  // scored-lesson/v1: the lesson written for exactly this target comes
+  // before any template that merely binds it. Offered once in a row, like a
+  // studio practice lesson: a learner who has just done it gets the
+  // authored rotation, so one lesson is never the only thing a skill serves.
+  const scored = input.scoredLessons === true ? getScoredLessonTemplates(input.tutorSlug).filter((t) => !recent.has(t.id)) : [];
+  const scoredPick = (skill: ContractSkillRef, binding: ObjectiveBinding): SelectResult | null => {
+    const chosen = scored.find((t) => graphSkillIdsMatchSkill(t.graphSkillIds, skill));
+    if (!chosen) return null;
+    return {
+      template: chosen,
+      context: {
+        tutorSlug: input.tutorSlug,
+        subject: input.adaptation.subject,
+        skillCode: chosen.skillCode,
+        templateId: chosen.id,
+        lessonVersion: chosen.version,
+        difficultyBand: band,
+        objectiveBinding: binding,
+        boundSkillId: boundSkillIdFor(chosen, skill),
+        rationale: `objective=${binding} (${skill.id}); scored lesson ${chosen.scoredLesson?.key}@${chosen.scoredLesson?.version}; template=${chosen.id}`,
+        learnerRationale:
+          binding === "target"
+            ? "This is the next step in what your class is learning."
+            : "We'll warm up with something this builds on first.",
+      },
+    };
+  };
+  if (objective && objective.targetStatus === "validated" && objective.targetSkill) {
+    const pick = scoredPick(objective.targetSkill, "target");
+    if (pick) return pick;
+  }
   if (objective) {
     const matchTarget = objective.targetStatus === "validated" && objective.targetSkill
       ? preferTeachingPrograms(templates.filter((t) => templateBindsSkill(t, objective.targetSkill!)), objective.targetSkill)
@@ -218,6 +260,16 @@ export function selectLesson(input: SelectInput): SelectResult | null {
               : "We'll warm up with something this builds on first.",
         },
       };
+    }
+  }
+
+  // scored-lesson/v1: no authored lesson teaches the target or a bridge. A
+  // scored lesson written for one of the bridge skills comes before an
+  // unscored practice lesson for it.
+  if (objective) {
+    for (const skill of objective.bridgeSkills) {
+      const pick = scoredPick(skill, "bridge");
+      if (pick) return pick;
     }
   }
 
