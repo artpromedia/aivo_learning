@@ -3774,6 +3774,38 @@ test("the roster's display grade-band dialect satisfies state.converged — same
   assert.match(pcOf(drifted, "state.converged").detail, /roster/);
 });
 
+test("a freshly created k2 learner reads band \"K\" on the roster and still satisfies state.converged (run 44320983324)", async () => {
+  // Why the wire says "K": the k2 token is stored at the band's lowest grade,
+  // and the roster DTO returns a digit-less grade verbatim. Both read from
+  // source, so this test fails if either stops being true.
+  const grades = readFileSync(path.resolve(HERE, "../../packages/grade-placement/src/grades.ts"), "utf8");
+  assert.ok(grades.includes('k2: ["K", "1", "2"],'), "K is the lowest grade of the k2 band");
+  const placement = readFileSync(path.resolve(HERE, "../../packages/grade-placement/src/placement.ts"), "utf8");
+  assert.ok(placement.includes("GRADES_IN_LEGACY_BAND[gradeInput.band][0]"), "a band token resolves to the band's lowest grade");
+  const dto = readFileSync(path.resolve(HERE, "../../apps/web/src/server/services/family/learner-dto.ts"), "utf8");
+  assert.ok(/export function gradeBand\(grade: string\): string \{\n\s+const n = Number\(.*\);\n\s+if \(!n\) return grade;/.test(dto), "the roster DTO returns a digit-less grade verbatim");
+
+  const { api, env } = await convergedFixture();
+  const native = api.family.listLearners.bind(api.family);
+  // The split ios family on its first converge: k2 learners read "K", g35 learners read "3-5".
+  const FRESH = { g35: "3-5", k2: "K" };
+  api.family.listLearners = async (session) =>
+    (await native(session)).map((l) => ({ ...l, gradeBand: FRESH[l.gradeBand] ?? l.gradeBand }));
+  const result = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(result, "state.converged").status, "pass", "Kindergarten is in the K-2 band, not a divergence");
+  assert.deepEqual(result.blockingFailures, []);
+
+  // "K" is laundered only INTO k2: a g35 learner that reads "K" is real drift.
+  api.family.listLearners = async (session) =>
+    (await native(session)).map((l) => ({
+      ...l,
+      gradeBand: String(l.firstName).startsWith("Alpha") ? "K" : (FRESH[l.gradeBand] ?? l.gradeBand),
+    }));
+  const drifted = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(drifted, "state.converged").status, "fail");
+  assert.match(pcOf(drifted, "state.converged").detail, /roster/);
+});
+
 test("a --only that excludes a contract learner still converges the namespace to exactness (run 33234254612)", async () => {
   // roster.exact is namespace-wide by design — a lane restricted to the
   // aliases its flows read must still find (and leave) the WHOLE E2E
