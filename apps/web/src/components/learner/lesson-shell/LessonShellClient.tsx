@@ -222,6 +222,9 @@ export function LessonShellClient({
 }: LessonShellClientProps) {
   const [stageEnabled, setStageEnabled] = React.useState(learnerStageV1);
   React.useEffect(() => {
+    setStageEnabled(learnerStageV1);
+  }, [learnerStageV1]);
+  React.useEffect(() => {
     let live = true;
     const refresh = () => { void getLearnerStageEnabled().then((enabled) => { if (live) setStageEnabled(enabled); }); };
     const timer = window.setInterval(refresh, 30_000);
@@ -1073,6 +1076,32 @@ export function LessonShellClient({
     ) : null;
   const welcomeExplainerSlot = explainerSlot || expandedSlot ? <>{explainerSlot}{expandedSlot}</> : null;
   const accessBarrierKeys = view.lastAnswer?.verdict.accessBarrier?.supportKeys ?? [];
+  const rawStageState = view.stagePresentation?.state;
+  // A plain computation, not a hook: this point is only reached after the
+  // early returns above, so a hook here changes the hook count between the
+  // loading render and the in-step render and React throws. Every branch
+  // returns a reference already held in stage state, so identity is stable.
+  const preservedStageDraft = (() => {
+    if (view.stagePresentation?.eligible || !rawStageState || rawStageState.outcome?.advance) return null;
+    if (
+      rawStageState.draft &&
+      rawStageState.snapshot?.ref.sessionId === view.sessionId &&
+      rawStageState.snapshot?.ref.problemId === step.id
+    ) {
+      return rawStageState.draft;
+    }
+    if (
+      rawStageState.originalView?.draft &&
+      rawStageState.originalView.ref.sessionId === view.sessionId &&
+      rawStageState.originalView.ref.problemId === step.id
+    ) {
+      return rawStageState.originalView.draft;
+    }
+    const parked = [...rawStageState.parkedDrafts]
+      .reverse()
+      .find((entry) => entry.ref.sessionId === view.sessionId && entry.ref.problemId === step.id);
+    return parked?.draft ?? null;
+  })();
 
   const canvas = (
     <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
@@ -1194,11 +1223,16 @@ export function LessonShellClient({
             register={presentationHandle.ageBand ?? registerFallbackForContentBand("k5")}
             presentationMode={shellPresentation.mode}
             surfaceScope={view.sessionId ? { ...scoringActor, learnerId, sessionId: view.sessionId, stepId: step.id, planVersion: view.planVersion ?? undefined, contentVersion: view.contentVersion ?? undefined } : undefined}
+            preservedStageDraft={preservedStageDraft}
             onRespond={(value, o) =>
-              view.answer({}, "tap", {
-                domainResponse: { schema: step.domainTask!.schema, value },
-                ...(o?.taskBinding ? { taskBinding: o.taskBinding } : {}),
-              })
+              view.answer(
+                step.domainTask!.schema === "learner-spatial@v1" ? { spatial: value } : {},
+                "tap",
+                {
+                  domainResponse: { schema: step.domainTask!.schema, value },
+                  ...(o?.taskBinding ? { taskBinding: o.taskBinding } : {}),
+                },
+              )
             }
             readAloud={readAloudPermitted(step) ? view.readAloud : undefined}
             task={{
@@ -1211,7 +1245,7 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {view.stagePresentation?.eligible ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (
+        {view.stagePresentation?.eligible ? <LearnerStageWorkspace authority={view} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) || step.domainTask?.schema === "learner-spatial@v1" ? null : (
           <StepActivity
             key={step.id}
             step={step}
@@ -1253,6 +1287,7 @@ export function LessonShellClient({
             teaching={view.teaching}
             onTeachingEvent={view.teachingEvent}
             reducedMotion={reducedMotion}
+            preservedStageDraft={preservedStageDraft}
           />
         )}
       </div>

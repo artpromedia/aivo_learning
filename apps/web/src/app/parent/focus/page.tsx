@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
+import { STORE_ENV_VARS } from "@aivo/mobile-store-contract";
 import { getCurrentUser } from "@/lib/auth/session";
 import { FocusCenterView } from "@/components/parent/views/FocusCenterView";
+import { FocusRolloutProvider } from "@/components/parent/focus/FocusRolloutContext";
+import { resolveFocusTenantRollout } from "@/server/services/focus/rollout";
 
 /**
  * /parent/focus — the AIVO Focus Center (design board 1c). Deep link
@@ -19,12 +22,26 @@ export default async function ParentFocusPage({
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { learner, purchase } = await searchParams;
+  const tenantId = user.tenantId ?? "family";
+  const rollout = await resolveFocusTenantRollout(tenantId);
+  const checkoutConfigured = Boolean((process.env[STORE_ENV_VARS.stripePriceFocus] || "").trim());
   const checkoutReturn = purchase === "success" ? "success" : purchase === "canceled" ? "canceled" : null;
   return (
-    <FocusCenterView
-      tenantId={user.tenantId ?? "family"}
-      initialLearnerId={learner}
-      checkoutReturn={checkoutReturn}
-    />
+    <FocusRolloutProvider
+      value={{
+        focusSessions: rollout.focusSessions,
+        focusSessionV2Protocol: rollout.focusSessionV2Protocol,
+        focusIosShields: rollout.focusIosShields,
+        focusAndroidPinning: rollout.focusAndroidPinning,
+        focusManagedAndroid: rollout.focusManagedAndroid,
+        checkoutConfigured,
+      }}
+    >
+      <FocusCenterView
+        tenantId={tenantId}
+        initialLearnerId={learner}
+        checkoutReturn={checkoutReturn}
+      />
+    </FocusRolloutProvider>
   );
 }

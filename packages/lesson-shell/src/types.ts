@@ -1469,6 +1469,15 @@ export interface AnswerResponse {
    */
   wholeLearnerShare?: { requestId: string; state: "pending" | "retrying" | "failed" | "delivered" } | null;
   /**
+   * Whole-learner / Harmony & Vigor evidence classification: separates
+   * `learner_self_report` (private reflection / feelings check-in / goal /
+   * movement check-in — NEVER feeds mastery or adult grading),
+   * `adult_observation` (adult-reviewed observational rubric), and
+   * `skill_practice` (reviewed objective skill-practice item).
+   */
+  evidenceClassification?: WholeLearnerEvidenceClassification | null;
+  wholeLearnerEvidence?: WholeLearnerEvidenceSummary | null;
+  /**
    * B10 (Lingua speaking capture): present on every speak-step verdict —
    * how the response was given (`speech` from a verified speech-eval
    * receipt, or `typed_fallback`) and whether it is acoustic evidence.
@@ -1476,6 +1485,20 @@ export interface AnswerResponse {
    * every other step and on verdicts persisted before the field existed.
    */
   speechEvidence?: SpeechEvidence | null;
+}
+
+export const WHOLE_LEARNER_EVIDENCE_CLASSIFICATIONS = [
+  "adult_observation",
+  "learner_self_report",
+  "skill_practice",
+] as const;
+export type WholeLearnerEvidenceClassification = (typeof WHOLE_LEARNER_EVIDENCE_CLASSIFICATIONS)[number];
+
+export interface WholeLearnerEvidenceSummary {
+  evidenceClassification: WholeLearnerEvidenceClassification;
+  practiceOnly: boolean;
+  countsTowardMastery: boolean;
+  approvalDigest?: string | null;
 }
 
 /**

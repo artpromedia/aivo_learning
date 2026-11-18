@@ -29,32 +29,39 @@
  * around a cutover flip (DATA_MIGRATION_PLAN.md §Drift measurement).
  */
 import { eq } from "drizzle-orm";
-import { districtSettings } from "@aivo/db";
+import {
+  districtSettings,
+  verifyCanonicalIepCutoverReadiness,
+  type IepCutoverGateVerification,
+} from "@aivo/db";
 import {
   createTenantFlagResolver,
   isValidFlagKey,
+  type EnterpriseFeatureFlags,
   type TenantFlagResolver,
   type TenantOverrides,
 } from "@aivo/feature-flags";
 
 let resolver: TenantFlagResolver | null = null;
 
+async function readDistrictOverrides(db: unknown, tenantId: string): Promise<TenantOverrides> {
+  const [settings] = await (db as any)
+    .select({ featureOverrides: districtSettings.featureOverrides })
+    .from(districtSettings)
+    .where(eq(districtSettings.tenantId, tenantId))
+    .limit(1);
+  const raw = (settings?.featureOverrides || {}) as Record<string, unknown>;
+  const out: TenantOverrides = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (isValidFlagKey(key) && typeof value === "boolean") out[key] = value;
+  }
+  return out;
+}
+
 function getResolver(db: unknown): TenantFlagResolver {
   if (!resolver) {
     resolver = createTenantFlagResolver({
-      loadOverrides: async (tenantId: string): Promise<TenantOverrides> => {
-        const [settings] = await (db as any)
-          .select({ featureOverrides: districtSettings.featureOverrides })
-          .from(districtSettings)
-          .where(eq(districtSettings.tenantId, tenantId))
-          .limit(1);
-        const raw = (settings?.featureOverrides || {}) as Record<string, unknown>;
-        const out: TenantOverrides = {};
-        for (const [key, value] of Object.entries(raw)) {
-          if (isValidFlagKey(key) && typeof value === "boolean") out[key] = value;
-        }
-        return out;
-      },
+      loadOverrides: (tenantId: string) => readDistrictOverrides(db, tenantId),
     });
   }
   return resolver;
@@ -71,9 +78,29 @@ export function __resetIepCutoverResolverForTests(): void {
   resolver = null;
 }
 
+export async function resolveTenantFlagsInternal(
+  db: unknown,
+  tenantId: string,
+): Promise<{ tenantId: string; overrides: TenantOverrides; flags: EnterpriseFeatureFlags }> {
+  const [overrides, flags] = await Promise.all([
+    readDistrictOverrides(db, tenantId),
+    getResolver(db).resolveForTenant(tenantId),
+  ]);
+  return { tenantId, overrides, flags };
+}
+
 export async function isIepCanonicalCutoverEnabled(db: unknown, tenantId: string): Promise<boolean> {
   const flags = await getResolver(db).resolveForTenant(tenantId);
   return flags.iepCanonicalCutover;
+}
+
+export type { IepCutoverGateVerification };
+
+export async function verifyIepCutoverReadiness(
+  db: unknown,
+  tenantId: string,
+): Promise<IepCutoverGateVerification> {
+  return verifyCanonicalIepCutoverReadiness(db, tenantId);
 }
 
 /** Thrown by {@link assertLegacyIepWritesAllowed}; routes map it to a typed 410. */

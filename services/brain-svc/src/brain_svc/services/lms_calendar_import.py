@@ -386,7 +386,7 @@ def decide_lms_import(
         source_ref = raw_ref if isinstance(raw_ref, dict) else {}
         same_connection = _same_connection(source_ref, incoming_source)
         rolled_over = same_connection and _rolled_over(current, incoming_first_term_start)
-        takeover = not same_connection and not owner_live
+        takeover = not _same_source(source_ref, incoming_source) and not owner_live
         if not _same_source(source_ref, incoming_source) and not rolled_over and not takeover:
             return LmsImportDecision(
                 "skipped", "other_lms_source_owns_calendar", {"calendarId": current_id}

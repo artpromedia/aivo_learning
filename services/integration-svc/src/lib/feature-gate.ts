@@ -2,6 +2,8 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   resolveEnterpriseFlags,
   ENTERPRISE_FLAG_ENV_VARS,
+  killSwitchEnvVar,
+  readBooleanFromSource,
   type EnterpriseFeatureFlags,
 } from "@aivo/feature-flags";
 
@@ -37,8 +39,17 @@ export type GatedFeature =
   | "classroomSyncNotifications"
   // IX03: LMS term/break calendar import (Canvas, Schoology).
   | "classroomSyncCalendars"
+  // District Readiness Center UI/API access.
+  | "districtReadinessCenter"
   // Ed-Fi SEDM 6.1 early-access export adapter (connectors/edfi_sedm).
   | "edfiSedm61";
+
+export function isFeatureKilled(
+  feature: GatedFeature,
+  env: Record<string, string | undefined> = process.env as Record<string, string | undefined>,
+): boolean {
+  return readBooleanFromSource(env, killSwitchEnvVar(feature), false);
+}
 
 export function isFeatureEnabled(feature: GatedFeature): boolean {
   return gatedFlagValue(resolveEnterpriseFlags(process.env as Record<string, string | undefined>), feature);
@@ -62,6 +73,8 @@ export function gatedFlagValue(flags: EnterpriseFeatureFlags, feature: GatedFeat
       return flags.classroomSyncNotifications;
     case "classroomSyncCalendars":
       return flags.classroomSyncCalendars;
+    case "districtReadinessCenter":
+      return flags.districtReadinessCenter;
     case "edfiSedm61":
       return flags.edfiSedm61;
   }

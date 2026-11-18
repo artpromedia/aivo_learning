@@ -5,6 +5,11 @@ import {
   agsScoresUrl,
   httpsOrigin,
   isAllowedAgsLineitemUrl,
+  isDeploymentActiveForPlatform,
+  isDeploymentLabelRevoked,
+  isNamedDeploymentActiveForPlatform,
+  isResourceLinkDeploymentActive,
+  isTenantActive,
   mintAgsAccessToken,
   resolvePlatformForResourceLink,
   resolvePlatformByIssuer,
@@ -24,11 +29,35 @@ import {
   AGS_SCORE_SCOPE,
 } from "../lti/keys.js";
 import { resolveLtiStore, type LtiRuntimeStore } from "../lti/store.js";
-import { unassignableActivityReason } from "../lti/activity-catalog.js";
-import { requireFeature } from "../lib/feature-gate.js";
+import { resolveCatalogActivity, unassignableActivityReason } from "../lti/activity-catalog.js";
+import { isFeatureKilled } from "../lib/feature-gate.js";
+import { createTenantFeatureGate, type TenantFeatureGate } from "../lib/tenant-feature-gate.js";
+import {
+  ltiScoreWriteAllowedByPolicy,
+  providerPolicyRejection,
+  resolvePublishedProviderPolicy,
+} from "../lib/provider-policy.js";
+import {
+  assertLtiNotKilled,
+  assertTenantLtiAllowed,
+  extractBearerTenantId,
+  sendLtiFeatureDisabled,
+} from "../lti/tenant-runtime-gate.js";
 import { verifyJWT, matchesLegacyInternalSecret, decidePlatformCapability } from "@aivo/security";
-import { and, eq, sql } from "drizzle-orm";
-import { appendAudit, auditEvents, idempotencyKeys } from "@aivo/db";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import {
+  appendAudit,
+  auditEvents,
+  classroomCoTeachers,
+  classroomEnrollments,
+  classrooms,
+  idempotencyKeys,
+  integrationConnections,
+  learners,
+  lmsAssignments,
+  ltiDeployments,
+  ltiPlatforms,
+} from "@aivo/db";
 import { audited } from "@aivo/audit-client";
 import { isUuid, resolveJitProvisioner, runLaunchJit, type LtiJitProvisioner } from "../lti/jit.js";
 import {
@@ -478,9 +507,15 @@ interface LoginParams {
 export function registerLtiOidcRoutes(
   app: FastifyInstance,
   db?: LtiDb,
-  opts: { store?: LtiRuntimeStore; fetchImpl?: typeof fetch; outboundLookup?: OutboundLookup } = {},
+  opts: {
+    store?: LtiRuntimeStore;
+    fetchImpl?: typeof fetch;
+    outboundLookup?: OutboundLookup;
+    gate?: TenantFeatureGate;
+  } = {},
 ): void {
   const store = resolveLtiStore(db, opts.store);
+  const gate = opts.gate ?? createTenantFeatureGate((db as any) ?? null);
   ensureFormBodyParser(app);
 
   // IX04: the public Dynamic Registration leg (GET /api/lti/register) —
@@ -489,6 +524,8 @@ export function registerLtiOidcRoutes(
   registerLtiDynamicRegistrationPublicRoutes(app, store, {
     secret: sessionSecretBytes,
     launchRedirectUri: toolLaunchRedirectUri,
+    db,
+    gate,
     fetchImpl: opts.fetchImpl,
     outboundLookup: opts.outboundLookup,
   });
@@ -509,12 +546,43 @@ export function registerLtiOidcRoutes(
     request: FastifyRequest,
     reply: FastifyReply,
   ): Promise<unknown> => {
+    if (!assertLtiNotKilled(reply)) return;
     const params: LoginParams = {
       ...((request.query as LoginParams) ?? {}),
       ...(typeof request.body === "object" && request.body !== null
         ? (request.body as LoginParams)
         : {}),
     };
+    const rawIss = typeof params.iss === "string" ? params.iss.trim() : "";
+    const platforms = rawIss
+      ? await store.findPlatforms({
+          issuer: rawIss,
+          clientId: params.client_id?.trim() || undefined,
+        })
+      : [];
+    if (platforms.length > 1) {
+      let anyTenantEnabled = false;
+      for (const candidate of platforms) {
+        if (await gate.enabledFor(candidate.tenantId || null, "lti13")) {
+          anyTenantEnabled = true;
+          break;
+        }
+      }
+      if (!anyTenantEnabled) {
+        sendLtiFeatureDisabled(reply);
+        return;
+      }
+    } else {
+      const candidateTenantId = platforms.length === 1 ? platforms[0].tenantId || null : null;
+      const gateCheck = await assertTenantLtiAllowed({
+        db,
+        gate,
+        tenantId: candidateTenantId,
+        reply,
+      });
+      if (!gateCheck.ok) return;
+    }
+
     const missing = (["iss", "login_hint", "target_link_uri"] as const).filter(
       (k) => typeof params[k] !== "string" || !params[k]!.trim(),
     );
@@ -524,10 +592,6 @@ export function registerLtiOidcRoutes(
     const iss = params.iss!.trim();
     const targetLinkUri = params.target_link_uri!.trim();
 
-    const platforms = await store.findPlatforms({
-      issuer: iss,
-      clientId: params.client_id?.trim() || undefined,
-    });
     if (platforms.length === 0) {
       integrationRouteLog.logger.warn({ iss: loggableUrl(iss), clientId: loggableId(params.client_id) }, "LTI login from unknown issuer");
       return reply.code(403).send({ error: "unregistered_platform" });
@@ -538,6 +602,16 @@ export function registerLtiOidcRoutes(
       return reply.code(400).send({ error: "client_id_required" });
     }
     const platform = platforms[0];
+    if (db && typeof params.lti_deployment_id === "string" && params.lti_deployment_id.trim()) {
+      const active = await isNamedDeploymentActiveForPlatform(
+        db,
+        platform.id,
+        params.lti_deployment_id.trim(),
+      );
+      if (!active) {
+        return reply.code(409).send({ error: "deployment_inactive" });
+      }
+    }
 
     if (!isAllowedTargetLinkUri(targetLinkUri)) {
       return reply.code(400).send({ error: "invalid_target_link_uri" });
@@ -600,50 +674,40 @@ export function registerLtiOidcRoutes(
   };
 
   // This is the ONLY login leg: it mints the HS256 state + store-held
-  // nonce that /api/lti/launch consumes. (A second, DB-backed leg used to
-  // live in registerLtiRoutes; server.ts registers that registrar first, so
-  // it owned the route in production and minted a state nothing could
-  // consume — every genuine launch failed. BX11 removed it.)
+  // nonce that /api/lti/launch consumes.
   if (!app.hasRoute({ method: "GET", url: "/api/lti/login" })) {
-  app.get("/api/lti/login", { preHandler: requireFeature("lti13") }, loginHandler);
-  app.post(
-    "/api/lti/login",
-    {
-      preHandler: requireFeature("lti13"),
-      // Pre-auth protocol leg, but it mutates state (issues single-use
-      // state/nonce), so the initiation lands in the audit trail keyed by
-      // issuer — the launch itself carries the user-level audit.
-      ...audited("lti.login_initiated", {
-        entityType: "lti_platform",
-        entityId: (req) => String((req.body as { iss?: string })?.iss ?? (req.query as { iss?: string })?.iss ?? ""),
-        detailsAllowlist: ["iss", "client_id"],
-        details: (req) => ({
-          iss: (req.body as { iss?: string })?.iss ?? (req.query as { iss?: string })?.iss,
-          client_id:
-            (req.body as { client_id?: string })?.client_id ??
-            (req.query as { client_id?: string })?.client_id,
+    app.get("/api/lti/login", loginHandler);
+    app.post(
+      "/api/lti/login",
+      {
+        // Pre-auth protocol leg, but it mutates state (issues single-use
+        // state/nonce), so the initiation lands in the audit trail keyed by
+        // issuer — the launch itself carries the user-level audit.
+        ...audited("lti.login_initiated", {
+          entityType: "lti_platform",
+          entityId: (req) => String((req.body as { iss?: string })?.iss ?? (req.query as { iss?: string })?.iss ?? ""),
+          detailsAllowlist: ["iss", "client_id"],
+          details: (req) => ({
+            iss: (req.body as { iss?: string })?.iss ?? (req.query as { iss?: string })?.iss,
+            client_id:
+              (req.body as { client_id?: string })?.client_id ??
+              (req.query as { client_id?: string })?.client_id,
+          }),
         }),
-      }),
-    },
-    loginHandler,
-  );
+      },
+      loginHandler,
+    );
   }
 
   /**
    * AIVO's public tool JWKS — platforms verify our deep-linking responses,
    * AGS client assertions and access tokens against these keys.
-   * /api/lti/jwks is the jwks_uri both registration paths advertise. This
-   * registrar is the ONLY owner of both paths (IX04: registerLtiRoutes used
-   * to claim /api/lti/jwks first in buildApp and served only the
-   * oidc_signing_keys set, so a dynamically registered LMS could verify
-   * nothing AIVO signed). Serves the CURRENT LTI key and, during a rotation
-   * overlap, the PREVIOUS one (see src/lti/keys.ts for the operator rotation
-   * runbook), unioned with any DB keys — public members only. Cacheable:
-   * platforms poll it around rotations; a set missing the DB keys (read
-   * failed) is served uncached. Gated on the lti13 flag: a disabled feature
-   * does not advertise keys.
+   * Public unless the fleet break-glass kill switch (`AIVO_KILL_LTI_13`) is
+   * engaged so districts with tenant-scoped `lti13: true` (while fleet default
+   * is false) and pre-launch LMS validators can verify AIVO's public keys.
    */
-  const jwksHandler = async (request: FastifyRequest, reply: FastifyReply) => {
+  const jwksHandler = async (_request: FastifyRequest, reply: FastifyReply) => {
+    if (!assertLtiNotKilled(reply)) return;
     const { keys, complete } = await getToolPublicJwks(db);
     if (!complete) {
       integrationRouteLog.logger.warn({ event: "lti.jwks.db_keys_unavailable" }, "LTI JWKS served without the oidc_signing_keys set");
@@ -651,8 +715,8 @@ export function registerLtiOidcRoutes(
     reply.header("cache-control", complete ? "public, max-age=300" : "no-store");
     return { keys };
   };
-  app.get("/.well-known/jwks.json", { preHandler: requireFeature("lti13") }, jwksHandler);
-  app.get("/api/lti/jwks", { preHandler: requireFeature("lti13") }, jwksHandler);
+  app.get("/.well-known/jwks.json", jwksHandler);
+  app.get("/api/lti/jwks", jwksHandler);
 
   /**
    * POST /api/lti/token — OAuth2 token endpoint (client_credentials +
@@ -671,9 +735,6 @@ export function registerLtiOidcRoutes(
   }>(
     "/api/lti/token",
     {
-      preHandler: requireFeature("lti13"),
-      // Token issuance is a credential event: audit which platform client
-      // obtained which scopes (assertion verification happens in-handler).
       ...audited("lti.token_issued", {
         entityType: "lti_platform",
         entityId: (req) =>
@@ -683,91 +744,129 @@ export function registerLtiOidcRoutes(
       }),
     },
     async (request, reply) => {
-    const b = request.body ?? {};
-    if (b.grant_type !== "client_credentials") {
-      return reply.code(400).send({ error: "unsupported_grant_type" });
-    }
-    if (
-      b.client_assertion_type !== "urn:ietf:params:oauth:client-assertion-type:jwt-bearer" ||
-      typeof b.client_assertion !== "string" ||
-      !b.client_assertion
-    ) {
-      return reply.code(400).send({ error: "invalid_request" });
-    }
-
-    let unverified: jose.JWTPayload;
-    try {
-      unverified = jose.decodeJwt(b.client_assertion);
-    } catch {
-      return reply.code(400).send({ error: "invalid_request" });
-    }
-    // Per IMS, iss and sub of the assertion are both the tool-issued client_id.
-    const clientId = typeof unverified.sub === "string" ? unverified.sub : "";
-    if (!clientId || unverified.iss !== clientId) {
-      return reply.code(401).send({ error: "invalid_client" });
-    }
-    const [platform] = await store.findPlatforms({ clientId });
-    if (!platform) {
-      return reply.code(401).send({ error: "invalid_client" });
-    }
-
-    try {
-      const jwks = await guardedRemoteJwks(platform.jwksUrl, opts.outboundLookup);
-      const { payload } = await jose.jwtVerify(b.client_assertion, jwks, { issuer: clientId });
-      const aud = Array.isArray(payload.aud) ? payload.aud : payload.aud ? [payload.aud] : [];
-      const accepted = new Set<string>([ltiToolIssuer()]);
-      if (process.env.LTI_TOKEN_AUDIENCE) accepted.add(process.env.LTI_TOKEN_AUDIENCE);
-      const host = request.headers.host;
-      if (typeof host === "string" && host) {
-        accepted.add(`${request.protocol}://${host}/api/lti/token`);
+      if (!assertLtiNotKilled(reply)) return;
+      const b = request.body ?? {};
+      let peekPlatform: PlatformLookupRecord | undefined;
+      let peekClientId = "";
+      if (typeof b.client_assertion === "string" && b.client_assertion) {
+        try {
+          const decoded = jose.decodeJwt(b.client_assertion);
+          const cid = typeof decoded.sub === "string" ? decoded.sub : "";
+          if (cid && decoded.iss === cid) {
+            peekClientId = cid;
+            [peekPlatform] = await store.findPlatforms({ clientId: cid });
+          }
+        } catch {
+          /* malformed assertion handled below after tenant gate */
+        }
       }
-      if (!aud.some((a) => accepted.has(a))) {
-        return reply.code(401).send({ error: "invalid_client", detail: "audience mismatch" });
-      }
-    } catch (err: any) {
-      integrationRouteLog.logger.warn({ err, clientId }, "LTI client assertion rejected");
-      return reply.code(401).send({ error: "invalid_client" });
-    }
-
-    const scopes = filterSupportedScopes(String(b.scope ?? ""));
-    if (scopes.length === 0) {
-      return reply.code(400).send({ error: "invalid_scope" });
-    }
-    let accessToken: string;
-    try {
-      accessToken = await mintLtiAccessToken({
-        clientId,
-        scopes,
-        platformId: platform.id,
-        tenantId: platform.tenantId || undefined,
+      const gateCheck = await assertTenantLtiAllowed({
+        db,
+        gate,
+        tenantId: peekPlatform?.tenantId || null,
+        reply,
       });
-    } catch {
-      return reply.code(500).send({ error: "LTI_PRIVATE_KEY not configured" });
-    }
-    integrationRouteLog.logger.info(
-      { event: "lti.token.issued", clientId, scopes },
-      "LTI client-credentials token issued",
-    );
-    return reply.send({
-      access_token: accessToken,
-      token_type: "Bearer",
-      expires_in: 3600,
-      scope: scopes.join(" "),
-    });
-  });
+      if (!gateCheck.ok) return;
+
+      if (b.grant_type !== "client_credentials") {
+        return reply.code(400).send({ error: "unsupported_grant_type" });
+      }
+      if (
+        b.client_assertion_type !== "urn:ietf:params:oauth:client-assertion-type:jwt-bearer" ||
+        typeof b.client_assertion !== "string" ||
+        !b.client_assertion
+      ) {
+        return reply.code(400).send({ error: "invalid_request" });
+      }
+
+      if (!peekClientId) {
+        try {
+          const unverified = jose.decodeJwt(b.client_assertion);
+          const cid = typeof unverified.sub === "string" ? unverified.sub : "";
+          if (!cid || unverified.iss !== cid) {
+            return reply.code(401).send({ error: "invalid_client" });
+          }
+          peekClientId = cid;
+        } catch {
+          return reply.code(400).send({ error: "invalid_request" });
+        }
+      }
+      const platform = peekPlatform ?? (await store.findPlatforms({ clientId: peekClientId }))[0];
+      if (!platform) {
+        return reply.code(401).send({ error: "invalid_client" });
+      }
+
+      try {
+        const jwks = await guardedRemoteJwks(platform.jwksUrl, opts.outboundLookup);
+        const { payload } = await jose.jwtVerify(b.client_assertion, jwks, { issuer: peekClientId });
+        const aud = Array.isArray(payload.aud) ? payload.aud : payload.aud ? [payload.aud] : [];
+        const accepted = new Set<string>([ltiToolIssuer()]);
+        if (process.env.LTI_TOKEN_AUDIENCE) accepted.add(process.env.LTI_TOKEN_AUDIENCE);
+        const host = request.headers.host;
+        if (typeof host === "string" && host) {
+          accepted.add(`${request.protocol}://${host}/api/lti/token`);
+        }
+        if (!aud.some((a) => accepted.has(a))) {
+          return reply.code(401).send({ error: "invalid_client", detail: "audience mismatch" });
+        }
+      } catch (err: any) {
+        integrationRouteLog.logger.warn({ err, clientId: peekClientId }, "LTI client assertion rejected");
+        return reply.code(401).send({ error: "invalid_client" });
+      }
+
+      const rawScopes = filterSupportedScopes(String(b.scope ?? ""));
+      if (rawScopes.length === 0) {
+        return reply.code(400).send({ error: "invalid_scope" });
+      }
+      const scoreAllowed = !gateCheck.policy || ltiScoreWriteAllowedByPolicy(gateCheck.policy);
+      const scopes = scoreAllowed ? rawScopes : rawScopes.filter((s) => s !== AGS_SCORE_SCOPE);
+      if (scopes.length === 0) {
+        return reply.code(409).send({
+          error: "write_capability_disabled",
+          code: "write_capability_disabled",
+        });
+      }
+      let accessToken: string;
+      try {
+        accessToken = await mintLtiAccessToken({
+          clientId: peekClientId,
+          scopes,
+          platformId: platform.id,
+          tenantId: platform.tenantId || undefined,
+        });
+      } catch {
+        return reply.code(500).send({ error: "LTI_PRIVATE_KEY not configured" });
+      }
+      integrationRouteLog.logger.info(
+        { event: "lti.token.issued", clientId: peekClientId, scopes },
+        "LTI client-credentials token issued",
+      );
+      return reply.send({
+        access_token: accessToken,
+        token_type: "Bearer",
+        expires_in: 3600,
+        scope: scopes.join(" "),
+      });
+    },
+  );
 
   /**
    * GET /api/lti/nrps/contexts/:contextId/memberships — Names and Role
-   * Provisioning Service v2. Serves the roster AIVO actually knows for a
-   * persisted launch context (users who have launched into it), as an IMS
-   * membership container. Requires a client-credentials bearer carrying the
-   * NRPS membership scope, and only the platform the context belongs to can
-   * read it.
+   * Provisioning Service v2.
    */
   app.get<{ Params: { contextId: string } }>(
     "/api/lti/nrps/contexts/:contextId/memberships",
-    { preHandler: requireFeature("lti13") },
     async (request, reply) => {
+      if (!assertLtiNotKilled(reply)) return;
+      const bearerTenantId = await extractBearerTenantId(request.headers);
+      const gateCheck = await assertTenantLtiAllowed({
+        db,
+        gate,
+        tenantId: bearerTenantId,
+        reply,
+      });
+      if (!gateCheck.ok) return;
+
       const auth = request.headers.authorization;
       if (typeof auth !== "string" || !auth.startsWith("Bearer ")) {
         return reply.code(403).send({ error: "missing_access_token" });
@@ -808,15 +907,261 @@ export function registerLtiOidcRoutes(
         });
     },
   );
+
+  /**
+   * GET /api/lti/assignments/:assignmentId — Resolve a bound AIVO LMS
+   * assignment for the launched learner or instructor in their own tenant.
+   * Enforces tenant isolation, kill switches, tenant feature flags, provider
+   * policy, active deployment/connection state, learner consent, and classroom
+   * membership/teaching ownership.
+   */
+  const ASSIGNMENT_VIEW_ROLES = new Set([
+    "LEARNER",
+    "TEACHER",
+    "SCHOOL_ADMIN",
+    "DISTRICT_ADMIN",
+    "PLATFORM_ADMIN",
+  ]);
+  const API_PROVIDER_CONNECTOR: Record<string, string> = {
+    google_classroom: "google_classroom",
+    canvas: "canvas_lms",
+    schoology: "schoology",
+  };
+
+  if (!app.hasRoute({ method: "GET", url: "/api/lti/assignments/:assignmentId" })) {
+    app.get<{ Params: { assignmentId: string }; Querystring: { tenantId?: string } }>(
+      "/api/lti/assignments/:assignmentId",
+      async (request, reply) => {
+        const auth = request.headers.authorization;
+        if (typeof auth !== "string" || !auth.startsWith("Bearer ")) {
+          return reply.code(401).send({ error: "unauthorized" });
+        }
+        let claims: { sub?: unknown; role?: unknown; tenantId?: unknown };
+        try {
+          claims = (await verifyJWT(auth.slice(7))) as {
+            sub?: unknown;
+            role?: unknown;
+            tenantId?: unknown;
+          };
+        } catch {
+          return reply.code(401).send({ error: "unauthorized" });
+        }
+        const role = String(claims.role ?? "");
+        if (!ASSIGNMENT_VIEW_ROLES.has(role) || !isUuid(claims.sub)) {
+          return reply.code(403).send({ error: "forbidden" });
+        }
+        const requestedTenant =
+          role === "PLATFORM_ADMIN" && typeof request.query?.tenantId === "string" && request.query.tenantId
+            ? request.query.tenantId
+            : claims.tenantId;
+        if (!isUuid(requestedTenant)) {
+          return reply.code(403).send({ error: "forbidden" });
+        }
+        const tenantId = String(requestedTenant);
+        const userId = String(claims.sub);
+
+        if (!isUuid(request.params?.assignmentId)) {
+          return reply.code(404).send({ error: "assignment_not_found" });
+        }
+        if (!db) {
+          return reply.code(503).send({ error: "database_unavailable" });
+        }
+
+        const [row] = await (db as any)
+          .select()
+          .from(lmsAssignments)
+          .where(and(eq(lmsAssignments.id, request.params.assignmentId), eq(lmsAssignments.tenantId, tenantId)))
+          .limit(1);
+        if (!row) {
+          return reply.code(404).send({ error: "assignment_not_found" });
+        }
+
+        if (row.provider === "lti") {
+          const gateCheck = await assertTenantLtiAllowed({ db, gate, tenantId, reply });
+          if (!gateCheck.ok) return;
+
+          if (row.resourceLinkId) {
+            const rlCheck = await isResourceLinkDeploymentActive(
+              db,
+              row.resourceLinkId,
+              tenantId,
+              row.platformId,
+            );
+            if (!rlCheck.ok) {
+              return reply.code(409).send({ error: rlCheck.code });
+            }
+          } else {
+            if (row.platformId) {
+              const [plat] = await (db as any)
+                .select({ id: ltiPlatforms.id })
+                .from(ltiPlatforms)
+                .where(and(eq(ltiPlatforms.id, row.platformId), eq(ltiPlatforms.tenantId, tenantId)))
+                .limit(1);
+              if (!plat) {
+                return reply.code(409).send({ error: "deployment_inactive" });
+              }
+              const depRows = await (db as any)
+                .select({ label: ltiDeployments.label, registered: ltiDeployments.registered })
+                .from(ltiDeployments)
+                .where(eq(ltiDeployments.platformId, row.platformId));
+              if (
+                Array.isArray(depRows) &&
+                depRows.length > 0 &&
+                depRows.every((d: any) => isDeploymentLabelRevoked(d.label))
+              ) {
+                return reply.code(409).send({ error: "deployment_inactive" });
+              }
+            }
+            if (role === "LEARNER") {
+              return reply.code(409).send({
+                error: "assignment_pending_link",
+                detail: "Launch this assignment from your LMS course link so AIVO can bind your resource link.",
+              });
+            }
+          }
+        } else {
+          if (isFeatureKilled("classroomSync") || !(await gate.enabledFor(tenantId, "classroomSync"))) {
+            return reply.code(409).send({ error: "feature_disabled", feature: "classroomSync" });
+          }
+          if (!(await isTenantActive(db, tenantId))) {
+            return reply.code(403).send({ error: "tenant_inactive" });
+          }
+          const connectorId = API_PROVIDER_CONNECTOR[String(row.provider)] ?? String(row.provider);
+          const policy = await resolvePublishedProviderPolicy(db, connectorId, tenantId);
+          if (policy && !policy.allowed) {
+            const rej = providerPolicyRejection(policy);
+            return reply.code(rej.status).send(rej.body);
+          }
+          if (row.connectionId) {
+            const [conn] = await (db as any)
+              .select({ status: integrationConnections.status })
+              .from(integrationConnections)
+              .where(
+                and(
+                  eq(integrationConnections.id, row.connectionId),
+                  eq(integrationConnections.tenantId, tenantId),
+                ),
+              )
+              .limit(1);
+            if (!conn || (conn.status !== "active" && conn.status !== "authorized")) {
+              return reply.code(409).send({ error: "connection_inactive" });
+            }
+          }
+        }
+
+        if (row.status === "archived" && role === "LEARNER") {
+          return reply.code(409).send({ error: "assignment_archived" });
+        }
+
+        let classroom: { id: string; name: string; teacherId: string | null } | null = null;
+        if (row.classroomId) {
+          const [c] = await (db as any)
+            .select({
+              id: classrooms.id,
+              name: classrooms.name,
+              teacherId: classrooms.teacherId,
+            })
+            .from(classrooms)
+            .where(and(eq(classrooms.id, row.classroomId), eq(classrooms.tenantId, tenantId)))
+            .limit(1);
+          classroom = c ?? null;
+        }
+
+        let learnerId: string | null = null;
+        if (role === "LEARNER") {
+          const liveConsent = await store.hasLiveStudentDataConsent(tenantId);
+          if (!liveConsent) {
+            return reply.code(403).send({ error: "consent_basis_missing" });
+          }
+          if (!row.classroomId) {
+            return reply.code(403).send({ error: "not_enrolled_in_classroom" });
+          }
+          const [enrolled] = await (db as any)
+            .select({ learnerId: learners.id })
+            .from(classroomEnrollments)
+            .innerJoin(learners, eq(learners.id, classroomEnrollments.learnerId))
+            .where(
+              and(
+                eq(classroomEnrollments.classroomId, row.classroomId),
+                isNull(classroomEnrollments.removedAt),
+                eq(learners.userId, userId),
+                eq(learners.tenantId, tenantId),
+              ),
+            )
+            .limit(1);
+          if (!enrolled) {
+            return reply.code(403).send({ error: "not_enrolled_in_classroom" });
+          }
+          learnerId = String(enrolled.learnerId);
+        } else if (role === "TEACHER") {
+          let teaches = row.createdByUserId === userId || classroom?.teacherId === userId;
+          if (!teaches && row.classroomId) {
+            const [coTeacher] = await (db as any)
+              .select({ id: classroomCoTeachers.id })
+              .from(classroomCoTeachers)
+              .where(
+                and(
+                  eq(classroomCoTeachers.classroomId, row.classroomId),
+                  eq(classroomCoTeachers.userId, userId),
+                  eq(classroomCoTeachers.status, "active"),
+                ),
+              )
+              .limit(1);
+            teaches = Boolean(coTeacher);
+          }
+          if (!teaches) {
+            return reply.code(403).send({ error: "not_course_teacher" });
+          }
+        }
+
+        const catalogActivity = resolveCatalogActivity(String(row.activityType), String(row.activityId));
+        return reply.send({
+          assignment: {
+            id: row.id,
+            tenantId: row.tenantId,
+            provider: row.provider,
+            activityType: row.activityType,
+            activityId: row.activityId,
+            title: row.title,
+            gradingMode: row.gradingMode,
+            scoreMaximum: Number(row.scoreMaximum),
+            status: row.status,
+            classroomId: row.classroomId ?? null,
+            classroomName: classroom?.name ?? null,
+            externalCourseId: row.externalCourseId,
+            resourceLinkBound: Boolean(row.resourceLinkId),
+            lineitemBound: Boolean(row.lineitemUrl),
+          },
+          activity: catalogActivity
+            ? {
+                activityType: catalogActivity.activityType,
+                activityId: catalogActivity.activityId,
+                title: catalogActivity.title,
+                subject: catalogActivity.subject ?? null,
+                gradeBand: catalogActivity.gradeBand ?? null,
+              }
+            : null,
+          viewerRole: role,
+          learnerId,
+        });
+      },
+    );
+  }
 }
 
 export function registerLtiRoutes(
   app: FastifyInstance,
   db?: LtiDb,
-  opts: { store?: LtiRuntimeStore; outboundLookup?: OutboundLookup; jit?: LtiJitProvisioner } = {},
+  opts: {
+    store?: LtiRuntimeStore;
+    outboundLookup?: OutboundLookup;
+    jit?: LtiJitProvisioner;
+    gate?: TenantFeatureGate;
+  } = {},
 ): void {
   const store = resolveLtiStore(db, opts.store);
   const jit = resolveJitProvisioner(opts.jit);
+  const gate = opts.gate ?? createTenantFeatureGate((db as any) ?? null);
   ensureFormBodyParser(app);
 
   // IX04: district admin registration-token minting + the manual form's tool
@@ -825,12 +1170,23 @@ export function registerLtiRoutes(
   registerLtiDynamicRegistrationAdminRoutes(app, {
     secret: sessionSecretBytes,
     launchRedirectUri: toolLaunchRedirectUri,
+    db,
+    gate,
   });
-  registerLtiDeepLinkingRoutes(app, store, { secret: sessionSecretBytes });
+  registerLtiDeepLinkingRoutes(app, store, { secret: sessionSecretBytes, db, gate });
 
   app.post<{
     Body: { payload: LtiLaunchPayload; productionMode?: boolean; trustedIssuers?: string[] };
-  }>("/api/lti/validate", { preHandler: requireFeature("lti13") }, async (request, reply) => {
+  }>("/api/lti/validate", async (request, reply) => {
+    if (!assertLtiNotKilled(reply)) return;
+    const bearerTenantId = await extractBearerTenantId(request.headers);
+    const gateCheck = await assertTenantLtiAllowed({
+      db,
+      gate,
+      tenantId: bearerTenantId,
+      reply,
+    });
+    if (!gateCheck.ok) return;
     if (!request.body?.payload) {
       return reply.code(400).send({ error: "payload is required" });
     }
@@ -1286,19 +1642,46 @@ export function registerLtiRoutes(
   }>(
     "/api/lti/launch",
     {
-      preHandler: requireFeature("lti13"),
       ...audited("lti.launch", {
         entityType: "lti_launch",
         entityId: () => "lti_launch",
       }),
     },
     async (request, reply) => {
+    if (!assertLtiNotKilled(reply)) return;
     const body = (request.body ?? {}) as Record<string, unknown>;
+    const pinned = ["platform_jwks_url", "issuer", "audience"].filter((k) => body[k] !== undefined);
+    let peekPlatform: PlatformLookupRecord | null = null;
+    if (pinned.length === 0 && typeof body.id_token === "string" && body.id_token) {
+      try {
+        const decoded = jose.decodeJwt(body.id_token);
+        const peekIss = typeof decoded.iss === "string" ? decoded.iss : "";
+        const candidates = tokenClientIdCandidates(decoded);
+        if (peekIss && candidates.length > 0) {
+          for (const candidate of candidates) {
+            const [match] = await store.findPlatforms({ issuer: peekIss, clientId: candidate });
+            if (match) {
+              peekPlatform = match;
+              break;
+            }
+          }
+        }
+      } catch {
+        /* malformed id_token handled after gate check */
+      }
+    }
+    const gateCheck = await assertTenantLtiAllowed({
+      db,
+      gate,
+      tenantId: peekPlatform?.tenantId || null,
+      reply,
+    });
+    if (!gateCheck.ok) return;
+
     // The pre-BX11 contract accepted verification material from the caller.
     // Sending any of it is now a hard 400: a client still built against the
     // old contract must fail loudly, never fall through to attacker-pinned
     // verification.
-    const pinned = ["platform_jwks_url", "issuer", "audience"].filter((k) => body[k] !== undefined);
     if (pinned.length > 0) {
       integrationRouteLog.logger.warn({ pinned }, "LTI launch body tried to pin verification material");
       return reply.code(400).send({
@@ -1324,12 +1707,14 @@ export function registerLtiRoutes(
     if (!tokenIssuer || clientIdCandidates.length === 0) {
       return reply.code(401).send({ error: "unregistered_platform" });
     }
-    let platform: PlatformLookupRecord | null = null;
-    for (const candidate of clientIdCandidates) {
-      const [match] = await store.findPlatforms({ issuer: tokenIssuer, clientId: candidate });
-      if (match) {
-        platform = match;
-        break;
+    let platform: PlatformLookupRecord | null = peekPlatform;
+    if (!platform) {
+      for (const candidate of clientIdCandidates) {
+        const [match] = await store.findPlatforms({ issuer: tokenIssuer, clientId: candidate });
+        if (match) {
+          platform = match;
+          break;
+        }
       }
     }
     if (!platform) {
@@ -1391,6 +1776,23 @@ export function registerLtiRoutes(
     }
     if (nonceConsume.issuer && nonceConsume.issuer !== issuer) {
       return reply.code(401).send({ error: "nonce_platform_mismatch" });
+    }
+
+    if (db && typeof (db as any).select === "function") {
+      const depRows = await (db as any)
+        .select({ label: ltiDeployments.label })
+        .from(ltiDeployments)
+        .where(
+          and(
+            eq(ltiDeployments.platformId, platform.id),
+            eq(ltiDeployments.deploymentId, deploymentId),
+          ),
+        )
+        .limit(1);
+      if (depRows?.[0] && isDeploymentLabelRevoked(depRows[0].label)) {
+        integrationRouteLog.logger.warn({ issuer, deploymentId }, "LTI launch refused: deployment revoked");
+        return reply.code(409).send({ error: "deployment_inactive" });
+      }
     }
 
     const roles = claims["https://purl.imsglobal.org/spec/lti/claim/roles"] ?? [];
@@ -1541,8 +1943,9 @@ export function registerLtiRoutes(
     let assignmentId: string | null = null;
     if (resourceLinkDbId && contextId) {
       const parsed = parseLaunchAssignmentClaims(claims as Record<string, unknown>);
+      const scoreWriteAllowed = !gateCheck.policy || ltiScoreWriteAllowedByPolicy(gateCheck.policy);
       let lineitemAllowed = false;
-      if (parsed.lineitem) {
+      if (parsed.lineitem && scoreWriteAllowed) {
         lineitemAllowed = await isAllowedAgsLineitemUrl(
           parsed.lineitem,
           {
@@ -1560,6 +1963,8 @@ export function registerLtiRoutes(
         if (!lineitemAllowed) {
           integrationRouteLog.logger.warn({ issuer }, "LTI launch line item is not on the registration's origins — ignored");
         }
+      } else if (parsed.lineitem && !scoreWriteAllowed) {
+        integrationRouteLog.logger.warn({ issuer, tenantId: launchTenantId }, "LTI launch line item ignored: provider policy disables score write");
       }
       const plan = planLaunchAssignment(parsed, {
         lineitemAllowed,
@@ -1677,19 +2082,6 @@ export function registerLtiRoutes(
 
   /**
    * POST /api/lti/deeplinking/select
-   *
-   * Returns a signed DeepLinkingResponse JWT. The tool builds an
-   * auto-submitting form that POSTs this back to the platform's
-   * deep_link_return_url. Always signed with the CURRENT key/kid (the JWKS
-   * endpoint keeps the previous public key visible during rotation overlap so
-   * in-flight responses still verify — see src/lti/keys.ts).
-   *
-   * BX11: the caller must present `deep_link_session` — the signed token the
-   * launch leg minted from a VERIFIED LtiDeepLinkingRequest. That session,
-   * never the body, decides which platform/deployment the response is
-   * addressed to (an unauthenticated caller could previously have AIVO sign
-   * arbitrary content items for any platform). Content items are restricted
-   * to AIVO activity links: every URL must resolve on an allowed AIVO origin.
    */
   app.post<{
     Body: {
@@ -1703,9 +2095,22 @@ export function registerLtiRoutes(
     };
   }>(
     "/api/lti/deeplinking/select",
-    { preHandler: requireFeature("lti13") },
     async (request, reply) => {
+    if (!assertLtiNotKilled(reply)) return;
     const b = request.body ?? {};
+    const dl =
+      typeof b.deep_link_session === "string" && b.deep_link_session
+        ? await verifyDeepLinkSession(b.deep_link_session, sessionSecretBytes())
+        : null;
+    const candidateTenant = dl?.tenantId ?? (await extractBearerTenantId(request.headers));
+    const gateCheck = await assertTenantLtiAllowed({
+      db,
+      gate,
+      tenantId: candidateTenant,
+      reply,
+    });
+    if (!gateCheck.ok) return;
+
     // The pre-BX11 contract took the signing target from the body. Refuse it
     // outright so no caller silently falls back to self-addressed signing.
     const pinned = (["deployment_id", "issuer", "audience"] as const).filter(
@@ -1720,9 +2125,14 @@ export function registerLtiRoutes(
     if (typeof b.deep_link_session !== "string" || !b.deep_link_session) {
       return reply.code(401).send({ error: "missing_deep_link_session" });
     }
-    const dl = await verifyDeepLinkSession(b.deep_link_session, sessionSecretBytes());
     if (!dl) {
       return reply.code(401).send({ error: "invalid_deep_link_session" });
+    }
+    if (db && dl.platformId && dl.deploymentId) {
+      const active = await isNamedDeploymentActiveForPlatform(db, dl.platformId, dl.deploymentId);
+      if (!active) {
+        return reply.code(409).send({ error: "deployment_inactive" });
+      }
     }
     if (b.selections !== undefined && b.content_items !== undefined) {
       return reply.code(400).send({
@@ -1802,24 +2212,10 @@ export function registerLtiRoutes(
 
   /**
    * POST /api/lti/ags/score
-   *
-   * Assignment & Grade Services score write-back. AIVO is acting as a
-   * tool here so we POST the score to the platform's lineitem URL with a
-   * client-credentials access token. The mint happens HERE (this service
-   * owns LTI_PRIVATE_KEY and the platform registry): callers pass
-   * `resource_link_db_id` and the platform is resolved from the persisted
-   * launch chain. A caller-supplied `access_token` is still honored for
-   * platforms launched out-of-band. `{ok:true}` is returned ONLY after the
-   * platform answered 2xx; duplicate posts (same lineitem+user+score) are
-   * deduped via idempotency_keys, recorded only after a successful POST.
    */
   app.post<{
     Body: {
-      /** Optional when `resource_link_db_id` resolves a stored line item
-       *  (the link's active AIVO assignment, else its lone tracked line item). */
       lineitem_url?: string;
-      /** Optional — when absent the service mints the client-credentials
-       *  token itself from the resource link's registered platform. */
       access_token?: string;
       score: number;
       max_score: number;
@@ -1827,31 +2223,47 @@ export function registerLtiRoutes(
       activity_progress?: string;
       grading_progress?: string;
       timestamp?: string;
-      /** db id of the resource link this score belongs to (from launch). */
       resource_link_db_id?: string;
-      /** Alternative platform resolution: the registered platform's issuer
-       *  (scoped to the caller's tenant, or `tenant_id` for internal-service
-       *  callers) — used by the web BFF whose line items carry issuer, not a
-       *  launch-chain row id. */
       platform_issuer?: string;
-      /** Tenant scope for platform_issuer — internal-service callers only
-       *  (JWT callers always use their own token tenant). */
       tenant_id?: string;
-      /** human-readable line item label, stored when persisting. */
       lineitem_label?: string;
-      /** Optional AGS score comment (≤ 1000 chars), forwarded as-is. */
       comment?: string;
     };
   }>(
     "/api/lti/ags/score",
     {
-      preHandler: requireFeature("lti13"),
       ...audited("lti.ags.score.written", {
         entityType: "lti_ags_score",
         entityId: (r) => (r.body as { user_id?: string })?.user_id ?? "",
       }),
     },
     async (request, reply) => {
+    if (!assertLtiNotKilled(reply)) return;
+    const rawBody = (request.body ?? {}) as Record<string, unknown>;
+    let preAuthTenantId = await extractBearerTenantId(request.headers);
+    if (
+      !preAuthTenantId &&
+      matchesLegacyInternalSecret(
+        request.headers["x-service-token"],
+        process.env.INTERNAL_SERVICE_TOKEN ?? "",
+      )
+    ) {
+      if (isUuid(rawBody.tenant_id)) {
+        preAuthTenantId = String(rawBody.tenant_id);
+      } else if (db && isUuid(rawBody.resource_link_db_id)) {
+        const peekTarget = await resolvePlatformForResourceLink(db, String(rawBody.resource_link_db_id));
+        preAuthTenantId = peekTarget?.tenantId ?? null;
+      }
+    }
+    const preGate = await assertTenantLtiAllowed({
+      db,
+      gate,
+      tenantId: preAuthTenantId,
+      reply,
+      requireScoreWrite: true,
+    });
+    if (!preGate.ok) return;
+
     const caller = await requireAgsScoreAccess(request, reply);
     if (!caller) return;
     const {
@@ -1916,6 +2328,34 @@ export function registerLtiRoutes(
     if (!platform) {
       return reply.code(404).send({ error: "platform_not_registered" });
     }
+    if (platform.tenantId !== preAuthTenantId) {
+      const resolvedGate = await assertTenantLtiAllowed({
+        db,
+        gate,
+        tenantId: platform.tenantId,
+        reply,
+        requireScoreWrite: true,
+      });
+      if (!resolvedGate.ok) return;
+    }
+    if (resource_link_db_id) {
+      if (!(await isDeploymentActiveForPlatform(db, platform.platformId, platform))) {
+        return reply.code(409).send({ error: "deployment_inactive" });
+      }
+    } else if (typeof (db as any).select === "function") {
+      const depRows = await (db as any)
+        .select({ label: ltiDeployments.label, registered: ltiDeployments.registered })
+        .from(ltiDeployments)
+        .where(eq(ltiDeployments.platformId, platform.platformId));
+      if (
+        Array.isArray(depRows) &&
+        depRows.length > 0 &&
+        depRows.every((d: any) => isDeploymentLabelRevoked(d.label))
+      ) {
+        return reply.code(409).send({ error: "deployment_inactive" });
+      }
+    }
+
     // IX04: the line item may be resolved server-side from what the launch
     // stored for this resource link (tenant-scoped by the resolved platform).
     let lineitem_url: string | null = bodyLineitemUrl ?? null;
@@ -1935,6 +2375,41 @@ export function registerLtiRoutes(
         error: "missing_parameters",
         detail: "lineitem_url is required when no line item is stored for the resource link",
       });
+    }
+    if (typeof (db as any).select === "function") {
+      const assignmentRows = await (db as any)
+        .select({
+          id: lmsAssignments.id,
+          provider: lmsAssignments.provider,
+          resourceLinkId: lmsAssignments.resourceLinkId,
+        })
+        .from(lmsAssignments)
+        .where(
+          and(
+            eq(lmsAssignments.tenantId, platform.tenantId),
+            eq(lmsAssignments.provider, "lti"),
+            eq(lmsAssignments.lineitemUrl, lineitem_url),
+          ),
+        )
+        .limit(1);
+      if (
+        Array.isArray(assignmentRows) &&
+        assignmentRows[0]?.id &&
+        assignmentRows[0]?.provider === "lti"
+      ) {
+        if (!assignmentRows[0].resourceLinkId) {
+          return reply.code(409).send({ error: "resource_link_missing" });
+        }
+        const rlCheck = await isResourceLinkDeploymentActive(
+          db,
+          assignmentRows[0].resourceLinkId,
+          platform.tenantId,
+          platform.platformId,
+        );
+        if (!rlCheck.ok) {
+          return reply.code(409).send({ error: rlCheck.code });
+        }
+      }
     }
     if (!(await isAllowedAgsLineitemUrl(lineitem_url, platform, opts.outboundLookup))) {
       integrationRouteLog.logger.warn(

@@ -149,6 +149,7 @@ export const oauthAuthorizeSchema = {
       tenantId: { type: "string" },
       redirectUri: { type: "string" },
       clientConnectionId: { type: "string" },
+      syncMode: { type: "string" },
     },
   },
   response: {

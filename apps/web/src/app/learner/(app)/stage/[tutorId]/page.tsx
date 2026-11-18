@@ -1,10 +1,10 @@
 import styles from "@/app/learner/inner-pages.module.css";
 import { learnerStageEnabled } from "@/server/services/learner-stage-config";
 import { redirect } from "next/navigation";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser, getSession } from "@/lib/auth/session";
 import { getDb } from "@/server/db/client";
 import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
+import { isWebTenantFlagEnabled, resolveWebTenantFlags } from "@/server/services/tenant-flags";
 import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync";
 import { LearnerStageHost } from "@/components/learner/stage/LearnerStageHost";
 import { KStageClient } from "@/components/learner/kindergarten/KStageClient";
@@ -42,7 +42,10 @@ export default async function TutorStagePage({
   // general onboarding consent does not cover recording a child's voice.
   // Either missing → the honest practice mode (say it out loud + tap
   // attestation; nothing on screen pretends to record).
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  const [flags, whyLessonPanel] = await Promise.all([
+    resolveWebTenantFlags(user.tenantId),
+    isWebTenantFlagEnabled(user.tenantId, "whyLessonPanel"),
+  ]);
   let speechCaptureConsented = false;
   if (flags.stageRealSpeechCapture && user.tenantId) {
     const db = await getDb();
@@ -71,7 +74,7 @@ export default async function TutorStagePage({
       infrastructureDiagnostics={infrastructureDiagnostics}
       // Syllabus-sync S1: full "Same goal, different path" panel. Off (or no
       // server descriptor) → the legacy WhyLessonChip renders verbatim.
-      whyLessonPanel={flags.whyLessonPanel}
+      whyLessonPanel={whyLessonPanel}
       classroomLiveSessions={flags.classroomLiveSessions}
       // Syllabus-sync WS11: a holiday-card launch pins the parent-approved
       // item; the SERVER validates plan state — a bad/paused id surfaces as

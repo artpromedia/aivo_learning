@@ -33,8 +33,10 @@ import {
   externalClassworkItems,
   externalContentAlignments,
   learnerInstructionalQueue,
+  learners,
 } from "@aivo/db";
-import { isFeatureEnabled } from "../lib/feature-gate.js";
+import { isFeatureKilled } from "../lib/feature-gate.js";
+import { resolveTenantSyncFlags } from "../instructional/capabilities.js";
 
 async function requireServiceToken(req: any, reply: any) {
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
@@ -60,10 +62,28 @@ export function registerInternalInstructionalFocusRoutes(app: FastifyInstance, d
       const { learnerId } = req.params;
       const subject = req.query.subject ? String(req.query.subject).toLowerCase() : null;
 
-      if (!isFeatureEnabled("classroomSync")) {
+      // Immediate break-glass kill switch check before any DB work.
+      if (isFeatureKilled("classroomSync") || isFeatureKilled("classroomSyncFocus")) {
         return { learnerId, focusEnabled: false, entries: [] };
       }
-      const focusEnabled = isFeatureEnabled("classroomSyncFocus");
+
+      let tenantId: string | null = null;
+      try {
+        const [learner] = await db
+          .select({ tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, learnerId))
+          .limit(1);
+        tenantId = learner?.tenantId ? String(learner.tenantId) : null;
+      } catch {
+        tenantId = null;
+      }
+
+      const syncFlags = await resolveTenantSyncFlags(db, tenantId);
+      if (!syncFlags.classroomSync || !syncFlags.classroomSyncFocus) {
+        return { learnerId, focusEnabled: false, entries: [] };
+      }
+      const focusEnabled = true;
 
       const rows = await db
         .select({

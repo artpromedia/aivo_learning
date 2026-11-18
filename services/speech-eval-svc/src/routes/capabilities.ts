@@ -8,10 +8,17 @@
  * scoring-method constants) — nothing here is a fabricated or guessed state.
  */
 import { FastifyInstance } from "fastify";
+import { eq } from "drizzle-orm";
+import { learners } from "@aivo/db";
 import { getAsrProvider } from "../services/asr-provider.js";
 import { isMockMode } from "../services/mode.js";
 import { LIVE_SCORING_METHOD, MOCK_SCORING_METHOD } from "../services/scoring-method.js";
-import { hasSpeechCaptureConsent } from "../services/consent.js";
+import {
+  hasSpeechCaptureConsent,
+  isApprovedCaptureBuild,
+  isStageRealSpeechCaptureKilled,
+  isTenantRealSpeechCaptureEnabled,
+} from "../services/consent.js";
 import { requireAuth } from "./require-auth.js";
 
 /** Closed union per the packet: a language can be genuinely live-grade,
@@ -161,7 +168,17 @@ export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null =
       const mock = isMockMode();
       const providerBound = provider.name !== "null";
       const scoringMethod = mock ? MOCK_SCORING_METHOD : LIVE_SCORING_METHOD;
-      const { lang, learnerId } = (request.query ?? {}) as { lang?: string; learnerId?: string };
+      const killed = isStageRealSpeechCaptureKilled();
+      const { lang, learnerId, captureBuild: queryCaptureBuild } = (request.query ?? {}) as {
+        lang?: string;
+        learnerId?: string;
+        captureBuild?: string;
+      };
+      const headerCaptureBuild =
+        typeof request.headers["x-aivo-capture-build"] === "string"
+          ? request.headers["x-aivo-capture-build"]
+          : undefined;
+      const presentedCaptureBuild = headerCaptureBuild ?? queryCaptureBuild;
 
       // Never claim "live" (full validated, phoneme-level grade) for any
       // language: the only scorer that exists today is the coarse token-set
@@ -171,7 +188,7 @@ export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null =
       // route would fail closed with a 503, never a fabricated score.
       const languages: LanguageCapability[] = configuredLanguages().map((language) => ({
         language,
-        state: mock ? "degraded" : providerBound ? "degraded" : "unavailable",
+        state: killed ? "unavailable" : mock ? "degraded" : providerBound ? "degraded" : "unavailable",
       }));
 
       // B05 (F05): the per-language capture verdict — the client hides the
@@ -183,14 +200,21 @@ export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null =
         const supported = configuredLanguages().includes(lang);
         const reasons: string[] = [];
         let state: LanguageCapabilityState = supported
-          ? mock
-            ? "degraded"
-            : providerBound
+          ? killed
+            ? "unavailable"
+            : mock
               ? "degraded"
-              : "unavailable"
+              : providerBound
+                ? "degraded"
+                : "unavailable"
           : "unsupported";
+        if (killed) reasons.push("feature_disabled");
         if (!supported) reasons.push("language_unsupported");
         else if (!mock && !providerBound) reasons.push("provider_unbound");
+        if (presentedCaptureBuild !== undefined && !isApprovedCaptureBuild(presentedCaptureBuild)) {
+          reasons.push("unapproved_capture_build");
+          state = supported ? "unavailable" : state;
+        }
         if (learnerId) {
           // The learner's consent policy is private — require a caller
           // identity before answering it.
@@ -201,7 +225,18 @@ export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null =
             state = "unavailable";
           } else {
             try {
-              const consented = await hasSpeechCaptureConsent(db, learnerId);
+              const [learnerRow] = await db
+                .select({ tenantId: learners.tenantId })
+                .from(learners)
+                .where(eq(learners.id, learnerId))
+                .limit(1);
+              const expectedTenant = (request.auth?.tenantId ?? "").trim() || learnerRow?.tenantId || null;
+              const orgEnabled = await isTenantRealSpeechCaptureEnabled(db, learnerRow?.tenantId ?? expectedTenant);
+              if (!orgEnabled && !reasons.includes("feature_disabled")) {
+                reasons.push("feature_disabled");
+                state = supported ? "unavailable" : state;
+              }
+              const consented = await hasSpeechCaptureConsent(db, learnerId, new Date(), expectedTenant);
               if (!consented) {
                 reasons.push("consent_required");
                 state = supported ? "unavailable" : state;
@@ -213,11 +248,12 @@ export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null =
           }
         }
         // "live" is never emitted today (no phoneme-grade scorer exists), so
-        // capture is supported exactly when the verdict is "degraded".
+        // capture is supported exactly when the verdict is "degraded" and no
+        // gate reason blocked it.
         capture = {
           lang,
           state,
-          captureSupported: (state as LanguageCapabilityState) === "degraded",
+          captureSupported: (state as LanguageCapabilityState) === "degraded" && reasons.length === 0,
           reasons,
         };
       }

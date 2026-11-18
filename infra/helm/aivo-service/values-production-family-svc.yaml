@@ -1,0 +1,14 @@
+# family-svc production overrides — mounts aivo-enterprise-flags so planning
+# assistant, syllabus assistant, holiday learning assistant, holiday plans,
+# teacher will-teach preview, learner voice, speech capture consent, and IEP
+# cutover gates resolve from the canonical ConfigMap + tenant overrides.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false

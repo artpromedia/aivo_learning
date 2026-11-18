@@ -25,7 +25,15 @@ let app: any;
 let db: any;
 let closeDb: any;
 const realFetch = globalThis.fetch;
-const ENV = ["SPEECH_EVAL_SUPPORTED_LANGUAGES", "ASR_PROVIDER", "AI_SVC_URL", "SPEECH_EVAL_MODE", "INTERNAL_SERVICE_TOKEN"] as const;
+const ENV = [
+  "SPEECH_EVAL_SUPPORTED_LANGUAGES",
+  "ASR_PROVIDER",
+  "AI_SVC_URL",
+  "SPEECH_EVAL_MODE",
+  "INTERNAL_SERVICE_TOKEN",
+  "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
+  "AIVO_KILL_STAGE_REAL_SPEECH_CAPTURE",
+] as const;
 const was: Record<string, string | undefined> = {};
 let transcribeText = "hola lingua";
 let transcribeConfidence: number | undefined;
@@ -70,6 +78,7 @@ async function attempt(s: Seed, body: Record<string, unknown>) {
       "x-service-token": "aivo-internal-dev-token",
       "x-tenant-id": s.tenantId,
       "x-aivo-learner-authorization": "Bearer synthetic-learner",
+      "x-aivo-capture-build": "web-stage@1",
       "content-type": "application/json",
     },
     payload: {
@@ -98,6 +107,8 @@ before(async () => {
   process.env.SPEECH_EVAL_SUPPORTED_LANGUAGES = "en-US, es-ES";
   process.env.ASR_PROVIDER = "ai-svc";
   process.env.AI_SVC_URL = "http://ai.test";
+  process.env.AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE = "1";
+  delete process.env.AIVO_KILL_STAGE_REAL_SPEECH_CAPTURE;
   delete process.env.SPEECH_EVAL_MODE;
   delete process.env.INTERNAL_SERVICE_TOKEN;
   stubFetch();
@@ -154,14 +165,22 @@ test("B10: an accepted attempt carries a verifiable receipt, its binding, confid
   assert.equal(again.body.receipt.digest, r.body.receipt.digest);
 });
 
-test("B10: quality flags come from the recorded attempt — unsupported language, low ASR confidence", { skip: SKIP }, async () => {
+test("B10: quality flags come from the recorded attempt — unsupported language fails closed (422), low ASR confidence marks low_confidence", { skip: SKIP }, async () => {
   const s = await seed();
   const fr = await attempt(s, { targetLang: "fr-FR" });
-  assert.equal(fr.status, 200);
-  assert.equal(fr.body.status, "unavailable");
-  assert.deepEqual(fr.body.quality.flags, ["language_unsupported"]);
-  assert.equal(fr.body.confidence, null);
-  assert.equal(fr.body.transcript, null);
+  assert.equal(fr.status, 422);
+  assert.equal(fr.body.code, "language_unsupported");
+
+  const { attemptQualityFlags } = await import("../src/routes/attempts.js");
+  assert.deepEqual(
+    attemptQualityFlags({
+      status: "unavailable",
+      transcript: null,
+      provider: "none",
+      evidence: { participation: true, semantic: null, articulation: null },
+    }),
+    ["language_unsupported"],
+  );
 
   transcribeText = "hola";
   transcribeConfidence = 0.1; // below MIN_ASR_CONFIDENCE (0.4 default)

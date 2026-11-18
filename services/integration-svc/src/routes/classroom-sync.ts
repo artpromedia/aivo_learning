@@ -26,6 +26,7 @@ import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import {
   adaptiveOutboxBacklog,
+  classroomCoTeachers,
   classroomEnrollments,
   classrooms,
   curriculumAssignments,
@@ -50,8 +51,12 @@ import {
   authorizeLearnerRead as authorizeCanonicalLearnerRead,
   CAREGIVER_ASSIGNMENTS_READ,
 } from "@aivo/db";
-import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
-import { isFeatureEnabled } from "../lib/feature-gate.js";
+import {
+  ENTERPRISE_FLAG_ENV_VARS,
+  killSwitchEnvVar,
+  readBooleanFromSource,
+} from "@aivo/feature-flags";
+import { isFeatureKilled } from "../lib/feature-gate.js";
 import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
 import { decryptConnectionCredentials } from "../lib/credentials.js";
 import { getInstructionalConnector } from "../instructional/registry.js";
@@ -60,12 +65,23 @@ import {
   providerPolicyRejection,
   resolvePublishedProviderPolicy,
 } from "../lib/provider-policy.js";
-import { catalogCapabilities, resolveCapabilities } from "../instructional/capabilities.js";
+import {
+  catalogCapabilities,
+  resolveCapabilities,
+  resolveTenantSyncFlags,
+} from "../instructional/capabilities.js";
 import { AlignmentEditValidationError, reviewAlignment, type ReviewAction } from "../instructional/alignment.js";
 import { convergeCourseCurriculum, ConvergenceError } from "../instructional/convergence.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
 import { resolveLearnerAssignments } from "../instructional/ingest.js";
-import { runInstructionalJob } from "../instructional/sync-runner.js";
+import {
+  expireConnectionNotificationRegistrations,
+  runInstructionalJob,
+} from "../instructional/sync-runner.js";
+import {
+  removeUnlinkedCoTeacherForConnection,
+  syncClassroomCoTeachersForConnection,
+} from "../instructional/co-teachers.js";
 import { calendarReadiness } from "../instructional/calendar-sync.js";
 import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/retry.js";
 import {
@@ -570,6 +586,23 @@ export function registerClassroomSyncRoutes(
             sql`${externalCourseMappings.id} <> ${mapping.id}`,
           ),
         );
+      const [courseRow] = await db
+        .select({ connectionId: externalCourses.connectionId })
+        .from(externalCourses)
+        .where(eq(externalCourses.id, mapping.externalCourseId))
+        .limit(1);
+      if (courseRow?.connectionId) {
+        const [conn] = await db
+          .select()
+          .from(integrationConnections)
+          .where(eq(integrationConnections.id, courseRow.connectionId))
+          .limit(1);
+        if (conn) {
+          await syncClassroomCoTeachersForConnection(db, conn, {
+            actorUserId: String(user.sub ?? user.userId ?? ""),
+          });
+        }
+      }
       return { mapping: updated };
     },
   );
@@ -670,6 +703,11 @@ export function registerClassroomSyncRoutes(
         } catch (err: any) {
           failed.push({ id: String(mapping.id), reason: String(err?.message ?? err) });
         }
+      }
+      if (accepted.length > 0) {
+        await syncClassroomCoTeachersForConnection(db, connection, {
+          actorUserId: String(user.sub ?? user.userId ?? ""),
+        });
       }
       return { accepted, failed };
     },
@@ -895,14 +933,63 @@ export function registerClassroomSyncRoutes(
     return version ?? null;
   }
 
+  const readinessGate = async (req: AnyReq, reply: AnyReply): Promise<void> => {
+    if (isFeatureKilled("districtReadinessCenter")) {
+      reply.code(409).send({
+        error: "feature_disabled",
+        feature: "districtReadinessCenter",
+        detail: "districtReadinessCenter is disabled by platform kill switch.",
+      });
+      return;
+    }
+    let callerTenantId: string | null = null;
+    let callerRole: string | null = null;
+    const auth = req.headers.authorization;
+    if (typeof auth === "string" && auth.startsWith("Bearer ")) {
+      try {
+        const payload = (await verifyJWT(auth.slice(7))) as { tenantId?: unknown; role?: unknown };
+        callerTenantId =
+          typeof payload.tenantId === "string" && payload.tenantId ? payload.tenantId : null;
+        callerRole = typeof payload.role === "string" ? payload.role : null;
+      } catch {
+        callerTenantId = null;
+      }
+    }
+    if (callerRole === "PLATFORM_ADMIN") {
+      // Verified against connection.tenantId once loaded in handler.
+      return;
+    }
+    const [readinessOn, syncOn] = await Promise.all([
+      tenantFlags.enabledFor(callerTenantId, "districtReadinessCenter"),
+      tenantFlags.enabledFor(callerTenantId, "classroomSync"),
+    ]);
+    if (readinessOn || syncOn) return;
+    reply.code(409).send({
+      error: "feature_disabled",
+      feature: "districtReadinessCenter",
+      detail: `Enable districtReadinessCenter or classroomSync for this district (district_settings.feature_overrides) or set ${ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter}=true.`,
+    });
+  };
+
   app.get(
     "/api/classroom-sync/connections/:connectionId/readiness",
-    { schema: connectionReadinessSchema, preHandler: gate },
+    { schema: connectionReadinessSchema, preHandler: readinessGate },
     async (req: AnyReq, reply: AnyReply) => {
       const user = await requireRole(req, reply, SCHOOL_ROLES);
       if (!user) return;
       const connection = await loadConnection(db, user, req.params.connectionId);
       if (!connection) return reply.code(404).send({ error: "Connection not found" });
+      const [readinessOn, syncOn] = await Promise.all([
+        tenantFlags.enabledFor(connection.tenantId, "districtReadinessCenter"),
+        tenantFlags.enabledFor(connection.tenantId, "classroomSync"),
+      ]);
+      if (!readinessOn && !syncOn) {
+        return reply.code(409).send({
+          error: "feature_disabled",
+          feature: "districtReadinessCenter",
+          detail: `Enable districtReadinessCenter or classroomSync for this district (district_settings.feature_overrides) or set ${ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter}=true.`,
+        });
+      }
 
       const rows: ReadinessRow[] = [];
 
@@ -1360,11 +1447,30 @@ export function registerClassroomSyncRoutes(
   // ── Teacher review surface ───────────────────────────────────────────────
 
   async function teacherClassrooms(user: any): Promise<Map<string, any>> {
+    const teacherUserId = String(user.sub ?? user.userId ?? "");
     const rows = await db
       .select()
       .from(classrooms)
-      .where(eq(classrooms.teacherId, String(user.sub ?? user.userId ?? "")));
-    return new Map(rows.map((c: any) => [String(c.id), c]));
+      .where(eq(classrooms.teacherId, teacherUserId));
+    const map = new Map<string, any>(rows.map((c: any) => [String(c.id), c]));
+    try {
+      const coTaught = await db
+        .select({ classroom: classrooms })
+        .from(classroomCoTeachers)
+        .innerJoin(classrooms, eq(classroomCoTeachers.classroomId, classrooms.id))
+        .where(
+          and(
+            eq(classroomCoTeachers.userId, teacherUserId),
+            eq(classroomCoTeachers.status, "active"),
+          ),
+        );
+      for (const { classroom } of coTaught) {
+        map.set(String(classroom.id), classroom);
+      }
+    } catch {
+      // Partial test schemas without classroom_co_teachers fall back to primary teacherId.
+    }
+    return map;
   }
 
   app.get("/api/classroom-sync/teacher/courses", { schema: teacherCoursesSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
@@ -2273,6 +2379,11 @@ export function registerClassroomSyncRoutes(
       for (const course of courses) {
         await resolveLearnerAssignmentsForCourse(db, mapping.connection, course.id, allowAutoMatched);
       }
+      if (mapping.mapping.externalType === "teacher") {
+        await syncClassroomCoTeachersForConnection(db, mapping.connection, {
+          actorUserId: String(user.sub ?? user.userId ?? ""),
+        });
+      }
       return { mapping: { id: updated.id, aivoId: updated.aivoId, linked: true } };
     },
   );
@@ -2298,6 +2409,7 @@ export function registerClassroomSyncRoutes(
       if (!mapping || (!isPlatform(user) && mapping.connection.tenantId !== tenantOf(user))) {
         return reply.code(404).send({ error: "Roster mapping not found" });
       }
+      const previousAivoId = mapping.mapping.aivoId ? String(mapping.mapping.aivoId) : null;
       const [updated] = await db
         .update(integrationRosterMappings)
         .set({ aivoId: null, updatedAt: new Date() })
@@ -2314,6 +2426,14 @@ export function registerClassroomSyncRoutes(
       for (const course of courses) {
         await resolveLearnerAssignmentsForCourse(db, mapping.connection, course.id, allowAutoMatched);
       }
+      if (mapping.mapping.externalType === "teacher" && previousAivoId) {
+        await removeUnlinkedCoTeacherForConnection(
+          db,
+          mapping.connection,
+          previousAivoId,
+          String(user.sub ?? user.userId ?? ""),
+        );
+      }
       return { mapping: { id: updated.id, aivoId: null, linked: false } };
     },
   );
@@ -2325,15 +2445,27 @@ export function registerClassroomSyncRoutes(
   // dedupe the messageId, and enqueue a course-level delta that re-fetches
   // fresh provider state. Never trust the notification body as the item.
   app.post("/api/classroom-sync/notifications/google", { schema: googlePushSchema }, async (req: AnyReq, reply: AnyReply) => {
-    if (!isFeatureEnabled("classroomSync") || !isFeatureEnabled("classroomSyncNotifications")) {
-      // Feature dark: acknowledge with an empty 204 so Pub/Sub stops
-      // redelivering a push we deliberately will not process — no body, no
-      // success claim, nothing persisted.
+    // Platform kill switch short-circuits immediately before any external JWKS or DB work.
+    if (isFeatureKilled("classroomSync") || isFeatureKilled("classroomSyncNotifications")) {
       return reply.code(204).send();
+    }
+    if (!db) {
+      // Without a DB handle, fall back to process-env check so unit tests with db=null
+      // still acknowledge dark pushes with 204 when fleet flags are off.
+      const envFlags = await resolveTenantSyncFlags(null, null);
+      if (!envFlags.classroomSync || !envFlags.classroomSyncNotifications) {
+        return reply.code(204).send();
+      }
     }
     const audience = process.env.GC_PUBSUB_PUSH_AUDIENCE;
     const expectedSa = process.env.GC_PUBSUB_PUSH_SERVICE_ACCOUNT;
     if (!audience) {
+      // When neither fleet flag is on and no push audience is provisioned,
+      // acknowledge dark pushes with 204 so Pub/Sub stops redelivering.
+      const envFlags = await resolveTenantSyncFlags(null, null);
+      if (!envFlags.classroomSync || !envFlags.classroomSyncNotifications) {
+        return reply.code(204).send();
+      }
       // Refuse to process unauthenticated pushes rather than fake success.
       return reply.code(503).send({ error: "push endpoint not configured (GC_PUBSUB_PUSH_AUDIENCE unset)" });
     }
@@ -2437,7 +2569,24 @@ export function registerClassroomSyncRoutes(
         ),
       );
     const targets: Array<{ course: any; connection: any }> = [];
-    for (const { connection } of registrations) {
+    for (const { registration, connection } of registrations) {
+      if (connection.status === "disconnected") {
+        await db
+          .update(integrationNotificationRegistrations)
+          .set({ status: "EXPIRED", deletedAt: new Date(), updatedAt: new Date() })
+          .where(eq(integrationNotificationRegistrations.id, registration.id));
+        continue;
+      }
+      const flags = await resolveTenantSyncFlags(db, connection.tenantId);
+      const policy = await resolvePublishedProviderPolicy(
+        db,
+        connection.connectorId,
+        connection.tenantId,
+      ).catch(() => null);
+      if (!flags.classroomSync || !flags.classroomSyncNotifications || (policy && !policy.allowed)) {
+        await expireConnectionNotificationRegistrations(db, connection);
+        continue;
+      }
       const [course] = await db
         .select()
         .from(externalCourses)

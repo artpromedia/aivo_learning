@@ -1216,4 +1216,442 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     const afterReapply = await stack.sqlRemote<{ n: string }>(rollbackUrl, "SELECT count(*)::text AS n FROM drizzle.__drizzle_migrations");
     expect(Number(afterReapply[0].n), "[S23] the migration count must return to exactly where it started — clean round-trip, no corruption").toBe(Number(before[0].n));
   });
+
+  test("S24: multi-district cutover rehearsal — dry-run, conflict disposition, apply, parity, human adoption, stale post-parity drift gate, scoped 410 cutover, and emergency kill switch", async () => {
+    test.setTimeout(180_000);
+    const ID = () => stack.identitySvcUrl;
+
+    // Seed platform operator (flags.manage) + active R7 session + two isolated districts: cutoverTenantA and legacyTenantB
+    const platformTenantId = await seedTenant(stack, "iep-cutover-platform-ops");
+    const platformOperator = await seedUser(stack, platformTenantId, "PLATFORM_ADMIN", "E2E Platform Operator");
+    const [platformSession] = await stack.sql<{ id: string }>(
+      `INSERT INTO sessions (user_id, refresh_token, expires_at) VALUES ($1, $2, now() + interval '2 hours') RETURNING id`,
+      [platformOperator.id, `e2e-platform-refresh-${Date.now()}`],
+    );
+    const platformToken = await mintToken(stack, {
+      sub: platformOperator.id,
+      tenantId: platformTenantId,
+      role: "PLATFORM_ADMIN",
+      sid: platformSession.id,
+    });
+
+    const tenantA = await seedTenant(stack, "iep-cutover-district-a");
+    const schoolA = await seedSchool(stack, tenantA, "iep-cutover-school-a");
+    const adminAUser = await seedUser(stack, tenantA, "DISTRICT_ADMIN", "District A Admin");
+    const adminAToken = await mintToken(stack, { sub: adminAUser.id, tenantId: tenantA, role: "DISTRICT_ADMIN" });
+    const spedLeadA = await seedUser(stack, tenantA, "SPED_LEAD", "District A SPED Lead", { schoolId: schoolA });
+    await seedSchoolAdminAssignment(stack, { tenantId: tenantA, userId: spedLeadA.id, schoolId: schoolA, role: "SPED_LEAD" });
+    const spedLeadAToken = await mintToken(stack, { sub: spedLeadA.id, tenantId: tenantA, role: "SPED_LEAD" });
+    const cmA = await seedUser(stack, tenantA, "TEACHER", "District A Case Manager", { schoolId: schoolA });
+    const cmAToken = await mintToken(stack, { sub: cmA.id, tenantId: tenantA, role: "TEACHER" });
+    const teacherA = await seedUser(stack, tenantA, "TEACHER", "District A GenEd Teacher", { schoolId: schoolA });
+    const providerA = await seedUser(stack, tenantA, "THERAPIST", "District A SLP", { schoolId: schoolA });
+    const guardianA = await seedUser(stack, tenantA, "PARENT", "District A Guardian");
+    const guardianAToken = await mintToken(stack, { sub: guardianA.id, tenantId: tenantA, role: "PARENT" });
+    const learnerA = await seedLearner(stack, tenantA, schoolA, guardianA.id, "District A Active Learner");
+    const learnerAClosed = await seedLearner(stack, tenantA, schoolA, guardianA.id, "District A Archived Learner");
+
+    const tenantB = await seedTenant(stack, "iep-legacy-district-b");
+    const schoolB = await seedSchool(stack, tenantB, "iep-legacy-school-b");
+    const adminBUser = await seedUser(stack, tenantB, "DISTRICT_ADMIN", "District B Admin");
+    const adminBToken = await mintToken(stack, { sub: adminBUser.id, tenantId: tenantB, role: "DISTRICT_ADMIN" });
+    const guardianB = await seedUser(stack, tenantB, "PARENT", "District B Guardian");
+    const learnerB = await seedLearner(stack, tenantB, schoolB, guardianB.id, "District B Legacy Learner");
+
+    // 1. Unready tenant cutover attempt MUST be blocked with 409 iep_cutover_not_ready
+    const earlyCutover = await http("PATCH", `${ID()}/api/admin/tenants/${tenantA}/flags/iepCanonicalCutover`, {
+      token: platformToken,
+      body: { enabled: true },
+    });
+    expect(earlyCutover.status, `[S24] unready tenant cutover must be blocked: ${JSON.stringify(earlyCutover.json)}`).toBe(409);
+    expect(earlyCutover.json.code).toBe("iep_cutover_not_ready");
+    expect(earlyCutover.json.blockers).toContain("no_applied_migration_run");
+
+    // Bootstrap case manager on learnerA BEFORE legacy backfill so learnerA already has a canonical plan head -> triggers version_mismatch conflict!
+    await seedTeacherGrant(stack, { tenantId: tenantA, learnerId: learnerA, grantedBy: spedLeadA.id, userId: cmA.id, relationship: "district_teacher", schoolId: schoolA });
+    await seedTeacherGrant(stack, { tenantId: tenantA, learnerId: learnerA, grantedBy: spedLeadA.id, userId: teacherA.id, relationship: "district_teacher", schoolId: schoolA });
+    await seedTeacherGrant(stack, { tenantId: tenantA, learnerId: learnerA, grantedBy: spedLeadA.id, userId: providerA.id, relationship: "district_therapist", schoolId: schoolA });
+    const bootstrapRes = await http("POST", `${A()}/api/iep/learners/${learnerA}/case-manager`, {
+      token: spedLeadAToken,
+      body: { personId: cmA.id },
+    });
+    expect(bootstrapRes.status, `[S24] case manager bootstrap should succeed: ${JSON.stringify(bootstrapRes.json)}`).toBe(201);
+    const headedPlanId: string = bootstrapRes.json.plan.id;
+
+    // Seed legacy IEP store rows (iep_profiles, iep_present_levels, iep_goals, iep_services + orphan goal) on Tenant A
+    const [profActive] = await stack.sql<{ id: string }>(
+      `INSERT INTO iep_profiles (learner_id, lifecycle_state, source, disability_categories, accommodations, review_date, placement)
+       VALUES ($1, 'finalised', 'authored', '["specific_learning_disability"]'::jsonb, '["Extended time"]'::jsonb, '2027-05-01T00:00:00Z', 'general education') RETURNING id`,
+      [learnerA],
+    );
+    const [plActive] = await stack.sql<{ id: string }>(
+      `INSERT INTO iep_present_levels (iep_profile_id, area, narrative)
+       VALUES ($1, 'reading', 'Reads grade-4 passages with guided vocabulary support.') RETURNING id`,
+      [profActive.id],
+    );
+    await stack.sql(
+      `INSERT INTO iep_goals (learner_id, iep_profile_id, goal_text, domain, baseline, target_criteria, current_progress)
+       VALUES ($1, $2, 'Identify main idea in nonfiction text with 85% accuracy.', 'reading_comprehension', '45% accuracy', '85% accuracy', 50)`,
+      [learnerA, profActive.id],
+    );
+    await stack.sql(
+      `INSERT INTO iep_services (iep_profile_id, service_type, provider_role, minutes_per_week, frequency, location)
+       VALUES ($1, 'Speech-language therapy', 'slp', 45, '1x weekly', 'therapy room')`,
+      [profActive.id],
+    );
+    // Orphan goal (triggers missing_reference conflict) + archived historical IEP
+    const [orphanGoal] = await stack.sql<{ id: string }>(
+      `INSERT INTO iep_goals (learner_id, iep_profile_id, goal_text, domain)
+       VALUES ($1, NULL, 'Unlinked legacy draft goal.', 'writing') RETURNING id`,
+      [learnerA],
+    );
+    const [profArchived] = await stack.sql<{ id: string }>(
+      `INSERT INTO iep_profiles (learner_id, lifecycle_state, source, disability_categories, review_date, placement)
+       VALUES ($1, 'archived', 'authored', '["autism"]'::jsonb, '2025-05-01T00:00:00Z', 'resource support') RETURNING id`,
+      [learnerAClosed],
+    );
+    await stack.sql(
+      `INSERT INTO iep_goals (learner_id, iep_profile_id, goal_text, domain, baseline, target_criteria)
+       VALUES ($1, $2, 'Archived historical communication goal.', 'communication', '1-word', '3-word')`,
+      [learnerAClosed, profArchived.id],
+    );
+
+    // 2. Create migration run -> dry-run -> resolve conflicts -> apply -> parity
+    const PLATFORM_SOURCE = { kind: "platform_legacy" } as const;
+    const runCreated = await http("POST", `${A()}/api/iep/migration/runs`, {
+      token: adminAToken,
+      body: { sourceSystem: "aivo_platform_legacy_iep" },
+    });
+    expect(runCreated.status, `[S24] creating migration run should succeed: ${JSON.stringify(runCreated.json)}`).toBe(201);
+    const runId: string = runCreated.json.id;
+
+    const dryRun = await http("POST", `${A()}/api/iep/migration/runs/${runId}/dry-run`, {
+      token: adminAToken,
+      body: { source: PLATFORM_SOURCE },
+    });
+    expect(dryRun.status, `[S24] dry-run should succeed: ${JSON.stringify(dryRun.json)}`).toBe(200);
+    expect(dryRun.json.state).toBe("conflicts_pending");
+    const conflicts: Array<{ id: string; kind: string; sourceId: string }> = dryRun.json.createdConflicts;
+    expect(conflicts.map((c) => `${c.kind}:${c.sourceId}`).sort()).toEqual(
+      [`missing_reference:${orphanGoal.id}`, `version_mismatch:${profActive.id}`].sort(),
+    );
+
+    // Resolve both conflicts with explicit human dispositions
+    for (const c of conflicts) {
+      const resolution = c.kind === "version_mismatch" ? "attach_to_existing_plan" : "skip_source";
+      const resolved = await http("POST", `${A()}/api/iep/migration/runs/${runId}/conflicts/${c.id}/resolve`, {
+        token: adminAToken,
+        body: { resolution, reason: "Reviewed and approved by District A SPED director." },
+      });
+      expect(resolved.status, `[S24] conflict resolution (${c.kind}) should succeed`).toBe(200);
+    }
+
+    const applied = await http("POST", `${A()}/api/iep/migration/runs/${runId}/apply`, {
+      token: adminAToken,
+      body: { signedByName: "District A Admin", source: PLATFORM_SOURCE },
+    });
+    expect(applied.status, `[S24] apply should succeed: ${JSON.stringify(applied.json)}`).toBe(200);
+    expect(applied.json.receipt.dryRun).toBe(false);
+    expect(applied.json.receipt.signedBy).toBe(adminAUser.id);
+
+    const parity1 = await http("POST", `${A()}/api/iep/migration/runs/${runId}/parity`, {
+      token: adminAToken,
+      body: { source: PLATFORM_SOURCE },
+    });
+    expect(parity1.status).toBe(200);
+    expect(parity1.json).toMatchObject({ clean: true, findingCount: 0, sourceChangedSinceApply: false });
+
+    // Before human adoption of the in-force IEP, readiness AND cutover PATCH must block with adoption_required:1
+    const preAdoptReadiness = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminAToken });
+    expect(preAdoptReadiness.json).toMatchObject({ ready: false, blockers: ["adoption_required:1"] });
+    const preAdoptPatch = await http("PATCH", `${ID()}/api/admin/tenants/${tenantA}/flags/iepCanonicalCutover`, {
+      token: platformToken,
+      body: { enabled: true },
+    });
+    expect(preAdoptPatch.status).toBe(409);
+    expect(preAdoptPatch.json.blockers).toContain("adoption_required:1");
+
+    // 3. Human adoption of migrated record -> govern through to active canonical version
+    const adopted = await http("POST", `${A()}/api/iep/learners/${learnerA}/draft`, {
+      token: cmAToken,
+      body: {},
+    });
+    expect(adopted.status, `[S24] human adoption draft should succeed: ${JSON.stringify(adopted.json)}`).toBe(201);
+    expect(adopted.json.adoptedFromVersionId).toBeTruthy();
+    const adoptedVersionId: string = adopted.json.version.id;
+    const adoptedGoalId: string = adopted.json.content.goals[0].id;
+    const adoptedAccomId: string = adopted.json.content.accommodations[0].id;
+
+    const nowMs = Date.now();
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/goals/${adoptedGoalId}/measurement-plans`, {
+          token: cmAToken,
+          body: {
+            instrument: "reading-cbm-probe",
+            metricType: "percent_correct",
+            unit: "%",
+            direction: "increase",
+            baseline: { value: 45, asOf: new Date(nowMs - 30 * 86_400_000).toISOString().slice(0, 10) },
+            target: { value: 85, by: new Date(nowMs + 180 * 86_400_000).toISOString().slice(0, 10) },
+            decisionRule: { kind: "consecutive_vs_aimline", params: { consecutive: 3, tolerance: 0 } },
+            cadence: { period: "weekly", perPeriod: 1 },
+            responsibleCollector: { personId: cmA.id, role: "case_manager" },
+            minimumObservations: 3,
+            channels: ["independent"],
+            approvedByTeamAt: new Date().toISOString(),
+            effectivePeriod: { start: new Date(nowMs - 30 * 86_400_000).toISOString().slice(0, 10) },
+          },
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/responsibilities`, {
+          token: cmAToken,
+          body: {
+            personId: teacherA.id,
+            staffRole: "general_education_teacher",
+            subjectKind: "goal_measure",
+            subjectId: adoptedGoalId,
+            classContext: "Grade 5 ELA",
+            idempotencyKey: `s24-resp-${adoptedGoalId}`,
+          },
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/responsibilities`, {
+          token: cmAToken,
+          body: {
+            personId: teacherA.id,
+            staffRole: "general_education_teacher",
+            subjectKind: "accommodation",
+            subjectId: adoptedAccomId,
+            classContext: "Grade 5 ELA",
+            idempotencyKey: `s24-resp-accom-${adoptedAccomId}`,
+          },
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/placements`, {
+          token: cmAToken,
+          body: {
+            placementDescription: "General education classroom with specialized reading and SLP pull-out support.",
+            lreStatement: "Learner participates in general education >80% of the school day.",
+            nonparticipationExplanation: "Pull-out specialized reading and weekly SLP sessions occur outside general education.",
+          },
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/assessment-participation`, {
+          token: cmAToken,
+          body: { assessmentProgram: "state-ela", participation: "with_accommodations" },
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/service-prescriptions`, {
+          token: cmAToken,
+          body: {
+            serviceType: "specialized_reading_instruction",
+            category: "special_education",
+            providerRole: "special_education_teacher",
+            providerId: cmA.id,
+            frequencyCount: 3,
+            frequencyPeriod: "weekly",
+            sessionMinutes: 45,
+            location: "resource_room",
+            groupSize: "small_group",
+            startDate: new Date().toISOString().slice(0, 10),
+            endDate: new Date(nowMs + 300 * 86_400_000).toISOString().slice(0, 10),
+          },
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/service-prescriptions`, {
+          token: cmAToken,
+          body: {
+            serviceType: "speech_language_therapy",
+            category: "related_service",
+            providerRole: "speech_language_pathologist",
+            providerId: providerA.id,
+            frequencyCount: 1,
+            frequencyPeriod: "weekly",
+            sessionMinutes: 45,
+            location: "therapy_room",
+            groupSize: "small_group",
+            startDate: new Date().toISOString().slice(0, 10),
+            endDate: new Date(nowMs + 300 * 86_400_000).toISOString().slice(0, 10),
+          },
+        })
+      ).status,
+    ).toBe(201);
+
+    // Note: bootstrap created plan in evidence_collecting or migration set it to draft — inspect current state first
+    const planStateRes = await http("GET", `${A()}/api/iep/plans/${headedPlanId}`, { token: cmAToken });
+    let curState: string = planStateRes.json.lifecycleState;
+    const transitions =
+      curState === "evidence_collecting"
+        ? ["draft", "team_review", "approval_pending", "signature_pending", "approved"]
+        : ["team_review", "approval_pending", "signature_pending", "approved"];
+    for (const nextState of transitions) {
+      const tr = await http("POST", `${A()}/api/iep/plans/${headedPlanId}/transition`, {
+        token: cmAToken,
+        body: { toState: nextState, reason: `s24: ${curState} -> ${nextState}`, expectedFromState: curState },
+      });
+      expect(tr.status, `[S24] transition ${curState} -> ${nextState} failed: ${JSON.stringify(tr.json)}`).toBe(200);
+      curState = nextState;
+    }
+
+    const mtg = await http("POST", `${A()}/api/iep/plans/${headedPlanId}/meetings`, {
+      token: cmAToken,
+      body: { meetingType: "initial_iep", purpose: "Adopt migrated IEP into canonical active plan", timezone: "America/New_York" },
+    });
+    expect(mtg.status).toBe(201);
+    for (const part of [
+      { personId: guardianA.id, displayRole: "parent_guardian" },
+      { personId: cmA.id, displayRole: "special_education_teacher" },
+      { displayRole: "general_education_teacher" },
+      { displayRole: "lea_representative" },
+    ]) {
+      expect(
+        (
+          await http("POST", `${A()}/api/iep/meetings/${mtg.json.id}/participants`, {
+            token: cmAToken,
+            body: { ...part, required: true, attendance: "attended" },
+          })
+        ).status,
+      ).toBe(201);
+    }
+    expect(
+      (await http("PATCH", `${A()}/api/iep/meetings/${mtg.json.id}`, { token: cmAToken, body: { status: "held", agreedTime: new Date().toISOString() } })).status,
+    ).toBe(200);
+
+    const consentReq = await http("POST", `${A()}/api/iep/learners/${learnerA}/consents`, {
+      token: cmAToken,
+      body: { kind: "initial_services", consentText: "I consent to special education services.", planId: headedPlanId },
+    });
+    expect(consentReq.status).toBe(201);
+    expect(
+      (await http("POST", `${A()}/api/iep/consents/${consentReq.json.id}/decision`, { token: guardianAToken, body: { decision: "granted", decisionMethod: "app" } })).status,
+    ).toBe(200);
+
+    const verRead = await http("GET", `${A()}/api/iep/versions/${adoptedVersionId}`, { token: cmAToken });
+    const adoptedHash: string = verRead.json.contentHash;
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/signatures`, {
+          token: guardianAToken,
+          body: { signerRole: "parent_guardian", intent: "agreement", consentEstablishing: false, signedText: "Agreed.", signatureKind: "typed", typedName: "District A Guardian", versionHash: adoptedHash },
+        })
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await http("POST", `${A()}/api/iep/versions/${adoptedVersionId}/signatures`, {
+          token: cmAToken,
+          body: { signerRole: "case_manager", intent: "agreement", signedText: "Agreed.", signatureKind: "typed", typedName: "District A Case Manager", versionHash: adoptedHash },
+        })
+      ).status,
+    ).toBe(201);
+
+    const actRes = await http("POST", `${A()}/api/iep/plans/${headedPlanId}/activate`, { token: cmAToken, body: {} });
+    expect(actRes.status).toBe(200);
+    expect(actRes.json.canActivate, `[S24] adopted plan must activate cleanly: ${JSON.stringify(actRes.json.checks)}`).toBe(true);
+
+    // 4. Fresh readiness is now ready: true!
+    const freshReady = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminAToken });
+    expect(freshReady.json).toMatchObject({ ready: true, blockers: [], cutoverFlagOn: false });
+
+    // 5. Post-parity legacy mutation MUST immediately trip stale_parity_source_changed on BOTH iep-svc and identity-svc
+    await stack.sql(`UPDATE iep_present_levels SET updated_at = now() + interval '15 seconds' WHERE id = $1`, [plActive.id]);
+    const staleReady = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminAToken });
+    expect(staleReady.json.ready).toBe(false);
+    expect(staleReady.json.blockers).toContain(`stale_parity_source_changed:${runId}`);
+
+    const stalePatch = await http("PATCH", `${ID()}/api/admin/tenants/${tenantA}/flags/iepCanonicalCutover`, {
+      token: platformToken,
+      body: { enabled: true },
+    });
+    expect(stalePatch.status, "[S24] cutover PATCH must reject stale parity with 409").toBe(409);
+    expect(stalePatch.json.blockers).toContain(`stale_parity_source_changed:${runId}`);
+
+    // Restore pre-parity timestamp and re-verify fresh readiness -> cut over Tenant A while Tenant B remains on legacy
+    await stack.sql(`UPDATE iep_present_levels SET updated_at = now() - interval '60 seconds' WHERE id = $1`, [plActive.id]);
+    const reParity = await http("POST", `${A()}/api/iep/migration/runs/${runId}/parity`, {
+      token: adminAToken,
+      body: { source: PLATFORM_SOURCE },
+    });
+    expect(reParity.json.clean).toBe(true);
+
+    const cutoverOk = await http("PATCH", `${ID()}/api/admin/tenants/${tenantA}/flags/iepCanonicalCutover`, {
+      token: platformToken,
+      body: { enabled: true },
+    });
+    expect(cutoverOk.status, `[S24] cutover PATCH on ready Tenant A must succeed: ${JSON.stringify(cutoverOk.json)}`).toBe(200);
+    expect(cutoverOk.json.cutoverEvidence.appliedRunIds).toContain(runId);
+
+    const postCutoverReadyA = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminAToken });
+    expect(postCutoverReadyA.json.cutoverFlagOn).toBe(true);
+    const postCutoverReadyB = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminBToken });
+    expect(postCutoverReadyB.json.cutoverFlagOn).toBe(false);
+
+    // 6. Scoped cutover: Tenant A legacy writes return 410; Tenant B legacy writes STILL SUCCEED; Tenant A canonical reads/writes work
+    const legacyWriteA = await http("POST", `${ID()}/api/district/iep`, {
+      token: adminAToken,
+      body: { learnerId: learnerA, startDate: "2026-09-01", reviewDate: "2027-09-01" },
+    });
+    expect(legacyWriteA.status, "[S24] cut-over Tenant A must retire legacy IEP writes with 410").toBe(410);
+    expect(legacyWriteA.json).toMatchObject({
+      error: "iep-legacy-write-retired",
+      canonical: "POST /api/iep/migration/runs",
+    });
+
+    const legacyWriteB = await http("POST", `${ID()}/api/district/iep`, {
+      token: adminBToken,
+      body: { learnerId: learnerB, startDate: "2026-09-01", reviewDate: "2027-09-01" },
+    });
+    expect([200, 201], `[S24] non-cut-over Tenant B must continue accepting legacy IEP writes: ${JSON.stringify(legacyWriteB.json)}`).toContain(
+      legacyWriteB.status,
+    );
+
+    const canonicalPlansA = await http("GET", `${A()}/api/iep/learners/${learnerA}/plans`, { token: cmAToken });
+    expect(canonicalPlansA.status).toBe(200);
+    expect(canonicalPlansA.json[0].activeVersionId).toBe(adoptedVersionId);
+
+    // 7. Emergency-off kill switch (AIVO_KILL_IEP_CANONICAL_CUTOVER): immediately overrides DB true without losing canonical data
+    await stack.setCutoverKillSwitch(true);
+    try {
+      const readinessDuringKill = await http("GET", `${A()}/api/iep/migration/cutover-readiness`, { token: adminAToken });
+      expect(readinessDuringKill.json.cutoverFlagOn, "[S24] kill switch must immediately override DB true to false").toBe(false);
+
+      const emergencyLegacyWriteA = await http("POST", `${ID()}/api/district/iep`, {
+        token: adminAToken,
+        body: { learnerId: learnerA, startDate: "2026-10-01", reviewDate: "2027-10-01" },
+      });
+      expect(
+        [200, 201],
+        `[S24] emergency kill switch must immediately restore legacy write fallback on Tenant A: ${JSON.stringify(emergencyLegacyWriteA.json)}`,
+      ).toContain(emergencyLegacyWriteA.status);
+
+      // Canonical plans, active version, goals, and signatures survive intact!
+      const exportAfterKill = await http("GET", `${A()}/api/iep/plans/${headedPlanId}/export/json`, { token: cmAToken });
+      expect(exportAfterKill.status).toBe(200);
+      expect(exportAfterKill.json.plan.activeVersionId).toBe(adoptedVersionId);
+      expect(exportAfterKill.json.versions.length).toBeGreaterThanOrEqual(2);
+      expect(exportAfterKill.json.signatures.length).toBe(2);
+    } finally {
+      await stack.setCutoverKillSwitch(false);
+    }
+  });
 });
+

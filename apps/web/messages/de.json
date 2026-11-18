@@ -10711,6 +10711,7 @@
         "science": "Sachkunde"
       },
       "gradeLabel": "Klasse {grade}",
+      "dateLabel": "Vorschaudatum",
       "emptyTitle": "Noch keine Lernenden",
       "emptyBody": "Lernende erscheinen hier, sobald eine Familie Ihre Lehrkraft-Verbindung annimmt.",
       "degradedLine": "Eingeschränkt: {reason} — dieser Lernende lernt aus einem ehrlichen Fallback, nie aus einer Vermutung.",
@@ -18432,6 +18433,10 @@
         "poolLabel": "Pool (optional)",
         "poolPlaceholder": "z. B. rm-22",
         "ttlLabel": "Code gültig für",
+        "typeLabel": "Registrierungstyp",
+        "typePad": "Aivo Pad",
+        "typeFocusManaged": "Verwaltetes Android-Tablet (Aivo Focus)",
+        "typeFocusManagedNote": "Das Tablet muss als Geräteinhaber bereitgestellt werden und Aivo Focus für verwaltetes Android muss für Ihre Organisation aktiviert sein. Andernfalls wird der Code abgelehnt.",
         "ttl60": "1 Stunde",
         "ttl240": "4 Stunden",
         "ttl1440": "24 Stunden",

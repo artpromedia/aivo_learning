@@ -29,6 +29,7 @@ export interface DrainStats {
 
 export interface IepCanonicalStack {
   iepSvcUrl: string;
+  identitySvcUrl: string;
   databaseUrl: string;
   jwtKeyDir: string;
   logs: string[];
@@ -38,6 +39,7 @@ export interface IepCanonicalStack {
   replayDeadLetter(opts?: { ids?: string[]; limit?: number }): Promise<{ replayed: number }>;
   breakSubject(eventType: string): Promise<void>;
   unbreakSubject(eventType: string): Promise<void>;
+  setCutoverKillSwitch(killed: boolean): Promise<void>;
   /** Scenario 5 (rollback proof): create a SEPARATE scratch database on the same cluster. */
   createDatabase(name: string): Promise<void>;
   /** Query a database OTHER than the suite's own live one (e.g. the rollback scratch db). */
@@ -69,7 +71,11 @@ export async function startIepCanonicalStack(): Promise<IepCanonicalStack> {
   }
 
   // Distinct, verified-free loopback ports (utils/ports.ts).
-  const { sidecar: sidecarPort, iepSvc: iepSvcPort } = await allocatePorts(["sidecar", "iepSvc"]);
+  const { sidecar: sidecarPort, iepSvc: iepSvcPort, identitySvc: identitySvcPort } = await allocatePorts([
+    "sidecar",
+    "iepSvc",
+    "identitySvc",
+  ]);
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-iep-jwt-"));
 
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
@@ -81,7 +87,11 @@ export async function startIepCanonicalStack(): Promise<IepCanonicalStack> {
     JWT_KEY_DIR: jwtKeyDir,
     E2E_IEP_SIDECAR_PORT: String(sidecarPort),
     E2E_IEP_SVC_PORT: String(iepSvcPort),
+    E2E_IDENTITY_SVC_PORT: String(identitySvcPort),
   };
+  for (const k of ["REDIS_URL", "NATS_URL", "AUDIT_SVC_URL", "AI_SVC_URL"]) {
+    delete env[k];
+  }
 
   const logs: string[] = [];
   const child: ChildProcess = spawn(tsxBin, [launcher], {
@@ -136,6 +146,7 @@ export async function startIepCanonicalStack(): Promise<IepCanonicalStack> {
 
   const stack: IepCanonicalStack = {
     iepSvcUrl: `http://127.0.0.1:${iepSvcPort}`,
+    identitySvcUrl: `http://127.0.0.1:${identitySvcPort}`,
     databaseUrl,
     jwtKeyDir,
     logs,
@@ -166,6 +177,10 @@ export async function startIepCanonicalStack(): Promise<IepCanonicalStack> {
     async unbreakSubject(eventType) {
       const { status, json } = await postJson(`${sidecarUrl}/unbreak-subject`, { eventType });
       if (status !== 200) throw new Error(`sidecar /unbreak-subject failed (${status}): ${json?.error}`);
+    },
+    async setCutoverKillSwitch(killed) {
+      const { status, json } = await postJson(`${sidecarUrl}/set-cutover-kill`, { killed });
+      if (status !== 200) throw new Error(`sidecar /set-cutover-kill failed (${status}): ${json?.error}`);
     },
     async createDatabase(name) {
       const { status, json } = await postJson(`${sidecarUrl}/create-database`, { name });
@@ -267,7 +282,7 @@ export async function seedLearner(
 /** Mint a JWT verified exactly the way iep-svc's `authenticate` preHandler does (`@aivo/security#verifyJWT`, shared JWT_KEY_DIR). */
 export async function mintToken(
   stack: IepCanonicalStack,
-  claims: { sub: string; tenantId?: string; role?: string; permissions?: string[] },
+  claims: { sub: string; tenantId?: string; role?: string; permissions?: string[]; sid?: string },
 ): Promise<string> {
   return stack.signJwt(claims, "30m");
 }

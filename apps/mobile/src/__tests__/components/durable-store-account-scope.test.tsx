@@ -24,6 +24,16 @@
  *     sign-out that skips the teardown), and is sent under its own
  *     account's credential as soon as that account signs in again.
  */
+// jest-expo's automatic expo-crypto mock returns undefined from randomUUID(),
+// so getOrCreateOfflineDeviceId() never produced a device id and the sign-out
+// teardown skipped the grant notification at its "no device id" guard. The
+// offline test below needs a real id; the module's other exports stay real
+// (the stage journal uses digestStringAsync).
+jest.mock("expo-crypto", () => ({
+  ...jest.requireActual("expo-crypto"),
+  randomUUID: jest.fn(() => "0f8fad5b-d9cb-469f-a165-70867728950e"),
+}));
+
 import * as SecureStore from "expo-secure-store";
 import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
 import { setAuthHeaderProvider } from "@/lib/api/wire/base";
@@ -239,3 +249,90 @@ test("sign-out drops only what can never be delivered: unowned entries and the a
   expect((await assessmentSubmitOutbox.list()).map((q) => [q.learnerId, q.accountId])).toEqual([["kid", "parent-a"]]);
   expect(await brainCorrectionOutbox.deadLetters()).toEqual([]);
 });
+
+test("sign-out notifies POST /api/learning/offline/grants/:id/remove before purging local offline package records", async () => {
+  const AsyncStorage = require("@react-native-async-storage/async-storage").default;
+  const { offlinePackageStore, getOrCreateOfflineDeviceId } = require("@mobile/lib/learning-experience/persistence");
+  const asyncStore = new Map<string, string>();
+  (AsyncStorage.getItem as jest.Mock).mockImplementation(async (k: string) => asyncStore.get(k) ?? null);
+  (AsyncStorage.setItem as jest.Mock).mockImplementation(async (k: string, v: string) => { asyncStore.set(k, v); });
+  (AsyncStorage.removeItem as jest.Mock).mockImplementation(async (k: string) => { asyncStore.delete(k); });
+  (AsyncStorage.getAllKeys as jest.Mock).mockImplementation(async () => [...asyncStore.keys()]);
+  (AsyncStorage.multiGet as jest.Mock).mockImplementation(async (keys: string[]) => keys.map((k) => [k, asyncStore.get(k) ?? null]));
+  (AsyncStorage.multiRemove as jest.Mock).mockImplementation(async (keys: string[]) => { keys.forEach((k) => asyncStore.delete(k)); });
+
+  token = "learner-alpha-token";
+  setDurableAccount("learner-alpha");
+  const deviceId = await getOrCreateOfflineDeviceId();
+  await offlinePackageStore.put({
+    accountId: "learner-alpha",
+    packageId: "pkg-fractions",
+    version: "1",
+    manifest: {
+      contract: "offline-manifest/v1",
+      grantId: "grant-alpha-1",
+      packageId: "pkg-fractions",
+      packageVersion: 1,
+      accountUserId: "learner-alpha",
+      learnerId: "learner-alpha",
+      notAfter: "2026-12-01T00:00:00.000Z",
+      serverTime: "2026-11-17T00:00:00.000Z",
+      assets: [],
+      policy: { maxOfflineHours: 72, allowSkewSeconds: 300 },
+      signature: { keyId: "k1", algorithm: "Ed25519", value: "sig" },
+    },
+    assetUrls: {},
+    status: { state: "ready" },
+    files: {},
+    lastAuthorizedAt: "2026-11-17T00:00:00.000Z",
+    grantStatus: "ready",
+  });
+
+  const bodies: Array<{ url: string; body: string | null }> = [];
+  global.fetch = jest.fn(async (url: string, init?: { headers?: Record<string, string>; body?: string }) => {
+    calls.push({ url, authorization: init?.headers?.Authorization ?? null });
+    bodies.push({ url, body: init?.body ?? null });
+    return { status: 200, ok: true, json: async () => ({}) } as unknown as Response;
+  }) as unknown as typeof fetch;
+
+  const teardown = beginSignOutTeardown(1_000);
+  token = "";
+  setDurableAccount(null);
+  await teardown;
+
+  expect(calls).toContainEqual({
+    url: expect.stringContaining("/api/bff/learning/api/learning/offline/grants/grant-alpha-1/remove"),
+    authorization: "Bearer learner-alpha-token",
+  });
+  expect(bodies).toContainEqual({
+    url: expect.stringContaining("/offline/grants/grant-alpha-1/remove"),
+    body: JSON.stringify({ deviceId }),
+  });
+  expect(await offlinePackageStore.list("learner-alpha")).toEqual([]);
+});
+
+test("lastLessonRewards scopes cached rewards by (accountId, learnerId, sessionId) and clears on sign-out", () => {
+  const { rememberLessonRewards, lastLessonRewards, clearLessonRewards } = require("@mobile/lib/lastLessonRewards");
+  clearLessonRewards();
+  rememberLessonRewards(
+    { accountId: "family-1", learnerId: "child-a", sessionId: "sess-a1" },
+    { xpAwarded: 25, totalXp: 125, level: 2, xpForNext: 75, newBadges: ["Explorer"] },
+  );
+
+  // Exact learner & session reads the award:
+  expect(lastLessonRewards({ accountId: "family-1", learnerId: "child-a", sessionId: "sess-a1" })?.xpAwarded).toBe(25);
+  expect(lastLessonRewards({ accountId: "family-1", learnerId: "child-a" })?.xpAwarded).toBe(25);
+
+  // Sibling on the same shared family tablet never sees child-a's award:
+  expect(lastLessonRewards({ accountId: "family-1", learnerId: "child-b" })).toBeNull();
+  // Different session id never sees stale session's award:
+  expect(lastLessonRewards({ accountId: "family-1", learnerId: "child-a", sessionId: "sess-a2" })).toBeNull();
+  // Different account never sees it:
+  expect(lastLessonRewards({ accountId: "family-2", learnerId: "child-a", sessionId: "sess-a1" })).toBeNull();
+
+  // Account switch clears previous account's cached rewards:
+  setDurableAccount("family-1");
+  setDurableAccount("family-2");
+  expect(lastLessonRewards({ accountId: "family-1", learnerId: "child-a", sessionId: "sess-a1" })).toBeNull();
+});
+

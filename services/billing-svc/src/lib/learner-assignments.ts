@@ -67,6 +67,7 @@ export interface ReconcileAssignmentInput {
   /** Stored plan value (canonical or legacy). */
   plan: string;
   stripeStatus: string | null;
+  stripeSubscriptionId?: string | null;
   subscriptionItemId: string | null;
   currentPeriodStart: Date | null;
   currentPeriodEnd: Date | null;
@@ -129,9 +130,18 @@ async function reconcileLearnerAssignmentInTransaction(
     }
   }
 
-  // Resolve our subscription row id (best-effort) by item, then by learner.
+  // Resolve our subscription row id by exact Stripe subscription id first so
+  // multi-learner households never cross-link a sibling's subscription row.
   let subscriptionId: string | null = null;
-  if (input.subscriptionItemId) {
+  if (input.stripeSubscriptionId) {
+    const [byStripeSub] = await db
+      .select({ id: subscriptions.id })
+      .from(subscriptions)
+      .where(eq(subscriptions.stripeSubscriptionId, input.stripeSubscriptionId))
+      .limit(1);
+    subscriptionId = byStripeSub?.id ?? null;
+  }
+  if (!subscriptionId && input.subscriptionItemId) {
     const [row] = await db
       .select({ id: subscriptions.id })
       .from(subscriptions)

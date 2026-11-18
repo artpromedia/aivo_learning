@@ -20,6 +20,7 @@ import {
   loadBootContracts,
   loadHelmEnv,
   parseContractSource,
+  reexportedContractPath,
 } from "../boot-contract-parity.mjs";
 
 const MATRIX = JSON.parse(readFileSync(join(REPO_ROOT, "docs/devops/environment-credential-matrix.json"), "utf8"));
@@ -151,4 +152,19 @@ test("helm/ConfigMap readers ignore empty values (the chart skips empty env)", (
   assert.deepEqual([...keys], ["SET"]);
   const cm = configMapDataKeys(`kind: ConfigMap\ndata:\n  FLAG_ON: "true"\n  FLAG_EMPTY: ""\nother: 1\n`);
   assert.deepEqual([...cm], ["FLAG_ON"]);
+});
+
+test("a boot-env.ts that re-exports the contract is read where the contract is defined", () => {
+  assert.equal(
+    reexportedContractPath('export {\n  bootEnvContract,\n  other,\n} from "./lib/boot-env.js";\n'),
+    "lib/boot-env.ts",
+  );
+  // Only a same-package relative re-export of bootEnvContract counts.
+  assert.equal(reexportedContractPath('export { other } from "./lib/boot-env.js";'), null);
+  assert.equal(reexportedContractPath('export { bootEnvContract } from "../shared/boot-env.js";'), null);
+  assert.equal(reexportedContractPath('export { bootEnvContract } from "@aivo/boot-env";'), null);
+  // learning-svc keeps its contract in src/lib/boot-env.ts; it must be loaded, not skipped.
+  const { contracts } = loadBootContracts();
+  assert.equal(contracts["learning-svc"]?.file, "services/learning-svc/src/lib/boot-env.ts");
+  assert.equal(contracts["learning-svc"].required.has("DATABASE_URL") || contracts["learning-svc"].optional.has("DATABASE_URL"), true);
 });

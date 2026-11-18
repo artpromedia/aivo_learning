@@ -78,6 +78,26 @@ export default function DistrictIntegrationsPage() {
   const [featureDisabled, setFeatureDisabled] = React.useState(false);
   /** Canvas needs district-supplied instance + credentials before connect. */
   const [canvasRow, setCanvasRow] = React.useState<RosterConnection | null>(null);
+  const [readinessEnabled, setReadinessEnabled] = React.useState(false);
+
+  React.useEffect(() => {
+    let alive = true;
+    void fetch("/api/bff/identity/api/users/me/flags", {
+      method: "GET",
+      credentials: "include",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { flags?: Record<string, unknown> } | null) => {
+        if (!alive) return;
+        setReadinessEnabled(body?.flags?.districtReadinessCenter === true);
+      })
+      .catch(() => {
+        if (alive) setReadinessEnabled(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // OAuth return + deep-link handling (?connected= / ?error= / ?connection=).
   React.useEffect(() => {
@@ -188,16 +208,14 @@ export default function DistrictIntegrationsPage() {
         title={t("title")}
         description={t("subtitle")}
         actions={
-          <>
-        {/* Syllabus-sync S2: the Readiness Center (flag-gated page — off
-            renders its labeled disabled state, never a dead end). */}
-        <Link
-          href="/admin/district/readiness"
-          className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
-        >
-          {tr("title")} <ArrowRight className="ms-1 inline size-4" aria-hidden="true" />
-        </Link>
-          </>
+          readinessEnabled ? (
+            <Link
+              href="/admin/district/readiness"
+              className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
+            >
+              {tr("title")} <ArrowRight className="ms-1 inline size-4" aria-hidden="true" />
+            </Link>
+          ) : undefined
         }
       />
 

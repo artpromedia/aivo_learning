@@ -6,7 +6,7 @@ import {
   learners,
   lessonSessions,
 } from "@aivo/db";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { isFamilyFlagKilled, isFamilyTenantFlagEnabled } from "../lib/tenant-flags.js";
 import { resolveLearnerInstructionLocale } from "../lib/learner-instruction-locale.js";
 
 export type SpeechCaptureContext = "lesson" | "homework" | "homework_intake";
@@ -47,7 +47,8 @@ export async function readSpeechCapturePolicy(
   });
   if (
     !learner?.tenantId ||
-    !resolveEnterpriseFlags(process.env).stageRealSpeechCapture
+    isFamilyFlagKilled("stageRealSpeechCapture") ||
+    !(await isFamilyTenantFlagEnabled(db, learner.tenantId, "stageRealSpeechCapture"))
   )
     return denied("organization_disabled");
   const subjects = [learner.id, learner.userId].filter(Boolean);
@@ -61,7 +62,7 @@ export async function readSpeechCapturePolicy(
         eq(consents.consentType, "speech_capture"),
       ),
     )
-    .orderBy(desc(consents.createdAt))
+    .orderBy(desc(consents.createdAt), desc(consents.id))
     .limit(1);
   const now = new Date();
   if (

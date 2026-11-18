@@ -48,13 +48,16 @@ function GrowthRing({ pct }: { pct: number }) {
  * totals — a per-lessonRun idempotency key is a follow-up.)
  */
 function LegacyComplete({ tablet }: { tablet?: boolean }) {
-  const { setScreen } = useApp();
+  const { setScreen, currentUser, activeLearnerId, intent } = useApp();
   const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");
   const tp = useTranslations("learner.progress");
   const foundation = useTranslations("mobileFoundation");
   const recap = t.raw<string[]>("recap") || [];
-  const [xp] = React.useState(() => lastLessonRewards());
+  const accountId = currentUser?.userId ?? null;
+  const learnerId = (intent?.params?.learnerId as string | undefined) ?? activeLearnerId ?? accountId;
+  const sessionId = (intent?.params?.sessionId ?? intent?.query?.sessionId) as string | undefined;
+  const [xp] = React.useState(() => lastLessonRewards({ accountId, learnerId, sessionId }));
   const rewardAvailable = !!xp && Number.isFinite(xp.xpAwarded);
   const level = xp?.level;
   const newBadges = xp?.newBadges ?? [];

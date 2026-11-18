@@ -52,7 +52,7 @@ import {
   UUID_RE,
   callerOf,
   emitExperienceEvent,
-  experienceEnabled,
+  experienceEnabledForTenant,
   featureDisabled,
   isUniqueViolation,
   refuse,
@@ -456,8 +456,9 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
   });
 
   app.get<{ Querystring: { learnerId?: string } }>("/api/learning/offline/catalog", async (request, reply) => {
-    if (!experienceEnabled("offlineLearningPackages")) return featureDisabled(reply, "offline");
-    const scope = await requireLearnerRelationshipAccess(db, request, reply, String(request.query.learnerId ?? ""), ["self", "guardian"]);
+    const learnerId = String(request.query.learnerId ?? "");
+    if (!(await experienceEnabledForTenant(db, request, "offlineLearningPackages", learnerId))) return featureDisabled(reply, "offline");
+    const scope = await requireLearnerRelationshipAccess(db, request, reply, learnerId, ["self", "guardian"]);
     if (!scope) return;
     const rows = await db
       .select({
@@ -512,8 +513,8 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
   app.post<{ Body: Record<string, unknown> }>("/api/learning/offline/grants", async (request, reply) => {
     const done = timeRoute("offline", "grant_issue");
     try {
-      if (!experienceEnabled("offlineLearningPackages")) return featureDisabled(reply, "offline");
       const b = request.body ?? {};
+      if (!(await experienceEnabledForTenant(db, request, "offlineLearningPackages", String(b.learnerId ?? "")))) return featureDisabled(reply, "offline");
       const scope = await requireLearnerRelationshipAccess(db, request, reply, String(b.learnerId ?? ""), ["self", "guardian"]);
       if (!scope) return;
       if (typeof b.clientRequestId !== "string" || !CLIENT_KEY_RE.test(b.clientRequestId)) return refuse(reply, 400, "invalid_request", "clientRequestId is required", { retryable: false });

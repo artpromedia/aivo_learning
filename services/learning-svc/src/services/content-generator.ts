@@ -29,6 +29,27 @@ export interface PersonalizedTopic {
   description?: string;
 }
 
+export const DEFAULT_BRAIN_TOPICS_TIMEOUT_MS = 5_000;
+export const DEFAULT_AI_GENERATE_TIMEOUT_MS = 15_000;
+export const DEFAULT_AI_CHAT_TIMEOUT_MS = 15_000;
+
+function resolveTimeoutMs(explicit: number | undefined, envName: string, fallback: number): number {
+  if (typeof explicit === "number" && Number.isFinite(explicit) && explicit > 0) {
+    return Math.floor(explicit);
+  }
+  const raw = process.env[envName];
+  if (raw) {
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed) && parsed > 0) return Math.floor(parsed);
+  }
+  return fallback;
+}
+
+function buildFetchSignal(timeoutMs: number, callerSignal?: AbortSignal): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  return callerSignal ? AbortSignal.any([callerSignal, timeoutSignal]) : timeoutSignal;
+}
+
 /**
  * Best-effort call to brain-svc curriculum engine. Returns null on any failure
  * so callers can fall back to static defaults silently.
@@ -40,10 +61,16 @@ export async function fetchPersonalizedTopics(params: {
   completedTopics?: string[];
   authHeader?: string;
   signal?: AbortSignal;
+  timeoutMs?: number;
 }): Promise<PersonalizedTopic[] | null> {
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (params.authHeader) headers["Authorization"] = params.authHeader;
+    const timeoutMs = resolveTimeoutMs(
+      params.timeoutMs,
+      "BRAIN_SVC_TOPICS_TIMEOUT_MS",
+      DEFAULT_BRAIN_TOPICS_TIMEOUT_MS,
+    );
     const res = await fetch(
       `${BRAIN_SVC_URL}/api/brain/curriculum/${params.learnerId}/topic-sequence`,
       {
@@ -54,7 +81,7 @@ export async function fetchPersonalizedTopics(params: {
           current_mastery: params.currentMastery ?? 0,
           completed_topics: params.completedTopics ?? [],
         }),
-        signal: params.signal,
+        signal: buildFetchSignal(timeoutMs, params.signal),
       },
     );
     if (!res.ok) return null;
@@ -91,6 +118,10 @@ export async function generateLessonContent(params: {
    * English, so an English request stays byte-identical to today. ai-svc writes
    * the content in it ("Written entirely in …"). */
   responseLanguage?: string;
+  /** Optional caller abort signal (combined with AbortSignal.timeout). */
+  signal?: AbortSignal;
+  /** Optional per-call generation timeout override in milliseconds. */
+  timeoutMs?: number;
 }): Promise<{
   content: string;
   model: string;
@@ -100,9 +131,15 @@ export async function generateLessonContent(params: {
   qualityGatePassed: boolean;
   qualityGateLog: Record<string, unknown>;
 }> {
+  const timeoutMs = resolveTimeoutMs(
+    params.timeoutMs,
+    "AI_SVC_GENERATE_TIMEOUT_MS",
+    DEFAULT_AI_GENERATE_TIMEOUT_MS,
+  );
   const res = await fetch(`${AI_SVC_URL}/api/ai/generate`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+    signal: buildFetchSignal(timeoutMs, params.signal),
     body: JSON.stringify({
       subject: params.subject,
       topic: params.topic,
@@ -143,15 +180,23 @@ export async function chatWithTutor(params: {
   messages: Array<{ role: string; content: string }>;
   /** K-T3: the lesson's response language, when the caller has one. */
   responseLanguage?: string;
+  signal?: AbortSignal;
+  timeoutMs?: number;
 }): Promise<{
   response: string;
   model: string;
   promptTokens: number;
   completionTokens: number;
 }> {
+  const timeoutMs = resolveTimeoutMs(
+    params.timeoutMs,
+    "AI_SVC_CHAT_TIMEOUT_MS",
+    DEFAULT_AI_CHAT_TIMEOUT_MS,
+  );
   const res = await fetch(`${AI_SVC_URL}/api/ai/tutor/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },
+    signal: buildFetchSignal(timeoutMs, params.signal),
     body: JSON.stringify({
       tutor_sku: params.tutorSku,
       learner_id: params.learnerId,
@@ -172,7 +217,7 @@ export async function chatWithTutor(params: {
     model: data.model,
     promptTokens: data.prompt_tokens,
     completionTokens: data.completion_tokens,
-  };
+    };
 }
 
 const SKU_TO_KEY: Record<string, string> = {

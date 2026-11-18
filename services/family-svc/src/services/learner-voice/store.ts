@@ -15,13 +15,14 @@
  * accommodations, curriculum or mastery.
  */
 import { createHash } from "node:crypto";
-import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import {
   accommodationChangeRequests,
   brainStates,
   caseloadAssignments,
   holidayLearningPlanItems,
   holidayLearningPlans,
+  iepGoals,
   learnerAccessGrants,
   learnerCaregivers,
   learnerGoals,
@@ -42,7 +43,15 @@ import {
   parentNotifications,
   resolveLearnerAccess,
   resolveLearnerCalendar,
+  readActiveCanonicalIepVoiceAuthority,
+  CANONICAL_IEP_ACCOMMODATIONS_SOURCE,
+  CANONICAL_IEP_GOALS_SOURCE,
+  CANONICAL_IEP_GOAL_OBJECTIVE_SOURCE,
+  type CanonicalIepAccommodationsSource,
+  type CanonicalIepGoalsSource,
+  type CanonicalIepGoalObjectiveSource,
   teacherLessonAssignments,
+  teacherObjectivePins,
   users,
   type LearnerRelationship,
 } from "@aivo/db";
@@ -52,7 +61,15 @@ import {
   type VoiceConflictKind,
   type VoiceContributorKind,
 } from "@aivo/aivo-intelligence-contracts";
-import { VoiceInputError, type ShareAudience, type ShareSubjectKind, type ReflectionInput } from "./validation.js";
+import {
+  VoiceInputError,
+  type GoalInput,
+  type GoalPatch,
+  type ReflectionInput,
+  type ShareAudience,
+  type ShareSubjectKind,
+  type SupportCardInput,
+} from "./validation.js";
 
 export interface VoiceSubject {
   learnerId: string;
@@ -111,19 +128,19 @@ export function stableDigest(value: unknown): string {
 export interface AuthorizedObjective {
   ref: string;
   label: string | null;
-  source: "assignment" | "project" | "holiday_plan";
+  source: "assignment" | "project" | "holiday_plan" | "teacher_objective_pin" | CanonicalIepGoalObjectiveSource;
   sourceId: string;
 }
 
 function refsFromSnapshot(snapshot: unknown): Array<{ ref: string; label: string | null }> {
   if (!snapshot || typeof snapshot !== "object") return [];
   const s = snapshot as Record<string, unknown>;
-  const label = typeof s.objectiveText === "string" ? s.objectiveText : null;
+  const label = typeof s.objectiveText === "string" ? s.objectiveText : typeof s.title === "string" ? s.title : null;
   const out: Array<{ ref: string; label: string | null }> = [];
   for (const key of ["standardCode", "objectiveId", "skillCode", "conceptId"]) {
     if (typeof s[key] === "string" && (s[key] as string).length > 0) out.push({ ref: s[key] as string, label });
   }
-  for (const key of ["skillIds", "objectiveIds"]) {
+  for (const key of ["skillIds", "objectiveIds", "standardCodes"]) {
     if (Array.isArray(s[key])) for (const v of s[key] as unknown[]) if (typeof v === "string" && v.length > 0) out.push({ ref: v, label });
   }
   return out;
@@ -168,6 +185,36 @@ export async function authorizedObjectives(db: any, learnerId: string, tenantId:
   for (const i of items)
     for (const v of Array.isArray(i.objectiveIds) ? (i.objectiveIds as unknown[]) : [])
       if (typeof v === "string" && v.length > 0) add({ ref: v, label: null, source: "holiday_plan", sourceId: i.planId });
+
+  const pins = await db
+    .select({
+      id: teacherObjectivePins.id,
+      objectiveId: teacherObjectivePins.objectiveId,
+      objectiveSnapshot: teacherObjectivePins.objectiveSnapshot,
+    })
+    .from(teacherObjectivePins)
+    .where(and(eq(teacherObjectivePins.tenantId, tenantId), eq(teacherObjectivePins.learnerId, learnerId)))
+    .limit(100);
+  for (const pin of pins) {
+    const snapRefs = refsFromSnapshot(pin.objectiveSnapshot);
+    const snapLabel = snapRefs[0]?.label ?? null;
+    if (pin.objectiveId) add({ ref: pin.objectiveId, label: snapLabel, source: "teacher_objective_pin", sourceId: pin.id });
+    for (const r of snapRefs) add({ ...r, source: "teacher_objective_pin", sourceId: pin.id });
+  }
+
+  const canonical = await readActiveCanonicalIepVoiceAuthority(db, tenantId, learnerId);
+  for (const g of canonical.goals) {
+    const label = typeof g.statement === "string" ? g.statement.slice(0, 160) : null;
+    for (const sr of Array.isArray(g.standardRefs) ? (g.standardRefs as Array<Record<string, unknown>>) : []) {
+      const code = typeof sr?.code === "string" ? sr.code.trim() : "";
+      if (code) add({ ref: code, label, source: CANONICAL_IEP_GOAL_OBJECTIVE_SOURCE, sourceId: g.id });
+    }
+    for (const skr of Array.isArray(g.skillRefs) ? (g.skillRefs as Array<Record<string, unknown>>) : []) {
+      const skillId = typeof skr?.skillId === "string" ? skr.skillId.trim() : "";
+      if (skillId) add({ ref: skillId, label, source: CANONICAL_IEP_GOAL_OBJECTIVE_SOURCE, sourceId: g.id });
+    }
+  }
+
   return out;
 }
 
@@ -243,16 +290,136 @@ const SETTINGS_CODE: Record<string, string> = { extendedTime: "extended_time", r
 export const REQUEST_FIELD_FOR_CODE: Record<string, "extendedTime" | "readAloud"> = { extended_time: "extendedTime", read_aloud: "readAloud" };
 
 function codeFromText(text: string): string | null {
-  const t = text.toLowerCase().replace(/[^a-z]+/g, " ").trim();
-  if (/\b(extended time|extra time|more time|extendedtime)\b/.test(t)) return "extended_time";
-  if (/\b(read aloud|readaloud|text to speech|tts)\b/.test(t)) return "read_aloud";
-  if (/\bpartner\b/.test(t)) return "partner_support";
+  const t = text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (/\b(extended time|extra time|more time|extendedtime|untimed|1 5x time|double time|time and a half)\b/.test(t)) return "extended_time";
+  if (/\b(read aloud|readaloud|text to speech|tts|audio reader|human reader|oral presentation)\b/.test(t)) return "read_aloud";
+  if (/\b(partner|peer buddy|peer support|cooperative group)\b/.test(t)) return "partner_support";
+  if (/\b(full item set|all items|complete item set|standard item count)\b/.test(t)) return "full_item_set";
+  if (/\b(quiet space|separate setting|distraction reduced|small group setting)\b/.test(t)) return "quiet_space";
+  if (/\b(movement break|frequent breaks|sensory break)\b/.test(t)) return "movement_break";
+  if (/\b(aac|communication device|symbol board)\b/.test(t)) return "aac_support";
+  if (/\b(visual support|visual schedule|graphic organizer|picture cue)\b/.test(t)) return "visual_supports";
   return null;
 }
 
-export async function requiredAccommodations(db: any, learnerId: string): Promise<{ codes: string[]; sources: string[] }> {
+export interface ActiveSpedAccommodation {
+  id: string;
+  code: string | null;
+  name: string;
+  description: string;
+}
+
+export interface ActiveSchoolTeamGoal {
+  id: string;
+  source: CanonicalIepGoalsSource | "iep_goals";
+  domain: string | null;
+  statement: string;
+  refs: string[];
+}
+
+export interface ActiveTeacherPin {
+  id: string;
+  tutorSlug: string;
+  objectiveId: string;
+  refs: string[];
+  label: string | null;
+}
+
+export interface SchoolTeamAuthority {
+  spedAccommodations: ActiveSpedAccommodation[];
+  goals: ActiveSchoolTeamGoal[];
+  teacherPins: ActiveTeacherPin[];
+}
+
+export async function loadActiveSchoolTeamAuthority(
+  db: any,
+  learnerId: string,
+  tenantId: string,
+): Promise<SchoolTeamAuthority> {
+  const canonical = await readActiveCanonicalIepVoiceAuthority(db, tenantId, learnerId);
+
+  const activeAccoms: ActiveSpedAccommodation[] = canonical.accommodations.map((r) => {
+    const combined = `${r.name ?? ""} ${r.description ?? ""} ${JSON.stringify(r.settings ?? "")}`;
+    return {
+      id: String(r.id),
+      code: codeFromText(combined),
+      name: String(r.name ?? ""),
+      description: String(r.description ?? ""),
+    };
+  });
+
+  const legacyIepGoalRows = await db
+    .select({
+      id: iepGoals.id,
+      domain: iepGoals.domain,
+      goalText: iepGoals.goalText,
+      status: iepGoals.status,
+    })
+    .from(iepGoals)
+    .where(and(eq(iepGoals.learnerId, learnerId), eq(iepGoals.status, "active")))
+    .limit(100);
+
+  const goals: ActiveSchoolTeamGoal[] = [
+    ...canonical.goals.map((g) => {
+      const refs = new Set<string>([String(g.id)]);
+      for (const sr of Array.isArray(g.standardRefs) ? (g.standardRefs as Array<Record<string, unknown>>) : []) {
+        if (typeof sr?.code === "string" && sr.code.trim()) refs.add(sr.code.trim());
+      }
+      for (const skr of Array.isArray(g.skillRefs) ? (g.skillRefs as Array<Record<string, unknown>>) : []) {
+        if (typeof skr?.skillId === "string" && skr.skillId.trim()) refs.add(skr.skillId.trim());
+      }
+      return {
+        id: String(g.id),
+        source: CANONICAL_IEP_GOALS_SOURCE,
+        domain: g.domain ? String(g.domain) : null,
+        statement: String(g.statement ?? ""),
+        refs: [...refs],
+      };
+    }),
+    ...legacyIepGoalRows.map((g: any) => ({
+      id: String(g.id),
+      source: "iep_goals" as const,
+      domain: g.domain ? String(g.domain) : null,
+      statement: String(g.goalText ?? ""),
+      refs: [String(g.id)],
+    })),
+  ];
+
+  const pinRows = await db
+    .select({
+      id: teacherObjectivePins.id,
+      tutorSlug: teacherObjectivePins.tutorSlug,
+      objectiveId: teacherObjectivePins.objectiveId,
+      objectiveSnapshot: teacherObjectivePins.objectiveSnapshot,
+    })
+    .from(teacherObjectivePins)
+    .where(and(eq(teacherObjectivePins.tenantId, tenantId), eq(teacherObjectivePins.learnerId, learnerId)))
+    .limit(100);
+
+  const teacherPins: ActiveTeacherPin[] = pinRows.map((p: any) => {
+    const snap = refsFromSnapshot(p.objectiveSnapshot);
+    const refs = new Set<string>([String(p.id), String(p.objectiveId)]);
+    for (const r of snap) refs.add(r.ref);
+    return {
+      id: String(p.id),
+      tutorSlug: String(p.tutorSlug ?? ""),
+      objectiveId: String(p.objectiveId ?? ""),
+      refs: [...refs],
+      label: snap[0]?.label ?? null,
+    };
+  });
+
+  return { spedAccommodations: activeAccoms, goals, teacherPins };
+}
+
+export async function requiredAccommodations(
+  db: any,
+  learnerId: string,
+  tenantId?: string,
+): Promise<{ codes: string[]; sources: string[]; spedByCode: Map<string, string[]> }> {
   const codes = new Set<string>();
   const sources = new Set<string>();
+  const spedByCode = new Map<string, string[]>();
   const [settings] = await db
     .select({ accommodations: learnerSettings.accommodations })
     .from(learnerSettings)
@@ -285,7 +452,19 @@ export async function requiredAccommodations(db: any, learnerId: string): Promis
       }
     }
   }
-  return { codes: [...codes], sources: [...sources] };
+  if (tenantId) {
+    const authority = await loadActiveSchoolTeamAuthority(db, learnerId, tenantId);
+    for (const acc of authority.spedAccommodations) {
+      if (acc.code) {
+        codes.add(acc.code);
+        sources.add(CANONICAL_IEP_ACCOMMODATIONS_SOURCE);
+        const list = spedByCode.get(acc.code) ?? [];
+        list.push(acc.id);
+        spedByCode.set(acc.code, list);
+      }
+    }
+  }
+  return { codes: [...codes], sources: [...sources], spedByCode };
 }
 
 // ---------------------------------------------------------------------------
@@ -452,6 +631,22 @@ export const CONFLICT_LEARNER_MESSAGES: Record<VoiceConflictKind, string> = {
   conflicts_with_curriculum_authority: "Your teacher or grown-up will check how this fits your learning plan first.",
 };
 
+export type SchoolTeamConflictSource =
+  | CanonicalIepAccommodationsSource
+  | CanonicalIepGoalsSource
+  | "iep_goals"
+  | "teacher_objective_pins";
+
+export interface ConflictMetadata {
+  route: "school_team_review";
+  source: SchoolTeamConflictSource;
+  sources: SchoolTeamConflictSource[];
+  conflictingIds: string[];
+  accommodationCodes: string[];
+  objectiveRefs: string[];
+  reason: string;
+}
+
 export interface RoutedReviewItem {
   id: string;
   conflictKind: VoiceConflictKind;
@@ -460,6 +655,91 @@ export interface RoutedReviewItem {
   routedRefId: string | null;
   learnerMessage: string;
   created: boolean;
+  conflictMetadata?: ConflictMetadata | null;
+}
+
+export function parseStructuredConflictDetail(detail: unknown): ConflictMetadata | null {
+  if (typeof detail !== "string" || !detail.startsWith("{")) return null;
+  try {
+    const parsed = JSON.parse(detail) as Record<string, unknown>;
+    if (parsed.reviewQueue !== "school_team_review" && parsed.route !== "school_team_review") {
+      return null;
+    }
+    const sources = Array.isArray(parsed.sources)
+      ? (parsed.sources.filter((s): s is SchoolTeamConflictSource => typeof s === "string") as SchoolTeamConflictSource[])
+      : [];
+    const primarySource =
+      (typeof parsed.source === "string" ? (parsed.source as SchoolTeamConflictSource) : sources[0]) ??
+      CANONICAL_IEP_ACCOMMODATIONS_SOURCE;
+    return {
+      route: "school_team_review",
+      source: primarySource,
+      sources: sources.length > 0 ? sources : [primarySource],
+      conflictingIds: Array.isArray(parsed.conflictingIds)
+        ? parsed.conflictingIds.filter((v): v is string => typeof v === "string")
+        : [],
+      accommodationCodes: Array.isArray(parsed.accommodationCodes)
+        ? parsed.accommodationCodes.filter((v): v is string => typeof v === "string")
+        : [],
+      objectiveRefs: Array.isArray(parsed.objectiveRefs)
+        ? parsed.objectiveRefs.filter((v): v is string => typeof v === "string")
+        : [],
+      reason: typeof parsed.reason === "string" ? parsed.reason : "conflicts_with_school_team_authority",
+    };
+  } catch {
+    return null;
+  }
+}
+
+const STOP_WORDS = new Set([
+  "the", "and", "for", "with", "that", "this", "from", "will", "have", "your", "want", "need",
+  "into", "about", "when", "what", "where", "which", "their", "there", "been", "were", "work",
+  "working", "learn", "learning", "goal", "goals", "student", "learner", "given", "using", "across",
+  "accuracy", "trials", "consecutive", "out", "over", "more", "less", "only", "just", "like",
+]);
+
+function normalizeTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
+}
+
+function expressionText(expr: { value?: string | null; symbolRefs?: string[] } | null | undefined): string {
+  if (!expr) return "";
+  const parts: string[] = [];
+  if (typeof expr.value === "string" && expr.value.trim()) parts.push(expr.value.trim());
+  if (Array.isArray(expr.symbolRefs) && expr.symbolRefs.length > 0) {
+    parts.push(expr.symbolRefs.map((s) => s.replace(/[:._/-]+/g, " ")).join(" "));
+  }
+  return parts.join(" ").trim();
+}
+
+function hasOptOutOrOverrideIntent(text: string): boolean {
+  const normalized = text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (!normalized) return false;
+  return /\b(no|not|never|without|skip|skipping|stop|stopping|drop|dropping|remove|removing|avoid|avoiding|turn off|disable|opt out|dont|don t|do not|refuse|replace|instead of|quit|cancel|change iep|lower target|override)\b/.test(
+    normalized,
+  );
+}
+
+function textMatchesTarget(text: string, targetTokens: string[], rawRefs: string[] = []): boolean {
+  const lower = text.toLowerCase();
+  for (const ref of rawRefs) {
+    const cleanRef = ref.trim().toLowerCase();
+    if (cleanRef.length >= 3 && lower.includes(cleanRef)) return true;
+  }
+  if (targetTokens.length === 0) return false;
+  const exprTokens = new Set(normalizeTokens(text));
+  let hits = 0;
+  for (const tok of targetTokens) {
+    if (exprTokens.has(tok) || (tok.length >= 5 && lower.includes(tok))) {
+      hits += 1;
+    }
+  }
+  return hits >= 1;
 }
 
 async function notifyGuardians(tx: any, subject: VoiceSubject, itemId: string, kind: "learner_voice_review" | "learner_voice_teacher_review", audience: ShareAudience): Promise<string> {
@@ -530,6 +810,82 @@ async function fileAccommodationChangeRequest(tx: any, subject: VoiceSubject, fi
   return row.id;
 }
 
+export async function routeSchoolTeamConflict(
+  tx: any,
+  subject: VoiceSubject,
+  conflict: {
+    requestKey: SupportRequestKey | null;
+    kind: VoiceConflictKind;
+    metadata: ConflictMetadata;
+  },
+  refs: { shareId?: string | null; supportCardRevisionId?: string | null; goalId?: string | null },
+): Promise<RoutedReviewItem> {
+  const serializedDetail = JSON.stringify({
+    reviewQueue: "school_team_review",
+    ...conflict.metadata,
+  });
+  const openCandidates = await tx
+    .select()
+    .from(learnerVoiceReviewItems)
+    .where(
+      and(
+        eq(learnerVoiceReviewItems.tenantId, subject.tenantId),
+        eq(learnerVoiceReviewItems.learnerId, subject.learnerId),
+        eq(learnerVoiceReviewItems.conflictKind, conflict.kind),
+        eq(learnerVoiceReviewItems.status, "open"),
+        conflict.requestKey === null
+          ? isNull(learnerVoiceReviewItems.requestKey)
+          : eq(learnerVoiceReviewItems.requestKey, conflict.requestKey),
+        refs.goalId ? eq(learnerVoiceReviewItems.goalId, refs.goalId) : sql`true`,
+      ),
+    )
+    .limit(10);
+  const existing = openCandidates.find((row: any) => parseStructuredConflictDetail(row.detail) !== null);
+  if (existing) {
+    const existingMeta = parseStructuredConflictDetail(existing.detail) ?? conflict.metadata;
+    return {
+      id: existing.id,
+      conflictKind: conflict.kind,
+      requestKey: existing.requestKey,
+      routedTo: "school_team_review",
+      routedRefId: existing.routedRefId,
+      learnerMessage: CONFLICT_LEARNER_MESSAGES[conflict.kind],
+      created: false,
+      conflictMetadata: existingMeta,
+    };
+  }
+  const [item] = await tx
+    .insert(learnerVoiceReviewItems)
+    .values({
+      tenantId: subject.tenantId,
+      learnerId: subject.learnerId,
+      shareId: refs.shareId ?? null,
+      supportCardRevisionId: refs.supportCardRevisionId ?? null,
+      goalId: refs.goalId ?? null,
+      requestKey: conflict.requestKey,
+      conflictKind: conflict.kind,
+      detail: serializedDetail,
+      status: "open",
+      // Stored as teacher_review_task under 0329's CHECK constraint; detail.reviewQueue
+      // marks school_team_review and both teachers + guardians are notified.
+      routedTo: "teacher_review_task",
+    })
+    .returning();
+  const routedRefId = await notifyGuardians(tx, subject, item.id, "learner_voice_teacher_review", "teachers");
+  await notifyGuardians(tx, subject, item.id, "learner_voice_review", "guardians");
+  await tx.update(learnerVoiceReviewItems).set({ routedRefId }).where(eq(learnerVoiceReviewItems.id, item.id));
+  return {
+    id: item.id,
+    conflictKind: conflict.kind,
+    requestKey: conflict.requestKey,
+    routedTo: "school_team_review",
+    routedRefId,
+    learnerMessage: CONFLICT_LEARNER_MESSAGES[conflict.kind],
+    created: true,
+    conflictMetadata: conflict.metadata,
+  };
+}
+
 export async function routeConflict(
   tx: any,
   subject: VoiceSubject,
@@ -551,7 +907,17 @@ export async function routeConflict(
     )
     .limit(1);
   if (existing) {
-    return { id: existing.id, conflictKind: conflict.kind, requestKey: existing.requestKey, routedTo: existing.routedTo, routedRefId: existing.routedRefId, learnerMessage: CONFLICT_LEARNER_MESSAGES[conflict.kind], created: false };
+    const parsedMeta = parseStructuredConflictDetail(existing.detail);
+    return {
+      id: existing.id,
+      conflictKind: conflict.kind,
+      requestKey: existing.requestKey,
+      routedTo: parsedMeta ? "school_team_review" : existing.routedTo,
+      routedRefId: existing.routedRefId,
+      learnerMessage: CONFLICT_LEARNER_MESSAGES[conflict.kind],
+      created: false,
+      ...(parsedMeta ? { conflictMetadata: parsedMeta } : {}),
+    };
   }
   const field = conflict.kind === "would_remove_required_accommodation" ? REQUEST_FIELD_FOR_CODE[conflict.detail] : undefined;
   const routedTo = field ? "accommodation_change_request" : refs.routeToTeachers ? "teacher_review_task" : "guardian_review_task";
@@ -577,18 +943,214 @@ export async function routeConflict(
   return { id: item.id, conflictKind: conflict.kind, requestKey: conflict.requestKey, routedTo, routedRefId, learnerMessage: CONFLICT_LEARNER_MESSAGES[conflict.kind], created: true };
 }
 
-export async function supportCardConflicts(tx: any, subject: VoiceSubject, requests: SupportRequestKey[], revisionId: string): Promise<RoutedReviewItem[]> {
-  const required = await requiredAccommodations(tx, subject.learnerId);
+function findTextSchoolTeamConflicts(
+  texts: Array<{ text: string; requestKey: SupportRequestKey | null }>,
+  linkedObjectiveRefs: string[],
+  authority: SchoolTeamAuthority,
+  alreadyFlaggedAccommodationIds: Set<string>,
+): Array<{ requestKey: SupportRequestKey | null; kind: VoiceConflictKind; metadata: ConflictMetadata }> {
+  const found: Array<{ requestKey: SupportRequestKey | null; kind: VoiceConflictKind; metadata: ConflictMetadata }> = [];
+  const linkedSet = new Set(linkedObjectiveRefs);
+
+  // 1. Check free-text/selection expressions against active sped_accommodations
+  const matchedAccomIds = new Set<string>();
+  const matchedAccomCodes = new Set<string>();
+  const accomMatchedEntries = new Set<number>();
+  let accomRequestKey: SupportRequestKey | null = null;
+  for (let idx = 0; idx < texts.length; idx += 1) {
+    const entry = texts[idx];
+    if (!hasOptOutOrOverrideIntent(entry.text)) continue;
+    const inferredCode = codeFromText(entry.text);
+    for (const acc of authority.spedAccommodations) {
+      if (alreadyFlaggedAccommodationIds.has(acc.id)) continue;
+      const matchesAccom = acc.code
+        ? inferredCode === acc.code
+        : textMatchesTarget(entry.text, normalizeTokens(acc.name));
+      if (matchesAccom) {
+        matchedAccomIds.add(acc.id);
+        accomMatchedEntries.add(idx);
+        if (acc.code) matchedAccomCodes.add(acc.code);
+        if (entry.requestKey && !accomRequestKey) accomRequestKey = entry.requestKey;
+      }
+    }
+  }
+  if (matchedAccomIds.size > 0) {
+    found.push({
+      requestKey: accomRequestKey,
+      kind: "would_remove_required_accommodation",
+      metadata: {
+        route: "school_team_review",
+        source: CANONICAL_IEP_ACCOMMODATIONS_SOURCE,
+        sources: [CANONICAL_IEP_ACCOMMODATIONS_SOURCE],
+        conflictingIds: [...matchedAccomIds],
+        accommodationCodes: [...matchedAccomCodes],
+        objectiveRefs: [],
+        reason: "conflicts_with_active_iep_accommodation",
+      },
+    });
+  }
+
+  // 2. Check against active canonical IEP goals / iep_goals and teacher_objective_pins
+  const conflictingSources = new Set<SchoolTeamConflictSource>();
+  const conflictingIds = new Set<string>();
+  const matchedRefs = new Set<string>();
+  let authorityRequestKey: SupportRequestKey | null = null;
+
+  for (let idx = 0; idx < texts.length; idx += 1) {
+    if (accomMatchedEntries.has(idx)) continue;
+    const entry = texts[idx];
+    if (!hasOptOutOrOverrideIntent(entry.text)) continue;
+
+    for (const g of authority.goals) {
+      const domainTokens = g.domain ? g.domain.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3) : [];
+      const stmtTokens = normalizeTokens(g.statement);
+      const refLinked = g.refs.some((r) => linkedSet.has(r));
+      if (refLinked || textMatchesTarget(entry.text, [...domainTokens, ...stmtTokens], g.refs)) {
+        conflictingSources.add(g.source);
+        conflictingIds.add(g.id);
+        for (const r of g.refs) if (linkedSet.has(r)) matchedRefs.add(r);
+        if (entry.requestKey && !authorityRequestKey) authorityRequestKey = entry.requestKey;
+      }
+    }
+
+    for (const pin of authority.teacherPins) {
+      const slugTokens = pin.tutorSlug ? pin.tutorSlug.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 3) : [];
+      const labelTokens = pin.label ? normalizeTokens(pin.label) : [];
+      const refLinked = pin.refs.some((r) => linkedSet.has(r));
+      if (refLinked || textMatchesTarget(entry.text, [...slugTokens, ...labelTokens], pin.refs)) {
+        conflictingSources.add("teacher_objective_pins");
+        conflictingIds.add(pin.id);
+        matchedRefs.add(pin.objectiveId);
+        if (entry.requestKey && !authorityRequestKey) authorityRequestKey = entry.requestKey;
+      }
+    }
+  }
+
+  if (conflictingIds.size > 0) {
+    const sources = [...conflictingSources];
+    const primary: SchoolTeamConflictSource = sources.includes(CANONICAL_IEP_GOALS_SOURCE)
+      ? CANONICAL_IEP_GOALS_SOURCE
+      : sources.includes("iep_goals")
+        ? "iep_goals"
+        : "teacher_objective_pins";
+    found.push({
+      requestKey: authorityRequestKey,
+      kind: "conflicts_with_curriculum_authority",
+      metadata: {
+        route: "school_team_review",
+        source: primary,
+        sources,
+        conflictingIds: [...conflictingIds],
+        accommodationCodes: [],
+        objectiveRefs: [...matchedRefs],
+        reason:
+          primary === "teacher_objective_pins"
+            ? "conflicts_with_teacher_objective_pin"
+            : "conflicts_with_active_iep_goal",
+      },
+    });
+  }
+
+  return found;
+}
+
+export async function supportCardConflicts(
+  tx: any,
+  subject: VoiceSubject,
+  cardOrRequests: SupportCardInput | SupportRequestKey[],
+  revisionId: string,
+): Promise<RoutedReviewItem[]> {
+  const requests: SupportRequestKey[] = Array.isArray(cardOrRequests)
+    ? cardOrRequests
+    : cardOrRequests.requests.map((r) => r.requestKey);
+  const required = await requiredAccommodations(tx, subject.learnerId, subject.tenantId);
+  const authority = await loadActiveSchoolTeamAuthority(tx, subject.learnerId, subject.tenantId);
   const policy = adultInvolvementPolicy(subject);
   const conflicts = detectSupportRequestConflicts({
     requests,
     requiredAccommodations: required.codes,
     requiresAdultInvolvement: policy.required && requests.length > 0,
   });
+
   const out: RoutedReviewItem[] = [];
-  for (const c of conflicts) out.push(await routeConflict(tx, subject, c, { supportCardRevisionId: revisionId }));
+  const alreadyFlaggedAccomIds = new Set<string>();
+
+  for (const c of conflicts) {
+    const spedIds =
+      c.kind === "would_remove_required_accommodation" ? required.spedByCode.get(c.detail) : undefined;
+    if (spedIds && spedIds.length > 0) {
+      for (const id of spedIds) alreadyFlaggedAccomIds.add(id);
+      out.push(
+        await routeSchoolTeamConflict(
+          tx,
+          subject,
+          {
+            requestKey: c.requestKey,
+            kind: c.kind,
+            metadata: {
+              route: "school_team_review",
+              source: CANONICAL_IEP_ACCOMMODATIONS_SOURCE,
+              sources: [CANONICAL_IEP_ACCOMMODATIONS_SOURCE],
+              conflictingIds: spedIds,
+              accommodationCodes: [c.detail],
+              objectiveRefs: [],
+              reason: "would_remove_iep_accommodation",
+            },
+          },
+          { supportCardRevisionId: revisionId },
+        ),
+      );
+    } else {
+      out.push(await routeConflict(tx, subject, c, { supportCardRevisionId: revisionId }));
+    }
+  }
+
+  if (!Array.isArray(cardOrRequests)) {
+    const texts: Array<{ text: string; requestKey: SupportRequestKey | null }> = [];
+    for (const pref of cardOrRequests.preferences) {
+      const t = expressionText(pref.expression);
+      if (t) texts.push({ text: `${pref.context} ${t}`, requestKey: null });
+    }
+    for (const req of cardOrRequests.requests) {
+      const t = expressionText(req.expression);
+      if (t) texts.push({ text: `${req.context ?? ""} ${t}`, requestKey: req.requestKey });
+    }
+    const extraConflicts = findTextSchoolTeamConflicts(texts, [], authority, alreadyFlaggedAccomIds);
+    for (const ec of extraConflicts) {
+      out.push(await routeSchoolTeamConflict(tx, subject, ec, { supportCardRevisionId: revisionId }));
+    }
+  }
+
   return out;
 }
+
+export async function detectGoalSchoolTeamConflicts(
+  tx: any,
+  subject: VoiceSubject,
+  input: {
+    statement?: { value?: string | null; symbolRefs?: string[] } | null;
+    nextStep?: { value?: string | null; symbolRefs?: string[] } | null;
+    objectiveRefs?: string[];
+  },
+): Promise<Array<{ requestKey: null; kind: VoiceConflictKind; metadata: ConflictMetadata }>> {
+  const authority = await loadActiveSchoolTeamAuthority(tx, subject.learnerId, subject.tenantId);
+  if (
+    authority.spedAccommodations.length === 0 &&
+    authority.goals.length === 0 &&
+    authority.teacherPins.length === 0
+  ) {
+    return [];
+  }
+  const texts: Array<{ text: string; requestKey: null }> = [];
+  const stmtText = expressionText(input.statement);
+  if (stmtText) texts.push({ text: stmtText, requestKey: null });
+  const nextText = expressionText(input.nextStep);
+  if (nextText) texts.push({ text: nextText, requestKey: null });
+  if (texts.length === 0) return [];
+  const detected = findTextSchoolTeamConflicts(texts, input.objectiveRefs ?? [], authority, new Set());
+  return detected.map((d) => ({ requestKey: null, kind: d.kind, metadata: d.metadata }));
+}
+
 
 /**
  * The live status of the owner a review item was routed to. A decided

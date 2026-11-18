@@ -41,6 +41,7 @@ function syncVersionParam(versionId: string | null) {
 
 export function TeacherCurriculumPageClient({
   assistantEnabled = false,
+  willTeachEnabled,
   initialVersionId = null,
 }: {
   /** `?versionId=` from the address: the exact version to open first. */
@@ -48,10 +49,36 @@ export function TeacherCurriculumPageClient({
   /** Server-resolved planningAssistant && syllabusAssistant — off, the
    *  entry point is absent (the assistant route itself stays honest). */
   assistantEnabled?: boolean;
+  /** Optional override for tenant teacherWillTeachPreview capability; when
+   *  omitted, resolved from /api/bff/identity/api/users/me/flags. */
+  willTeachEnabled?: boolean;
 }) {
   const t = useTranslations("teacher.curriculum");
   const tw = useTranslations("teacher.willTeach");
   const ta = useTranslations("teacher.assistant");
+
+  const [fetchedWillTeach, setFetchedWillTeach] = React.useState(false);
+  React.useEffect(() => {
+    if (typeof willTeachEnabled === "boolean") return;
+    let alive = true;
+    void fetch("/api/bff/identity/api/users/me/flags", {
+      method: "GET",
+      credentials: "include",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { flags?: Record<string, unknown> } | null) => {
+        if (!alive) return;
+        setFetchedWillTeach(body?.flags?.teacherWillTeachPreview === true);
+      })
+      .catch(() => {
+        if (alive) setFetchedWillTeach(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [willTeachEnabled]);
+
+  const showWillTeach = typeof willTeachEnabled === "boolean" ? willTeachEnabled : fetchedWillTeach;
 
   const [tab, setTab] = React.useState<TabId>("requests");
   const [editorVersionId, setEditorVersionId] = React.useState<string | null>(initialVersionId);
@@ -126,14 +153,14 @@ export function TeacherCurriculumPageClient({
               {ta("entryCta")}
             </Link>
           ) : null}
-          {/* Syllabus-sync S3: the will-teach preview (flag-gated page —
-              off renders its labeled disabled state, never a dead end). */}
-          <Link
-            href="/teacher/will-teach"
-            className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
-          >
-            {tw("navLink")}
-          </Link>
+          {showWillTeach ? (
+            <Link
+              href="/teacher/will-teach"
+              className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
+            >
+              {tw("navLink")}
+            </Link>
+          ) : null}
           <Button
             size="sm"
             shape="rounded"

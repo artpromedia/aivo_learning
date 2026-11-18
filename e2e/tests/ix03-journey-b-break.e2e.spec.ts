@@ -843,4 +843,134 @@ test.describe("IX03 (b) a calendar break previews next term at the child's level
     expect(newest.terms).toEqual([{ termNumber: 1, title: "Whole year", startDate: addDays(w.today, -70), endDate: addDays(w.today, 200) }]);
     expect((await classroomCalendarRows(w.classroomId))[0]).toEqual({ id: manualId, source: "manual" });
   });
+
+  // ── 6 ──────────────────────────────────────────────────────────────────
+  test("per-tenant gating isolates District Readiness Center and Instructional Focus overlays across districts", async () => {
+    const insertRawCanvasConn = async (tenantId: string, adminId: string) => {
+      const { credentials } = await stack.sidecarPost("/integration/encrypt-credentials", {
+        credentials: { apiToken: "e2e-ix03-canvas-token" },
+      });
+      const [conn] = await stack.sql<{ id: string }>(
+        `INSERT INTO integration_connections (tenant_id, connector_id, connector_name, connector_type, status, credentials, config, connected_by, connected_at)
+         VALUES ($1, 'canvas_lms', 'Canvas', 'lms', 'active', $2::jsonb, $3::jsonb, $4, now()) RETURNING id`,
+        [
+          tenantId,
+          JSON.stringify(credentials),
+          JSON.stringify({ canvasUrl: `https://${stack.canvasHost}`, syncMode: "classwork" }),
+          adminId,
+        ],
+      );
+      return conn.id;
+    };
+
+    const disabledDistrict = await seedDistrict(stack, { name: `ix03-disabled-${w.run}` });
+    const disabledConnId = await insertRawCanvasConn(disabledDistrict.tenantId, disabledDistrict.admin.id);
+    const disabledTeacher = await seedTeacher(stack, {
+      tenantId: disabledDistrict.tenantId,
+      schoolId: disabledDistrict.schoolId,
+      name: `ix03-dis-t-${w.run}`,
+    });
+    const disabledClassId = await seedClassroom(stack, {
+      tenantId: disabledDistrict.tenantId,
+      schoolId: disabledDistrict.schoolId,
+      teacherId: disabledTeacher.id,
+      gradeLevel: "5",
+      subject: "math",
+      name: "Disabled District Math",
+    });
+    const disabledLearner = await seedServableLearner(stack, {
+      tenantId: disabledDistrict.tenantId,
+      schoolId: disabledDistrict.schoolId,
+      classroomId: disabledClassId,
+      gradeLevel: "5",
+      deliveryLevels: { math: "5" },
+      name: "Disabled District Child",
+    });
+
+    const readinessOnlyDistrict = await seedDistrict(stack, { name: `ix03-readiness-only-${w.run}` });
+    await enableTenantFlags(stack, readinessOnlyDistrict.tenantId, {
+      districtReadinessCenter: true,
+      classroomSync: false,
+    });
+    const readinessConnId = await insertRawCanvasConn(
+      readinessOnlyDistrict.tenantId,
+      readinessOnlyDistrict.admin.id,
+    );
+
+    const focusDistrict = await seedDistrict(stack, { name: `ix03-focus-pilot-${w.run}` });
+    await enableTenantFlags(stack, focusDistrict.tenantId, {
+      classroomSync: true,
+      classroomSyncFocus: true,
+    });
+    const focusTeacher = await seedTeacher(stack, {
+      tenantId: focusDistrict.tenantId,
+      schoolId: focusDistrict.schoolId,
+      name: `ix03-focus-t-${w.run}`,
+    });
+    const focusClassId = await seedClassroom(stack, {
+      tenantId: focusDistrict.tenantId,
+      schoolId: focusDistrict.schoolId,
+      teacherId: focusTeacher.id,
+      gradeLevel: "5",
+      subject: "math",
+      name: "Focus Pilot Math",
+    });
+    const focusLearner = await seedServableLearner(stack, {
+      tenantId: focusDistrict.tenantId,
+      schoolId: focusDistrict.schoolId,
+      classroomId: focusClassId,
+      gradeLevel: "5",
+      deliveryLevels: { math: "5" },
+      name: "Focus Pilot Child",
+    });
+
+    // Disabled district: readiness endpoint blocked with 409 feature_disabled
+    const blockedReadiness = await http(
+      "GET",
+      `${stack.integrationUrl}/api/classroom-sync/connections/${disabledConnId}/readiness`,
+      { token: disabledDistrict.admin.token },
+    );
+    expect(blockedReadiness.status, JSON.stringify(blockedReadiness.json)).toBe(409);
+    expect(blockedReadiness.json).toMatchObject({
+      error: "feature_disabled",
+      feature: "districtReadinessCenter",
+    });
+
+    // Readiness-only district: readiness endpoint allowed (200) even while classroomSync remains false
+    const allowedReadiness = await http(
+      "GET",
+      `${stack.integrationUrl}/api/classroom-sync/connections/${readinessConnId}/readiness`,
+      { token: readinessOnlyDistrict.admin.token },
+    );
+    expect(allowedReadiness.status, JSON.stringify(allowedReadiness.json)).toBe(200);
+
+    // Sync now on readiness-only district is still gated OFF because classroomSync is false
+    const blockedSync = await runClassroomSync(stack, readinessConnId, readinessOnlyDistrict.admin.token);
+    expect(blockedSync.status).toBe(409);
+    expect(blockedSync.json).toMatchObject({ error: "feature_disabled", feature: "classroomSync" });
+
+    // Internal instructional-focus overlay: disabled on disabledDistrict, enabled on focusDistrict
+    const focusOff = await fetch(
+      `${stack.integrationUrl}/api/internal/classroom-sync/learners/${disabledLearner.learnerId}/instructional-focus`,
+      { headers: { authorization: `Bearer ${stack.internalToken}` } },
+    );
+    expect(focusOff.status).toBe(200);
+    expect(await focusOff.json()).toEqual({
+      learnerId: disabledLearner.learnerId,
+      focusEnabled: false,
+      entries: [],
+    });
+
+    const focusOn = await fetch(
+      `${stack.integrationUrl}/api/internal/classroom-sync/learners/${focusLearner.learnerId}/instructional-focus`,
+      { headers: { authorization: `Bearer ${stack.internalToken}` } },
+    );
+    expect(focusOn.status).toBe(200);
+    expect(await focusOn.json()).toMatchObject({
+      learnerId: focusLearner.learnerId,
+      focusEnabled: true,
+    });
+  });
 });
+
+

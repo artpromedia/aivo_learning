@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 378,
-        "apis": 291,
-        "controls": 735
+        "routes": 381,
+        "apis": 293,
+        "controls": 736
       },
       "platform-admin": {
         "routes": 81,
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 474,
-      "apis": 318,
+      "routes": 477,
+      "apis": 320,
       "screens": 108,
-      "controls": 1808
+      "controls": 1809
     }
   },
   "apps": {
@@ -433,6 +433,13 @@
               "wire": "next-local",
               "store": "web-bff",
               "path": "/api/devices/enrollments",
+              "auditWired": false
+            },
+            {
+              "name": "createManagedAndroidFocusEnrollment",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/devices/focus/enroll",
               "auditWired": false
             },
             {
@@ -3602,6 +3609,24 @@
           "route": "/legal/terms",
           "file": "apps/web/src/app/legal/terms/page.tsx",
           "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/lti/activities/[assignmentId]",
+          "file": "apps/web/src/app/lti/activities/[assignmentId]/page.tsx",
+          "persona": "any_authenticated",
+          "controls": []
+        },
+        {
+          "route": "/lti/deep-link",
+          "file": "apps/web/src/app/lti/deep-link/page.tsx",
+          "persona": "any_authenticated",
+          "controls": []
+        },
+        {
+          "route": "/lti/launch",
+          "file": "apps/web/src/app/lti/launch/page.tsx",
+          "persona": "any_authenticated",
           "controls": []
         },
         {
@@ -8030,6 +8055,14 @@
           ]
         },
         {
+          "route": "/api/compliance/consent/speech-capture",
+          "methods": [
+            "DELETE",
+            "GET",
+            "PUT"
+          ]
+        },
+        {
           "route": "/api/content",
           "methods": [
             "GET",
@@ -8087,6 +8120,12 @@
         },
         {
           "route": "/api/devices/enrollments/[id]/cancel",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/devices/focus/enroll",
           "methods": [
             "POST"
           ]

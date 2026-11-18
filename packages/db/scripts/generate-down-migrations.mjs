@@ -1855,6 +1855,29 @@ ALTER TABLE "admin_audit_log" ADD CONSTRAINT "admin_audit_log_actor_id_users_id_
 -- IRREVERSIBLE: forward migration also dropped the legacy-named constraint "admin_audit_log_actor_id_fkey", which no journaled migration created. Restore path: no-op on journal-managed databases; on legacy environments re-add it manually if it existed.
 -- (intentional no-op)
 `,
+
+  // ---------------------------------------------------------------------------
+  // Reviewed 2026-11-17. 0419 snapshots pre-repair adaptation_plan, rationale,
+  // curriculum_version_id, unit_id, and standard_codes under
+  // adaptation_plan->_preFamHolBackup before stamping selectionBasis /
+  // quarantine flags, so rollback restores the exact pre-0419 columns.
+  "0419_fam_hol_legacy_provenance_repair": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+DO $$
+BEGIN
+  IF to_regclass('public.holiday_learning_plan_items') IS NOT NULL THEN
+    UPDATE "holiday_learning_plan_items" hli
+    SET
+      "curriculum_version_id" = NULLIF(hli."adaptation_plan" -> '_preFamHolBackup' ->> 'curriculumVersionId', '')::uuid,
+      "unit_id" = NULLIF(hli."adaptation_plan" -> '_preFamHolBackup' ->> 'unitId', '')::uuid,
+      "standard_codes" = COALESCE(hli."adaptation_plan" -> '_preFamHolBackup' -> 'standardCodes', '[]'::jsonb),
+      "rationale" = hli."adaptation_plan" -> '_preFamHolBackup' ->> 'rationale',
+      "adaptation_plan" = COALESCE(hli."adaptation_plan" -> '_preFamHolBackup' -> 'adaptationPlan', '{}'::jsonb),
+      "updated_at" = now()
+    WHERE COALESCE(hli."adaptation_plan", '{}'::jsonb) ? '_preFamHolBackup';
+  END IF;
+END $$;
+`,
 };
 
 const HAND_OVERRIDES = {

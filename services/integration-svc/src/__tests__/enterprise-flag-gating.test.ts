@@ -84,17 +84,26 @@ describe("sisSync gating", () => {
 });
 
 describe("lti13 gating", () => {
-  it("flag off → every LTI protocol entrypoint answers feature_disabled", async () => {
+  afterEach(() => {
+    delete process.env.AIVO_KILL_LTI_13;
+  });
+
+  it("flag off → every LTI protocol entrypoint answers feature_disabled while JWKS stays public unless killed", async () => {
     const a = await boot({ sis: "false", lti: "false" });
     for (const probe of [
       { method: "POST" as const, url: "/api/lti/validate", payload: { payload: {} } },
       { method: "GET" as const, url: "/api/lti/login?iss=x&login_hint=y&target_link_uri=z" },
-      { method: "GET" as const, url: "/api/lti/jwks" },
     ]) {
       const res = await a.inject(probe);
       expect(res.statusCode, probe.url).toBe(409);
       expect(res.json()).toMatchObject({ error: "feature_disabled", feature: "lti13" });
     }
+    const jwks = await a.inject({ method: "GET", url: "/api/lti/jwks" });
+    expect(jwks.statusCode).toBe(200);
+
+    process.env.AIVO_KILL_LTI_13 = "true";
+    const killedJwks = await a.inject({ method: "GET", url: "/api/lti/jwks" });
+    expectDisabled(killedJwks, "lti13");
   });
 
   it("flag off → platform registration CRUD stays available (operator pre-config)", async () => {
@@ -112,15 +121,9 @@ describe("lti13 gating", () => {
       payload: { payload: { iss: "x" } },
     });
     expect(validate.statusCode).toBe(200);
-    // No db handle in this boot: the tool JWKS answers from the
-    // LTI_PRIVATE_KEY keys alone (IX04 — it used to 503 without the
-    // oidc_signing_keys table), proving the gate passed and the handler ran.
     const jwks = await a.inject({ method: "GET", url: "/api/lti/jwks" });
     expect(jwks.statusCode).toBe(200);
     expect(Array.isArray(jwks.json().keys)).toBe(true);
-    // The login leg is store-backed (BX11 removed the DB-only duplicate), so
-    // with no db it runs on the memory store: an unregistered issuer is a
-    // 403 from the handler — again proving the gate passed.
     const login = await a.inject({
       method: "GET",
       url: "/api/lti/login?iss=https%3A%2F%2Flms.example&login_hint=u1&target_link_uri=https%3A%2F%2Faivo.example%2Fl",
@@ -137,7 +140,11 @@ describe("lti13 gating", () => {
       payload: { vendor: "clever", export: {} },
     });
     expect(sis.statusCode).toBe(400);
-    const lti = await a.inject({ method: "GET", url: "/api/lti/jwks" });
+    const lti = await a.inject({
+      method: "POST",
+      url: "/api/lti/validate",
+      payload: { payload: {} },
+    });
     expectDisabled(lti, "lti13");
   });
 });

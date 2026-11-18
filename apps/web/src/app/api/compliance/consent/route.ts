@@ -5,28 +5,43 @@ import { assertCanReadLearner } from "@/server/core/scope";
 import { getDb } from "@/server/db/client";
 import {
   ConsentValidationError,
+  getSpeechCaptureConsentRecord,
   hasActiveConsent,
+  hasSpeechCaptureConsent,
   hasThirdPartyAiConsent,
   recordConsent,
   resolveConsentDecisionAuthority,
   revokeConsent,
+  setSpeechCaptureConsent,
   setThirdPartyAiConsent,
 } from "@/server/services/compliance/consent";
+import { resolveWebTenantFlags } from "@/server/services/tenant-flags";
+import { resolveSession } from "@/lib/auth/session";
+import { mintServiceToken } from "@/lib/services/auth";
 import { NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+async function currentAccessToken(): Promise<string | null> {
+  const { session } = await resolveSession();
+  if (!session) return null;
+  return session.accessToken ?? (await mintServiceToken(session));
+}
+
 /**
  * Current consent state for ONE learner, so the parent-facing control can render
- * the third-party-AI permission as it actually is (never pre-checked from a
- * guess). Scoped exactly like POST: a parent sees only their own learner.
+ * the third-party-AI and speech-capture permissions as they actually are (never
+ * pre-checked from a guess). Scoped exactly like POST: a parent sees only their
+ * own learner.
  */
 export async function GET(req: Request) {
   return guard(async () => {
     const auth = await authorize("iep:read");
     if (auth instanceof NextResponse) return auth;
-    const learnerId = new URL(req.url).searchParams.get("learnerId")?.trim() ?? "";
+    const url = new URL(req.url);
+    const learnerId = url.searchParams.get("learnerId")?.trim() ?? "";
+    const includeSpeech = url.searchParams.get("include") === "speech_capture";
     if (!learnerId) return fail("VALIDATION", "learnerId required", 400);
     const db = await getDb();
     if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "Not permitted for this learner", 403);
@@ -34,45 +49,42 @@ export async function GET(req: Request) {
       hasActiveConsent(db, auth.actor.tenantId, learnerId),
       hasThirdPartyAiConsent(db, auth.actor.tenantId, learnerId),
     ]);
-    return ok({ learnerId, active, thirdPartyAi });
+    if (!includeSpeech) {
+      return ok({ learnerId, active, thirdPartyAi });
+    }
+    const accessToken = await currentAccessToken();
+    const [flags, consent, speechCapture] = await Promise.all([
+      resolveWebTenantFlags(auth.actor.tenantId),
+      getSpeechCaptureConsentRecord(db, auth.actor.tenantId, learnerId, { accessToken }),
+      hasSpeechCaptureConsent(db, auth.actor.tenantId, learnerId, { accessToken }),
+    ]);
+    return ok({
+      learnerId,
+      tenantId: auth.actor.tenantId,
+      active,
+      thirdPartyAi,
+      speechCapture,
+      stageRealSpeechCaptureEnabled: flags.stageRealSpeechCapture,
+      consent,
+    });
   });
 }
 
 const Body = z.object({
-  // set_ai_processing narrows/extends ONLY the third-party-AI scope token,
-  // without touching the base COPPA grant (activation-v2 Settings revocation).
-  action: z.enum(["grant", "revoke", "set_ai_processing"]),
+  // set_ai_processing and set_speech_capture narrow/extend ONLY their specific
+  // guardian scope token, without touching the base COPPA grant.
+  action: z.enum(["grant", "revoke", "set_ai_processing", "set_speech_capture"]),
   learnerId: z.string().min(1),
   guardianId: z.string().min(1).optional(),
   method: z.enum(["signed_form", "credit_card", "gov_id", "district_authority", "in_app_attestation"]).optional(),
   scope: z.string().max(200).optional(),
   evidenceRef: z.string().max(200).optional(),
-  /** set_ai_processing only: the new third-party-AI permission state. */
+  /** set_ai_processing / set_speech_capture: the new permission state. */
   allowed: z.boolean().optional(),
 });
 
 /**
- * Grant or withdraw a learner's consent, or set the third-party-AI opt-in.
- *
- * DECISION AUTHORITY, not read scope. `iep:read` + "can read this learner" used
- * to be the whole gate, which let a teacher, therapist, caregiver or any admin
- * role grant consent (naming any guardian) or withdraw a guardian's. The
- * caller must now hold authority over THIS learner's consent
- * (`resolveConsentDecisionAuthority`):
- *
- *   guardian  a parent on the learner's record. The guardian of record is the
- *             signed-in actor; a `guardianId` naming anyone else is refused.
- *             Grants by a verifiable parental method (default
- *             in_app_attestation), sets the AI opt-in, and withdraws —
- *             ending every active decision for the learner.
- *   district  a district / school admin of the learner's tenant: the
- *             ORGANISATION's permission, method district_authority only. May
- *             name a guardian only if they are one of the learner's. Withdraws
- *             the organisation's own permission, never a guardian's consent.
- *
- * Anyone else: 403 CONSENT_AUTHORITY_REQUIRED. Scope and method are validated
- * against what the authority may decide (422), and a grant returns a stable
- * receipt — the decision id, authority, method, scope and policy version.
+ * Grant or withdraw a learner's consent, or set the third-party-AI / speech-capture opt-in.
  */
 export async function POST(req: Request) {
   return guard(async () => {
@@ -92,10 +104,23 @@ export async function POST(req: Request) {
     }
     if (parsed.data.action === "set_ai_processing") {
       if (typeof parsed.data.allowed !== "boolean") return fail("VALIDATION", "allowed required for set_ai_processing", 400);
-      // The third-party-AI opt-in is a guardian's decision; the organisation's
-      // permission cannot carry it.
       if (authority !== "guardian") return fail("CONSENT_AUTHORITY_REQUIRED", "Only a guardian sets the third-party AI permission", 403);
       return ok(await setThirdPartyAiConsent(db, auth.actor, learnerId, parsed.data.allowed, parsed.data.evidenceRef));
+    }
+    if (parsed.data.action === "set_speech_capture") {
+      if (typeof parsed.data.allowed !== "boolean") return fail("VALIDATION", "allowed required for set_speech_capture", 400);
+      if (authority !== "guardian") return fail("CONSENT_AUTHORITY_REQUIRED", "Only a guardian sets the speech capture permission", 403);
+      const accessToken = await currentAccessToken();
+      const [result, flags] = await Promise.all([
+        setSpeechCaptureConsent(db, auth.actor, learnerId, parsed.data.allowed, parsed.data.evidenceRef, { accessToken }),
+        resolveWebTenantFlags(auth.actor.tenantId),
+      ]);
+      return ok({
+        ...result,
+        learnerId,
+        tenantId: auth.actor.tenantId,
+        stageRealSpeechCaptureEnabled: flags.stageRealSpeechCapture,
+      });
     }
 
     // WHO the decision is recorded for. A guardian decides as themself — a

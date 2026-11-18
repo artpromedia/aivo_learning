@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 378,
+    "routes": 381,
     "personas": {
-      "any_authenticated": 3,
+      "any_authenticated": 6,
       "caregiver": 17,
       "district_admin": 41,
       "internal": 4,
@@ -17,16 +17,16 @@
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 735,
+    "controls": 736,
     "serviceWired": 524,
-    "nextLocal": 211,
+    "nextLocal": 212,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 378,
-        "apis": 291,
-        "controls": 735
+        "routes": 381,
+        "apis": 293,
+        "controls": 736
       },
       "platform-admin": {
         "routes": 81,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 474,
-      "apis": 318,
+      "routes": 477,
+      "apis": 320,
       "screens": 108,
-      "controls": 1808
+      "controls": 1809
     }
   },
   "routes": [
@@ -451,6 +451,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/devices/enrollments",
+          "auditWired": false
+        },
+        {
+          "name": "createManagedAndroidFocusEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/focus/enroll",
           "auditWired": false
         },
         {
@@ -3620,6 +3627,24 @@
       "route": "/legal/terms",
       "file": "apps/web/src/app/legal/terms/page.tsx",
       "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/lti/activities/[assignmentId]",
+      "file": "apps/web/src/app/lti/activities/[assignmentId]/page.tsx",
+      "persona": "any_authenticated",
+      "controls": []
+    },
+    {
+      "route": "/lti/deep-link",
+      "file": "apps/web/src/app/lti/deep-link/page.tsx",
+      "persona": "any_authenticated",
+      "controls": []
+    },
+    {
+      "route": "/lti/launch",
+      "file": "apps/web/src/app/lti/launch/page.tsx",
+      "persona": "any_authenticated",
       "controls": []
     },
     {

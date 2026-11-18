@@ -119,15 +119,25 @@ describe("the committed policy", () => {
   });
 
   test("a flag declared only in a ConfigMap the pod does not mount is a code default, and the declaration is listed", () => {
-    // learning-svc and assessment-svc do not mount aivo-enterprise-flags.
-    for (const name of ["AIVO_FEATURE_GENERATED_LESSONS", "AIVO_FEATURE_ADAPTIVE_BASELINE_V2"]) {
+    // assessment-svc does not mount aivo-enterprise-flags.
+    for (const name of ["AIVO_FEATURE_ADAPTIVE_BASELINE_V2"]) {
       const f = flag(name);
       assert.equal(f.production.source, "code_default", name);
       assert.ok(f.declaredButNotMounted.some((u) => u.environment === "production" && u.configMap === "aivo-enterprise-flags"), name);
     }
+    // learning-svc mounts it (values-<env>-learning-svc.yaml), so a flag the
+    // map declares is explicit there and is no longer listed as unmounted.
+    const generated = flag("AIVO_FEATURE_GENERATED_LESSONS");
+    assert.deepEqual(
+      [generated.production.source, generated.production.via, generated.production.value],
+      ["explicit", "mounted_configmap", "false"],
+    );
+    assert.ok(!generated.declaredButNotMounted.some((u) => u.environment === "production" && u.configMap === "aivo-enterprise-flags"));
     const baselineMode = flag("AIVO_BASELINE_ITEM_MODE");
     assert.deepEqual([baselineMode.production.source, baselineMode.production.via, baselineMode.staging.source, baselineMode.staging.via], ["explicit", "helm_env", "explicit", "helm_env"]);
-    assert.ok(!policy.pods["learning-svc"].production.mounts.includes("configMap:aivo-enterprise-flags"));
+    assert.ok(policy.pods["learning-svc"].production.mounts.includes("configMap:aivo-enterprise-flags"));
+    assert.ok(policy.pods["learning-svc"].staging.mounts.includes("configMap:aivo-enterprise-flags"));
+    assert.ok(!policy.pods["assessment-svc"].production.mounts.includes("configMap:aivo-enterprise-flags"));
     assert.ok(policy.pods["tutor-svc"].production.mounts.includes("configMap:aivo-enterprise-flags"));
   });
 

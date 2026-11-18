@@ -414,4 +414,216 @@ test.describe("IX04 — district connects once, any teacher assigns, work lands 
     const payload = decodeJwt(j.deepLinkJwt);
     expect(JSON.stringify(payload)).not.toContain(STUDENT.name);
   });
+
+  test("11. assignment resolution (/api/lti/assignments/:id) succeeds for launched learner & teacher and blocks cross-tenant callers", async () => {
+    const assignmentId = j.tutorLink!.custom.aivo_assignment_id;
+    const [learnerRow] = await stack.sql<{ user_id: string }>("SELECT user_id FROM learners WHERE id = $1", [j.learnerId]);
+    const learnerToken = await stack.signJwt({ sub: learnerRow.user_id, role: "LEARNER", tenantId: j.tenantId });
+    const teacherToken = await stack.signJwt({ sub: j.teacherUserId, role: "TEACHER", tenantId: j.tenantId });
+
+    const learnerView = await api("GET", `${stack.integrationUrl}/api/lti/assignments/${assignmentId}`, learnerToken);
+    expect(learnerView.status, JSON.stringify(learnerView.json)).toBe(200);
+    expect(learnerView.json).toMatchObject({
+      viewerRole: "LEARNER",
+      learnerId: j.learnerId,
+      assignment: {
+        id: assignmentId,
+        tenantId: j.tenantId,
+        provider: "lti",
+        activityType: "tutor_unit",
+        activityId: "nova",
+        gradingMode: "graded",
+        scoreMaximum: 10,
+        resourceLinkBound: true,
+        lineitemBound: true,
+      },
+    });
+
+    const teacherView = await api("GET", `${stack.integrationUrl}/api/lti/assignments/${assignmentId}`, teacherToken);
+    expect(teacherView.status, JSON.stringify(teacherView.json)).toBe(200);
+    expect(teacherView.json.viewerRole).toBe("TEACHER");
+
+    // Seed Tenant B with lti13 explicitly disabled in district_settings.feature_overrides
+    const [tenantB] = await stack.sql<{ id: string }>(
+      "INSERT INTO tenants (name, type) VALUES ($1, 'B2B_DISTRICT') RETURNING id",
+      [`IX04 Disabled District B ${r}`],
+    );
+    await stack.sql(
+      "INSERT INTO district_settings (tenant_id, feature_overrides) VALUES ($1, '{\"lti13\":false}'::jsonb)",
+      [tenantB.id],
+    );
+    const adminBId = randomUUID();
+    const teacherBId = randomUUID();
+    await stack.sql(
+      `INSERT INTO users (id, tenant_id, name, role, email, email_verified) VALUES
+       ($1, $2, 'Tenant B Admin', 'DISTRICT_ADMIN', $3, true),
+       ($4, $2, 'Tenant B Teacher', 'TEACHER', $5, true)`,
+      [adminBId, tenantB.id, `admin-b-${r}@e2e.aivo.test`, teacherBId, `teacher-b-${r}@e2e.aivo.test`],
+    );
+    const teacherBToken = await stack.signJwt({ sub: teacherBId, role: "TEACHER", tenantId: tenantB.id });
+    const crossTenantView = await api("GET", `${stack.integrationUrl}/api/lti/assignments/${assignmentId}`, teacherBToken);
+    expect(crossTenantView.status).toBe(404);
+    expect(crossTenantView.json).toEqual({ error: "assignment_not_found" });
+
+    // Tenant B with lti13: false is blocked on LTI dynamic registration while Tenant A stays active
+    const adminBToken = await stack.signJwt({ sub: adminBId, role: "DISTRICT_ADMIN", tenantId: tenantB.id });
+    const blockedReg = await api("POST", `${stack.integrationUrl}/api/lti/dynamic-registration/tokens`, adminBToken, {
+      label: "Blocked District B LMS",
+    });
+    expect(blockedReg.status).toBe(409);
+    expect(blockedReg.json).toMatchObject({ error: "feature_disabled", feature: "lti13" });
+
+    const adminAToken = await stack.signJwt({ sub: j.adminId, role: "DISTRICT_ADMIN", tenantId: j.tenantId });
+    const activeRegA = await api("POST", `${stack.integrationUrl}/api/lti/dynamic-registration/tokens`, adminAToken, {
+      label: "Tenant A Still Active",
+    });
+    expect(activeRegA.status).toBe(201);
+  });
+
+  test("12. wrong role and expired/invalid deep-link session are rejected on deep-linking endpoints", async () => {
+    const [learnerRow] = await stack.sql<{ user_id: string }>("SELECT user_id FROM learners WHERE id = $1", [j.learnerId]);
+    const learnerToken = await stack.signJwt({ sub: learnerRow.user_id, role: "LEARNER", tenantId: j.tenantId });
+    const teacherToken = await stack.signJwt({ sub: j.teacherUserId, role: "TEACHER", tenantId: j.tenantId });
+
+    const wrongRoleSelect = await api("POST", `${stack.integrationUrl}/api/lti/deeplinking/select`, learnerToken, {
+      deep_link_session: j.deepLinkSession,
+      selections: [{ activityType: "tutor_unit", activityId: "nova", title: "Forbidden learner pick" }],
+    });
+    expect(wrongRoleSelect.status).toBe(403);
+
+    const invalidSessionCatalog = await api(
+      "GET",
+      `${stack.integrationUrl}/api/lti/deeplinking/activities?deep_link_session=invalid.forged.token`,
+      teacherToken,
+    );
+    expect([400, 401, 403]).toContain(invalidSessionCatalog.status);
+
+    const invalidSessionSelect = await api("POST", `${stack.integrationUrl}/api/lti/deeplinking/select`, teacherToken, {
+      deep_link_session: "invalid.forged.token",
+      selections: [{ activityType: "tutor_unit", activityId: "nova", title: "Invalid session pick" }],
+    });
+    expect([400, 401, 403]).toContain(invalidSessionSelect.status);
+  });
+
+  test("13. revoking the LTI deployment blocks queued passback jobs from posting grades externally", async () => {
+    const stateBefore = await stack.stubState();
+    const scoresBefore = stateBefore.lineItems.find((li) => li.id === j.tutorLink!.lineItemId)!.scores.length;
+
+    const queuedSessionId = `revoked-dep-session-${randomUUID()}`;
+    await stack.completeLesson({
+      sessionId: queuedSessionId,
+      tenantId: j.tenantId,
+      learnerId: j.learnerId,
+      tutorSlug: "nova",
+      graphSkillIds: SKILLS,
+      mode: "lesson",
+    });
+    await stack.drainLearningOutbox();
+
+    const [queued] = await stack.sql<{ status: string }>(
+      "SELECT status FROM lms_passback_attempts WHERE learner_id = $1 AND source_event_id = $2",
+      [j.learnerId, queuedSessionId],
+    );
+    expect(queued.status).toBe("pending");
+
+    // Revoke the deployment AFTER the grade passback attempt was already queued in lms_passback_attempts
+    const [plat] = await stack.sql<{ id: string }>("SELECT id FROM lti_platforms WHERE tenant_id = $1", [j.tenantId]);
+    await stack.sql("UPDATE lti_deployments SET label = 'revoked' WHERE platform_id = $1", [plat.id]);
+    try {
+      const assignmentId = j.tutorLink!.custom.aivo_assignment_id;
+      const teacherToken = await stack.signJwt({ sub: j.teacherUserId, role: "TEACHER", tenantId: j.tenantId });
+      const blockedView = await api("GET", `${stack.integrationUrl}/api/lti/assignments/${assignmentId}`, teacherToken);
+      expect(blockedView.status).toBe(409);
+      expect(blockedView.json).toEqual({ error: "deployment_inactive" });
+
+      await stack.drainPassback(30 * 3600_000);
+      const [afterDrain] = await stack.sql<{ status: string; last_error: string }>(
+        "SELECT status, last_error FROM lms_passback_attempts WHERE learner_id = $1 AND source_event_id = $2",
+        [j.learnerId, queuedSessionId],
+      );
+      expect(afterDrain).toEqual({ status: "dead", last_error: "deployment_inactive" });
+
+      const stateAfter = await stack.stubState();
+      const scoresAfter = stateAfter.lineItems.find((li) => li.id === j.tutorLink!.lineItemId)!.scores.length;
+      expect(scoresAfter).toBe(scoresBefore);
+    } finally {
+      await stack.sql("UPDATE lti_deployments SET label = NULL WHERE platform_id = $1", [plat.id]);
+    }
+  });
+
+  test("14. read-only Classroom Sync pilot blocks coursework/submission writes, and disconnect expires push notification feeds before wiping credentials", async () => {
+    // Seed a read-only pilot district (classroomSync: true, classroomSyncSubmissions: false)
+    const [pilotTenant] = await stack.sql<{ id: string }>(
+      "INSERT INTO tenants (name, type) VALUES ($1, 'B2B_DISTRICT') RETURNING id",
+      [`IX04 Read-Only Classroom Pilot ${r}`],
+    );
+    await stack.sql(
+      `INSERT INTO district_settings (tenant_id, feature_overrides)
+       VALUES ($1, '{"classroomSync":true,"classroomSyncSubmissions":false,"classroomSyncNotifications":true}'::jsonb)`,
+      [pilotTenant.id],
+    );
+    const pilotAdminId = randomUUID();
+    const pilotTeacherId = randomUUID();
+    await stack.sql(
+      `INSERT INTO users (id, tenant_id, name, role, email, email_verified) VALUES
+       ($1, $2, 'Pilot Admin', 'DISTRICT_ADMIN', $3, true),
+       ($4, $2, 'Pilot Teacher', 'TEACHER', $5, true)`,
+      [pilotAdminId, pilotTenant.id, `pilot-admin-${r}@e2e.aivo.test`, pilotTeacherId, `pilot-teacher-${r}@e2e.aivo.test`],
+    );
+
+    const pilotCourseId = `gc-pilot-course-${r}`;
+    const [pilotConn] = await stack.sql<{ id: string }>(
+      `INSERT INTO integration_connections (tenant_id, connector_id, connector_name, connector_type, status, connected_at, credentials, config)
+       VALUES ($1, 'google_classroom', 'Google Classroom', 'lms', 'active', now(), $2::jsonb, '{"syncMode":"roster_courses"}'::jsonb) RETURNING id`,
+      [pilotTenant.id, JSON.stringify({ accessToken: "e2e-google-classroom-access-token" })],
+    );
+    await stack.sql(
+      "INSERT INTO external_courses (tenant_id, connection_id, provider, external_id, name, owner_external_id) VALUES ($1, $2, 'google_classroom', $3, $4, $5)",
+      [pilotTenant.id, pilotConn.id, pilotCourseId, `Pilot Read-Only Science ${r}`, `pilot-g-teacher-${r}`],
+    );
+    // Register an active push notification feed row to verify disconnect cleanup
+    const [notifReg] = await stack.sql<{ id: string }>(
+      `INSERT INTO integration_notification_registrations
+         (tenant_id, connection_id, course_key, provider_registration_id, feed_type, status, expires_at)
+       VALUES ($1, $2, $3, $4, 'COURSE_WORK_CHANGES', 'ACTIVE', now() + interval '6 days')
+       RETURNING id`,
+      [pilotTenant.id, pilotConn.id, pilotCourseId, `gc-reg-${r}`],
+    );
+
+    // Teacher attempting coursework creation in read-only pilot MUST be refused (no coursework write capability)
+    const pilotTeacherToken = await stack.signJwt({ sub: pilotTeacherId, role: "TEACHER", tenantId: pilotTenant.id });
+    const blockedAssign = await api("POST", `${stack.integrationUrl}/api/lms/assignments`, pilotTeacherToken, {
+      connectionId: pilotConn.id,
+      externalCourseId: pilotCourseId,
+      activityType: "tutor_unit",
+      activityId: "spark",
+      title: "Should be blocked in read-only pilot",
+      gradingMode: "graded",
+      scoreMaximum: 10,
+    });
+    expect([403, 409]).toContain(blockedAssign.status);
+
+    // Disconnect connection as district admin -> active notification registrations expired AND credentials wiped
+    const pilotAdminToken = await stack.signJwt({ sub: pilotAdminId, role: "DISTRICT_ADMIN", tenantId: pilotTenant.id });
+    const disconnected = await api(
+      "DELETE",
+      `${stack.integrationUrl}/api/integrations/disconnect/${pilotConn.id}`,
+      pilotAdminToken,
+    );
+    expect(disconnected.status, JSON.stringify(disconnected.json)).toBe(200);
+
+    const [regAfter] = await stack.sql<{ status: string }>(
+      "SELECT status FROM integration_notification_registrations WHERE id = $1",
+      [notifReg.id],
+    );
+    expect(regAfter.status).toBe("EXPIRED");
+
+    const [connAfter] = await stack.sql<{ status: string; credentials: Record<string, unknown> }>(
+      "SELECT status, credentials FROM integration_connections WHERE id = $1",
+      [pilotConn.id],
+    );
+    expect(connAfter.status).toBe("disconnected");
+    expect(connAfter.credentials).toEqual({});
+  });
 });
+

@@ -2,6 +2,17 @@
 # (values-production-identity-svc.yaml): /ready carries the Clerk schema gate
 # for migration 0228_clerk_adult_authentication, so staging rehearses the
 # exact missing-migration deployment refusal production enforces.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
+
 env:
   WEB_APP_URL: "https://app.staging.aivolearning.com"
 

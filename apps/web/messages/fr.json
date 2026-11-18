@@ -10711,6 +10711,7 @@
         "science": "Sciences"
       },
       "gradeLabel": "Niveau {grade}",
+      "dateLabel": "Date de l’aperçu",
       "emptyTitle": "Pas encore d'élèves",
       "emptyBody": "Les élèves apparaissent ici quand une famille accepte votre connexion enseignant.",
       "degradedLine": "Dégradé : {reason} — cet élève apprend depuis un repli honnête, jamais une supposition.",
@@ -18432,6 +18433,10 @@
         "poolLabel": "Groupe (facultatif)",
         "poolPlaceholder": "p. ex. salle-22",
         "ttlLabel": "Validité du code",
+        "typeLabel": "Type d’inscription",
+        "typePad": "Aivo Pad",
+        "typeFocusManaged": "Tablette Android gérée (Aivo Focus)",
+        "typeFocusManagedNote": "La tablette doit être provisionnée comme propriétaire de l’appareil et Aivo Focus pour Android géré doit être activé pour votre organisation. Sinon, le code est refusé.",
         "ttl60": "1 heure",
         "ttl240": "4 heures",
         "ttl1440": "24 heures",

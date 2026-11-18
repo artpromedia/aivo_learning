@@ -14,6 +14,7 @@ import uuid
 
 import pytest
 
+from ai_svc import log_redaction
 from ai_svc.services import llm_gateway, routing_receipts
 from ai_svc.services.routing_receipts import (
     attach_gate_outcome,
@@ -24,6 +25,45 @@ from ai_svc.services.routing_receipts import (
 
 DB_URL = os.environ.get("DATABASE_URL", "")
 needs_db = pytest.mark.skipif(not DB_URL, reason="DATABASE_URL not set (CI: DB-backed job)")
+
+
+@pytest.fixture(autouse=True)
+def _receipt_as_emitted():
+    """Read the receipt exactly as emitted, whatever ran before.
+
+    Log redaction rewrites hash and id fields in a record in place
+    (``hex:…`` / ``uuid:…``), so ``caplog`` then sees the rewritten record. It
+    reaches these records two ways, and both depend on what ran earlier in the
+    process:
+
+    - the process-wide ``Logger.makeRecord`` hook, installed when
+      ``ai_svc.main`` is imported;
+    - the ``RedactingFilter`` on the ``ai-svc`` JSON handler, attached by the
+      first request through the app's observability middleware. The receipt
+      logger ``ai-svc.routing_receipts`` is its child, so that handler runs
+      before the root handler ``caplog`` uses.
+
+    These tests passed only while no earlier test file served a request after
+    ``test_log_redaction.py`` uninstalled the hook; ``test_monitor_evaluate.py``
+    now does. Both are switched off for each test here and restored after.
+    """
+    was_installed = log_redaction.is_installed()
+    if was_installed:
+        log_redaction.uninstall_log_redaction()
+    detached: list[tuple[logging.Handler, logging.Filter]] = []
+    node: logging.Logger | None = logging.getLogger("ai-svc.routing_receipts")
+    while node is not None:
+        for handler in node.handlers:
+            for existing in list(handler.filters):
+                if isinstance(existing, log_redaction.RedactingFilter):
+                    handler.removeFilter(existing)
+                    detached.append((handler, existing))
+        node = node.parent
+    yield
+    for handler, existing in detached:
+        handler.addFilter(existing)
+    if was_installed:
+        log_redaction.install_log_redaction()
 
 
 def _run(coro):

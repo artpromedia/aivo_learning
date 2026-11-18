@@ -27,6 +27,8 @@ object ProvisioningStore {
   private const val PREFS = "aivo.lessonlock.provisioning"
   const val KEY_CODE = "aivoEnrollmentCode"
   const val KEY_API_BASE = "aivoApiBase"
+  /** Which redemption door the code is for; absent means the AIVO Pad enrollment. */
+  const val KEY_KIND = "aivoEnrollmentKind"
   private const val KEY_CONSUMED = "aivoConsumed"
   private const val OEM_STAGED_PATH = "/oem/aivoos/enrollment.json"
 
@@ -36,6 +38,7 @@ object ProvisioningStore {
       .edit()
       .putString(KEY_CODE, code)
       .putString(KEY_API_BASE, extras.getString(KEY_API_BASE) ?: "")
+      .putString(KEY_KIND, extras.getString(KEY_KIND) ?: "")
       .apply()
   }
 
@@ -47,6 +50,7 @@ object ProvisioningStore {
       return mapOf(
         "enrollmentCode" to code,
         "apiBase" to (prefs.getString(KEY_API_BASE, "") ?: ""),
+        "enrollmentKind" to (prefs.getString(KEY_KIND, "") ?: ""),
       )
     }
     return readOemStaged()
@@ -68,7 +72,11 @@ object ProvisioningStore {
       val json = JSONObject(file.readText())
       val code = json.optString("enrollmentCode")
       if (code.isEmpty()) null
-      else mapOf("enrollmentCode" to code, "apiBase" to json.optString("apiBase"))
+      else mapOf(
+        "enrollmentCode" to code,
+        "apiBase" to json.optString("apiBase"),
+        "enrollmentKind" to json.optString("enrollmentKind"),
+      )
     }
   } catch (t: Throwable) {
     null

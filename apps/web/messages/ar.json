@@ -10711,6 +10711,7 @@
         "science": "العلوم"
       },
       "gradeLabel": "الصف {grade}",
+      "dateLabel": "تاريخ المعاينة",
       "emptyTitle": "لا يوجد طلاب بعد",
       "emptyBody": "يظهر الطلاب هنا عندما تقبل عائلة اتصالك كمعلم.",
       "degradedLine": "متدهور: {reason} — يتعلم هذا الطالب من بديل صادق، وليس تخمينًا أبدًا.",
@@ -18432,6 +18433,10 @@
         "poolLabel": "المجموعة (اختياري)",
         "poolPlaceholder": "مثال: rm-22",
         "ttlLabel": "مدة صلاحية الرمز",
+        "typeLabel": "نوع التسجيل",
+        "typePad": "Aivo Pad",
+        "typeFocusManaged": "جهاز لوحي Android مُدار (Aivo Focus)",
+        "typeFocusManagedNote": "يجب تجهيز الجهاز اللوحي بصفته مالك الجهاز، ويجب تفعيل Aivo Focus لنظام Android المُدار لمؤسستك. وإلا فسيُرفض الرمز.",
         "ttl60": "ساعة واحدة",
         "ttl240": "4 ساعات",
         "ttl1440": "24 ساعة",

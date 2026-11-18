@@ -3,6 +3,7 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { interestSlugForTeachingVariant, isRenderableTeachingSegment, type TeachingShellEventType, type TeachingWire, type AnswerRequest, type AnswerResponse, type AnswerReveal, type ClientLesson, type ClientStep, type RenderProfile, type ResponseMethod, type TutorShellIdentity } from "@aivo/lesson-shell/client";
+import type { WorkspaceDraft } from "@aivo/stage-runtime/learner";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StuckSupport, StepPhase } from "@/lib/lesson-shell/useLessonSession";
@@ -119,6 +120,8 @@ export interface StepActivityProps {
   onTeachingEvent?: (eventType: TeachingShellEventType, stepId: string | null, payload?: Record<string, unknown>) => void;
   /** Saved or OS reduced-motion preference. */
   reducedMotion?: boolean;
+  /** Uncommitted Learner Stage V1 draft carried over when stageEnabled flips mid-step. */
+  preservedStageDraft?: WorkspaceDraft | null;
 }
 
 /**
@@ -161,7 +164,19 @@ export function StepActivity({
   teaching,
   onTeachingEvent,
   reducedMotion,
+  preservedStageDraft,
 }: StepActivityProps) {
+  const initialChoiceIndex = React.useMemo(() => {
+    if (preservedStageDraft?.kind !== "selection" || preservedStageDraft.surfaceId !== `${step.id}:choices`) {
+      return null;
+    }
+    const match = /^option:(\d+)$/.exec(preservedStageDraft.ids[0] ?? "");
+    return match ? Number(match[1]) : null;
+  }, [preservedStageDraft, step.id]);
+  const initialSpeakText =
+    preservedStageDraft?.kind === "text" && preservedStageDraft.surfaceId === `${step.id}:speech`
+      ? preservedStageDraft.value
+      : null;
   const responseInterpretation = hostVerdict?.verdict.responseInterpretation;
   const answerVerdictKey = hostVerdict?.attemptKey ?? null;
   const interpretationRetryKey =
@@ -250,6 +265,7 @@ export function StepActivity({
           bigTargets={bigTargets}
           reducedOn={false}
           unscored
+          initialPicked={initialChoiceIndex}
           onPick={(choiceIndex) => void onAnswer({ choiceIndex }, pickMode)}
         />
       );
@@ -266,6 +282,7 @@ export function StepActivity({
           largeText={largeText}
           bigTargets={bigTargets}
           reducedOn={!!renderProfile?.reducedChoices}
+          initialPicked={initialChoiceIndex}
           onPick={(choiceIndex) => void onAnswer({ choiceIndex }, pickMode)}
         />
       );
@@ -403,6 +420,7 @@ export function StepActivity({
           turnId={turnId}
           answerVerdictKey={answerVerdictKey}
           interpretationRetryKey={interpretationRetryKey}
+          initialDraftText={initialSpeakText}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
           onHearModel={onHearModel}

@@ -326,6 +326,9 @@ export async function runInstructionalJob(
   // the routes while every job still skipped here.
   const flags = await resolveTenantSyncFlags(db, connection.tenantId);
   if (!flags.classroomSync && job.type !== "instructional.delete") {
+    if (job.type === "instructional.notifications") {
+      await expireConnectionNotificationRegistrations(db, connection, { fetchImpl: opts.fetchImpl });
+    }
     return { status: "skipped", counts, errors: [{ message: "classroomSync feature disabled" }] };
   }
 
@@ -599,7 +602,10 @@ export async function runInstructionalJob(
       }
 
       case "instructional.notifications": {
-        if (!usable("CHANGE_NOTIFICATIONS") || !connector.registerChangeFeed) {
+        if (!flags.classroomSync || !flags.classroomSyncNotifications || !usable("CHANGE_NOTIFICATIONS") || !connector.registerChangeFeed) {
+          if (!flags.classroomSync || !flags.classroomSyncNotifications) {
+            await expireConnectionNotificationRegistrations(db, connection, { fetchImpl: opts.fetchImpl });
+          }
           return { status: "skipped", counts, errors: [{ message: "CHANGE_NOTIFICATIONS not active for this connection", code: "capability_inactive" }] };
         }
         const horizon = new Date(Date.now() + 24 * 3600_000);
@@ -726,6 +732,90 @@ export async function runInstructionalJob(
 }
 
 /**
+ * Best-effort revocation + durable expiration of active notification
+ * registrations on a connection (used on disconnect, tenant flag disable, or
+ * kill switch engagement BEFORE credentials are wiped).
+ */
+export async function expireConnectionNotificationRegistrations(
+  db: any,
+  connection: any,
+  opts: { fetchImpl?: typeof fetch; markDeleted?: boolean } = {},
+): Promise<{ expired: number }> {
+  if (!db || typeof db.select !== "function" || !connection?.id) {
+    return { expired: 0 };
+  }
+  let registrations: any[] = [];
+  try {
+    registrations = await db
+      .select()
+      .from(integrationNotificationRegistrations)
+      .where(
+        and(
+          eq(integrationNotificationRegistrations.connectionId, connection.id),
+          eq(integrationNotificationRegistrations.status, "ACTIVE"),
+          isNull(integrationNotificationRegistrations.deletedAt),
+        ),
+      );
+  } catch {
+    return { expired: 0 };
+  }
+  if (registrations.length === 0) return { expired: 0 };
+
+  let connector: ReturnType<typeof getInstructionalConnector> = null;
+  let ctx: ConnectorContext | null = null;
+  let canDeleteUpstream = false;
+  try {
+    const policy = await resolvePublishedProviderPolicy(
+      db,
+      connection.connectorId,
+      connection.tenantId,
+    ).catch(() => null);
+    const adapterFamily = policy?.adapterFamily ?? connection.connectorId;
+    connector = getInstructionalConnector(adapterFamily);
+    if (connector?.deleteChangeFeed && connection.credentials) {
+      ctx = await buildCtx(db, connection, opts.fetchImpl).catch(() => ({
+        tenantId: connection.tenantId,
+        connectionId: connection.id,
+        credentials: decryptConnectionCredentials(connection.credentials) as Record<string, unknown>,
+        config: (connection.config ?? {}) as Record<string, unknown>,
+        fetchImpl: opts.fetchImpl,
+      }));
+      const granted = grantedScopes(ctx.credentials);
+      const needed = connector.requiredScopes("CHANGE_NOTIFICATIONS");
+      canDeleteUpstream = needed.every((s) => granted.has(s));
+    }
+  } catch {
+    connector = null;
+    ctx = null;
+    canDeleteUpstream = false;
+  }
+
+  const now = new Date();
+  for (const reg of registrations) {
+    let providerDeleted = false;
+    if (canDeleteUpstream && connector?.deleteChangeFeed && ctx && reg.providerRegistrationId) {
+      providerDeleted = await connector
+        .deleteChangeFeed(ctx, {
+          providerRegistrationId: reg.providerRegistrationId,
+          feedType: (reg.feedType as "COURSE_WORK_CHANGES") ?? "COURSE_WORK_CHANGES",
+          externalCourseId: String(reg.courseKey),
+        })
+        .then(() => true)
+        .catch(() => false);
+    }
+    await db
+      .update(integrationNotificationRegistrations)
+      .set({
+        status: "EXPIRED",
+        ...(providerDeleted || opts.markDeleted ? { deletedAt: now } : {}),
+        updatedAt: now,
+      })
+      .where(eq(integrationNotificationRegistrations.id, reg.id));
+  }
+  return { expired: registrations.length };
+}
+
+/**
  * Registrations expiring within 24h across ALL connections — the
  * NOTIFICATION_RENEWAL cron uses this to fan out per-connection jobs.
  */
@@ -742,6 +832,99 @@ export async function connectionsNeedingRenewal(db: any): Promise<string[]> {
       ),
     );
   return rows.map((r: any) => String(r.connectionId));
+}
+
+/**
+ * Per-tenant notification renewal producer:
+ *   - Expires any ACTIVE registrations whose tenant has classroomSync or
+ *     classroomSyncNotifications disabled/killed (or whose connection is no
+ *     longer active);
+ *   - Enqueues `instructional.notifications` for connections needing renewal
+ *     within 24h whose tenant has BOTH flags enabled.
+ */
+export async function enqueueClassroomSyncNotificationRenewal(
+  db: any,
+  queue: SyncQueue,
+  opts: { fetchImpl?: typeof fetch } = {},
+): Promise<{ sent: number; expiredFlagOff: number }> {
+  const horizon = new Date(Date.now() + 24 * 3600_000);
+  const activeRows = await db
+    .selectDistinct({
+      connectionId: integrationNotificationRegistrations.connectionId,
+    })
+    .from(integrationNotificationRegistrations)
+    .where(
+      and(
+        eq(integrationNotificationRegistrations.status, "ACTIVE"),
+        isNull(integrationNotificationRegistrations.deletedAt),
+      ),
+    );
+
+  const dueIds = new Set(await connectionsNeedingRenewal(db));
+  let sent = 0;
+  let expiredFlagOff = 0;
+
+  for (const row of activeRows) {
+    const connectionId = String(row.connectionId);
+    const [connection] = await db
+      .select()
+      .from(integrationConnections)
+      .where(eq(integrationConnections.id, connectionId))
+      .limit(1);
+    if (!connection || connection.status === "disconnected") {
+      if (connection) {
+        const res = await expireConnectionNotificationRegistrations(db, connection, {
+          fetchImpl: opts.fetchImpl,
+          markDeleted: true,
+        });
+        expiredFlagOff += res.expired;
+      }
+      continue;
+    }
+
+    const flags = await resolveTenantSyncFlags(db, connection.tenantId);
+    const policy = await resolvePublishedProviderPolicy(
+      db,
+      connection.connectorId,
+      connection.tenantId,
+    ).catch(() => null);
+    if (!flags.classroomSync || !flags.classroomSyncNotifications || (policy && !policy.allowed)) {
+      const res = await expireConnectionNotificationRegistrations(db, connection, {
+        fetchImpl: opts.fetchImpl,
+      });
+      expiredFlagOff += res.expired;
+      continue;
+    }
+
+    if (!dueIds.has(connectionId)) {
+      // Also check if any registration has no expiresAt set yet.
+      const [unbounded] = await db
+        .select({ id: integrationNotificationRegistrations.id })
+        .from(integrationNotificationRegistrations)
+        .where(
+          and(
+            eq(integrationNotificationRegistrations.connectionId, connectionId),
+            eq(integrationNotificationRegistrations.status, "ACTIVE"),
+            isNull(integrationNotificationRegistrations.deletedAt),
+            lte(integrationNotificationRegistrations.expiresAt, horizon),
+          ),
+        )
+        .limit(1);
+      if (!unbounded) continue;
+    }
+
+    await queue.enqueue({
+      type: "instructional.notifications",
+      tenantId: connection.tenantId,
+      connectorId: connection.connectorId,
+      connectionId: connection.id,
+      grantGeneration: connection.connectedAt ? new Date(connection.connectedAt).toISOString() : null,
+      attempt: 1,
+    });
+    sent++;
+  }
+
+  return { sent, expiredFlagOff };
 }
 
 /**

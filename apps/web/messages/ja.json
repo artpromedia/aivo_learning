@@ -10711,6 +10711,7 @@
         "science": "理科"
       },
       "gradeLabel": "{grade}年生",
+      "dateLabel": "プレビュー日",
       "emptyTitle": "生徒はまだいません",
       "emptyBody": "ご家庭が教師接続を承認すると、生徒がここに表示されます。",
       "degradedLine": "劣化：{reason} — この生徒は誠実なフォールバックから学んでおり、推測ではありません。",
@@ -18432,6 +18433,10 @@
         "poolLabel": "プール（任意）",
         "poolPlaceholder": "例: rm-22",
         "ttlLabel": "コードの有効期間",
+        "typeLabel": "登録の種類",
+        "typePad": "Aivo Pad",
+        "typeFocusManaged": "管理対象の Android タブレット（Aivo Focus）",
+        "typeFocusManagedNote": "タブレットをデバイス所有者としてプロビジョニングし、組織で管理対象 Android 向けの Aivo Focus を有効にする必要があります。そうでない場合、コードは拒否されます。",
         "ttl60": "1時間",
         "ttl240": "4時間",
         "ttl1440": "24時間",

@@ -31,7 +31,10 @@ import {
 import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
 import { hasPlatformCapability } from "@aivo/security";
 import { verifyJWT } from "@aivo/security";
-import { invalidateIepCutoverCache } from "../lib/iep-cutover.js";
+import {
+  invalidateIepCutoverCache,
+  verifyIepCutoverReadiness,
+} from "../lib/iep-cutover.js";
 
 /** Bearer-token guard (same shape as routes/users.ts). */
 async function authenticate(req: any, reply: any) {
@@ -127,7 +130,7 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
           additionalProperties: false,
           properties: { enabled: { type: ["boolean", "null"] } },
         },
-        response: { 200: passthrough, 400: passthrough },
+        response: { 200: passthrough, 400: passthrough, 409: passthrough },
       },
       preHandler: platformCapabilityPreHandler("flags.manage"),
     },
@@ -136,6 +139,35 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
       const { enabled } = req.body as { enabled: boolean | null };
       if (!isValidFlagKey(flagKey)) {
         return reply.status(400).send({ error: `Unknown feature flag "${flagKey}"` });
+      }
+
+      let cutoverEvidence: { appliedRunIds: string[]; receiptIds: string[] } | undefined;
+      if (flagKey === "iepCanonicalCutover" && enabled === true) {
+        const readiness = await verifyIepCutoverReadiness(db, tenantId);
+        if (!readiness.ready) {
+          await appendAudit(db, "district_activity_log", districtActivityLog, {
+            tenantId,
+            action: "feature_flag.override_rejected",
+            actorId: req.user?.sub ?? "platform",
+            actorName: req.user?.email ?? null,
+            onBehalfOfId: null,
+            resourceType: "feature_flag",
+            resourceId: flagKey,
+            details: { requested: true, blockers: readiness.blockers },
+          }).catch(() => {
+            // best-effort audit
+          });
+          return reply.status(409).send({
+            error: "iep_cutover_not_ready",
+            code: "iep_cutover_not_ready",
+            tenantId,
+            blockers: readiness.blockers,
+          });
+        }
+        cutoverEvidence = {
+          appliedRunIds: readiness.appliedRunIds,
+          receiptIds: readiness.receiptIds,
+        };
       }
 
       const [existing] = await db
@@ -168,7 +200,11 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
         onBehalfOfId: null,
         resourceType: "feature_flag",
         resourceId: flagKey,
-        details: { before, after: enabled },
+        details: {
+          before,
+          after: enabled,
+          ...(cutoverEvidence ? { cutoverEvidence } : {}),
+        },
       }).catch(() => {
         // best-effort: never block the toggle on the audit insert
       });
@@ -179,7 +215,12 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
       // through it) — drop its cache too so an admin toggling
       // iepCanonicalCutover doesn't wait out the other resolver's TTL.
       invalidateIepCutoverCache(tenantId);
-      return { tenantId, flagKey, override: enabled };
+      return {
+        tenantId,
+        flagKey,
+        override: enabled,
+        ...(cutoverEvidence ? { cutoverEvidence } : {}),
+      };
     },
   );
 }

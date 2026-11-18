@@ -1,5 +1,6 @@
 import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { getCurrentUser } from "@/lib/auth/session";
+import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
 import { TeacherCurriculumPageClient } from "@/components/teacher/curriculum/TeacherCurriculumPageClient";
 
 /**
@@ -15,11 +16,14 @@ export default async function TeacherCurriculumPage({
 }: {
   searchParams: Promise<{ versionId?: string | string[] }>;
 }) {
-  const { versionId } = await searchParams;
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  const [{ versionId }, user] = await Promise.all([searchParams, getCurrentUser()]);
+  const tenantId = user?.tenantId && user.tenantId !== "tenant-demo" ? user.tenantId : null;
+  const planningEnabled = await isWebTenantFlagEnabled(tenantId, "planningAssistant");
+  const syllabusEnabled =
+    planningEnabled && (await isWebTenantFlagEnabled(tenantId, "syllabusAssistant"));
   return (
     <TeacherSurface><TeacherCurriculumPageClient
-      assistantEnabled={Boolean(flags.planningAssistant && flags.syllabusAssistant)}
+      assistantEnabled={Boolean(syllabusEnabled)}
       initialVersionId={typeof versionId === "string" && versionId ? versionId : null}
     /></TeacherSurface>
   );

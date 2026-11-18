@@ -3,6 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as lx from "@mobile/lib/learning-experience/api";
 import type { Project } from "@mobile/lib/learning-experience/types";
+import { ClassroomLearnerBanner } from "@mobile/components/learning-experience/ClassroomLearnerBanner";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { LearnerDownloadsLifecycle } from "@mobile/screens/LearnerDownloads";
 import { LearnerPortfolio } from "@mobile/screens/LearnerPortfolio";
@@ -45,6 +46,7 @@ jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
     currentUser: { userId: mockUserId },
     activeLearnerId: "learner-1",
+    role: "learner" as const,
     intent: mockIntent,
     navigate: mockNavigate,
     logout: mockLogout,
@@ -115,11 +117,13 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getSharedPortfolio: jest.fn(),
   getSupportAudiences: jest.fn(),
   getSupportCard: jest.fn(),
+  previewSupportCardShare: jest.fn(),
   getTeacherClasses: jest.fn(),
   getPortfolio: jest.fn(),
   handBackCoLearning: jest.fn(),
   declineCoLearningOffer: jest.fn(),
   joinCoLearning: jest.fn(),
+  joinLearnerClassroom: jest.fn(),
   leaveCoLearning: jest.fn(),
   listProjectTemplates: jest.fn(),
   listProjects: jest.fn(),
@@ -260,6 +264,9 @@ beforeEach(() => {
   api.revokePortfolioShare.mockResolvedValue(ok({}));
   api.getLearnerGoals.mockResolvedValue(ok({ goals: [] }));
   api.getSupportCard.mockResolvedValue({ ok: false, kind: "invalid", status: 404, error: "support_card_not_found", body: null });
+  api.previewSupportCardShare.mockImplementation(async ({ audienceId, cardVersion }: { audienceId: string; cardVersion: number }) =>
+    ok({ audienceId, cardVersion, subjectId: "rev-3", previewDigest: "digest-3", recipients: [audienceId], policyNotice: null }),
+  );
   api.getTeacherClasses.mockResolvedValue(ok({ classes: [{ classId: "class-1", name: "Room 1" }] }));
   api.getClassObjectives.mockResolvedValue(ok({ objectives: [{ objectiveId: "objective-1", label: "Plants", subject: "science" }] }));
   api.getClassPrepare.mockResolvedValue(ok({ contract: "classroom-prepare/v1", audience: "teacher_only", classroom: { classroomId: "class-1", name: "Room 1", role: "lead" }, assignment: { assignmentId: "objective-1", version: 1, status: "active", title: "Plants", subject: "science", objectiveSnapshot: null, objectiveRef: "plants" }, learners: [{ learnerId: "learner-1", displayName: "Ari", inAssignment: true, evidence: null, accessNeeds: [], preview: { method: "GET", path: "/api/learning/projects/learner-1" }, supportCard: { service: "family-svc", path: "/api/family/support-card/learner-1" } }], representativePreview: null, evidenceNote: "teacher_only" }));
@@ -649,5 +656,54 @@ describe("mobile learning-experience screens", () => {
     const rendered = JSON.stringify(panel.toJSON());
     expect(rendered).not.toContain("SECRET COACH CUE");
     expect(rendered).not.toContain("Learn about plants");
+  });
+
+  it("joins an active classroom live session from ClassroomLearnerBanner and navigates to the stage assignment", async () => {
+    api.getLearnerClassroomSession.mockResolvedValue(ok({
+      active: true,
+      state: "working",
+      session: {
+        sessionId: "live-session-42",
+        effectiveState: "working",
+        classroomName: "Room 1",
+        lessonEntry: {
+          action: "prepare_lesson",
+          path: "/api/learning/lesson-shell/prepare",
+          body: { assignmentId: "assignment-42", assignmentVersion: 3, tutorSlug: "nova" },
+        },
+      },
+    }));
+    api.joinLearnerClassroom.mockResolvedValue(ok({
+      sessionId: "live-session-42",
+      status: "live",
+      effectiveState: "working",
+      lessonEntry: {
+        action: "prepare_lesson",
+        path: "/api/learning/lesson-shell/prepare",
+        body: { assignmentId: "assignment-42", assignmentVersion: 3, tutorSlug: "nova" },
+      },
+    }));
+
+    render(<ClassroomLearnerBanner />);
+    const joinButton = await screen.findByLabelText("classroom.joinClass");
+    expect(screen.getByText("Room 1")).toBeTruthy();
+
+    fireEvent.press(joinButton);
+    await waitFor(() => expect(api.joinLearnerClassroom).toHaveBeenCalledWith("live-session-42"));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "stage",
+      expect.objectContaining({
+        stageTutor: "nova",
+        intent: expect.objectContaining({
+          screen: "stage",
+          params: { tutorId: "nova" },
+          query: {
+            mode: "homework",
+            assignmentId: "assignment-42",
+            assignmentVersion: "3",
+          },
+        }),
+      }),
+    );
   });
 });

@@ -563,3 +563,118 @@ test("governance: the authoring validator gates create/submit/approve for task-s
   insertedItemIds.push(ok.body.itemId);
   assert.equal("answerKey" in ok.body, false);
 });
+
+test("usable cell qualification: learner required responseMethod, unscored scoringMode, and tenant override / kill switch", { skip: SKIP }, async () => {
+  const { bindTaskSupportStep, taskSupportStepFor } = await import("../src/services/task-support/runtime.js");
+  const { invalidateLearningTenantFlags } = await import("../src/lib/tenant-flags.js");
+
+  // Discover Grade 2 sage authored skillCode.
+  const scout = await seedFamily("2");
+  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
+  const baseLesson = (await prepare(scout, "sage").finally(() => {
+    delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS;
+  })).lesson;
+  const skillCode = baseLesson.skillCode as string;
+
+  // 1) Approved item with scoringMode === "unscored" is practice_only, never usable, and never binds for scored use.
+  const unscoredItem = await approvedCopy("sage.tense.past-produce.k2-002", (i) => {
+    i.scoringMode = "unscored";
+    i.answerKey.alignment = [`test.unscored.${RUN}`];
+  });
+  const unscoredBind = await bindTaskSupportStep(db, {
+    lesson: { ...baseLesson, skillCode: `test.unscored.${RUN}` },
+    subjects: ["writing", "reading"],
+    gradeLevel: "2",
+    tenantId: scout.tenantId,
+    learnerId: scout.learnerId,
+    enabled: true,
+  });
+  assert.equal(unscoredBind.bound, null, "unscored item must never bind as a scored task-support step");
+  const unscoredStep = taskSupportStepFor(unscoredItem as any)!;
+  assert.equal(unscoredStep.domainTask?.taskSupport?.capability, "practice_only");
+  assert.equal(unscoredStep.domainTask?.scored, false);
+
+  // 2) Required AAC accommodation refuses binding an item that excludes AAC, then binds once an AAC-capable item exists.
+  const aacLearner = await seedFamily("2");
+  await db
+    .update(dbmod.brainStates)
+    .set({ activeAccommodations: ["aac"] })
+    .where(orm.eq(dbmod.brainStates.learnerId, aacLearner.learnerId));
+
+  const textOnlySkill = `test.aac.${RUN}`;
+  const textOnlyItem = await approvedCopy("sage.tense.past-produce.k2-002", (i) => {
+    i.payload.responseMethods = ["text", "dictation"];
+    i.answerKey.alignment = [textOnlySkill];
+  });
+  const blockedForAac = await bindTaskSupportStep(db, {
+    lesson: { ...baseLesson, skillCode: textOnlySkill },
+    subjects: ["writing", "reading"],
+    gradeLevel: "2",
+    tenantId: aacLearner.tenantId,
+    learnerId: aacLearner.learnerId,
+    enabled: true,
+    preferredResponseMethod: "aac",
+  });
+  assert.equal(blockedForAac.bound, null, "item lacking AAC responseMethod must not bind for an AAC-requiring learner");
+
+  // Also verify prepare route end-to-end with only a non-AAC item aligned to sage's skillCode:
+  await db.update(dbmod.domainItems).set({ answerKey: { ...(textOnlyItem.answerKey as any), alignment: [skillCode] } }).where(orm.eq(dbmod.domainItems.id, textOnlyItem.id));
+  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
+  const prepNoAac = await prepare(aacLearner, "sage").finally(() => {
+    delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS;
+  });
+  assert.equal(
+    prepNoAac.lesson.steps.some((s: any) => s.domainTask?.itemRef?.itemKey === textOnlyItem.itemKey),
+    false,
+    "prepare must pass learner AAC preference into bindTaskSupportStep and skip non-AAC items",
+  );
+
+  const aacCapable = await approvedCopy("sage.tense.past-produce.k2-002", (i) => {
+    i.payload.responseMethods = ["aac", "tokens", "text"];
+    i.answerKey.alignment = [skillCode];
+  });
+  process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "false";
+  const prepWithAac = await prepare(aacLearner, "sage").finally(() => {
+    delete process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS;
+  });
+  assert.equal(
+    prepWithAac.lesson.steps.some((s: any) => s.domainTask?.itemRef?.itemKey === aacCapable.itemKey),
+    true,
+    "prepare binds an AAC-capable item for an AAC learner",
+  );
+
+  // 3) Tenant override + kill switch: default-off env with district_settings override enables tenant, kill switch overrides immediately.
+  const prevEnv = process.env.AIVO_FEATURE_TASK_SUPPORT_BINDING;
+  process.env.AIVO_FEATURE_TASK_SUPPORT_BINDING = "false";
+  invalidateLearningTenantFlags(db);
+  try {
+    const defaultOffCap = await call(scout.parentToken, "GET", "/api/learning/task-support/capabilities?subject=writing");
+    assert.equal(defaultOffCap.body.bindingEnabled, false);
+
+    await db.insert(dbmod.districtSettings).values({
+      tenantId: scout.tenantId,
+      featureOverrides: { taskSupportBinding: true },
+    } as any);
+    invalidateLearningTenantFlags(db);
+    const tenantOnCap = await call(scout.parentToken, "GET", "/api/learning/task-support/capabilities?subject=writing");
+    assert.equal(tenantOnCap.body.bindingEnabled, true);
+
+    process.env.AIVO_KILL_TASK_SUPPORT_BINDING = "true";
+    invalidateLearningTenantFlags(db);
+    const killedBind = await bindTaskSupportStep(db, {
+      lesson: { ...baseLesson, skillCode },
+      subjects: ["writing", "reading"],
+      gradeLevel: "2",
+      tenantId: scout.tenantId,
+      learnerId: scout.learnerId,
+    });
+    assert.equal(killedBind.bound, null);
+    assert.equal(killedBind.reason, "binding_flag_off");
+  } finally {
+    delete process.env.AIVO_KILL_TASK_SUPPORT_BINDING;
+    if (prevEnv === undefined) delete process.env.AIVO_FEATURE_TASK_SUPPORT_BINDING;
+    else process.env.AIVO_FEATURE_TASK_SUPPORT_BINDING = prevEnv;
+    invalidateLearningTenantFlags(db);
+  }
+});
+

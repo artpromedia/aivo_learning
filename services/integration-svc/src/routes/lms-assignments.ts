@@ -53,8 +53,14 @@ import {
   type LmsGradingMode,
 } from "@aivo/db";
 import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
-import { providerPolicyRejection, resolvePublishedProviderPolicy } from "../lib/provider-policy.js";
+import {
+  apiSubmissionWriteAllowedByPolicy,
+  providerPolicyRejection,
+  resolvePublishedProviderPolicy,
+} from "../lib/provider-policy.js";
+import { resolveSyncMode } from "../instructional/capabilities.js";
 import { buildCtx } from "../instructional/sync-runner.js";
+import { credentialsGrantClassroomWriteScope } from "../passback/writers.js";
 import {
   apiProviderIssuer,
   canvasCreateAssignment,
@@ -364,6 +370,13 @@ export function registerLmsAssignmentRoutes(
         if (!allowed) return reply.code(403).send({ error: "not_course_teacher" });
       }
 
+      if (policy && !apiSubmissionWriteAllowedByPolicy(policy)) {
+        return reply.code(409).send({ error: "write_capability_disabled" });
+      }
+      if (provider === "google_classroom" && resolveSyncMode(config) !== "classwork_submissions") {
+        return reply.code(409).send({ error: "sync_mode_read_only" });
+      }
+
       // Course → AIVO classroom (tenant-svc). defaultSchoolId only ever comes
       // from the verified connection config, never from the request body. The
       // title is the PROVIDER COURSE name when classroom-sync knows it (never
@@ -407,6 +420,9 @@ export function registerLmsAssignmentRoutes(
       };
 
       const ctx = await buildCtx(db, connection, opts.fetchImpl);
+      if (provider === "google_classroom" && !credentialsGrantClassroomWriteScope(ctx.credentials)) {
+        return reply.code(409).send({ error: "missing_write_scope" });
+      }
       const bearer = providerBearer(provider, ctx);
       if (!bearer) return reply.code(409).send({ error: "credentials_missing" });
       const writeOpts = { fetchImpl: opts.fetchImpl, lookup: opts.lookup };

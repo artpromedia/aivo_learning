@@ -188,12 +188,24 @@ then update the env var within Stripe's overlap window.
 
    Both runs must pass before the flag is flipped in production.
 
+   The first run can report the four household coupons as P1 while the flag
+   is off. The flag is not the only way the ladder is applied: billing-svc
+   also applies it to a canary cohort listed in
+   `AIVO_HOUSEHOLD_DISCOUNT_COHORT_IDS` and to any tenant whose
+   `district_settings.feature_overrides.householdDiscountPolicy` is `true`.
+   With a cohort listed, a missing coupon is P0. With neither the flag nor a
+   cohort, it is P1, because the preflight cannot see tenant overrides: create
+   the coupons before overriding any tenant. Setting
+   `AIVO_KILL_HOUSEHOLD_DISCOUNT_POLICY=true` prices every position at list
+   whatever the flag, cohort or overrides say, and the coupons then report as
+   INFO.
+
    It prints presence/mode/length-class only (never values) and exits non-zero
    on any P0: missing secret key or webhook signing secret in production
    (billing-svc refuses to boot without either), test-mode key in production,
    a publishable/secret mode mismatch, a missing per-plan monthly or annual
-   price in production, or — while the household discount ladder is on — a
-   missing household coupon. Fix every P0, review every P1 (malformed
+   price in production, or — while the household discount ladder is on or a
+   cohort is allowlisted — a missing household coupon. Fix every P0, review every P1 (malformed
    `whsec_`, missing Focus add-on price, missing or weak `RTDN_PUSH_TOKEN`,
    malformed ids) before cutover. `--json` is available for CI; `--selftest`
    checks the preflight's own rules against built-in fixtures.

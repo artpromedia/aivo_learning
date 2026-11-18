@@ -127,6 +127,12 @@ const SEGMENT_PERSONAS = {
   console: "staff",
   // Standalone printable 1-page investor outcome brief (/investor-teaser, rewritten from /admin/investor-teaser).
   "investor-teaser": "internal",
+  // LTI 1.3 browser surfaces (/lti/launch, /lti/deep-link,
+  // /lti/activities/[assignmentId]): reached from an LMS launch that has
+  // already minted an AIVO session. Each page refuses without a session and
+  // behind the per-tenant lti13 flag; deep-link additionally requires an
+  // instructor role, activities serve the launched learner or teacher.
+  lti: "any_authenticated",
 };
 function personaFor(fileAbs, routeSegments) {
   const rel = fromRoot(fileAbs);

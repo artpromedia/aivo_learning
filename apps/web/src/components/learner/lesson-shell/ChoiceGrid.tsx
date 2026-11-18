@@ -31,6 +31,8 @@ export interface ChoiceGridProps {
   bigTargets?: boolean;
   /** checkin/reflect: any tap accepted, no right/wrong styling. */
   unscored?: boolean;
+  /** Uncommitted choice index carried over from Learner Stage V1 when stageEnabled flips mid-step. */
+  initialPicked?: number | null;
   onPick: (choiceIndex: number) => void;
 }
 
@@ -46,9 +48,15 @@ export interface ChoiceGridProps {
  * tap uses. With no provider mounted the hook is inert and the grid behaves
  * exactly as before.
  */
-export function ChoiceGrid({ step, phase, awaitingNext, reveal, tutor, largeText, reducedOn, bigTargets, unscored, onPick }: ChoiceGridProps) {
+export function ChoiceGrid({ step, phase, awaitingNext, reveal, tutor, largeText, reducedOn, bigTargets, unscored, initialPicked, onPick }: ChoiceGridProps) {
   const t = useTranslations("learner.lesson");
-  const [picked, setPicked] = React.useState<number | null>(null);
+  const [picked, setPicked] = React.useState<number | null>(initialPicked ?? null);
+
+  React.useEffect(() => {
+    if (initialPicked != null) {
+      setPicked((prev) => prev ?? initialPicked);
+    }
+  }, [initialPicked]);
 
   const all = step.choices ?? [];
   // REDUCED CHOICES RULE: the engine guarantees the subset keeps the correct
@@ -80,6 +88,7 @@ export function ChoiceGrid({ step, phase, awaitingNext, reveal, tutor, largeText
         const showWrong = !unscored && phase === "wrong" && isPicked;
         const dimmed = revealed != null && !revealed.has(choiceIndex);
         const acceptedPick = !!unscored && isPicked && (phase === "accepted" || awaitingNext);
+        const draftSelected = phase === "idle" && initialPicked != null && isPicked && !awaitingNext;
         return (
           <ChoiceButton
             key={choiceIndex}
@@ -94,6 +103,7 @@ export function ChoiceGrid({ step, phase, awaitingNext, reveal, tutor, largeText
             showWrong={showWrong}
             dimmed={dimmed}
             acceptedPick={acceptedPick}
+            draftSelected={draftSelected}
             correctLabel={t("a11y.choiceCorrect")}
             tryAgainLabel={t("a11y.choiceTryAgain")}
             onPick={pick}
@@ -125,6 +135,7 @@ function ChoiceButton({
   showWrong,
   dimmed,
   acceptedPick,
+  draftSelected,
   correctLabel,
   tryAgainLabel,
   onPick,
@@ -140,6 +151,7 @@ function ChoiceButton({
   showWrong: boolean;
   dimmed: boolean;
   acceptedPick: boolean;
+  draftSelected?: boolean;
   correctLabel: string;
   tryAgainLabel: string;
   onPick: (choiceIndex: number) => void;
@@ -155,6 +167,8 @@ function ChoiceButton({
       type="button"
       disabled={disabled}
       onClick={activate}
+      aria-pressed={draftSelected ? true : undefined}
+      data-draft-selected={draftSelected || undefined}
       data-aac-highlighted={aac.isHighlighted || undefined}
       className={cn(
         "flex items-center gap-3 rounded-lg border-[2.5px] px-4 py-3 text-left font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
@@ -165,7 +179,7 @@ function ChoiceButton({
           ? "border-emerald-500 bg-emerald-50 text-emerald-900"
           : showWrong
             ? "border-amber-400 bg-amber-50 text-amber-900"
-            : acceptedPick
+            : acceptedPick || draftSelected
               ? "border-violet-300 bg-violet-50 text-violet-900"
               : "border-[#EFEAFA] bg-white hover:border-primary-light",
         dimmed && "opacity-50",

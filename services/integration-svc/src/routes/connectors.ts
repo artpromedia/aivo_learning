@@ -18,6 +18,14 @@ import type { NormalizedRosterExport } from "../services/sis-provider-interface.
 import { createOAuthTransaction, consumeOAuthTransaction, oauthCallbackUrl } from "../lib/oauth-transactions.js";
 import { connectorUrlRejection } from "../lib/outbound-guard.js";
 import { GC_COURSEWORK_STUDENTS_SCOPE } from "../instructional/lms-write.js";
+import { GC_SCOPES } from "../instructional/google-classroom.js";
+import {
+  resolveSyncMode,
+  resolveTenantSyncFlags,
+  type TenantSyncFlags,
+} from "../instructional/capabilities.js";
+import { expireConnectionNotificationRegistrations } from "../instructional/sync-runner.js";
+import { syncClassroomCoTeachersForConnection } from "../instructional/co-teachers.js";
 import {
   CleverDistrictGrantError,
   canvasInstanceOrigin,
@@ -48,6 +56,7 @@ import {
   listEffectiveConnectors,
   providerPolicyRejection,
   resolvePublishedProviderPolicy,
+  type EffectiveProviderPolicy,
 } from "../lib/provider-policy.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -104,8 +113,9 @@ export const CONNECTORS = [
     category: "lms",
     // Capability truth (ADR 0044): "assignment_sync" implied two-way sync it
     // never had. Canvas supports read-only instructional import (modules,
-    // assignments, pages/links) with the API-token credential model.
-    description: "Connect with Instructure Canvas for rosters and read-only classwork import.",
+    // assignments, pages/links, course calendars) with the API-token credential model.
+    description:
+      "Connect with Instructure Canvas for rosters and read-only classwork and course calendar import.",
     icon: "canvas",
     features: ["roster_sync", "class_sync", "classwork_read", "material_read", "submission_state_read"],
     authType: "api_key",
@@ -116,7 +126,8 @@ export const CONNECTORS = [
     name: "Schoology",
     status: "available",
     category: "lms",
-    description: "Roster and class sync via Schoology/PowerSchool Learning, with read-only classwork import.",
+    description:
+      "Roster and class sync via Schoology/PowerSchool Learning, with read-only classwork and course calendar import.",
     icon: "schoology",
     features: ["roster_sync", "class_sync", "teacher_sync", "classwork_read"],
     authType: "oauth2",
@@ -139,19 +150,28 @@ export const CONNECTORS = [
  * IX04 capability truth: assignment creation (POST /api/lms/assignments) and
  * grade passback (the lms-passback drain) exist for these three LMS
  * connectors and run ONLY while AIVO_FEATURE_CLASSROOM_SYNC and
- * AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS are both on — so the catalog
- * advertises them only then. With either flag off the catalog is exactly the
- * static list above (read-only).
+ * AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS are both on for the tenant — so the
+ * catalog advertises them only then. With either flag off the catalog is
+ * read-only.
  */
 const LMS_WRITE_CONNECTORS = new Set(["google_classroom", "canvas_lms", "schoology"]);
 const LMS_WRITE_FEATURES = ["assignment_create", "grade_passback"] as const;
+const GC_ANNOUNCEMENTS_READ_SCOPE =
+  "https://www.googleapis.com/auth/classroom.announcements.readonly";
 
-export function lmsWritesEnabled(): boolean {
+export function lmsWritesEnabled(
+  flags?: Pick<TenantSyncFlags, "classroomSync" | "classroomSyncSubmissions">,
+): boolean {
+  if (flags) {
+    return Boolean(flags.classroomSync && flags.classroomSyncSubmissions);
+  }
   return isFeatureEnabled("classroomSync") && isFeatureEnabled("classroomSyncSubmissions");
 }
 
-export function connectorCatalog(): typeof CONNECTORS {
-  if (!lmsWritesEnabled()) return CONNECTORS;
+export function connectorCatalog(
+  flags?: Pick<TenantSyncFlags, "classroomSync" | "classroomSyncSubmissions">,
+): typeof CONNECTORS {
+  if (!lmsWritesEnabled(flags)) return CONNECTORS;
   return CONNECTORS.map((c) =>
     LMS_WRITE_CONNECTORS.has(c.id) ? { ...c, features: [...c.features, ...LMS_WRITE_FEATURES] } : c,
   );
@@ -203,14 +223,68 @@ async function assertConnectionAccess(db: any, user: any, connectionId: string) 
 
 const DEFAULT_EXTRA_AUTH_PARAMS: Record<string, string> = { access_type: "offline", prompt: "consent" };
 
+export interface OAuthConfigContext {
+  config?: unknown;
+  creds?: unknown;
+  syncFlags?: TenantSyncFlags;
+  providerPolicy?: EffectiveProviderPolicy | null;
+  syncMode?: string;
+}
+
+export function buildGoogleClassroomOAuthScopes(context?: OAuthConfigContext): string[] {
+  const scopes = new Set<string>([
+    GC_SCOPES.coursesRead,
+    "https://www.googleapis.com/auth/classroom.rosters.readonly",
+    "https://www.googleapis.com/auth/classroom.profile.emails",
+    "https://www.googleapis.com/auth/classroom.profile.photos",
+  ]);
+  const syncFlags = context?.syncFlags;
+  if (!syncFlags?.classroomSync) {
+    return [...scopes];
+  }
+
+  // Read-only Classroom Sync pilot scopes.
+  scopes.add(GC_SCOPES.courseworkStudentsRead);
+  scopes.add(GC_SCOPES.courseworkMaterialsRead);
+  scopes.add(GC_SCOPES.submissionsStudentsRead);
+  scopes.add(GC_ANNOUNCEMENTS_READ_SCOPE);
+  scopes.add(GC_SCOPES.topicsRead);
+
+  const effectiveSyncMode =
+    context?.syncMode === "roster" ||
+    context?.syncMode === "classwork" ||
+    context?.syncMode === "classwork_submissions"
+      ? context.syncMode
+      : resolveSyncMode((context?.config ?? null) as Record<string, unknown> | null);
+
+  const policyAllowsWrite = Boolean(
+    context?.providerPolicy?.allowed &&
+      context.providerPolicy.capabilities.includes("SUBMISSION_WRITE"),
+  );
+  if (
+    syncFlags.classroomSyncSubmissions &&
+    effectiveSyncMode === "classwork_submissions" &&
+    policyAllowsWrite
+  ) {
+    scopes.add(GC_COURSEWORK_STUDENTS_SCOPE);
+  }
+
+  if (syncFlags.classroomSyncNotifications) {
+    scopes.add(GC_SCOPES.pushNotifications);
+  }
+
+  return [...scopes];
+}
+
 /**
  * OAuth config for a connector. Canvas is per connection (district instance +
  * district-issued Developer Key), so it needs the connection's config and
- * decrypted credentials; every other provider is app-wide.
+ * decrypted credentials; Google Classroom scopes depend on the tenant's
+ * effective Classroom Sync flags, syncMode, and published provider policy.
  */
 function getOAuthConfig(
   connectorId: string,
-  connection?: { config?: unknown; creds?: unknown },
+  connection?: OAuthConfigContext,
 ): ProviderOAuthConfig | null {
   if (connectorId === "canvas_lms") {
     const canvas = canvasOAuthConfig(connection?.config, connection?.creds);
@@ -220,18 +294,7 @@ function getOAuthConfig(
     google_classroom: {
       authUrl: "https://accounts.google.com/o/oauth2/v2/auth",
       tokenUrl: "https://oauth2.googleapis.com/token",
-      scopes: [
-        "https://www.googleapis.com/auth/classroom.courses.readonly",
-        "https://www.googleapis.com/auth/classroom.rosters.readonly",
-        "https://www.googleapis.com/auth/classroom.profile.emails",
-        "https://www.googleapis.com/auth/classroom.profile.photos",
-        // IX04: grading (studentSubmissions.patch) and teacher assignment
-        // creation (courseWork.create) need the read-write coursework scope.
-        // Requested ONLY while the submission-write capability is switched on
-        // (classroomSync + classroomSyncSubmissions), so a district never
-        // grants write access to a feature that is off.
-        ...(lmsWritesEnabled() ? [GC_COURSEWORK_STUDENTS_SCOPE] : []),
-      ],
+      scopes: buildGoogleClassroomOAuthScopes(connection),
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
     },
@@ -475,8 +538,9 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
     const tenantId = isPlatformAdmin
       ? queryTenant || (authUser?.tenantId as string | undefined)
       : (authUser?.tenantId as string | undefined);
+    const syncFlags = await resolveTenantSyncFlags(db, tenantId);
     const connectors = await listEffectiveConnectors(db, tenantId, {
-      lmsWritesEnabled: lmsWritesEnabled(),
+      lmsWritesEnabled: lmsWritesEnabled(syncFlags),
       includePaused: true,
       includeAllTenants: Boolean(isPlatformAdmin && !queryTenant),
     });
@@ -594,8 +658,9 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       const tenantId = isPlatformAdmin
         ? queryTenant || (authUser?.tenantId as string | undefined)
         : (authUser?.tenantId as string | undefined);
+      const syncFlags = await resolveTenantSyncFlags(db, tenantId);
       const catalog = await listEffectiveConnectors(db, tenantId, {
-        lmsWritesEnabled: lmsWritesEnabled(),
+        lmsWritesEnabled: lmsWritesEnabled(syncFlags),
         includePaused: true,
         includeAllTenants: Boolean(isPlatformAdmin && !queryTenant),
       });
@@ -619,6 +684,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         tenantId: queryTenantId,
         redirectUri: requestedRedirectUri,
         clientConnectionId,
+        syncMode: requestedSyncMode,
       } = request.query as any;
       const user = (request as any).user;
       const tenantId =
@@ -636,10 +702,10 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         return reply.code(409).send(providerPolicyRejection(policy).body);
       }
       const adapterFamily = policy.adapterFamily;
+      const syncFlags = await resolveTenantSyncFlags(db, tenantId);
 
-      let connectionContext: { config?: unknown; creds?: unknown } | undefined;
-      if (adapterFamily === "canvas_lms") {
-        // Canvas re-authorization reuses the district's stored Developer Key.
+      let existingConnection: any = null;
+      if (db && typeof db.select === "function" && (adapterFamily === "canvas_lms" || adapterFamily === "google_classroom")) {
         const [existing] = await db
           .select()
           .from(integrationConnections)
@@ -652,12 +718,20 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           .orderBy(desc(integrationConnections.createdAt))
           .limit(1);
         if (existing && existing.status !== "disconnected") {
-          connectionContext = {
-            config: existing.config,
-            creds: decryptConnectionCredentials(existing.credentials),
-          };
+          existingConnection = existing;
         }
       }
+
+      const connectionContext: OAuthConfigContext = {
+        config: existingConnection?.config,
+        creds:
+          adapterFamily === "canvas_lms" && existingConnection
+            ? decryptConnectionCredentials(existingConnection.credentials)
+            : undefined,
+        syncFlags,
+        providerPolicy: policy,
+        syncMode: typeof requestedSyncMode === "string" ? requestedSyncMode : undefined,
+      };
       const config = getOAuthConfig(adapterFamily, connectionContext);
       if (!config) return reply.code(400).send({ error: "OAuth not supported for this connector" });
       if (!config.clientId || !config.clientSecret) {
@@ -714,6 +788,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
           return safeFailure(policy.reason);
         }
         const adapterFamily = policy?.adapterFamily ?? transaction.connectorId;
+        const syncFlags = await resolveTenantSyncFlags(db, transaction.tenantId);
 
         const [existing] = await db
           .select()
@@ -735,6 +810,8 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         const config = getOAuthConfig(adapterFamily, {
           config: live?.config,
           creds: existingCreds,
+          syncFlags,
+          providerPolicy: policy,
         });
         if (!config) return safeFailure("invalid_connector");
 
@@ -1084,6 +1161,10 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       const connection = await assertConnectionAccess(db, user, connectionId);
       if (!connection)
         return reply.code(404).send({ error: "Connection not found or access denied" });
+
+      // Revoke and expire active push notification registrations BEFORE wiping
+      // stored credentials so stale change feeds cannot linger upstream.
+      await expireConnectionNotificationRegistrations(db, connection);
 
       await db
         .update(integrationConnections)
@@ -1547,9 +1628,20 @@ export async function syncGoogleClassroom(
       fetchImpl as unknown as typeof fetch,
     );
 
+    const courseTeacherExternalIds = new Map<string, string[]>();
+    for (const enrollment of snapshot.enrollments) {
+      if (enrollment.role === "teacher") {
+        const list = courseTeacherExternalIds.get(enrollment.classSourcedId) ?? [];
+        if (!list.includes(enrollment.userSourcedId)) list.push(enrollment.userSourcedId);
+        courseTeacherExternalIds.set(enrollment.classSourcedId, list);
+      }
+    }
+    const teacherEmailsByExternalId = new Map<string, string>();
+
     // Classes → class roster mappings.
     for (const klass of snapshot.classes) {
       try {
+        const teacherExternalIds = courseTeacherExternalIds.get(klass.sourcedId) ?? [];
         await db
           .insert(integrationRosterMappings)
           .values({
@@ -1557,7 +1649,11 @@ export async function syncGoogleClassroom(
             externalId: klass.sourcedId,
             externalType: "class",
             aivoType: "class",
-            externalData: { name: klass.title, classCode: klass.classCode },
+            externalData: {
+              name: klass.title,
+              classCode: klass.classCode,
+              teacherExternalIds,
+            },
             lastSyncedAt: new Date(),
           })
           .onConflictDoNothing();
@@ -1571,6 +1667,9 @@ export async function syncGoogleClassroom(
     for (const user of snapshot.users) {
       try {
         const isTeacher = user.primaryRole === "teacher";
+        if (isTeacher && user.email) {
+          teacherEmailsByExternalId.set(user.sourcedId, user.email);
+        }
         await db
           .insert(integrationRosterMappings)
           .values({
@@ -1587,6 +1686,12 @@ export async function syncGoogleClassroom(
         result.failed++;
       }
     }
+
+    await syncClassroomCoTeachersForConnection(db, connection, {
+      courseTeacherExternalIds,
+      teacherEmailsByExternalId,
+      actorUserId: actor?.id ?? null,
+    });
 
     // Canonical import (ADDITIVE to the staging writes above): the snapshot
     // is already in scope, so project it onto the SIS import shape and hand

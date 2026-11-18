@@ -40,7 +40,7 @@ import {
   planningAssistantToolRuns,
   planningAssistantTurns,
 } from "@aivo/db";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { resolveFamilyTenantFlags } from "../lib/tenant-flags.js";
 import { authenticateRequest, isUuid } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
@@ -128,6 +128,7 @@ function toSessionRow(row: any): PlanningSessionRow {
 }
 
 function sessionWire(row: any, extra: Record<string, unknown> = {}) {
+  const snap = (row.contextSnapshot as Record<string, unknown>) ?? {};
   return {
     id: row.id,
     workflow: row.workflow,
@@ -138,6 +139,7 @@ function sessionWire(row: any, extra: Record<string, unknown> = {}) {
     curriculumVersionId: row.curriculumVersionId ?? null,
     holidayPlanId: row.holidayPlanId ?? null,
     lastModelServingMode: row.lastModelServingMode ?? null,
+    lastModelServing: (snap.lastModelServing as Record<string, unknown>) ?? null,
     lastErrorCode: row.lastErrorCode ?? null,
     expiresAt: row.expiresAt ? new Date(row.expiresAt).toISOString() : null,
     createdAt: new Date(row.createdAt).toISOString(),
@@ -145,10 +147,7 @@ function sessionWire(row: any, extra: Record<string, unknown> = {}) {
     // confirmed summary — and a link to the assessment/context editor when
     // incomplete — instead of the assistant improvising questions.
     educationContext:
-      ((row.contextSnapshot as Record<string, unknown>)?.educationContext as Record<
-        string,
-        unknown
-      >) ?? null,
+      (snap.educationContext as Record<string, unknown>) ?? null,
     ...extra,
   };
 }
@@ -157,25 +156,46 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
   const db = (app as any).db;
   const deps = { app, db, log: familyRouteLog.logger };
 
-  const flags = () =>
-    resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-
-  /** Server-side flag gate: platform master AND the workflow's own flag. */
-  function gate(
+  /**
+   * Server-side flag gate resolved AFTER authenticating the teacher or parent
+   * learner scope: platform master (`planningAssistant`) AND the workflow's
+   * own flag(s), all tenant-override and kill-switch aware.
+   */
+  async function gate(
     reply: FastifyReply,
     workflow: "teacher_syllabus" | "parent_holiday_learning",
-  ): boolean {
-    const f = flags();
-    const enabled =
-      f.planningAssistant &&
-      (workflow === "teacher_syllabus" ? f.syllabusAssistant : f.holidayLearningAssistant);
-    if (!enabled) {
+    tenantId: string | null | undefined,
+  ): Promise<boolean> {
+    const flags = await resolveFamilyTenantFlags(db, tenantId);
+    if (!flags.planningAssistant) {
       reply.code(409).send({
         error: "feature_disabled",
-        feature:
-          workflow === "teacher_syllabus" ? "syllabusAssistant" : "holidayLearningAssistant",
+        feature: "planningAssistant",
       });
       return false;
+    }
+    if (workflow === "teacher_syllabus" && !flags.syllabusAssistant) {
+      reply.code(409).send({
+        error: "feature_disabled",
+        feature: "syllabusAssistant",
+      });
+      return false;
+    }
+    if (workflow === "parent_holiday_learning") {
+      if (!flags.holidayPlans) {
+        reply.code(409).send({
+          error: "feature_disabled",
+          feature: "holidayPlans",
+        });
+        return false;
+      }
+      if (!flags.holidayLearningAssistant) {
+        reply.code(409).send({
+          error: "feature_disabled",
+          feature: "holidayLearningAssistant",
+        });
+        return false;
+      }
     }
     return true;
   }
@@ -198,7 +218,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return null;
     if (claims.role !== "PARENT") {
-      reply.code(403).send({ error: "Parent role required" });
+      reply.code(403).send({ error: "Parent role required", code: "parent_owner_required" });
       return null;
     }
     if (!isUuid(learnerId)) {
@@ -241,11 +261,13 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     return true;
   }
 
-  async function listVisibleTurns(sessionId: string) {
+  async function listVisibleTurns(sessionRow: any) {
+    const bySeq = ((sessionRow.contextSnapshot as Record<string, unknown>)?.turnServingBySeq ??
+      {}) as Record<string, Record<string, unknown>>;
     const turns = await db
       .select()
       .from(planningAssistantTurns)
-      .where(eq(planningAssistantTurns.sessionId, sessionId))
+      .where(eq(planningAssistantTurns.sessionId, sessionRow.id))
       .orderBy(planningAssistantTurns.seq);
     return turns.map((t: any) => ({
       seq: t.seq,
@@ -253,6 +275,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
       visibleContent: t.visibleContent,
       structuredAction: t.structuredAction,
       stateAfter: t.stateAfter,
+      serving: t.actorType === "assistant" ? (bySeq[String(t.seq)] ?? null) : null,
       createdAt: new Date(t.createdAt).toISOString(),
     }));
   }
@@ -300,6 +323,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         toolRuns: outcome.toolRuns,
         state: outcome.state,
         replayed: outcome.replayed,
+        servingMode: outcome.servingMode,
+        servingModel: outcome.servingModel,
+        servingReceiptId: outcome.servingReceiptId,
       },
       actor: { userId: sessionRowRaw.actorUserId, role: sessionRowRaw.actorRole },
     });
@@ -318,20 +344,55 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     return outcome;
   }
 
-  // Server-resolved availability (kill-switch aware) so native clients can
-  // hide entries exactly like the web's server-rendered gates — never a
-  // client guess, and nothing here leaks beyond flag state. Authenticated
-  // because surface availability is tenant-operational information.
+  // Server-resolved availability (kill-switch and tenant-override aware) so
+  // native/web clients hide entries honestly — never trusting client headers.
   app.get(
     "/api/family/planning-assistant/availability",
     { schema: assistantSchema("getPlanningAssistantAvailability", "GET /api/family/planning-assistant/availability") },
     async (request, reply) => {
       const claims = await authenticateRequest(request, reply);
       if (!claims) return;
-      const f = flags();
+      const query = (request.query ?? {}) as { learnerId?: unknown };
+      const rawLearnerId =
+        typeof query.learnerId === "string" && query.learnerId.trim()
+          ? query.learnerId.trim()
+          : null;
+
+      let parentTenantId: string | null | undefined = claims.tenantId;
+      if (rawLearnerId) {
+        if (!isUuid(rawLearnerId)) {
+          return reply.code(400).send({ error: "Invalid learner id" });
+        }
+        const [learner] = await db
+          .select()
+          .from(learners)
+          .where(eq(learners.id, rawLearnerId));
+        if (!learner || learner.parentId !== claims.sub) {
+          return reply.code(404).send({ error: "Learner not found" });
+        }
+        parentTenantId = learner.tenantId ?? claims.tenantId;
+      }
+
+      const teacherFlags = await resolveFamilyTenantFlags(db, claims.tenantId);
+      const parentFlags =
+        parentTenantId === claims.tenantId
+          ? teacherFlags
+          : await resolveFamilyTenantFlags(db, parentTenantId);
+
       return {
-        teacherWorkflow: Boolean(f.planningAssistant && f.syllabusAssistant),
-        parentWorkflow: Boolean(f.planningAssistant && f.holidayLearningAssistant),
+        teacherWorkflow: Boolean(
+          teacherFlags.planningAssistant && teacherFlags.syllabusAssistant,
+        ),
+        parentWorkflow: Boolean(
+          parentFlags.planningAssistant &&
+            parentFlags.holidayLearningAssistant &&
+            parentFlags.holidayPlans,
+        ),
+        // The reason code rides only on the learner-scoped form. The unscoped
+        // call keeps its two-key shape, which planning-assistant-ops pins.
+        ...(rawLearnerId && !parentFlags.planningAssistant
+          ? { feature: "planningAssistant" }
+          : {}),
       };
     },
   );
@@ -342,9 +403,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/teacher/curriculum/assistant/sessions",
     { schema: assistantSchema("createTeacherAssistantSession", "POST /api/teacher/curriculum/assistant/sessions", { body: passthroughObject }) },
     async (request, reply) => {
-      if (!gate(reply, "teacher_syllabus")) return;
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      if (!(await gate(reply, "teacher_syllabus", claims.tenantId))) return;
       const body = (request.body ?? {}) as {
         curriculumRequestId?: unknown;
         curriculumVersionId?: unknown;
@@ -440,9 +501,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/teacher/curriculum/assistant/sessions/:sessionId",
     { schema: assistantSchema("getTeacherAssistantSession", "GET /api/teacher/curriculum/assistant/sessions/:sessionId") },
     async (request, reply) => {
-      if (!gate(reply, "teacher_syllabus")) return;
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      if (!(await gate(reply, "teacher_syllabus", claims.tenantId))) return;
       const { sessionId } = request.params as { sessionId: string };
       const session = await loadOwnSession(sessionId, claims.sub, "teacher_syllabus");
       if (!session) return reply.code(404).send({ error: "Session not found" });
@@ -473,12 +534,17 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         if (!(run.toolName in workbench)) workbench[run.toolName] = run.redactedOutput;
       }
       return sessionWire(session, {
-        turns: await listVisibleTurns(session.id),
+        turns: await listVisibleTurns(session),
         proposals: proposals.map((p: any) => ({
           id: p.id,
           proposalType: p.proposalType,
           status: p.status,
           diff: p.diff,
+          serving:
+            ((p.validation as Record<string, unknown> | null)?.serving as Record<
+              string,
+              unknown
+            >) ?? null,
           createdAt: new Date(p.createdAt).toISOString(),
         })),
         workbench,
@@ -492,9 +558,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/teacher/curriculum/assistant/sessions/:sessionId/source",
     { schema: assistantSchema("getTeacherAssistantSource", "GET /api/teacher/curriculum/assistant/sessions/:sessionId/source") },
     async (request, reply) => {
-      if (!gate(reply, "teacher_syllabus")) return;
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      if (!(await gate(reply, "teacher_syllabus", claims.tenantId))) return;
       const { sessionId } = request.params as { sessionId: string };
       const session = await loadOwnSession(sessionId, claims.sub, "teacher_syllabus");
       if (!session) return reply.code(404).send({ error: "Session not found" });
@@ -532,9 +598,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/teacher/curriculum/assistant/sessions/:sessionId/turns",
     { schema: assistantSchema("teacherAssistantTurn", "POST /api/teacher/curriculum/assistant/sessions/:sessionId/turns", { body: passthroughObject }) },
     async (request, reply) => {
-      if (!gate(reply, "teacher_syllabus")) return;
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      if (!(await gate(reply, "teacher_syllabus", claims.tenantId))) return;
       const { sessionId } = request.params as { sessionId: string };
       const session = await loadOwnSession(sessionId, claims.sub, "teacher_syllabus");
       if (!session) return reply.code(404).send({ error: "Session not found" });
@@ -549,9 +615,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/teacher/curriculum/assistant/sessions/:sessionId/source",
     { schema: assistantSchema("teacherAssistantSource", "POST /api/teacher/curriculum/assistant/sessions/:sessionId/source", { body: passthroughObject }) },
     async (request, reply) => {
-      if (!gate(reply, "teacher_syllabus")) return;
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      if (!(await gate(reply, "teacher_syllabus", claims.tenantId))) return;
       const { sessionId } = request.params as { sessionId: string };
       const session = await loadOwnSession(sessionId, claims.sub, "teacher_syllabus");
       if (!session) return reply.code(404).send({ error: "Session not found" });
@@ -593,9 +659,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/teacher/curriculum/assistant/sessions/:sessionId/proposals/:proposalId/apply",
     { schema: assistantSchema("teacherAssistantApplyProposal", "POST /api/teacher/curriculum/assistant/sessions/:sessionId/proposals/:proposalId/apply", { body: passthroughObject }) },
     async (request, reply) => {
-      if (!gate(reply, "teacher_syllabus")) return;
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      if (!(await gate(reply, "teacher_syllabus", claims.tenantId))) return;
       const { sessionId, proposalId } = request.params as {
         sessionId: string;
         proposalId: string;
@@ -706,9 +772,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/teacher/curriculum/assistant/sessions/:sessionId/cancel",
     { schema: assistantSchema("teacherAssistantCancel", "POST /api/teacher/curriculum/assistant/sessions/:sessionId/cancel") },
     async (request, reply) => {
-      if (!gate(reply, "teacher_syllabus")) return;
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
+      if (!(await gate(reply, "teacher_syllabus", claims.tenantId))) return;
       const { sessionId } = request.params as { sessionId: string };
       const session = await loadOwnSession(sessionId, claims.sub, "teacher_syllabus");
       if (!session) return reply.code(404).send({ error: "Session not found" });
@@ -737,10 +803,12 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/family/learners/:learnerId/holiday-assistant/sessions",
     { schema: assistantSchema("createParentAssistantSession", "POST /api/family/learners/:learnerId/holiday-assistant/sessions", { body: passthroughObject }) },
     async (request, reply) => {
-      if (!gate(reply, "parent_holiday_learning")) return;
       const { learnerId } = request.params as { learnerId: string };
       const ctx = await requireParentOfLearner(request, reply, learnerId);
       if (!ctx) return;
+      if (!(await gate(reply, "parent_holiday_learning", ctx.learner.tenantId ?? ctx.claims.tenantId))) {
+        return;
+      }
       const body = (request.body ?? {}) as { locale?: unknown };
       // Pin an existing live plan so the assistant revises rather than
       // duplicating.
@@ -804,13 +872,15 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId",
     { schema: assistantSchema("getParentAssistantSession", "GET /api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId") },
     async (request, reply) => {
-      if (!gate(reply, "parent_holiday_learning")) return;
       const { learnerId, sessionId } = request.params as {
         learnerId: string;
         sessionId: string;
       };
       const ctx = await requireParentOfLearner(request, reply, learnerId);
       if (!ctx) return;
+      if (!(await gate(reply, "parent_holiday_learning", ctx.learner.tenantId ?? ctx.claims.tenantId))) {
+        return;
+      }
       const session = await loadOwnSession(sessionId, ctx.claims.sub, "parent_holiday_learning");
       if (!session || session.learnerId !== learnerId) {
         return reply.code(404).send({ error: "Session not found" });
@@ -821,12 +891,17 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         .where(eq(planningAssistantProposals.sessionId, session.id))
         .orderBy(desc(planningAssistantProposals.createdAt));
       return sessionWire(session, {
-        turns: await listVisibleTurns(session.id),
+        turns: await listVisibleTurns(session),
         proposals: proposals.map((p: any) => ({
           id: p.id,
           proposalType: p.proposalType,
           status: p.status,
           diff: p.diff,
+          serving:
+            ((p.validation as Record<string, unknown> | null)?.serving as Record<
+              string,
+              unknown
+            >) ?? null,
           createdAt: new Date(p.createdAt).toISOString(),
         })),
       });
@@ -837,13 +912,15 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId/turns",
     { schema: assistantSchema("parentAssistantTurn", "POST /api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId/turns", { body: passthroughObject }) },
     async (request, reply) => {
-      if (!gate(reply, "parent_holiday_learning")) return;
       const { learnerId, sessionId } = request.params as {
         learnerId: string;
         sessionId: string;
       };
       const ctx = await requireParentOfLearner(request, reply, learnerId);
       if (!ctx) return;
+      if (!(await gate(reply, "parent_holiday_learning", ctx.learner.tenantId ?? ctx.claims.tenantId))) {
+        return;
+      }
       const session = await loadOwnSession(sessionId, ctx.claims.sub, "parent_holiday_learning");
       if (!session || session.learnerId !== learnerId) {
         return reply.code(404).send({ error: "Session not found" });
@@ -857,7 +934,6 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId/proposals/:proposalId/apply",
     { schema: assistantSchema("parentAssistantApplyProposal", "POST /api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId/proposals/:proposalId/apply", { body: passthroughObject }) },
     async (request, reply) => {
-      if (!gate(reply, "parent_holiday_learning")) return;
       const { learnerId, sessionId, proposalId } = request.params as {
         learnerId: string;
         sessionId: string;
@@ -865,6 +941,9 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
       };
       const ctx = await requireParentOfLearner(request, reply, learnerId);
       if (!ctx) return;
+      if (!(await gate(reply, "parent_holiday_learning", ctx.learner.tenantId ?? ctx.claims.tenantId))) {
+        return;
+      }
       const session = await loadOwnSession(sessionId, ctx.claims.sub, "parent_holiday_learning");
       if (!session || session.learnerId !== learnerId) {
         return reply.code(404).send({ error: "Session not found" });
@@ -928,18 +1007,25 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
               ? "remove_optional_holiday_plan_item"
               : kind === "rest_day"
                 ? "add_rest_day"
-                : null;
+                : kind === "reduce_minutes"
+                  ? "reduce_holiday_plan_minutes"
+                  : null;
         if (!toolName) {
           results.push({ kind, error: "unsupported_change" });
           continue;
         }
         const tool = getTool(toolName)!;
+        const reduceArgs: Record<string, unknown> = { minutes: change.minutes };
+        if (change.itemId !== undefined) reduceArgs.itemId = change.itemId;
+        if (change.date !== undefined) reduceArgs.date = change.date;
         const args =
           kind === "move"
             ? { itemId: change.itemId, toDate: change.toDate }
             : kind === "remove_optional"
               ? { itemId: change.itemId }
-              : { date: change.date };
+              : kind === "rest_day"
+                ? { date: change.date }
+                : reduceArgs;
         const validated = tool.validateArgs(args as Record<string, unknown>);
         if (!validated.ok) {
           results.push({ kind, error: validated.error });
@@ -958,13 +1044,17 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
 
       const failed = results.filter((r) => r.error);
       const proposalHash = digestOf(proposal.payload);
+      const priorValidation =
+        proposal.validation && typeof proposal.validation === "object"
+          ? (proposal.validation as Record<string, unknown>)
+          : {};
       await db
         .update(planningAssistantProposals)
         .set({
           status: failed.length === changes.length ? "REJECTED" : "APPLIED",
           appliedAt: new Date(),
           appliedBy: ctx.claims.sub,
-          validation: { results },
+          validation: { ...priorValidation, results },
           updatedAt: new Date(),
         })
         .where(eq(planningAssistantProposals.id, proposalId));
@@ -1004,13 +1094,15 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     "/api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId/cancel",
     { schema: assistantSchema("parentAssistantCancel", "POST /api/family/learners/:learnerId/holiday-assistant/sessions/:sessionId/cancel") },
     async (request, reply) => {
-      if (!gate(reply, "parent_holiday_learning")) return;
       const { learnerId, sessionId } = request.params as {
         learnerId: string;
         sessionId: string;
       };
       const ctx = await requireParentOfLearner(request, reply, learnerId);
       if (!ctx) return;
+      if (!(await gate(reply, "parent_holiday_learning", ctx.learner.tenantId ?? ctx.claims.tenantId))) {
+        return;
+      }
       const session = await loadOwnSession(sessionId, ctx.claims.sub, "parent_holiday_learning");
       if (!session || session.learnerId !== learnerId) {
         return reply.code(404).send({ error: "Session not found" });

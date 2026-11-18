@@ -276,3 +276,232 @@ test("A20 HOLD (pre-existing): a learner named on a teacher assignment is not er
     await (db as any).$client?.end?.();
   }
 });
+
+test("A20 speech_eval_attempts, session_unique explainer assets/renditions, and quarantine project media lifecycle", { skip }, async () => {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const {
+    explainerMediaKey,
+    localExplainerMediaStorage,
+    setExplainerMediaStorageForTests,
+  } = await import("../src/services/explainer-media-storage.js");
+
+  const tempExplainerDir = mkdtempSync(join(tmpdir(), "a20-explainer-media-"));
+  const explainerStorage = localExplainerMediaStorage(tempExplainerDir);
+  setExplainerMediaStorageForTests(explainerStorage);
+
+  const db = s.createDb(process.env.DATABASE_URL!);
+  try {
+    const f = await seedLearnerWithEverything(db);
+
+    // 1) speech_eval_attempts (one tenant-scoped, one legacy null-tenant row) with secret audioRef locators
+    const secretAudioRef1 = `s3://speech-private/${f.tenant.id}/clip-${randomUUID()}.webm`;
+    const secretAudioRef2 = `s3://speech-private/null-tenant/clip-${randomUUID()}.webm`;
+    await db.insert(s.speechEvalAttempts).values([
+      {
+        tenantId: f.tenant.id,
+        learnerId: f.learner.id,
+        sessionId: randomUUID(),
+        stepId: "sp-1",
+        targetLang: "en",
+        attemptKey: `att-1-${randomUUID()}`,
+        audioRef: secretAudioRef1,
+        status: "accepted",
+        evidence: { participation: true, semantic: { match: true, confidence: 0.92 }, articulation: null },
+        transcript: "the cell has a wall",
+        provider: "whisper-v3",
+        modelVersion: "2026.10",
+      },
+      {
+        tenantId: null,
+        learnerId: f.learner.id,
+        sessionId: randomUUID(),
+        stepId: "sp-2",
+        targetLang: "es",
+        attemptKey: `att-2-${randomUUID()}`,
+        audioRef: secretAudioRef2,
+        status: "uncertain",
+        evidence: { participation: true, semantic: null, articulation: null },
+        transcript: "la celula",
+        provider: "whisper-v3",
+        modelVersion: "2026.10",
+      },
+    ]);
+
+    // 2) pending_scan learner_project_media row whose bytes live in quarantine/
+    const [project] = await db.select().from(s.learnerProjects).where(eq(s.learnerProjects.learnerId, f.learner.id)).limit(1);
+    const pendingPrimaryKey = `projects/${f.tenant.id}/${randomUUID()}`;
+    const expectedQuarantineKey = `quarantine/${pendingPrimaryKey}`;
+    await db.insert(s.learnerProjectMedia).values({
+      tenantId: f.tenant.id,
+      learnerId: f.learner.id,
+      projectId: project.id,
+      kind: "photo",
+      declaredMime: "image/png",
+      declaredBytes: 32,
+      sha256: HEX("e"),
+      storageKey: pendingPrimaryKey,
+      status: "pending_validation",
+      byteSize: 32,
+      uploadKey: "u-pending-quarantine",
+      uploadedByUserId: f.child.id,
+    });
+
+    // 3) One session_unique explainer asset + rendition AND one shared profile_cell explainer asset + rendition
+    const [suSession] = await db
+      .insert(s.lessonSessions)
+      .values({ tenantId: f.tenant.id, learnerId: f.learner.id, tutorSku: "nova", subject: "math", status: "IN_PROGRESS" } as any)
+      .returning();
+    const [pcSession] = await db
+      .insert(s.lessonSessions)
+      .values({ tenantId: f.tenant.id, learnerId: f.learner.id, tutorSku: "sage", subject: "reading", status: "IN_PROGRESS" } as any)
+      .returning();
+
+    const [suAsset] = await db
+      .insert(s.lessonExplainerAssets)
+      .values({
+        lessonContentHash: `sha256:${RANDOM_HEX()}`,
+        profileFingerprint: RANDOM_HEX(),
+        cacheKey: RANDOM_HEX(),
+        lessonTemplateId: "nova.test.v1",
+        lessonVersion: 1,
+        tutorSlug: "nova",
+        skillCode: "1.OA.A.1",
+        locale: "en",
+        generationStrategy: "session_unique",
+        status: "active",
+        storyboard: { scenes: [] },
+        durationMs: 30_000,
+        source: "deterministic",
+        composerVersion: "v1",
+      })
+      .returning();
+    const [suJob] = await db
+      .insert(s.lessonExplainerRenderJobs)
+      .values({
+        assetId: suAsset.id,
+        renditionSet: "v1",
+        rendererVersion: "r1",
+        idempotencyKey: RANDOM_HEX(),
+        status: "ready",
+      })
+      .returning();
+    const suKey = explainerMediaKey(suAsset.id, suJob.id, "mp4");
+    await explainerStorage.put(suKey, Buffer.from("session-unique-video-bytes"), "video/mp4");
+    await db.insert(s.lessonExplainerRenditions).values({
+      jobId: suJob.id,
+      assetId: suAsset.id,
+      kind: "mp4",
+      storageKey: suKey,
+      contentType: "video/mp4",
+      bytes: 26,
+      checksum: `sha256:${HEX("1")}`,
+      language: "en",
+      status: "active",
+    });
+    await db.insert(s.lessonSessionExplainers).values({
+      lessonSessionId: suSession.id,
+      tenantId: f.tenant.id,
+      assetId: suAsset.id,
+      lessonContentHash: suAsset.lessonContentHash,
+      playbackState: "completed",
+    });
+
+    const [pcAsset] = await db
+      .insert(s.lessonExplainerAssets)
+      .values({
+        lessonContentHash: `sha256:${RANDOM_HEX()}`,
+        profileFingerprint: RANDOM_HEX(),
+        cacheKey: RANDOM_HEX(),
+        lessonTemplateId: "sage.test.v1",
+        lessonVersion: 1,
+        tutorSlug: "sage",
+        skillCode: "RL.1.1",
+        locale: "en",
+        generationStrategy: "profile_cell",
+        status: "active",
+        storyboard: { scenes: [] },
+        durationMs: 30_000,
+        source: "deterministic",
+        composerVersion: "v1",
+      })
+      .returning();
+    const [pcJob] = await db
+      .insert(s.lessonExplainerRenderJobs)
+      .values({
+        assetId: pcAsset.id,
+        renditionSet: "v1",
+        rendererVersion: "r1",
+        idempotencyKey: RANDOM_HEX(),
+        status: "ready",
+      })
+      .returning();
+    const pcKey = explainerMediaKey(pcAsset.id, pcJob.id, "mp4");
+    await explainerStorage.put(pcKey, Buffer.from("shared-profile-cell-video-bytes"), "video/mp4");
+    await db.insert(s.lessonExplainerRenditions).values({
+      jobId: pcJob.id,
+      assetId: pcAsset.id,
+      kind: "mp4",
+      storageKey: pcKey,
+      contentType: "video/mp4",
+      bytes: 31,
+      checksum: `sha256:${HEX("2")}`,
+      language: "en",
+      status: "active",
+    });
+    await db.insert(s.lessonSessionExplainers).values({
+      lessonSessionId: pcSession.id,
+      tenantId: f.tenant.id,
+      assetId: pcAsset.id,
+      lessonContentHash: pcAsset.lessonContentHash,
+      playbackState: "completed",
+    });
+
+    // Export check: speech_eval_attempts exported without audioRef!
+    const exported = await learningData(db, { subjectId: f.learner.id, tenantId: f.tenant.id });
+    assert.equal(exported.counts.speech_eval_attempts, 2, "both speech_eval_attempts rows exported");
+    const exportedJson = JSON.stringify(exported.bundle);
+    assert.equal(exportedJson.includes("audioRef"), false, "audioRef field omitted from export");
+    assert.equal(exportedJson.includes(secretAudioRef1), false, "audioRef value 1 omitted from export");
+    assert.equal(exportedJson.includes(secretAudioRef2), false, "audioRef value 2 omitted from export");
+    assert.equal(exportedJson.includes("the cell has a wall"), true, "speech transcript included in export");
+
+    // Erase check
+    const erased = await learningData(db, { subjectId: f.learner.id, tenantId: f.tenant.id }, true);
+    assert.equal(erased.counts.speech_eval_attempts, 2);
+    assert.equal(erased.counts.session_unique_explainer_assets_erased, 1);
+    assert.equal(erased.counts.session_unique_explainer_renditions_purged, 1);
+    // 1 ready media (1 key) + 1 pending_scan media (primary + quarantine = 2 keys) = 3 queued tasks
+    assert.equal(erased.counts.learner_media_deletion_queued, 3);
+
+    // speech_eval_attempts rows gone
+    assert.equal(
+      (await db.select().from(s.speechEvalAttempts).where(eq(s.speechEvalAttempts.learnerId, f.learner.id))).length,
+      0,
+    );
+
+    // Quarantine deletion task queued alongside primary key
+    const [qTask] = await db
+      .select()
+      .from(s.learnerMediaDeletionTasks)
+      .where(eq(s.learnerMediaDeletionTasks.storageKey, expectedQuarantineKey));
+    assert.equal(qTask?.status, "pending");
+    assert.equal(qTask?.reason, "erasure");
+
+    // session_unique asset + rendition + backing bytes GONE
+    assert.equal((await db.select().from(s.lessonExplainerAssets).where(eq(s.lessonExplainerAssets.id, suAsset.id))).length, 0);
+    assert.equal((await db.select().from(s.lessonExplainerRenditions).where(eq(s.lessonExplainerRenditions.assetId, suAsset.id))).length, 0);
+    assert.equal(await explainerStorage.size(suKey), null, "session_unique backing media bytes deleted");
+
+    // shared profile_cell asset + rendition + backing bytes SURVIVED untouched
+    assert.equal((await db.select().from(s.lessonExplainerAssets).where(eq(s.lessonExplainerAssets.id, pcAsset.id))).length, 1);
+    assert.equal((await db.select().from(s.lessonExplainerRenditions).where(eq(s.lessonExplainerRenditions.assetId, pcAsset.id))).length, 1);
+    assert.equal(await explainerStorage.size(pcKey), 31, "shared profile_cell backing media bytes preserved");
+  } finally {
+    setExplainerMediaStorageForTests(null);
+    rmSync(tempExplainerDir, { recursive: true, force: true });
+    await (db as any).$client?.end?.();
+  }
+});
+

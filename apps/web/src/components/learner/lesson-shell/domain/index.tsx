@@ -23,6 +23,7 @@ import {
   type TaskBinding,
   type TaskSupportResumeState,
 } from "@aivo/lesson-shell/client";
+import type { SpatialScene, WorkspaceDraft } from "@aivo/stage-runtime/learner";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./comprehension";
@@ -60,6 +61,8 @@ export interface DomainTaskCtx {
   task?: TaskSupportCtx;
   /** Reduced-motion rendering (switch/keyboard always work). */
   reducedMotion?: boolean;
+  /** Uncommitted Learner Stage V1 draft carried over when stageEnabled flips mid-step. */
+  preservedStageDraft?: WorkspaceDraft | null;
 }
 
 function DomainVariantFrame({
@@ -283,6 +286,94 @@ function RatioTableSurface(ctx: DomainTaskCtx) {
   );
 }
 
+function LearnerSpatialFallbackSurface(ctx: DomainTaskCtx) {
+  const t = useTranslations("domain");
+  const tCanvas = useTranslations("learnerStageCanvas");
+  const contextVariant = useDomainVariant(ctx);
+  const variant = ctx.variant ?? contextVariant;
+  const payload = ctx.step.domainTask?.payload as { scene?: SpatialScene; prompt?: string } | undefined;
+  const scene = payload?.scene;
+  const surfaceId = `${ctx.step.id}:spatial`;
+  const initialSpatialDraft =
+    ctx.preservedStageDraft?.kind === "spatial" && ctx.preservedStageDraft.surfaceId === surfaceId
+      ? ctx.preservedStageDraft
+      : null;
+  const [operations, setOperations] = React.useState(() =>
+    initialSpatialDraft ? [...initialSpatialDraft.operations] : [],
+  );
+  const [answerText, setAnswerText] = React.useState(() => initialSpatialDraft?.answerText ?? "");
+
+  React.useEffect(() => {
+    if (!initialSpatialDraft) return;
+    setOperations((prev) => (prev.length > 0 ? prev : [...initialSpatialDraft.operations]));
+    if (initialSpatialDraft.answerText) {
+      setAnswerText((prev) => prev || initialSpatialDraft.answerText || "");
+    }
+  }, [initialSpatialDraft]);
+
+  const objectLabels = new Map<string, string>((scene?.objects ?? []).map((obj) => [obj.id, obj.label]));
+  const targetLabels = new Map<string, string>((scene?.targets ?? []).map((tgt) => [tgt.id, tgt.label]));
+
+  return (
+    <DomainFrame
+      variant={variant}
+      title={scene?.name ?? payload?.prompt ?? ctx.step.prompt ?? t("genericFallback")}
+      prompt={scene?.description ?? payload?.prompt ?? ctx.step.prompt}
+      testId="learner-spatial-fallback"
+    >
+      {operations.some((op) => op.kind === "place") ? (
+        <ul data-testid="spatial-fallback-placements" style={{ listStyle: "none", padding: 0, margin: "0 0 var(--space-2) 0" }}>
+          {operations.map((op, index) =>
+            op.kind === "place" ? (
+              <li key={op.operationId ?? `${op.objectId}-${op.targetId}-${index}`}>
+                {tCanvas("placed", {
+                  object: objectLabels.get(op.objectId) ?? op.objectId,
+                  target: targetLabels.get(op.targetId) ?? op.targetId,
+                })}
+              </li>
+            ) : null,
+          )}
+        </ul>
+      ) : null}
+      <DomainTextField
+        register={variant.register}
+        label={tCanvas("answer")}
+        type="text"
+        testId="spatial-fallback-answer"
+        value={answerText}
+        onChange={setAnswerText}
+      />
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
+        {operations.length > 0 ? (
+          <button
+            type="button"
+            style={{ ...targetStyle(variant.register), ...controlStyle }}
+            onClick={() => setOperations((prev) => prev.slice(0, -1))}
+          >
+            {tCanvas("undo")}
+          </button>
+        ) : null}
+        <button
+          type="button"
+          data-register-target={variant.register}
+          style={{ ...targetStyle(variant.register), ...controlStyle }}
+          disabled={operations.length === 0 && !answerText.trim()}
+          onClick={() =>
+            ctx.onRespond({
+              version: 1,
+              surfaceId,
+              operations,
+              ...(answerText.trim() ? { answerText: answerText.trim() } : {}),
+            })
+          }
+        >
+          {t("check")}
+        </button>
+      </div>
+    </DomainFrame>
+  );
+}
+
 import {
   SageSurface, EchoCommSurface, PixelCodeSurface, MuseProcessSurface,
   SparkPoeSurface, ChronoSequenceSurface, ChronoSourceSurface, AtlasMapSurface,
@@ -291,6 +382,7 @@ import {
 } from "./surfaces";
 
 export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType<DomainTaskCtx>>> = {
+  "learner-spatial@v1": LearnerSpatialFallbackSurface,
   "LING-L@v1": LinguaSurface,
   "LING-R@v1": LinguaSurface,
   "LING-S@v1": LinguaSurface,

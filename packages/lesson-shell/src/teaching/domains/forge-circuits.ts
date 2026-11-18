@@ -223,7 +223,16 @@ const rcCharge: ForgeFocus<RC> = {
   hints: r => [`Time constant = R × C = ${r.kOhms * 1000} Ω × ${fmt(r.microfarads / 1e6)} F.`, "After one time constant it is about 63% charged."],
   right: r => `τ = ${fmt(tau(r))} s, and 63% of ${r.supply} V is about ${fmt(at1(r))} V.`,
   beats: r => [{ caption: `R × C = ${fmt(tau(r))} s for this ${r.circuit}.`, step: 3 }, { caption: "The voltage rises fast at first, then slower as the capacitor fills.", step: 3 }, { caption: `At ${fmt(tau(r))} s it reaches about ${fmt(at1(r))} V.`, why: "Charging current falls as the capacitor's voltage gets closer to the supply.", step: 0 }],
-  claim: { type: "full_after_two", holds: () => false, make: r => ({ params: {}, prompt: `Someone says: “The capacitor is full after two time constants, ${fmt(tau(r) * 2)} s.” Is that right?`, yes: `No. After two time constants it is about 86%, ${fmt(Math.round(r.supply * (1 - Math.exp(-2)) * 10) / 10)} V; it keeps creeping up.`, no: `Right. It is at about 86% then; nearly full takes about five time constants.` }) },
+  claim: {
+    type: "full_after_two",
+    holds: () => false,
+    make: r => ({
+      params: {},
+      prompt: `Someone says: “The capacitor is full after two time constants, ${fmt(tau(r) * 2)} s.” Is that right?`,
+      yes: `No. After two time constants it is about 86%, ${fmt(Math.round(r.supply * (1 - Math.exp(-2)) * 10) / 10)} V; it keeps creeping up.`,
+      no: `Right. It is at about 86% then; nearly full takes about five time constants.`,
+    }),
+  },
   reteach: r => [{ caption: `Each time constant closes about 63% of the gap that is left: ${fmt(at1(r))} V after one, ${fmt(Math.round(r.supply * (1 - Math.exp(-2)) * 10) / 10)} V after two.`, why: "The gap shrinks by the same fraction each step.", step: 0 }],
 };
 

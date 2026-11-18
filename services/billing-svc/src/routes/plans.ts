@@ -76,7 +76,10 @@ import {
   SUBSCRIPTION_ACTIVE_CODE,
 } from "../lib/free-activation.js";
 import { loadLearnerEffectivePlan, loadLearnerRow } from "../lib/learner-assignments.js";
-import { resolveHouseholdPolicy } from "../lib/household-billing.js";
+import {
+  resolveEffectiveHouseholdPolicyForViewer,
+  resolveHouseholdPolicy,
+} from "../lib/household-billing.js";
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import { createLogger } from "@aivo/observability";
@@ -349,14 +352,26 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
   // return the JSON shape without auth. Plan IDs, prices, and features
   // are defined here in code; the Stripe Price IDs they map to live in
   // env vars (see lib/stripe.ts).
-  app.get("/api/billing/plans", { schema: listPlansSchema }, async () => {
+  app.get("/api/billing/plans", { schema: listPlansSchema }, async (request) => {
     // The household additional-learner discount ladder ships as SERVED
     // configuration so no frontend, email, or mobile client ever embeds the
     // percentages. Preview-only for clients: real positions/prices are
     // always computed server-side (price-preview + household summary).
-    // Resolved through the SAME rollout flag actual pricing honors — the
-    // pricing page must never advertise a ladder checkout won't grant.
-    const householdPolicy = resolveHouseholdPolicy();
+    // Resolved through the SAME rollout/cohort/tenant policy actual pricing
+    // honors — the pricing page must never advertise a ladder checkout won't grant.
+    let householdPolicy = resolveHouseholdPolicy();
+    const auth = request.headers.authorization;
+    if (auth?.startsWith("Bearer ")) {
+      try {
+        const viewer = await verifyJWT(auth.slice(7));
+        householdPolicy = await resolveEffectiveHouseholdPolicyForViewer(db, {
+          tenantId: viewer.tenantId ?? null,
+          accountOwnerId: viewer.sub ?? null,
+        });
+      } catch {
+        /* public endpoint: invalid/expired bearer falls back to fleet policy */
+      }
+    }
     return {
       // P12: annualCheckoutAvailable is read per request from the env, so
       // setting STRIPE_PRICE_<PLAN>_ANNUAL turns the annual option on with

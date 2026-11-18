@@ -445,7 +445,11 @@ jobs:
           SCAN_LOG="$RUNNER_TEMP/trivy-scan-${COMPONENT}.log"
           for attempt in 1 2 3; do
             rc=0
-            trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            # --timeout: Trivy's default is 5m, and run 1025 lost curriculum-svc
+            # to it ("semaphore acquire: context deadline exceeded" while
+            # analysing a layer, 5m10s into the scan). 15m leaves the scan
+            # itself unchanged: same scanners, same severity, same exit code.
+            trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 --timeout 15m \
               --format sarif --output "trivy-${COMPONENT}.sarif" "${IMAGE_REF}" 2>&1 | tee "$SCAN_LOG" || rc=$?
             if [ "$rc" -eq 0 ]; then
               exit 0

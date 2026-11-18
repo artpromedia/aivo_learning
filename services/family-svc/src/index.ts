@@ -40,6 +40,7 @@ import { registerTaskRequestRoutes } from "./routes/task-requests.js";
 import { registerCareSupportEvidenceRoutes } from "./routes/care-support-evidence.js";
 import { registerSuggestionRoutes } from "./routes/suggestions.js";
 import { registerSpeechBuddyConsentRoutes } from "./routes/speech-buddy-consent.js";
+import { registerSpeechCaptureConsentRoutes } from "./routes/speech-capture-consents.js";
 import { registerTutorConsentRoutes } from "./routes/tutor-consent.js";
 import { registerWhatsWorkingRoutes } from "./routes/whats-working.js";
 import { registerInterestRoutes } from "./routes/interests.js";
@@ -145,6 +146,7 @@ export async function buildApp() {
   await registerCareSupportEvidenceRoutes(app);
   await registerSuggestionRoutes(app);
   await registerSpeechBuddyConsentRoutes(app);
+  await registerSpeechCaptureConsentRoutes(app);
   // Internal (x-internal-key) per-tutor consent verify — tutor-svc's
   // verifyTutorConsent gate, answered from the canonical consent ledger.
   await registerTutorConsentRoutes(app);

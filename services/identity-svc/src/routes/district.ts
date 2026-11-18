@@ -279,6 +279,11 @@ export const PLATFORM_GOVERNED_OVERRIDE_KEYS = [
   "classroomSyncFocus",
   "classroomSyncNotifications",
   "classroomSyncCalendars",
+  "lti13",
+  "districtReadinessCenter",
+  "teacherWillTeachPreview",
+  "iepCanonicalCutover",
+  "householdDiscountPolicy",
 ] as const;
 
 // Retired override keys (whole-learner district policy, design §6): the old

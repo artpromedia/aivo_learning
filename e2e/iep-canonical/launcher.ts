@@ -61,6 +61,7 @@ function requiredEnv(name: string): string {
 const DATABASE_URL = requiredEnv("DATABASE_URL");
 const SIDECAR_PORT = Number(requiredEnv("E2E_IEP_SIDECAR_PORT"));
 const IEP_SVC_PORT = Number(requiredEnv("E2E_IEP_SVC_PORT"));
+const IDENTITY_SVC_PORT = Number(requiredEnv("E2E_IDENTITY_SVC_PORT"));
 const JWT_KEY_DIR = requiredEnv("JWT_KEY_DIR");
 const INTERNAL_SERVICE_TOKEN = process.env.E2E_IEP_INTERNAL_SERVICE_TOKEN || "e2e-iep-canonical-internal-token";
 const INTERNAL_AI_TOKEN = process.env.E2E_IEP_INTERNAL_AI_TOKEN || "e2e-iep-canonical-internal-ai-token";
@@ -75,11 +76,18 @@ process.on("unhandledRejection", (err) => {
 });
 
 async function main() {
-  // Shared JWT keys BEFORE anything (this process's signJWT AND the spawned
-  // iep-svc's verifyJWT) loads @aivo/security.
+  // Shared JWT keys BEFORE anything (this process's signJWT, in-process
+  // identity-svc's @aivo/security dist import, AND the spawned iep-svc's
+  // verifyJWT) loads @aivo/security.
+  process.env.INTERNAL_SERVICE_TOKEN = INTERNAL_SERVICE_TOKEN;
   const security = await import(pathToFileURL(path.join(repoRoot, "packages/security/src/index.ts")).href);
   await security.initKeys();
+  const distSecurity = await import(pathToFileURL(path.join(repoRoot, "packages/security/dist/index.js")).href);
+  await distSecurity.initKeys();
   console.log("[iep-canonical launcher] JWT keypair ready in", JWT_KEY_DIR);
+
+  const featureFlags = await import(pathToFileURL(path.join(repoRoot, "packages/feature-flags/src/index.ts")).href);
+  const cutoverKillEnvKey: string = featureFlags.killSwitchEnvVar("iepCanonicalCutover");
 
   // A dedicated db connection for the sidecar's /sql, /drain-outbox and
   // /replay-dead-letter endpoints — separate from whatever connection the
@@ -95,6 +103,17 @@ async function main() {
     pathToFileURL(path.join(repoRoot, "services/iep-svc/src/realtime/bus.ts")).href
   );
   const eventsMod = await import(pathToFileURL(path.join(repoRoot, "packages/events/src/index.ts")).href);
+
+  // ---- boot REAL identity-svc (cutover flag PATCH gate + legacy 410 writer) --
+  const { buildApp: buildIdentityApp } = await import(
+    pathToFileURL(path.join(repoRoot, "services/identity-svc/src/index.ts")).href
+  );
+  const iepCutoverMod = await import(
+    pathToFileURL(path.join(repoRoot, "services/identity-svc/src/lib/iep-cutover.ts")).href
+  );
+  const identityApp = await buildIdentityApp();
+  await identityApp.listen({ port: IDENTITY_SVC_PORT, host: "127.0.0.1" });
+  console.log(`[iep-canonical launcher] identity-svc listening on ${IDENTITY_SVC_PORT}`);
 
   // ---- spawn the REAL iep-svc OS process ------------------------------------
   const distIndex = path.join(repoRoot, "services/iep-svc/dist/index.js");
@@ -112,42 +131,67 @@ async function main() {
   };
   delete svcEnv.NATS_URL; // in-process bus fallback — see dead-letter scenario doc comment
   const logs: string[] = [];
-  const svcChild: ChildProcess = spawn("node", [distIndex], {
-    env: svcEnv,
-    cwd: path.join(repoRoot, "services/iep-svc"),
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  svcChild.stdout!.on("data", (d) => logs.push(String(d)));
-  svcChild.stderr!.on("data", (d) => logs.push(String(d)));
-  let svcExited = false;
-  svcChild.on("exit", (code) => {
-    svcExited = true;
-    console.log(`[iep-canonical launcher] iep-svc process exited (code=${code})`);
-  });
+  let svcChild!: ChildProcess;
 
-  const svcHealthUrl = `http://127.0.0.1:${IEP_SVC_PORT}/health`;
-  const svcDeadline = Date.now() + 60_000;
-  let svcReady = false;
-  while (Date.now() < svcDeadline) {
-    if (svcExited) {
-      throw new Error(`iep-svc process exited before becoming healthy. Output:\n${logs.join("")}`);
-    }
-    try {
-      const res = await fetch(svcHealthUrl);
-      if (res.ok) {
-        svcReady = true;
-        break;
-      }
-    } catch {
-      /* not yet */
-    }
-    await new Promise((r) => setTimeout(r, 300));
-  }
-  if (!svcReady) {
+  const stopIepSvc = async () => {
+    if (!svcChild || svcChild.exitCode !== null) return;
     svcChild.kill("SIGTERM");
-    throw new Error(`iep-svc did not become healthy within 60s. Output so far:\n${logs.join("")}`);
-  }
-  console.log(`[iep-canonical launcher] iep-svc (real OS process, pid=${svcChild.pid}) listening on ${IEP_SVC_PORT}`);
+    await new Promise<void>((resolve) => {
+      const t = setTimeout(() => {
+        try {
+          svcChild.kill("SIGKILL");
+        } catch {
+          /* already gone */
+        }
+        resolve();
+      }, 5_000);
+      svcChild.once("exit", () => {
+        clearTimeout(t);
+        resolve();
+      });
+    });
+  };
+
+  const spawnAndWaitIepSvc = async () => {
+    let svcExited = false;
+    svcChild = spawn("node", [distIndex], {
+      env: { ...svcEnv },
+      cwd: path.join(repoRoot, "services/iep-svc"),
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    svcChild.stdout!.on("data", (d) => logs.push(String(d)));
+    svcChild.stderr!.on("data", (d) => logs.push(String(d)));
+    svcChild.on("exit", (code) => {
+      svcExited = true;
+      console.log(`[iep-canonical launcher] iep-svc process exited (code=${code})`);
+    });
+
+    const svcHealthUrl = `http://127.0.0.1:${IEP_SVC_PORT}/health`;
+    const svcDeadline = Date.now() + 60_000;
+    let svcReady = false;
+    while (Date.now() < svcDeadline) {
+      if (svcExited) {
+        throw new Error(`iep-svc process exited before becoming healthy. Output:\n${logs.join("")}`);
+      }
+      try {
+        const res = await fetch(svcHealthUrl);
+        if (res.ok) {
+          svcReady = true;
+          break;
+        }
+      } catch {
+        /* not yet */
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    if (!svcReady) {
+      svcChild.kill("SIGTERM");
+      throw new Error(`iep-svc did not become healthy within 60s. Output so far:\n${logs.join("")}`);
+    }
+    console.log(`[iep-canonical launcher] iep-svc (real OS process, pid=${svcChild.pid}) listening on ${IEP_SVC_PORT}`);
+  };
+
+  await spawnAndWaitIepSvc();
 
   // ---- local-only test sidecar -----------------------------------------------
   /** Subjects with a registered throwing subscriber (dead-letter scenario). */
@@ -163,13 +207,33 @@ async function main() {
       };
       try {
         if (req.method === "GET" && req.url === "/health") {
-          return respond(200, { status: "ok", stack: "iep-canonical", svcPort: IEP_SVC_PORT, svcPid: svcChild.pid });
+          return respond(200, {
+            status: "ok",
+            stack: "iep-canonical",
+            svcPort: IEP_SVC_PORT,
+            identityPort: IDENTITY_SVC_PORT,
+            svcPid: svcChild.pid,
+          });
         }
         const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {};
 
         if (req.method === "POST" && req.url === "/sql") {
           const rows = await client.unsafe(String(body.sql), body.params ?? []);
           return respond(200, { rows: Array.from(rows) });
+        }
+        if (req.method === "POST" && req.url === "/set-cutover-kill") {
+          const killed = Boolean(body.killed);
+          if (killed) {
+            process.env[cutoverKillEnvKey] = "true";
+            svcEnv[cutoverKillEnvKey] = "true";
+          } else {
+            delete process.env[cutoverKillEnvKey];
+            delete svcEnv[cutoverKillEnvKey];
+          }
+          iepCutoverMod.invalidateIepCutoverCache();
+          await stopIepSvc();
+          await spawnAndWaitIepSvc();
+          return respond(200, { ok: true, killed, svcPid: svcChild.pid });
         }
         if (req.method === "POST" && req.url === "/create-database") {
           // Scenario 5 (rollback proof): a SEPARATE scratch database on the
@@ -254,27 +318,18 @@ async function main() {
 
   console.log(
     "IEP_CANONICAL_STACK_READY " +
-      JSON.stringify({ sidecar: SIDECAR_PORT, iepSvc: IEP_SVC_PORT, iepSvcPid: svcChild.pid }),
+      JSON.stringify({
+        sidecar: SIDECAR_PORT,
+        iepSvc: IEP_SVC_PORT,
+        identitySvc: IDENTITY_SVC_PORT,
+        iepSvcPid: svcChild.pid,
+      }),
   );
 
   const shutdown = async () => {
     try {
       sidecar.close();
-      svcChild.kill("SIGTERM");
-      await new Promise<void>((resolve) => {
-        const t = setTimeout(() => {
-          try {
-            svcChild.kill("SIGKILL");
-          } catch {
-            /* already gone */
-          }
-          resolve();
-        }, 5_000);
-        svcChild.on("exit", () => {
-          clearTimeout(t);
-          resolve();
-        });
-      });
+      await Promise.allSettled([identityApp.close(), stopIepSvc()]);
       await closeDb(db);
     } finally {
       process.exit(0);

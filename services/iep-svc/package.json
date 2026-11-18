@@ -13,6 +13,7 @@
     "@aivo/audit-client": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/events": "workspace:*",
+    "@aivo/feature-flags": "workspace:*",
     "@aivo/iep-contracts": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/scheduling": "workspace:*",

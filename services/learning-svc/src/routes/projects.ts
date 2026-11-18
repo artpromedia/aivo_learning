@@ -43,7 +43,7 @@ import {
   UUID_RE,
   callerOf,
   emitExperienceEvent,
-  experienceEnabled,
+  experienceEnabledForTenant,
   featureDisabled,
   isUniqueViolation,
   refuse,
@@ -66,7 +66,13 @@ import {
   type ArtifactContent,
   type WriteArtifactRevisionResult,
 } from "../services/projects/revisions.js";
-import { defaultMediaStorage, newMediaStorageKey, type MediaStorage } from "../services/projects/media-storage.js";
+import {
+  defaultMediaStorage,
+  newMediaStorageKey,
+  promoteMediaObject,
+  quarantineMediaStorageKey,
+  type MediaStorage,
+} from "../services/projects/media-storage.js";
 import { checkMediaIntent, defaultMediaScanner, sniffMime, type MediaScanner } from "../services/projects/media-validation.js";
 import { queueMediaDeletion } from "../services/projects/media-deletion.js";
 import { listProjectWorkItems } from "../services/projects/workload.js";
@@ -243,7 +249,10 @@ function revisionResultReply(reply: FastifyReply, result: WriteArtifactRevisionR
 export function registerProjectRoutes(app: FastifyInstance, db: any, deps: ProjectRouteDeps = {}): void {
   const storage = () => deps.storage ?? defaultMediaStorage();
   const scanner = () => deps.scanner ?? defaultMediaScanner();
-  const enabled = () => experienceEnabled("learnerProjectsPortfolio");
+  const enabled = (
+    req: FastifyRequest,
+    context?: string | null | { learnerId?: string | null; tenantId?: string | null },
+  ) => experienceEnabledForTenant(db, req, "learnerProjectsPortfolio", context);
 
   // -------------------------------------------------------------------------
   // Capability matrix, templates and rubrics (declared before work starts)
@@ -284,7 +293,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   app.post<{ Params: { learnerId: string }; Body: any }>("/api/learning/learners/:learnerId/projects", async (request, reply) => {
     const done = timeRoute("projects", "create");
     try {
-      if (!enabled()) return featureDisabled(reply, "projects");
+      if (!(await enabled(request, request.params.learnerId))) return featureDisabled(reply, "projects");
       const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, CREATE_PROJECT_RELS);
       if (!scope) return;
       const caller = scope.caller;
@@ -410,7 +419,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const ms = ids.length ? await db.select().from(milestones).where(inArray(milestones.projectId, ids)) : [];
     return {
       contract: CONTRACT,
-      enabled: enabled(),
+      enabled: await enabled(request, { tenantId: scope.tenantId, learnerId: scope.learnerId }),
       projects: rows.map((p: any) => {
         const own = ms.filter((m: any) => m.projectId === p.id);
         return { ...projectWire(p), milestoneProgress: { done: own.filter((m: any) => m.status === "done").length, total: own.filter((m: any) => m.status !== "skipped").length } };
@@ -431,7 +440,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     const [ms, arts, mediaRows] = await Promise.all([
       db.select().from(milestones).where(eq(milestones.projectId, p.id)).orderBy(asc(milestones.position)),
       db.select().from(artifacts).where(eq(artifacts.projectId, p.id)).orderBy(asc(artifacts.createdAt)),
-      db.select().from(media).where(and(eq(media.projectId, p.id), isNull(media.deletedAt))).orderBy(asc(media.createdAt)),
+      db.select().from(media).where(and(eq(media.projectId, p.id), eq(media.status, "ready"), isNull(media.deletedAt))).orderBy(asc(media.createdAt)),
     ]);
     const artIds = arts.map((a: any) => a.id);
     const [revRows, fbRows, sgRows] = artIds.length
@@ -462,7 +471,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // Coordinated-unit goal report: an honest per-objective distribution from
   // the project's own qualified rubric reviews (services/projects/goal-report.ts).
   app.get<{ Params: { projectId: string } }>("/api/learning/projects/:projectId/goal-report", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadProject(db, request, reply, request.params.projectId, READ_RELS);
     if (!loaded) return;
     return { contract: CONTRACT, report: await buildGoalReport(db, loaded.row) };
@@ -476,7 +485,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     if (!Number.isInteger(b.expectedVersion)) return refuse(reply, 400, "expected_version_required", "expectedVersion is required");
     const patch: Record<string, unknown> = {};
     if (b.title !== undefined || b.drivingQuestion !== undefined) {
-      if (!enabled()) return featureDisabled(reply, "projects");
+      if (!(await enabled(request))) return featureDisabled(reply, "projects");
       if (b.title !== undefined) {
         const t = str(b.title, 120);
         if (!t) return refuse(reply, 400, "invalid_title", "title must be 1–120 characters");
@@ -493,7 +502,8 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       const next = b.status as ProjectStatus;
       if (!(PROJECT_TRANSITIONS[p.status as ProjectStatus] ?? []).includes(next))
         return refuse(reply, 409, "illegal_transition", `cannot move a ${p.status} project to ${String(b.status)}`, { currentVersion: p.version });
-      if (!enabled() && !["paused", "archived"].includes(next)) return featureDisabled(reply, "projects");
+      if (!(await enabled(request, { tenantId: p.tenantId, learnerId: p.learnerId })) && !["paused", "archived"].includes(next))
+        return featureDisabled(reply, "projects");
       patch.status = next;
       patch.completedAt = next === "completed" ? new Date() : null;
       event = next === "completed" ? "project_completed" : `project_${next}`;
@@ -521,7 +531,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // Milestones
   // -------------------------------------------------------------------------
   app.post<{ Params: { projectId: string }; Body: any }>("/api/learning/projects/:projectId/milestones", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadProject(db, request, reply, request.params.projectId, CREATE_PROJECT_RELS);
     if (!loaded) return;
     const p = loaded.row;
@@ -577,7 +587,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       patch.dueAt = b.dueAt ? new Date(b.dueAt) : null;
     }
     if (!Object.keys(patch).length) return { contract: CONTRACT, milestone: milestoneWire(m) };
-    if (!enabled() && patch.status === undefined) return featureDisabled(reply, "projects");
+    if (!(await enabled(request, { tenantId: m.tenantId, learnerId: m.learnerId })) && patch.status === undefined) return featureDisabled(reply, "projects");
     let updated: any;
     await db.transaction(async (tx: any) => {
       [updated] = await tx
@@ -600,7 +610,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // Artifacts and revisions
   // -------------------------------------------------------------------------
   app.post<{ Params: { projectId: string }; Body: any }>("/api/learning/projects/:projectId/artifacts", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadProject(db, request, reply, request.params.projectId, WRITE_RELS);
     if (!loaded) return;
     const p = loaded.row;
@@ -630,7 +640,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   app.post<{ Params: { artifactId: string }; Body: any }>("/api/learning/artifacts/:artifactId/revisions", async (request, reply) => {
     const done = timeRoute("projects", "revision_save");
     try {
-      if (!enabled()) return featureDisabled(reply, "projects");
+      if (!(await enabled(request))) return featureDisabled(reply, "projects");
       const loaded = await loadArtifact(db, request, reply, request.params.artifactId, WRITE_RELS);
       if (!loaded) return;
       const { row: a, scope } = loaded;
@@ -685,7 +695,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   });
 
   app.post<{ Params: { artifactId: string }; Body: any }>("/api/learning/artifacts/:artifactId/reconcile", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadArtifact(db, request, reply, request.params.artifactId, WRITE_RELS);
     if (!loaded) return;
     const { row: a, scope } = loaded;
@@ -750,7 +760,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // Media (private)
   // -------------------------------------------------------------------------
   app.post<{ Params: { projectId: string }; Body: any }>("/api/learning/projects/:projectId/media/intents", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadProject(db, request, reply, request.params.projectId, WRITE_RELS);
     if (!loaded) return;
     const { row: p, scope } = loaded;
@@ -801,7 +811,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     scoped.put<{ Params: { mediaId: string } }>("/api/learning/media/:mediaId/content", async (request, reply) => {
       const finish = timeRoute("projects", "media_upload");
       try {
-        if (!enabled()) return featureDisabled(reply, "projects");
+        if (!(await enabled(request))) return featureDisabled(reply, "projects");
         const loaded = await loadMedia(db, request, reply, request.params.mediaId, WRITE_RELS);
         if (!loaded) return;
         const m = loaded.row;
@@ -813,11 +823,22 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
             : refuse(reply, 409, "media_already_uploaded", "this file was already uploaded with different content");
         }
         if (m.status === "rejected" || m.status === "deleted") return refuse(reply, 409, "illegal_transition", `this upload is ${m.status}; start a new one`);
+        const quarantineKey = quarantineMediaStorageKey(m.storageKey);
+        let currentStatus = m.status;
+        let wroteQuarantine = false;
         const reject = async (reason: string, code: string, status: number) => {
+          const mayHaveStoredBytes = wroteQuarantine || currentStatus === "pending_validation" || currentStatus === "pending_scan";
+          if (mayHaveStoredBytes) {
+            await storage().delete(quarantineKey).catch(() => undefined);
+            await storage().delete(m.storageKey).catch(() => undefined);
+          }
           await db.transaction(async (tx: any) => {
             await tx.update(media).set({ status: "rejected", rejectionReason: reason, validatedAt: new Date() }).where(eq(media.id, m.id));
-            // An earlier interrupted attempt may have stored bytes under this key.
-            if (m.status === "pending_validation") await queueMediaDeletion(tx, m.tenantId, m.storageKey, "upload_rejected");
+            // Delete both quarantine and primary keys whenever any attempt wrote bytes.
+            if (mayHaveStoredBytes) {
+              await queueMediaDeletion(tx, m.tenantId, quarantineKey, "upload_rejected");
+              await queueMediaDeletion(tx, m.tenantId, m.storageKey, "upload_rejected");
+            }
           });
           await emitLessonAudit({ db, request, eventType: "PROJECT_MEDIA_RECORDED", tenantId: m.tenantId, learnerId: m.learnerId, resourceType: "learner_project_media", resourceId: m.id, details: { outcome: "rejected", reason } });
           return refuse(reply, status, code, "this file could not be accepted", { recovery: { action: "choose_another_file" } });
@@ -826,21 +847,36 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         if (sha256Hex(body) !== m.sha256) return reject("digest_mismatch", "media_digest_mismatch", 422);
         const detected = sniffMime(body);
         if (!detected || detected !== m.declaredMime) return reject("content_mismatch", "media_content_mismatch", 422);
-        await db.update(media).set({ status: "pending_validation" }).where(and(eq(media.id, m.id), inArray(media.status, ["pending_upload", "pending_validation"])));
-        await storage().put(m.storageKey, body, detected);
+        await db.update(media).set({ status: "pending_validation" }).where(and(eq(media.id, m.id), inArray(media.status, ["pending_upload", "pending_validation", "pending_scan"])));
+        currentStatus = "pending_validation";
+        // Quarantine-first: unvalidated/unscanned bytes never touch the primary object key.
+        await storage().put(quarantineKey, body, detected);
+        wroteQuarantine = true;
         // Fence: the learner (or the project) may have been erased while the
         // bytes were in flight. Never leave an orphan object behind.
         const [still] = await db.select().from(media).where(eq(media.id, m.id)).limit(1);
         if (!still) {
-          await storage().delete(m.storageKey).catch(() => undefined);
-          await queueMediaDeletion(db, m.tenantId, m.storageKey, "upload_after_erasure");
+          await storage().delete(quarantineKey).catch(() => undefined);
+          await queueMediaDeletion(db, m.tenantId, quarantineKey, "upload_after_erasure");
           return refuse(reply, 404, "media_not_found", "not found");
         }
-        const verdict = await scanner().scan(body);
+        const rawVerdict = await scanner().scan(body);
+        const verdict =
+          rawVerdict.status === "skipped" && process.env.NODE_ENV === "production"
+            ? ({ status: "unavailable" as const, reason: "scanner_unavailable" })
+            : rawVerdict;
         if (verdict.status === "infected") return reject("malware_detected", "media_content_mismatch", 422);
         if (verdict.status === "unavailable") {
           const [held] = await db.update(media).set({ status: "pending_validation", detectedMime: detected, byteSize: body.length, rejectionReason: verdict.reason }).where(eq(media.id, m.id)).returning();
           return reply.code(202).send({ contract: CONTRACT, media: mediaWire(held), held: { reason: verdict.reason, retryable: true } });
+        }
+        await promoteMediaObject(storage(), quarantineKey, m.storageKey, detected);
+        const [stillAfterPromote] = await db.select().from(media).where(eq(media.id, m.id)).limit(1);
+        if (!stillAfterPromote) {
+          await storage().delete(quarantineKey).catch(() => undefined);
+          await storage().delete(m.storageKey).catch(() => undefined);
+          await queueMediaDeletion(db, m.tenantId, m.storageKey, "upload_after_erasure");
+          return refuse(reply, 404, "media_not_found", "not found");
         }
         const [ready] = await db
           .update(media)
@@ -874,6 +910,9 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
     await db.transaction(async (tx: any) => {
       [updated] = await tx.update(media).set({ status: "deleted", deletedAt: new Date() }).where(eq(media.id, m.id)).returning();
       await queueMediaDeletion(tx, m.tenantId, m.storageKey, "media_deleted");
+      if (m.status !== "ready") {
+        await queueMediaDeletion(tx, m.tenantId, quarantineMediaStorageKey(m.storageKey), "media_deleted");
+      }
     });
     await emitLessonAudit({ db, request, eventType: "PROJECT_MEDIA_RECORDED", tenantId: m.tenantId, learnerId: m.learnerId, resourceType: "learner_project_media", resourceId: m.id, details: { outcome: "deleted" } });
     return { contract: CONTRACT, media: mediaWire(updated) };
@@ -888,7 +927,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       : { authorKind: "adult" as const, tutorSlug: null };
 
   app.post<{ Params: { artifactId: string }; Body: any }>("/api/learning/artifacts/:artifactId/feedback", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadArtifact(db, request, reply, request.params.artifactId, ADULT_RELS, { allowService: true });
     if (!loaded) return;
     const { row: a, scope } = loaded;
@@ -900,6 +939,16 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       return refuse(reply, 400, "invalid_feedback", "clientRequestId, revisionId and body are required");
     const [rev] = await db.select().from(revisions).where(and(eq(revisions.id, b.revisionId), eq(revisions.artifactId, a.id))).limit(1);
     if (!rev) return refuse(reply, 404, "revision_not_found", "feedback must name a revision of this work");
+    const revMediaIds = Array.isArray(rev.mediaIds) ? (rev.mediaIds as string[]).filter((id) => UUID_RE.test(String(id))) : [];
+    if (revMediaIds.length) {
+      const approvedMedia = await db
+        .select({ id: media.id })
+        .from(media)
+        .where(and(eq(media.projectId, a.projectId), inArray(media.id, revMediaIds), eq(media.status, "ready"), isNull(media.deletedAt)));
+      if (approvedMedia.length !== new Set(revMediaIds).size) {
+        return refuse(reply, 409, "media_not_ready", "feedback cannot be recorded while attached files are not ready");
+      }
+    }
     const author = authorOf(scope, b);
     if (author.authorKind === "tutor_ai" && !author.tutorSlug) return refuse(reply, 400, "tutor_slug_required", "tutor feedback names its tutor");
     const criterionRefs = Array.isArray(b.criterionRefs)
@@ -919,7 +968,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   });
 
   app.post<{ Params: { artifactId: string }; Body: any }>("/api/learning/artifacts/:artifactId/suggestions", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadArtifact(db, request, reply, request.params.artifactId, ADULT_RELS, { allowService: true });
     if (!loaded) return;
     const { row: a, scope } = loaded;
@@ -995,7 +1044,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
       const row = await decide("rejected");
       return { contract: CONTRACT, suggestion: suggestionWire(row ?? s) };
     }
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const [a] = await db.select().from(artifacts).where(eq(artifacts.id, s.artifactId)).limit(1);
     if (!a || a.headRevisionId !== s.baseRevisionId || a.status === "conflicted") {
       await decide("stale");
@@ -1078,7 +1127,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // Rubric reviews: qualify evidence, never write mastery
   // -------------------------------------------------------------------------
   app.post<{ Params: { revisionId: string }; Body: any }>("/api/learning/revisions/:revisionId/rubric-reviews", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "projects");
+    if (!(await enabled(request))) return featureDisabled(reply, "projects");
     const loaded = await loadRevision(db, request, reply, request.params.revisionId, REVIEW_RELS);
     if (!loaded) return;
     const { row: rev, scope } = loaded;

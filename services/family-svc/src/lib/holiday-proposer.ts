@@ -76,6 +76,11 @@ import {
   type EffectiveCalendar,
 } from "./holiday-calendar.js";
 import { notifyHolidayPlan } from "./holiday-notify.js";
+import {
+  hasAnyTenantOverrideEnabled,
+  isFamilyFlagKilled,
+  isFamilyTenantFlagEnabled,
+} from "./tenant-flags.js";
 
 export const HOLIDAY_PROPOSER_POLICY_VERSION = "holiday-proposer/1";
 /** Proposals open this many days before the break's first day. */
@@ -372,11 +377,21 @@ export function inProposalWindow(brk: { startDate: string; endDate: string }, to
 async function proposeForLearner(
   db: any,
   learnerId: string,
-  ctx: { now: Date; fetchImpl: typeof fetch; log: Log; result: HolidayLifecycleResult },
+  ctx: {
+    now: Date;
+    fetchImpl: typeof fetch;
+    log: Log;
+    result: HolidayLifecycleResult;
+    env: Record<string, string | undefined>;
+  },
 ): Promise<void> {
-  const { now, fetchImpl, log, result } = ctx;
+  const { now, fetchImpl, log, result, env } = ctx;
   const learner = await loadLearner(db, learnerId);
   if (!learner) return;
+  if (!(await isFamilyTenantFlagEnabled(db, learner.tenantId ?? null, "holidayPlans", env))) {
+    bump(result.skipped, "feature_disabled");
+    return;
+  }
   const eff = await resolveEffectiveCalendar(db, learnerId);
   if (!eff) return;
   const today = todayInTimezone(eff.timezone, now);
@@ -576,9 +591,16 @@ async function proposeForLearner(
 async function activatePass(
   db: any,
   utcToday: string,
-  ctx: { now: Date; log: Log; result: HolidayLifecycleResult; limit: number; only?: string[] },
+  ctx: {
+    now: Date;
+    log: Log;
+    result: HolidayLifecycleResult;
+    limit: number;
+    only?: string[];
+    env: Record<string, string | undefined>;
+  },
 ): Promise<void> {
-  const { now, log, result } = ctx;
+  const { now, log, result, env } = ctx;
   for await (const plans of planPages(db, ctx.limit, () =>
     and(
       // A DRAFT can only move when the effective setting is automatic; an
@@ -594,19 +616,23 @@ async function activatePass(
       ctx.only ? inArray(holidayLearningPlans.learnerId, ctx.only.length ? ctx.only : [NIL_UUID]) : undefined,
     ),
   )) {
-    await activatePage(db, plans, { now, log, result });
+    await activatePage(db, plans, { now, log, result, env });
   }
 }
 
 async function activatePage(
   db: any,
   plans: any[],
-  ctx: { now: Date; log: Log; result: HolidayLifecycleResult },
+  ctx: { now: Date; log: Log; result: HolidayLifecycleResult; env: Record<string, string | undefined> },
 ): Promise<void> {
-  const { now, log, result } = ctx;
+  const { now, log, result, env } = ctx;
   for (const plan of plans) {
     const learner = await loadLearner(db, plan.learnerId);
     if (!learner) continue;
+    if (!(await isFamilyTenantFlagEnabled(db, learner.tenantId ?? null, "holidayPlans", env))) {
+      bump(result.skipped, "feature_disabled");
+      continue;
+    }
     if (!isUuid(learner.parentId)) {
       bump(result.skipped, "no_parent");
       continue;
@@ -635,6 +661,7 @@ async function activatePage(
 
     let ok = true;
     for (const to of steps) {
+      const activationBasis = approvalBasis === "parent_approved" ? "parent_approved" : "automatic";
       const input = {
         planId: plan.id,
         tenantId: learner.tenantId ?? null,
@@ -643,7 +670,13 @@ async function activatePage(
         // contract's actor); actorRole/details say the system did it.
         actorId: String(learner.parentId),
         actorRole: "system",
-        details: { approvalBasis, holidayLearningSource: setting.source, actor: "system" },
+        details: {
+          approvalBasis,
+          activatedBy: "system",
+          activationBasis,
+          holidayLearningSource: setting.source,
+          actor: "system",
+        },
       };
       const outcome =
         to === "APPROVED"
@@ -840,7 +873,27 @@ export async function runHolidayLifecycleOnce(
     skipped: {},
   };
   const env = opts.env ?? (process.env as Record<string, string | undefined>);
-  if (!resolveEnterpriseFlags(env).holidayPlans) return result;
+  if (isFamilyFlagKilled("holidayPlans", env)) return result;
+  const globalOn = resolveEnterpriseFlags(env).holidayPlans;
+  if (!globalOn) {
+    if (opts.onlyLearnerIds && opts.onlyLearnerIds.length > 0) {
+      const scopedLearners = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(inArray(learners.id, [...opts.onlyLearnerIds]));
+      const tenantIds = [...new Set(scopedLearners.map((r: any) => r.tenantId).filter(Boolean))];
+      let anyScopedEnabled = false;
+      for (const tid of tenantIds) {
+        if (await isFamilyTenantFlagEnabled(db, String(tid), "holidayPlans", env)) {
+          anyScopedEnabled = true;
+          break;
+        }
+      }
+      if (!anyScopedEnabled) return result;
+    } else if (!(await hasAnyTenantOverrideEnabled(db, "holidayPlans"))) {
+      return result;
+    }
+  }
   result.enabled = true;
   const now = opts.now ?? new Date();
   const log = opts.log ?? silentLog;
@@ -853,7 +906,7 @@ export async function runHolidayLifecycleOnce(
     for await (const page of candidateLearnerPages(db, utcToday, pageSize, opts.onlyLearnerIds ?? null)) {
       for (const learnerId of page) {
         try {
-          await proposeForLearner(db, learnerId, { now, fetchImpl, log, result });
+          await proposeForLearner(db, learnerId, { now, fetchImpl, log, result, env });
         } catch (err: any) {
           result.failures += 1;
           log.warn({ err: err?.message, learnerId }, "holiday lifecycle: propose pass failed for learner");
@@ -865,7 +918,7 @@ export async function runHolidayLifecycleOnce(
     log.warn({ err: err?.message }, "holiday lifecycle: propose pass failed");
   }
   try {
-    await activatePass(db, utcToday, { now, log, result, limit: planLimit, only: opts.onlyLearnerIds });
+    await activatePass(db, utcToday, { now, log, result, limit: planLimit, only: opts.onlyLearnerIds, env });
   } catch (err: any) {
     result.failures += 1;
     log.warn({ err: err?.message }, "holiday lifecycle: activate pass failed");

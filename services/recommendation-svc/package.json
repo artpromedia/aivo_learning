@@ -24,6 +24,7 @@
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/events": "workspace:*",
+    "@aivo/feature-flags": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/pedagogy": "workspace:*",
     "@aivo/scheduling": "workspace:*",

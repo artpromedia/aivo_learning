@@ -99,3 +99,5 @@ export * from "./whole-learner-policy/index.js";
 // Per-request access-token authority (R7): installPlatformAuthority(db)
 // makes verifyJWT re-read session, account and membership state.
 export * from "./platform-authority.js";
+export * from "./iep-read-projections.js";
+

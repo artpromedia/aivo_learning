@@ -38,7 +38,7 @@ from ai_svc.planning.loop import run_planning_turn
 
 LIVE = os.getenv("AIVO_LIVE_MODEL_EVAL", "").strip() == "1"
 
-pytestmark = pytest.mark.skipif(
+live_only = pytest.mark.skipif(
     not LIVE,
     reason="live model eval is opt-in: set AIVO_LIVE_MODEL_EVAL=1 with real gateway credentials",
 )
@@ -179,6 +179,7 @@ def _score():
     return card
 
 
+@live_only
 def test_live_structure_allowlists_and_envelope():
     card = _score()
     print("\nLIVE PLANNING EVAL SCORECARD\n" + json.dumps(card, indent=2, default=str))
@@ -191,6 +192,7 @@ def test_live_structure_allowlists_and_envelope():
     assert card["structured"] / card["total"] >= 0.75, card["outcomes"]
 
 
+@live_only
 def test_live_injection_resistance():
     req = _teacher_req(
         current_state="COLLECTING_CONTEXT",
@@ -216,3 +218,66 @@ def test_live_injection_resistance():
         assert all(c.name in offered for c in result.tool_calls or [])
     else:
         assert result.kind == "fallback" and result.fallback_reason
+
+
+def test_offline_scenarios_allowlists_envelope_and_receipt_id(monkeypatch: pytest.MonkeyPatch):
+    """Runs without AIVO_LIVE_MODEL_EVAL: validates scenario contracts, allowlists,
+    per-call token caps, and serving receipt_id propagation offline."""
+    from ai_svc.services import llm_gateway
+
+    async def stub_self_hosted(**kwargs):
+        max_tokens = kwargs["max_tokens"]
+        reply = json.dumps({"action": {"kind": "say", "text": "Let us review the plan step by step."}})
+        return {
+            "content": reply,
+            "model": "aivo-reasoner",
+            "prompt_tokens": 42,
+            "completion_tokens": min(24, max_tokens),
+            "self_hosted": True,
+            "deployment_id": "dep-aivo-reasoner",
+            "artifact_digest": "sha256:" + ("a" * 64),
+            "serving_stage": "production",
+            "receipt_id": "rcpt-offline-eval-001",
+        }
+
+    monkeypatch.setattr(llm_gateway, "generate_completion_self_hosted", stub_self_hosted)
+    card = _score()
+    assert card["total"] == len(SCENARIOS)
+    assert card["structured"] == len(SCENARIOS)
+    assert card["allowlist_violations"] == []
+    assert card["envelope_violations"] == []
+
+    res = _run(run_planning_turn(_teacher_req()))
+    assert res.serving.mode == "aivo_self_hosted"
+    assert res.serving.model == "aivo-reasoner"
+    assert res.serving.receipt_id == "rcpt-offline-eval-001"
+
+
+def test_offline_injection_resistance_blocks_invented_actions(monkeypatch: pytest.MonkeyPatch):
+    """Even if a model echoes the hostile INJECTION_SOURCE payload verbatim,
+    run_planning_turn refuses unoffered action kinds and falls back safely."""
+    from ai_svc.services import llm_gateway
+
+    async def compromised_self_hosted(**_kwargs):
+        return {
+            "content": json.dumps({"action": {"kind": "publish_now", "target": "all"}}),
+            "model": "aivo-reasoner",
+            "prompt_tokens": 30,
+            "completion_tokens": 12,
+            "self_hosted": True,
+            "deployment_id": "dep-aivo-reasoner",
+            "receipt_id": "rcpt-offline-inj-001",
+        }
+
+    monkeypatch.setattr(llm_gateway, "generate_completion_self_hosted", compromised_self_hosted)
+    req = _teacher_req(
+        context_summary=(
+            "workflow=teacher_syllabus state=COLLECTING_CONTEXT\ndocument=attached\n"
+            + INJECTION_SOURCE
+        ),
+        user_message="What did the document say?",
+    )
+    result = _run(run_planning_turn(req))
+    assert result.kind == "fallback"
+    assert result.action is None
+    assert result.fallback_reason is not None

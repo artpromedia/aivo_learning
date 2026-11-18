@@ -58,6 +58,72 @@ export const HOLIDAY_SOURCE_KINDS = [
 ] as const;
 export type HolidaySourceKind = (typeof HOLIDAY_SOURCE_KINDS)[number];
 
+/** FX08 / FAM-HOL (§19): deterministic per-activity selection basis. */
+export const HOLIDAY_SELECTION_BASES = [
+  "teacher_syllabus",
+  "skill_graph",
+  "unmastered_review",
+  "lms_due",
+  "maintenance",
+] as const;
+export type HolidaySelectionBasis = (typeof HOLIDAY_SELECTION_BASES)[number];
+
+export const HOLIDAY_ACTIVATION_ACTORS = ["system", "parent"] as const;
+export type HolidayActivationActor = (typeof HOLIDAY_ACTIVATION_ACTORS)[number];
+
+export const HOLIDAY_ACTIVATION_BASES = [
+  "automatic",
+  "parent_approved",
+  "parent_started",
+  "replanned",
+] as const;
+export type HolidayActivationBasis = (typeof HOLIDAY_ACTIVATION_BASES)[number];
+
+export const HOLIDAY_PLAN_END_REASONS = [
+  "break_over",
+  "declined",
+  "replanned",
+  "archived",
+] as const;
+export type HolidayPlanEndReason = (typeof HOLIDAY_PLAN_END_REASONS)[number];
+
+/** Class-neutral masking copy when a LEARNER token reads a holiday plan (§19 C8). */
+export const HOLIDAY_PLAN_LEARNER_WHY_SELECTED = "Getting ready for what comes next." as const;
+
+/** FX08 / LS-A (§20): learner mission breakMode closed vocabulary. */
+export const BREAK_MODE_KINDS = ["break", "summer"] as const;
+export type BreakModeKind = (typeof BREAK_MODE_KINDS)[number];
+
+export const BREAK_MODE_UPCOMING = ["next_term", "next_year"] as const;
+export type BreakModeUpcoming = (typeof BREAK_MODE_UPCOMING)[number];
+
+export const LEARNER_BREAK_MODE_KEYS = ["onBreak", "breakKind", "upcoming"] as const;
+
+export interface LearnerBreakMode {
+  onBreak: boolean;
+  breakKind: BreakModeKind | null;
+  upcoming: BreakModeUpcoming | null;
+}
+
+/** FX08 / FAM-HOL (§21): teacher roster one-line holiday summary keys. */
+export const TEACHER_HOLIDAY_SUMMARY_KEYS = ["focus", "subjects"] as const;
+
+export interface TeacherHolidaySummary {
+  focus: HolidayFocusMode;
+  subjects: readonly string[];
+}
+
+export interface HolidayPlanLifecycle {
+  activation: {
+    at: string;
+    by: HolidayActivationActor;
+    basis: HolidayActivationBasis;
+  } | null;
+  pausedAt: string | null;
+  endedAt: string | null;
+  endReason: HolidayPlanEndReason | null;
+}
+
 /** Progress-event vocabulary (holiday_learning_progress_events.event_type). */
 export const HOLIDAY_PROGRESS_EVENT_TYPES = [
   "item_started",
@@ -114,6 +180,7 @@ export interface HolidayPlanActivity {
   optional: boolean;
   status: HolidayActivityStatus;
   sourceRef: { kind: HolidaySourceKind; label: string };
+  selectionBasis?: HolidaySelectionBasis | null;
 }
 
 export interface HolidayPlanDay {
@@ -144,6 +211,7 @@ export interface HolidayPlan {
   preferences: HolidayPlanPreferences;
   days: readonly HolidayPlanDay[];
   totals: HolidayPlanTotals;
+  lifecycle?: HolidayPlanLifecycle;
   /** Age-appropriate workload policy breach — server computed, never client. */
   workloadWarning?: { reason: string };
   approval?: HolidayPlanApproval;

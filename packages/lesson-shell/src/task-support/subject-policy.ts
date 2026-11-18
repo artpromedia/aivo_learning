@@ -289,6 +289,12 @@ export interface TaskSupportContentFacts {
   /** Items at this scope by review status. */
   approved: number;
   inReview: number;
+  /**
+   * Approved items at this scope that also carry a scored mode (`scoringMode !== "unscored"`)
+   * and a registered task-support scorer. Optional for callers evaluating raw
+   * counts without per-item scoring mode inspection.
+   */
+  scoredApproved?: number;
   /** Composition methods any item at this scope can evidence through. */
   methods: readonly CompositionMethod[];
 }
@@ -310,11 +316,16 @@ export function resolveTaskSupportCapability(input: {
   method: CompositionMethod | null;
   content: TaskSupportContentFacts;
   bindingEnabled: boolean;
+  scoringMode?: string | null;
+  scorerQualified?: boolean;
 }): CapabilityResolution {
   const policy = policyForSubject(input.subject);
   if (!policy) return { state: "not_applicable", reasonCode: "unknown_subject" };
   if (!policy.explicitInstruction.includes(input.family)) {
     return { state: "not_applicable", reasonCode: `${input.family}_not_taught_in_${input.subject}` };
+  }
+  if (policy.expression === "unscored_only") {
+    return { state: "practice_only", reasonCode: "subject_expression_unscored" };
   }
   const languages = TASK_SUPPORT_APPROVED_LANGUAGES[input.family][policy.subject] ?? [];
   const lang = (input.targetLanguage ?? languages[0] ?? "").toLowerCase().split("-")[0];
@@ -324,6 +335,11 @@ export function resolveTaskSupportCapability(input: {
     return { state: "unavailable_method", reasonCode: `method_${input.method}_not_offered_at_scope` };
   }
   if (input.content.approved === 0) return { state: "practice_only", reasonCode: "items_awaiting_review" };
+  if (input.scoringMode === "unscored") return { state: "practice_only", reasonCode: "item_scoring_mode_unscored" };
+  if (input.scorerQualified === false) return { state: "practice_only", reasonCode: "scorer_not_qualified" };
+  if (input.content.scoredApproved !== undefined && input.content.scoredApproved === 0) {
+    return { state: "practice_only", reasonCode: "no_scored_items_at_scope" };
+  }
   if (!input.bindingEnabled) return { state: "practice_only", reasonCode: "binding_flag_off" };
   return { state: "usable", reasonCode: "approved_content_and_scorer" };
 }

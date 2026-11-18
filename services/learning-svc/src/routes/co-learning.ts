@@ -65,7 +65,7 @@ import {
   UUID_RE,
   callerOf,
   emitExperienceEvent,
-  experienceEnabled,
+  experienceEnabledForTenant,
   featureDisabled,
   isAdultCaller,
   newShortCode,
@@ -337,7 +337,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
     async (request, reply) => {
       const done = timeRoute("co_learning", "create");
       try {
-        if (!experienceEnabled("coLearningCoach")) return featureDisabled(reply, "co_learning");
+        if (!(await experienceEnabledForTenant(db, request, "coLearningCoach"))) return featureDisabled(reply, "co_learning");
         const body = request.body ?? {};
         const clientRequestId = String(body.clientRequestId ?? "");
         const lessonSessionId = String(body.lessonSessionId ?? "");
@@ -467,7 +467,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
 
   // ── 1b. learner re-shows a code (rotates it; the old one stops working) ──
   app.post<{ Params: { id: string } }>("/api/learning/co-learning/sessions/:id/invite-code", async (request, reply) => {
-    if (!experienceEnabled("coLearningCoach")) return featureDisabled(reply, "co_learning");
+    if (!(await experienceEnabledForTenant(db, request, "coLearningCoach"))) return featureDisabled(reply, "co_learning");
     const caller = callerOf(request);
     if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
     const session = await loadSession(request.params.id);
@@ -489,7 +489,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
   app.post<{ Body: { code?: string } }>("/api/learning/co-learning/join", async (request, reply) => {
     const done = timeRoute("co_learning", "join");
     try {
-      if (!experienceEnabled("coLearningCoach")) return featureDisabled(reply, "co_learning");
+      if (!(await experienceEnabledForTenant(db, request, "coLearningCoach"))) return featureDisabled(reply, "co_learning");
       const caller = callerOf(request);
       if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
       if (!isAdultCaller(caller)) return refuse(reply, 403, "adult_token_required", "an adult account joins with the code");
@@ -580,7 +580,7 @@ export function registerCoLearningRoutes(app: FastifyInstance, db: any, deps: Co
   // ── 3. learner accepts / declines an adult's offer ───────────────────────
   for (const decision of ["accept", "decline"] as const) {
     app.post<{ Params: { id: string } }>(`/api/learning/co-learning/sessions/:id/${decision}`, async (request, reply) => {
-      if (decision === "accept" && !experienceEnabled("coLearningCoach")) return featureDisabled(reply, "co_learning");
+      if (decision === "accept" && !(await experienceEnabledForTenant(db, request, "coLearningCoach"))) return featureDisabled(reply, "co_learning");
       const caller = callerOf(request);
       if (!caller) return refuse(reply, 401, "authentication_required", "sign in to continue");
       let session = await loadSession(request.params.id);

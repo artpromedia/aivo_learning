@@ -1,8 +1,8 @@
 import { TeacherSurface } from "@/components/teacher/ui/TeacherSurface";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
+import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
 import { TeacherPageHeader, TeacherStatePanel } from "@/components/teacher/ui/TeacherPage";
 import { TeacherAssistantClient } from "@/components/planning-assistant/TeacherAssistantClient";
 
@@ -19,8 +19,11 @@ export default async function TeacherAssistantPage({
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  if (!flags.planningAssistant || !flags.syllabusAssistant) {
+  const tenantId = user.tenantId && user.tenantId !== "tenant-demo" ? user.tenantId : null;
+  const planningEnabled = await isWebTenantFlagEnabled(tenantId, "planningAssistant");
+  const syllabusEnabled =
+    planningEnabled && (await isWebTenantFlagEnabled(tenantId, "syllabusAssistant"));
+  if (!planningEnabled || !syllabusEnabled) {
     const t = await getTranslations("teacher.assistant");
     return <TeacherSurface className="max-w-4xl space-y-5"><TeacherPageHeader title={t("entryCta")} /><TeacherStatePanel kind="denied" title={t("disabledTitle")} body={t("disabledBody")} /></TeacherSurface>;
   }

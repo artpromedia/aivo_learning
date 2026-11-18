@@ -1,0 +1,13 @@
+# iep-svc production overrides — mounts aivo-enterprise-flags so
+# iepCanonicalCutover and districtEnterpriseMode resolve from the canonical
+# ConfigMap + tenant overrides.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false

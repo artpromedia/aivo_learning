@@ -15,6 +15,9 @@ import {
   invoices as invoicesTable,
   invoicesCache,
   stripeWebhookEvents,
+  householdBillingAccounts,
+  learnerSubscriptions,
+  learnerPlanAssignments,
 } from "@aivo/db";
 import {
   deriveLifecycleStatus,
@@ -30,6 +33,8 @@ import {
   getWebhookSecret,
   getAddOnForPriceId,
   getPlanForPriceId,
+  retrieveStripeSubscription,
+  stripeConfigured,
   StripeNotConfiguredError,
   STRIPE_METADATA_TENANT_KEY,
   STRIPE_METADATA_PLAN_KEY,
@@ -42,6 +47,7 @@ import {
   STRIPE_METADATA_PURCHASE_KIND_KEY,
   STRIPE_PURCHASE_KIND_ADDON,
   STRIPE_METADATA_HOUSEHOLD_KEY,
+  STRIPE_METADATA_POLICY_VERSION_KEY,
   STRIPE_METADATA_DISCOUNT_RESERVATION_KEY,
 } from "../lib/stripe.js";
 import {
@@ -63,7 +69,11 @@ import {
   UnsupportedEnrollmentError,
   withEnrollmentPolicyTransaction,
 } from "../lib/enrollment-qualification.js";
-import { reconcileHouseholdSubscriptionFromProvider } from "../lib/household-billing.js";
+import {
+  applyLearnerSubscriptionTransition,
+  rebalanceHousehold,
+  reconcileHouseholdSubscriptionFromProvider,
+} from "../lib/household-billing.js";
 import {
   webhookEventsReceived,
   webhookEventsDuplicate,
@@ -291,6 +301,36 @@ function eventCreatedDate(event: Stripe.Event): Date {
   return new Date(event.created * 1000);
 }
 
+async function resolveAuthoritativeStripeSubscription(
+  embedded: Stripe.Subscription,
+): Promise<{ sub: Stripe.Subscription; authoritative: boolean }> {
+  if (!stripeConfigured() || !embedded?.id) {
+    return { sub: embedded, authoritative: false };
+  }
+  try {
+    const stripe: any = getStripe();
+    if (typeof stripe?.subscriptions?.retrieve !== "function") {
+      return { sub: embedded, authoritative: false };
+    }
+    const live = await retrieveStripeSubscription(embedded.id);
+    if (live && live.id === embedded.id && typeof live.status === "string") {
+      return {
+        sub: {
+          ...live,
+          metadata: {
+            ...(embedded.metadata ?? {}),
+            ...(live.metadata ?? {}),
+          },
+        } as Stripe.Subscription,
+        authoritative: true,
+      };
+    }
+  } catch {
+    /* fall back to embedded event payload when provider API is unreachable or stubbed */
+  }
+  return { sub: embedded, authoritative: false };
+}
+
 export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any, reconcileAdjustment = reconcileBillingAdjustment) {
   const eventCreated = eventCreatedDate(event);
   switch (event.type) {
@@ -314,7 +354,11 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
     // configured missing_payment_method end-behavior) and its resume are
     // plain state changes: the same upsert maps them onto the local row.
     case "customer.subscription.paused":
-    case "customer.subscription.resumed":
+    case "customer.subscription.resumed": {
+      const { sub: resolvedSub, authoritative } = await resolveAuthoritativeStripeSubscription(
+        event.data.object as Stripe.Subscription,
+      );
+      const isDeletedLive = authoritative && resolvedSub.status === "canceled" && !resolvedSub.cancel_at_period_end;
       // Household reconcile runs FIRST, independently of the legacy
       // pipeline: the legacy handler's early returns (missing metadata, its
       // lastStripeEventAt stale-guard — which invoice events also bump)
@@ -322,34 +366,42 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
       // per-row provider-event ordering guard.
       await reconcileHouseholdFromStripeEvent(
         db,
-        event.data.object as Stripe.Subscription,
+        resolvedSub,
         log,
         eventCreated,
-        false,
+        isDeletedLive,
+        authoritative,
       );
       await handleSubscriptionUpsert(
         db,
-        event.data.object as Stripe.Subscription,
+        resolvedSub,
         log,
         eventCreated,
         event.type,
+        authoritative,
       );
       return;
-    case "customer.subscription.deleted":
+    }
+    case "customer.subscription.deleted": {
+      const { sub: resolvedSub, authoritative } = await resolveAuthoritativeStripeSubscription(
+        event.data.object as Stripe.Subscription,
+      );
       await reconcileHouseholdFromStripeEvent(
         db,
-        event.data.object as Stripe.Subscription,
+        resolvedSub,
         log,
         eventCreated,
         true,
+        authoritative,
       );
       await handleSubscriptionDeleted(
         db,
-        event.data.object as Stripe.Subscription,
+        resolvedSub,
         log,
         eventCreated,
       );
       return;
+    }
     case "invoice.paid":
     case "invoice.payment_succeeded":
     case "invoice.finalized":
@@ -372,9 +424,7 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
       await handleTrialWillEnd(db, event.data.object as Stripe.Subscription, log, eventCreated);
       return;
     case "charge.refunded":
-      // Refund of an ADD-ON charge (AIVO Focus) → immediate revocation of
-      // the add-on entitlement. Plan charges are unaffected (plan refunds
-      // remain an operator workflow via admin-subscriptions).
+      // Refund of an ADD-ON charge (AIVO Focus) or household learner charge.
       await handleChargeRefunded(db, event.data.object as Stripe.Charge, log, eventCreated);
       await reconcileAdjustment(db, event);
       return;
@@ -383,6 +433,7 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
     case "charge.dispute.closed":
     case "charge.dispute.funds_withdrawn":
     case "charge.dispute.funds_reinstated":
+      await handleChargeDisputeForHousehold(db, event, log, eventCreated);
       await reconcileAdjustment(db, event);
       return;
     case "payment_method.attached":
@@ -738,6 +789,7 @@ async function handleSubscriptionUpsert(
   log: any,
   eventCreated: Date,
   eventType: string,
+  authoritative: boolean = false,
 ) {
   // ADD-ON subscriptions (AIVO Focus) are projected onto their own domain
   // and MUST never reach the plan pipeline below.
@@ -854,11 +906,11 @@ async function handleSubscriptionUpsert(
     }
   } else {
     // Out-of-order guard: skip if this event is older than the last one
-    // we already applied. Stripe re-delivers events; with retries an
-    // older `subscription.updated` carrying past_due can land after the
-    // newer `invoice.paid` already restored active.
+    // we already applied (unless `sub` was just fetched live from Stripe's API,
+    // in which case `sub` reflects current authoritative provider state even if
+    // the webhook envelope arrived out of order or in the same second).
     const prevEventAt = existing[0].lastStripeEventAt as Date | null;
-    if (prevEventAt && eventCreated.getTime() < prevEventAt.getTime()) {
+    if (!authoritative && prevEventAt && eventCreated.getTime() < prevEventAt.getTime()) {
       webhookEventsStale.increment(1, { type: eventType });
       log.info("subscription.upsert: ignoring stale event", {
         subId: sub.id,
@@ -898,6 +950,8 @@ async function handleSubscriptionUpsert(
         });
       }
     }
+    const nextEventAt =
+      prevEventAt && prevEventAt.getTime() > eventCreated.getTime() ? prevEventAt : eventCreated;
     await db
       .update(subscriptions)
       .set({
@@ -919,7 +973,7 @@ async function handleSubscriptionUpsert(
           ? { trialConsentedAt, trialConsentTermsVersion }
           : {}),
         paymentStatus: paymentStatusFor(stripeStatus),
-        lastStripeEventAt: eventCreated,
+        lastStripeEventAt: nextEventAt,
         updatedAt: new Date(),
       })
       .where(eq(subscriptions.id, existing[0].id));
@@ -995,6 +1049,7 @@ async function handleSubscriptionUpsert(
           (sub.metadata?.userId as string | undefined) ?? existing[0]?.userId ?? null,
         plan,
         stripeStatus,
+        stripeSubscriptionId: sub.id,
         subscriptionItemId: sub.items.data[0]?.id ?? null,
         currentPeriodStart,
         currentPeriodEnd,
@@ -1049,6 +1104,7 @@ async function reconcileHouseholdFromStripeEvent(
   log: any,
   eventCreated: Date,
   deleted: boolean,
+  authoritativeProviderState: boolean = false,
 ) {
   const householdId =
     (sub.metadata?.[STRIPE_METADATA_HOUSEHOLD_KEY] as string | undefined) ?? null;
@@ -1057,6 +1113,8 @@ async function reconcileHouseholdFromStripeEvent(
   if (!householdId || !householdLearnerId) return;
   try {
     const primaryPrice = sub.items?.data?.[0]?.price ?? null;
+    const committedPolicyVersion =
+      (sub.metadata?.[STRIPE_METADATA_POLICY_VERSION_KEY] as string | undefined) ?? null;
     const result = await reconcileHouseholdSubscriptionFromProvider(db, {
       householdId,
       learnerId: householdLearnerId,
@@ -1068,6 +1126,8 @@ async function reconcileHouseholdFromStripeEvent(
       currentPeriodEnd: unixToDate(sub.current_period_end),
       cancelAtPeriodEnd: deleted ? false : Boolean(sub.cancel_at_period_end),
       eventTime: eventCreated,
+      committedPolicyVersion,
+      authoritativeProviderState,
       // The billed Price is authoritative for plan/interval — a portal or
       // plan-change price swap must sync onto the canonical row so later
       // discounts don't compound a stale list.
@@ -1418,6 +1478,29 @@ async function handleInvoiceUpsert(
     subscriptionUserId = row?.userId ?? null;
     subscriptionPlan = row?.plan ?? null;
   }
+  if (!tenantId && stripeSubscriptionId) {
+    const [hsLookup] = await db
+      .select({
+        householdId: learnerSubscriptions.householdBillingAccountId,
+        planId: learnerSubscriptions.planId,
+      })
+      .from(learnerSubscriptions)
+      .where(eq(learnerSubscriptions.providerSubscriptionId, stripeSubscriptionId))
+      .limit(1);
+    if (hsLookup?.householdId) {
+      const [acct] = await db
+        .select({
+          tenantId: householdBillingAccounts.tenantId,
+          accountOwnerId: householdBillingAccounts.accountOwnerId,
+        })
+        .from(householdBillingAccounts)
+        .where(eq(householdBillingAccounts.id, hsLookup.householdId))
+        .limit(1);
+      tenantId = acct?.tenantId ?? null;
+      subscriptionUserId = subscriptionUserId ?? acct?.accountOwnerId ?? null;
+      subscriptionPlan = subscriptionPlan ?? hsLookup.planId ?? null;
+    }
+  }
   if (!tenantId) return;
 
   const periodStart = unixToDate(invoice.period_start);
@@ -1563,6 +1646,71 @@ async function handleInvoiceUpsert(
         updatedAt: new Date(),
       })
       .where(eq(subscriptions.stripeSubscriptionId, stripeSubscriptionId));
+
+    const [hsRow] = await db
+      .select()
+      .from(learnerSubscriptions)
+      .where(eq(learnerSubscriptions.providerSubscriptionId, stripeSubscriptionId))
+      .limit(1);
+    if (hsRow) {
+      const linePeriod = (invoice.lines?.data?.[0] as any)?.period ?? null;
+      const pStart = unixToDate(linePeriod?.start) ?? periodStart;
+      const pEnd = unixToDate(linePeriod?.end) ?? periodEnd;
+      const hsPrevAt = hsRow.lastProviderEventAt ? new Date(hsRow.lastProviderEventAt) : null;
+      if (!hsPrevAt || eventCreated.getTime() >= hsPrevAt.getTime()) {
+        if (paymentStatus === "paid") {
+          const nextStatus =
+            hsRow.fundingSource !== "consumer"
+              ? hsRow.status
+              : hsRow.status === "past_due" ||
+                  hsRow.status === "trialing" ||
+                  hsRow.status === "pending_provider"
+                ? "active"
+                : hsRow.status;
+          const paidActivatedAt =
+            hsRow.paidActivatedAt ??
+            (nextStatus === "active" && hsRow.fundingSource === "consumer" ? eventCreated : null);
+          await db
+            .update(learnerSubscriptions)
+            .set({
+              status: nextStatus,
+              paidActivatedAt,
+              currentPeriodStart: pStart ?? hsRow.currentPeriodStart,
+              currentPeriodEnd: pEnd ?? hsRow.currentPeriodEnd,
+              lastProviderEventAt: eventCreated,
+              updatedAt: eventCreated,
+            })
+            .where(eq(learnerSubscriptions.id, hsRow.id));
+          await db
+            .update(learnerPlanAssignments)
+            .set({
+              status: "active",
+              currentPeriodStart: pStart ?? hsRow.currentPeriodStart,
+              currentPeriodEnd: pEnd ?? hsRow.currentPeriodEnd,
+              updatedAt: eventCreated,
+            })
+            .where(eq(learnerPlanAssignments.learnerId, hsRow.learnerId));
+          if (nextStatus !== hsRow.status) {
+            await rebalanceHousehold(db, {
+              householdId: hsRow.householdBillingAccountId,
+              reason: "activation",
+              now: eventCreated,
+            });
+          }
+        } else if (paymentStatus === "payment_failed") {
+          if (hsRow.fundingSource === "consumer" && hsRow.status === "active") {
+            await db
+              .update(learnerSubscriptions)
+              .set({
+                status: "past_due",
+                lastProviderEventAt: eventCreated,
+                updatedAt: eventCreated,
+              })
+              .where(eq(learnerSubscriptions.id, hsRow.id));
+          }
+        }
+      }
+    }
   }
 
   // Dunning: the parent must hear about a failed charge from us (what
@@ -1625,12 +1773,9 @@ async function upsertInvoiceCache(db: any, invoice: Stripe.Invoice, tenantId: st
 }
 
 /**
- * charge.refunded → immediate ADD-ON revocation. The charge names its
- * invoice; the invoice mirror (or the invoice's subscription field on the
- * charge object's expandable) names the subscription; a Focus row on that
- * subscription is moved to `refunded` (entitlement OFF now — a refunded
- * period is never kept). Charges that don't map to an add-on subscription
- * are acknowledged untouched.
+ * charge.refunded → immediate ADD-ON or household learner revocation on full
+ * refund. Partial refunds are reconciled by `reconcileBillingAdjustment`
+ * without ending the active subscription period.
  */
 async function handleChargeRefunded(
   db: any,
@@ -1641,17 +1786,17 @@ async function handleChargeRefunded(
   if (!Number.isSafeInteger(charge.amount) || charge.amount <= 0 || charge.amount_refunded !== charge.amount) return;
   const invoiceId =
     typeof charge.invoice === "string" ? charge.invoice : (charge.invoice?.id ?? null);
-  if (!invoiceId) return;
-  let stripeSubscriptionId: string | null = null;
+  let stripeSubscriptionId: string | null =
+    ((charge.metadata as any)?.stripe_subscription_id as string | undefined) ?? null;
   const inv =
     typeof charge.invoice === "object" && charge.invoice
       ? (charge.invoice as Stripe.Invoice)
       : null;
-  if (inv?.subscription) {
+  if (!stripeSubscriptionId && inv?.subscription) {
     stripeSubscriptionId =
       typeof inv.subscription === "string" ? inv.subscription : (inv.subscription?.id ?? null);
   }
-  if (!stripeSubscriptionId) {
+  if (!stripeSubscriptionId && invoiceId) {
     const [row] = await db
       .select({ stripeSubscriptionId: invoicesTable.stripeSubscriptionId })
       .from(invoicesTable)
@@ -1665,29 +1810,154 @@ async function handleChargeRefunded(
     "stripeSubscriptionId",
     stripeSubscriptionId,
   );
-  if (!focusRow) return;
-  await applyFocusAddonState(db, {
-    tenantId: focusRow.tenantId,
-    learnerId: focusRow.learnerId,
-    accountOwnerId: focusRow.accountOwnerId ?? null,
-    addOnId: focusRow.addOnId,
-    provider: "stripe",
-    status: "refunded",
-    identity: { column: "stripeSubscriptionId", value: stripeSubscriptionId },
-    eventTime: eventCreated,
-    eventPayload: { via: "charge.refunded", chargeId: charge.id, invoiceId },
-  });
-  await recordFocusAddonAudit(db, {
-    eventType: "billing.focus.addon_revoked",
-    tenantId: focusRow.tenantId,
-    userId: focusRow.accountOwnerId ?? null,
-    resourceId: stripeSubscriptionId,
-    details: { addOnId: focusRow.addOnId, chargeId: charge.id, reason: "refund" },
-  });
-  log.info("charge.refunded: focus add-on revoked", {
-    subId: stripeSubscriptionId,
-    tenantId: focusRow.tenantId,
-  });
+  if (focusRow) {
+    await applyFocusAddonState(db, {
+      tenantId: focusRow.tenantId,
+      learnerId: focusRow.learnerId,
+      accountOwnerId: focusRow.accountOwnerId ?? null,
+      addOnId: focusRow.addOnId,
+      provider: "stripe",
+      status: "refunded",
+      identity: { column: "stripeSubscriptionId", value: stripeSubscriptionId },
+      eventTime: eventCreated,
+      eventPayload: { via: "charge.refunded", chargeId: charge.id, invoiceId },
+    });
+    await recordFocusAddonAudit(db, {
+      eventType: "billing.focus.addon_revoked",
+      tenantId: focusRow.tenantId,
+      userId: focusRow.accountOwnerId ?? null,
+      resourceId: stripeSubscriptionId,
+      details: { addOnId: focusRow.addOnId, chargeId: charge.id, reason: "refund" },
+    });
+    log.info("charge.refunded: focus add-on revoked", {
+      subId: stripeSubscriptionId,
+      tenantId: focusRow.tenantId,
+    });
+    return;
+  }
+
+  const [hsRow] = await db
+    .select()
+    .from(learnerSubscriptions)
+    .where(eq(learnerSubscriptions.providerSubscriptionId, stripeSubscriptionId))
+    .limit(1);
+  if (hsRow && hsRow.fundingSource === "consumer" && hsRow.status !== "refunded") {
+    const rebalance = await applyLearnerSubscriptionTransition(db, {
+      learnerSubscriptionId: hsRow.id,
+      status: "refunded",
+      reason: "refund",
+      now: eventCreated,
+    });
+    await db
+      .update(learnerPlanAssignments)
+      .set({ status: "revoked", updatedAt: eventCreated })
+      .where(eq(learnerPlanAssignments.learnerId, hsRow.learnerId));
+    const [acct] = await db
+      .select({ tenantId: householdBillingAccounts.tenantId })
+      .from(householdBillingAccounts)
+      .where(eq(householdBillingAccounts.id, hsRow.householdBillingAccountId))
+      .limit(1);
+    await emitBillingAudit(db, log, {
+      eventType: "billing.household.rebalanced",
+      tenantId: acct?.tenantId ?? null,
+      resourceId: hsRow.householdBillingAccountId,
+      details: {
+        trigger: "refund",
+        learnerId: hsRow.learnerId,
+        chargeId: charge.id,
+        policyVersion: rebalance.policyVersion,
+        householdTotalCents: rebalance.householdTotalCents,
+      },
+    });
+  }
+}
+
+async function handleChargeDisputeForHousehold(
+  db: any,
+  event: Stripe.Event,
+  log: any,
+  eventCreated: Date,
+) {
+  const dispute = event.data.object as any;
+  const shouldRevoke =
+    event.type === "charge.dispute.funds_withdrawn" ||
+    (event.type === "charge.dispute.closed" && dispute?.status === "lost");
+  if (!shouldRevoke) return;
+
+  let stripeSubscriptionId: string | null =
+    (dispute?.metadata?.stripe_subscription_id as string | undefined) ?? null;
+  let invoiceId: string | null =
+    (dispute?.metadata?.stripe_invoice_id as string | undefined) ?? null;
+
+  const embeddedCharge = typeof dispute?.charge === "object" && dispute.charge ? dispute.charge : null;
+  if (embeddedCharge) {
+    invoiceId =
+      invoiceId ??
+      (typeof embeddedCharge.invoice === "string"
+        ? embeddedCharge.invoice
+        : (embeddedCharge.invoice?.id ?? null));
+    if (!stripeSubscriptionId && typeof embeddedCharge.invoice === "object" && embeddedCharge.invoice?.subscription) {
+      stripeSubscriptionId =
+        typeof embeddedCharge.invoice.subscription === "string"
+          ? embeddedCharge.invoice.subscription
+          : (embeddedCharge.invoice.subscription?.id ?? null);
+    }
+  } else if (!stripeSubscriptionId && !invoiceId && typeof dispute?.charge === "string" && stripeConfigured()) {
+    try {
+      const stripe: any = getStripe();
+      if (typeof stripe?.charges?.retrieve === "function") {
+        const ch = await stripe.charges.retrieve(dispute.charge);
+        invoiceId = typeof ch?.invoice === "string" ? ch.invoice : (ch?.invoice?.id ?? null);
+      }
+    } catch {
+      /* fall through to local lookup */
+    }
+  }
+
+  if (!stripeSubscriptionId && invoiceId) {
+    const [row] = await db
+      .select({ stripeSubscriptionId: invoicesTable.stripeSubscriptionId })
+      .from(invoicesTable)
+      .where(eq(invoicesTable.stripeInvoiceId, invoiceId))
+      .limit(1);
+    stripeSubscriptionId = row?.stripeSubscriptionId ?? null;
+  }
+  if (!stripeSubscriptionId) return;
+
+  const [hsRow] = await db
+    .select()
+    .from(learnerSubscriptions)
+    .where(eq(learnerSubscriptions.providerSubscriptionId, stripeSubscriptionId))
+    .limit(1);
+  if (hsRow && hsRow.fundingSource === "consumer" && hsRow.status !== "chargeback") {
+    const rebalance = await applyLearnerSubscriptionTransition(db, {
+      learnerSubscriptionId: hsRow.id,
+      status: "chargeback",
+      reason: "chargeback",
+      now: eventCreated,
+    });
+    await db
+      .update(learnerPlanAssignments)
+      .set({ status: "revoked", updatedAt: eventCreated })
+      .where(eq(learnerPlanAssignments.learnerId, hsRow.learnerId));
+    const [acct] = await db
+      .select({ tenantId: householdBillingAccounts.tenantId })
+      .from(householdBillingAccounts)
+      .where(eq(householdBillingAccounts.id, hsRow.householdBillingAccountId))
+      .limit(1);
+    await emitBillingAudit(db, log, {
+      eventType: "billing.household.rebalanced",
+      tenantId: acct?.tenantId ?? null,
+      resourceId: hsRow.householdBillingAccountId,
+      details: {
+        trigger: "chargeback",
+        learnerId: hsRow.learnerId,
+        disputeId: dispute?.id ?? null,
+        policyVersion: rebalance.policyVersion,
+        householdTotalCents: rebalance.householdTotalCents,
+      },
+    });
+  }
 }
 
 /**

@@ -11237,6 +11237,7 @@
         "science": "Science"
       },
       "gradeLabel": "Grade {grade}",
+      "dateLabel": "Preview date",
       "emptyTitle": "No students yet",
       "emptyBody": "Students appear here once a family accepts your teacher connection.",
       "degradedLine": "Degraded: {reason} — this student is taught from an honest fallback, never a guess.",
@@ -14278,6 +14279,10 @@
         "poolLabel": "Pool (optional)",
         "poolPlaceholder": "e.g. rm-22",
         "ttlLabel": "Code valid for",
+        "typeLabel": "Enrollment type",
+        "typePad": "Aivo Pad",
+        "typeFocusManaged": "Managed Android tablet (Aivo Focus)",
+        "typeFocusManagedNote": "The tablet must be provisioned as device owner and Aivo Focus for managed Android must be on for your organization. Otherwise the code is refused.",
         "ttl60": "1 hour",
         "ttl240": "4 hours",
         "ttl1440": "24 hours",

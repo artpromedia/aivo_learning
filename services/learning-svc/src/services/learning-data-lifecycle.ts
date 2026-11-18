@@ -1,6 +1,8 @@
 /** N5: explicit owner inventory, ordered children before sessions. No best-effort erasure. */
 import { LEARNING_EXPORT_FIELDS } from "./learning-export-fields.js";
 import { assertLearnerLifecycleCoverage } from "./learner-lifecycle-coverage.js";
+import { defaultExplainerMediaStorage } from "./explainer-media-storage.js";
+import { quarantineMediaStorageKey } from "./projects/media-storage.js";
 import * as s from "@aivo/db";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 
@@ -55,6 +57,9 @@ export const LEARNING_DATA = [
   // Their adult-review rows (keyed by response id, no learner column) are
   // exported/erased first as children in learningData below.
   ["domain_item_responses", s.domainItemResponses],
+  // B05 / Phase 0 (0419): durable speech attempt receipts; audioRef locator is
+  // withheld from export projection.
+  ["speech_eval_attempts", s.speechEvalAttempts],
   ["learner_prerequisite_frontiers", s.learnerPrerequisiteFrontiers],
   ["adaptive_policy_outcomes", s.adaptivePolicyOutcomes],
   ["lesson_session_summaries", s.lessonSessionSummaries],
@@ -162,7 +167,11 @@ export async function learningData(
     const scope = (table: any) =>
       and(
         inArray(table.learnerId, aliases),
-        table.tenantId ? eq(table.tenantId, tenantId) : undefined,
+        table.tenantId
+          ? table === s.speechEvalAttempts
+            ? or(eq(table.tenantId, tenantId), sql`${table.tenantId} IS NULL`)
+            : eq(table.tenantId, tenantId)
+          : undefined,
       );
     const collect = async (name: string, table: any, predicate: any) => {
       const fields = LEARNING_EXPORT_FIELDS[name];
@@ -202,6 +211,48 @@ export async function learningData(
     // External scratch artifacts remain a blocking owner review until their
     // write/fence and disposition contract is qualified; never drop locators.
     const sessionIds = await selectIds(s.lessonSessions);
+    // Capture candidate explainer asset IDs bound to this learner's sessions
+    // BEFORE deleting the session explainer / request / receipt / event rows,
+    // so session_unique assets (and their private rendition bytes) are purged
+    // on erasure while shared profile_cell assets stay untouched.
+    let candidateExplainerAssetIds: string[] = [];
+    if (erase) {
+      const assetIdSet = new Set<string>();
+      const addAssetIds = (rowsWithAssets: Array<{ assetId: string | null }>) => {
+        for (const r of rowsWithAssets) {
+          if (typeof r.assetId === "string" && /^[0-9a-f-]{36}$/i.test(r.assetId)) {
+            assetIdSet.add(r.assetId);
+          }
+        }
+      };
+      if (sessionIds.length) {
+        addAssetIds(
+          await tx
+            .select({ assetId: s.lessonSessionExplainers.assetId })
+            .from(s.lessonSessionExplainers)
+            .where(and(inArray(s.lessonSessionExplainers.lessonSessionId, sessionIds), eq(s.lessonSessionExplainers.tenantId, tenantId))),
+        );
+      }
+      addAssetIds(
+        await tx
+          .select({ assetId: s.lessonSessionExplanationRequests.assetId })
+          .from(s.lessonSessionExplanationRequests)
+          .where(scope(s.lessonSessionExplanationRequests)),
+      );
+      addAssetIds(
+        await tx
+          .select({ assetId: s.lessonExplainerServeReceipts.assetId })
+          .from(s.lessonExplainerServeReceipts)
+          .where(scope(s.lessonExplainerServeReceipts)),
+      );
+      addAssetIds(
+        await tx
+          .select({ assetId: s.lessonExplainerEvents.assetId })
+          .from(s.lessonExplainerEvents)
+          .where(scope(s.lessonExplainerEvents)),
+      );
+      candidateExplainerAssetIds = [...assetIdSet];
+    }
     await child(
       "lesson_content",
       s.lessonContent,
@@ -234,21 +285,36 @@ export async function learningData(
     const seriesIds = await selectIds(s.cbmSeries);
     await child("cbm_probes", s.cbmProbes, s.cbmProbes.seriesId, seriesIds);
     await collect("cbm_series", s.cbmSeries, scope(s.cbmSeries));
-    // E2 media: queue every stored object for physical deletion in THIS
-    // transaction (opaque keys, no learner identity) before the rows go, so a
-    // committed erasure can never orphan bytes; the deletion sweeper only
-    // completes a task on a confirmed delete or already-absent object.
+    // E2 media: queue every stored object (including quarantine/ keys for
+    // pending_validation / pending_scan / quarantined uploads) for physical
+    // deletion in THIS transaction (opaque keys, no learner identity) before
+    // the rows go, so a committed erasure can never orphan bytes; the deletion
+    // sweeper only completes a task on a confirmed delete or already-absent object.
     if (erase) {
       const media = await tx
-        .select({ storageKey: s.learnerProjectMedia.storageKey })
+        .select({ storageKey: s.learnerProjectMedia.storageKey, status: s.learnerProjectMedia.status })
         .from(s.learnerProjectMedia)
         .where(scope(s.learnerProjectMedia));
-      if (media.length)
+      const deletionValues: Array<{ tenantId: string; storageKey: string; reason: string }> = [];
+      for (const m of media as Array<{ storageKey: string; status: string }>) {
+        deletionValues.push({ tenantId, storageKey: m.storageKey, reason: "erasure" });
+        if (
+          (m.status === "pending_validation" || m.status === "pending_scan" || m.status === "quarantined") &&
+          !m.storageKey.startsWith("quarantine/")
+        ) {
+          try {
+            deletionValues.push({ tenantId, storageKey: quarantineMediaStorageKey(m.storageKey), reason: "erasure" });
+          } catch {
+            // Non-standard synthetic key: primary key deletion already queued.
+          }
+        }
+      }
+      if (deletionValues.length)
         await tx
           .insert(s.learnerMediaDeletionTasks)
-          .values(media.map((m: { storageKey: string }) => ({ tenantId, storageKey: m.storageKey, reason: "erasure" })))
+          .values(deletionValues)
           .onConflictDoNothing();
-      counts.learner_media_deletion_queued = media.length;
+      counts.learner_media_deletion_queued = deletionValues.length;
     }
     // E4: offline copies on disconnected devices cannot be erased remotely.
     // Report how many live grants existed; the device purges on its next
@@ -274,7 +340,77 @@ export async function learningData(
     );
     for (const [name, table] of [...LEARNING_DATA, ...LEARNING_PARENTS])
       await collect(name, table, scope(table));
+
+    // Session-unique explainer disposal: delete ONLY `session_unique` assets
+    // scoped to this learner's erased sessions (NEVER shared `profile_cell`
+    // assets) along with their render jobs, renditions, and backing objects.
+    if (erase) {
+      let sessionUniqueAssetsErased = 0;
+      let sessionUniqueRenditionsPurged = 0;
+      if (candidateExplainerAssetIds.length) {
+        const suCandidates = (await tx
+          .select({ id: s.lessonExplainerAssets.id })
+          .from(s.lessonExplainerAssets)
+          .where(
+            and(
+              inArray(s.lessonExplainerAssets.id, candidateExplainerAssetIds),
+              eq(s.lessonExplainerAssets.generationStrategy, "session_unique"),
+            ),
+          )) as Array<{ id: string }>;
+        const suIds = suCandidates.map((r) => r.id);
+        if (suIds.length) {
+          const stillUsedBySession = new Set<string>(
+            (
+              await tx
+                .select({ assetId: s.lessonSessionExplainers.assetId })
+                .from(s.lessonSessionExplainers)
+                .where(inArray(s.lessonSessionExplainers.assetId, suIds))
+            ).map((r: { assetId: string }) => r.assetId),
+          );
+          const stillUsedByRequest = new Set<string>(
+            (
+              await tx
+                .select({ assetId: s.lessonSessionExplanationRequests.assetId })
+                .from(s.lessonSessionExplanationRequests)
+                .where(inArray(s.lessonSessionExplanationRequests.assetId, suIds))
+            )
+              .map((r: { assetId: string | null }) => r.assetId)
+              .filter((v: string | null): v is string => Boolean(v)),
+          );
+          const erasableAssetIds = suIds.filter((id) => !stillUsedBySession.has(id) && !stillUsedByRequest.has(id));
+          if (erasableAssetIds.length) {
+            const renditions = (await tx
+              .select({ storageKey: s.lessonExplainerRenditions.storageKey })
+              .from(s.lessonExplainerRenditions)
+              .where(inArray(s.lessonExplainerRenditions.assetId, erasableAssetIds))) as Array<{ storageKey: string }>;
+            const storageKeys = [...new Set(renditions.map((r) => r.storageKey))];
+            await tx.delete(s.lessonExplainerRenditions).where(inArray(s.lessonExplainerRenditions.assetId, erasableAssetIds));
+            await tx.delete(s.lessonExplainerRenderJobs).where(inArray(s.lessonExplainerRenderJobs.assetId, erasableAssetIds));
+            const deletedAssets = await tx
+              .delete(s.lessonExplainerAssets)
+              .where(
+                and(
+                  inArray(s.lessonExplainerAssets.id, erasableAssetIds),
+                  eq(s.lessonExplainerAssets.generationStrategy, "session_unique"),
+                ),
+              )
+              .returning({ id: s.lessonExplainerAssets.id });
+            sessionUniqueAssetsErased = deletedAssets.length;
+            if (storageKeys.length) {
+              const explainerStorage = defaultExplainerMediaStorage();
+              for (const key of storageKeys) {
+                await explainerStorage.delete(key);
+                sessionUniqueRenditionsPurged++;
+              }
+            }
+          }
+        }
+      }
+      counts.session_unique_explainer_assets_erased = sessionUniqueAssetsErased;
+      counts.session_unique_explainer_renditions_purged = sessionUniqueRenditionsPurged;
+    }
     return { counts, bundle };
   });
 }
+
 

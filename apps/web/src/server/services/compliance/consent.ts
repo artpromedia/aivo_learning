@@ -50,12 +50,37 @@ export async function hasActiveConsent(db: Db, tenantId: string, learnerId: stri
  * and lights up per-learner the day the consent flow ships. Never widen the
  * general scope to satisfy it.
  */
-export async function hasSpeechCaptureConsent(db: Db, tenantId: string, learnerId: string): Promise<boolean> {
+export async function hasSpeechCaptureConsent(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+  opts: { accessToken?: string | null; now?: Date } = {},
+): Promise<boolean> {
+  if (!tenantId || !learnerId) return false;
+  if (opts.accessToken) {
+    const record = await getSpeechCaptureConsentRecord(db, tenantId, learnerId, opts);
+    return record.status === "granted" && isEffectiveSpeechConsentWindow(record, opts.now ?? new Date());
+  }
+  const now = opts.now ?? new Date();
   const rows = await db
-    .select({ id: consents.id, scope: consents.scope })
+    .select({ id: consents.id, scope: consents.scope, grantedAt: consents.grantedAt })
     .from(consents)
-    .where(and(eq(consents.tenantId, tenantId), eq(consents.learnerId, learnerId), eq(consents.status, "active"), isNull(consents.revokedAt)));
-  return rows.some((r) => (r.scope ?? "").split(",").map((s) => s.trim()).includes("speech_capture"));
+    .where(
+      and(
+        eq(consents.tenantId, tenantId),
+        eq(consents.learnerId, learnerId),
+        eq(consents.status, "active"),
+        isNull(consents.revokedAt),
+      ),
+    );
+  return rows.some(
+    (r) =>
+      r.grantedAt <= now &&
+      (r.scope ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .includes("speech_capture"),
+  );
 }
 
 /**
@@ -488,6 +513,7 @@ export async function revokeConsent(
   // run's consent gate, so a failed delivery dead-letters loudly rather than
   // disappearing. Only an EFFECTIVE withdrawal is mirrored.
   if (!stillActive) {
+    const endedScope = joinScope(ended.flatMap((r) => scopeTokens(r.scope)));
     try {
       await publish<ConsentChangedPayload>(db, {
         type: EVENTS.CONSENT_REVOKED,
@@ -499,7 +525,7 @@ export async function revokeConsent(
           guardianId: ended[0].guardianId,
           granted: false,
           method: ended[0].method,
-          scope: joinScope(ended.flatMap((r) => scopeTokens(r.scope))),
+          scope: endedScope,
           actorId: actor.id,
           actorRole: actor.role,
           decisionAuthority: authority,
@@ -509,6 +535,9 @@ export async function revokeConsent(
       });
     } catch (err) {
       console.error("[consent] consent-revoked event publish failed (governance mirror degraded):", err);
+    }
+    if (scopeTokens(endedScope).includes(SPEECH_CAPTURE_SCOPE)) {
+      await notifySpeechEvalPurgeBestEffort(actor.tenantId, learnerId);
     }
   }
   return { revoked: true, revokedIds: ended.map((r) => r.id), active: stillActive };
@@ -598,4 +627,370 @@ export async function setThirdPartyAiConsent(
     details: { thirdPartyAi: allowed, policyVersion: CONSENT_POLICY_VERSION },
   });
   return { updated: true, id: replacement.id, allowed };
+}
+
+/** Canonical consent scope & type for real learner microphone capture. */
+export const SPEECH_CAPTURE_SCOPE = "speech_capture";
+
+export interface CanonicalSpeechCaptureConsentRecord {
+  id: string | null;
+  consentType: "speech_capture";
+  status: "granted" | "revoked" | "expired" | "none";
+  grantedByUserId: string | null;
+  effectiveFrom: string | null;
+  effectiveUntil: string | null;
+  revokedAt: string | null;
+  updatedAt: string | null;
+}
+
+function isEffectiveSpeechConsentWindow(
+  consent: {
+    status?: string | null;
+    revokedAt?: string | Date | null;
+    effectiveFrom?: string | Date | null;
+    effectiveUntil?: string | Date | null;
+  },
+  now: Date = new Date(),
+): boolean {
+  if (consent.status !== "granted" || consent.revokedAt) return false;
+  if (consent.effectiveFrom) {
+    const from = consent.effectiveFrom instanceof Date ? consent.effectiveFrom : new Date(consent.effectiveFrom);
+    if (!Number.isNaN(from.getTime()) && from > now) return false;
+  }
+  if (consent.effectiveUntil) {
+    const until = consent.effectiveUntil instanceof Date ? consent.effectiveUntil : new Date(consent.effectiveUntil);
+    if (!Number.isNaN(until.getTime()) && until <= now) return false;
+  }
+  return true;
+}
+
+/**
+ * Read canonical `speech_capture` consent state for `(tenantId, learnerId)`.
+ * When `family-svc` is configured (`FAMILY_SVC_URL`) and an `accessToken` is
+ * provided (or minted), reconciles against `family-svc`
+ * `GET /api/family/learners/:learnerId/speech-capture/consent` so web BFF,
+ * `family-svc`, and `speech-eval-svc` read the exact same consent truth.
+ */
+export async function getSpeechCaptureConsentRecord(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+  opts: { accessToken?: string | null; now?: Date } = {},
+): Promise<CanonicalSpeechCaptureConsentRecord> {
+  const now = opts.now ?? new Date();
+  const { serviceBaseUrl } = await import("@/lib/services/registry");
+  const familyBase = serviceBaseUrl("family");
+
+  if (familyBase && opts.accessToken) {
+    try {
+      const res = await fetch(
+        `${familyBase.replace(/\/+$/, "")}/api/family/learners/${encodeURIComponent(learnerId)}/speech-capture/consent`,
+        {
+          headers: { authorization: `Bearer ${opts.accessToken}` },
+          cache: "no-store",
+          signal: AbortSignal.timeout(4000),
+        },
+      );
+      if (res.ok) {
+        const body = (await res.json()) as {
+          tenantId?: string;
+          consent?: Partial<CanonicalSpeechCaptureConsentRecord>;
+        };
+        if (!body.tenantId || body.tenantId === tenantId) {
+          const c = body.consent;
+          if (c && (c.status === "granted" || c.status === "revoked" || c.status === "expired" || c.status === "none")) {
+            // Judged against the clock when the answer arrived, not the one
+            // read before the round trip: a consent family-svc stamped during
+            // the request would otherwise look not-yet-effective and be
+            // reported as expired.
+            const activeWindow =
+              c.status === "granted" ? isEffectiveSpeechConsentWindow(c, opts.now ?? new Date()) : false;
+            return {
+              id: c.id ?? null,
+              consentType: "speech_capture",
+              status: c.status === "granted" && !activeWindow ? "expired" : c.status,
+              grantedByUserId: c.grantedByUserId ?? null,
+              effectiveFrom: c.effectiveFrom ?? null,
+              effectiveUntil: c.effectiveUntil ?? null,
+              revokedAt: c.revokedAt ?? null,
+              updatedAt: c.updatedAt ?? null,
+            };
+          }
+        } else {
+          // Cross-tenant mismatch fails closed.
+          return {
+            id: null,
+            consentType: "speech_capture",
+            status: "none",
+            grantedByUserId: null,
+            effectiveFrom: null,
+            effectiveUntil: null,
+            revokedAt: null,
+            updatedAt: null,
+          };
+        }
+      }
+    } catch {
+      // Fall through to local ledger read when family-svc is unreachable.
+    }
+  }
+
+  const allRows = await db
+    .select()
+    .from(consents)
+    .where(and(eq(consents.tenantId, tenantId), eq(consents.learnerId, learnerId)))
+    .orderBy(desc(consents.grantedAt));
+
+  const activeSpeechRow = allRows.find(
+    (r) =>
+      r.status === "active" &&
+      r.revokedAt === null &&
+      scopeTokens(r.scope).includes(SPEECH_CAPTURE_SCOPE) &&
+      r.grantedAt <= now,
+  );
+  if (activeSpeechRow) {
+    return {
+      id: activeSpeechRow.id,
+      consentType: "speech_capture",
+      status: "granted",
+      grantedByUserId: activeSpeechRow.guardianId,
+      effectiveFrom: activeSpeechRow.grantedAt.toISOString(),
+      effectiveUntil: null,
+      revokedAt: null,
+      updatedAt: activeSpeechRow.grantedAt.toISOString(),
+    };
+  }
+
+  const ledger = await getConsentLedger(db, tenantId, learnerId);
+  const hadSpeechBefore =
+    allRows.some((r) => scopeTokens(r.scope).includes(SPEECH_CAPTURE_SCOPE)) ||
+    ledger.some((e) => scopeTokens(e.scope).includes(SPEECH_CAPTURE_SCOPE));
+
+  if (hadSpeechBefore) {
+    const latest = allRows[0];
+    const revokedIso = latest?.revokedAt ? latest.revokedAt.toISOString() : now.toISOString();
+    return {
+      id: latest?.id ?? null,
+      consentType: "speech_capture",
+      status: "revoked",
+      grantedByUserId: latest?.guardianId ?? null,
+      effectiveFrom: latest?.grantedAt ? latest.grantedAt.toISOString() : null,
+      effectiveUntil: null,
+      revokedAt: revokedIso,
+      updatedAt: revokedIso,
+    };
+  }
+
+  return {
+    id: null,
+    consentType: "speech_capture",
+    status: "none",
+    grantedByUserId: null,
+    effectiveFrom: null,
+    effectiveUntil: null,
+    revokedAt: null,
+    updatedAt: null,
+  };
+}
+
+async function notifySpeechEvalPurgeBestEffort(tenantId: string, learnerId: string): Promise<void> {
+  const speechUrl = (process.env.SPEECH_EVAL_SVC_URL ?? "").trim().replace(/\/+$/, "");
+  const internalKey = (process.env.INTERNAL_SERVICE_KEY ?? process.env.INTERNAL_API_KEY ?? "").trim();
+  if (!speechUrl || !internalKey) return;
+  try {
+    await fetch(`${speechUrl}/__governance/erase`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-internal-key": internalKey,
+      },
+      body: JSON.stringify({
+        tenantId,
+        subjectId: learnerId,
+        subjectType: "learner",
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch (err) {
+    console.error("[consent] speech-eval immediate purge notification failed:", err);
+  }
+}
+
+async function syncFamilySpeechCaptureConsentBestEffort(args: {
+  learnerId: string;
+  allowed: boolean;
+  accessToken?: string | null;
+  policyVersion?: string;
+}): Promise<CanonicalSpeechCaptureConsentRecord | null> {
+  const { serviceBaseUrl } = await import("@/lib/services/registry");
+  const familyBase = serviceBaseUrl("family");
+  if (!familyBase || !args.accessToken) return null;
+  try {
+    const res = await fetch(
+      `${familyBase.replace(/\/+$/, "")}/api/family/learners/${encodeURIComponent(args.learnerId)}/speech-capture/consent`,
+      {
+        method: args.allowed ? "PUT" : "DELETE",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${args.accessToken}`,
+        },
+        body: args.allowed
+          ? JSON.stringify({ policyVersion: args.policyVersion ?? CONSENT_POLICY_VERSION, method: "web" })
+          : undefined,
+        cache: "no-store",
+        signal: AbortSignal.timeout(4000),
+      },
+    );
+    if (!res.ok) return null;
+    const body = (await res.json()) as { consent?: CanonicalSpeechCaptureConsentRecord };
+    return body.consent ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Set the guardian `speech_capture` permission WITHOUT revoking the base COPPA
+ * grant, while syncing `data-governance-svc` (`speech_capture` ->
+ * `speech-evaluation`), `family-svc`, and purging `speech_eval_attempts` on
+ * revocation.
+ */
+export async function setSpeechCaptureConsent(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  allowed: boolean,
+  evidenceRef?: string,
+  opts: { accessToken?: string | null } = {},
+): Promise<{
+  updated: boolean;
+  id?: string;
+  allowed?: boolean;
+  consent: CanonicalSpeechCaptureConsentRecord;
+}> {
+  const replacement = await db.transaction(async (tx) => {
+    await lockConsentDecisions(tx as unknown as Db, actor.tenantId, learnerId);
+    const active = await activeFor(tx as unknown as Db, actor.tenantId, learnerId);
+    const guardianRow = active.find((r) => r.decisionAuthority === "guardian");
+    if (!guardianRow) return null;
+
+    const replace = async (row: ConsentRow, scope: string, ref: string): Promise<ConsentRow> => {
+      const newId = crypto.randomUUID();
+      await tx
+        .update(consents)
+        .set({ status: "superseded", revokedAt: new Date(), supersededBy: newId })
+        .where(eq(consents.id, row.id));
+      await tx.insert(consentEvents).values({
+        tenantId: actor.tenantId,
+        learnerId,
+        guardianId: row.guardianId,
+        event: "superseded",
+        method: row.method,
+        scope: row.scope,
+        actorId: actor.id,
+        decisionAuthority: row.decisionAuthority,
+        policyVersion: row.policyVersion ?? "",
+        consentId: row.id,
+      });
+      const [next] = await tx
+        .insert(consents)
+        .values({
+          id: newId,
+          tenantId: actor.tenantId,
+          learnerId,
+          guardianId: row.guardianId,
+          method: row.method,
+          scope,
+          evidenceRef: ref,
+          status: "active",
+          decisionAuthority: row.decisionAuthority,
+          policyVersion: CONSENT_POLICY_VERSION,
+        })
+        .returning();
+      await tx.insert(consentEvents).values({
+        tenantId: actor.tenantId,
+        learnerId,
+        guardianId: row.guardianId,
+        event: "granted",
+        method: row.method,
+        scope,
+        actorId: actor.id,
+        decisionAuthority: row.decisionAuthority,
+        policyVersion: CONSENT_POLICY_VERSION,
+        consentId: next.id,
+      });
+      return next;
+    };
+
+    const tokens = new Set(scopeTokens(guardianRow.scope));
+    if (allowed) tokens.add(SPEECH_CAPTURE_SCOPE);
+    else tokens.delete(SPEECH_CAPTURE_SCOPE);
+    const next = await replace(
+      guardianRow,
+      joinScope(tokens),
+      evidenceRef ?? `speech-capture:${allowed ? "granted" : "revoked"}`,
+    );
+    if (!allowed) {
+      for (const other of active) {
+        if (other.id === guardianRow.id || !scopeTokens(other.scope).includes(SPEECH_CAPTURE_SCOPE)) continue;
+        await replace(
+          other,
+          joinScope(scopeTokens(other.scope).filter((t) => t !== SPEECH_CAPTURE_SCOPE)),
+          other.evidenceRef,
+        );
+      }
+    }
+    return next;
+  });
+
+  if (!replacement) {
+    const current = await getSpeechCaptureConsentRecord(db, actor.tenantId, learnerId, {
+      accessToken: opts.accessToken,
+    });
+    return { updated: false, consent: current };
+  }
+
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: allowed ? "consent_speech_capture_granted" : "consent_speech_capture_revoked",
+    resource: `consent/${replacement.id}`,
+    subjectId: learnerId,
+    details: { speechCapture: allowed, policyVersion: CONSENT_POLICY_VERSION },
+  });
+
+  // Mirror `speech_capture` directly to data-governance-svc's canonical consent ledger
+  // (which stamps `purpose: "speech-evaluation"` on grant and purges `speech_eval_attempts` on revoke).
+  try {
+    const { forwardConsentToGovernance } = await import("./consentForwarding");
+    await forwardConsentToGovernance({
+      learnerId,
+      granted: allowed,
+      actorId: actor.id,
+      actorRole: actor.role,
+      tenantId: actor.tenantId,
+      policyVersion: CONSENT_POLICY_VERSION,
+      consentTypes: [SPEECH_CAPTURE_SCOPE],
+    });
+  } catch (err) {
+    console.error("[consent] speech-capture governance forward failed:", err);
+  }
+
+  if (!allowed) {
+    await notifySpeechEvalPurgeBestEffort(actor.tenantId, learnerId);
+  }
+
+  const familySynced = await syncFamilySpeechCaptureConsentBestEffort({
+    learnerId,
+    allowed,
+    accessToken: opts.accessToken,
+    policyVersion: CONSENT_POLICY_VERSION,
+  });
+
+  const consent =
+    familySynced ??
+    (await getSpeechCaptureConsentRecord(db, actor.tenantId, learnerId));
+
+  return { updated: true, id: replacement.id, allowed, consent };
 }

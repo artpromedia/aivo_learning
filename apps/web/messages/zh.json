@@ -10711,6 +10711,7 @@
         "science": "科学"
       },
       "gradeLabel": "{grade}年级",
+      "dateLabel": "预览日期",
       "emptyTitle": "还没有学生",
       "emptyBody": "家庭接受您的教师连接后，学生会出现在这里。",
       "degradedLine": "降级：{reason} —— 这名学生学的是诚实的兜底内容，绝不是猜测。",
@@ -18432,6 +18433,10 @@
         "poolLabel": "设备池（可选）",
         "poolPlaceholder": "例如 rm-22",
         "ttlLabel": "注册码有效期",
+        "typeLabel": "注册类型",
+        "typePad": "Aivo Pad",
+        "typeFocusManaged": "受管理的 Android 平板电脑（Aivo Focus）",
+        "typeFocusManagedNote": "平板电脑必须以设备所有者身份完成配置，并且贵组织必须已开启适用于受管理 Android 的 Aivo Focus。否则该代码会被拒绝。",
         "ttl60": "1 小时",
         "ttl240": "4 小时",
         "ttl1440": "24 小时",

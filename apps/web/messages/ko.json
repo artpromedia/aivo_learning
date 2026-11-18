@@ -10711,6 +10711,7 @@
         "science": "과학"
       },
       "gradeLabel": "{grade}학년",
+      "dateLabel": "미리보기 날짜",
       "emptyTitle": "아직 학생이 없어요",
       "emptyBody": "가족이 교사 연결을 수락하면 학생이 여기에 나타나요.",
       "degradedLine": "저하됨: {reason} — 이 학생은 정직한 대체 경로로 배우고 있으며, 절대 추측이 아닙니다.",
@@ -18432,6 +18433,10 @@
         "poolLabel": "풀 (선택 사항)",
         "poolPlaceholder": "예: rm-22",
         "ttlLabel": "코드 유효 기간",
+        "typeLabel": "등록 유형",
+        "typePad": "Aivo Pad",
+        "typeFocusManaged": "관리형 Android 태블릿(Aivo Focus)",
+        "typeFocusManagedNote": "태블릿을 기기 소유자로 프로비저닝해야 하며, 조직에서 관리형 Android용 Aivo Focus가 켜져 있어야 합니다. 그렇지 않으면 코드가 거부됩니다.",
         "ttl60": "1시간",
         "ttl240": "4시간",
         "ttl1440": "24시간",

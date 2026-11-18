@@ -1,0 +1,29 @@
+# =============================================================================
+# learning-svc — staging-specific Helm value overrides
+# =============================================================================
+# Mirrors values-production-learning-svc.yaml: mounts aivo-enterprise-flags so
+# E1-E5, task-support, teaching-programs, explainers, whole-learner health/SEL,
+# and holiday-plans resolve from the canonical ConfigMap + tenant overrides,
+# keeps AIVO_LESSON_SCRIPT_MODE stated explicitly, and wires durable S3 buckets.
+# =============================================================================
+
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
+
+env:
+  AIVO_LESSON_SCRIPT_MODE: "authored_only"
+  PROJECT_MEDIA_S3_BUCKET: "aivo-staging-project-media"
+  EXPLAINER_MEDIA_S3_BUCKET: "aivo-staging-explainer-media"
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http

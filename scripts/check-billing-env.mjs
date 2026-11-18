@@ -64,13 +64,24 @@
  *   Household positional-discount coupons STRIPE_COUPON_HOUSEHOLD_<pct>, one per
  *   non-zero tier of HOUSEHOLD_DISCOUNT_POLICIES (billing-svc
  *   getHouseholdCouponIdForPercent — household checkout fails closed without
- *   the coupon for the learner's position). They are needed only while the
- *   graduated ladder is ON: billing-svc householdDiscountPolicyEnabled() reads
- *   AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY and, when it is absent, resolves ON
- *   outside production and OFF in production (dark launch). With the ladder
- *   OFF every paid position prices at list and no coupon is read.
- *     [P0] production + ladder ON + any tier's coupon missing.
- *     INFO otherwise (set them before the rollout flips the flag).
+ *   the coupon for the learner's position). A coupon is read whenever the
+ *   graduated ladder applies to a household, and billing-svc
+ *   resolveEffectiveHouseholdPolicyForAccount() can apply it three ways:
+ *     - the fleet flag: householdDiscountPolicyEnabled() reads
+ *       AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY and, when it is absent, resolves
+ *       ON outside production and OFF in production (dark launch);
+ *     - a canary cohort: AIVO_HOUSEHOLD_DISCOUNT_COHORT_IDS allowlists
+ *       household, account-owner or tenant ids while the fleet flag is off;
+ *     - a per-tenant override: district_settings.feature_overrides
+ *       .householdDiscountPolicy, which no environment variable shows.
+ *   The kill switch AIVO_KILL_HOUSEHOLD_DISCOUNT_POLICY wins over all three:
+ *   with it engaged every paid position prices at list and no coupon is read.
+ *     [P0] production + (fleet flag ON or a cohort allowlisted) + any tier's
+ *          coupon missing.
+ *     [P1] production + fleet flag OFF + no cohort + any tier's coupon missing:
+ *          only a per-tenant override can reach it, and this preflight cannot
+ *          see one. Create the coupons before overriding any tenant.
+ *     INFO otherwise (kill switch engaged, or outside production).
  *
  *   RTDN_PUSH_TOKEN — shared secret on the Google Play RTDN push URL
  *   (billing-svc routes/google-play.ts rtdnPushTokenOk). Every pushed
@@ -119,6 +130,12 @@ export const HOUSEHOLD_COUPON_PERCENTS = [15, 25, 35, 40];
 /** Rollout flag for the graduated household ladder (services/billing-svc/src/lib/household-billing.ts). */
 export const HOUSEHOLD_DISCOUNT_FLAG_ENV = "AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY";
 
+/** Kill switch for the ladder (@aivo/feature-flags killSwitchEnvVar("householdDiscountPolicy")). */
+export const HOUSEHOLD_DISCOUNT_KILL_ENV = "AIVO_KILL_HOUSEHOLD_DISCOUNT_POLICY";
+
+/** Canary cohort allowlist (services/billing-svc/src/lib/household-billing.ts). */
+export const HOUSEHOLD_DISCOUNT_COHORT_ENV = "AIVO_HOUSEHOLD_DISCOUNT_COHORT_IDS";
+
 /** P13 switch (services/billing-svc/src/boot-env.ts RTDN_TOKEN_REQUIRED_SWITCH). */
 export const RTDN_TOKEN_REQUIRED_SWITCH = "BILLING_RTDN_PUSH_TOKEN_REQUIRED";
 
@@ -129,18 +146,43 @@ export const PLAN_PRICE_ENVS = [
   { name: "STRIPE_PRICE_PREMIUM_ANNUAL", plan: "premium", interval: "annual" },
 ];
 
+/** Mirror of @aivo/feature-flags readBooleanFromSource(env, <kill switch>, false). */
+export function householdDiscountKilled(env) {
+  const raw = typeof env[HOUSEHOLD_DISCOUNT_KILL_ENV] === "string" ? env[HOUSEHOLD_DISCOUNT_KILL_ENV] : "";
+  return ["1", "true", "yes", "on"].includes(raw.trim().toLowerCase());
+}
+
 /**
- * Mirror of billing-svc householdDiscountPolicyEnabled(): explicit truthy /
- * falsy values win; an absent (or unrecognized) value resolves ON outside
- * production and OFF in production.
+ * Mirror of billing-svc householdDiscountPolicyEnabled(): the kill switch
+ * wins; then explicit truthy / falsy values; an absent (or unrecognized) value
+ * resolves ON outside production and OFF in production.
  */
 export function householdDiscountPolicyEnabled(env) {
+  if (householdDiscountKilled(env)) return false;
   const raw = (typeof env[HOUSEHOLD_DISCOUNT_FLAG_ENV] === "string" ? env[HOUSEHOLD_DISCOUNT_FLAG_ENV] : "")
     .trim()
     .toLowerCase();
   if (raw === "1" || raw === "true" || raw === "on" || raw === "yes") return true;
   if (raw === "0" || raw === "false" || raw === "off" || raw === "no") return false;
   return env.NODE_ENV !== "production";
+}
+
+/**
+ * How the graduated ladder can reach a household in this environment, in the
+ * precedence billing-svc resolveEffectiveHouseholdPolicyForAccount() applies:
+ *   "killed"          the kill switch is engaged; nothing reads a coupon.
+ *   "fleet"           the fleet flag is ON.
+ *   "cohort"          the fleet flag is OFF and a canary cohort is allowlisted.
+ *   "tenant-override" the fleet flag is OFF and no cohort is allowlisted; only
+ *                     a per-tenant override in district_settings can turn the
+ *                     ladder on, which the environment does not show.
+ */
+export function householdLadderReach(env) {
+  if (householdDiscountKilled(env)) return "killed";
+  if (householdDiscountPolicyEnabled(env)) return "fleet";
+  const cohort = typeof env[HOUSEHOLD_DISCOUNT_COHORT_ENV] === "string" ? env[HOUSEHOLD_DISCOUNT_COHORT_ENV] : "";
+  if (cohort.split(",").some((id) => id.trim().length > 0)) return "cohort";
+  return "tenant-override";
 }
 
 // ---------------------------------------------------------------------------
@@ -217,7 +259,10 @@ export function evaluateBillingEnv(env) {
     v: inspect(`STRIPE_COUPON_HOUSEHOLD_${pct}`, { credential: false }),
   }));
   const householdFlag = inspect(HOUSEHOLD_DISCOUNT_FLAG_ENV, { credential: false });
+  const householdKill = inspect(HOUSEHOLD_DISCOUNT_KILL_ENV, { credential: false });
+  const householdCohort = inspect(HOUSEHOLD_DISCOUNT_COHORT_ENV, { credential: false });
   const householdPolicyOn = householdDiscountPolicyEnabled(env);
+  const householdReach = householdLadderReach(env);
   const rtdn = inspect("RTDN_PUSH_TOKEN", { credential: false });
   const rtdnSwitch = inspect(RTDN_TOKEN_REQUIRED_SWITCH, { credential: false });
   const rtdnSwitchRaw = envValue(RTDN_TOKEN_REQUIRED_SWITCH);
@@ -235,6 +280,8 @@ export function evaluateBillingEnv(env) {
     priceFamily,
     priceFocus,
     householdFlag,
+    householdKill,
+    householdCohort,
     ...coupons.map((c) => c.v),
     rtdn,
     rtdnSwitch,
@@ -402,23 +449,39 @@ export function evaluateBillingEnv(env) {
   // --- Household discount coupons -------------------------------------------
   // getHouseholdCouponIdForPercent() returns null for an unset tier and the
   // household checkout then throws HouseholdDiscountNotRepresentableError
-  // instead of charging an incorrect amount — but only a non-zero position
-  // reads a coupon, and with the ladder OFF every position prices at 0%.
+  // instead of charging an incorrect amount. Only a non-zero position reads a
+  // coupon, so what matters is whether the graduated ladder can apply to a
+  // household here (householdLadderReach above).
   for (const { pct, v } of coupons) {
     if (v.present) continue;
-    if (householdPolicyOn) {
+    const create = `create a ${pct}%-off forever coupon in Stripe and set its id`;
+    if (householdReach === "killed") {
+      add(
+        "INFO",
+        v.name,
+        `not set — not read while the kill switch ${HOUSEHOLD_DISCOUNT_KILL_ENV} is engaged (every paid position prices at list)`,
+        `${create} BEFORE releasing ${HOUSEHOLD_DISCOUNT_KILL_ENV}`,
+      );
+    } else if (householdReach === "fleet") {
       add(
         isProduction ? "P0" : "INFO",
         v.name,
         `no Stripe Coupon for the ${pct}% household position while the graduated household discount is ON — household checkout for a learner at that position fails closed (HouseholdDiscountNotRepresentableError)`,
-        `create a ${pct}%-off forever coupon in Stripe and set its id`,
+        create,
+      );
+    } else if (householdReach === "cohort") {
+      add(
+        isProduction ? "P0" : "INFO",
+        v.name,
+        `no Stripe Coupon for the ${pct}% household position while a canary cohort is allowlisted (${HOUSEHOLD_DISCOUNT_COHORT_ENV}) — the graduated household discount applies to those households with ${HOUSEHOLD_DISCOUNT_FLAG_ENV} off, and their checkout at that position fails closed (HouseholdDiscountNotRepresentableError)`,
+        create,
       );
     } else {
       add(
-        "INFO",
+        isProduction ? "P1" : "INFO",
         v.name,
-        `not set — not read while the graduated household discount is OFF (${HOUSEHOLD_DISCOUNT_FLAG_ENV}; every paid position prices at list), but household checkout at the ${pct}% position fails closed without it once the ladder is turned on`,
-        `create a ${pct}%-off forever coupon in Stripe and set its id BEFORE enabling ${HOUSEHOLD_DISCOUNT_FLAG_ENV}`,
+        `not set — ${HOUSEHOLD_DISCOUNT_FLAG_ENV} is OFF and no cohort is allowlisted, so no coupon is read by default, but a per-tenant override (district_settings.feature_overrides.householdDiscountPolicy) turns the graduated household discount on for that tenant, and its household checkout at the ${pct}% position then fails closed; this preflight cannot see tenant overrides`,
+        `${create} BEFORE enabling ${HOUSEHOLD_DISCOUNT_FLAG_ENV}, a cohort (${HOUSEHOLD_DISCOUNT_COHORT_ENV}) or any tenant override; or engage ${HOUSEHOLD_DISCOUNT_KILL_ENV} to keep every position at list`,
       );
     }
   }
@@ -490,6 +553,7 @@ export function evaluateBillingEnv(env) {
     nodeEnv: nodeEnv || null,
     production: isProduction,
     householdDiscountPolicy: householdPolicyOn ? "on" : "off",
+    householdLadderReach: householdReach,
     vars,
     findings,
     summary,
@@ -554,14 +618,34 @@ export const SELFTEST_CASES = [
     p0: ["STRIPE_COUPON_HOUSEHOLD_25"],
   },
   {
-    name: "production with the household ladder dark (flag absent) needs no coupons",
+    name: "production with the household ladder dark (flag absent): missing coupons are P1, a tenant override can still reach them",
     env: without(completeProductionEnv(), HOUSEHOLD_DISCOUNT_FLAG_ENV, ...allCoupons),
     p0: [],
+    p1: allCoupons,
+  },
+  {
+    name: "production with the household ladder explicitly off: missing coupons are P1",
+    env: { ...without(completeProductionEnv(), ...allCoupons), [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "false" },
+    p0: [],
+    p1: allCoupons,
+  },
+  {
+    name: "production with the flag off and a canary cohort allowlisted: a missing coupon is P0",
+    env: {
+      ...without(completeProductionEnv(), "STRIPE_COUPON_HOUSEHOLD_35"),
+      [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "false",
+      [HOUSEHOLD_DISCOUNT_COHORT_ENV]: "selftest-household-0001, selftest-tenant-0002",
+    },
+    p0: ["STRIPE_COUPON_HOUSEHOLD_35"],
     p1: [],
   },
   {
-    name: "production with the household ladder explicitly off needs no coupons",
-    env: { ...without(completeProductionEnv(), ...allCoupons), [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "false" },
+    name: "production with the kill switch engaged needs no coupons, whatever the flag and cohort say",
+    env: {
+      ...without(completeProductionEnv(), ...allCoupons),
+      [HOUSEHOLD_DISCOUNT_COHORT_ENV]: "selftest-household-0001",
+      [HOUSEHOLD_DISCOUNT_KILL_ENV]: "true",
+    },
     p0: [],
     p1: [],
   },
@@ -691,7 +775,7 @@ function main(argv) {
         `[${SCRIPT_NAME}] Stripe live-mode preflight — presence/mode/length-class only, secret VALUES are never printed\n`,
       );
       process.stdout.write(
-        `[${SCRIPT_NAME}] NODE_ENV=${result.nodeEnv ?? "(unset)"} → ${result.production ? "PRODUCTION rules (fail-loud)" : "non-production rules (informational)"}; household discount ladder ${result.householdDiscountPolicy.toUpperCase()}\n\n`,
+        `[${SCRIPT_NAME}] NODE_ENV=${result.nodeEnv ?? "(unset)"} → ${result.production ? "PRODUCTION rules (fail-loud)" : "non-production rules (informational)"}; household discount ladder ${result.householdDiscountPolicy.toUpperCase()} (reach: ${result.householdLadderReach})\n\n`,
       );
     }
     for (const v of result.vars) process.stdout.write(`  ${varLine(v)}\n`);

@@ -311,9 +311,14 @@ describe("GET /api/lti/register (IMS Dynamic Registration)", () => {
 
   it("is gated on the lti13 flag", async () => {
     const saved = process.env.AIVO_FEATURE_LTI_13;
+    // Minted while the flag is on: the token route is gated on lti13 too, so a
+    // token cannot be minted once the flag is off.
+    const token = registrationToken((await mintRegistrationUrl()).json().registrationUrl);
     process.env.AIVO_FEATURE_LTI_13 = "false";
     try {
-      const token = registrationToken((await mintRegistrationUrl()).json().registrationUrl);
+      const mintWhileOff = await mintRegistrationUrl();
+      expect(mintWhileOff.statusCode).toBe(409);
+      expect(mintWhileOff.json()).toMatchObject({ error: "feature_disabled" });
       const res = await register(token);
       expect(res.statusCode).toBe(409);
       expect(res.json()).toMatchObject({ error: "feature_disabled" });

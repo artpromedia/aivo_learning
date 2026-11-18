@@ -30,7 +30,11 @@ import { appendAudit, auditEvents, learners, resolveLearnerAccess, speechEvalAtt
 import { getAsrProvider } from "../services/asr-provider.js";
 import { isMockMode, isProduction } from "../services/mode.js";
 import { LIVE_SCORING_METHOD } from "../services/scoring-method.js";
-import { hasSpeechCaptureConsent } from "../services/consent.js";
+import {
+  hasSpeechCaptureConsent,
+  isApprovedCaptureBuild,
+  isTenantRealSpeechCaptureEnabled,
+} from "../services/consent.js";
 import { configuredLanguages } from "./capabilities.js";
 import { MIN_ASR_CONFIDENCE, scoreAgainstTarget, tokenize } from "./evaluate.js";
 import { requireAuth } from "./require-auth.js";
@@ -214,6 +218,7 @@ export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {
             audioBase64: { type: "string" },
             audioRef: { type: "string", maxLength: 512 },
             mimeType: { type: "string", maxLength: 64 },
+            captureBuild: { type: "string", maxLength: 128 },
           },
         },
         response: {
@@ -222,6 +227,8 @@ export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {
           401: { type: "object", additionalProperties: true },
           403: { type: "object", additionalProperties: true },
           404: { type: "object", additionalProperties: true },
+          422: { type: "object", additionalProperties: true },
+          499: { type: "object", additionalProperties: true },
           503: { type: "object", additionalProperties: true },
         },
       },
@@ -239,151 +246,247 @@ export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {
         audioBase64?: string;
         audioRef?: string;
         mimeType?: string;
+        captureBuild?: string;
       };
       if (!ATTEMPT_KEY_RE.test(body.attemptKey)) {
         return reply.code(400).send({ error: "attemptKey must be 1-128 characters with no ':' or whitespace" });
       }
       if (!db) {
-        // No durable store bound: the contract (idempotency + consent) cannot
-        // be honoured, so the route refuses rather than evaluating anyway.
         return reply.code(503).send({ error: "attempts store unavailable", code: "attempts_unavailable", retryable: true });
       }
-      const [learner] = await db
-        .select({ id: learners.id, tenantId: learners.tenantId })
-        .from(learners)
-        .where(eq(learners.id, body.learnerId))
-        .limit(1);
-      if (!learner) return reply.code(404).send({ error: "unknown learner" });
 
-      // Caller scope — the learnerId comes from the request body, so the
-      // caller's own authority must cover THAT learner. A service principal
-      // is a transport identity, not authority over any child: its delegated
-      // tenant scope (x-tenant-id, mirrored onto auth.tenantId) must BE the
-      // learner's tenant. A human caller needs an ACTIVE relationship via the
-      // platform's canonical resolver — the same policy family-svc, iep-svc
-      // and tutor-svc enforce.
-      if (auth.role === "service") {
-        const tenantScope = (auth.tenantId ?? "").trim();
-        if (!tenantScope) {
-          return reply.code(403).send({
-            error: "service caller must present its tenant scope (x-tenant-id)",
-            code: "tenant_scope_missing",
-          });
-        }
-        if (learner.tenantId !== tenantScope) {
-          return reply.code(403).send({
-            error: "tenant scope does not cover this learner",
-            code: "tenant_scope_mismatch",
-          });
-        }
-      } else {
-        const access = await resolveLearnerAccess(db, {
-          actorId: auth.sub,
-          actorRole: typeof auth.role === "string" ? auth.role.toLowerCase() : undefined,
-          actorTenantId: auth.tenantId,
-          learnerId: body.learnerId,
-        });
-        if (!access.allow) {
-          return reply.code(403).send({ error: "Forbidden", code: access.reason });
-        }
-      }
+      let audio: Buffer = Buffer.alloc(0);
+      let clientAborted = Boolean(request.raw.aborted || request.raw.destroyed);
+      const onAborted = () => {
+        clientAborted = true;
+      };
+      request.raw.once("aborted", onAborted);
 
-      // Consent gate — fail closed. No recorded speech_capture consent means
-      // no capture is evaluated or stored, whatever the client sent.
-      let consented: boolean;
       try {
-        consented = await hasSpeechCaptureConsent(db, body.learnerId);
-      } catch (err) {
-        speechEvalRouteLog.logger.warn({ err }, "speech consent unverifiable; failing closed");
-        return reply.code(503).send({ error: "consent store unavailable", code: "consent_unverifiable", retryable: true });
-      }
-      if (!consented) {
-        return reply.code(403).send({ error: "no recorded speech/audio consent for this learner", code: "consent_required" });
-      }
+        // Condition 4: Approved capture client build/version (`approvedCaptureBuild`).
+        const headerBuild =
+          typeof request.headers["x-aivo-capture-build"] === "string"
+            ? request.headers["x-aivo-capture-build"]
+            : undefined;
+        const presentedBuild = headerBuild ?? body.captureBuild;
+        if (!isApprovedCaptureBuild(presentedBuild)) {
+          return reply.code(403).send({
+            error: "unapproved or missing speech capture client build",
+            code: "unapproved_capture_build",
+          });
+        }
 
-      // Idempotent replay BEFORE any provider work: the same attemptKey
-      // names the same attempt forever.
-      const [existing] = await db
-        .select()
-        .from(speechEvalAttempts)
-        .where(and(
-          eq(speechEvalAttempts.learnerId, body.learnerId),
-          eq(speechEvalAttempts.attemptKey, body.attemptKey),
-        ))
-        .limit(1);
-      if (existing) return attemptWire(existing);
+        const [learner] = await db
+          .select({ id: learners.id, tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.id, body.learnerId))
+          .limit(1);
+        if (!learner) return reply.code(404).send({ error: "unknown learner" });
 
-      const audio = body.audioBase64 ? Buffer.from(body.audioBase64, "base64") : Buffer.alloc(0);
-      const hasAudio = audio.length > 0 || Boolean(body.audioRef);
-      const outcome = await evaluateAttempt({
-        request,
-        body,
-        audio,
-        hasAudio,
-        tenantId: learner.tenantId ?? auth.tenantId ?? "",
-      });
+        if (auth.role === "service") {
+          const tenantScope = (auth.tenantId ?? "").trim();
+          if (!tenantScope) {
+            return reply.code(403).send({
+              error: "service caller must present its tenant scope (x-tenant-id)",
+              code: "tenant_scope_missing",
+            });
+          }
+          if (learner.tenantId !== tenantScope) {
+            return reply.code(403).send({
+              error: "tenant scope does not cover this learner",
+              code: "tenant_scope_mismatch",
+            });
+          }
+        } else {
+          const access = await resolveLearnerAccess(db, {
+            actorId: auth.sub,
+            actorRole: typeof auth.role === "string" ? auth.role.toLowerCase() : undefined,
+            actorTenantId: auth.tenantId,
+            learnerId: body.learnerId,
+          });
+          if (!access.allow) {
+            return reply.code(403).send({ error: "Forbidden", code: access.reason });
+          }
+        }
 
-      const [row] = await db
-        .insert(speechEvalAttempts)
-        .values({
-          tenantId: learner.tenantId ?? null,
-          learnerId: body.learnerId,
-          sessionId: String(body.sessionId).slice(0, 200),
-          stepId: String(body.stepId).slice(0, 200),
-          targetLang: body.targetLang,
-          attemptKey: body.attemptKey,
-          audioRef: body.audioRef ? String(body.audioRef).slice(0, 512) : null,
-          status: outcome.status,
-          evidence: outcome.evidence,
-          transcript: outcome.transcript,
-          provider: outcome.provider,
-          modelVersion: outcome.modelVersion,
-        })
-        .onConflictDoNothing()
-        .returning();
-      if (!row) {
-        // Lost an idempotency race: the first writer's attempt is THE attempt.
-        const [winner] = await db
+        // Condition 1: Tenant `stageRealSpeechCapture` enabled AND `!isKilled("stageRealSpeechCapture")`.
+        let orgEnabled: boolean;
+        try {
+          orgEnabled = await isTenantRealSpeechCaptureEnabled(db, learner.tenantId);
+        } catch (err) {
+          speechEvalRouteLog.logger.warn({ err }, "speech tenant flag unverifiable; failing closed");
+          return reply.code(503).send({ error: "feature flag store unavailable", code: "flags_unverifiable", retryable: true });
+        }
+        if (!orgEnabled) {
+          return reply.code(403).send({
+            error: "real speech capture is disabled for this organization",
+            code: "feature_disabled",
+          });
+        }
+
+        // Condition 2: Active guardian `speech_capture` consent matching (tenantId, learnerId) & temporal window.
+        let consented: boolean;
+        try {
+          consented = await hasSpeechCaptureConsent(db, body.learnerId, new Date(), learner.tenantId);
+        } catch (err) {
+          speechEvalRouteLog.logger.warn({ err }, "speech consent unverifiable; failing closed");
+          return reply.code(503).send({ error: "consent store unavailable", code: "consent_unverifiable", retryable: true });
+        }
+        if (!consented) {
+          return reply.code(403).send({ error: "no recorded speech/audio consent for this learner", code: "consent_required" });
+        }
+
+        // Condition 3: Supported locale and configured speech provider — fail closed with 0 DB rows!
+        if (!configuredLanguages().includes(body.targetLang)) {
+          return reply.code(422).send({
+            error: "target language is not configured for speech capture",
+            code: "language_unsupported",
+          });
+        }
+        const providerBound = (isMockMode() && !isProduction()) || getAsrProvider().name !== "null";
+        if (!providerBound) {
+          return reply.code(503).send({
+            error: "speech evaluation provider is not configured",
+            code: "provider_unbound",
+            retryable: true,
+          });
+        }
+
+        if (clientAborted || request.raw.aborted) {
+          return reply.code(499).send({ error: "request aborted before evaluation", code: "request_aborted" });
+        }
+
+        // Idempotent replay BEFORE any provider work (only while consent & flag remain active).
+        const [existing] = await db
           .select()
           .from(speechEvalAttempts)
-          .where(and(
-            eq(speechEvalAttempts.learnerId, body.learnerId),
-            eq(speechEvalAttempts.attemptKey, body.attemptKey),
-          ))
+          .where(
+            and(
+              eq(speechEvalAttempts.learnerId, body.learnerId),
+              eq(speechEvalAttempts.attemptKey, body.attemptKey),
+            ),
+          )
           .limit(1);
-        return attemptWire(winner);
-      }
+        if (existing) return attemptWire(existing);
 
-      // Hash-chained audit row for the recorded attempt (attribution only —
-      // transcript/audio content never enters the audit trail). An audit
-      // failure logs and never breaks the learner-facing flow.
-      try {
-        await appendAudit(db, "audit_events", auditEvents, {
-          tenantId: learner.tenantId ?? null,
-          userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
-          onBehalfOfId: null,
-          eventType: "SPEECH_ATTEMPT_RECORDED",
-          resourceType: "speech_eval_attempt",
-          resourceId: row.id,
-          details: {
-            learnerId: body.learnerId,
-            sessionId: body.sessionId,
-            stepId: body.stepId,
-            targetLang: body.targetLang,
-            status: outcome.status,
-            provider: outcome.provider,
-            callerRole: auth.role ?? null,
-          },
-          ipAddress:
-            (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
-            request.ip ||
-            null,
-          userAgent: request.headers["user-agent"] ?? null,
+        audio = body.audioBase64 ? Buffer.from(body.audioBase64, "base64") : Buffer.alloc(0);
+        const hasAudio = audio.length > 0;
+        const outcome = await evaluateAttempt({
+          request,
+          body,
+          audio,
+          hasAudio,
+          tenantId: learner.tenantId ?? auth.tenantId ?? "",
         });
-      } catch (err) {
-        speechEvalRouteLog.logger.warn({ err }, "speech attempt audit append failed");
+
+        // Zero-fill ephemeral audio bytes immediately after evaluation completes!
+        if (audio.length > 0) audio.fill(0);
+
+        if (clientAborted || request.raw.aborted) {
+          return reply.code(499).send({ error: "request aborted before persistence", code: "request_aborted" });
+        }
+
+        // CRITICAL ZERO-RETENTION PRE-COMMIT GATE:
+        // Re-verify tenant flag + kill switch + active non-revoked non-expired (tenantId, learnerId)
+        // `speech_capture` consent INSIDE the transaction IMMEDIATELY BEFORE inserting into
+        // `speech_eval_attempts` so mid-capture revocation, expiry, kill switch, or abort writes ZERO rows!
+        const commitOutcome = await db.transaction(async (tx: any) => {
+          if (clientAborted || request.raw.aborted) {
+            return { kind: "aborted" as const };
+          }
+          const stillEnabled = await isTenantRealSpeechCaptureEnabled(tx, learner.tenantId);
+          if (!stillEnabled) {
+            return { kind: "denied" as const, code: "feature_disabled" as const };
+          }
+          const stillConsented = await hasSpeechCaptureConsent(tx, body.learnerId, new Date(), learner.tenantId);
+          if (!stillConsented) {
+            return { kind: "denied" as const, code: "consent_revoked" as const };
+          }
+
+          const [inserted] = await tx
+            .insert(speechEvalAttempts)
+            .values({
+              tenantId: learner.tenantId ?? null,
+              learnerId: body.learnerId,
+              sessionId: String(body.sessionId).slice(0, 200),
+              stepId: String(body.stepId).slice(0, 200),
+              targetLang: body.targetLang,
+              attemptKey: body.attemptKey,
+              // Zero-retention guarantee: raw audio and upload refs are NEVER persisted.
+              audioRef: null,
+              status: outcome.status,
+              evidence: outcome.evidence,
+              transcript: outcome.transcript,
+              provider: outcome.provider,
+              modelVersion: outcome.modelVersion,
+            })
+            .onConflictDoNothing()
+            .returning();
+
+          if (inserted) return { kind: "persisted" as const, row: inserted, replayed: false };
+
+          const [winner] = await tx
+            .select()
+            .from(speechEvalAttempts)
+            .where(
+              and(
+                eq(speechEvalAttempts.learnerId, body.learnerId),
+                eq(speechEvalAttempts.attemptKey, body.attemptKey),
+              ),
+            )
+            .limit(1);
+          return { kind: "persisted" as const, row: winner, replayed: true };
+        });
+
+        if (commitOutcome.kind === "aborted") {
+          return reply.code(499).send({ error: "request aborted before persistence", code: "request_aborted" });
+        }
+        if (commitOutcome.kind === "denied") {
+          return reply.code(403).send({
+            error:
+              commitOutcome.code === "consent_revoked"
+                ? "speech/audio consent was revoked before completion"
+                : "real speech capture was disabled before completion",
+            code: commitOutcome.code,
+          });
+        }
+        if (commitOutcome.replayed) {
+          return attemptWire(commitOutcome.row);
+        }
+
+        const row = commitOutcome.row;
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: learner.tenantId ?? null,
+            userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
+            onBehalfOfId: null,
+            eventType: "SPEECH_ATTEMPT_RECORDED",
+            resourceType: "speech_eval_attempt",
+            resourceId: row.id,
+            details: {
+              learnerId: body.learnerId,
+              sessionId: body.sessionId,
+              stepId: body.stepId,
+              targetLang: body.targetLang,
+              status: outcome.status,
+              provider: outcome.provider,
+              callerRole: auth.role ?? null,
+              captureBuild: presentedBuild,
+            },
+            ipAddress:
+              (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+              request.ip ||
+              null,
+            userAgent: request.headers["user-agent"] ?? null,
+          });
+        } catch (err) {
+          speechEvalRouteLog.logger.warn({ err }, "speech attempt audit append failed");
+        }
+        return attemptWire(row);
+      } finally {
+        request.raw.removeListener("aborted", onAborted);
+        if (audio.length > 0) audio.fill(0);
       }
-      return attemptWire(row);
     },
   );
 }
