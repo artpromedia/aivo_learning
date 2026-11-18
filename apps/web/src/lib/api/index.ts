@@ -6767,6 +6767,14 @@ export const overrideLockSession = (sessionId: ID, deviceId: ID) =>
 /** Mint a one-time device-enrollment code — the raw code + provisioning QR payload return ONCE. */
 export const createDeviceEnrollment = (input: { name?: string; pool?: string; ttlMinutes?: number }) =>
   call<DeviceEnrollmentMint>(`/api/devices/enrollments`, { method: "POST", body: JSON.stringify(input) });
+/**
+ * Mint a one-time code for a managed Android (Device Owner) Focus tablet. The
+ * provisioning QR payload marks the code for the Focus redemption door. The
+ * server refuses with MANAGED_ANDROID_DISABLED unless the tenant's Focus and
+ * managed-Android rollout are both on.
+ */
+export const createManagedAndroidFocusEnrollment = (input: { name?: string; pool?: string; ttlMinutes?: number }) =>
+  call<DeviceEnrollmentMint>(`/api/devices/focus/enroll`, { method: "POST", body: JSON.stringify({ action: "mint", ...input }) });
 /** Enrollment codes for this tenant (expiry applied server-side). */
 export const listDeviceEnrollments = () => call<DeviceEnrollmentView[]>(`/api/devices/enrollments`);
 /** Cancel a pending enrollment code so it can never be redeemed. */

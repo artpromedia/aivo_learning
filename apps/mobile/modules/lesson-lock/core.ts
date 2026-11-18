@@ -83,6 +83,11 @@ export const FOCUS_ERROR_CODES: readonly FocusErrorCode[] = [
 export interface ProvisioningExtras {
   enrollmentCode: string;
   apiBase: string;
+  /**
+   * Which redemption door the code is for (`aivoEnrollmentKind` in the admin
+   * extras). Absent or empty: the AIVO Pad enrollment.
+   */
+  enrollmentKind?: string;
 }
 
 export interface DeviceIdentity {

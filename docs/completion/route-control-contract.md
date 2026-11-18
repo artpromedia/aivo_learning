@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 381 | 293 | 735 |
+| apps/web | 381 | 293 | 736 |
 | apps/platform-admin | 81 | 17 | 707 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 296 |
-| **Repo** | **477 + 108 screens** | **320** | **1808** |
+| **Repo** | **477 + 108 screens** | **320** | **1809** |
 
 ## apps/web
 
@@ -42,7 +42,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/corrections/[incidentId]` | district_admin | getCorrectionIncident (service → services/learning-svc)<br>listCorrectionIncidents (service → services/learning-svc) |
 | `/admin/district/curriculum` | district_admin | getDistrictCurriculum (service → services/identity-svc)<br>listDistrictCurriculumUnmapped (service → services/identity-svc)<br>previewCurriculumLocation (service → services/identity-svc)<br>updateDistrictCurriculumPolicy (service → services/identity-svc) |
 | `/admin/district/deployment` | district_admin | listDistrictSchools (service → services/identity-svc) |
-| `/admin/district/devices` | district_admin | cancelDeviceEnrollment (next-local → web-bff)<br>createDeviceEnrollment (next-local → web-bff)<br>deviceRemoteAction (next-local → web-bff)<br>getLockSessions (next-local → web-bff)<br>listDeviceEnrollments (next-local → web-bff)<br>overrideLockSession (next-local → web-bff)<br>pushDeviceOta (next-local → web-bff)<br>revokeDeviceEnrollment (next-local → web-bff) |
+| `/admin/district/devices` | district_admin | cancelDeviceEnrollment (next-local → web-bff)<br>createDeviceEnrollment (next-local → web-bff)<br>createManagedAndroidFocusEnrollment (next-local → web-bff)<br>deviceRemoteAction (next-local → web-bff)<br>getLockSessions (next-local → web-bff)<br>listDeviceEnrollments (next-local → web-bff)<br>overrideLockSession (next-local → web-bff)<br>pushDeviceOta (next-local → web-bff)<br>revokeDeviceEnrollment (next-local → web-bff) |
 | `/admin/district/exports` | district_admin | — |
 | `/admin/district/families` | district_admin | listDistrictFamilies (service → services/identity-svc) |
 | `/admin/district/iep` | district_admin | getDistrictIepEvaluations (next-local → web-bff)<br>getDistrictIepLearners (next-local → web-bff)<br>getDistrictIepSummary (next-local → web-bff)<br>getDistrictSettings (service → services/identity-svc)<br>getIepAdminAnalytics (next-local → web-bff) |

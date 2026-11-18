@@ -12,6 +12,7 @@ import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import {
   createEnrollment, listEnrollments, cancelEnrollment, redeemEnrollment,
   revokeDeviceEnrollment, buildProvisioningPayload, normalizeCode, PAD_ADMIN_COMPONENT,
+  ENROLLMENT_KIND_EXTRA, ENROLLMENT_KIND_FOCUS_MANAGED_ANDROID,
 } from "../services/devices/enrollment";
 import { authenticateDevice, hashEnrollToken } from "../services/devices/policy";
 import { applyCommandAck } from "../services/devices/mdm";
@@ -43,6 +44,20 @@ describe("mint", () => {
     expect(extras.aivoApiBase).toBe(API);
     expect(mint.provisioning.payload["android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME"]).toBe(PAD_ADMIN_COMPONENT);
     expect(mint.provisioning.complete).toBe(false); // APK env not configured in tests — honest flag
+  });
+
+  it("the admin extras carry an enrollment kind only when one is given", () => {
+    const pad = buildProvisioningPayload("AIVO-TEST-TEST", API);
+    const padExtras = pad.payload["android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE"] as Record<string, unknown>;
+    expect(padExtras).toEqual({ aivoEnrollmentCode: "AIVO-TEST-TEST", aivoApiBase: API });
+
+    const focus = buildProvisioningPayload("AIVO-TEST-TEST", API, ENROLLMENT_KIND_FOCUS_MANAGED_ANDROID);
+    const focusExtras = focus.payload["android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE"] as Record<string, unknown>;
+    expect(focusExtras).toEqual({
+      aivoEnrollmentCode: "AIVO-TEST-TEST",
+      aivoApiBase: API,
+      [ENROLLMENT_KIND_EXTRA]: "focus_managed_android",
+    });
   });
 
   it("payload completeness flips only when the APK env is configured", () => {

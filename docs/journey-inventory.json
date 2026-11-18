@@ -17,16 +17,16 @@
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 735,
+    "controls": 736,
     "serviceWired": 524,
-    "nextLocal": 211,
+    "nextLocal": 212,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 381,
         "apis": 293,
-        "controls": 735
+        "controls": 736
       },
       "platform-admin": {
         "routes": 81,
@@ -48,7 +48,7 @@
       "routes": 477,
       "apis": 320,
       "screens": 108,
-      "controls": 1808
+      "controls": 1809
     }
   },
   "routes": [
@@ -451,6 +451,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/devices/enrollments",
+          "auditWired": false
+        },
+        {
+          "name": "createManagedAndroidFocusEnrollment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/devices/focus/enroll",
           "auditWired": false
         },
         {

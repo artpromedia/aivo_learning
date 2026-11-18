@@ -42,12 +42,22 @@ All channels that can carry `PROVISIONING_ADMIN_EXTRAS_BUNDLE` pass:
 |---|---|
 | `aivoEnrollmentCode` | One-time enrollment code minted in /admin/district/devices (`AIVO-XXXX-XXXX`, short-TTL, single-use, stored hashed server-side) |
 | `aivoApiBase` | Absolute API origin the device should enroll against (e.g. `https://app.aivolearning.com`) |
+| `aivoEnrollmentKind` | Optional. Which redemption door the code is for. Absent: the AIVO Pad enrollment (`POST /api/devices/enroll`). `focus_managed_android`: a managed Android (Device Owner) AIVO Focus tablet (`POST /api/devices/focus/enroll`, `action: "redeem"`), minted by choosing "Managed Android tablet (Aivo Focus)" in /admin/district/devices |
 
 The receiver/activity persist the bundle (`ProvisioningStore`); on first
 launch the app redeems it (`autoEnroll()` in
 `apps/mobile/src/lessonLock/enrollment.ts`) and then clears it. A denied
 (dead) code also clears — the device never loops on a spent code; transient
 network failures keep it for retry.
+
+The enrollment code row carries no kind, so the device learns the door from
+`aivoEnrollmentKind`. For `focus_managed_android` the app reports its native
+Device Owner state with the code; the server refuses the redemption unless
+the device is Device Owner (409 `DEVICE_OWNER_REQUIRED`) and the tenant's
+Focus and managed-Android rollout are on (403 `MANAGED_ANDROID_DISABLED`).
+The device treats both as a denied code. A kind the installed app does not
+recognize is not sent to any door: the code stays unspent and the extras are
+kept for a build that knows it.
 
 ## 3. Enrollment redemption endpoint
 

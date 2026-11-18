@@ -20,7 +20,12 @@ import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { hashEnrollToken } from "../devices/policy";
-import { createEnrollment, normalizeCode, type MintResult } from "../devices/enrollment";
+import {
+  createEnrollment,
+  normalizeCode,
+  ENROLLMENT_KIND_FOCUS_MANAGED_ANDROID,
+  type MintResult,
+} from "../devices/enrollment";
 import { resolveFocusTenantRollout } from "./rollout";
 
 export type ManagedAndroidEnrollmentError =
@@ -58,6 +63,9 @@ export async function createManagedAndroidFocusEnrollment(
   return createEnrollment(db, actor, {
     ...input,
     name: input.name?.trim() || "Managed Android Focus Tablet",
+    // The provisioning QR tells the tablet to redeem at the Focus door
+    // (redeemManagedAndroidFocusEnrollment), not the AIVO Pad one.
+    kind: ENROLLMENT_KIND_FOCUS_MANAGED_ANDROID,
   });
 }
 

@@ -82,12 +82,28 @@ async function expireIfOverdue(db: Db, row: s.DeviceEnrollmentRow): Promise<s.De
 }
 
 /**
+ * Which redemption door a provisioned device uses for its code
+ * (docs/devices/aivo-pad-provisioning.md). The code row itself carries no
+ * kind, so the device learns it from the admin-extras bundle:
+ *  - absent: POST /api/devices/enroll (AIVO Pad).
+ *  - "focus_managed_android": POST /api/devices/focus/enroll, which requires
+ *    Device Owner state and the tenant's managed-Android Focus rollout.
+ */
+export const ENROLLMENT_KIND_EXTRA = "aivoEnrollmentKind";
+export const ENROLLMENT_KIND_FOCUS_MANAGED_ANDROID = "focus_managed_android";
+export type EnrollmentKind = typeof ENROLLMENT_KIND_FOCUS_MANAGED_ANDROID;
+
+/**
  * Android Enterprise fully-managed provisioning payload for a minted code.
  * The APK download URL + signature checksum come from env (set once per
  * release channel); when unset the payload carries explicit placeholders and
  * `complete: false` so the console can say so instead of pretending.
  */
-export function buildProvisioningPayload(code: string, apiBase: string): { payload: Record<string, unknown>; complete: boolean } {
+export function buildProvisioningPayload(
+  code: string,
+  apiBase: string,
+  kind?: EnrollmentKind,
+): { payload: Record<string, unknown>; complete: boolean } {
   const apkUrl = process.env.AIVO_PAD_APK_URL ?? "";
   const apkChecksum = process.env.AIVO_PAD_APK_CHECKSUM ?? "";
   return {
@@ -100,6 +116,10 @@ export function buildProvisioningPayload(code: string, apiBase: string): { paylo
       "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE": {
         aivoEnrollmentCode: code,
         aivoApiBase: apiBase,
+        // Absent for the default AIVO Pad enrollment, so payloads minted
+        // before this key existed and devices that do not read it are
+        // unaffected.
+        ...(kind ? { [ENROLLMENT_KIND_EXTRA]: kind } : {}),
       },
     },
   };
@@ -116,7 +136,7 @@ export interface MintResult {
 export async function createEnrollment(
   db: Db,
   actor: Actor,
-  input: { name?: string; pool?: string; ttlMinutes?: number; apiBase: string },
+  input: { name?: string; pool?: string; ttlMinutes?: number; apiBase: string; kind?: EnrollmentKind },
 ): Promise<MintResult> {
   const ttl = Math.min(Math.max(input.ttlMinutes ?? ENROLLMENT_DEFAULT_TTL_MINUTES, 5), ENROLLMENT_MAX_TTL_MINUTES);
   const code = generateCode();
@@ -140,7 +160,7 @@ export async function createEnrollment(
     resource: `device/enrollment/${row.id}`,
     details: { name: row.name, pool: row.pool, ttlMinutes: ttl },
   });
-  return { enrollment: toView(row), code, provisioning: buildProvisioningPayload(code, input.apiBase) };
+  return { enrollment: toView(row), code, provisioning: buildProvisioningPayload(code, input.apiBase, input.kind) };
 }
 
 /** Pending (and recently redeemed) enrollments for the console. */

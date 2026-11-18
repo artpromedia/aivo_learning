@@ -603,6 +603,10 @@ function EnrollmentCard() {
   const [name, setName] = React.useState("");
   const [pool, setPool] = React.useState("");
   const [ttl, setTtl] = React.useState(60);
+  // "pad": the AIVO Pad door (/api/devices/enrollments). "focus_managed":
+  // a managed Android (Device Owner) Focus tablet (/api/devices/focus/enroll);
+  // the server refuses it unless the tenant's managed-Android Focus rollout is on.
+  const [kind, setKind] = React.useState<"pad" | "focus_managed">("pad");
   const [minted, setMinted] = React.useState<DeviceEnrollmentMint | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
@@ -617,6 +621,7 @@ function EnrollmentCard() {
     setMinted(null);
     setName("");
     setPool("");
+    setKind("pad");
     setCopied(false);
     res.reload();
   };
@@ -625,7 +630,11 @@ function EnrollmentCard() {
     if (busy) return;
     setBusy(true);
     try {
-      const r = await api.createDeviceEnrollment({ name: name || undefined, pool: pool || undefined, ttlMinutes: ttl });
+      const input = { name: name || undefined, pool: pool || undefined, ttlMinutes: ttl };
+      const r =
+        kind === "focus_managed"
+          ? await api.createManagedAndroidFocusEnrollment(input)
+          : await api.createDeviceEnrollment(input);
       if (r.status === "success" && r.data) setMinted(r.data);
       else toast(errorText(r.error, t("createFailed")), { tone: "error" });
     } finally {
@@ -710,6 +719,21 @@ function EnrollmentCard() {
           </div>
         ) : (
           <div className="grid gap-3">
+            <label className="text-xs font-extrabold text-muted">
+              {t("typeLabel")}
+              <select
+                value={kind}
+                onChange={(e) => setKind(e.target.value === "focus_managed" ? "focus_managed" : "pad")}
+                className={inputCls}
+                data-testid="device-enroll-type"
+              >
+                <option value="pad">{t("typePad")}</option>
+                <option value="focus_managed">{t("typeFocusManaged")}</option>
+              </select>
+            </label>
+            {kind === "focus_managed" ? (
+              <p className="text-xs text-muted" data-testid="device-enroll-focus-note">{t("typeFocusManagedNote")}</p>
+            ) : null}
             <label className="text-xs font-extrabold text-muted">
               {t("nameLabel")}
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("namePlaceholder")} className={inputCls} maxLength={80} />

@@ -5,13 +5,19 @@
  *
  * Two entry points:
  *  - autoEnroll(): first-launch redemption of the provisioning QR's admin
- *    extras (the AIVO Pad / QR device-owner path). Called by the
- *    LessonLockProvider before it gives up on finding credentials.
+ *    extras (the AIVO Pad / QR device-owner path, or a managed Android Focus
+ *    tablet when the extras say so). Called by the LessonLockProvider before
+ *    it gives up on finding credentials.
  *  - enrollWithCode(code): manual path — a typed or deep-linked one-time code
  *    (BYO devices, the lab, or a Pad whose extras were lost).
  */
 import { apiUrl } from "@/lib/api/wire/base";
-import { getProvisioningExtras, clearProvisioningExtras, getDeviceIdentity } from "../../modules/lesson-lock";
+import {
+  getProvisioningExtras,
+  clearProvisioningExtras,
+  getDeviceIdentity,
+  isDeviceOwner,
+} from "../../modules/lesson-lock";
 import { loadDeviceCredentials, saveDeviceCredentials } from "./deviceEnrollment";
 import {
   autoEnrollFromProvisioning,
@@ -40,6 +46,9 @@ export async function autoEnroll(): Promise<AutoEnrollOutcome> {
     hasCredentials: async () => (await loadDeviceCredentials()) !== null,
     getExtras: getProvisioningExtras,
     clearExtras: clearProvisioningExtras,
+    // Read from the native module at redemption time; a managed Focus code
+    // (extras' enrollmentKind) reports it to the server, which requires it.
+    isDeviceOwner,
   });
 }
 

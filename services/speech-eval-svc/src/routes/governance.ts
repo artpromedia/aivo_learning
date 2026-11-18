@@ -11,6 +11,7 @@ import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { appendAudit, auditEvents, learners, speechEvalAttempts } from "@aivo/db";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
+import { speechEvalRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
@@ -78,7 +79,9 @@ async function recordGovernanceAudit(
       userAgent: request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    request.log.warn({ err, operation }, "speech governance audit append failed");
+    // Fastify is built with logger: false in this service; request.log is a
+    // no-op in deployed pods, so the failure goes to the service's logger.
+    speechEvalRouteLog.logger.warn({ err, operation }, "speech governance audit append failed");
   }
 }
 

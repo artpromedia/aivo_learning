@@ -365,7 +365,17 @@ describe("Per-platform enforcement tier clamping (iOS, Android Pinning, Managed 
       }),
     );
     expect(okMint.status).toBe(200);
-    const mintedData = ((await okMint.json()) as { data: { code: string } }).data;
+    const mintedData = (
+      (await okMint.json()) as {
+        data: { code: string; provisioning: { payload: Record<string, unknown> } };
+      }
+    ).data;
+    // The provisioning QR tells the tablet to redeem this code at the Focus
+    // door (the code row itself carries no kind).
+    expect(
+      (mintedData.provisioning.payload["android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE"] as Record<string, unknown>)
+        .aivoEnrollmentKind,
+    ).toBe("focus_managed_android");
 
     const okRedeem = await enrollPOST(
       new Request("http://localhost/api/devices/focus/enroll", {
