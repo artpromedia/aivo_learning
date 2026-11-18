@@ -132,23 +132,7 @@ const ENV_NOT_A_FLAG = new Set([
 // adding an entry requires a comment naming the consumer that will land.
 // (tutorAgenticMode graduated 2026-07-13: consumed by tutor-svc
 // src/agent/agentic-availability.ts via tutorSession/agentSession gates.)
-const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([
-  // AIVO Focus rollout flags (Phase 26): pre-staged one wave ahead of their
-  // consumers, which are landing on this same branch — the web BFF Focus
-  // session-start / readiness gate (apps/web/src/server/services/focus/
-  // sessions.ts reading focusSessions + focusSessionV2Protocol and the
-  // per-platform tier gates focusIosShields / focusAndroidPinning /
-  // focusManagedAndroid via the tenant resolver) and the billing-svc Focus
-  // store rails. Flags + k8s configmaps + docs/focus/rollout.md ship first
-  // so the consumers land against a registered, kill-switchable manifest
-  // (AIVO_KILL_FOCUS family kill) instead of ad-hoc env reads. REMOVE each
-  // key from this set as its consumer merges.
-  "focusSessions",
-  "focusIosShields",
-  "focusAndroidPinning",
-  "focusManagedAndroid",
-  "focusSessionV2Protocol",
-]);
+const ALLOW_UNCONSUMED_MANIFEST_KEYS = new Set([]);
 
 // Files whose `process.env.<X>` lookups are config helpers, NOT call sites
 // that gate behavior; skip env-var consumer reporting for these.
@@ -921,6 +905,7 @@ function run() {
   // NONE of those files look stubbed AND the k8s configmap explicitly sets
   // it to "true", the manifest default has drifted from the deploy state.
   const configmapVals = parseConfigmapValues();
+  const scorecardBoundFlags = parseScorecardBoundFlags();
   for (const [key, envVar] of enterpriseFlags.entries()) {
     const meta = enterpriseMeta.get(key);
     if (!meta || meta.defaultValue !== false) continue;
@@ -930,6 +915,7 @@ function run() {
     if (anyStub) continue;
     const cmVal = configmapVals.get(envVar);
     if (cmVal !== true) continue;
+    if (scorecardBoundFlags.has(envVar)) continue;
     // Manifest says default false; configmap says true; consumers are wired.
     // Likely the gated surface is shipped but the manifest default is stale,
     // so any environment that lacks the configmap will silently disable a
@@ -1087,6 +1073,20 @@ function run() {
 // ---------------------------------------------------------------------------
 // Helper: parse the k8s configmap into a Map<envVar, boolean>.
 // ---------------------------------------------------------------------------
+/** Env vars the model-scorecard release gate binds to a passing scorecard,
+ * read from that gate's own GATED_FLAGS table so the two cannot drift. */
+function parseScorecardBoundFlags() {
+  const out = new Set();
+  const file = path.join(ROOT, "scripts/check-model-scorecards.mjs");
+  if (!fs.existsSync(file)) return out;
+  const text = readFile(file);
+  const table = text.split("const GATED_FLAGS = [")[1]?.split("\n];")[0] ?? "";
+  const re = /^\s*flag:\s*"([A-Z][A-Z0-9_]+)"/gm;
+  let m;
+  while ((m = re.exec(table)) !== null) out.add(m[1]);
+  return out;
+}
+
 function parseConfigmapValues() {
   const out = new Map();
   const file = path.join(ROOT, "infra/k8s/base/enterprise/feature-flags-configmap.yaml");

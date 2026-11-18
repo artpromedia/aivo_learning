@@ -25,3 +25,11 @@ envFrom:
       name: billing-svc-secrets
   - configMapRef:
       name: aivo-svc-urls
+
+# Pin the approved billing-consumed settings explicitly in staging too (where
+# NODE_ENV=staging would otherwise treat an absent householdDiscountPolicy env
+# as true).
+env:
+  AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY: "false"
+  AIVO_FEATURE_FOCUS_SESSIONS: "false"
+  AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"

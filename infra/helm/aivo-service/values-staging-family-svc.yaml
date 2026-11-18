@@ -1,0 +1,11 @@
+# family-svc staging overrides — mirrors values-production-family-svc.yaml.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false

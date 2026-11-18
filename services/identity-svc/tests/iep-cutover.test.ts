@@ -16,9 +16,16 @@ const HASH =
 
 async function bootstrap() {
   const Fastify = (await import("fastify")).default;
-  const { createDb, tenants, users, learners, iepRecords, districtSettings } = await import(
-    "@aivo/db"
-  );
+  const {
+    createDb,
+    tenants,
+    users,
+    learners,
+    iepRecords,
+    districtSettings,
+    spedMigrationRuns,
+    spedMigrationReceipts,
+  } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
   const { registerDistrictTenantScope } = await import("../src/hooks/require-district-admin.js");
   const { registerDistrictRoutes } = await import("../src/routes/district.js");
@@ -87,9 +94,18 @@ async function bootstrap() {
     app,
     db,
     tenant,
+    admin,
     learner,
     auth,
-    tables: { tenants, users, learners, iepRecords, districtSettings },
+    tables: {
+      tenants,
+      users,
+      learners,
+      iepRecords,
+      districtSettings,
+      spedMigrationRuns,
+      spedMigrationReceipts,
+    },
   };
 }
 
@@ -112,6 +128,47 @@ async function cutOver(db: any, tables: any, tenantId: string): Promise<void> {
   await db
     .insert(tables.districtSettings)
     .values({ tenantId, featureOverrides: { iepCanonicalCutover: true } } as any);
+}
+
+async function seedCutoverReadiness(db: any, tables: any, tenantId: string, signedBy: string) {
+  const { eq } = await import("drizzle-orm");
+  const parityIso = new Date(Date.now() + 1_000).toISOString();
+  const [run] = await db
+    .insert(tables.spedMigrationRuns)
+    .values({
+      tenantId,
+      sourceSystem: "aivo_platform_legacy_iep",
+      state: "applied",
+      dryRun: false,
+      sourceFiles: [{ name: "iep_profiles", sha256: "00", rows: 0 }],
+      tallies: { inventoried: 1, mapped: 1, imported: 1, rejected: 0, conflicts: 0, reconciled: 1 },
+      reconciliationReportRef: `parity:clean:0:${parityIso}`,
+      signedBy,
+      signedAt: new Date(),
+      appliedAt: new Date(),
+    } as any)
+    .returning();
+  const [receipt] = await db
+    .insert(tables.spedMigrationReceipts)
+    .values({
+      tenantId,
+      runId: run.id,
+      runState: "applied",
+      sourceSystem: "aivo_platform_legacy_iep",
+      sourceFiles: [{ name: "iep_profiles", sha256: "00", rows: 0 }],
+      tallies: { inventoried: 1, mapped: 1, imported: 1, rejected: 0, conflicts: 0, reconciled: 1 },
+      conflictSummary: {},
+      dryRun: false,
+      reconciliationReportRef: `parity:clean:0:${parityIso}`,
+      signedBy,
+      signedAt: new Date(),
+    } as any)
+    .returning();
+  await db
+    .update(tables.spedMigrationRuns)
+    .set({ rollbackRef: receipt.id })
+    .where(eq(tables.spedMigrationRuns.id, run.id));
+  return { run, receipt };
 }
 
 test(
@@ -192,7 +249,7 @@ test(
 );
 
 test(
-  "GET /api/internal/iep/cutover: auth contract + reflects the tenant override",
+  "GET /api/internal/iep/cutover and /api/internal/tenants/:tenantId/flags: auth contract + reflects the tenant override",
   { skip: SKIP_DB },
   async () => {
     const prevToken = process.env.INTERNAL_SERVICE_TOKEN;
@@ -201,9 +258,11 @@ test(
       const { app, db, tenant, tables } = await bootstrap();
       try {
         const url = `/api/internal/iep/cutover?tenantId=${tenant.id}`;
+        const flagsUrl = `/api/internal/tenants/${tenant.id}/flags`;
 
         // No key → 401.
         assert.equal((await app.inject({ method: "GET", url })).statusCode, 401);
+        assert.equal((await app.inject({ method: "GET", url: flagsUrl })).statusCode, 401);
 
         // Flag off (no override row yet) → enabled: false.
         const off = await app.inject({
@@ -213,6 +272,16 @@ test(
         });
         assert.equal(off.statusCode, 200, off.body);
         assert.deepEqual(JSON.parse(off.body), { tenantId: tenant.id, enabled: false });
+
+        const flagsOff = await app.inject({
+          method: "GET",
+          url: flagsUrl,
+          headers: { "x-internal-key": "unit-test-internal-key" },
+        });
+        assert.equal(flagsOff.statusCode, 200, flagsOff.body);
+        const flagsOffBody = JSON.parse(flagsOff.body);
+        assert.equal(flagsOffBody.tenantId, tenant.id);
+        assert.equal(flagsOffBody.flags.iepCanonicalCutover, false);
 
         // tenantId required.
         assert.equal(
@@ -237,6 +306,16 @@ test(
         });
         assert.equal(on.statusCode, 200, on.body);
         assert.deepEqual(JSON.parse(on.body), { tenantId: tenant.id, enabled: true });
+
+        const flagsOn = await app.inject({
+          method: "GET",
+          url: flagsUrl,
+          headers: { "x-internal-key": "unit-test-internal-key" },
+        });
+        assert.equal(flagsOn.statusCode, 200, flagsOn.body);
+        const flagsOnBody = JSON.parse(flagsOn.body);
+        assert.equal(flagsOnBody.overrides.iepCanonicalCutover, true);
+        assert.equal(flagsOnBody.flags.iepCanonicalCutover, true);
       } finally {
         await teardown(app, db);
       }
@@ -248,12 +327,12 @@ test(
 );
 
 test(
-  "cutover rehearsal: the operator flag retires the legacy writer at once, and turning it off restores it",
+  "cutover rehearsal: unready tenant gets 409, ready tenant cuts over and retires legacy writer, emergency off restores immediately",
   { skip: SKIP_DB },
   async () => {
     const prevToken = process.env.INTERNAL_SERVICE_TOKEN;
     process.env.INTERNAL_SERVICE_TOKEN = "unit-test-internal-key";
-    const { app, db, tenant, learner, auth, tables } = await bootstrap();
+    const { app, db, tenant, admin, learner, auth, tables } = await bootstrap();
     try {
       const { signJWT } = await import("@aivo/security");
       const { randomUUID } = await import("node:crypto");
@@ -301,15 +380,30 @@ test(
       assert.equal((await flip(true, { authorization: auth.authorization })).statusCode, 403);
       assert.equal(await cutoverRead(), false);
 
+      // Even an AIVO operator cannot enable cutover before migration readiness passes.
+      const unready = await flip(true, { authorization: `Bearer ${operator}` });
+      assert.equal(unready.statusCode, 409, unready.body);
+      const unreadyBody = JSON.parse(unready.body);
+      assert.equal(unreadyBody.error, "iep_cutover_not_ready");
+      assert.ok(Array.isArray(unreadyBody.blockers));
+      assert.ok(unreadyBody.blockers.includes("no_applied_migration_run"));
+      assert.equal(await cutoverRead(), false);
+
+      // Seed applied migration run + signed receipt + clean parity after the existing legacy row.
+      await seedCutoverReadiness(db, tables, tenant.id, admin.id);
+
       // Cut over: the very next legacy write is a typed 410 and writes nothing.
-      assert.equal((await flip(true, { authorization: `Bearer ${operator}` })).statusCode, 200);
+      const enabledRes = await flip(true, { authorization: `Bearer ${operator}` });
+      assert.equal(enabledRes.statusCode, 200, enabledRes.body);
       assert.equal(await cutoverRead(), true);
       const retired = await write();
       assert.equal(retired.statusCode, 410, retired.body);
       assert.equal(JSON.parse(retired.body).error, "iep-legacy-write-retired");
       assert.equal(await countIepRecords(db, tables, learner.id), 1);
 
-      // Roll the flag back (clearing the override): the legacy writer is restored.
+      // Emergency off (explicit false or null override): restores legacy writer immediately.
+      assert.equal((await flip(false, { authorization: `Bearer ${operator}` })).statusCode, 200);
+      assert.equal(await cutoverRead(), false);
       assert.equal((await flip(null, { authorization: `Bearer ${operator}` })).statusCode, 200);
       assert.equal(await cutoverRead(), false);
       assert.equal((await write()).statusCode, 200);

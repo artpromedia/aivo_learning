@@ -1,0 +1,13 @@
+# data-governance-svc production overrides — mounts aivo-enterprise-flags so
+# dataGovernanceCenter and child-data consent/lifecycle flags resolve from the
+# canonical ConfigMap + tenant overrides.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false

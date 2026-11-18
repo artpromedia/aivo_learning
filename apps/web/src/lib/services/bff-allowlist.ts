@@ -320,6 +320,9 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/family/learners/:param/reports/request" },
     { method: "GET", pattern: "/api/family/learners/:param/rewards" },
     { method: "GET", pattern: "/api/family/learners/:param/sessions" },
+    { method: "DELETE", pattern: "/api/family/learners/:param/speech-capture/consent" },
+    { method: "GET", pattern: "/api/family/learners/:param/speech-capture/consent" },
+    { method: "PUT", pattern: "/api/family/learners/:param/speech-capture/consent" },
     { method: "GET", pattern: "/api/family/learners/:param/voice/review-items" },
     { method: "POST", pattern: "/api/family/learners/:param/voice/review-items/:param/resolve" },
     { method: "GET", pattern: "/api/family/learners/:param/voice/shared" },
@@ -564,6 +567,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "PATCH", pattern: "/api/users/learners/:param/affiliation" },
     { method: "PATCH", pattern: "/api/users/learners/:param/curriculum" },
     { method: "GET", pattern: "/api/users/me" },
+    { method: "GET", pattern: "/api/users/me/flags" },
     { method: "GET", pattern: "/health" },
   ],
   integrations: [
@@ -606,6 +610,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/lms/assignments" },
     { method: "GET", pattern: "/api/lms/assignments/:param" },
     { method: "PATCH", pattern: "/api/lms/assignments/:param" },
+    { method: "GET", pattern: "/api/lti/assignments/:param" },
     { method: "GET", pattern: "/api/lti/deeplinking/activities" },
     { method: "POST", pattern: "/api/lti/deeplinking/select" },
     // District LMS setup (LTI 1.3 platform registrations). Upstream enforces DISTRICT_ADMIN/PLATFORM_ADMIN and audits every write.

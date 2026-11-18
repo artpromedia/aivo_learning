@@ -15,7 +15,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { matchesInternalServiceToken, hasInternalServiceToken } from "@aivo/security";
-import { isIepCanonicalCutoverEnabled } from "../lib/iep-cutover.js";
+import { isIepCanonicalCutoverEnabled, resolveTenantFlagsInternal } from "../lib/iep-cutover.js";
 
 async function requireInternalKey(req: any, reply: any) {
   if (!hasInternalServiceToken()) {
@@ -41,6 +41,23 @@ export function registerInternalIepCutoverRoutes(app: FastifyInstance, db: unkno
 
       const enabled = await isIepCanonicalCutoverEnabled(db, tenantId);
       return reply.send({ tenantId, enabled });
+    },
+  );
+
+  app.get<{ Params: { tenantId: string } }>(
+    "/api/internal/tenants/:tenantId/flags",
+    { preHandler: requireInternalKey },
+    async (req, reply) => {
+      if (!db) {
+        return reply
+          .status(503)
+          .send({ error: "identity-svc: database is not provisioned — tenant flags are unavailable" });
+      }
+      const tenantId = req.params.tenantId?.trim();
+      if (!tenantId) return reply.status(400).send({ error: "tenantId is required" });
+
+      const resolved = await resolveTenantFlagsInternal(db, tenantId);
+      return reply.send(resolved);
     },
   );
 }

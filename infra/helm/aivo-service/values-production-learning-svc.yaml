@@ -24,5 +24,23 @@
 # scripts/ci/check-learning-svc-lesson-mode.mjs (+ its self-test).
 # =============================================================================
 
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
+
 env:
   AIVO_LESSON_SCRIPT_MODE: "authored_only"
+  PROJECT_MEDIA_S3_BUCKET: "aivo-prod-project-media"
+  EXPLAINER_MEDIA_S3_BUCKET: "aivo-prod-explainer-media"
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http

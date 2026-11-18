@@ -23,3 +23,11 @@ envFrom:
       name: billing-svc-secrets
   - configMapRef:
       name: aivo-svc-urls
+
+# Pin only the approved billing-consumed settings explicitly so billing-svc's
+# rendered pod environment matches the dark-launch disposition without widening
+# envFrom to unrelated flags.
+env:
+  AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY: "false"
+  AIVO_FEATURE_FOCUS_SESSIONS: "false"
+  AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"
