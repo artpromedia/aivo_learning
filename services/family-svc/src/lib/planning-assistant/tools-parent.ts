@@ -24,7 +24,12 @@ import {
   holidayLearningPreferences,
   planningAssistantProposals,
 } from "@aivo/db";
-import { workloadCapForGrade } from "../../routes/holiday-plans.js";
+import {
+  isItemQuarantined,
+  replaceHolidayPlanDraftFromServerPreview,
+  workloadCapForGrade,
+} from "../../routes/holiday-plans.js";
+import { isFamilyTenantFlagEnabled } from "../tenant-flags.js";
 import {
   type ArgValidation,
   type PlanningToolContext,
@@ -69,6 +74,10 @@ function requireLearner(ctx: PlanningToolContext): string {
   return id;
 }
 
+async function isLearnerHolidayPlansEnabled(ctx: PlanningToolContext): Promise<boolean> {
+  return isFamilyTenantFlagEnabled(ctx.db, ctx.session.tenantId ?? null, "holidayPlans");
+}
+
 async function loadOwnPlanRaw(ctx: PlanningToolContext) {
   const planId = ctx.session.holidayPlanId;
   const learnerId = requireLearner(ctx);
@@ -83,41 +92,34 @@ async function loadOwnPlanRaw(ctx: PlanningToolContext) {
 }
 
 async function loadPlanItems(ctx: PlanningToolContext, planId: string) {
-  return ctx.db
+  const rows = await ctx.db
     .select()
     .from(holidayLearningPlanItems)
     .where(eq(holidayLearningPlanItems.planId, planId))
     .orderBy(asc(holidayLearningPlanItems.plannedDate), asc(holidayLearningPlanItems.orderIndex));
+  return rows.filter((r: any) => !isItemQuarantined(r));
 }
 
-/** Rebuild the PATCH `days` payload losslessly from raw item rows. */
-function rawItemsToDays(items: any[]): Array<Record<string, unknown>> {
+/** Rebuild the §19 PATCH `days` payload (existing item IDs + schedule/minutes/optional) from raw rows. */
+function rawItemsToDays(items: any[], fallbackDate?: string): Array<Record<string, unknown>> {
+  const clean = items.filter((item) => !isItemQuarantined(item));
+  if (clean.length === 0 && fallbackDate) {
+    return [{ date: fallbackDate, kind: "rest", activities: [] }];
+  }
   const byDate = new Map<string, any[]>();
-  for (const item of items) {
+  for (const item of clean) {
     const key = String(item.plannedDate);
     if (!byDate.has(key)) byDate.set(key, []);
     byDate.get(key)!.push(item);
   }
   return [...byDate.entries()].map(([date, dayItems]) => ({
     date,
-    activities: dayItems.map((i) => {
-      const snapshot = (i.adaptationPlan ?? {}) as Record<string, unknown>;
-      return {
-        subject: i.subject,
-        activityType: i.activityType,
-        minutes: i.minutes,
-        versionId: i.curriculumVersionId ?? undefined,
-        unitId: i.unitId ?? undefined,
-        objectiveIds: i.objectiveIds ?? [],
-        standardCodes: i.standardCodes ?? [],
-        sourceItemId: i.sourceItemId ?? undefined,
-        priority: i.priority ?? 0,
-        optional: i.requiredOrOptional !== "required",
-        adaptationExpected: String(snapshot.adaptationExpected ?? ""),
-        objectiveText: String(snapshot.objectiveText ?? ""),
-        sourceRef: snapshot.sourceRef ?? { kind: "maintenance", label: i.subject },
-      };
-    }),
+    kind: "activity",
+    activities: dayItems.map((i) => ({
+      id: i.id,
+      minutes: i.minutes,
+      optional: i.requiredOrOptional !== "required",
+    })),
   }));
 }
 
@@ -427,6 +429,9 @@ registerTool({
   validateArgs: noArgs,
   redact: (r) => r,
   async handler(ctx) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const learnerId = requireLearner(ctx);
     const [prefs] = await ctx.db
       .select()
@@ -460,6 +465,9 @@ registerTool({
   validateArgs: noArgs,
   redact: (r) => boundJson(r, 6_000),
   async handler(ctx) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const learnerId = requireLearner(ctx);
     const list = await selfInject(ctx, "GET", `/api/family/learners/${learnerId}/holiday-plans`);
     const plans = Array.isArray(list.body?.plans) ? list.body.plans : [];
@@ -510,6 +518,9 @@ registerTool({
   },
   redact: (r) => r,
   async handler(ctx, args) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const learnerId = requireLearner(ctx);
     // Grade comes from the session snapshot (set at session creation from
     // the verified learner row) — never from the model.
@@ -583,6 +594,9 @@ registerTool({
   },
   redact: (r) => boundJson(r, 6_000),
   async handler(ctx, args) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const learnerId = requireLearner(ctx);
     const breakId = (ctx.session.contextSnapshot.breakId as string) ?? null;
     if (!breakId) return { error: "no_break_selected", message: "run get_holiday_plan_eligibility first" };
@@ -674,6 +688,9 @@ registerTool({
   },
   redact: (r) => r,
   async handler(ctx, args) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const learnerId = requireLearner(ctx);
     // Grade-capped like every other write: the policy cap applies here too.
     const gradeLevel = (ctx.session.contextSnapshot.gradeLevel as string) ?? null;
@@ -733,6 +750,9 @@ registerTool({
   validateArgs: noArgs,
   redact: (r) => r,
   async handler(ctx) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const learnerId = requireLearner(ctx);
     const preview = ctx.session.contextSnapshot.lastPreview as Record<string, unknown> | undefined;
     if (!preview || !Array.isArray(preview.days) || preview.days.length === 0) {
@@ -766,6 +786,9 @@ async function reviseDraft(
   ctx: PlanningToolContext,
   transform: (items: any[], plan: any) => { items: any[]; note: string } | { error: string },
 ): Promise<Record<string, unknown>> {
+  if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+    return { error: "feature_disabled", feature: "holidayPlans" };
+  }
   const learnerId = requireLearner(ctx);
   const plan = await loadOwnPlanRaw(ctx);
   if (!plan) return { error: "no_plan", message: "create the draft plan first" };
@@ -775,7 +798,7 @@ async function reviseDraft(
   const items = await loadPlanItems(ctx, plan.id);
   const outcome = transform(items, plan);
   if ("error" in outcome) return outcome;
-  const days = rawItemsToDays(outcome.items);
+  const days = rawItemsToDays(outcome.items, String(plan.startDate));
   const res = await selfInject(
     ctx,
     "PATCH",
@@ -803,6 +826,9 @@ registerTool({
   validateArgs: noArgs,
   redact: (r) => r,
   async handler(ctx) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const learnerId = requireLearner(ctx);
     const plan = await loadOwnPlanRaw(ctx);
     if (!plan) return { error: "no_plan" };
@@ -811,16 +837,18 @@ registerTool({
     if (!preview || !Array.isArray(preview.days)) {
       return { error: "no_preview", message: "run preview_holiday_plan with the new preferences first" };
     }
-    const res = await selfInject(
-      ctx,
-      "PATCH",
-      `/api/family/learners/${learnerId}/holiday-plans/${plan.id}`,
-      { days: preview.days, expectedVersion: plan.planVersion },
-    );
-    if (res.status !== 200) {
-      return { error: res.body?.code ?? "revise_failed", status: res.status };
+    const replaced = await replaceHolidayPlanDraftFromServerPreview(ctx.db, {
+      learnerId,
+      planId: String(plan.id),
+      expectedVersion: Number(plan.planVersion),
+      actorId: ctx.session.actorUserId,
+      actorRole: ctx.session.actorRole ?? "PARENT",
+      preview,
+    });
+    if (!replaced.ok) {
+      return { error: replaced.code ?? "revise_failed", status: replaced.status };
     }
-    return { revised: true, totals: res.body?.totals ?? {} };
+    return { revised: true, totals: replaced.plan?.totals ?? {} };
   },
 });
 
@@ -974,6 +1002,125 @@ registerTool({
 });
 
 registerTool({
+  name: "reduce_holiday_plan_minutes",
+  workflow: "parent_holiday_learning",
+  toolClass: "draft_write",
+  allowedStates: ["PROPOSAL_READY", "VALIDATING", "READY_FOR_REVIEW", "READY_FOR_APPROVAL", "NEEDS_INPUT"],
+  allowedRoles: PARENT_ROLES,
+  description:
+    "Reduce target minutes for a specific DRAFT item, a specific date, or across all dates within bounded grade limits (5 min floor, never increases existing minutes).",
+  parameters: {
+    type: "object",
+    properties: {
+      minutes: { type: "number" },
+      itemId: { type: "string" },
+      date: { type: "string" },
+    },
+    required: ["minutes"],
+    additionalProperties: false,
+  },
+  timeoutMs: 10_000,
+  idempotent: true,
+  auditEvent: "planning_assistant.tool.minutes_reduced",
+  validateArgs: (args) => {
+    const n = Number(args.minutes);
+    if (!Number.isFinite(n) || n < 5 || n > 240) {
+      return { ok: false, error: "minutes must be between 5 and 240" };
+    }
+    const out: Record<string, unknown> = { minutes: Math.round(n) };
+    if (args.itemId !== undefined) {
+      const itemId = str(args.itemId, 64);
+      if (!itemId || !UUID.test(itemId)) return { ok: false, error: "itemId must be a uuid" };
+      out.itemId = itemId;
+    }
+    if (args.date !== undefined) {
+      const date = str(args.date, 10);
+      if (!date || !ISO_DATE.test(date)) return { ok: false, error: "date must be an ISO date" };
+      out.date = date;
+    }
+    return { ok: true, args: out };
+  },
+  redact: (r) => r,
+  async handler(ctx, args) {
+    const gradeCap = workloadCapForGrade(
+      (ctx.session.contextSnapshot?.gradeLevel as string | null) ?? null,
+    );
+    const targetMinutes = Math.max(5, Math.min(Number(args.minutes), gradeCap));
+
+    return reviseDraft(ctx, (items) => {
+      if (args.itemId) {
+        const target = items.find((i) => i.id === args.itemId);
+        if (!target) return { error: "item_not_found" };
+        const current = Math.max(5, Number(target.minutes) || targetMinutes);
+        const nextMinutes = Math.max(5, Math.min(targetMinutes, current));
+        target.minutes = nextMinutes;
+        return {
+          items,
+          note: `set ${target.subject} on ${target.plannedDate} to ${nextMinutes} min`,
+        };
+      }
+
+      const scaleDayItems = (dayItems: any[]): number => {
+        const currentTotal = dayItems.reduce((sum, i) => sum + (Number(i.minutes) || 0), 0);
+        if (currentTotal <= targetMinutes || dayItems.length === 0) return 0;
+        // Bounded floor: every item keeps at least 5 minutes, and no item increases.
+        const ratio = targetMinutes / currentTotal;
+        let changed = 0;
+        for (const item of dayItems) {
+          const cur = Math.max(5, Number(item.minutes) || 5);
+          const scaled = Math.max(5, Math.min(cur, Math.floor(cur * ratio)));
+          if (scaled !== cur) {
+            item.minutes = scaled;
+            changed += 1;
+          }
+        }
+        // Trim any remaining budget excess 1 min at a time down to 5 min per item (optional items first).
+        const ordered = [...dayItems].sort((a, b) => {
+          const aOpt = a.requiredOrOptional === "required" ? 1 : 0;
+          const bOpt = b.requiredOrOptional === "required" ? 1 : 0;
+          if (aOpt !== bOpt) return aOpt - bOpt;
+          return (Number(b.minutes) || 0) - (Number(a.minutes) || 0);
+        });
+        let total = dayItems.reduce((sum, i) => sum + (Number(i.minutes) || 0), 0);
+        while (total > targetMinutes) {
+          const candidate = ordered.find((i) => (Number(i.minutes) || 0) > 5);
+          if (!candidate) break;
+          candidate.minutes = Number(candidate.minutes) - 1;
+          total -= 1;
+          changed += 1;
+        }
+        return changed;
+      };
+
+      if (args.date) {
+        const dayItems = items.filter((i) => String(i.plannedDate) === args.date);
+        if (dayItems.length === 0) {
+          return { items, note: `${args.date} has no activities` };
+        }
+        scaleDayItems(dayItems);
+        const newTotal = dayItems.reduce((sum, i) => sum + (Number(i.minutes) || 0), 0);
+        return { items, note: `reduced ${args.date} workload to ${newTotal} min` };
+      }
+
+      const byDate = new Map<string, any[]>();
+      for (const item of items) {
+        const key = String(item.plannedDate);
+        if (!byDate.has(key)) byDate.set(key, []);
+        byDate.get(key)!.push(item);
+      }
+      let daysAdjusted = 0;
+      for (const dayItems of byDate.values()) {
+        if (scaleDayItems(dayItems) > 0) daysAdjusted += 1;
+      }
+      return {
+        items,
+        note: `capped daily target to ${targetMinutes} min (${daysAdjusted} day(s) adjusted)`,
+      };
+    });
+  },
+});
+
+registerTool({
   name: "save_holiday_assistant_proposal",
   workflow: "parent_holiday_learning",
   toolClass: "draft_write",
@@ -1033,6 +1180,8 @@ registerTool({
         const n = Number(c.minutes);
         if (!Number.isFinite(n) || n < 5 || n > 240) return { ok: false, error: "minutes 5..240" };
         entry.minutes = Math.round(n);
+      } else if (kind === "reduce_minutes") {
+        return { ok: false, error: "minutes 5..240 required for reduce_minutes" };
       }
       changes.push(entry);
     }
@@ -1040,8 +1189,23 @@ registerTool({
   },
   redact: (r) => r,
   async handler(ctx, args) {
+    if (!(await isLearnerHolidayPlansEnabled(ctx))) {
+      return { error: "feature_disabled", feature: "holidayPlans" };
+    }
     const plan = await loadOwnPlanRaw(ctx);
     if (!plan) return { error: "no_plan" };
+    const rawServing =
+      (ctx.snapshotPatch.lastModelServing as Record<string, unknown> | undefined) ??
+      (ctx.session.contextSnapshot?.lastModelServing as Record<string, unknown> | undefined) ??
+      null;
+    const serving =
+      rawServing && typeof rawServing === "object"
+        ? {
+            mode: typeof rawServing.mode === "string" ? rawServing.mode : null,
+            model: typeof rawServing.model === "string" ? rawServing.model : null,
+            receiptId: typeof rawServing.receiptId === "string" ? rawServing.receiptId : null,
+          }
+        : null;
     const [proposal] = await ctx.db
       .insert(planningAssistantProposals)
       .values({
@@ -1055,7 +1219,9 @@ registerTool({
           moved: (args.changes as any[]).filter((c) => c.kind === "move").length,
           removed: (args.changes as any[]).filter((c) => c.kind === "remove_optional").length,
           restDays: (args.changes as any[]).filter((c) => c.kind === "rest_day").length,
+          reducedMinutes: (args.changes as any[]).filter((c) => c.kind === "reduce_minutes").length,
         },
+        validation: serving ? { serving } : null,
         status: "DRAFT",
       })
       .returning({ id: planningAssistantProposals.id });

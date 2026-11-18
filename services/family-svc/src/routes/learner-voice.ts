@@ -46,10 +46,10 @@ import {
   resolveLearnerAccess,
   type LearnerRelationship,
 } from "@aivo/db";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { LEARNING_EXPERIENCE_CONTRACTS, type VoiceContributorKind } from "@aivo/aivo-intelligence-contracts";
 import { authenticateRequest, isUuid, resolveLearnerRowId, type AuthUser } from "../auth.js";
 import { emitFamilyAudit, type FamilyAuditEventType } from "../lib/audit.js";
+import { isFamilyFlagKilled, isFamilyTenantFlagEnabled } from "../lib/tenant-flags.js";
 import {
   GOAL_TRANSITIONS,
   VoiceInputError,
@@ -65,12 +65,15 @@ import {
   adultInvolvementPolicy,
   assertReflectionRefs,
   authorizedObjectives,
+  detectGoalSchoolTeamConflicts,
   learnerFacingReviewStatus,
   loadShareSubject,
   ownsProject,
+  parseStructuredConflictDetail,
   relationshipsForAudience,
   resolveAudience,
   routeConflict,
+  routeSchoolTeamConflict,
   stableDigest,
   supportCardConflicts,
   supportCardProjection,
@@ -113,8 +116,9 @@ function sendInputError(reply: FastifyReply, err: unknown) {
   throw err;
 }
 
-function voiceEnabled(): boolean {
-  return resolveEnterpriseFlags(process.env).learnerVoice === true;
+async function voiceEnabled(db: any, tenantId: string | null | undefined): Promise<boolean> {
+  if (isFamilyFlagKilled("learnerVoice")) return false;
+  return isFamilyTenantFlagEnabled(db, tenantId, "learnerVoice");
 }
 
 function featureDisabled(reply: FastifyReply) {
@@ -392,10 +396,12 @@ function reviewItemView(row: any, opts: { forLearner: boolean }) {
     createdAt: iso(row.createdAt),
   };
   if (opts.forLearner) return { ...base, learnerStatus: learnerFacingReviewStatus(row.status) };
+  const conflictMetadata = parseStructuredConflictDetail(row.detail);
   return {
     ...base,
     detail: row.detail ?? null,
-    routedTo: row.routedTo,
+    routedTo: conflictMetadata ? "school_team_review" : row.routedTo,
+    ...(conflictMetadata ? { conflictMetadata } : {}),
     routedRefId: row.routedRefId ?? null,
     ownerStatus: row.ownerStatus ?? "unknown",
     resolution: row.resolution ?? null,
@@ -425,7 +431,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
   // ── shared handlers (learner self + adult-assisted) ─────────────────────
 
   async function createGoal(request: FastifyRequest, reply: FastifyReply, claims: AuthUser, subject: VoiceSubject) {
-    if (!voiceEnabled()) return featureDisabled(reply);
+    if (!(await voiceEnabled(db, subject.tenantId))) return featureDisabled(reply);
     let input;
     try {
       input = parseGoalInput(request.body, subject.contributorKind);
@@ -469,9 +475,15 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
         capacity,
         options: ["reduce_minutes", "save_without_time", "ask_adult"],
       });
-    const status = fit === "exceeds_capacity" ? "paused" : "active";
     try {
       const result = await db.transaction(async (tx: any) => {
+        const schoolTeamConflicts = await detectGoalSchoolTeamConflicts(tx, subject, {
+          statement: input.statement,
+          nextStep: input.nextStep,
+          objectiveRefs: input.objectiveRefs,
+        });
+        const status =
+          fit === "exceeds_capacity" || schoolTeamConflicts.length > 0 ? "paused" : "active";
         const [goal] = await tx
           .insert(learnerGoals)
           .values({
@@ -496,18 +508,29 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
           fit === "exceeds_capacity"
             ? [await routeConflict(tx, subject, { requestKey: null, kind: "exceeds_workload_capacity", detail: `requested:${input.minutesPerWeek};capacity:${capacity.weeklyMinutes}` }, { goalId: goal.id })]
             : [];
-        return { goal, reviewItems };
+        for (const stc of schoolTeamConflicts) {
+          reviewItems.push(await routeSchoolTeamConflict(tx, subject, stc, { goalId: goal.id }));
+        }
+        return { goal, reviewItems, hasSchoolTeamConflict: schoolTeamConflicts.length > 0 };
       });
       await audit(db, request, claims, subject, "LEARNER_GOAL_CREATED", result.goal.id, {
         workloadFit: fit,
         objectiveCount: input.objectiveRefs.length,
         hasProject: !!input.projectId,
+        routedToSchoolTeamReview: result.hasSchoolTeamConflict,
       });
       return reply.code(201).send({
         contract: CONTRACT,
         goal: goalView(result.goal),
         workload: { fit, capacity },
-        reviewItems: result.reviewItems.map((r: any) => ({ id: r.id, conflictKind: r.conflictKind, routedTo: r.routedTo, learnerMessage: r.learnerMessage })),
+        ...(result.hasSchoolTeamConflict ? { routedTo: "school_team_review", autoApplied: false } : {}),
+        reviewItems: result.reviewItems.map((r: any) => ({
+          id: r.id,
+          conflictKind: r.conflictKind,
+          routedTo: r.routedTo,
+          ...(r.conflictMetadata ? { conflictMetadata: r.conflictMetadata } : {}),
+          learnerMessage: r.learnerMessage,
+        })),
       });
     } catch (err) {
       if (isUniqueViolation(err)) {
@@ -519,7 +542,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
   }
 
   async function createReflection(request: FastifyRequest, reply: FastifyReply, claims: AuthUser, subject: VoiceSubject) {
-    if (!voiceEnabled()) return featureDisabled(reply);
+    if (!(await voiceEnabled(db, subject.tenantId))) return featureDisabled(reply);
     let input;
     try {
       input = parseReflectionInput(request.body, subject.contributorKind);
@@ -575,7 +598,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
   }
 
   async function createSupportCardRevision(request: FastifyRequest, reply: FastifyReply, claims: AuthUser, subject: VoiceSubject) {
-    if (!voiceEnabled()) return featureDisabled(reply);
+    if (!(await voiceEnabled(db, subject.tenantId))) return featureDisabled(reply);
     let input;
     try {
       input = parseSupportCardInput(request.body, subject.contributorKind);
@@ -629,7 +652,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
             clientRequestId: input.clientRequestId,
           })
           .returning();
-        const conflicts = await supportCardConflicts(tx, subject, input.requests.map((r) => r.requestKey), row.id);
+        const conflicts = await supportCardConflicts(tx, subject, input, row.id);
         return { row, conflicts };
       })
       .catch(async (err: unknown) => {
@@ -663,6 +686,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
         conflictKind: c.conflictKind,
         requestKey: c.requestKey,
         routedTo: c.routedTo,
+        ...(c.conflictMetadata ? { conflictMetadata: c.conflictMetadata } : {}),
         learnerMessage: c.learnerMessage,
       })),
       authoritativeSupportsChanged: false,
@@ -702,7 +726,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     for (const item of items) live.push(await withLiveOwnerStatus(db, item));
     return {
       contract: CONTRACT,
-      enabled: voiceEnabled(),
+      enabled: await voiceEnabled(db, subject.tenantId),
       goals: goals.map(goalView),
       supportCard: card ? { revisionId: card.id, ...supportCardProjection(card) } : null,
       // B14: the card's current revision beside the card, so a client that
@@ -733,6 +757,9 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     } catch (err) {
       return sendInputError(reply, err);
     }
+    if ((patch.statement || patch.nextStep !== undefined) && !(await voiceEnabled(db, subject.tenantId))) {
+      return featureDisabled(reply);
+    }
     const [goal] = await db
       .select()
       .from(learnerGoals)
@@ -742,9 +769,36 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     if (goal.version !== patch.expectedVersion)
       return voiceError(reply, 409, "stale_version", "this goal changed since you opened it", { currentVersion: goal.version, retryable: true });
     if (goal.status === "withdrawn") return voiceError(reply, 409, "illegal_transition", "a withdrawn goal cannot change");
-    const nextStatus = patch.status ?? goal.status;
+    let nextStatus = patch.status ?? goal.status;
     if (patch.status && patch.status !== goal.status && !GOAL_TRANSITIONS[goal.status]!.includes(patch.status))
       return voiceError(reply, 409, "illegal_transition", `a ${goal.status} goal cannot become ${patch.status}`);
+    if (nextStatus === "active" && goal.status !== "active") {
+      const openGoalReviews = await db
+        .select()
+        .from(learnerVoiceReviewItems)
+        .where(
+          and(
+            eq(learnerVoiceReviewItems.tenantId, subject.tenantId),
+            eq(learnerVoiceReviewItems.learnerId, subject.learnerId),
+            eq(learnerVoiceReviewItems.goalId, goal.id),
+            eq(learnerVoiceReviewItems.status, "open"),
+          ),
+        )
+        .limit(10);
+      const pendingSchoolTeam = openGoalReviews.find((r: any) => parseStructuredConflictDetail(r.detail) !== null);
+      if (pendingSchoolTeam) {
+        return voiceError(
+          reply,
+          409,
+          "school_team_review_required",
+          "your school team needs to review this goal before it starts",
+          {
+            routedTo: "school_team_review",
+            conflictMetadata: parseStructuredConflictDetail(pendingSchoolTeam.detail),
+          },
+        );
+      }
+    }
     let fit = goal.workloadFit;
     if (nextStatus === "active" && goal.status !== "active") {
       const capacity = await weeklyCapacity(db, subject.learnerId, subject.tenantId, goal.id);
@@ -755,21 +809,59 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
           options: ["reduce_minutes", "save_without_time", "ask_adult"],
         });
     }
-    const [updated] = await db
-      .update(learnerGoals)
-      .set({
-        status: nextStatus,
-        ...(patch.statement ? { statement: patch.statement } : {}),
-        ...(patch.nextStep !== undefined ? { nextStep: patch.nextStep } : {}),
-        workloadFit: fit,
-        version: sql`${learnerGoals.version} + 1`,
-        updatedAt: new Date(),
-      })
-      .where(and(eq(learnerGoals.id, goal.id), eq(learnerGoals.version, patch.expectedVersion)))
-      .returning();
-    if (!updated) return voiceError(reply, 409, "stale_version", "this goal changed since you opened it", { retryable: true });
-    await audit(db, request, claims, subject, "LEARNER_GOAL_UPDATED", goal.id, { from: goal.status, to: nextStatus, revisedWords: !!patch.statement });
-    return { contract: CONTRACT, goal: goalView(updated) };
+    const txOutcome = await db.transaction(async (tx: any) => {
+      const reviewItems = [];
+      if (patch.statement || patch.nextStep !== undefined) {
+        const schoolTeamConflicts = await detectGoalSchoolTeamConflicts(tx, subject, {
+          statement: (patch.statement ?? goal.statement) as any,
+          nextStep: (patch.nextStep !== undefined ? patch.nextStep : goal.nextStep) as any,
+          objectiveRefs: ((goal.objectiveRefs as Array<{ ref: string }>) ?? []).map((o) => o.ref),
+        });
+        if (schoolTeamConflicts.length > 0 && nextStatus === "active") {
+          nextStatus = "paused";
+        }
+        for (const stc of schoolTeamConflicts) {
+          reviewItems.push(await routeSchoolTeamConflict(tx, subject, stc, { goalId: goal.id }));
+        }
+      }
+      const [updated] = await tx
+        .update(learnerGoals)
+        .set({
+          status: nextStatus,
+          ...(patch.statement ? { statement: patch.statement } : {}),
+          ...(patch.nextStep !== undefined ? { nextStep: patch.nextStep } : {}),
+          workloadFit: fit,
+          version: sql`${learnerGoals.version} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(learnerGoals.id, goal.id), eq(learnerGoals.version, patch.expectedVersion)))
+        .returning();
+      return { updated, reviewItems };
+    });
+    if (!txOutcome.updated) return voiceError(reply, 409, "stale_version", "this goal changed since you opened it", { retryable: true });
+    await audit(db, request, claims, subject, "LEARNER_GOAL_UPDATED", goal.id, {
+      from: goal.status,
+      to: nextStatus,
+      revisedWords: !!patch.statement,
+      routedToSchoolTeamReview: txOutcome.reviewItems.length > 0,
+    });
+    return {
+      contract: CONTRACT,
+      goal: goalView(txOutcome.updated),
+      ...(txOutcome.reviewItems.length > 0
+        ? {
+            routedTo: "school_team_review",
+            autoApplied: false,
+            reviewItems: txOutcome.reviewItems.map((r: any) => ({
+              id: r.id,
+              conflictKind: r.conflictKind,
+              routedTo: r.routedTo,
+              ...(r.conflictMetadata ? { conflictMetadata: r.conflictMetadata } : {}),
+              learnerMessage: r.learnerMessage,
+            })),
+          }
+        : {}),
+    };
   });
 
   app.post("/api/family/learner/voice/reflections", { schema: S.createLearnerReflectionSchema }, async (request, reply) => {
@@ -841,7 +933,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     const self = await learnerSelf(db, request, reply);
     if (!self) return;
     const { subject, claims } = self;
-    if (!voiceEnabled()) return featureDisabled(reply);
+    if (!(await voiceEnabled(db, subject.tenantId))) return featureDisabled(reply);
     let input;
     try {
       input = parseShareInput(request.body, true);

@@ -28,6 +28,52 @@ async function down<T>(): Promise<Result<T>> {
 
 export type HolidayPlanStatus = "DRAFT" | "APPROVED" | "ACTIVE" | "PAUSED" | "ENDED";
 export type HolidayActivityStatus = "planned" | "completed" | "skipped" | "moved" | "missed";
+export type HolidaySelectionBasis =
+  | "teacher_syllabus"
+  | "skill_graph"
+  | "unmastered_review"
+  | "lms_due"
+  | "maintenance";
+
+export interface HolidayPlanLifecycle {
+  activation: {
+    at: string;
+    by: "parent" | "system";
+    basis: "automatic" | "parent_approved" | "parent_started" | "replanned";
+  } | null;
+  pausedAt: string | null;
+  endedAt: string | null;
+  endReason: "break_over" | "declined" | "replanned" | "archived" | null;
+}
+
+export interface HolidayPlanTransitionPayload {
+  planId: string;
+  status: HolidayPlanStatus;
+  from: HolidayPlanStatus;
+  version?: number;
+  idempotent: boolean;
+}
+
+export interface HolidayPlanDeclinedPayload {
+  planId: string;
+  status: "ENDED";
+  from: HolidayPlanStatus;
+  idempotent: boolean;
+  reason?: string;
+}
+
+export interface HolidayPlanEditRequest {
+  expectedVersion: number;
+  days: Array<{
+    date: string;
+    kind: "activity" | "rest" | "offline";
+    activities: Array<{
+      id: string;
+      minutes?: number;
+      optional?: boolean;
+    }>;
+  }>;
+}
 
 export interface HolidayBreakRef {
   calendarId: string | null;
@@ -72,6 +118,7 @@ export interface HolidayActivity {
   completedAt: string | null;
   movedFromDate: string | null;
   sourceRef: { kind: string; label: string };
+  selectionBasis?: HolidaySelectionBasis | null;
 }
 
 export interface HolidayPlanDay {
@@ -85,10 +132,13 @@ export interface HolidayPlan {
   learnerId: string;
   breakRef: HolidayBreakRef;
   status: HolidayPlanStatus;
+  proposed?: boolean;
+  proposal?: { holidayLearning: string | null; proposedAt: string | null };
   version: number;
   preferences: HolidayPreferences;
   days: HolidayPlanDay[];
   totals: { plannedMinutes: number; activeDays: number; restDays: number };
+  lifecycle?: HolidayPlanLifecycle;
   workloadWarning?: { reason: string };
   approval?: { approvedBy: string; approvedAt: string; reminderPreference: string };
   provenance: { recommendationInputs: string[]; generatedAt: string | null };
@@ -101,6 +151,7 @@ export interface HolidayPlan {
 export interface HolidayPlanSummaryRow {
   id: string;
   status: HolidayPlanStatus;
+  proposed?: boolean;
   version: number;
   breakId: string | null;
   startDate: string;
@@ -108,6 +159,7 @@ export interface HolidayPlanSummaryRow {
   totalMinutes: number | null;
   supersedesPlanId: string | null;
   createdAt: string;
+  lifecycle?: HolidayPlanLifecycle;
 }
 
 export interface HolidayPlanPreview {
@@ -228,8 +280,22 @@ export async function createHolidayPlanDraft(
   learnerId: string,
   body: {
     breakId: string;
+    mode?: "rest_only";
     preferences: Partial<HolidayPreferences>;
-    days: HolidayPlanDay[];
+    days?:
+      | HolidayPlanDay[]
+      | Array<{
+          date: string;
+          kind: "activity" | "rest" | "offline";
+          activities: Array<{
+            id?: string;
+            subject?: string;
+            activityType?: string;
+            objectiveId?: string;
+            minutes?: number;
+            optional?: boolean;
+          }>;
+        }>;
     provenance?: {
       recommendationInputs: string[];
       generatedAt: string | null;
@@ -251,8 +317,22 @@ export async function createHolidayPlanDraft(
   );
 }
 
-function transition(learnerId: string, planId: string, action: string, body?: Record<string, unknown>) {
+export async function updateHolidayPlanDraft(
+  learnerId: string,
+  planId: string,
+  body: HolidayPlanEditRequest,
+): Promise<Result<HolidayPlan>> {
   return viaServiceWrite<HolidayPlan, HolidayPlan>(
+    FAMILY,
+    `/api/family/learners/${encodeURIComponent(learnerId)}/holiday-plans/${encodeURIComponent(planId)}`,
+    { method: "PATCH", body },
+    (w) => w,
+    down,
+  );
+}
+
+function transition<TResponse>(learnerId: string, planId: string, action: string, body?: Record<string, unknown>) {
+  return viaServiceWrite<TResponse, TResponse>(
     FAMILY,
     `/api/family/learners/${encodeURIComponent(learnerId)}/holiday-plans/${encodeURIComponent(planId)}/${action}`,
     { method: "POST", body: body ?? {} },
@@ -265,20 +345,31 @@ export async function approveHolidayPlan(
   learnerId: string,
   planId: string,
   body: { expectedVersion?: number; reminderPreference?: string } = {},
-): Promise<Result<HolidayPlan>> {
-  return transition(learnerId, planId, "approve", body);
+): Promise<Result<HolidayPlanTransitionPayload>> {
+  return transition<HolidayPlanTransitionPayload>(learnerId, planId, "approve", body);
 }
 
-export async function activateHolidayPlan(learnerId: string, planId: string): Promise<Result<HolidayPlan>> {
-  return transition(learnerId, planId, "activate");
+export async function activateHolidayPlan(
+  learnerId: string,
+  planId: string,
+): Promise<Result<HolidayPlanTransitionPayload>> {
+  return transition<HolidayPlanTransitionPayload>(learnerId, planId, "activate");
 }
 
-export async function pauseHolidayPlan(learnerId: string, planId: string): Promise<Result<HolidayPlan>> {
-  return transition(learnerId, planId, "pause");
+export async function pauseHolidayPlan(
+  learnerId: string,
+  planId: string,
+  body: { expectedVersion?: number } = {},
+): Promise<Result<HolidayPlanTransitionPayload>> {
+  return transition<HolidayPlanTransitionPayload>(learnerId, planId, "pause", body);
 }
 
-export async function resumeHolidayPlan(learnerId: string, planId: string): Promise<Result<HolidayPlan>> {
-  return transition(learnerId, planId, "resume");
+export async function resumeHolidayPlan(
+  learnerId: string,
+  planId: string,
+  body: { expectedVersion?: number } = {},
+): Promise<Result<HolidayPlanTransitionPayload>> {
+  return transition<HolidayPlanTransitionPayload>(learnerId, planId, "resume", body);
 }
 
 export async function replanHolidayPlan(
@@ -286,11 +377,21 @@ export async function replanHolidayPlan(
   planId: string,
   body: { reason?: string } = {},
 ): Promise<Result<HolidayPlan>> {
-  return transition(learnerId, planId, "replan", body);
+  return transition<HolidayPlan>(learnerId, planId, "replan", body);
 }
 
-export async function archiveHolidayPlan(learnerId: string, planId: string): Promise<Result<HolidayPlan>> {
-  return transition(learnerId, planId, "archive");
+export async function declineHolidayPlan(
+  learnerId: string,
+  planId: string,
+): Promise<Result<HolidayPlanDeclinedPayload>> {
+  return transition<HolidayPlanDeclinedPayload>(learnerId, planId, "decline");
+}
+
+export async function archiveHolidayPlan(
+  learnerId: string,
+  planId: string,
+): Promise<Result<HolidayPlanDeclinedPayload>> {
+  return transition<HolidayPlanDeclinedPayload>(learnerId, planId, "archive");
 }
 
 export async function markHolidayPlanItemParent(

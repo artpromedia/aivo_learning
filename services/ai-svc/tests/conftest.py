@@ -1,8 +1,20 @@
 import asyncio
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+# httpx 0.27 raises InvalidURL("Invalid port: ':1]'") when NO_PROXY contains
+# bracketed "[::1]" alongside "::1". Keep HTTP_PROXY/HTTPS_PROXY and "::1"
+# intact while normalizing bracketed IPv6 loopback for local test collection.
+for _proxy_key in ("NO_PROXY", "no_proxy"):
+    _raw_no_proxy = os.environ.get(_proxy_key)
+    if _raw_no_proxy and "[::1]" in _raw_no_proxy:
+        os.environ[_proxy_key] = ",".join(
+            part if part.strip() != "[::1]" else "::1"
+            for part in _raw_no_proxy.split(",")
+        )
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 

@@ -808,22 +808,45 @@ async function draftPlanWorld(app: any, db: any) {
   const secondDay = new Date(new Date(`${world.breakStart}T00:00:00Z`).getTime() + 86_400_000)
     .toISOString()
     .slice(0, 10);
-  const created = await app.inject({
-    method: "POST",
-    url: `/api/family/learners/${world.learner.id}/holiday-plans`,
-    headers: world.headers,
-    payload: {
-      breakId: world.brk.id,
-      preferences: PREFS,
-      days: [
-        activityDay(world.breakStart),
-        activityDay(secondDay, 15, { optional: true, subject: "reading" }),
-        { date: world.breakEnd, kind: "rest", activities: [] },
-      ],
-      provenance: { recommendationInputs: ["unmastered_required_objectives"], generatedAt: "2026-12-01T00:00:00Z" },
-      generationPolicyVersion: "holiday-planner/1",
-    },
-  });
+  const recDays = [
+    activityDay(world.breakStart),
+    activityDay(secondDay, 15, { optional: true, subject: "reading" }),
+    { date: world.breakEnd, kind: "rest", activities: [] },
+  ];
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === "string" ? input : (input?.url ?? input));
+    if (url.includes("/holiday-plan/recommend")) {
+      return new Response(
+        JSON.stringify({
+          days: recDays,
+          totals: { plannedMinutes: 30, activeDays: 2, restDays: 1 },
+          workloadWarning: null,
+          provenance: { recommendationInputs: ["unmastered_required_objectives"], generatedAt: "2026-12-01T00:00:00Z" },
+          generationPolicyVersion: "holiday-planner/1",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return prevFetch(input, init);
+  }) as typeof fetch;
+  let created: any;
+  try {
+    created = await app.inject({
+      method: "POST",
+      url: `/api/family/learners/${world.learner.id}/holiday-plans`,
+      headers: world.headers,
+      payload: {
+        breakId: world.brk.id,
+        preferences: PREFS,
+        days: recDays,
+        provenance: { recommendationInputs: ["unmastered_required_objectives"], generatedAt: "2026-12-01T00:00:00Z" },
+        generationPolicyVersion: "holiday-planner/1",
+      },
+    });
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
   assert.equal(created.statusCode, 201, created.body);
   const plan = created.json();
   // A session created AFTER the plan pins it automatically.
@@ -1005,7 +1028,7 @@ test("apply staleness: a plan edited after the proposal was built is refused wit
     payload: {
       expectedVersion: 1,
       days: [
-        activityDay(w.breakStart, 20),
+        { date: w.breakStart, kind: "activity", activities: [{ id: mathItem.id, minutes: 20 }] },
         { date: w.breakEnd, kind: "rest", activities: [] },
       ],
     },

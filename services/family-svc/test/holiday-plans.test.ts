@@ -23,15 +23,48 @@ const SKIP = dbSuiteSkip();
 let _shared: { app: any; db: any } | null = null;
 let _teardown: (() => Promise<void>) | null = null;
 const realFetch = globalThis.fetch;
+let baseFetch: typeof fetch = realFetch;
 
 async function bootstrap() {
   if (_shared) return _shared;
   const Fastify = (await import("fastify")).default;
-  const { provisionTestDatabase } = await import("@aivo/db");
+  const { provisionTestDatabase, schoolCalendarBreaks } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
   const { initKeys } = await import("@aivo/security");
   const { registerHolidayPlanRoutes } = await import("../src/routes/holiday-plans.js");
   await initKeys();
   const { db, teardown } = await provisionTestDatabase();
+  baseFetch = (async (input: any, init?: any) => {
+    const url = String(typeof input === "string" ? input : (input?.url ?? input));
+    if (url.includes("/holiday-plan/recommend")) {
+      const reqBody = init?.body ? JSON.parse(String(init.body)) : {};
+      const [brk] = reqBody.break_id
+        ? await db.select().from(schoolCalendarBreaks).where(eq(schoolCalendarBreaks.id, String(reqBody.break_id)))
+        : [];
+      const start = String(brk?.startDate ?? "2026-12-21");
+      const day2 = new Date(new Date(`${start}T00:00:00Z`).getTime() + 86_400_000).toISOString().slice(0, 10);
+      const day3 = new Date(new Date(`${start}T00:00:00Z`).getTime() + 2 * 86_400_000).toISOString().slice(0, 10);
+      return new Response(
+        JSON.stringify({
+          days: [
+            activityDay(start, 15, { selectionBasis: "unmastered_review" }),
+            activityDay(day2, 15, { subject: "reading", selectionBasis: "unmastered_review" }),
+            activityDay(day3, 15, { selectionBasis: "unmastered_review" }),
+          ],
+          totals: { plannedMinutes: 45, activeDays: 3, restDays: 0 },
+          workloadWarning: null,
+          provenance: {
+            recommendationInputs: ["unmastered_required_objectives"],
+            generatedAt: "2026-12-01T00:00:00Z",
+          },
+          generationPolicyVersion: "holiday-planner/1",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }
+    return realFetch(input, init);
+  }) as typeof fetch;
+  globalThis.fetch = baseFetch;
   const app = Fastify({ logger: false });
   (app as any).db = db;
   await registerHolidayPlanRoutes(app);
@@ -207,7 +240,7 @@ test("preview outage: typed 503, preferences preserved, never fake success", { s
     assert.ok(prefs);
     assert.equal(prefs.maxMinutesPerDay, 20);
   } finally {
-    globalThis.fetch = realFetch;
+    globalThis.fetch = baseFetch;
   }
 });
 
@@ -241,7 +274,7 @@ test("preview success returns the recommendation without persisting a plan", { s
       .where(eq(holidayLearningPlans.learnerId, world.learner.id));
     assert.equal(plans.length, 0, "preview must not persist a plan");
   } finally {
-    globalThis.fetch = realFetch;
+    globalThis.fetch = baseFetch;
   }
 });
 

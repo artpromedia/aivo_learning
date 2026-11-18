@@ -42,14 +42,23 @@
  * jsonb) and checkpoint skill states.
  */
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import type { Database } from "@aivo/db";
 import {
   adaptiveMasteryEvidence,
+  appendAudit,
+  auditEvents,
+  brainStates,
+  caregiverObservations,
+  learnerCaregivers,
+  learnerObservedStateCheckpoints,
+  learnerParents,
+  learnerSettings,
   learnerSkillMastery,
+  learnerTeachers,
+  learnerTherapists,
   learners,
   mainBrainFindings,
-  learnerObservedStateCheckpoints,
 } from "@aivo/db";
 import {
   createDrizzleAdvisoryLock,
@@ -83,7 +92,16 @@ import {
   dedupeAgainstPending,
 } from "./progression-candidates.js";
 import { notifyCareTeamOfPending } from "./recommendation-notifier.js";
-import { monitorAgentMode, runMonitorAgent } from "./monitor-agent.js";
+import {
+  MONITOR_AGENT_VERSION,
+  isMonitorAgentKilled,
+  resolveMonitorAgentTenantMode,
+  runMonitorAgent,
+  sanitizeAgentAnnotation,
+  scrubMonitorPii,
+  type AgentRunOptions,
+  type MonitorAgentContext,
+} from "./monitor-agent.js";
 import { buildSubjectRollups, loadCurriculumStandardTargets } from "./subject-rollups.js";
 import type { LearnerSignal } from "./recommendation-evidence-builder.js";
 import type { RecommendationStore } from "./recommendation-store.js";
@@ -177,6 +195,9 @@ export interface MonitorFindingResult {
   resolved: number;
   recommendationsCreated: number;
   checkpointVersion?: number;
+  shadowEvaluated?: boolean;
+  agentMode?: "off" | "shadow" | "active" | "unavailable" | "invalid";
+  agentAnnotationsAttached?: number;
 }
 
 interface SkillWindowSet {
@@ -328,6 +349,205 @@ function dedupKeyForFinding(
   return skillId ? `${type}:${subjectKey}:${skillId}` : `${type}:${subjectKey}`;
 }
 
+function sanitizeStructuredKeys(raw: unknown): Record<string, unknown> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, 25)) {
+    const safeKey = String(k).slice(0, 64);
+    if (typeof v === "boolean" || typeof v === "number") {
+      out[safeKey] = v;
+    } else if (typeof v === "string") {
+      out[safeKey] = scrubMonitorPii(v, 160);
+    } else if (Array.isArray(v)) {
+      out[safeKey] = v
+        .slice(0, 20)
+        .map((item) =>
+          typeof item === "string"
+            ? scrubMonitorPii(item, 120)
+            : typeof item === "number" || typeof item === "boolean"
+              ? item
+              : null,
+        )
+        .filter((item) => item !== null);
+    }
+  }
+  return Object.keys(out).length > 0 ? out : null;
+}
+
+async function loadGovernedLearnerContext(
+  db: Database,
+  learner: {
+    id: string;
+    tenantId: string;
+    gradeLevel: string | number | null;
+    curriculumAlignment: unknown;
+  },
+  now: Date,
+): Promise<
+  Pick<
+    MonitorAgentContext,
+    "governedProfile" | "accessPlan" | "activeRelationships" | "observations"
+  >
+> {
+  const alignment =
+    learner.curriculumAlignment &&
+    typeof learner.curriculumAlignment === "object" &&
+    !Array.isArray(learner.curriculumAlignment)
+      ? (learner.curriculumAlignment as Record<string, unknown>)
+      : {};
+  const governedProfile: Record<string, unknown> = {
+    gradeLevel: learner.gradeLevel ?? null,
+    gradeBand: typeof alignment.grade_band === "string" ? alignment.grade_band.slice(0, 32) : null,
+    deliveryLevel:
+      typeof alignment.delivery_level === "string" ? alignment.delivery_level.slice(0, 32) : null,
+  };
+
+  let accessPlan: Record<string, unknown> | null = null;
+  try {
+    const [settingsRow] = await db
+      .select({
+        accommodations: learnerSettings.accommodations,
+        tutorPreferences: learnerSettings.tutorPreferences,
+      })
+      .from(learnerSettings)
+      .where(eq(learnerSettings.learnerId, learner.id))
+      .limit(1);
+    const [brainRow] = await db
+      .select({
+        sensoryProfile: brainStates.sensoryProfile,
+        activeAccommodations: brainStates.activeAccommodations,
+        functioningLevelProfile: brainStates.functioningLevelProfile,
+      })
+      .from(brainStates)
+      .where(and(eq(brainStates.learnerId, learner.id), eq(brainStates.tenantId, learner.tenantId)))
+      .limit(1);
+    const planParts: Record<string, unknown> = {};
+    const settingsAccom = sanitizeStructuredKeys(settingsRow?.accommodations);
+    if (settingsAccom) planParts.accommodations = settingsAccom;
+    const tutorPrefs = sanitizeStructuredKeys(settingsRow?.tutorPreferences);
+    if (tutorPrefs) planParts.tutorPreferences = tutorPrefs;
+    const sensory = sanitizeStructuredKeys(brainRow?.sensoryProfile);
+    if (sensory) planParts.sensoryProfile = sensory;
+    const functioning = sanitizeStructuredKeys(brainRow?.functioningLevelProfile);
+    if (functioning) planParts.functioningLevelProfile = functioning;
+    if (Array.isArray(brainRow?.activeAccommodations)) {
+      planParts.activeAccommodations = (brainRow.activeAccommodations as unknown[])
+        .slice(0, 25)
+        .map((item) => (typeof item === "string" ? scrubMonitorPii(item, 120) : null))
+        .filter((item): item is string => Boolean(item));
+    }
+    if (Object.keys(planParts).length > 0) {
+      accessPlan = planParts;
+    }
+  } catch {
+    accessPlan = null;
+  }
+
+  const activeRelationships: Array<{ role: string }> = [];
+  const relQueries: Array<{ role: string; load: () => Promise<unknown[]> }> = [
+    {
+      role: "parent",
+      load: () =>
+        db
+          .select({ id: learnerParents.id })
+          .from(learnerParents)
+          .where(
+            and(
+              eq(learnerParents.learnerId, learner.id),
+              eq(learnerParents.tenantId, learner.tenantId),
+            ),
+          )
+          .limit(5),
+    },
+    {
+      role: "teacher",
+      load: () =>
+        db
+          .select({ id: learnerTeachers.id })
+          .from(learnerTeachers)
+          .where(
+            and(
+              eq(learnerTeachers.learnerId, learner.id),
+              eq(learnerTeachers.tenantId, learner.tenantId),
+            ),
+          )
+          .limit(5),
+    },
+    {
+      role: "therapist",
+      load: () =>
+        db
+          .select({ id: learnerTherapists.id })
+          .from(learnerTherapists)
+          .where(
+            and(
+              eq(learnerTherapists.learnerId, learner.id),
+              eq(learnerTherapists.tenantId, learner.tenantId),
+            ),
+          )
+          .limit(5),
+    },
+    {
+      role: "caregiver",
+      load: () =>
+        db
+          .select({ id: learnerCaregivers.id })
+          .from(learnerCaregivers)
+          .where(
+            and(
+              eq(learnerCaregivers.learnerId, learner.id),
+              eq(learnerCaregivers.tenantId, learner.tenantId),
+            ),
+          )
+          .limit(5),
+    },
+  ];
+  for (const rel of relQueries) {
+    try {
+      const rows = await rel.load();
+      if (Array.isArray(rows) && rows.length > 0) {
+        activeRelationships.push({ role: rel.role });
+      }
+    } catch {
+      // Optional context table unavailable in lightweight test harnesses.
+    }
+  }
+
+  let observations: MonitorAgentContext["observations"] = [];
+  try {
+    const since = new Date(now.getTime() - EVIDENCE_WINDOW_DAYS * 86_400_000);
+    const obsRows = await db
+      .select({
+        category: caregiverObservations.category,
+        notes: caregiverObservations.notes,
+      })
+      .from(caregiverObservations)
+      .where(
+        and(
+          eq(caregiverObservations.learnerId, learner.id),
+          eq(caregiverObservations.tenantId, learner.tenantId),
+          gte(caregiverObservations.createdAt, since),
+        ),
+      )
+      .orderBy(desc(caregiverObservations.createdAt))
+      .limit(10);
+    observations = obsRows.map((o) => ({
+      role: "caregiver",
+      category: scrubMonitorPii(String(o.category ?? "General"), 64),
+      notes: scrubMonitorPii(String(o.notes ?? ""), 1500),
+    }));
+  } catch {
+    observations = [];
+  }
+
+  return {
+    governedProfile,
+    accessPlan,
+    activeRelationships,
+    observations,
+  };
+}
+
 /**
  * Evaluate one learner: classify, upsert/resolve findings, checkpoint the
  * observed state, and derive recommendations. Idempotent: re-running with
@@ -340,12 +560,16 @@ export async function evaluateLearner(
   log: LoggerLike,
   learnerId: string,
   now: Date = new Date(),
+  agentOptions: AgentRunOptions = {},
 ): Promise<MonitorFindingResult> {
   const result: MonitorFindingResult = {
     learnerId,
     created: 0,
     resolved: 0,
     recommendationsCreated: 0,
+    shadowEvaluated: false,
+    agentMode: "off",
+    agentAnnotationsAttached: 0,
   };
   const [learner] = await db
     .select({
@@ -581,7 +805,12 @@ export async function evaluateLearner(
   // by default, NEVER authoritative — validated proposals attach as
   // annotations on the finding's explanation; an unavailable or invalid
   // agent changes nothing (the deterministic result above stands).
-  if (monitorAgentMode() !== "off" && result.created > 0) {
+  const tenantAgentMode = await resolveMonitorAgentTenantMode(
+    db,
+    learner.tenantId,
+    agentOptions.env,
+  );
+  if (tenantAgentMode !== "off") {
     try {
       const currentFindings = await db
         .select()
@@ -589,67 +818,162 @@ export async function evaluateLearner(
         .where(
           and(eq(mainBrainFindings.learnerId, learnerId), eq(mainBrainFindings.status, "open")),
         );
-      const priorRecs = await store.listByLearner(learnerId);
-      const agentResult = await runMonitorAgent(db, log, {
-        learnerId,
-        tenantId: learner.tenantId,
-        governedProfile: null,
-        observedSkillStates: Object.fromEntries(
-          windows.map((w) => [
-            w.skillId,
-            {
-              p: independentEstimate(w),
-              n: w.nObs,
-              trend: w.trend,
-              barrier: w.accessBarrierCount,
-            },
-          ]),
-        ),
-        accessPlan: null,
-        activeRelationships: [],
-        openFindings: currentFindings.map((f) => ({
-          id: f.id,
-          findingType: f.findingType,
-          subjectKey: f.subjectKey,
-          skillId: f.skillId,
-          confidence: f.confidence,
-        })),
-        previousRecommendations: priorRecs
-          .slice(0, 20)
-          .map((r) => ({ id: r.id, type: r.type, status: r.status })),
-        observations: [],
-        allowedEvidenceIds: currentFindings.map((f) => f.id),
-      });
-      if (agentResult.mode === "active") {
-        for (const proposal of agentResult.proposals) {
-          const target = currentFindings.find(
-            (f) =>
-              // Transfer hypotheses are target-trial records, never agent-annotated.
-              f.findingType !== "transfer_hypothesis" &&
-              f.subjectKey === proposal.subjectKey &&
-              (proposal.skillId == null || f.skillId === proposal.skillId),
-          );
-          if (!target) continue;
-          await db
-            .update(mainBrainFindings)
-            .set({
-              explanation: {
-                ...(target.explanation as Record<string, unknown>),
-                agentAnnotation: {
-                  findingType: proposal.findingType,
-                  explanation: proposal.explanation,
-                  conflicts: proposal.conflicts,
-                  possibleContributingFactors: proposal.possibleContributingFactors,
-                  proposedAction: proposal.proposedAction,
-                  modelVersion: proposal.modelVersion,
-                  promptVersion: proposal.promptVersion,
-                },
-              },
-              promptVersion: proposal.promptVersion,
-              updatedAt: now,
-            })
-            .where(eq(mainBrainFindings.id, target.id));
+      const annotatableFindings = currentFindings.filter(
+        (f) => f.findingType !== "transfer_hypothesis",
+      );
+      const allAlreadyAnnotated =
+        tenantAgentMode === "active" &&
+        result.created === 0 &&
+        annotatableFindings.length > 0 &&
+        annotatableFindings.every((f) => {
+          const ann = (f.explanation as Record<string, unknown> | null)?.agentAnnotation as
+            | Record<string, unknown>
+            | undefined;
+          return Boolean(ann && ann.modelVersion === MONITOR_AGENT_VERSION);
+        });
+
+      if (annotatableFindings.length > 0 && !allAlreadyAnnotated) {
+        const priorRecs = await store.listByLearner(learnerId);
+        const governedContext = await loadGovernedLearnerContext(db, learner, now);
+        const allowedEvidenceSet = new Set<string>(currentFindings.map((f) => f.id));
+        for (const ids of evidenceIdsBySkill.values()) {
+          for (const id of ids) allowedEvidenceSet.add(id);
         }
+        const agentResult = await runMonitorAgent(
+          db,
+          log,
+          {
+            learnerId,
+            tenantId: learner.tenantId,
+            governedProfile: governedContext.governedProfile,
+            observedSkillStates: Object.fromEntries(
+              windows.map((w) => [
+                w.skillId,
+                {
+                  p: independentEstimate(w),
+                  n: w.nObs,
+                  trend: w.trend,
+                  barrier: w.accessBarrierCount,
+                },
+              ]),
+            ),
+            accessPlan: governedContext.accessPlan,
+            activeRelationships: governedContext.activeRelationships,
+            openFindings: currentFindings.map((f) => ({
+              id: f.id,
+              findingType: f.findingType,
+              subjectKey: f.subjectKey,
+              skillId: f.skillId,
+              confidence: f.confidence,
+            })),
+            previousRecommendations: priorRecs
+              .slice(0, 20)
+              .map((r) => ({ id: r.id, type: r.type, status: r.status })),
+            observations: governedContext.observations,
+            allowedEvidenceIds: [...allowedEvidenceSet],
+          },
+          agentOptions,
+        );
+        result.agentMode = agentResult.mode;
+        result.shadowEvaluated = agentResult.shadowEvaluated === true;
+        let attachedCount = 0;
+
+        if (
+          agentResult.mode === "active" &&
+          !isMonitorAgentKilled(agentOptions.env) &&
+          (await resolveMonitorAgentTenantMode(db, learner.tenantId, agentOptions.env)) === "active"
+        ) {
+          for (const proposal of agentResult.proposals) {
+            if (isMonitorAgentKilled(agentOptions.env)) break;
+            const target = annotatableFindings.find(
+              (f) =>
+                f.subjectKey === proposal.subjectKey &&
+                (proposal.skillId == null || f.skillId === proposal.skillId),
+            );
+            if (!target) continue;
+            const sanitized = sanitizeAgentAnnotation({
+              findingType: proposal.findingType,
+              explanation: proposal.explanation,
+              conflicts: proposal.conflicts,
+              possibleContributingFactors: proposal.possibleContributingFactors,
+              proposedAction: proposal.proposedAction,
+              requiredAudience: proposal.requiredAudience,
+              modelVersion: proposal.modelVersion,
+              promptVersion: proposal.promptVersion,
+            });
+            if (!sanitized) continue;
+            const existingExplanation =
+              target.explanation && typeof target.explanation === "object"
+                ? (target.explanation as Record<string, unknown>)
+                : {};
+            if (JSON.stringify(existingExplanation.agentAnnotation) === JSON.stringify(sanitized)) {
+              continue;
+            }
+            await db
+              .update(mainBrainFindings)
+              .set({
+                explanation: {
+                  ...existingExplanation,
+                  agentAnnotation: sanitized,
+                },
+                promptVersion: proposal.promptVersion,
+                updatedAt: now,
+              })
+              .where(eq(mainBrainFindings.id, target.id));
+            target.explanation = {
+              ...existingExplanation,
+              agentAnnotation: sanitized,
+            };
+            attachedCount += 1;
+          }
+        }
+        result.agentAnnotationsAttached = attachedCount;
+
+        if (
+          agentResult.shadowEvaluated ||
+          agentResult.mode === "active" ||
+          agentResult.killedMidSweep ||
+          agentResult.mode === "invalid" ||
+          agentResult.mode === "unavailable"
+        ) {
+          try {
+            await appendAudit(db, "audit_events", auditEvents, {
+              tenantId: learner.tenantId,
+              userId: null,
+              onBehalfOfId: null,
+              eventType:
+                agentResult.mode === "active" && attachedCount > 0
+                  ? "MONITOR_AGENT_ACTIVE_EVALUATED"
+                  : "MONITOR_AGENT_SHADOW_EVALUATED",
+              resourceType: "main_brain_monitor",
+              resourceId: learnerId,
+              details: {
+                learnerId,
+                mode: agentResult.mode,
+                monitoring:
+                  agentResult.mode === "active" && attachedCount > 0 ? "model" : "deterministic",
+                shadowEvaluated: agentResult.shadowEvaluated === true,
+                proposalCount:
+                  agentResult.mode === "shadow"
+                    ? (agentResult.shadowProposalCount ?? 0)
+                    : agentResult.proposals.length,
+                annotationsAttached: attachedCount,
+                killedMidSweep: agentResult.killedMidSweep === true,
+                rejectionCount: agentResult.rejectionReasons?.length ?? 0,
+                latencyMs: agentResult.latencyMs ?? null,
+                modelVersion: MONITOR_AGENT_VERSION,
+              },
+              ipAddress: null,
+              userAgent: null,
+            });
+          } catch {
+            // Best-effort audit write; deterministic findings are never rolled back.
+          }
+        }
+      } else if (allAlreadyAnnotated) {
+        result.agentMode = "active";
+        result.shadowEvaluated = false;
+        result.agentAnnotationsAttached = 0;
       }
     } catch (err) {
       log.warn(
@@ -860,6 +1184,7 @@ export function registerMainBrainMonitor(opts: {
   };
   periodMs?: number;
   batchSize?: number;
+  agentOptions?: AgentRunOptions;
 }): MonitorRegistration {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const dbAny = opts.db as any;
@@ -883,9 +1208,17 @@ export function registerMainBrainMonitor(opts: {
         const learnerIds = await learnersDueForSweep(opts.db, batchSize);
         let ok = 0;
         let failed = 0;
+        let killLogged = false;
         for (const learnerId of learnerIds) {
+          if (!killLogged && isMonitorAgentKilled(opts.agentOptions?.env)) {
+            killLogged = true;
+            opts.logger.warn(
+              { event: "monitor_agent.sweep_kill_active", remainingLearners: learnerIds.length - ok - failed },
+              "[main-brain-monitor] kill switch active during sweep — deterministic evaluation continues without agent",
+            );
+          }
           try {
-            await evaluateLearner(opts.db, opts.store, log, learnerId);
+            await evaluateLearner(opts.db, opts.store, log, learnerId, new Date(), opts.agentOptions);
             ok += 1;
           } catch (err) {
             failed += 1;

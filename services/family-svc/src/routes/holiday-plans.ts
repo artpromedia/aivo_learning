@@ -46,13 +46,21 @@ import {
   HOLIDAY_ACTIVITY_TYPES,
   HOLIDAY_DAY_KINDS,
   HOLIDAY_FOCUS_MODES,
+  HOLIDAY_PLAN_END_REASONS,
+  HOLIDAY_PLAN_LEARNER_WHY_SELECTED,
   HOLIDAY_REMINDER_PREFERENCES,
+  HOLIDAY_SELECTION_BASES,
   HOLIDAY_TIME_WINDOWS,
   LEARNING_PERIOD_GOALS,
   LEARNING_PERIOD_TYPES,
   TUTOR_SUBJECTS,
   canonicalizeSubject,
+  type HolidayActivationActor,
+  type HolidayActivationBasis,
+  type HolidayPlanEndReason,
+  type HolidayPlanLifecycle,
   type HolidayPlanStatus,
+  type HolidaySelectionBasis,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import {
@@ -72,6 +80,7 @@ import {
   sendLearnerReadDenied,
 } from "../lib/learner-read-access.js";
 import { familyRouteLog } from "../lib/route-log.js";
+import { isFamilyFlagKilled, isFamilyTenantFlagEnabled } from "../lib/tenant-flags.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
@@ -87,17 +96,6 @@ export function internalServiceToken(): string {
   return process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
 }
 
-/**
- * The one x-service-token value POST /api/family/internal/holiday-progress
- * accepts (red team 2026-11-04, SEC-2). The route used to compare against the
- * module constant above, which falls back to the PUBLIC dev token in every
- * environment, so a production pod without INTERNAL_SERVICE_TOKEN (the boot
- * contract only requires INTERNAL_SERVICE_KEY) accepted
- * "aivo-internal-dev-token" from anyone. Now: the configured
- * INTERNAL_SERVICE_TOKEN, else the dev token ONLY when NODE_ENV is exactly
- * "development" or "test", else "" (nothing matches; the route answers 401).
- * No other value is accepted, so the route is not widened.
- */
 export function holidayProgressServiceToken(
   env: Record<string, string | undefined> = process.env,
 ): string {
@@ -105,13 +103,19 @@ export function holidayProgressServiceToken(
   return env.NODE_ENV === "development" || env.NODE_ENV === "test" ? "aivo-internal-dev-token" : "";
 }
 
-/**
- * BX08: a plan the system proposed (PROPOSED = DRAFT +
- * source_snapshot.proposedBy = "system"; the contract lifecycle matrix has
- * no separate PROPOSED status).
- */
 export function isSystemProposed(plan: { sourceSnapshot?: unknown } | null | undefined): boolean {
   return ((plan?.sourceSnapshot ?? {}) as Record<string, unknown>).proposedBy === "system";
+}
+
+export function isItemQuarantined(item: { adaptationPlan?: unknown } | null | undefined): boolean {
+  const q = ((item?.adaptationPlan ?? {}) as Record<string, unknown>).quarantined;
+  return q === true || q === "true";
+}
+
+export function normalizeSelectionBasis(raw: unknown): HolidaySelectionBasis | null {
+  return typeof raw === "string" && (HOLIDAY_SELECTION_BASES as readonly string[]).includes(raw)
+    ? (raw as HolidaySelectionBasis)
+    : null;
 }
 
 /** Eligibility window: a confirmed break starting within this many days. */
@@ -119,25 +123,17 @@ const ELIGIBILITY_HORIZON_DAYS = 60;
 
 export const LIVE_PLAN_STATUSES = ["DRAFT", "APPROVED", "ACTIVE", "PAUSED"] as const;
 
-/**
- * Family-defined learning periods (education-contexts §F): every period
- * type EXCEPT school_break can be created by the family — school breaks
- * come only from school calendars, never invented client-side.
- */
 const FAMILY_PERIOD_TYPES: readonly string[] = LEARNING_PERIOD_TYPES.filter(
   (t) => t !== "school_break",
 );
-/** Longest creatable family period (a full year-round cycle + slack). */
 const MAX_PERIOD_DAYS = 400;
 
-/** Break `kind` stays inside the documented trio — planners key off it. */
 function breakKindForPeriod(periodType: string): "holiday" | "break" | "summer" {
   return periodType === "summer_preparation" ? "summer" : "break";
 }
 
 const IANA_TZ_RE = /^[A-Za-z_]+\/[A-Za-z_+-]+(?:\/[A-Za-z_+-]+)?$/;
 
-/** Per-parent limiter on the recommendation fan-out (brain-svc call). */
 const PREVIEW_RATE = { scope: "holiday-plans:preview", burst: 10, windowSeconds: 60 } as const;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -151,22 +147,12 @@ const errorResponse = {
   additionalProperties: true,
   properties: { error: { type: "string" } },
 } as const;
-/**
- * 429 ONLY. @fastify/rate-limit's pre-handler refusal is
- * {statusCode, error, message}; Fastify serializes it through the route's 429
- * schema, and one naming only `error` reduced it to {"error":"Too Many
- * Requests"}, which the staging fixture controller cannot tell from a
- * handler's own 429 (so it never replayed a genuine pre-handler refusal).
- * Deliberately NOT errorResponse: that one also covers 5xx, where the
- * serializer must keep stripping internal error messages.
- */
 const rateLimitedResponse = {
   type: "object",
   required: ["error"],
   additionalProperties: true,
   properties: { error: { type: "string" }, message: { type: "string" }, statusCode: { type: "integer" } },
 } as const;
-
 
 const passthroughObject = { type: "object", additionalProperties: true } as const;
 
@@ -212,7 +198,7 @@ export function workloadCapForGrade(gradeLevel: unknown): number {
   const raw = String(gradeLevel ?? "").trim().toLowerCase();
   if (["k", "kindergarten", "0", "pre-k", "prek", "pk", "tk"].includes(raw)) return 20;
   const m = raw.match(/(\d{1,2})/);
-  if (!m) return 20; // unparseable grade → the most protective cap
+  if (!m) return 20;
   const n = Number.parseInt(m[1], 10);
   if (n < 1 || n > 12) return 20;
   if (n <= 3) return 20;
@@ -230,7 +216,6 @@ function plusDaysIso(iso: string, days: number): string {
 const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
 function weekdayName(iso: string): string {
-  // getUTCDay(): 0 = Sunday.
   const day = new Date(`${iso}T00:00:00Z`).getUTCDay();
   return WEEKDAYS[(day + 6) % 7];
 }
@@ -373,6 +358,190 @@ export function preferencesToContract(row: any): Record<string, unknown> {
 }
 
 // ---------------------------------------------------------------------------
+// Server-authoritative brain-svc recommendation fetch + day resolution
+// ---------------------------------------------------------------------------
+export async function fetchBrainHolidayRecommendation(
+  learnerId: string,
+  breakId: string,
+  prefs: PreferencesInput,
+  fetchImpl: typeof fetch = globalThis.fetch,
+): Promise<{ ok: true; recommendation: Record<string, any> } | { ok: false }> {
+  try {
+    const res = await fetchImpl(brainRecommendUrl(learnerId), {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-service-token": internalServiceToken(),
+      },
+      body: JSON.stringify({
+        break_id: breakId,
+        preferences: recommendPreferencesBody(prefs),
+      }),
+      signal: AbortSignal.timeout(RECOMMEND_TIMEOUT_MS),
+    });
+    if (!res.ok) return { ok: false };
+    const recommendation = (await res.json()) as Record<string, any>;
+    if (!recommendation || typeof recommendation !== "object") return { ok: false };
+    return { ok: true, recommendation };
+  } catch {
+    return { ok: false };
+  }
+}
+
+function inferSelectionBasisFromCandidate(cand: Record<string, unknown>): HolidaySelectionBasis | null {
+  const explicit = normalizeSelectionBasis(
+    cand.selectionBasis ??
+      cand.selection_basis ??
+      (cand.adaptationPlan as Record<string, unknown> | undefined)?.selectionBasis ??
+      (cand.adaptationPlan as Record<string, unknown> | undefined)?.selection_basis,
+  );
+  if (explicit) return explicit;
+  const sourceKind = String(((cand.sourceRef ?? {}) as Record<string, unknown>).kind ?? "");
+  if (isUuid(cand.sourceItemId) || sourceKind === "lms_due") return "lms_due";
+  if (sourceKind === "maintenance" || String(cand.activityType ?? "") === "game") return "maintenance";
+  if (sourceKind === "unmastered_objective" || String(cand.activityType ?? "") === "review") {
+    return "unmastered_review";
+  }
+  if (sourceKind === "upcoming_unit") {
+    return isUuid(cand.objectiveId) || isUuid(cand.versionId) ? "teacher_syllabus" : "skill_graph";
+  }
+  return null;
+}
+
+function canonicalOrLowerSubject(raw: unknown): string {
+  const s = String(raw ?? "").trim();
+  return canonicalizeSubject(s) ?? s.toLowerCase();
+}
+
+/**
+ * FAM-HOL (§19): resolve client-submitted day schedules strictly against the
+ * server's fresh deterministic `brain-svc` recommendation.
+ *
+ * Client inputs may ONLY choose:
+ *   - day date & order (`plannedDate`, `orderIndex`)
+ *   - `minutes` (already bounded to `1..cap` and per-day `<= cap`)
+ *   - `optional` (never allowed to demote provider-due `lms_due` items)
+ *   - item omissions / rest days
+ *
+ * Every instructional and provenance field (`subject`, `activityType`,
+ * `objectiveId`, `objectiveText`, `whySelected`, `adaptationExpected`,
+ * `sourceRef`, `selectionBasis`, `versionId`, `unitId`, `standardCodes`,
+ * `sourceItemId`) comes exclusively from the server recommendation.
+ */
+export function resolveClientDaysAgainstRecommendation(
+  clientDays: Array<Record<string, unknown>>,
+  recommendedDays: Array<Record<string, unknown>>,
+):
+  | { ok: true; days: Array<Record<string, unknown>>; totalMinutes: number }
+  | { ok: false; code: string; message: string } {
+  const pool: Array<Record<string, unknown>> = [];
+  for (const rDay of recommendedDays) {
+    const acts = Array.isArray(rDay?.activities) ? (rDay.activities as Array<Record<string, unknown>>) : [];
+    for (const act of acts) {
+      if (act && typeof act === "object") pool.push(act);
+    }
+  }
+  const used = new Set<number>();
+
+  const pickCandidate = (raw: Record<string, unknown>): Record<string, unknown> | null => {
+    const findIdx = (pred: (c: Record<string, unknown>) => boolean): number => {
+      for (let i = 0; i < pool.length; i += 1) {
+        if (!used.has(i) && pred(pool[i])) return i;
+      }
+      for (let i = 0; i < pool.length; i += 1) {
+        if (pred(pool[i])) return i;
+      }
+      return -1;
+    };
+
+    if (raw.sourceItemId !== undefined && raw.sourceItemId !== null) {
+      if (!isUuid(raw.sourceItemId)) return null;
+      const idx = findIdx((c) => String(c.sourceItemId ?? "") === String(raw.sourceItemId));
+      if (idx < 0) return null;
+      used.add(idx);
+      return pool[idx];
+    }
+
+    if (raw.objectiveId !== undefined && raw.objectiveId !== null) {
+      if (!isUuid(raw.objectiveId)) return null;
+      const idx = findIdx((c) => {
+        if (String(c.objectiveId ?? "") === String(raw.objectiveId)) return true;
+        return Array.isArray(c.objectiveIds) && c.objectiveIds.map(String).includes(String(raw.objectiveId));
+      });
+      if (idx < 0) return null;
+      used.add(idx);
+      return pool[idx];
+    }
+
+    const wantSubj = canonicalOrLowerSubject(raw.subject);
+    const wantType = String(raw.activityType ?? "");
+    let idx = findIdx(
+      (c) => canonicalOrLowerSubject(c.subject) === wantSubj && String(c.activityType ?? "") === wantType,
+    );
+    if (idx < 0) {
+      idx = findIdx((c) => canonicalOrLowerSubject(c.subject) === wantSubj);
+    }
+    if (idx < 0) return null;
+    used.add(idx);
+    return pool[idx];
+  };
+
+  const outDays: Array<Record<string, unknown>> = [];
+  let totalMinutes = 0;
+
+  for (const cDay of clientDays) {
+    const date = String(cDay.date);
+    const kind = String(cDay.kind ?? "activity");
+    const rawActs = Array.isArray(cDay.activities) ? (cDay.activities as Array<Record<string, unknown>>) : [];
+    if (rawActs.length === 0) {
+      outDays.push({ date, kind, activities: [] });
+      continue;
+    }
+    const resolvedActs: Array<Record<string, unknown>> = [];
+    for (const raw of rawActs) {
+      const cand = pickCandidate(raw);
+      if (!cand) {
+        return {
+          ok: false,
+          code: "unverified_activity",
+          message: `Activity on ${date} is not part of the server recommendation for this break`,
+        };
+      }
+      const basis = inferSelectionBasisFromCandidate(cand);
+      const isProviderRequired = isUuid(cand.sourceItemId) || basis === "lms_due";
+      const minutes = Number.parseInt(String(raw.minutes ?? cand.minutes ?? 15), 10);
+      const optional = isProviderRequired
+        ? false
+        : typeof raw.optional === "boolean"
+          ? raw.optional
+          : cand.optional !== false;
+      totalMinutes += minutes;
+      resolvedActs.push({
+        subject: cand.subject,
+        activityType: cand.activityType,
+        minutes,
+        versionId: cand.versionId ?? null,
+        unitId: cand.unitId ?? null,
+        objectiveId: cand.objectiveId ?? null,
+        objectiveIds: cand.objectiveIds ?? undefined,
+        standardCodes: cand.standardCodes ?? [],
+        sourceItemId: cand.sourceItemId ?? null,
+        priority: cand.priority ?? 0,
+        optional,
+        adaptationExpected: cand.adaptationExpected ?? "",
+        objectiveText: cand.objectiveText ?? cand.title ?? "",
+        whySelected: cand.whySelected ?? cand.why ?? "",
+        sourceRef: cand.sourceRef ?? { kind: "maintenance", label: String(cand.subject ?? "") },
+        selectionBasis: basis,
+      });
+    }
+    outDays.push({ date, kind: "activity", activities: resolvedActs });
+  }
+
+  return { ok: true, days: outDays, totalMinutes };
+}
+
+// ---------------------------------------------------------------------------
 // Day-payload validation + item mapping
 // ---------------------------------------------------------------------------
 interface DayValidationFailure {
@@ -384,13 +553,18 @@ interface DayValidationFailure {
 interface DayValidationSuccess {
   ok: true;
   totalMinutes: number;
+  activityCount: number;
 }
 
 export function validateDaysPayload(
   days: unknown,
   window: { start: string; end: string },
   cap: number,
-  opts: { overCapCode?: string; extraMinutesByDate?: Map<string, number> } = {},
+  opts: {
+    overCapCode?: string;
+    extraMinutesByDate?: Map<string, number>;
+    allowIdentifierOnly?: boolean;
+  } = {},
 ): DayValidationFailure | DayValidationSuccess {
   const overCapCode = opts.overCapCode ?? "day_over_cap";
   if (!Array.isArray(days) || days.length === 0) {
@@ -398,6 +572,7 @@ export function validateDaysPayload(
   }
   const seen = new Set<string>();
   let total = 0;
+  let activityCount = 0;
   for (const day of days as Array<Record<string, unknown>>) {
     const date = String(day?.date ?? "");
     if (!ISO_DATE.test(date)) {
@@ -436,24 +611,44 @@ export function validateDaysPayload(
           message: "Only planned activities may be submitted — history is server-owned",
         };
       }
-      const subject = String(raw?.subject ?? "").trim();
-      if (!subject || subject.length > 64) {
-        return { ok: false, code: "invalid_activity", message: `Activity on ${date} needs a subject` };
+      const hasIdentifier = Boolean(
+        opts.allowIdentifierOnly && (isUuid(raw?.objectiveId) || isUuid(raw?.sourceItemId)),
+      );
+      if (!hasIdentifier) {
+        const subject = String(raw?.subject ?? "").trim();
+        if (!subject || subject.length > 64) {
+          return { ok: false, code: "invalid_activity", message: `Activity on ${date} needs a subject` };
+        }
+        const rawType = raw?.activityType;
+        if (!opts.allowIdentifierOnly || (rawType !== undefined && String(rawType) !== "")) {
+          const activityType = String(rawType ?? "");
+          if (!(HOLIDAY_ACTIVITY_TYPES as readonly string[]).includes(activityType)) {
+            return {
+              ok: false,
+              code: "invalid_activity",
+              message: `Unknown activity type "${activityType}" on ${date}`,
+            };
+          }
+        }
+      } else if (raw?.activityType !== undefined && String(raw.activityType) !== "") {
+        const activityType = String(raw.activityType);
+        if (!(HOLIDAY_ACTIVITY_TYPES as readonly string[]).includes(activityType)) {
+          return {
+            ok: false,
+            code: "invalid_activity",
+            message: `Unknown activity type "${activityType}" on ${date}`,
+          };
+        }
       }
-      const activityType = String(raw?.activityType ?? "");
-      if (!(HOLIDAY_ACTIVITY_TYPES as readonly string[]).includes(activityType)) {
-        return {
-          ok: false,
-          code: "invalid_activity",
-          message: `Unknown activity type "${activityType}" on ${date}`,
-        };
+      if (raw?.minutes !== undefined || !hasIdentifier) {
+        const minutes = Number.parseInt(String(raw?.minutes ?? ""), 10);
+        if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) {
+          return { ok: false, code: "invalid_activity", message: `Activity minutes on ${date} must be 1-240` };
+        }
+        dayMinutes += minutes;
+        total += minutes;
       }
-      const minutes = Number.parseInt(String(raw?.minutes ?? ""), 10);
-      if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) {
-        return { ok: false, code: "invalid_activity", message: `Activity minutes on ${date} must be 1-240` };
-      }
-      dayMinutes += minutes;
-      total += minutes;
+      activityCount += 1;
     }
     if (dayMinutes > cap) {
       return {
@@ -463,10 +658,15 @@ export function validateDaysPayload(
       };
     }
   }
-  return { ok: true, totalMinutes: total };
+  return { ok: true, totalMinutes: total, activityCount };
 }
 
-export function itemRowsFromDays(planId: string, days: Array<Record<string, unknown>>): any[] {
+export function itemRowsFromDays(
+  planId: string,
+  days: Array<Record<string, unknown>>,
+  opts: { provenanceSource?: string } = {},
+): any[] {
+  const provenanceSource = opts.provenanceSource ?? "brain_preview_v2";
   const rows: any[] = [];
   for (const day of days) {
     const date = String(day.date);
@@ -478,6 +678,7 @@ export function itemRowsFromDays(planId: string, days: Array<Record<string, unkn
         : isUuid(raw.objectiveId)
           ? [String(raw.objectiveId)]
           : [];
+      const selectionBasis = inferSelectionBasisFromCandidate(raw);
       rows.push({
         planId,
         plannedDate: date,
@@ -492,7 +693,6 @@ export function itemRowsFromDays(planId: string, days: Array<Record<string, unkn
         sourceItemId: isUuid(raw.sourceItemId) ? String(raw.sourceItemId) : null,
         priority: Number.parseInt(String(raw.priority ?? 0), 10) || 0,
         requiredOrOptional: raw.optional === false ? "required" : "optional",
-        // Presentation snapshot the contract read reassembles from.
         adaptationPlan: {
           adaptationExpected: String(raw.adaptationExpected ?? "").slice(0, 500),
           objectiveText: String(raw.objectiveText ?? "").slice(0, 1000),
@@ -500,6 +700,10 @@ export function itemRowsFromDays(planId: string, days: Array<Record<string, unkn
             kind: String(sourceRef.kind ?? "maintenance").slice(0, 32),
             label: String(sourceRef.label ?? "").slice(0, 300),
           },
+          provenance_source: provenanceSource,
+          selection_basis: selectionBasis,
+          selectionBasis,
+          quarantined: false,
         },
         rationale: String(raw.whySelected ?? "").slice(0, 1000),
         status: "planned",
@@ -510,11 +714,17 @@ export function itemRowsFromDays(planId: string, days: Array<Record<string, unkn
 }
 
 // ---------------------------------------------------------------------------
-// Plan assembly (contract HolidayPlan shape)
+// Plan + lifecycle assembly (contract HolidayPlan shape, §19)
 // ---------------------------------------------------------------------------
-function itemToActivity(item: any): Record<string, unknown> {
+function itemToActivity(
+  item: any,
+  opts: { learnerSelfRead?: boolean } = {},
+): Record<string, unknown> {
   const snapshot = (item.adaptationPlan ?? {}) as Record<string, unknown>;
   const sourceRef = (snapshot.sourceRef ?? {}) as Record<string, unknown>;
+  const selectionBasis = normalizeSelectionBasis(
+    snapshot.selectionBasis ?? snapshot.selection_basis,
+  );
   return {
     id: item.id,
     subject: item.subject,
@@ -523,7 +733,9 @@ function itemToActivity(item: any): Record<string, unknown> {
     objectiveText: String(snapshot.objectiveText ?? ""),
     activityType: item.activityType,
     minutes: item.minutes,
-    whySelected: item.rationale ?? "",
+    whySelected: opts.learnerSelfRead
+      ? HOLIDAY_PLAN_LEARNER_WHY_SELECTED
+      : (item.rationale ?? ""),
     adaptationExpected: String(snapshot.adaptationExpected ?? ""),
     optional: item.requiredOrOptional !== "required",
     status: item.status,
@@ -533,7 +745,139 @@ function itemToActivity(item: any): Record<string, unknown> {
       kind: String(sourceRef.kind ?? (item.sourceItemId ? "lms_due" : "maintenance")),
       label: String(sourceRef.label ?? item.subject),
     },
+    selectionBasis,
   };
+}
+
+export async function buildLifecyclesForPlans(
+  db: any,
+  plans: any[],
+): Promise<Map<string, HolidayPlanLifecycle>> {
+  const out = new Map<string, HolidayPlanLifecycle>();
+  if (plans.length === 0) return out;
+  const planIds = plans.map((p) => String(p.id));
+
+  let events: any[] = [];
+  let supersededSet = new Set<string>();
+  try {
+    events = await db
+      .select()
+      .from(holidayLearningProgressEvents)
+      .where(
+        and(
+          inArray(holidayLearningProgressEvents.planId, planIds),
+          inArray(holidayLearningProgressEvents.eventType, [
+            "plan_activated",
+            "plan_replanned",
+            "plan_ended",
+          ]),
+        ),
+      )
+      .orderBy(asc(holidayLearningProgressEvents.createdAt));
+
+    const endedPlanIds = plans.filter((p) => p.status === "ENDED").map((p) => String(p.id));
+    if (endedPlanIds.length > 0) {
+      const children = await db
+        .select({ supersedesPlanId: holidayLearningPlans.supersedesPlanId })
+        .from(holidayLearningPlans)
+        .where(inArray(holidayLearningPlans.supersedesPlanId, endedPlanIds));
+      supersededSet = new Set(
+        children.map((c: any) => String(c.supersedesPlanId ?? "")).filter(Boolean),
+      );
+    }
+  } catch {
+    events = [];
+  }
+
+  const eventsByPlan = new Map<string, any[]>();
+  for (const ev of events) {
+    const pid = String(ev.planId);
+    if (!eventsByPlan.has(pid)) eventsByPlan.set(pid, []);
+    eventsByPlan.get(pid)!.push(ev);
+  }
+
+  for (const plan of plans) {
+    const pid = String(plan.id);
+    const planEvents = eventsByPlan.get(pid) ?? [];
+    const snapshot = (plan.sourceSnapshot ?? {}) as Record<string, unknown>;
+    const proposed = snapshot.proposedBy === "system";
+
+    let activation: HolidayPlanLifecycle["activation"] = null;
+    if (plan.activatedAt) {
+      const at = new Date(plan.activatedAt).toISOString();
+      const replannedEv = planEvents.find((e) => e.eventType === "plan_replanned");
+      const firstActivatedEv = planEvents.find((e) => e.eventType === "plan_activated");
+      let by: HolidayActivationActor = "parent";
+      let basis: HolidayActivationBasis = "parent_started";
+
+      if (plan.supersedesPlanId || replannedEv) {
+        by = "parent";
+        basis = "replanned";
+      } else if (firstActivatedEv) {
+        const p = (firstActivatedEv.payload ?? {}) as Record<string, unknown>;
+        const sys =
+          p.actor === "system" ||
+          p.activatedBy === "system" ||
+          p.actorId === "system";
+        if (sys) {
+          by = "system";
+          basis =
+            p.approvalBasis === "parent_approved" ||
+            p.activationBasis === "parent_approved" ||
+            Boolean(plan.parentApprovedAt)
+              ? "parent_approved"
+              : "automatic";
+        } else {
+          by = "parent";
+          basis = p.activationBasis === "replanned" ? "replanned" : "parent_started";
+        }
+      } else if (proposed && !plan.parentApprovedAt) {
+        by = "system";
+        basis = "automatic";
+      } else if (proposed && snapshot.activatedBy === "system") {
+        by = "system";
+        basis = "parent_approved";
+      }
+
+      activation = { at, by, basis };
+    }
+
+    const pausedAt =
+      plan.status === "PAUSED" && plan.pausedAt
+        ? new Date(plan.pausedAt).toISOString()
+        : null;
+
+    let endedAt: string | null = null;
+    let endReason: HolidayPlanEndReason | null = null;
+    if (plan.status === "ENDED") {
+      const endedEvents = planEvents.filter((e) => e.eventType === "plan_ended");
+      const lastEnded = endedEvents.length > 0 ? endedEvents[endedEvents.length - 1] : null;
+      endedAt = plan.completedAt
+        ? new Date(plan.completedAt).toISOString()
+        : lastEnded?.createdAt
+          ? new Date(lastEnded.createdAt).toISOString()
+          : null;
+      const rawReason = String((lastEnded?.payload as Record<string, unknown> | undefined)?.reason ?? "");
+      const rawVia = String((lastEnded?.payload as Record<string, unknown> | undefined)?.via ?? "");
+      if ((HOLIDAY_PLAN_END_REASONS as readonly string[]).includes(rawReason)) {
+        endReason = rawReason as HolidayPlanEndReason;
+      } else if (rawReason === "preference_disabled" || rawVia === "holiday_learning_off") {
+        endReason = "declined";
+      } else if (supersededSet.has(pid)) {
+        endReason = "replanned";
+      } else if (proposed && !plan.activatedAt && !plan.parentApprovedAt) {
+        endReason = "declined";
+      } else if (plan.activatedAt) {
+        endReason = "break_over";
+      } else {
+        endReason = "archived";
+      }
+    }
+
+    out.set(pid, { activation, pausedAt, endedAt, endReason });
+  }
+
+  return out;
 }
 
 async function loadBreakRef(db: any, plan: any): Promise<Record<string, unknown>> {
@@ -563,12 +907,26 @@ async function loadBreakRef(db: any, plan: any): Promise<Record<string, unknown>
   };
 }
 
-async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<string, unknown>> {
-  const items = await db
+async function assemblePlan(
+  db: any,
+  plan: any,
+  prefsRow: any,
+  opts: { learnerSelfRead?: boolean; lifecycle?: HolidayPlanLifecycle } = {},
+): Promise<Record<string, unknown>> {
+  const rawItems = await db
     .select()
     .from(holidayLearningPlanItems)
     .where(eq(holidayLearningPlanItems.planId, plan.id))
     .orderBy(asc(holidayLearningPlanItems.plannedDate), asc(holidayLearningPlanItems.orderIndex));
+
+  // FAM-HOL (§19/0419): quarantined legacy items are withheld from learner
+  // self-reads completely and withheld from planned delivery on adult reads
+  // (preserving completed/skipped historical evidence on adult views).
+  const items = rawItems.filter((item: any) => {
+    if (!isItemQuarantined(item)) return true;
+    if (opts.learnerSelfRead) return false;
+    return item.status === "completed" || item.status === "skipped";
+  });
 
   const byDate = new Map<string, any[]>();
   for (const item of items) {
@@ -598,7 +956,11 @@ async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<s
       kind = "rest";
       restDays += 1;
     }
-    days.push({ date, kind, activities: dayItems.map(itemToActivity) });
+    days.push({
+      date,
+      kind,
+      activities: dayItems.map((item) => itemToActivity(item, { learnerSelfRead: opts.learnerSelfRead })),
+    });
   }
 
   const snapshot = (plan.sourceSnapshot ?? {}) as Record<string, unknown>;
@@ -610,12 +972,20 @@ async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<s
           reminderPreference: prefsRow?.reminderPreferences ?? "day_before",
         }
       : undefined;
+  const lifecycle =
+    opts.lifecycle ??
+    (await buildLifecyclesForPlans(db, [plan])).get(String(plan.id)) ?? {
+      activation: null,
+      pausedAt: null,
+      endedAt: null,
+      endReason: null,
+    };
+
   return {
     id: plan.id,
     learnerId: plan.learnerId,
     breakRef: await loadBreakRef(db, plan),
     status: plan.status,
-    // BX08: the system drafted this plan for an upcoming school break.
     proposed: snapshot.proposedBy === "system",
     ...(snapshot.proposedBy === "system" && snapshot.proposal && typeof snapshot.proposal === "object"
       ? {
@@ -631,6 +1001,7 @@ async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<s
     totals: { plannedMinutes, activeDays, restDays },
     ...(snapshot.workloadWarning ? { workloadWarning: snapshot.workloadWarning } : {}),
     ...(approval ? { approval } : {}),
+    lifecycle,
     provenance: {
       recommendationInputs: Array.isArray(snapshot.recommendationInputs)
         ? snapshot.recommendationInputs
@@ -640,6 +1011,128 @@ async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<s
     generationPolicyVersion: plan.generationPolicyVersion,
     supersedesPlanId: plan.supersedesPlanId,
     rationale: plan.rationale,
+  };
+}
+
+/**
+ * Server-only helper for `revise_holiday_plan_draft` (Planning Assistant):
+ * replaces a DRAFT plan's items with a fresh server-verified recommendation,
+ * keeping public `PATCH` strictly existing-activity-IDs-only (§19).
+ */
+export async function replaceHolidayPlanDraftFromServerPreview(
+  db: any,
+  args: {
+    learnerId: string;
+    planId: string;
+    expectedVersion: number;
+    actorId: string;
+    actorRole: string;
+    preview: Record<string, unknown>;
+  },
+): Promise<
+  | { ok: true; plan: Record<string, unknown> }
+  | { ok: false; status: number; code: string; error: string }
+> {
+  const [learner] = await db
+    .select()
+    .from(learners)
+    .where(eq(learners.id, args.learnerId))
+    .limit(1);
+  if (!learner) return { ok: false, status: 404, code: "learner_not_found", error: "Learner not found" };
+  if (!(await isFamilyTenantFlagEnabled(db, learner.tenantId ?? null, "holidayPlans"))) {
+    return { ok: false, status: 409, code: "feature_disabled", error: "feature_disabled" };
+  }
+  const [plan] = await db
+    .select()
+    .from(holidayLearningPlans)
+    .where(and(eq(holidayLearningPlans.id, args.planId), eq(holidayLearningPlans.learnerId, args.learnerId)));
+  if (!plan) return { ok: false, status: 404, code: "plan_not_found", error: "Plan not found" };
+  if (plan.status !== "DRAFT") {
+    return { ok: false, status: 409, code: "not_draft", error: `A ${plan.status} plan cannot be edited — replan instead` };
+  }
+  if (plan.planVersion !== args.expectedVersion) {
+    return { ok: false, status: 409, code: "version_conflict", error: "The plan changed since you loaded it — reload and retry" };
+  }
+  const cap = workloadCapForGrade(learner.gradeLevel);
+  const previewDays = Array.isArray(args.preview.days)
+    ? (args.preview.days as Array<Record<string, unknown>>)
+    : [];
+  const verdict = validateDaysPayload(
+    previewDays,
+    { start: String(plan.startDate), end: String(plan.endDate) },
+    cap,
+  );
+  if (!verdict.ok) {
+    return { ok: false, status: 422, code: verdict.code, error: verdict.message };
+  }
+
+  let authoritativeDays = previewDays;
+  let totalMinutes = verdict.totalMinutes;
+  if (verdict.activityCount > 0 && plan.breakId) {
+    const [prefsRow] = await db
+      .select()
+      .from(holidayLearningPreferences)
+      .where(eq(holidayLearningPreferences.learnerId, args.learnerId));
+    const prefs = sanitizePreferences(prefsRow ? preferencesToContract(prefsRow) : {});
+    const rec = await fetchBrainHolidayRecommendation(args.learnerId, String(plan.breakId), prefs);
+    if (!rec.ok) {
+      return {
+        ok: false,
+        status: 503,
+        code: "recommendation_unavailable",
+        error: "The plan recommendation service is unavailable — try again shortly.",
+      };
+    }
+    const resolved = resolveClientDaysAgainstRecommendation(
+      previewDays,
+      Array.isArray(rec.recommendation.days) ? rec.recommendation.days : [],
+    );
+    if (!resolved.ok) {
+      return { ok: false, status: 422, code: resolved.code, error: resolved.message };
+    }
+    authoritativeDays = resolved.days;
+    totalMinutes = resolved.totalMinutes;
+  }
+
+  const newVersion = plan.planVersion + 1;
+  await db.transaction(async (tx: any) => {
+    await tx.delete(holidayLearningPlanItems).where(eq(holidayLearningPlanItems.planId, plan.id));
+    const rows = itemRowsFromDays(plan.id, authoritativeDays, {
+      provenanceSource: verdict.activityCount > 0 ? "brain_preview_v2" : "rest_only",
+    });
+    if (rows.length > 0) await tx.insert(holidayLearningPlanItems).values(rows);
+    await tx
+      .update(holidayLearningPlans)
+      .set({ planVersion: newVersion, totalMinutes, updatedAt: new Date() })
+      .where(eq(holidayLearningPlans.id, plan.id));
+    await tx
+      .insert(holidayLearningProgressEvents)
+      .values({
+        tenantId: plan.tenantId ?? null,
+        planId: plan.id,
+        itemId: null,
+        learnerId: plan.learnerId,
+        eventType: "plan_edited",
+        payload: { actorId: args.actorId, version: newVersion, via: "planning_assistant_preview" },
+        idempotencyKey: `holiday-plan-edited|${plan.id}|v${newVersion}`,
+      })
+      .onConflictDoNothing({ target: holidayLearningProgressEvents.idempotencyKey });
+  });
+
+  const [updated] = await db
+    .select()
+    .from(holidayLearningPlans)
+    .where(eq(holidayLearningPlans.id, plan.id));
+  const [prefsRow] = await db
+    .select()
+    .from(holidayLearningPreferences)
+    .where(eq(holidayLearningPreferences.learnerId, args.learnerId));
+  return {
+    ok: true,
+    plan: {
+      ...(await assemblePlan(db, updated, prefsRow ?? null, { learnerSelfRead: false })),
+      readOnly: false,
+    },
   };
 }
 
@@ -653,20 +1146,26 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     claims: AuthUser;
     learner: any;
     owns: boolean;
+    learnerSelfRead: boolean;
   }
 
-  /** Authenticate + decide the learner READ canonically + resolve the learner
-   *  row. Readers = the HOLIDAY_PLAN_READ decision (parent-owner, co-parent,
-   *  self, active caseload, PLATFORM_ADMIN, a caregiver grant carrying a
-   *  schedule / assignments / dashboard key); a role claim is never access.
-   *  The holidayPlans enterprise flag gates the whole family (409
-   *  feature_disabled — the kill switch AIVO_KILL_HOLIDAY_PLANS works
-   *  everywhere at once, and surfaces render their honest disabled state). */
+  /**
+   * Authenticate + decide the learner READ canonically + enforce kill switch
+   * and per-tenant `holidayPlans` (`district_settings.feature_overrides`)
+   * without creating any learner-existence oracle.
+   */
   async function readContext(
     request: FastifyRequest,
     reply: FastifyReply,
   ): Promise<Ctx | null> {
-    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
+    if (isFamilyFlagKilled("holidayPlans")) {
+      reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+      return null;
+    }
+    if (
+      !request.headers.authorization &&
+      !resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans
+    ) {
       reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
       return null;
     }
@@ -674,26 +1173,34 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     if (!claims) return null;
     const { learnerId } = request.params as { learnerId: string };
     if (!isUuid(learnerId)) {
+      if (!(await isFamilyTenantFlagEnabled(db, claims.tenantId ?? null, "holidayPlans"))) {
+        reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+        return null;
+      }
       reply.code(400).send({ error: "Invalid learner id" });
       return null;
     }
-    // Canonical decision FIRST (audit A01 / C01 fix round 5, F1): expired /
-    // revoked / zero-permission / removed relationships, strangers in any
-    // tenant and a lookup failure all fail closed with the uniform body.
     const decision = await authorizeLearnerRead(db, claims, learnerId, HOLIDAY_PLAN_READ);
     if (!decision.allow) {
+      if (decision.reason === "authorization_unavailable") {
+        sendLearnerReadDenied(reply, decision);
+        return null;
+      }
+      if (!(await isFamilyTenantFlagEnabled(db, claims.tenantId ?? null, "holidayPlans"))) {
+        reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+        return null;
+      }
       sendLearnerReadDenied(reply, decision);
       return null;
     }
-    // Tenant-scoped row read (RLS-safe on the app_runtime role). An absent
-    // row answers the SAME uniform denial as "no relationship" for every
-    // non-admin reader — the /detail rule — so an unknown learner id is
-    // indistinguishable from a real one the caller may not read. Platform
-    // staff hold full authority, so a plain 404 discloses nothing to them.
     const [learner] = await runScoped(db, claims, (tx) =>
       tx.select().from(learners).where(eq(learners.id, learnerId)).limit(1),
     );
     if (!learner) {
+      if (!(await isFamilyTenantFlagEnabled(db, claims.tenantId ?? null, "holidayPlans"))) {
+        reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+        return null;
+      }
       if (decision.via === "platform_admin") {
         reply.code(404).send({ error: "Learner not found" });
       } else {
@@ -701,14 +1208,16 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       }
       return null;
     }
-    // Mutation authority stays EXPLICIT and unchanged: the learners.parent_id
-    // owner only (a co-parent seat / guardian grant also decides `via:
-    // "owner"`, but plan changes remain the parent-owner's — `readOnly` for
-    // everyone else).
+    if (!(await isFamilyTenantFlagEnabled(db, learner.tenantId ?? claims.tenantId ?? null, "holidayPlans"))) {
+      reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+      return null;
+    }
     const owns =
       decision.via === "owner" &&
       (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId));
-    return { claims, learner, owns };
+    const learnerSelfRead =
+      decision.via === "self" || String(claims.role ?? "").toUpperCase() === "LEARNER";
+    return { claims, learner, owns, learnerSelfRead };
   }
 
   /** Mutations are parent-owner only — caregivers stay read-only. */
@@ -1069,6 +1578,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         .from(holidayLearningPlans)
         .where(eq(holidayLearningPlans.learnerId, learnerId))
         .orderBy(desc(holidayLearningPlans.createdAt));
+      const lifecycles = await buildLifecyclesForPlans(db, plans);
       return {
         learnerId,
         readOnly: !ctx.owns,
@@ -1083,6 +1593,12 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           totalMinutes: p.totalMinutes,
           supersedesPlanId: p.supersedesPlanId,
           createdAt: new Date(p.createdAt).toISOString(),
+          lifecycle: lifecycles.get(String(p.id)) ?? {
+            activation: null,
+            pausedAt: null,
+            endedAt: null,
+            endReason: null,
+          },
         })),
       };
     },
@@ -1098,7 +1614,9 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
       const plan = await loadPlan(learnerId, planId);
       if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
-      const plan_ = await assemblePlan(db, plan, await prefsFor(learnerId));
+      const plan_ = await assemblePlan(db, plan, await prefsFor(learnerId), {
+        learnerSelfRead: ctx.learnerSelfRead,
+      });
       return { ...plan_, readOnly: !ctx.owns };
     },
   );
@@ -1145,26 +1663,8 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         actor: { userId: ctx.claims.sub, role: ctx.claims.role },
       });
 
-      let recommendation: any;
-      try {
-        const res = await fetch(
-          `${BRAIN_SVC_URL}/api/brain/pacing/${encodeURIComponent(learnerId)}/holiday-plan/recommend`,
-          {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              "x-service-token": INTERNAL_SERVICE_TOKEN,
-            },
-            body: JSON.stringify({
-              break_id: brk.id,
-              preferences: recommendPreferencesBody(prefs),
-            }),
-            signal: AbortSignal.timeout(RECOMMEND_TIMEOUT_MS),
-          },
-        );
-        if (!res.ok) throw new Error(`recommend responded ${res.status}`);
-        recommendation = await res.json();
-      } catch {
+      const rec = await fetchBrainHolidayRecommendation(learnerId, String(brk.id), prefs);
+      if (!rec.ok) {
         // Preferences stay saved — the parent retries without re-entering
         // anything. Never a faked recommendation.
         return reply.code(503).send({
@@ -1173,6 +1673,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           retryable: true,
         });
       }
+      const recommendation = rec.recommendation;
 
       return {
         preview: true,
@@ -1194,7 +1695,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     },
   );
 
-  // ── Create DRAFT ─────────────────────────────────────────────────────────
+  // ── Create DRAFT (FAM-HOL §19: server-authoritative recommendation) ───────
   app.post(
     "/api/family/learners/:learnerId/holiday-plans",
     { schema: holidaySchema("createHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans", { params: learnerParams, body: passthroughObject }) },
@@ -1204,6 +1705,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as { learnerId: string };
       const body = (request.body ?? {}) as {
         breakId?: string;
+        mode?: unknown;
         preferences?: unknown;
         days?: unknown;
         provenance?: {
@@ -1221,13 +1723,29 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       if (!brk) return reply.code(404).send({ error: "Break not found on this learner's calendar" });
 
       const cap = workloadCapForGrade(ctx.learner.gradeLevel);
-      const verdict = validateDaysPayload(
-        body.days,
-        { start: String(brk.startDate), end: String(brk.endDate) },
-        cap,
-      );
-      if (!verdict.ok) {
-        return reply.code(422).send({ error: verdict.message, code: verdict.code });
+      const isRestOnlyMode =
+        body.mode === "rest_only" || body.provenance?.periodGoal === "rest_only";
+      const submittedDays =
+        body.days === undefined && isRestOnlyMode
+          ? dateRange(String(brk.startDate), String(brk.endDate)).map((date) => ({
+              date,
+              kind: "rest",
+              activities: [],
+            }))
+          : body.days;
+
+      let clientVerdict: DayValidationSuccess | null = null;
+      if (submittedDays !== undefined) {
+        const verdict = validateDaysPayload(
+          submittedDays,
+          { start: String(brk.startDate), end: String(brk.endDate) },
+          cap,
+          { allowIdentifierOnly: true },
+        );
+        if (!verdict.ok) {
+          return reply.code(422).send({ error: verdict.message, code: verdict.code });
+        }
+        clientVerdict = verdict;
       }
 
       if (body.preferences !== undefined) {
@@ -1259,9 +1777,87 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         });
       }
 
+      let authoritativeDays: Array<Record<string, unknown>>;
+      let totalMinutes = 0;
+      let serverProvenance: { recommendationInputs?: unknown; generatedAt?: unknown } | null = null;
+      let serverWorkloadWarning: { reason?: unknown } | null = null;
+      let serverPolicyVersion: string | null = null;
+      let provenanceSource = "rest_only";
+
+      if (clientVerdict && clientVerdict.activityCount === 0) {
+        // Zero-activity (rest_only) plan: legal without calling brain-svc.
+        authoritativeDays = submittedDays as Array<Record<string, unknown>>;
+        totalMinutes = 0;
+      } else {
+        const prefsRow = await prefsFor(learnerId);
+        const effectivePrefs = sanitizePreferences(
+          body.preferences !== undefined
+            ? body.preferences
+            : prefsRow
+              ? preferencesToContract(prefsRow)
+              : {},
+        );
+        const rec = await fetchBrainHolidayRecommendation(learnerId, String(brk.id), effectivePrefs);
+        if (!rec.ok) {
+          return reply.code(503).send({
+            error: "The plan recommendation service is unavailable — try again shortly.",
+            code: "recommendation_unavailable",
+            retryable: true,
+          });
+        }
+        const recDays = Array.isArray(rec.recommendation.days)
+          ? (rec.recommendation.days as Array<Record<string, unknown>>)
+          : [];
+        if (submittedDays !== undefined) {
+          const resolved = resolveClientDaysAgainstRecommendation(
+            submittedDays as Array<Record<string, unknown>>,
+            recDays,
+          );
+          if (!resolved.ok) {
+            return reply.code(422).send({ error: resolved.message, code: resolved.code });
+          }
+          authoritativeDays = resolved.days;
+        } else {
+          const resolved = resolveClientDaysAgainstRecommendation(recDays, recDays);
+          if (!resolved.ok) {
+            return reply.code(422).send({ error: resolved.message, code: resolved.code });
+          }
+          authoritativeDays = resolved.days;
+        }
+        const authVerdict = validateDaysPayload(
+          authoritativeDays,
+          { start: String(brk.startDate), end: String(brk.endDate) },
+          cap,
+        );
+        if (!authVerdict.ok) {
+          return reply.code(422).send({ error: authVerdict.message, code: authVerdict.code });
+        }
+        totalMinutes = authVerdict.totalMinutes;
+        serverProvenance =
+          rec.recommendation.provenance && typeof rec.recommendation.provenance === "object"
+            ? (rec.recommendation.provenance as { recommendationInputs?: unknown; generatedAt?: unknown })
+            : null;
+        serverWorkloadWarning =
+          rec.recommendation.workloadWarning && typeof rec.recommendation.workloadWarning === "object"
+            ? (rec.recommendation.workloadWarning as { reason?: unknown })
+            : null;
+        serverPolicyVersion = rec.recommendation.generationPolicyVersion
+          ? String(rec.recommendation.generationPolicyVersion).slice(0, 64)
+          : null;
+        provenanceSource = "brain_preview_v2";
+      }
+
       const snapshot = {
-        recommendationInputs: strArray(body.provenance?.recommendationInputs, 32, 120),
-        generatedAt: body.provenance?.generatedAt ? String(body.provenance.generatedAt).slice(0, 40) : null,
+        recommendationInputs: strArray(
+          serverProvenance?.recommendationInputs ?? body.provenance?.recommendationInputs,
+          32,
+          120,
+        ),
+        generatedAt: serverProvenance?.generatedAt
+          ? String(serverProvenance.generatedAt).slice(0, 40)
+          : body.provenance?.generatedAt
+            ? String(body.provenance.generatedAt).slice(0, 40)
+            : null,
         // Learning-period provenance (education-contexts §F): what the
         // parent was planning and why — closed vocabularies, never free
         // text; unknown values are dropped, not stored.
@@ -1273,8 +1869,8 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         (LEARNING_PERIOD_GOALS as readonly string[]).includes(body.provenance.periodGoal)
           ? { periodGoal: body.provenance.periodGoal }
           : {}),
-        ...(body.workloadWarning?.reason
-          ? { workloadWarning: { reason: String(body.workloadWarning.reason).slice(0, 300) } }
+        ...(serverWorkloadWarning?.reason
+          ? { workloadWarning: { reason: String(serverWorkloadWarning.reason).slice(0, 300) } }
           : {}),
       };
       let plan: any;
@@ -1292,21 +1888,23 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
               startDate: brk.startDate,
               endDate: brk.endDate,
               timezone: brk.timezone,
-              generationPolicyVersion: body.generationPolicyVersion
-                ? String(body.generationPolicyVersion).slice(0, 64)
-                : null,
+              generationPolicyVersion:
+                serverPolicyVersion ??
+                (body.generationPolicyVersion
+                  ? String(body.generationPolicyVersion).slice(0, 64)
+                  : null),
               sourceSnapshot: snapshot,
-              totalMinutes: verdict.totalMinutes,
+              totalMinutes,
               rationale: body.rationale ? String(body.rationale).slice(0, 2000) : null,
             })
             .returning();
-          const rows = itemRowsFromDays(created.id, body.days as Array<Record<string, unknown>>);
+          const rows = itemRowsFromDays(created.id, authoritativeDays, { provenanceSource });
           if (rows.length > 0) await tx.insert(holidayLearningPlanItems).values(rows);
           await writeProgressEvent(tx, {
             plan: created,
             eventType: "plan_drafted",
             idempotencyKey: `holiday-plan-drafted|${created.id}`,
-            payload: { actorId: ctx.claims.sub, breakId: brk.id, totalMinutes: verdict.totalMinutes },
+            payload: { actorId: ctx.claims.sub, breakId: brk.id, totalMinutes },
           });
           return created;
         });
@@ -1326,15 +1924,15 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         tenantId: ctx.learner.tenantId ?? null,
         learnerId,
         resourceId: plan.id,
-        details: { breakId: brk.id, totalMinutes: verdict.totalMinutes, version: 1 },
+        details: { breakId: brk.id, totalMinutes, version: 1 },
         actor: { userId: ctx.claims.sub, role: ctx.claims.role },
       });
       const assembled = await assemblePlan(db, plan, await prefsFor(learnerId));
-      return reply.code(201).send(assembled);
+      return reply.code(201).send({ ...assembled, readOnly: false });
     },
   );
 
-  // ── Edit DRAFT (full day replace; version bump) ──────────────────────────
+  // ── Edit DRAFT (FAM-HOL §19: existing item IDs only; server-authored fields preserved)
   app.patch(
     "/api/family/learners/:learnerId/holiday-plans/:planId",
     { schema: holidaySchema("updateHolidayPlan", "PATCH /api/family/learners/:learnerId/holiday-plans/:planId", { params: planParams, body: passthroughObject }) },
@@ -1364,13 +1962,124 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           currentVersion: plan.planVersion,
         });
       }
+      if (!Array.isArray(body.days) || body.days.length === 0) {
+        return reply.code(422).send({ error: "The plan needs at least one day", code: "days_required" });
+      }
+
+      const storedItems = await db
+        .select()
+        .from(holidayLearningPlanItems)
+        .where(eq(holidayLearningPlanItems.planId, plan.id));
+      const storedById = new Map<string, any>();
+      for (const item of storedItems) {
+        if (!isItemQuarantined(item)) {
+          storedById.set(String(item.id), item);
+        }
+      }
+
       const cap = workloadCapForGrade(ctx.learner.gradeLevel);
-      const verdict = validateDaysPayload(
-        body.days,
-        { start: String(plan.startDate), end: String(plan.endDate) },
-        cap,
-      );
-      if (!verdict.ok) return reply.code(422).send({ error: verdict.message, code: verdict.code });
+      const startBound = String(plan.startDate);
+      const endBound = String(plan.endDate);
+      const seenDates = new Set<string>();
+      const seenActivityIds = new Set<string>();
+      const itemMutations: Array<{
+        id: string;
+        plannedDate: string;
+        orderIndex: number;
+        minutes: number;
+        requiredOrOptional: "required" | "optional";
+      }> = [];
+      let totalMinutes = 0;
+
+      for (const day of body.days as Array<Record<string, unknown>>) {
+        const date = String(day?.date ?? "");
+        if (!ISO_DATE.test(date)) {
+          return reply.code(422).send({ error: "Every day needs a YYYY-MM-DD date", code: "invalid_day_date" });
+        }
+        if (date < startBound || date > endBound) {
+          return reply.code(422).send({ error: `Day ${date} is outside the break window`, code: "day_outside_break" });
+        }
+        if (seenDates.has(date)) {
+          return reply.code(422).send({ error: `Day ${date} appears twice`, code: "duplicate_day" });
+        }
+        seenDates.add(date);
+        const kind = String(day?.kind ?? "activity");
+        if (!(HOLIDAY_DAY_KINDS as readonly string[]).includes(kind)) {
+          return reply.code(422).send({ error: `Unknown day kind "${kind}"`, code: "invalid_day_kind" });
+        }
+        const activities = Array.isArray(day?.activities) ? (day.activities as Array<Record<string, unknown>>) : [];
+        if (kind !== "activity" && activities.length > 0) {
+          return reply.code(422).send({
+            error: `A ${kind} day cannot carry activities (${date})`,
+            code: "activities_on_rest_day",
+          });
+        }
+        let dayMinutes = 0;
+        for (let idx = 0; idx < activities.length; idx += 1) {
+          const raw = activities[idx];
+          const actId = raw?.id;
+          if (!isUuid(actId)) {
+            return reply.code(422).send({
+              error: `Activity on ${date} must reference an existing activity id`,
+              code: "invalid_activity",
+            });
+          }
+          const activityId = String(actId);
+          const stored = storedById.get(activityId);
+          if (!stored) {
+            return reply.code(422).send({
+              error: `Activity ${activityId} is not part of this plan`,
+              code: "unknown_activity",
+              activityId,
+            });
+          }
+          if (seenActivityIds.has(activityId)) {
+            return reply.code(422).send({
+              error: `Activity ${activityId} appears more than once`,
+              code: "duplicate_activity",
+              activityId,
+            });
+          }
+          seenActivityIds.add(activityId);
+
+          const minutes =
+            raw.minutes !== undefined
+              ? Number.parseInt(String(raw.minutes), 10)
+              : Number(stored.minutes) || 15;
+          if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) {
+            return reply.code(422).send({
+              error: `Activity minutes on ${date} must be 1-240`,
+              code: "invalid_activity",
+            });
+          }
+          const isProviderRequired = Boolean(stored.sourceItemId);
+          const requiredOrOptional: "required" | "optional" = isProviderRequired
+            ? "required"
+            : typeof raw.optional === "boolean"
+              ? raw.optional
+                ? "optional"
+                : "required"
+              : stored.requiredOrOptional === "required"
+                ? "required"
+                : "optional";
+
+          dayMinutes += minutes;
+          totalMinutes += minutes;
+          itemMutations.push({
+            id: activityId,
+            plannedDate: date,
+            orderIndex: idx,
+            minutes,
+            requiredOrOptional,
+          });
+        }
+        if (dayMinutes > cap) {
+          return reply.code(422).send({
+            error: `Day ${date} plans ${dayMinutes} minutes — the limit for this age is ${cap}`,
+            code: "day_over_cap",
+          });
+        }
+      }
 
       if (body.preferences !== undefined) {
         await upsertPreferences(db, {
@@ -1382,15 +2091,34 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         });
       }
 
+      const removedIds = [...storedById.keys()].filter((id) => !seenActivityIds.has(id));
       const newVersion = plan.planVersion + 1;
       await db.transaction(async (tx: any) => {
-        // DRAFT plans hold no completed history, so full replace is safe.
-        await tx.delete(holidayLearningPlanItems).where(eq(holidayLearningPlanItems.planId, plan.id));
-        const rows = itemRowsFromDays(plan.id, body.days as Array<Record<string, unknown>>);
-        if (rows.length > 0) await tx.insert(holidayLearningPlanItems).values(rows);
+        if (removedIds.length > 0) {
+          await tx
+            .delete(holidayLearningPlanItems)
+            .where(
+              and(
+                eq(holidayLearningPlanItems.planId, plan.id),
+                inArray(holidayLearningPlanItems.id, removedIds),
+              ),
+            );
+        }
+        for (const mut of itemMutations) {
+          await tx
+            .update(holidayLearningPlanItems)
+            .set({
+              plannedDate: mut.plannedDate,
+              orderIndex: mut.orderIndex,
+              minutes: mut.minutes,
+              requiredOrOptional: mut.requiredOrOptional,
+              updatedAt: new Date(),
+            })
+            .where(eq(holidayLearningPlanItems.id, mut.id));
+        }
         await tx
           .update(holidayLearningPlans)
-          .set({ planVersion: newVersion, totalMinutes: verdict.totalMinutes, updatedAt: new Date() })
+          .set({ planVersion: newVersion, totalMinutes, updatedAt: new Date() })
           .where(eq(holidayLearningPlans.id, plan.id));
         await writeProgressEvent(tx, {
           plan,
@@ -1406,11 +2134,12 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         tenantId: ctx.learner.tenantId ?? null,
         learnerId,
         resourceId: plan.id,
-        details: { version: newVersion, totalMinutes: verdict.totalMinutes },
+        details: { version: newVersion, totalMinutes },
         actor: { userId: ctx.claims.sub, role: ctx.claims.role },
       });
       const updated = await loadPlan(learnerId, planId);
-      return assemblePlan(db, updated, await prefsFor(learnerId));
+      const assembled = await assemblePlan(db, updated, await prefsFor(learnerId));
+      return { ...assembled, readOnly: false };
     },
   );
 
@@ -1465,7 +2194,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
             eq(holidayLearningPlanItems.planId, plan.id),
           ),
         );
-      if (!item) return reply.code(404).send({ error: "Item not found" });
+      if (!item || isItemQuarantined(item)) return reply.code(404).send({ error: "Item not found" });
       if (String(item.plannedDate) === toDate) {
         return reply.code(200).send({ moved: false, planVersion: plan.planVersion, toDate });
       }
@@ -1474,7 +2203,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         .from(holidayLearningPlanItems)
         .where(eq(holidayLearningPlanItems.planId, plan.id));
       const targetMinutes = siblings
-        .filter((s: any) => String(s.plannedDate) === toDate && s.id !== itemId)
+        .filter((s: any) => !isItemQuarantined(s) && String(s.plannedDate) === toDate && s.id !== itemId)
         .reduce((n: number, s: any) => n + (Number(s.minutes) || 0), 0);
       const cap = workloadCapForGrade(ctx.learner.gradeLevel);
       if (targetMinutes + (Number(item.minutes) || 0) > cap) {
@@ -1615,7 +2344,10 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         actorId: ctx.claims.sub,
         actorRole: ctx.claims.role,
         tenantId: ctx.learner.tenantId ?? null,
-      }, "HOLIDAY_PLAN_ACTIVATED");
+      }, "HOLIDAY_PLAN_ACTIVATED", {
+        activatedBy: "parent",
+        activationBasis: "parent_started",
+      });
     },
   );
 
@@ -1651,7 +2383,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     },
   );
 
-  // ── Replan: NEW plan row; completed history preserved byte-identical ─────
+  // ── Replan: NEW plan row; server-authoritative future days; completed history preserved
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/replan",
     { schema: holidaySchema("replanHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/replan", { params: planParams, body: passthroughObject }) },
@@ -1660,7 +2392,12 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       if (!ctx) return;
       const { learnerId, planId } = request.params as { learnerId: string; planId: string };
       if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
-      const body = (request.body ?? {}) as { reason?: unknown; days?: unknown };
+      const body = (request.body ?? {}) as {
+        reason?: unknown;
+        days?: unknown;
+        preferences?: unknown;
+        expectedVersion?: unknown;
+      };
       const plan = await loadPlan(learnerId, planId);
       if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
       if (!["ACTIVE", "PAUSED"].includes(plan.status)) {
@@ -1669,8 +2406,21 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           code: "not_replannable",
         });
       }
+      if (body.expectedVersion !== undefined) {
+        const expectedVersion = Number.parseInt(String(body.expectedVersion), 10);
+        if (!Number.isFinite(expectedVersion)) {
+          return reply.code(400).send({ error: "expectedVersion must be an integer" });
+        }
+        if (expectedVersion !== plan.planVersion) {
+          return reply.code(409).send({
+            error: "The plan changed since you loaded it — reload and retry",
+            code: "version_conflict",
+            currentVersion: plan.planVersion,
+          });
+        }
+      }
 
-      const finished = await db
+      const rawFinished = await db
         .select()
         .from(holidayLearningPlanItems)
         .where(
@@ -1680,20 +2430,176 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           ),
         )
         .orderBy(asc(holidayLearningPlanItems.plannedDate), asc(holidayLearningPlanItems.orderIndex));
+      const finished = rawFinished.filter((item: any) => !isItemQuarantined(item));
       const finishedMinutesByDate = new Map<string, number>();
+      const finishedObjectiveIds = new Set<string>();
+      const finishedSourceItemIds = new Set<string>();
       for (const item of finished) {
         const key = String(item.plannedDate);
         finishedMinutesByDate.set(key, (finishedMinutesByDate.get(key) ?? 0) + (item.minutes ?? 0));
+        if (Array.isArray(item.objectiveIds)) {
+          for (const oid of item.objectiveIds) {
+            if (oid) finishedObjectiveIds.add(String(oid));
+          }
+        }
+        if (item.sourceItemId) finishedSourceItemIds.add(String(item.sourceItemId));
       }
 
       const cap = workloadCapForGrade(ctx.learner.gradeLevel);
-      const verdict = validateDaysPayload(
-        body.days,
-        { start: String(plan.startDate), end: String(plan.endDate) },
-        cap,
-        { overCapCode: "overloaded_replan", extraMinutesByDate: finishedMinutesByDate },
-      );
-      if (!verdict.ok) return reply.code(422).send({ error: verdict.message, code: verdict.code });
+      let clientVerdict: DayValidationSuccess | null = null;
+      if (body.days !== undefined) {
+        const verdict = validateDaysPayload(
+          body.days,
+          { start: String(plan.startDate), end: String(plan.endDate) },
+          cap,
+          {
+            overCapCode: "day_over_cap",
+            extraMinutesByDate: finishedMinutesByDate,
+            allowIdentifierOnly: true,
+          },
+        );
+        if (!verdict.ok) return reply.code(422).send({ error: verdict.message, code: verdict.code });
+        clientVerdict = verdict;
+      }
+
+      if (body.preferences !== undefined) {
+        await upsertPreferences(db, {
+          learnerId,
+          tenantId: ctx.learner.tenantId ?? null,
+          parentId: ctx.claims.sub,
+          timezone: String(plan.timezone ?? "America/Chicago"),
+          prefs: sanitizePreferences(body.preferences),
+        });
+      }
+
+      let authoritativeDays: Array<Record<string, unknown>>;
+      let newPlannedMinutes = 0;
+      let provenanceSource = "brain_preview_v2";
+      let nextSnapshot = plan.sourceSnapshot;
+      let nextPolicyVersion = plan.generationPolicyVersion;
+
+      if (clientVerdict && clientVerdict.activityCount === 0) {
+        authoritativeDays = body.days as Array<Record<string, unknown>>;
+        newPlannedMinutes = 0;
+        provenanceSource = "rest_only";
+      } else {
+        if (!plan.breakId) {
+          return reply.code(503).send({
+            error: "The plan recommendation service is unavailable — try again shortly.",
+            code: "recommendation_unavailable",
+            retryable: true,
+          });
+        }
+        const prefsRow = await prefsFor(learnerId);
+        const effectivePrefs = sanitizePreferences(
+          body.preferences !== undefined
+            ? body.preferences
+            : prefsRow
+              ? preferencesToContract(prefsRow)
+              : {},
+        );
+        const rec = await fetchBrainHolidayRecommendation(
+          learnerId,
+          String(plan.breakId),
+          effectivePrefs,
+        );
+        if (!rec.ok) {
+          return reply.code(503).send({
+            error: "The plan recommendation service is unavailable — try again shortly.",
+            code: "recommendation_unavailable",
+            retryable: true,
+          });
+        }
+        const recDays = Array.isArray(rec.recommendation.days)
+          ? (rec.recommendation.days as Array<Record<string, unknown>>)
+          : [];
+
+        if (body.days !== undefined) {
+          const resolved = resolveClientDaysAgainstRecommendation(
+            body.days as Array<Record<string, unknown>>,
+            recDays,
+          );
+          if (!resolved.ok) {
+            return reply.code(422).send({ error: resolved.message, code: resolved.code });
+          }
+          authoritativeDays = resolved.days;
+        } else {
+          const todayIso = todayInTimezone(String(plan.timezone ?? "America/Chicago"));
+          const minFutureDate =
+            todayIso > String(plan.startDate) && todayIso <= String(plan.endDate)
+              ? todayIso
+              : String(plan.startDate);
+          const candidateDays: Array<Record<string, unknown>> = [];
+          const span = dateRange(String(plan.startDate), String(plan.endDate));
+          const recByDate = new Map<string, Record<string, unknown>>();
+          for (const d of recDays) {
+            if (d?.date) recByDate.set(String(d.date), d);
+          }
+          for (const date of span) {
+            if (date < minFutureDate) {
+              candidateDays.push({ date, kind: "rest", activities: [] });
+              continue;
+            }
+            const rDay = recByDate.get(date);
+            const rawActs = Array.isArray(rDay?.activities)
+              ? (rDay!.activities as Array<Record<string, unknown>>)
+              : [];
+            let usedMinutes = finishedMinutesByDate.get(date) ?? 0;
+            const fitActs: Array<Record<string, unknown>> = [];
+            for (const act of rawActs) {
+              if (act.sourceItemId && finishedSourceItemIds.has(String(act.sourceItemId))) continue;
+              if (act.objectiveId && finishedObjectiveIds.has(String(act.objectiveId))) continue;
+              const mins = Number.parseInt(String(act.minutes ?? 15), 10) || 15;
+              if (usedMinutes + mins > cap) continue;
+              usedMinutes += mins;
+              fitActs.push(act);
+            }
+            candidateDays.push({
+              date,
+              kind: fitActs.length > 0 ? "activity" : String(rDay?.kind ?? "rest") === "offline" ? "offline" : "rest",
+              activities: fitActs,
+            });
+          }
+          const resolved = resolveClientDaysAgainstRecommendation(candidateDays, recDays);
+          if (!resolved.ok) {
+            return reply.code(422).send({ error: resolved.message, code: resolved.code });
+          }
+          authoritativeDays = resolved.days;
+        }
+
+        const authVerdict = validateDaysPayload(
+          authoritativeDays,
+          { start: String(plan.startDate), end: String(plan.endDate) },
+          cap,
+          { overCapCode: "day_over_cap", extraMinutesByDate: finishedMinutesByDate },
+        );
+        if (!authVerdict.ok) {
+          return reply.code(422).send({ error: authVerdict.message, code: authVerdict.code });
+        }
+        newPlannedMinutes = authVerdict.totalMinutes;
+        const prevSnapshot =
+          plan.sourceSnapshot && typeof plan.sourceSnapshot === "object"
+            ? (plan.sourceSnapshot as Record<string, unknown>)
+            : {};
+        const recProv =
+          rec.recommendation.provenance && typeof rec.recommendation.provenance === "object"
+            ? (rec.recommendation.provenance as Record<string, unknown>)
+            : {};
+        nextSnapshot = {
+          ...prevSnapshot,
+          recommendationInputs: strArray(
+            recProv.recommendationInputs ?? prevSnapshot.recommendationInputs,
+            32,
+            120,
+          ),
+          generatedAt: recProv.generatedAt
+            ? String(recProv.generatedAt).slice(0, 40)
+            : (prevSnapshot.generatedAt ?? null),
+        };
+        if (rec.recommendation.generationPolicyVersion) {
+          nextPolicyVersion = String(rec.recommendation.generationPolicyVersion).slice(0, 64);
+        }
+      }
 
       const reason = String(body.reason ?? "").slice(0, 500);
       const now = new Date();
@@ -1711,7 +2617,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           plan,
           eventType: "plan_ended",
           idempotencyKey: `holiday-plan-ended-by-replan|${plan.id}`,
-          payload: { actorId: ctx.claims.sub, reason: "replanned" },
+          payload: { actorId: ctx.claims.sub, reason: "replanned", endedReason: "replanned" },
         });
 
         const [next] = await tx
@@ -1731,9 +2637,9 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
             profileRevisionId: plan.profileRevisionId,
             brainStateId: plan.brainStateId,
             brainVersion: plan.brainVersion,
-            generationPolicyVersion: plan.generationPolicyVersion,
-            sourceSnapshot: plan.sourceSnapshot,
-            totalMinutes: verdict.totalMinutes + finishedMinutes,
+            generationPolicyVersion: nextPolicyVersion,
+            sourceSnapshot: nextSnapshot,
+            totalMinutes: newPlannedMinutes + finishedMinutes,
             // Approval carries over: a replan reshapes the schedule the
             // parent already approved — it never skips the approval gate.
             parentApprovedBy: plan.parentApprovedBy,
@@ -1769,7 +2675,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
             evidence: item.evidence,
           });
         }
-        const rows = itemRowsFromDays(next.id, body.days as Array<Record<string, unknown>>);
+        const rows = itemRowsFromDays(next.id, authoritativeDays, { provenanceSource });
         if (rows.length > 0) await tx.insert(holidayLearningPlanItems).values(rows);
 
         await writeProgressEvent(tx, {
@@ -1778,6 +2684,8 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           idempotencyKey: `holiday-plan-replanned|${next.id}`,
           payload: {
             actorId: ctx.claims.sub,
+            activatedBy: "parent",
+            activationBasis: "replanned",
             supersedesPlanId: plan.id,
             version: newVersion,
             reason,
@@ -1802,16 +2710,20 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         },
         actor: { userId: ctx.claims.sub, role: ctx.claims.role },
       });
-      return assemblePlan(db, created, await prefsFor(learnerId));
+      const assembled = await assemblePlan(db, created, await prefsFor(learnerId));
+      return { ...assembled, readOnly: false };
     },
   );
 
-  // ── Archive: any live status → ENDED ─────────────────────────────────────
-  // BX08: archiving a SYSTEM-proposed plan is the family's decline — the
-  // ENDED row (reason "declined") blocks re-proposal for that break (the
-  // proposer checks for a plan of ANY status) and is never auto-activated.
-  // `/decline` is an alias on the same code path.
-  async function archiveOrDecline(request: FastifyRequest, reply: FastifyReply) {
+  // ── Archive / Decline: any live status → ENDED (§19 envelope) ────────────
+  // BX08 + FAM-HOL (§19): declining a proposal (or archiving an unactivated
+  // system proposal) records `reason: "declined"` and returns
+  // `{ planId, status: "ENDED", from, idempotent, reason?: "declined" }`.
+  async function archiveOrDecline(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    mode: "archive" | "decline",
+  ) {
     const ctx = await ownerContext(request, reply);
     if (!ctx) return;
     const { learnerId, planId } = request.params as { learnerId: string; planId: string };
@@ -1819,16 +2731,58 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     const plan = await loadPlan(learnerId, planId);
     if (!plan) return reply.code(404).send({ error: "Plan not found", code: "plan_not_found" });
     if (plan.status === "ENDED") {
-      return { planId, status: "ENDED", idempotent: true };
+      const lc = (await buildLifecyclesForPlans(db, [plan])).get(String(plan.id));
+      const wasDeclined = lc?.endReason === "declined" || mode === "decline";
+      return {
+        planId,
+        status: "ENDED",
+        from: "ENDED",
+        idempotent: true,
+        ...(wasDeclined ? { reason: "declined" } : {}),
+      };
     }
-    const declined = isSystemProposed(plan);
+    const declined = mode === "decline" || (isSystemProposed(plan) && !plan.activatedAt);
+    const endReason: HolidayPlanEndReason = declined ? "declined" : "archived";
     if (["ACTIVE", "PAUSED"].includes(plan.status)) {
-      // Contract lifecycle path (progress event + audit via the helper).
-      return transitionRoute(request, reply, "ENDED", {
+      const body = (request.body ?? {}) as { expectedVersion?: unknown };
+      const expectedVersion = Number.parseInt(String(body.expectedVersion ?? ""), 10);
+      const outcome = await transitionHolidayPlan(db, {
+        planId,
+        tenantId: ctx.learner.tenantId ?? null,
+        to: "ENDED",
         actorId: ctx.claims.sub,
         actorRole: ctx.claims.role,
+        ...(Number.isFinite(expectedVersion) ? { expectedVersion } : {}),
+        details: { reason: endReason },
+        requestContext: {
+          ip: request.ip ?? null,
+          userAgent: (request.headers["user-agent"] as string | undefined) ?? null,
+        },
+      });
+      if (!outcome.ok) return sendTransitionFailure(reply, outcome);
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "HOLIDAY_PLAN_ARCHIVED",
         tenantId: ctx.learner.tenantId ?? null,
-      }, "HOLIDAY_PLAN_ARCHIVED", declined ? { reason: "declined" } : undefined);
+        learnerId,
+        resourceId: planId,
+        details: {
+          from: outcome.from,
+          to: outcome.status,
+          version: outcome.planVersion,
+          idempotent: outcome.idempotent,
+          reason: endReason,
+        },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+      return {
+        planId,
+        status: "ENDED",
+        from: outcome.from,
+        idempotent: outcome.idempotent,
+        ...(declined ? { reason: "declined" } : {}),
+      };
     }
     // DRAFT/APPROVED never activated, so ending them is a discard outside
     // the contract matrix — recorded with the same event + audit rails.
@@ -1842,7 +2796,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         plan,
         eventType: "plan_ended",
         idempotencyKey: `holiday-plan-archived|${plan.id}`,
-        payload: { actorId: ctx.claims.sub, from: plan.status, ...(declined ? { reason: "declined" } : {}) },
+        payload: { actorId: ctx.claims.sub, from: plan.status, reason: endReason },
       });
     });
     await emitFamilyAudit({
@@ -1852,7 +2806,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       tenantId: ctx.learner.tenantId ?? null,
       learnerId,
       resourceId: plan.id,
-      details: { from: plan.status, ...(declined ? { reason: "declined" } : {}) },
+      details: { from: plan.status, reason: endReason },
       actor: { userId: ctx.claims.sub, role: ctx.claims.role },
     });
     return {
@@ -1868,7 +2822,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/holiday-plans/:planId/archive",
     { schema: holidaySchema("archiveHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/archive", { params: planParams, body: passthroughObject }) },
     async (request, reply) => {
-      return archiveOrDecline(request, reply);
+      return archiveOrDecline(request, reply, "archive");
     },
   );
 
@@ -1876,7 +2830,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/holiday-plans/:planId/decline",
     { schema: holidaySchema("declineHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/decline", { params: planParams, body: passthroughObject }) },
     async (request, reply) => {
-      return archiveOrDecline(request, reply);
+      return archiveOrDecline(request, reply, "decline");
     },
   );
 
@@ -1909,6 +2863,18 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const action = String(body.action ?? "");
       if (!["start", "complete", "skip", "move"].includes(action)) {
         return reply.code(400).send({ error: "action must be start, complete, skip, or move" });
+      }
+      const [existingItem] = await db
+        .select()
+        .from(holidayLearningPlanItems)
+        .where(
+          and(
+            eq(holidayLearningPlanItems.id, itemId),
+            eq(holidayLearningPlanItems.planId, planId),
+          ),
+        );
+      if (existingItem && isItemQuarantined(existingItem)) {
+        return reply.code(404).send({ error: "Item not found", code: "item_not_found" });
       }
       const movedToDate =
         typeof body.movedToDate === "string" && ISO_DATE.test(body.movedToDate) ? body.movedToDate : null;

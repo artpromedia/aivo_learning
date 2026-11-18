@@ -109,6 +109,7 @@ class PlanningServingReceipt(BaseModel):
     artifact_digest: str | None = None
     serving_stage: str | None = None
     prompt_version: str = ""
+    receipt_id: str | None = None
 
 
 class PlanningTurnResponse(BaseModel):

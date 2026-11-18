@@ -225,6 +225,9 @@ async def run_planning_turn(req: PlanningTurnRequest) -> PlanningTurnResponse:
                 str(completion["serving_stage"]) if completion.get("serving_stage") else None
             ),
             prompt_version=prompt_version("planning_turn"),
+            receipt_id=(
+                str(completion["receipt_id"]) if completion.get("receipt_id") else None
+            ),
         )
 
         try:

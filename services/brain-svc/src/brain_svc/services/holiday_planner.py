@@ -131,9 +131,19 @@ def _objective_is_mastered(objective: dict) -> bool:
     return False
 
 
+HOLIDAY_SELECTION_BASES = (
+    "teacher_syllabus",
+    "skill_graph",
+    "unmastered_review",
+    "lms_due",
+    "maintenance",
+)
+
+
 def _mk_candidate(
     *,
     source_kind: str,
+    selection_basis: str,
     subject: str,
     activity_type: str,
     label: str,
@@ -148,6 +158,7 @@ def _mk_candidate(
 ) -> dict:
     return {
         "source_kind": source_kind,
+        "selection_basis": selection_basis,
         "subject": subject,
         "activity_type": activity_type,
         "label": label,
@@ -180,6 +191,7 @@ def _build_candidates(inputs: dict) -> list[dict]:
         candidates.append(
             _mk_candidate(
                 source_kind="lms_due",
+                selection_basis="lms_due",
                 subject=_canon(it.get("subject")) or "class_assignment",
                 activity_type="practice",
                 label=str(it.get("title") or "Assigned classwork"),
@@ -190,13 +202,21 @@ def _build_candidates(inputs: dict) -> list[dict]:
         )
 
     for pre in inputs.get("upcoming_unit_prerequisites") or []:
+        pre_source = str(pre.get("source") or "teacher_syllabus")
+        if pre_source == "skill_graph":
+            pre_basis = "skill_graph"
+            pre_why = "A first look at what comes next in this subject's skill path."
+        else:
+            pre_basis = "teacher_syllabus"
+            pre_why = "A head start on what the class works on next."
         candidates.append(
             _mk_candidate(
                 source_kind="upcoming_unit",
+                selection_basis=pre_basis,
                 subject=_canon(pre.get("subject")),
                 activity_type="preview",
                 label=str(pre.get("text") or "Getting ready for the next unit"),
-                why="A head start on what the class works on next.",
+                why=pre_why,
                 objective_id=pre.get("objectiveId"),
                 objective_text=str(pre.get("text") or ""),
                 unit_id=pre.get("unitId"),
@@ -220,6 +240,7 @@ def _build_candidates(inputs: dict) -> list[dict]:
         candidates.append(
             _mk_candidate(
                 source_kind="unmastered_objective",
+                selection_basis="unmastered_review",
                 subject=subj,
                 activity_type="review",
                 label=str(obj.get("text") or "A skill to revisit"),
@@ -241,14 +262,18 @@ def _build_candidates(inputs: dict) -> list[dict]:
             # unit (teacher syllabus) or what comes next in the skill path.
             preview_source = str(nx.get("source") or "")
             if preview_source == "teacher_syllabus":
+                preview_basis = "teacher_syllabus"
                 why = "A head start on what the class works on next — you chose to include these."
             elif preview_source:
+                preview_basis = "skill_graph"
                 why = "An early look at what comes next — you chose to include these."
             else:
+                preview_basis = "teacher_syllabus" if nx.get("versionId") else "skill_graph"
                 why = "An early look at next year's ideas — you chose to include these."
             candidates.append(
                 _mk_candidate(
                     source_kind="upcoming_unit",
+                    selection_basis=preview_basis,
                     subject=_canon(nx.get("subject")),
                     activity_type="preview",
                     label=str(nx.get("text") or "A peek at what comes next"),
@@ -271,6 +296,7 @@ def _build_candidates(inputs: dict) -> list[dict]:
         candidates.append(
             _mk_candidate(
                 source_kind="maintenance",
+                selection_basis="maintenance",
                 subject=subj,
                 activity_type="game",
                 label=f"Keep {subj.replace('_', ' ')} skills fresh",
@@ -319,6 +345,7 @@ def _activity_from_candidate(candidate: dict, *, day: str, index: int, minutes: 
         "standardCodes": candidate["standard_codes"],
         "sourceItemId": candidate["source_item_id"],
         "whySelected": candidate["why"],
+        "selectionBasis": candidate["selection_basis"],
         "adaptationExpected": "AIVO adjusts how each activity is presented as your child works.",
         "optional": optional,
         "status": "planned",

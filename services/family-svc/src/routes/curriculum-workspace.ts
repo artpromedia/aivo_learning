@@ -51,6 +51,7 @@ import {
   type SettledCurriculumRevision,
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { isFamilyTenantFlagEnabled } from "../lib/tenant-flags.js";
 import { authenticateRequest, isUuid } from "../auth.js";
 import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
@@ -2446,13 +2447,13 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
    * over with fabricated rows.
    */
   app.get("/api/teacher/will-teach", { schema: teacherWillTeachSchema }, async (request, reply) => {
-    // Surface flag (kill switch AIVO_KILL_TEACHER_WILL_TEACH_PREVIEW works
-    // server-side for every client at once).
-    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).teacherWillTeachPreview) {
-      return reply.code(409).send({ error: "feature_disabled", feature: "teacherWillTeachPreview" });
-    }
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
+    // Surface flag (kill switch AIVO_KILL_TEACHER_WILL_TEACH_PREVIEW + tenant
+    // district_settings.feature_overrides resolved against authenticated claims).
+    if (!(await isFamilyTenantFlagEnabled(db, claims.tenantId, "teacherWillTeachPreview"))) {
+      return reply.code(409).send({ error: "feature_disabled", feature: "teacherWillTeachPreview" });
+    }
     const { subject, on } = request.query as { subject: string; on?: string };
 
     let rels: string[];
@@ -2493,7 +2494,15 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           );
           if (!res.ok) throw new Error(`resolver answered ${res.status}`);
           const ctx = (await res.json()) as Record<string, unknown>;
-          const activeUnit = (ctx.activeUnit ?? null) as Record<string, unknown> | null;
+          const rawActiveUnit = ctx.activeUnit;
+          const unitTitle =
+            typeof rawActiveUnit === "string"
+              ? rawActiveUnit.trim() || null
+              : rawActiveUnit && typeof rawActiveUnit === "object"
+                ? typeof (rawActiveUnit as Record<string, unknown>).title === "string"
+                  ? ((rawActiveUnit as Record<string, unknown>).title as string).trim() || null
+                  : null
+                : null;
           const objectives = Array.isArray(ctx.objectiveDetails) ? ctx.objectiveDetails : [];
           rows.push({
             learner,
@@ -2503,7 +2512,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
               sourceStatus: ctx.sourceStatus ?? null,
               curriculumVersionId: ctx.curriculumVersionId ?? null,
               framework: ctx.framework ?? null,
-              unitTitle: activeUnit ? ((activeUnit.title as string | null) ?? null) : null,
+              unitTitle,
               objectiveTexts: objectives
                 .slice(0, 3)
                 .map((o: Record<string, unknown>) => String(o.text ?? o.objectiveText ?? ""))

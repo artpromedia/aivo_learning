@@ -17,6 +17,7 @@ from .routes.generate import router as generate_router
 from .routes.health import root_router as health_root_router, router as health_router
 from .routes.homework import router as homework_router
 from .routes.iep_agent import router as iep_agent_router
+from .routes.monitor_evaluate import router as monitor_evaluate_router
 from .routes.multimodal import router as multimodal_router
 from .routes.planning_assistant import router as planning_assistant_router
 from .routes.routing_admin import router as routing_admin_router
@@ -224,3 +225,4 @@ app.include_router(routing_admin_router)
 app.include_router(baseline_images_router)
 app.include_router(baseline_presentation_router)
 app.include_router(multimodal_router)
+app.include_router(monitor_evaluate_router)

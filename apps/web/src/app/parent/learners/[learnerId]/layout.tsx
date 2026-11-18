@@ -2,10 +2,10 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ChevronLeft, UserRound } from "lucide-react";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { initialsFrom } from "@aivo/identity-display";
 import { getCurrentUser } from "@/lib/auth/session";
 import { resolveParentLearnerAccess } from "@/server/services/family/access";
+import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
 import { learnerGradeLabel, unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { gradeLabelText } from "@/components/parent/learning-profile/grade-label";
 import { Avatar } from "@/components/primitives/Avatar";
@@ -127,8 +127,15 @@ export default async function LearnerProfileLayout({
       <LearnerTabs
         learnerId={learnerId}
         // Syllabus-sync S4: the Holiday tab exists only while the
-        // holidayPlans flag is on — off, the surface is absent (never dead).
-        showHoliday={resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans}
+        // holidayPlans flag is on for this tenant — off, the surface is absent.
+        showHoliday={await isWebTenantFlagEnabled(
+          (() => {
+            const rawTenantId =
+              (learner as { tenantId?: string | null }).tenantId || user.tenantId;
+            return rawTenantId && rawTenantId !== "tenant-demo" ? rawTenantId : null;
+          })(),
+          "holidayPlans",
+        )}
       />
 
       <div className="mt-5">{children}</div>

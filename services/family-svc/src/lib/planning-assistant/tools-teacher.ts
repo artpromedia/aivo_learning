@@ -1179,6 +1179,18 @@ registerTool({
       removed: [...currentTitles].filter((t) => !proposedTitles.has(t)),
       kept: [...proposedTitles].filter((t) => currentTitles.has(t)).length,
     };
+    const rawServing =
+      (ctx.snapshotPatch.lastModelServing as Record<string, unknown> | undefined) ??
+      (ctx.session.contextSnapshot?.lastModelServing as Record<string, unknown> | undefined) ??
+      null;
+    const serving =
+      rawServing && typeof rawServing === "object"
+        ? {
+            mode: typeof rawServing.mode === "string" ? rawServing.mode : null,
+            model: typeof rawServing.model === "string" ? rawServing.model : null,
+            receiptId: typeof rawServing.receiptId === "string" ? rawServing.receiptId : null,
+          }
+        : null;
     const [proposal] = await ctx.db
       .insert(planningAssistantProposals)
       .values({
@@ -1189,6 +1201,7 @@ registerTool({
         targetResourceVersion: ctx.session.sessionVersion,
         payload: { summary: args.summary, units: args.units, versionUpdatedAt: version?.updatedAt ?? null },
         diff,
+        validation: serving ? { serving } : null,
         status: "DRAFT",
       })
       .returning({ id: planningAssistantProposals.id });
