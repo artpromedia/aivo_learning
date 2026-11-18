@@ -218,7 +218,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return null;
     if (claims.role !== "PARENT") {
-      reply.code(403).send({ error: "Parent role required" });
+      reply.code(403).send({ error: "Parent role required", code: "parent_owner_required" });
       return null;
     }
     if (!isUuid(learnerId)) {
@@ -379,10 +379,6 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
           ? teacherFlags
           : await resolveFamilyTenantFlags(db, parentTenantId);
 
-      const masterEnabled = rawLearnerId
-        ? parentFlags.planningAssistant
-        : teacherFlags.planningAssistant || parentFlags.planningAssistant;
-
       return {
         teacherWorkflow: Boolean(
           teacherFlags.planningAssistant && teacherFlags.syllabusAssistant,
@@ -392,7 +388,11 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
             parentFlags.holidayLearningAssistant &&
             parentFlags.holidayPlans,
         ),
-        ...(!masterEnabled ? { feature: "planningAssistant" } : {}),
+        // The reason code rides only on the learner-scoped form. The unscoped
+        // call keeps its two-key shape, which planning-assistant-ops pins.
+        ...(rawLearnerId && !parentFlags.planningAssistant
+          ? { feature: "planningAssistant" }
+          : {}),
       };
     },
   );
