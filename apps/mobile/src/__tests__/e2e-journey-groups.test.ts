@@ -260,9 +260,11 @@ test("unmapped flows fail packing and lease derivation loudly (never silently sc
   assert.throws(() => leaseDomainsForFlows(["not-a-real-flow.yaml"]), /unmapped flows/);
 });
 
-test("dedicated curriculum units keep a shard to themselves", () => {
-  const units = buildUnits(["teacher-curriculum-dirty-publish-blocked", "login-parent"]) as Unit[];
-  const shards = packUnits(units, 2, () => 100);
+test("dedicated scheduling units keep a shard to themselves even when lighter than siblings", () => {
+  const units = (buildUnits(["teacher-curriculum-dirty-publish-blocked", "login-parent", "iep-lifecycle"]) as Unit[]).map((u) =>
+    u.name === "teacher-curriculum" ? { ...u, dedicatedShard: true } : u,
+  );
+  const shards = packUnits(units, 2, (f: string) => (f === "teacher-curriculum-dirty-publish-blocked" ? 10 : 100));
   const curriculum = shards.find((shard) => shard.flows.includes("teacher-curriculum-dirty-publish-blocked"));
   assert.ok(curriculum);
   assert.deepEqual(curriculum.groups, ["teacher-curriculum"]);
@@ -347,6 +349,21 @@ test("per-flow writes: a read-only member leases no write, the group as a whole 
   // Scheduling still merges by the GROUP's domains.
   const unit = (buildUnits(GROUPS["parent-navigation"].flows) as Unit[])[0];
   assert.deepEqual([...unit.mutates], ["lesson_run.beta"]);
+});
+
+test("learner-deeplinks and offline-resume touch no progress/entitlement writes and hold only the locale lease shared", () => {
+  assert.deepEqual(GROUPS["learner-deeplinks"].mutates, []);
+  assert.deepEqual(GROUPS["learner-deeplinks"].reads, [LOCALE_DOMAIN]);
+  for (const flow of [...GROUPS["learner-deeplinks"].flows, "offline-resume"]) {
+    assert.deepEqual(writesOf(flow), [], `${flow} must declare zero writes`);
+    assert.deepEqual(leaseDomainsForFlows([flow]), { exclusive: [], shared: [LOCALE_DOMAIN] });
+    const text = flowClosureText(join(FLOWS_DIR, `${flow}.yaml`));
+    for (const [domain, trigger] of Object.entries(WRITE_TRIGGERS)) {
+      assert.doesNotMatch(text, trigger, `${flow} reaches write trigger for ${domain}`);
+    }
+    assert.doesNotMatch(text, /tapOn:\s*\n\s*id:\s*"quiz-take-submit"/, `${flow} must not submit the shared quiz`);
+    assert.doesNotMatch(text, /tutors-card-/, `${flow} must not depend on tenant-entitlement tutor cards`);
+  }
 });
 
 test("declarationProblems fails closed on a read-only entry outside the group, or a group with no writer left", () => {

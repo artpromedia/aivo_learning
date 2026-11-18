@@ -54,12 +54,21 @@ export const NON_INPUT_PREFIXES = [
   // drive the binary; they are not in it.
   ["apps/mobile/.maestro/", "Maestro flows and helpers"],
   ["apps/mobile/src/__tests__/", "unit and contract tests (Metro bundles only what index.js reaches)"],
+  ["apps/mobile/store/", "App Store and Play Store listing metadata"],
   ["apps/mobile/scripts/e2e-", "E2E planning, journey registers and timing baseline"],
   ["apps/mobile/scripts/run-maestro-flows.mjs", "per-flow Maestro runner"],
   ["apps/mobile/scripts/maestro-fixture-manifest.mjs", "fixture manifest for flows"],
   ["apps/mobile/scripts/audit-", "source audits run by CI"],
   ["apps/mobile/scripts/lint-", "source lints run by CI"],
   ["apps/mobile/scripts/ios-driver-warmup.sh", "simulator driver warm-up used by the device jobs"],
+  // Sibling web applications and server-only web subtrees (no workspace package
+  // or module the mobile bundle reaches lives here: proven by unit tests).
+  ["apps/help-center/", "help-center web app (no workspace package the app imports lives here: tested)"],
+  ["apps/platform-admin/", "platform-admin web app (no workspace package the app imports lives here: tested)"],
+  ["apps/shop/", "shop web app (no workspace package the app imports lives here: tested)"],
+  ["apps/web/src/app/api/", "Next.js server route handlers (mobile calls HTTP endpoints, never route modules: tested)"],
+  ["apps/web/scripts/", "web developer and CI scripts"],
+  ["apps/web/src/test/", "web unit-test helpers"],
   // Backend, infrastructure, documentation and tooling outside the app.
   ["services/", "backend services (no workspace package the app imports lives here: tested)"],
   ["docs/", "documentation"],
@@ -75,9 +84,70 @@ export const NON_INPUT_PREFIXES = [
   ["audit/", "audit records"],
   ["design/", "design sources"],
   ["design_handoff_", "design hand-off bundles"],
-  [".github/", "workflows and repository settings (this workflow is added back explicitly)"],
+  [".github/", "workflows and repository settings (this workflow's build definition is added back explicitly)"],
   [".husky/", "git hooks"],
 ];
+
+const NON_BUILD_WORKFLOW_TOP_KEYS = new Set(["name", "run-name", "on", "concurrency", "permissions"]);
+
+/**
+ * Extract only the top-level build-affecting blocks (`defaults`, `env`, and any
+ * future unknown top-level key) plus `jobs.<platform>-build` from
+ * `.github/workflows/mobile-e2e.yml`, so edits to E2E shard/device/verdict jobs
+ * or the other platform's build job do not invalidate cached native binaries.
+ * Fails closed to the full workflow text if `jobs.<platform>-build` is absent.
+ */
+export function workflowBuildSlice(content, platform) {
+  const normalized = content.replace(/\r\n/g, "\n");
+  const lines = normalized.split("\n");
+  const sections = [];
+  let current = null;
+  for (const line of lines) {
+    const top = /^(["']?[A-Za-z0-9_-]+["']?):(?:\s|$)/.exec(line);
+    if (top) {
+      current = { key: top[1].replace(/^["']|["']$/g, ""), lines: [line] };
+      sections.push(current);
+    } else if (current) {
+      current.lines.push(line);
+    } else if (line.trim() !== "" && !line.trimStart().startsWith("#")) {
+      return normalized;
+    }
+  }
+  const jobsSection = sections.find((s) => s.key === "jobs");
+  if (!jobsSection) return normalized;
+
+  const targetJob = `${platform}-build`;
+  let jobLines = null;
+  let activeJob = null;
+  for (const line of jobsSection.lines.slice(1)) {
+    const jobMatch = /^  ([A-Za-z0-9_-]+):(?:\s*(?:#.*)?)?$/.exec(line);
+    if (jobMatch) {
+      activeJob = jobMatch[1];
+      if (activeJob === targetJob) jobLines = [line];
+    } else if (activeJob === targetJob && jobLines) {
+      jobLines.push(line);
+    }
+  }
+  if (!jobLines) return normalized;
+
+  const kept = [];
+  for (const section of sections) {
+    if (section.key === "jobs") {
+      kept.push("jobs:", ...jobLines);
+    } else if (!NON_BUILD_WORKFLOW_TOP_KEYS.has(section.key)) {
+      kept.push(...section.lines);
+    }
+  }
+  return `${kept.join("\n").trimEnd()}\n`;
+}
+
+function workflowBuildDefinition({ repo = ".", rev = "HEAD", platform }) {
+  const raw = execFileSync("git", ["-C", repo, "show", `${rev}:${WORKFLOW_PATH}`], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return workflowBuildSlice(raw, platform);
+}
 
 const isNonInput = (file) => NON_INPUT_PREFIXES.some(([prefix]) => file.startsWith(prefix));
 
@@ -122,7 +192,13 @@ export function fingerprint({ platform, repo = ".", rev = "HEAD", env = process.
   const hash = createHash("sha256");
   hash.update(`mobile-e2e-binary\0epoch=${CACHE_EPOCH}\0platform=${platform}\0`);
   for (const line of environmentInputs(env)) hash.update(`env\0${line}\0`);
-  for (const line of listing) hash.update(`file\0${line}\0`);
+  for (const line of listing) {
+    if (line.endsWith(`\t${WORKFLOW_PATH}`)) {
+      hash.update(`workflow\0${WORKFLOW_PATH}\0${workflowBuildDefinition({ repo, rev, platform })}\0`);
+    } else {
+      hash.update(`file\0${line}\0`);
+    }
+  }
   return { key: hash.digest("hex").slice(0, 40), inputs: listing.length };
 }
 
