@@ -337,7 +337,11 @@
     "empty": "No hay nada que empezar ahora.",
     "discovery": "Prepárate con Descubrimiento",
     "replay": "Leer en voz alta",
-    "workStatus": "Algunas tareas escolares necesitan atención. Las encontrarás en Mi trabajo."
+    "workStatus": "Algunas tareas escolares necesitan atención. Las encontrarás en Mi trabajo.",
+    "finished": "Terminaste el trabajo de hoy.",
+    "finishedDetail": "Buen esfuerzo. Puedes parar aquí o elegir algo extra.",
+    "finishedCount": "{count} hechas",
+    "deferred": "Hora de descansar. Tu próxima tarea estará lista más tarde."
   },
   "learnerStage": { "exit": "Guardar y salir", "help": "Ayuda", "next": "Siguiente" },
   "teachingRuntime": {

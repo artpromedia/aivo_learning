@@ -43,3 +43,16 @@ test("native adapter commits one intended stroke, sorts samples, and cancels lif
   expect(end.mock.calls.at(-1)?.[2]).toBeNull();
   request.mockRestore(); cancel.mockRestore();
 });
+test("native adapter hands a reported eraser path to erase and never commits it as a stroke", () => {
+  const request = jest.spyOn(global, "requestAnimationFrame").mockImplementation(() => 1);
+  const cancel = jest.spyOn(global, "cancelAnimationFrame").mockImplementation(() => {});
+  const start = jest.fn(), end = jest.fn(), draw = jest.fn(), erase = jest.fn();
+  const adapter = createNativePointerInput({ bounds: () => ({ left: 0, top: 0, width: 100, height: 100 }), enabled: () => true, id: () => "eraser", start, frame: draw, end, erase });
+  adapter.setMode("pen");
+  const sample = (phase: "down" | "move" | "up", x: number) => ({ phase, pointerId: 7, pointerType: "pen", eraser: true, samples: [{ x, y: 50, tMs: x }] });
+  adapter.accept(sample("down", 10)); adapter.accept(sample("move", 20)); adapter.accept(sample("up", 30));
+  expect(end).toHaveBeenCalledTimes(1); expect(end.mock.calls[0][2]).toBeNull();
+  expect(erase).toHaveBeenCalledTimes(1); expect(erase.mock.calls[0][0].map((p: { x: number }) => p.x)).toEqual([.1, .2, .3]);
+  expect(draw).not.toHaveBeenCalled();
+  request.mockRestore(); cancel.mockRestore();
+});

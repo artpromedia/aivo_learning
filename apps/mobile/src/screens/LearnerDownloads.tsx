@@ -248,6 +248,10 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
     const state = offlineOperationMessage(operation);
     return state ? [<Notice key={operation.opId}>{t(`offline.${state === "waiting_to_check" ? "waitingToCheck" : "needsConnection"}`)}</Notice>] : [];
   });
+  // Verified, still-authorized packages stay listed from the on-device store
+  // even when the network catalog read fails or omits them.
+  const deviceReady = Object.values(records).filter((record) => canVerify && record.status.state === "ready"
+    && record.grantStatus === "ready" && !packages.some((item) => item.packageId === record.packageId));
   const unit = useTranslations("mobileLearnerAuthA.learnerDownloads");
   const screenTitle = unit("title");
   return (
@@ -325,6 +329,11 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
           : null}
       </MobileCard>;
         }) : null}
+        {learnerId && offlineAvailable && !catalogDisabled ? deviceReady.map((record) => <MobileCard key={`device-${record.packageId}`} style={styles.card} title={record.manifest.objectives.map((objective) => objective.label).join(", ") || record.packageId} testID={`offline-device-package-${record.packageId}`}>
+          <MobileListRow title={t("offline.availableInApp")} />
+          <Text style={styles.body}>{`${t("offline.languages")}: ${record.manifest.languages.join(", ")}`}</Text>
+          {errors.catalog ? <Notice>{t("offline.needsConnection")}</Notice> : null}
+        </MobileCard>) : null}
         {!canVerify && learnerId && offlineAvailable && !catalogDisabled ? <Notice>{"Can't verify downloads on this build yet."}</Notice> : null}
         {queueNotices}
       </ScrollView>

@@ -6,7 +6,7 @@ import { contentTransform, type InkDraft, type StagePoint } from "@aivo/stage-ru
 import { StagePointer } from "../../../modules/stage-pointer/src/StagePointer";
 import { createNativePointerInput } from "./pointerInputNative";
 
-interface Props { draft: InkDraft; enabled: boolean; label: string; color: string; onStart(id: string): void; onEnd(id: string, stroke: InkDraft["strokes"][number] | null): void }
+interface Props { draft: InkDraft; enabled: boolean; label: string; color: string; onStart(id: string): void; onEnd(id: string, stroke: InkDraft["strokes"][number] | null): void; onErase?(path: readonly StagePoint[]): void }
 const pathData = (points: readonly StagePoint[]) => points.map((p, i) => `${i ? "L" : "M"}${p.x * 1280},${p.y * 800}`).join(" ");
 export function StageInkLayerNative(props: Props) {
   const latest = React.useRef(props); latest.current = props;
@@ -16,6 +16,7 @@ export function StageInkLayerNative(props: Props) {
     bounds: () => contentTransform(size.current), enabled: () => latest.current.enabled, id: Crypto.randomUUID,
     start: (id) => latest.current.onStart(id), frame: (points) => setLive([...points]),
     end: (id, pointer, points) => { setLive([]); latest.current.onEnd(id, points ? { strokeId: id, pointer, points: [...points] } : null); },
+    erase: (points) => latest.current.onErase?.(points),
   }), []);
   React.useEffect(() => { const listener = AppState.addEventListener("change", (state) => { if (state !== "active") adapter.cancel(); }); return () => { adapter.cancel(); listener.remove(); }; }, [adapter]);
   React.useEffect(() => { if (!props.enabled) adapter.cancel(); }, [props.enabled, adapter]);
