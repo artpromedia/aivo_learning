@@ -337,7 +337,11 @@
     "empty": "今は始めるタスクがありません。",
     "discovery": "ディスカバリーで準備しよう",
     "replay": "読み上げる",
-    "workStatus": "確認が必要な学校の課題があります。「自分の課題」で確認できます。"
+    "workStatus": "確認が必要な学校の課題があります。「自分の課題」で確認できます。",
+    "finished": "今日の学習はおわりです。",
+    "finishedDetail": "よくがんばりました。ここで終わっても、追加を選んでもいいですよ。",
+    "finishedCount": "{count}こ完了",
+    "deferred": "休けいの時間です。次のタスクはあとで準備されます。"
   },
   "learnerStage": { "exit": "保存して終了", "help": "ヘルプ", "next": "次へ" },
   "teachingRuntime": {
@@ -2319,7 +2323,7 @@
       "viewPath": "道のりを見る",
       "levelUpNext": "道のりの次を見てみよう",
       "pathState": {
-        "mastered": "クリア",
+        "earlier": "前のレベル",
         "current": "いまここ",
         "next": "このあと"
       },

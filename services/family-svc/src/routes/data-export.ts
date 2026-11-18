@@ -24,8 +24,12 @@ import {
   streaks,
   virtualCurrency,
   careSupportEvidence,
+  learnerRecognitionGrants,
+  learnerKnowledgeCards,
+  learnerRecognitionStamps,
+  adaptiveMasteryEvidence,
 } from "@aivo/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDataExportByLearnerIdSchema } from "./schemas.js";
 
 export async function registerDataExportRoutes(app: FastifyInstance) {
@@ -91,11 +95,11 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
       const sessions = await db
         .select()
         .from(lessonSessions)
-        .where(eq(lessonSessions.learnerId, learnerId));
+        .where(and(eq(lessonSessions.learnerId, learnerId), eq(lessonSessions.tenantId, learner.tenantId)));
       const grades = await db
         .select()
         .from(gradebookEntries)
-        .where(eq(gradebookEntries.learnerId, learnerId));
+        .where(and(eq(gradebookEntries.learnerId, learnerId), eq(gradebookEntries.tenantId, learner.tenantId)));
       const tutorSess = await db
         .select()
         .from(tutorSessions)
@@ -118,8 +122,14 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
         .from(languageProfiles)
         .where(eq(languageProfiles.learnerId, learnerId))
         .limit(1);
-      const xp = await db.select().from(xpEvents).where(eq(xpEvents.learnerId, learnerId));
-      const learnerBadges = await db.select().from(badges).where(eq(badges.learnerId, learnerId));
+      const xp = await db
+        .select()
+        .from(xpEvents)
+        .where(and(eq(xpEvents.learnerId, learnerId), eq(xpEvents.tenantId, learner.tenantId)));
+      const learnerBadges = await db
+        .select()
+        .from(badges)
+        .where(and(eq(badges.learnerId, learnerId), eq(badges.tenantId, learner.tenantId)));
       const [streak] = await db
         .select()
         .from(streaks)
@@ -130,6 +140,22 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
         .from(virtualCurrency)
         .where(eq(virtualCurrency.learnerId, learnerId))
         .limit(1);
+      const recognitionGrants = await db
+        .select()
+        .from(learnerRecognitionGrants)
+        .where(and(eq(learnerRecognitionGrants.learnerId, learnerId), eq(learnerRecognitionGrants.tenantId, learner.tenantId)));
+      const knowledgeCards = await db
+        .select()
+        .from(learnerKnowledgeCards)
+        .where(and(eq(learnerKnowledgeCards.learnerId, learnerId), eq(learnerKnowledgeCards.tenantId, learner.tenantId)));
+      const recognitionStamps = await db
+        .select()
+        .from(learnerRecognitionStamps)
+        .where(and(eq(learnerRecognitionStamps.learnerId, learnerId), eq(learnerRecognitionStamps.tenantId, learner.tenantId)));
+      const masteryEvidence = await db
+        .select()
+        .from(adaptiveMasteryEvidence)
+        .where(and(eq(adaptiveMasteryEvidence.learnerId, learnerId), eq(adaptiveMasteryEvidence.tenantId, learner.tenantId)));
 
       const exportData = {
         exportedAt: new Date().toISOString(),
@@ -155,6 +181,7 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
           lessonSessions: sessions,
           gradebook: grades,
           tutorSessions: tutorSess,
+          masteryEvidence,
         },
         homework: {
           assignments: hwAssignments,
@@ -165,6 +192,9 @@ export async function registerDataExportRoutes(app: FastifyInstance) {
           badges: learnerBadges,
           streak: streak || null,
           currency: currency || null,
+          recognitionGrants,
+          knowledgeCards,
+          recognitionStamps,
         },
         transitionPlan: transition || null,
         // Parent-authorized portability; idempotency internals stay private.

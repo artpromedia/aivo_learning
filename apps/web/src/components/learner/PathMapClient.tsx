@@ -59,7 +59,7 @@ export function PathMapView({
               style={n.state === "current" ? { borderColor: pack.accent } : undefined}
             >
               <span aria-hidden className="text-xl">
-                {n.state === "mastered" ? pack.stops[0] : n.state === "current" ? pack.mover : pack.stops[2]}
+                {n.state === "earlier" ? pack.stops[0] : n.state === "current" ? pack.mover : pack.stops[2]}
               </span>
               <span className="flex-1 text-sm font-extrabold text-ink">{t("pathNode", { band: n.band === "PreK" ? "PreK" : n.band })}</span>
               <span className="text-xs font-bold text-muted">{t(`pathState.${n.state}`)}</span>

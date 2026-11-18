@@ -23,6 +23,13 @@ import {
   scoreScienceCellsChoice,
   type ConceptChoiceTask,
 } from "./science-cells.js";
+import {
+  SCIENCE_ECOSYSTEMS_CONSTRUCT_SKILLS,
+  SCIENCE_ECOSYSTEMS_EVIDENCE_RULE,
+  scienceEcosystemsConstructFor,
+  scienceEcosystemsSequence,
+  scoreScienceEcosystemsChoice,
+} from "./science-ecosystems.js";
 
 export type { ConceptChoiceTask } from "./science-cells.js";
 
@@ -161,7 +168,27 @@ export const EC_SCI_CELLS_V1: EntryCheckPolicy = {
   },
 };
 
-const POLICIES: EntryCheckPolicy[] = [EC_MUSIC_V1, EC_SCI_CELLS_V1];
+export const EC_SCI_ECOSYSTEMS_V1: EntryCheckPolicy = {
+  version: SCIENCE_ECOSYSTEMS_EVIDENCE_RULE,
+  domain: "science",
+  conceptId: "science.ecosystems.matter-energy",
+  bound: 2,
+  maxInconclusiveRetriesPerOpportunity: 1,
+  constructs: Object.entries(SCIENCE_ECOSYSTEMS_CONSTRUCT_SKILLS).map(([constructId, skillId]) => ({
+    constructId,
+    rubricVersion: SCIENCE_ECOSYSTEMS_EVIDENCE_RULE,
+    qualified: true,
+    skillId,
+  })),
+  contentReviewStatus: "draft_pending_review",
+  bank: {
+    sequence: (taskSet) => scienceEcosystemsSequence(taskSet),
+    constructFor: (taskId) => scienceEcosystemsConstructFor(taskId) ?? null,
+    scoreChoice: (taskId, choiceId) => scoreScienceEcosystemsChoice(taskId, choiceId),
+  },
+};
+
+const POLICIES: EntryCheckPolicy[] = [EC_MUSIC_V1, EC_SCI_CELLS_V1, EC_SCI_ECOSYSTEMS_V1];
 
 /**
  * The policy for a domain (+ concept). A domain-wide request (no concept)

@@ -337,7 +337,11 @@
     "empty": "Nothing to start right now.",
     "discovery": "Get ready with Discovery",
     "replay": "Read aloud",
-    "workStatus": "Some school work needs attention. You can find it in My work."
+    "workStatus": "Some school work needs attention. You can find it in My work.",
+    "finished": "You finished today's work.",
+    "finishedDetail": "Good effort. You can stop here, or pick something extra.",
+    "finishedCount": "{count} done",
+    "deferred": "Rest time. Your next task will be ready later."
   },
   "learnerStage": { "exit": "Save & exit", "help": "Help", "next": "Next" },
   "teachingRuntime": {

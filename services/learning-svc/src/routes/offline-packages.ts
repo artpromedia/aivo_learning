@@ -32,6 +32,7 @@ import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import {
+  learnerPlanTaskOccurrences,
   lessonSessions,
   offlinePackageAssets,
   offlinePackageGrants,
@@ -82,12 +83,51 @@ const LIVE_GRANT_STATUSES = ["issued", "ready"];
  * engineering scope; it still needs device evidence before release claims.
  */
 export const OFFLINE_PLATFORM_CAPABILITIES = {
-  ios: { support: "supported", offlineRestart: true, backgroundDownload: true, reasons: [] as string[], verification: "pending_device_evidence" },
-  android: { support: "supported", offlineRestart: true, backgroundDownload: true, reasons: [] as string[], verification: "pending_device_evidence" },
+  ios: {
+    support: "supported",
+    offlineRestart: true,
+    backgroundDownload: true,
+    supportedActions: [
+      "browse_catalog",
+      "issue_grant",
+      "download_resumable_assets",
+      "verify_ready",
+      "execute_offline_session",
+      "offline_restart",
+      "background_download",
+      "contact_and_reconcile",
+    ],
+    reasons: [] as string[],
+    verification: "pending_device_evidence",
+  },
+  android: {
+    support: "supported",
+    offlineRestart: true,
+    backgroundDownload: true,
+    supportedActions: [
+      "browse_catalog",
+      "issue_grant",
+      "download_resumable_assets",
+      "verify_ready",
+      "execute_offline_session",
+      "offline_restart",
+      "background_download",
+      "contact_and_reconcile",
+    ],
+    reasons: [] as string[],
+    verification: "pending_device_evidence",
+  },
   web: {
     support: "limited",
     offlineRestart: false,
     backgroundDownload: false,
+    supportedActions: [
+      "browse_catalog",
+      "online_session_launch",
+      "contact_grant_standing",
+      "reconcile_queued_progress",
+      "revoke_or_remove_grant",
+    ],
     reasons: ["browser_storage_may_be_evicted", "no_background_download", "offline_restart_not_guaranteed", "storage_quota_varies_by_browser"],
     verification: "pending_browser_evidence",
   },
@@ -107,7 +147,7 @@ function grantPolicy(grant: { policy: unknown }): OfflineValidityPolicy {
   };
 }
 
-function manifestFor(grant: any, pkg: any, assetRows: any[]): Omit<OfflineManifest, "signature"> {
+function manifestFor(grant: any, pkg: any, assetRows: any[]): Omit<OfflineManifest, "signature"> & { taskOccurrenceId?: string } {
   const assets = manifestAssets(assetRows);
   const issuedAt = new Date(grant.issuedAt).toISOString();
   return {
@@ -120,6 +160,7 @@ function manifestFor(grant: any, pkg: any, assetRows: any[]): Omit<OfflineManife
     accountUserId: grant.accountUserId,
     deviceIdHash: grant.deviceIdHash,
     lessonSessionId: grant.lessonSessionId,
+    ...(grant.taskOccurrenceId ? { taskOccurrenceId: grant.taskOccurrenceId } : {}),
     contentVersion: grant.contentVersion,
     objectives: pkg.objectiveRefs ?? [],
     languages: pkg.languages ?? [],
@@ -164,6 +205,7 @@ function grantView(grant: any, extra: Record<string, unknown> = {}) {
     packageId: grant.packageId,
     packageVersion: grant.packageVersion,
     lessonSessionId: grant.lessonSessionId,
+    taskOccurrenceId: grant.taskOccurrenceId ?? null,
     contentVersion: grant.contentVersion,
     status: grant.status,
     issuedAt: new Date(grant.issuedAt).toISOString(),
@@ -262,6 +304,8 @@ function actionsFor(standing: GrantStanding, validity: ReturnType<typeof evaluat
   if (standing.usable && validity.valid) return standing.status === "issued" ? ["continue", "finish_download"] : ["continue"];
   const actions = ["stop_activity_preserve_work"];
   if (!validity.valid && validity.reason === "clock_rollback") actions.push("correct_device_clock");
+  if (standing.reasons.includes("occurrence_already_settled")) actions.push("remove_download");
+  if (standing.reasons.includes("incompatible_content_version")) actions.push(updateAvailable ? "update_package" : "remove_download");
   if (standing.status === "recalled" || standing.status === "update_required") actions.push(updateAvailable ? "update_package" : "remove_download");
   else if (standing.status === "revoked" || standing.status === "removed") actions.push("remove_download");
   else if (standing.status === "expired" || (!validity.valid && (validity.reason === "expired" || validity.reason === "offline_window_exceeded")))
@@ -455,11 +499,36 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
     return { algorithm: "Ed25519", signatureFormat: "ed25519:<keyId>:<base64>", canonicalization: "sorted-keys JSON without `signature`", keys: publishedManifestKeys() };
   });
 
-  app.get<{ Querystring: { learnerId?: string } }>("/api/learning/offline/catalog", async (request, reply) => {
+  app.get<{ Querystring: { learnerId?: string; taskOccurrenceId?: string } }>("/api/learning/offline/catalog", async (request, reply) => {
     const learnerId = String(request.query.learnerId ?? "");
     if (!(await experienceEnabledForTenant(db, request, "offlineLearningPackages", learnerId))) return featureDisabled(reply, "offline");
     const scope = await requireLearnerRelationshipAccess(db, request, reply, learnerId, ["self", "guardian"]);
     if (!scope) return;
+    const requestedOccurrenceId = typeof request.query.taskOccurrenceId === "string" && request.query.taskOccurrenceId.length > 0
+      ? request.query.taskOccurrenceId
+      : null;
+    if (requestedOccurrenceId && !UUID_RE.test(requestedOccurrenceId)) {
+      return refuse(reply, 400, "invalid_request", "taskOccurrenceId must be a uuid", { retryable: false });
+    }
+    const activeOccurrences = await db
+      .select()
+      .from(learnerPlanTaskOccurrences)
+      .where(
+        and(
+          eq(learnerPlanTaskOccurrences.tenantId, scope.tenantId),
+          eq(learnerPlanTaskOccurrences.learnerId, scope.learnerId),
+          ...(requestedOccurrenceId
+            ? [eq(learnerPlanTaskOccurrences.id, requestedOccurrenceId)]
+            : [inArray(learnerPlanTaskOccurrences.state, ["ready", "in-progress", "pending-validation"])]),
+        ),
+      )
+      .limit(100);
+    if (requestedOccurrenceId && activeOccurrences.length === 0) {
+      return refuse(reply, 404, "occurrence_not_found", "planned task occurrence not found", { retryable: false });
+    }
+    const eligibleOccurrences = activeOccurrences.filter((o: any) =>
+      ["ready", "in-progress", "pending-validation"].includes(o.state),
+    );
     const rows = await db
       .select({
         id: offlinePackages.id,
@@ -484,10 +553,27 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
     const packages = [];
     for (const p of rows) {
       if ((await activeQuarantinesFor(db, { contentVersion: p.contentVersion })).length) continue;
+      const pkgRefs = ((p.objectiveRefs ?? []) as Array<{ ref?: unknown }>)
+        .map((r) => (typeof r.ref === "string" ? r.ref : null))
+        .filter((r): r is string => r !== null);
+      const matchingTaskOccurrenceIds = eligibleOccurrences
+        .filter((occ: any) => {
+          if (occ.contentVersion && occ.contentVersion !== p.contentVersion) return false;
+          if (occ.objectiveId || occ.graphSkillId) {
+            return (
+              (typeof occ.objectiveId === "string" && pkgRefs.includes(occ.objectiveId)) ||
+              (typeof occ.graphSkillId === "string" && pkgRefs.includes(occ.graphSkillId))
+            );
+          }
+          return true;
+        })
+        .map((occ: any) => occ.id as string);
+      if (requestedOccurrenceId && !matchingTaskOccurrenceIds.includes(requestedOccurrenceId)) continue;
       packages.push({
         packageId: p.id,
         packageKey: p.packageKey,
         version: p.version,
+        contentVersion: p.contentVersion,
         title: p.title,
         subjectKey: p.subjectKey,
         objectives: p.objectiveRefs,
@@ -498,11 +584,13 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
         notAvailableOffline: [...OFFLINE_UNAVAILABLE_INTERACTIONS],
         localFeedback: p.localFeedback,
         validity: { validDays: p.validDays, maxOfflineHours: p.maxOfflineHours },
+        matchingTaskOccurrenceIds,
       });
     }
     return {
       contract: LEARNING_EXPERIENCE_CONTRACTS.offlinePackage,
       learnerId: scope.learnerId,
+      ...(requestedOccurrenceId ? { taskOccurrenceId: requestedOccurrenceId } : {}),
       asOf: new Date().toISOString(),
       packages,
       platforms: OFFLINE_PLATFORM_CAPABILITIES,
@@ -522,6 +610,10 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       if (typeof b.deviceId !== "string" || !DEVICE_ID_RE.test(b.deviceId)) return refuse(reply, 400, "invalid_device_id", "deviceId is required", { retryable: false });
       if (b.platform !== "ios" && b.platform !== "android" && b.platform !== "web") return refuse(reply, 400, "invalid_request", "platform must be ios, android or web", { retryable: false });
       if (b.freeBytes !== undefined && (!Number.isInteger(b.freeBytes) || (b.freeBytes as number) < 0)) return refuse(reply, 400, "invalid_request", "freeBytes must be a non-negative integer", { retryable: false });
+      const taskOccurrenceId = b.taskOccurrenceId === undefined || b.taskOccurrenceId === null ? null : String(b.taskOccurrenceId);
+      if (taskOccurrenceId !== null && !UUID_RE.test(taskOccurrenceId)) {
+        return refuse(reply, 400, "invalid_request", "taskOccurrenceId must be a uuid", { retryable: false });
+      }
       const caller = scope.caller;
       const devHash = deviceIdHash(b.deviceId);
 
@@ -553,7 +645,11 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
         )
         .limit(1);
       if (prior) {
-        if (prior.packageId !== b.packageId || prior.accountUserId !== caller.sub)
+        if (
+          prior.packageId !== b.packageId ||
+          prior.accountUserId !== caller.sub ||
+          (taskOccurrenceId !== null && (prior.taskOccurrenceId ?? null) !== taskOccurrenceId)
+        )
           return refuse(reply, 409, "idempotency_key_conflict", "this request id was used for a different download", { retryable: false });
         return replayOf(prior);
       }
@@ -566,6 +662,45 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       if (quarantines.length) return refuse(reply, 409, "package_recalled", "this lesson is being corrected and cannot be downloaded right now", { retryable: false, incidentId: quarantines[0]!.incidentId });
       if (b.freeBytes !== undefined && (b.freeBytes as number) < pkg.totalBytes)
         return refuse(reply, 409, "storage_insufficient", "there is not enough space on this device for this download", { retryable: false, requiredBytes: pkg.totalBytes, freeBytes: b.freeBytes });
+
+      if (taskOccurrenceId !== null) {
+        const [occ] = await db
+          .select()
+          .from(learnerPlanTaskOccurrences)
+          .where(
+            and(
+              eq(learnerPlanTaskOccurrences.id, taskOccurrenceId),
+              eq(learnerPlanTaskOccurrences.tenantId, scope.tenantId),
+              eq(learnerPlanTaskOccurrences.learnerId, scope.learnerId),
+            ),
+          )
+          .limit(1);
+        if (!occ) return refuse(reply, 404, "occurrence_not_found", "planned task occurrence not found", { retryable: false });
+        if (occ.state === "completed") return refuse(reply, 409, "occurrence_already_settled", "this planned task is already completed", { retryable: false });
+        if (occ.state === "unavailable") return refuse(reply, 409, "occurrence_unavailable", "this planned task cannot be downloaded offline", { retryable: false });
+        const pkgRefs = ((pkg.objectiveRefs ?? []) as Array<{ ref?: unknown }>)
+          .map((r) => (typeof r.ref === "string" ? r.ref : null))
+          .filter((r): r is string => r !== null);
+        if (occ.objectiveId || occ.graphSkillId) {
+          const matchesObjective =
+            (typeof occ.objectiveId === "string" && pkgRefs.includes(occ.objectiveId)) ||
+            (typeof occ.graphSkillId === "string" && pkgRefs.includes(occ.graphSkillId));
+          if (!matchesObjective) {
+            return refuse(reply, 409, "occurrence_package_mismatch", "this package does not teach the planned task objective", {
+              retryable: false,
+              objectiveId: occ.objectiveId ?? null,
+              graphSkillId: occ.graphSkillId ?? null,
+            });
+          }
+        }
+        if (occ.contentVersion && occ.contentVersion !== pkg.contentVersion) {
+          return refuse(reply, 409, "incompatible_content_version", "this package version does not match the planned task content version", {
+            retryable: false,
+            expectedContentVersion: occ.contentVersion,
+            packageContentVersion: pkg.contentVersion,
+          });
+        }
+      }
 
       const [live] = await db
         .select()
@@ -580,7 +715,15 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
           ),
         )
         .limit(1);
-      if (live) return replayOf(live);
+      if (live) {
+        if (taskOccurrenceId !== null && (live.taskOccurrenceId ?? null) !== taskOccurrenceId) {
+          return refuse(reply, 409, "live_grant_conflict", "an active download for this package on this device is bound to a different task", {
+            retryable: false,
+            existingGrantId: live.id,
+          });
+        }
+        return replayOf(live);
+      }
 
       const signer = manifestSigner();
       if (!signer) return refuse(reply, 503, "manifest_signing_unavailable", "downloads are temporarily unavailable", { retryable: true });
@@ -600,6 +743,7 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
         packageId: pkg.id,
         packageVersion: pkg.version,
         lessonSessionId: randomUUID(),
+        ...(taskOccurrenceId ? { taskOccurrenceId } : {}),
         contentVersion: pkg.contentVersion,
         status: "issued",
         issuedAt: now,
@@ -613,6 +757,26 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       let grant: any;
       try {
         grant = await db.transaction(async (tx: any) => {
+          let lockedOcc: any = null;
+          if (taskOccurrenceId) {
+            [lockedOcc] = await tx
+              .select()
+              .from(learnerPlanTaskOccurrences)
+              .where(
+                and(
+                  eq(learnerPlanTaskOccurrences.id, taskOccurrenceId),
+                  eq(learnerPlanTaskOccurrences.tenantId, scope.tenantId),
+                  eq(learnerPlanTaskOccurrences.learnerId, scope.learnerId),
+                ),
+              )
+              .for("update");
+            if (!lockedOcc) {
+              throw Object.assign(new Error("occurrence_not_found"), { statusCode: 404, code: "occurrence_not_found" });
+            }
+            if (lockedOcc.state === "completed") {
+              throw Object.assign(new Error("occurrence_already_settled"), { statusCode: 409, code: "occurrence_already_settled" });
+            }
+          }
           // The SERVER-SERVED session the offline work completes through:
           // keyed beats stay here; the device holds the redacted plan.
           await tx.insert(lessonSessions).values({
@@ -628,10 +792,29 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
             startedAt: now,
             sessionData: {
               stagePlan: pkg.serverStagePlan,
-              offlinePackage: { grantId: draft.id, packageId: pkg.id, packageKey: pkg.packageKey, version: pkg.version, contentVersion: pkg.contentVersion },
+              ...(taskOccurrenceId ? { taskOccurrenceId } : {}),
+              offlinePackage: {
+                grantId: draft.id,
+                packageId: pkg.id,
+                packageKey: pkg.packageKey,
+                version: pkg.version,
+                contentVersion: pkg.contentVersion,
+                platform: b.platform as string,
+                ...(taskOccurrenceId ? { taskOccurrenceId } : {}),
+              },
             },
           });
           const [row] = await tx.insert(offlinePackageGrants).values({ ...draft, manifestSignature: signature }).returning();
+          if (taskOccurrenceId && lockedOcc) {
+            await tx
+              .update(learnerPlanTaskOccurrences)
+              .set({
+                offlineGrantId: row.id,
+                contentVersion: lockedOcc.contentVersion ?? pkg.contentVersion,
+                updatedAt: now,
+              })
+              .where(eq(learnerPlanTaskOccurrences.id, taskOccurrenceId));
+          }
           await emitExperienceEvent(tx, {
             feature: "offline",
             event: "grant_issued",
@@ -644,7 +827,13 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
           });
           return row;
         });
-      } catch (err) {
+      } catch (err: any) {
+        if (err?.code === "occurrence_already_settled") {
+          return refuse(reply, 409, "occurrence_already_settled", "this planned task is already completed", { retryable: false });
+        }
+        if (err?.code === "occurrence_not_found") {
+          return refuse(reply, 404, "occurrence_not_found", "planned task occurrence not found", { retryable: false });
+        }
         if (isUniqueViolation(err)) {
           const [raced] = await db
             .select()
@@ -672,7 +861,7 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
         sessionId: grant.lessonSessionId,
         resourceType: "offline_grant",
         resourceId: grant.id,
-        details: { packageId: pkg.id, packageVersion: pkg.version, platform: b.platform, relationship: scope.relationship },
+        details: { packageId: pkg.id, packageVersion: pkg.version, platform: b.platform, relationship: scope.relationship, ...(taskOccurrenceId ? { taskOccurrenceId } : {}) },
       });
       return reply.code(201).send({
         replayed: false,
@@ -780,15 +969,62 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       return refuse(reply, 409, standing.status === "expired" ? "grant_expired" : "grant_revoked", "this download is no longer valid", { retryable: false, status: standing.status, reasons: standing.reasons });
     }
     const rows = await db.select().from(offlinePackageAssets).where(eq(offlinePackageAssets.packageId, grant.packageId));
+    const [sessionRow] = await db
+      .select({ sessionData: lessonSessions.sessionData })
+      .from(lessonSessions)
+      .where(eq(lessonSessions.id, grant.lessonSessionId))
+      .limit(1);
+    const grantPlatform =
+      typeof b.platform === "string"
+        ? b.platform
+        : (((sessionRow?.sessionData ?? {}) as { offlinePackage?: { platform?: string } }).offlinePackage?.platform ?? null);
     const readiness = evaluateDeviceReadiness({ manifestAssets: manifestAssets(rows), verified, freeBytes });
+    const missingPermissions: string[] = [];
+    if (grantPlatform === "web") {
+      missingPermissions.push("native_offline_storage");
+    }
+    if (b.permissionsGranted === false) {
+      missingPermissions.push("device_offline_storage");
+    }
+    if (b.permissions && typeof b.permissions === "object" && !Array.isArray(b.permissions)) {
+      const perms = b.permissions as Record<string, unknown>;
+      if (perms.storageGranted === false) missingPermissions.push("persistent_storage");
+      if (perms.offlineExecutionGranted === false) missingPermissions.push("offline_execution");
+      if (perms.audioPlaybackGranted === false && rows.some((r: any) => r.kind === "audio" && r.required)) {
+        missingPermissions.push("audio_playback");
+      }
+    }
     const now = new Date();
-    if (!readiness.ready) {
+    if (!readiness.ready || missingPermissions.length > 0) {
       await db
         .update(offlinePackageGrants)
-        .set({ assetVerification: { verifiedAt: now.toISOString(), ...readiness }, lastContactAt: now, updatedAt: now })
+        .set({
+          assetVerification: {
+            verifiedAt: now.toISOString(),
+            ...readiness,
+            ...(missingPermissions.length ? { missingPermissions } : {}),
+          },
+          lastContactAt: now,
+          updatedAt: now,
+        })
         .where(eq(offlinePackageGrants.id, grant.id));
-      // A package NEVER shows Ready until every declared requirement is satisfied.
-      return { ready: false, status: grant.status === "ready" ? "ready" : "issued", missing: readiness.missing, mismatched: readiness.mismatched, storage: readiness.storage, actions: ["resume_download"] };
+      const actions: string[] = [];
+      if (grantPlatform === "web") actions.push("use_online_session");
+      else {
+        if (!readiness.ready) actions.push("resume_download");
+        if (missingPermissions.length > 0) actions.push("grant_device_permissions");
+      }
+      // A package NEVER shows Ready until every declared asset AND permission requirement is satisfied.
+      return {
+        ready: false,
+        status: grant.status === "ready" ? "ready" : "issued",
+        missing: readiness.missing,
+        mismatched: readiness.mismatched,
+        ...(missingPermissions.length ? { missingPermissions } : {}),
+        ...(grantPlatform === "web" ? { platform: OFFLINE_PLATFORM_CAPABILITIES.web } : {}),
+        storage: readiness.storage,
+        actions,
+      };
     }
     if (grant.status === "ready") return { ready: true, status: "ready", replayed: true, missing: [], mismatched: [], storage: readiness.storage };
     await db.transaction(async (tx: any) => {
@@ -837,6 +1073,7 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
       return {
         contract: LEARNING_EXPERIENCE_CONTRACTS.offlineReconcile,
         grantId: grant.id,
+        taskOccurrenceId: grant.taskOccurrenceId ?? null,
         status: standing.status,
         usable: standing.usable,
         reasons: standing.reasons,
@@ -873,6 +1110,29 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
         deviceId: b.deviceId as string,
         ops: parsed.ops,
       });
+      if (
+        grant.taskOccurrenceId &&
+        standing.usable &&
+        accountAuthorized &&
+        results.some(
+          (r) =>
+            !r.replayed &&
+            r.disposition === "accepted" &&
+            (r.kind === "progress" || r.kind === "completion_ready"),
+        )
+      ) {
+        await db
+          .update(learnerPlanTaskOccurrences)
+          .set({ state: "pending-validation", offlineGrantId: grant.id, updatedAt: now })
+          .where(
+            and(
+              eq(learnerPlanTaskOccurrences.id, grant.taskOccurrenceId),
+              eq(learnerPlanTaskOccurrences.tenantId, grant.tenantId),
+              eq(learnerPlanTaskOccurrences.learnerId, grant.learnerId),
+              inArray(learnerPlanTaskOccurrences.state, ["ready", "in-progress"]),
+            ),
+          );
+      }
       const counts = tallyDispositions(results);
       if (newOpIds.length) {
         await emitExperienceEvent(db, {
@@ -894,12 +1154,13 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
           sessionId: grant.lessonSessionId,
           resourceType: "offline_grant",
           resourceId: grant.id,
-          details: { newOps: newOpIds.length, counts, status: standing.status },
+          details: { newOps: newOpIds.length, counts, status: standing.status, ...(grant.taskOccurrenceId ? { taskOccurrenceId: grant.taskOccurrenceId } : {}) },
         });
       }
       return {
         contract: LEARNING_EXPERIENCE_CONTRACTS.offlineReconcile,
         grantId: grant.id,
+        taskOccurrenceId: grant.taskOccurrenceId ?? null,
         status: standing.status,
         usable: standing.usable,
         reasons: standing.reasons,

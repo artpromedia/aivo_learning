@@ -92,4 +92,68 @@ describe("approved scoped cache hydration", () => {
     expect(hydrated?.civilDayEndsAt).toBeNull();
     expect(hydrated?.availability).toBe("cached");
   });
+
+  it("gates graded task launches on Discovery readiness and cancels in-flight sync on learner switch", async () => {
+    const {
+      FIXTURE_DISCOVERY_HOLD_AWAITING_ADULT,
+      FIXTURE_DISCOVERY_PAUSED_RESUMABLE,
+      FIXTURE_RECEIPT_DELAYED_PENDING,
+      FIXTURE_TWO_SAME_TUTOR_TASKS,
+    } = await import("@aivo/tutor-surface-protocol");
+    const { canLaunchTodayTask, todayTargetHrefV2 } = await import("../learner/today.js");
+    const { ceremonyFromCompletion, extractGovernedEvidenceOutcome } = await import("../learner/recognition.js");
+
+    // Discovery hold cannot launch; Discovery paused_resumable launches with sessionId
+    expect(
+      canLaunchTodayTask(
+        FIXTURE_DISCOVERY_HOLD_AWAITING_ADULT.primary!,
+        FIXTURE_DISCOVERY_HOLD_AWAITING_ADULT.discovery,
+      ),
+    ).toBe(false);
+    expect(
+      canLaunchTodayTask(
+        FIXTURE_DISCOVERY_PAUSED_RESUMABLE.primary!,
+        FIXTURE_DISCOVERY_PAUSED_RESUMABLE.discovery,
+      ),
+    ).toBe(true);
+    expect(todayTargetHrefV2(FIXTURE_DISCOVERY_PAUSED_RESUMABLE.primary!.target)).toBe(
+      "/learner/baseline?sessionId=disc-sess-001",
+    );
+
+    // Graded lesson cannot launch while Discovery is awaiting_adult or paused_resumable
+    expect(
+      canLaunchTodayTask(lesson, FIXTURE_DISCOVERY_HOLD_AWAITING_ADULT.discovery),
+    ).toBe(false);
+    expect(
+      canLaunchTodayTask(lesson, FIXTURE_DISCOVERY_PAUSED_RESUMABLE.discovery),
+    ).toBe(false);
+    expect(
+      canLaunchTodayTask(
+        FIXTURE_TWO_SAME_TUTOR_TASKS.primary!,
+        FIXTURE_TWO_SAME_TUTOR_TASKS.discovery,
+      ),
+    ).toBe(true);
+
+    // Account switch cancels in-flight sync and unlocks launcher for the next learner
+    const navigate = vi.fn();
+    const record = vi.fn(() => Promise.reject(new Error("transient")));
+    const launch = createTodayLaunch({ scope, commandId: () => "fallback", navigate, record });
+    const cmdId = launch.activate(FIXTURE_TWO_SAME_TUTOR_TASKS.primary!, FIXTURE_TWO_SAME_TUTOR_TASKS);
+    expect(typeof cmdId).toBe("string");
+    launch.cancel();
+    await launch.retrySync();
+    expect(record).toHaveBeenCalledTimes(1);
+
+    // Ceremony accepts v2 recognition projection seamlessly
+    const delayed = ceremonyFromCompletion({
+      sessionId: "sess-delayed-01",
+      learnerRecognition: FIXTURE_RECEIPT_DELAYED_PENDING,
+    });
+    expect(delayed.kind).toBe("received");
+    expect(extractGovernedEvidenceOutcome({
+      sessionId: "sess-delayed-01",
+      learnerRecognition: FIXTURE_RECEIPT_DELAYED_PENDING,
+    })).toBe("pending_evidence");
+  });
 });
+

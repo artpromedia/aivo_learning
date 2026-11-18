@@ -7,6 +7,8 @@ import {
   learnerProjects,
   learnerProjectMilestones,
 } from "@aivo/db";
+import { TUTOR_SKU_TO_KEY, isTutorSku } from "@aivo/billing-entitlements";
+import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
 
 /**
  * E2 project work: each ACTIVE project contributes at most its next open
@@ -45,6 +47,24 @@ async function readProjectWork(db: any, learnerId: string, tenantId: string) {
   return { items, truncated: active.length > 50 };
 }
 
+function resolveSessionTutorSlug(s: any): string | null {
+  const shellSlug = s?.sessionData?.lessonShell?.tutorSlug;
+  if (typeof shellSlug === "string" && shellSlug.trim()) return shellSlug.trim();
+  const rawSku = s?.tutorSku;
+  if (typeof rawSku === "string" && isTutorSku(rawSku)) return TUTOR_SKU_TO_KEY[rawSku];
+  return null;
+}
+
+function resolveSessionObjectiveId(s: any): string | null {
+  const data = s?.sessionData ?? {};
+  const candidate =
+    data?.lessonShell?.lesson?.objectiveId ??
+    data?.lessonShell?.lesson?.skillCode ??
+    data?.objectiveId ??
+    null;
+  return typeof candidate === "string" && candidate.trim() ? candidate.trim() : null;
+}
+
 /** Read model only. Assignment versions/deadlines remain with learning-svc. */
 export async function readLearnerDayContext(
   db: any,
@@ -53,6 +73,7 @@ export async function readLearnerDayContext(
   now = new Date(),
 ) {
   const calendar = await resolveLearnerCalendar(db, learnerId);
+  const window48hAgo = new Date(now.getTime() - 48 * 3_600_000);
   const assignments = await db
     .select()
     .from(teacherLessonAssignments)
@@ -66,6 +87,33 @@ export async function readLearnerDayContext(
     )
     .orderBy(desc(teacherLessonAssignments.updatedAt))
     .limit(101);
+  const completedLedger = await db
+    .select({
+      assignmentId: assignmentCompletionLedger.assignmentId,
+      version: assignmentCompletionLedger.assignmentVersion,
+      sessionId: assignmentCompletionLedger.sessionId,
+      completedAt: assignmentCompletionLedger.completedAt,
+      title: teacherLessonAssignments.title,
+      subject: teacherLessonAssignments.subject,
+    })
+    .from(assignmentCompletionLedger)
+    .innerJoin(
+      teacherLessonAssignments,
+      and(
+        eq(teacherLessonAssignments.id, assignmentCompletionLedger.assignmentId),
+        eq(teacherLessonAssignments.tenantId, tenantId),
+      ),
+    )
+    .where(
+      and(
+        eq(assignmentCompletionLedger.tenantId, tenantId),
+        eq(assignmentCompletionLedger.learnerId, learnerId),
+        gte(assignmentCompletionLedger.completedAt, window48hAgo),
+        sql`${assignmentCompletionLedger.total} > 0 AND ${assignmentCompletionLedger.answered} >= ${assignmentCompletionLedger.total}`,
+      ),
+    )
+    .orderBy(desc(assignmentCompletionLedger.completedAt))
+    .limit(100);
   const completed = await db
     .select()
     .from(lessonSessions)
@@ -73,10 +121,7 @@ export async function readLearnerDayContext(
       and(
         eq(lessonSessions.tenantId, tenantId),
         eq(lessonSessions.learnerId, learnerId),
-        gte(
-          lessonSessions.completedAt,
-          new Date(now.getTime() - 48 * 3_600_000),
-        ),
+        gte(lessonSessions.completedAt, window48hAgo),
       ),
     )
     .orderBy(desc(lessonSessions.completedAt))
@@ -104,6 +149,16 @@ export async function readLearnerDayContext(
       // Completing related practice never erases this school's obligation.
       required: true,
     })),
+    completedAssignments: completedLedger.map((entry: any) => ({
+      id: `assignment:${entry.assignmentId}:${entry.version}`,
+      assignmentId: entry.assignmentId,
+      version: entry.version,
+      title: entry.title,
+      subject: entry.subject,
+      sessionId: entry.sessionId,
+      completionId: entry.sessionId ? deriveCompletionId(tenantId, learnerId, String(entry.sessionId)) : null,
+      completedAt: entry.completedAt?.toISOString() ?? now.toISOString(),
+    })),
     // Additive (E2): learner project milestones, read model only.
     projectWork: projectWork.items,
     completed: completed
@@ -115,6 +170,17 @@ export async function readLearnerDayContext(
           Number.isFinite(s.durationSeconds) && s.durationSeconds > 0
             ? s.durationSeconds / 60
             : null,
+        taskOccurrenceId: s.taskOccurrenceId ?? s.sessionData?.taskOccurrenceId ?? null,
+        assignmentId: s.assignmentId ?? s.sessionData?.assignmentId ?? null,
+        assignmentVersion:
+          typeof s.assignmentVersion === "number"
+            ? s.assignmentVersion
+            : typeof s.sessionData?.assignmentVersion === "number"
+              ? s.sessionData.assignmentVersion
+              : null,
+        tutorSlug: resolveSessionTutorSlug(s),
+        objectiveId: resolveSessionObjectiveId(s),
+        completionId: s.id ? deriveCompletionId(tenantId, learnerId, String(s.id)) : null,
       })),
   };
 }

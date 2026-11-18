@@ -39,7 +39,8 @@ export type EngagementAuditEventType =
   // Reads (no content in the row): a non-self SEL check-in read, and a
   // district/sponsor admin drilldown onto one learner.
   | "engagement.sel.read"
-  | "ENGAGEMENT_SUPPORT_ACCESS_READ";
+  | "ENGAGEMENT_SUPPORT_ACCESS_READ"
+  | "RECOGNITION_RETRACTED";
 
 export interface EmitEngagementAuditInput {
   db: any;

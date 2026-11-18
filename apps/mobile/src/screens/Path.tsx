@@ -2,7 +2,6 @@ import * as React from "react";
 import { View, Text, ScrollView, StyleSheet } from "react-native";
 import { getTutorShell } from "@aivo/lesson-shell/client";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
-import { Icon } from "@mobile/icons";
 import { api } from "@mobile/shared";
 import type { TutorLevel } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
@@ -14,7 +13,7 @@ import { UnitNotice, UnitTitle } from "@mobile/components/mobile-learner-auth-b"
 
 /**
  * FX02 Path screen (web /learner/path/[tutorId] parity): the band trail for
- * one tutor from BX04 levels: mastered / current / next. An unavailable read
+ * one tutor from BX04 levels: earlier / current / next. An unavailable read
  * says so; an unknown level renders the empty state, never a guessed node.
  */
 export function Path() {
@@ -41,8 +40,7 @@ export function Path() {
             {nodes.map((n, i) => (
               <View key={n.band} style={s.stepRow}>
                 <View style={s.rail}>
-                  <View style={[s.dot, n.state === "mastered" && s.dotDone, n.state === "current" && s.dotCurrent]}>
-                    {n.state === "mastered" ? <Icon name="check" size={16} color={C.white} /> : null}
+                  <View style={[s.dot, n.state === "earlier" && s.dotDone, n.state === "current" && s.dotCurrent]}>
                   </View>
                   {i < nodes.length - 1 ? <View style={s.line} /> : null}
                 </View>

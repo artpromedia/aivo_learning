@@ -3,12 +3,12 @@
  *
  * POST   /api/learning/scratch-pad/sessions                     create (learner scope)
  * GET    /api/learning/scratch-pad/sessions/:sessionId          load (adult reads ledgered)
- * PATCH  /api/learning/scratch-pad/sessions/:sessionId          status transitions
- * POST   /api/learning/scratch-pad/sessions/:sessionId/strokes  autosave delta (idempotent)
+ * PATCH  /api/learning/scratch-pad/sessions/:sessionId          status transitions (incl. re-open)
+ * POST   /api/learning/scratch-pad/sessions/:sessionId/strokes  autosave delta (idempotent + seq-conflict safe)
  * POST   /api/learning/scratch-pad/sessions/:sessionId/autosave alias of /strokes
- * POST   /api/learning/scratch-pad/sessions/:sessionId/submit   finalize + artifact + preview
- * POST   /api/learning/scratch-pad/sessions/:sessionId/recognize confidence-aware recognition
- * POST   /api/learning/scratch-pad/sessions/:sessionId/confirm  learner/adult confirmation
+ * POST   /api/learning/scratch-pad/sessions/:sessionId/submit   finalize + revisioned artifact + preview
+ * POST   /api/learning/scratch-pad/sessions/:sessionId/recognize confidence-aware recognition + recourse
+ * POST   /api/learning/scratch-pad/sessions/:sessionId/confirm  learner/adult confirmation + recourse + receipt
  * GET    /api/learning/scratch-pad/sessions/:sessionId/preview  authenticated artifact stream
  * POST   /api/learning/scratch-pad/sessions/:sessionId/feedback adult/tutor feedback
  * POST   /api/learning/scratch-pad/sessions/:sessionId/export   svg/json export
@@ -17,31 +17,38 @@
  * GET    /api/learning/scratch-pad/lessons/:lessonId            sessions for a lesson
  *
  * Guarantees: relationship-aware learner scope on every route; idempotent
- * autosave/submit; artifacts served only through authenticated streaming
- * (no public URLs); adult access ledgered in scratch_pad_review_events AND
- * the hash-chained audit trail; recognition can never mark a learner wrong
- * on low confidence; analytics payloads carry counts only.
+ * transactional autosave/submit; artifacts served only through authenticated
+ * streaming (no public URLs); adult access ledgered in scratch_pad_review_events
+ * AND the hash-chained audit trail; recognition can never mark a learner wrong
+ * on low confidence or unavailable provider; server-held item policy protects
+ * answer keys; analytics payloads carry counts only.
  */
 import { FastifyInstance, FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
 import {
   SCRATCH_PAD_MODES,
+  SCRATCH_PAD_RECOURSE_OPTIONS,
   SCRATCH_PAD_TEMPLATES,
   buildRecognitionResult,
   decideRecognitionOutcome,
   describeSnapshot,
   computeStrokeStats,
+  effectiveInkStrokes,
   gradeBandToAgeTier,
+  normalizeStrokes,
   resolveAdaptation,
   sanitizeAnalyticsPayload,
   validateStrokes,
   renderPreviewSvg,
+  type ScratchPadAttemptReceipt,
   type ScratchPadAutosavePayload,
   type ScratchPadCanvasSnapshot,
   type ScratchPadLearnerProfile,
   type ScratchPadMode,
   type ScratchPadRecognitionPolicy,
   type ScratchPadRecognitionType,
+  type ScratchPadRecourseMode,
+  type ScratchPadScoringConstruct,
   type ScratchPadTemplate,
 } from "@aivo/scratch-pad";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
@@ -57,6 +64,12 @@ import {
   putScratchPadObject,
 } from "../lib/scratch-pad-storage.js";
 import { recognizeSnapshot } from "../services/scratch-pad-recognizer.js";
+import {
+  extractInterpretedValue,
+  issueScratchPadReceipt,
+  projectRecognitionForReview,
+  resolveScratchPadItemPolicy,
+} from "../services/scratch-pad-policy.js";
 import { emitScratchPadMasteryObservation } from "../lib/scratch-pad-mastery.js";
 import {
   DrizzleScratchPadStore,
@@ -67,11 +80,6 @@ const MAX_HISTORY_LIMIT = 50;
 const PREVIEW_WIDTH = 640;
 const PREVIEW_HEIGHT = 400;
 
-/**
- * Autosave rate limit: per-session sliding window (writes are cheap but a
- * runaway client must not be able to flood the ledger). 60 saves/min is far
- * above the 4s autosave cadence.
- */
 const AUTOSAVE_WINDOW_MS = 60_000;
 const AUTOSAVE_MAX_PER_WINDOW = 60;
 const autosaveWindows = new Map<string, number[]>();
@@ -87,7 +95,6 @@ function autosaveAllowed(sessionId: string): boolean {
   }
   window.push(now);
   autosaveWindows.set(sessionId, window);
-  // Bound the map so long-lived processes don't grow without limit.
   if (autosaveWindows.size > 10_000) {
     const oldest = autosaveWindows.keys().next().value;
     if (oldest) autosaveWindows.delete(oldest);
@@ -110,6 +117,7 @@ interface CreateSessionBody {
   targetStandard?: string;
   expectedEvidence?: string[];
   recognitionPolicy?: string;
+  scoringConstruct?: ScratchPadScoringConstruct;
   supportLevel?: string;
   profileVersion?: number;
   accessPlanVersion?: string;
@@ -117,17 +125,36 @@ interface CreateSessionBody {
   profile?: Partial<ScratchPadLearnerProfile>;
 }
 
-/** Boolean correctness from a recognition result, when deterministically known. */
+const ALLOWED_RECOURSE_MODES = new Set<ScratchPadRecourseMode>([
+  "confirm_interpreted",
+  "correct_text",
+  "typed_fallback",
+  "switch_fallback",
+  "rewrite_ink",
+]);
+
 function correctnessFrom(result: Record<string, unknown>): boolean | null {
   if (typeof result.match === "boolean") return result.match;
   if (typeof result.correctness === "boolean") return result.correctness;
   return null;
 }
 
+function normalizeAnswerToken(v: string): string {
+  return v.normalize("NFKC").replace(/[−–]/g, "-").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function evaluateAgainstExpected(
+  value: string | null,
+  expectedList: string[],
+): boolean | null {
+  if (!value || expectedList.length === 0) return null;
+  const target = normalizeAnswerToken(value);
+  return expectedList.some((e) => normalizeAnswerToken(e) === target);
+}
+
 function sanitizeText(value: unknown, maxLength: number): string {
   if (typeof value !== "string") return "";
   const text = value.slice(0, maxLength);
-  // Reject markup rather than trying to strip it (protocol rule: plain text).
   if (/<\s*[a-z!/]/i.test(text)) return "";
   return text;
 }
@@ -141,8 +168,6 @@ async function loadSessionWithAccess(
 ): Promise<{ session: any; access: ScratchPadAccess } | null> {
   const session = await store.getSession(sessionId);
   if (!session) {
-    // Authenticate before distinguishing not-found so session ids can't be
-    // enumerated anonymously.
     const access = await requireScratchPadAccess(db, request, reply, "__none__");
     if (access) reply.code(404).send({ error: "session_not_found" });
     return null;
@@ -172,7 +197,6 @@ export function registerScratchPadRoutes(
       tenantId: session.tenantId,
       learnerId: session.learnerId,
       sessionId: session.id,
-      // Analytics/audit detail payloads carry counts + ids only.
       details: sanitizeAnalyticsPayload(details as Record<string, unknown>),
     });
   };
@@ -203,13 +227,18 @@ export function registerScratchPadRoutes(
       return reply.code(400).send({ error: "invalid_recognition_policy" });
     }
 
-    // Adaptation resolves from the learner profile ONLY — plan tier is
-    // deliberately not an input (equal personalization on every plan).
     const profile: ScratchPadLearnerProfile = {
       ageTier: gradeBandToAgeTier(body.gradeBand),
       ...(body.profile ?? {}),
     };
     const adaptation = resolveAdaptation(profile, mode, SCRATCH_PAD_TEMPLATES[template]);
+    const adaptationWithConstruct: Record<string, unknown> = {
+      ...(adaptation as unknown as Record<string, unknown>),
+      ...(body.scoringConstruct === "academic_equivalent" ||
+      body.scoringConstruct === "handwriting_strokes_required"
+        ? { scoringConstruct: body.scoringConstruct }
+        : {}),
+    };
 
     const sessionId = randomUUID();
     const pageId = randomUUID();
@@ -233,10 +262,10 @@ export function registerScratchPadRoutes(
       targetStandard: sanitizeText(body.targetStandard, 128),
       profileVersion: Number.isFinite(body.profileVersion) ? Number(body.profileVersion) : 0,
       accessPlanVersion: sanitizeText(body.accessPlanVersion, 64),
-      adaptation: adaptation as unknown as Record<string, unknown>,
+      adaptation: adaptationWithConstruct,
       pageId,
       activityLink:
-        body.lessonId || body.beatId || body.surfaceId
+        body.lessonId || body.lessonSessionId || body.beatId || body.surfaceId
           ? {
               id: randomUUID(),
               lessonSessionId: sanitizeText(body.lessonSessionId, 128),
@@ -267,7 +296,7 @@ export function registerScratchPadRoutes(
   });
 
   /* ---------------------------------------------------------------- */
-  /* Load session (adult reads are ledgered)                           */
+  /* Load session (adult reads are ledgered; answer keys protected)    */
   /* ---------------------------------------------------------------- */
   app.get("/api/learning/scratch-pad/sessions/:sessionId", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -303,19 +332,11 @@ export function registerScratchPadRoutes(
       session,
       pages,
       feedback,
-      recognition: recognition.map((r: any) => ({
-        id: r.id,
-        recognitionType: r.recognitionType,
-        confidence: r.confidence,
-        confidenceBand: r.confidenceBand,
-        requiresHumanReview: r.requiresHumanReview,
-        learnerConfirmed: r.learnerConfirmed,
-        adultConfirmed: r.adultConfirmed,
-        createdAt: r.createdAt,
-      })),
+      recognition: recognition.map((r: any) => projectRecognitionForReview(r)),
       artifact: artifact
         ? {
             id: artifact.id,
+            artifactRevision: artifact.artifactRevision ?? 1,
             mimeType: artifact.mimeType,
             width: artifact.width,
             height: artifact.height,
@@ -328,7 +349,7 @@ export function registerScratchPadRoutes(
   });
 
   /* ---------------------------------------------------------------- */
-  /* Patch (status transitions)                                        */
+  /* Patch (status transitions, including submitted -> active re-open) */
   /* ---------------------------------------------------------------- */
   app.patch("/api/learning/scratch-pad/sessions/:sessionId", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -342,7 +363,7 @@ export function registerScratchPadRoutes(
       const allowed: Record<string, string[]> = {
         active: ["abandoned", "draft"],
         draft: ["active", "abandoned"],
-        submitted: ["reviewed"],
+        submitted: ["reviewed", "active"],
         abandoned: ["active"],
         reviewed: [],
       };
@@ -350,6 +371,9 @@ export function registerScratchPadRoutes(
         return reply.code(409).send({ error: "invalid_status_transition" });
       }
       patch.status = body.status;
+      if (session.status === "submitted" && body.status === "active") {
+        patch.submittedAt = null;
+      }
     }
     if (body.prompt != null) patch.prompt = sanitizeText(body.prompt, 2000);
     if (Object.keys(patch).length === 0) {
@@ -365,7 +389,7 @@ export function registerScratchPadRoutes(
   });
 
   /* ---------------------------------------------------------------- */
-  /* Autosave (idempotent delta apply)                                 */
+  /* Autosave (idempotent + seq-conflict safe transactional apply)     */
   /* ---------------------------------------------------------------- */
   const handleAutosave = async (request: FastifyRequest, reply: any) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -386,11 +410,16 @@ export function registerScratchPadRoutes(
     if (!Number.isInteger(payload.seq) || payload.seq < 1) {
       return reply.code(400).send({ error: "invalid_seq" });
     }
-    const strokes = Array.isArray(payload.strokes) ? payload.strokes : [];
+    const rawStrokes = Array.isArray(payload.strokes) ? payload.strokes : [];
+    const strokes = normalizeStrokes(rawStrokes);
     const strokeIssues = validateStrokes(strokes);
     if (strokeIssues.length > 0) {
       return reply.code(422).send({ error: "invalid_strokes", issues: strokeIssues.slice(0, 5) });
     }
+
+    const simulateMidWriteFailure =
+      process.env.AIVO_ALLOW_TEST_FAULT_INJECTION === "1" &&
+      request.headers["x-aivo-test-fault"] === "autosave_mid_write";
 
     try {
       const result = await store.applyAutosave(
@@ -407,10 +436,9 @@ export function registerScratchPadRoutes(
             : [],
         },
         randomUUID(),
+        simulateMidWriteFailure ? { simulateMidWriteFailure: true } : undefined,
       );
       if (result.applied && !result.duplicate) {
-        // Audit only applied (non-duplicate) deltas; replays stay silent so
-        // the hash chain records each canvas change exactly once.
         await audit(request, "SCRATCH_PAD_AUTOSAVED", session, {
           seq: payload.seq,
           strokeCount: result.strokeCount,
@@ -426,8 +454,15 @@ export function registerScratchPadRoutes(
         savedAt: new Date().toISOString(),
       };
     } catch (error) {
-      if ((error as Error).message === "page_not_found") {
+      const msg = (error as Error).message;
+      if (msg === "page_not_found") {
         return reply.code(404).send({ error: "page_not_found" });
+      }
+      if (msg === "autosave_seq_conflict") {
+        return reply.code(409).send({ error: "autosave_seq_conflict" });
+      }
+      if (msg === "simulated_autosave_crash") {
+        return reply.code(503).send({ error: "autosave_interrupted", retryable: true });
       }
       throw error;
     }
@@ -436,7 +471,7 @@ export function registerScratchPadRoutes(
   app.post("/api/learning/scratch-pad/sessions/:sessionId/autosave", handleAutosave);
 
   /* ---------------------------------------------------------------- */
-  /* Submit — merge pages, persist artifact + preview, run recognition */
+  /* Submit — merge pages, persist revisioned artifact + preview       */
   /* ---------------------------------------------------------------- */
   app.post("/api/learning/scratch-pad/sessions/:sessionId/submit", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
@@ -444,35 +479,51 @@ export function registerScratchPadRoutes(
     if (!loaded) return;
     const { session } = loaded;
 
-    // Idempotent: a re-submit returns the existing artifact untouched.
     if (session.status === "submitted" || session.status === "reviewed") {
       const artifact = await store.latestArtifact(sessionId);
-      return { submitted: true, duplicate: true, artifactId: artifact?.id ?? null };
+      return {
+        submitted: true,
+        duplicate: true,
+        artifactId: artifact?.id ?? null,
+        artifactRevision: artifact?.artifactRevision ?? 1,
+      };
     }
 
-    const pages = await store.getPages(sessionId);
-    const snapshot: ScratchPadCanvasSnapshot = {
+    const [pages, links, priorArtifact] = await Promise.all([
+      store.getPages(sessionId),
+      store.getActivityLinks(sessionId),
+      store.latestArtifact(sessionId),
+    ]);
+    const artifactRevision = (priorArtifact?.artifactRevision ?? 0) + 1;
+    const rawSnapshot: ScratchPadCanvasSnapshot = {
       strokes: pages.flatMap((p: any) => (p.strokesJson as any[]) ?? []),
       objects: pages.flatMap((p: any) => (p.objectsJson as any[]) ?? []),
     };
-    const stats = computeStrokeStats(snapshot.strokes);
+    const renderSnapshot: ScratchPadCanvasSnapshot = {
+      strokes: effectiveInkStrokes(rawSnapshot.strokes),
+      objects: rawSnapshot.objects,
+    };
+    const stats = computeStrokeStats(rawSnapshot.strokes);
+    const activeInkCount = renderSnapshot.strokes.length;
     const templateDef = SCRATCH_PAD_TEMPLATES[session.template as ScratchPadTemplate];
 
-    // Vector artifact (source of truth) + SVG preview (fast review).
+    const vectorSuffix = artifactRevision === 1 ? "vector-v1.json" : `vector-r${artifactRevision}.json`;
+    const previewSuffix = artifactRevision === 1 ? "preview.svg" : `preview-r${artifactRevision}.svg`;
     const vectorKey = buildArtifactKey(
       session.tenantId,
       session.learnerId,
       sessionId,
-      "vector-v1.json",
+      vectorSuffix,
     );
     const previewKey = buildArtifactKey(
       session.tenantId,
       session.learnerId,
       sessionId,
-      "preview.svg",
+      previewSuffix,
     );
     const vectorBody = JSON.stringify({
       version: 1,
+      artifactRevision,
       sessionId,
       mode: session.mode,
       template: session.template,
@@ -482,7 +533,7 @@ export function registerScratchPadRoutes(
         objects: p.objectsJson,
       })),
     });
-    const preview = renderPreviewSvg(snapshot, {
+    const preview = renderPreviewSvg(renderSnapshot, {
       width: PREVIEW_WIDTH,
       height: PREVIEW_HEIGHT,
       background: templateDef?.background ?? "plain",
@@ -496,13 +547,14 @@ export function registerScratchPadRoutes(
       id: artifactId,
       sessionId,
       tenantId: session.tenantId,
+      artifactRevision,
       storageKey: vectorKey,
       previewStorageKey: previewKey,
       mimeType: "application/json",
       width: PREVIEW_WIDTH,
       height: PREVIEW_HEIGHT,
       durationMs: stats.durationMs,
-      strokeCount: stats.strokeCount,
+      strokeCount: activeInkCount,
       pageCount: pages.length,
       byteSize: stored.byteSize,
     });
@@ -512,16 +564,20 @@ export function registerScratchPadRoutes(
       pageCount: pages.length,
     });
 
-    // Recognition per session policy — never blocks submission, never marks
-    // wrong on low confidence.
     let recognitionSummary: Record<string, unknown> | null = null;
+    let issuedReceipt: ScratchPadAttemptReceipt | null = null;
     const policy = session.recognitionPolicy as ScratchPadRecognitionPolicy;
     const modeDef = SCRATCH_PAD_MODES[session.mode as ScratchPadMode];
     if (policy !== "none" && modeDef?.recognitionEnabled && modeDef.recognitionTypes[0]) {
+      const policyInfo = await resolveScratchPadItemPolicy(db, session, links);
       const recognitionType = modeDef.recognitionTypes[0];
       const output = await recognizeSnapshot({
         recognitionType,
-        snapshot,
+        snapshot: rawSnapshot,
+        expected:
+          policyInfo.boundToLessonStep && policyInfo.serverExpectedAnswers.length > 0
+            ? policyInfo.serverExpectedAnswers
+            : undefined,
         learnerId: session.learnerId,
         subjectId: session.subjectId,
         prompt: session.prompt,
@@ -534,12 +590,40 @@ export function registerScratchPadRoutes(
         policy,
       });
       const decision = decideRecognitionOutcome(policy, output.confidence);
+      const recognitionId = randomUUID();
+      const interpretedValue = extractInterpretedValue(output.result);
+      if (decision.usableForScoring && result.band === "recognized") {
+        issuedReceipt = issueScratchPadReceipt({
+          tenantId: session.tenantId,
+          learnerId: session.learnerId,
+          scratchPadSessionId: sessionId,
+          recognitionId,
+          artifactId,
+          artifactRevision,
+          lessonSessionId: policyInfo.lessonSessionId,
+          lessonStepId: policyInfo.lessonStepId,
+          scoringConstruct: policyInfo.scoringConstruct,
+          resolutionMode: "recognized",
+          resolvedAnswer: interpretedValue,
+        });
+      }
+      const submitResultJson: Record<string, unknown> = { ...output.result };
+      if (policyInfo.boundToLessonStep) {
+        delete submitResultJson.expected;
+      }
       await store.insertRecognition({
-        id: randomUUID(),
+        id: recognitionId,
         sessionId,
         tenantId: session.tenantId,
+        artifactId,
+        artifactRevision,
+        lessonSessionId: policyInfo.lessonSessionId,
+        lessonStepId: policyInfo.lessonStepId,
+        scoringConstruct: policyInfo.scoringConstruct,
+        resolutionMode: issuedReceipt ? "recognized" : null,
+        receiptDigest: issuedReceipt?.receiptDigest ?? null,
         recognitionType,
-        resultJson: output.result,
+        resultJson: submitResultJson,
         confidence: result.confidence,
         confidenceBand: result.band,
         modelVersion: output.modelVersion,
@@ -547,10 +631,17 @@ export function registerScratchPadRoutes(
         requiresHumanReview: result.requiresHumanReview,
       });
       recognitionSummary = {
+        recognitionId,
         recognitionType,
         confidenceBand: result.band,
         requiresHumanReview: result.requiresHumanReview,
         nextStep: decision.nextStep,
+        scoringConstruct: policyInfo.scoringConstruct,
+        interpretedValue,
+        providerUnavailable: Boolean(output.providerUnavailable),
+        ...(result.band !== "recognized"
+          ? { recourseOptions: [...SCRATCH_PAD_RECOURSE_OPTIONS] }
+          : {}),
       };
       await audit(request, "SCRATCH_PAD_RECOGNITION_RUN", session, {
         sessionId,
@@ -562,8 +653,8 @@ export function registerScratchPadRoutes(
 
     await audit(request, "SCRATCH_PAD_SUBMITTED", session, {
       sessionId,
-      strokeCount: stats.strokeCount,
-      objectCount: snapshot.objects.length,
+      strokeCount: activeInkCount,
+      objectCount: rawSnapshot.objects.length,
       durationMs: stats.durationMs,
       mode: session.mode,
       template: session.template,
@@ -573,11 +664,13 @@ export function registerScratchPadRoutes(
       submitted: true,
       duplicate: false,
       artifactId,
-      strokeCount: stats.strokeCount,
-      objectCount: snapshot.objects.length,
+      artifactRevision,
+      strokeCount: activeInkCount,
+      objectCount: rawSnapshot.objects.length,
       durationMs: stats.durationMs,
-      description: describeSnapshot(snapshot),
+      description: describeSnapshot(renderSnapshot),
       recognition: recognitionSummary,
+      ...(issuedReceipt ? { receipt: issuedReceipt } : {}),
     };
   });
 
@@ -586,7 +679,11 @@ export function registerScratchPadRoutes(
   /* ---------------------------------------------------------------- */
   app.post("/api/learning/scratch-pad/sessions/:sessionId/recognize", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
-    const body = (request.body ?? {}) as { recognitionType?: string; expected?: string | string[] };
+    const body = (request.body ?? {}) as {
+      recognitionType?: string;
+      expected?: string | string[];
+      operationId?: string;
+    };
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
     const { session } = loaded;
@@ -602,15 +699,57 @@ export function registerScratchPadRoutes(
       return reply.code(400).send({ error: "recognition_type_not_supported_by_mode" });
     }
 
-    const pages = await store.getPages(sessionId);
+    const opId = sanitizeText(body.operationId, 128) || null;
+    if (opId) {
+      const existingOp = await store.findRecognitionByOperation(sessionId, opId);
+      if (existingOp) {
+        if (existingOp.recognitionType !== recognitionType) {
+          return reply.code(409).send({ error: "operation_conflict" });
+        }
+        const decision = decideRecognitionOutcome(policy, existingOp.confidence);
+        const rawRes = (existingOp.resultJson ?? {}) as Record<string, unknown>;
+        return {
+          recognitionId: existingOp.id,
+          duplicate: true,
+          recognitionType: existingOp.recognitionType,
+          confidence: existingOp.confidence,
+          confidenceBand: existingOp.confidenceBand,
+          requiresHumanReview: existingOp.requiresHumanReview,
+          scoringConstruct: existingOp.scoringConstruct ?? null,
+          interpretedValue: extractInterpretedValue(rawRes),
+          decision,
+          result: rawRes,
+          ...(existingOp.confidenceBand !== "recognized"
+            ? {
+                draftRetained: true,
+                recourseOptions: [...SCRATCH_PAD_RECOURSE_OPTIONS],
+              }
+            : {}),
+        };
+      }
+    }
+
+    const [pages, links, latestArtifact] = await Promise.all([
+      store.getPages(sessionId),
+      store.getActivityLinks(sessionId),
+      store.latestArtifact(sessionId),
+    ]);
+    const policyInfo = await resolveScratchPadItemPolicy(db, session, links);
     const snapshot: ScratchPadCanvasSnapshot = {
       strokes: pages.flatMap((p: any) => (p.strokesJson as any[]) ?? []),
       objects: pages.flatMap((p: any) => (p.objectsJson as any[]) ?? []),
     };
+
+    // G7: Server-authoritative item policy — never let a client override a
+    // bound lesson step's expected answer key.
+    const authoritativeExpected = policyInfo.boundToLessonStep
+      ? policyInfo.serverExpectedAnswers
+      : body.expected;
+
     const output = await recognizeSnapshot({
       recognitionType,
       snapshot,
-      expected: body.expected,
+      expected: authoritativeExpected,
       learnerId: session.learnerId,
       subjectId: session.subjectId,
       prompt: session.prompt,
@@ -624,12 +763,51 @@ export function registerScratchPadRoutes(
     });
     const decision = decideRecognitionOutcome(policy, output.confidence);
     const recognitionId = randomUUID();
+    const artifactRevision = latestArtifact?.artifactRevision ?? 1;
+    const interpretedValue = extractInterpretedValue(output.result);
+
+    // Protect server answer keys: never echo serverExpectedAnswers into resultJson.
+    const sanitizedResultJson: Record<string, unknown> = {
+      ...output.result,
+      ...(policyInfo.boundToLessonStep && Array.isArray(authoritativeExpected)
+        ? { policySource: "lesson_step_server_held" }
+        : {}),
+    };
+    if (policyInfo.boundToLessonStep) {
+      delete sanitizedResultJson.expected;
+    }
+
+    let receipt: ScratchPadAttemptReceipt | null = null;
+    if (decision.usableForScoring && result.band === "recognized") {
+      receipt = issueScratchPadReceipt({
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        scratchPadSessionId: sessionId,
+        recognitionId,
+        artifactId: latestArtifact?.id ?? null,
+        artifactRevision,
+        lessonSessionId: policyInfo.lessonSessionId,
+        lessonStepId: policyInfo.lessonStepId,
+        scoringConstruct: policyInfo.scoringConstruct,
+        resolutionMode: "recognized",
+        resolvedAnswer: interpretedValue,
+      });
+    }
+
     await store.insertRecognition({
       id: recognitionId,
       sessionId,
       tenantId: session.tenantId,
+      artifactId: latestArtifact?.id ?? null,
+      artifactRevision,
+      lessonSessionId: policyInfo.lessonSessionId,
+      lessonStepId: policyInfo.lessonStepId,
+      operationId: opId,
+      scoringConstruct: policyInfo.scoringConstruct,
+      resolutionMode: receipt ? "recognized" : null,
+      receiptDigest: receipt?.receiptDigest ?? null,
       recognitionType,
-      resultJson: output.result,
+      resultJson: sanitizedResultJson,
       confidence: result.confidence,
       confidenceBand: result.band,
       modelVersion: output.modelVersion,
@@ -643,10 +821,13 @@ export function registerScratchPadRoutes(
       requiresHumanReview: result.requiresHumanReview,
     });
 
-    // Mastery evidence: ONLY scored policy + usable outcome + known
-    // correctness. Low confidence records nothing (never marks wrong).
     const correctness = correctnessFrom(output.result);
-    if (decision.usableForScoring && correctness !== null && session.skillId) {
+    if (
+      decision.usableForScoring &&
+      correctness !== null &&
+      session.skillId &&
+      !policyInfo.boundToLessonStep
+    ) {
       void emitScratchPadMasteryObservation({
         tenantId: session.tenantId,
         learnerId: session.learnerId,
@@ -657,45 +838,239 @@ export function registerScratchPadRoutes(
       });
     }
 
+    const needsRecourse = result.band !== "recognized" || Boolean(output.providerUnavailable);
+
     return {
       recognitionId,
       recognitionType,
       confidence: result.confidence,
       confidenceBand: result.band,
       requiresHumanReview: result.requiresHumanReview,
-      // The decision the tutor/runtime must respect — mayMarkIncorrect is
-      // false everywhere except scored+recognized.
+      scoringConstruct: policyInfo.scoringConstruct,
+      interpretedValue,
+      providerUnavailable: Boolean(output.providerUnavailable),
+      draftRetained: needsRecourse,
+      ...(needsRecourse ? { recourseOptions: [...SCRATCH_PAD_RECOURSE_OPTIONS] } : {}),
+      ...(receipt ? { receipt } : {}),
       decision,
-      result: output.result,
+      result: sanitizedResultJson,
     };
   });
 
   /* ---------------------------------------------------------------- */
-  /* Confirm recognition (learner self-check / adult confirmation)     */
+  /* Confirm recognition / apply recourse + issue signed receipt       */
   /* ---------------------------------------------------------------- */
   app.post("/api/learning/scratch-pad/sessions/:sessionId/confirm", async (request, reply) => {
     const { sessionId } = request.params as { sessionId: string };
-    const body = (request.body ?? {}) as { recognitionId?: string };
+    const body = (request.body ?? {}) as {
+      recognitionId?: string;
+      operationId?: string;
+      resolutionMode?: string;
+      correctedValue?: string;
+    };
     const loaded = await loadSessionWithAccess(store, db, request, reply, sessionId);
     if (!loaded) return;
     const { session, access } = loaded;
     if (!body.recognitionId) return reply.code(400).send({ error: "recognitionId required" });
-    const confirmed = await store.confirmRecognition(
-      body.recognitionId,
-      access.relationship === "learner" ? "learner" : "adult",
-    );
+
+    const requestedMode = (body.resolutionMode ?? "confirm_interpreted") as ScratchPadRecourseMode;
+    if (!ALLOWED_RECOURSE_MODES.has(requestedMode)) {
+      return reply.code(400).send({ error: "invalid_resolution_mode" });
+    }
+
+    const targetRec = await store.getRecognition(body.recognitionId);
+    if (!targetRec || targetRec.sessionId !== sessionId) {
+      return reply.code(404).send({ error: "recognition_not_found" });
+    }
+
+    const sanitizedCorrection =
+      body.correctedValue !== undefined ? sanitizeText(body.correctedValue, 500) : null;
+    if (
+      (requestedMode === "correct_text" ||
+        requestedMode === "typed_fallback" ||
+        requestedMode === "switch_fallback") &&
+      !sanitizedCorrection
+    ) {
+      return reply.code(400).send({ error: "correctedValue required for recourse mode" });
+    }
+
+    const priorResultJson = (targetRec.resultJson ?? {}) as Record<string, unknown>;
+    const priorInterpreted = extractInterpretedValue(priorResultJson);
+    const resolvedAnswer =
+      requestedMode === "confirm_interpreted"
+        ? sanitizedCorrection || priorInterpreted
+        : requestedMode === "rewrite_ink"
+          ? null
+          : sanitizedCorrection;
+
+    const opId = sanitizeText(body.operationId, 128) || null;
+    const by = access.relationship === "learner" ? "learner" : "adult";
+
+    if (opId) {
+      const existingOp = await store.findRecognitionByOperation(sessionId, opId);
+      if (existingOp) {
+        const existingResolved = extractInterpretedValue(
+          (existingOp.resultJson ?? {}) as Record<string, unknown>,
+        );
+        if (
+          existingOp.id !== body.recognitionId ||
+          existingOp.resolutionMode !== requestedMode ||
+          existingResolved !== resolvedAnswer
+        ) {
+          return reply.code(409).send({ error: "operation_conflict" });
+        }
+        return {
+          confirmed: true,
+          duplicate: true,
+          by,
+          recognitionId: existingOp.id,
+          learnerConfirmed: existingOp.learnerConfirmed,
+          adultConfirmed: existingOp.adultConfirmed,
+          resolutionMode: existingOp.resolutionMode,
+          scoringConstruct: existingOp.scoringConstruct,
+          selectedAnswer: existingResolved,
+          ...(existingOp.receiptDigest
+            ? {
+                receipt: {
+                  scratchPadSessionId: sessionId,
+                  recognitionId: existingOp.id,
+                  artifactId: existingOp.artifactId ?? null,
+                  artifactRevision: existingOp.artifactRevision ?? 1,
+                  lessonSessionId: existingOp.lessonSessionId ?? null,
+                  lessonStepId: existingOp.lessonStepId ?? null,
+                  scoringConstruct: existingOp.scoringConstruct ?? "academic_equivalent",
+                  resolutionMode: existingOp.resolutionMode ?? requestedMode,
+                  receiptDigest: existingOp.receiptDigest,
+                  issuedAt: new Date(existingOp.createdAt ?? Date.now()).toISOString(),
+                },
+              }
+            : {}),
+        };
+      }
+    }
+
+    // Reject conflicting resolution on an already-resolved recognition row with a different mode/answer.
+    if (
+      targetRec.resolutionMode &&
+      targetRec.resolutionMode !== "recognized" &&
+      (targetRec.resolutionMode !== requestedMode || priorInterpreted !== resolvedAnswer)
+    ) {
+      return reply.code(409).send({ error: "conflicting_resolution" });
+    }
+
+    const [links, latestArtifact] = await Promise.all([
+      store.getActivityLinks(sessionId),
+      store.latestArtifact(sessionId),
+    ]);
+    const policyInfo = await resolveScratchPadItemPolicy(db, session, links);
+    const artifactRevision = latestArtifact?.artifactRevision ?? targetRec.artifactRevision ?? 1;
+
+    if (requestedMode === "rewrite_ink") {
+      if (session.status === "submitted") {
+        await store.patchSession(sessionId, { status: "active", submittedAt: null });
+      }
+      const updated = await store.confirmRecognition(body.recognitionId, by, {
+        operationId: opId,
+        artifactId: latestArtifact?.id ?? null,
+        artifactRevision,
+        lessonSessionId: policyInfo.lessonSessionId,
+        lessonStepId: policyInfo.lessonStepId,
+        scoringConstruct: policyInfo.scoringConstruct,
+        resolutionMode: "rewrite_ink",
+        receiptDigest: null,
+        resultJson: {
+          ...priorResultJson,
+          correctionProvenance: {
+            resolutionMode: "rewrite_ink",
+            confirmedBy: by,
+            actorRole: access.relationship,
+            operationId: opId,
+            resolvedAt: new Date().toISOString(),
+          },
+        },
+      });
+      return {
+        confirmed: true,
+        reopenedForRewrite: true,
+        by,
+        recognitionId: body.recognitionId,
+        learnerConfirmed: updated?.learnerConfirmed ?? false,
+        adultConfirmed: updated?.adultConfirmed ?? false,
+        resolutionMode: "rewrite_ink",
+        scoringConstruct: policyInfo.scoringConstruct,
+      };
+    }
+
+    const evaluatedMatch = policyInfo.boundToLessonStep
+      ? evaluateAgainstExpected(resolvedAnswer, policyInfo.serverExpectedAnswers)
+      : correctnessFrom(priorResultJson);
+
+    const nonEquivalentFallback =
+      policyInfo.scoringConstruct === "handwriting_strokes_required" &&
+      (requestedMode === "typed_fallback" || requestedMode === "switch_fallback");
+
+    const receipt = issueScratchPadReceipt({
+      tenantId: session.tenantId,
+      learnerId: session.learnerId,
+      scratchPadSessionId: sessionId,
+      recognitionId: body.recognitionId,
+      artifactId: latestArtifact?.id ?? null,
+      artifactRevision,
+      lessonSessionId: policyInfo.lessonSessionId,
+      lessonStepId: policyInfo.lessonStepId,
+      scoringConstruct: policyInfo.scoringConstruct,
+      resolutionMode: requestedMode,
+      resolvedAnswer,
+    });
+
+    const nextResultJson: Record<string, unknown> = {
+      ...priorResultJson,
+      ...(resolvedAnswer !== null ? { resolvedAnswer, correctedValue: resolvedAnswer } : {}),
+      ...(evaluatedMatch !== null ? { match: evaluatedMatch } : {}),
+      participationOnly: nonEquivalentFallback,
+      correctionProvenance: {
+        resolutionMode: requestedMode,
+        confirmedBy: by,
+        actorRole: access.relationship,
+        operationId: opId,
+        resolvedAt: new Date().toISOString(),
+      },
+    };
+
+    const confirmed = await store.confirmRecognition(body.recognitionId, by, {
+      operationId: opId,
+      artifactId: latestArtifact?.id ?? null,
+      artifactRevision,
+      lessonSessionId: policyInfo.lessonSessionId,
+      lessonStepId: policyInfo.lessonStepId,
+      scoringConstruct: policyInfo.scoringConstruct,
+      resolutionMode: requestedMode,
+      receiptDigest: receipt.receiptDigest,
+      resultJson: nextResultJson,
+    });
     if (!confirmed || confirmed.sessionId !== sessionId) {
       return reply.code(404).send({ error: "recognition_not_found" });
     }
-    // A human confirmation makes the evidence usable for mastery when the
-    // session was set up for scoring.
-    const confirmedCorrectness = correctnessFrom(
-      (confirmed.resultJson ?? {}) as Record<string, unknown>,
-    );
+
+    if (isReviewer(access)) {
+      await store.insertReviewEvent({
+        id: randomUUID(),
+        sessionId,
+        tenantId: session.tenantId,
+        learnerId: session.learnerId,
+        actorType: access.relationship,
+        actorId: access.actorId,
+        action: "confirmed_answer",
+      });
+    }
+
+    const confirmedCorrectness = correctnessFrom(nextResultJson);
     if (
       session.recognitionPolicy === "scored" &&
       confirmedCorrectness !== null &&
-      session.skillId
+      session.skillId &&
+      !nonEquivalentFallback &&
+      !policyInfo.boundToLessonStep
     ) {
       void emitScratchPadMasteryObservation({
         tenantId: session.tenantId,
@@ -708,15 +1083,21 @@ export function registerScratchPadRoutes(
     }
     await audit(request, "SCRATCH_PAD_RECOGNITION_CONFIRMED", session, {
       recognitionId: body.recognitionId,
-      by: access.relationship === "learner" ? "learner" : "adult",
-      scored: session.recognitionPolicy === "scored",
+      by,
+      scored: session.recognitionPolicy === "scored" && !nonEquivalentFallback,
     });
     return {
       confirmed: true,
-      by: access.relationship === "learner" ? "learner" : "adult",
+      duplicate: false,
+      by,
       recognitionId: body.recognitionId,
       learnerConfirmed: confirmed.learnerConfirmed,
       adultConfirmed: confirmed.adultConfirmed,
+      resolutionMode: requestedMode,
+      scoringConstruct: policyInfo.scoringConstruct,
+      participationOnly: nonEquivalentFallback,
+      selectedAnswer: resolvedAnswer,
+      receipt,
     };
   });
 
@@ -733,11 +1114,9 @@ export function registerScratchPadRoutes(
     let key = artifact?.previewStorageKey || "";
     let object = key ? await getScratchPadObject(key) : null;
     if (!object) {
-      // Draft preview: render live from the current pages so review works
-      // before submission too (nothing persisted for drafts).
       const pages = await store.getPages(sessionId);
       const snapshot: ScratchPadCanvasSnapshot = {
-        strokes: pages.flatMap((p: any) => (p.strokesJson as any[]) ?? []),
+        strokes: effectiveInkStrokes(pages.flatMap((p: any) => (p.strokesJson as any[]) ?? [])),
         objects: pages.flatMap((p: any) => (p.objectsJson as any[]) ?? []),
       };
       const templateDef = SCRATCH_PAD_TEMPLATES[session.template as ScratchPadTemplate];
@@ -842,7 +1221,7 @@ export function registerScratchPadRoutes(
     const format = body.format === "json" ? "json" : "svg";
     const pages = await store.getPages(sessionId);
     const snapshot: ScratchPadCanvasSnapshot = {
-      strokes: pages.flatMap((p: any) => (p.strokesJson as any[]) ?? []),
+      strokes: effectiveInkStrokes(pages.flatMap((p: any) => (p.strokesJson as any[]) ?? [])),
       objects: pages.flatMap((p: any) => (p.objectsJson as any[]) ?? []),
     };
     const exportId = randomUUID();
@@ -969,8 +1348,6 @@ export function registerScratchPadRoutes(
 
   app.get("/api/learning/scratch-pad/lessons/:lessonId", async (request, reply) => {
     const { lessonId } = request.params as { lessonId: string };
-    // Lesson listing requires a learnerId query to anchor the scope check —
-    // lessons alone do not identify a tenant.
     const query = (request.query ?? {}) as { learnerId?: string };
     const access = await requireScratchPadAccess(db, request, reply, query.learnerId);
     if (!access) return;

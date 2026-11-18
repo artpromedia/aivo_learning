@@ -41,23 +41,23 @@ import AdaptiveBaselineRunner from "@/app/onboarding/baseline-adaptive/AdaptiveB
  * Map a runner destination to the learner-context surface.
  *
  * - Completion ("See the plan") sends a parent to /onboarding/brain-review;
- *   a learner lands back on the tutor shelf, where the baseline_required
- *   gate has lifted.
+ *   a learner returns to Today, which re-reads readiness now that the
+ *   baseline_required gate has lifted and serves the first launchable task.
  * - "Finish later" / "Not now" / error exits point at /parent/home; the
- *   learner's home surface is the shelf (progress is saved server-side and
- *   the session resumes on the next visit).
+ *   learner returns to Today, which serves Resume when the paused session is
+ *   eligible or an honest unavailable state.
  * - The legacy-quiz fallback (/onboarding/baseline, assessment-svc
  *   unreachable in a self-contained topology) is a parent-session surface;
- *   the learner's honest way back is the shelf, whose gate offers the
- *   warm-up again.
+ *   the learner's honest way back is Today, whose Discovery task offers
+ *   the warm-up again.
  *
  * Kept as a prefix catch-all over /parent/* + /onboarding/* so a future
  * parent-surface exit added to the runner can never dead-end a child on a
  * RoleDenied screen.
  */
-function learnerDestination(href: string): string {
+export function learnerDestination(href: string): string {
   if (href.startsWith("/parent/") || href.startsWith("/onboarding/")) {
-    return "/learner/stages";
+    return "/learner";
   }
   return href;
 }

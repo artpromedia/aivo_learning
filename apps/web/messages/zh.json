@@ -337,7 +337,11 @@
     "empty": "现在没有可以开始的任务。",
     "discovery": "通过探索做好准备",
     "replay": "朗读",
-    "workStatus": "有些学校作业需要关注。你可以在“我的作业”中找到它们。"
+    "workStatus": "有些学校作业需要关注。你可以在“我的作业”中找到它们。",
+    "finished": "你完成了今天的任务。",
+    "finishedDetail": "很努力！你可以在这里停下，也可以选择额外练习。",
+    "finishedCount": "已完成 {count} 项",
+    "deferred": "休息时间。你的下一个任务稍后准备好。"
   },
   "learnerStage": { "exit": "保存并退出", "help": "帮助", "next": "下一步" },
   "teachingRuntime": {
@@ -2319,7 +2323,7 @@
       "viewPath": "查看你的路线",
       "levelUpNext": "看看你路线上的下一步",
       "pathState": {
-        "mastered": "已完成",
+        "earlier": "之前的级别",
         "current": "你在这里",
         "next": "即将到来"
       },

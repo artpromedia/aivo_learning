@@ -12,14 +12,19 @@
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import {
+  effectiveInkStrokes,
   recognizeSnapshotLocal,
   type ScratchPadCanvasSnapshot,
   type ScratchPadRecognitionType,
 } from "@aivo/scratch-pad";
 
-const MATH_RECOGNIZER_URL = process.env.MATH_RECOGNIZER_URL ?? "http://localhost:3062";
+const DEFAULT_MATH_RECOGNIZER_URL = "http://localhost:3062";
 const INTERNAL_SERVICE_TOKEN =
   internalSenderSecret("INTERNAL_SERVICE_TOKEN");
+
+function resolveMathRecognizerUrl(): string {
+  return process.env.MATH_RECOGNIZER_URL ?? DEFAULT_MATH_RECOGNIZER_URL;
+}
 
 export interface RecognizeSnapshotInput {
   recognitionType: ScratchPadRecognitionType;
@@ -42,16 +47,20 @@ export interface RecognizeSnapshotOutput {
   confidence: number;
   modelVersion: string;
   scoringRule: string;
+  providerUnavailable?: boolean;
 }
 
 async function recognizeMathInk(
   input: RecognizeSnapshotInput,
 ): Promise<RecognizeSnapshotOutput | null> {
-  if (!MATH_RECOGNIZER_URL || !INTERNAL_SERVICE_TOKEN) return null;
+  const mathRecognizerUrl = resolveMathRecognizerUrl();
+  if (!mathRecognizerUrl || !INTERNAL_SERVICE_TOKEN) return null;
+  const activeInk = effectiveInkStrokes(input.snapshot.strokes);
+  if (activeInk.length === 0) return null;
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
-    const response = await fetch(`${MATH_RECOGNIZER_URL}/api/math-recognizer/recognize`, {
+    const response = await fetch(`${mathRecognizerUrl}/api/math-recognizer/recognize`, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -63,25 +72,54 @@ async function recognizeMathInk(
         subject: "math",
         prompt: input.prompt,
         expectedAnswer: Array.isArray(input.expected) ? input.expected[0] : input.expected,
-        // Send the minimum necessary: stroke shapes/counts, never raw
-        // coordinates of anything beyond what recognition needs.
-        strokes: input.snapshot.strokes.map((s) => ({
+        // Send only active post-erasure stroke geometry (never erased strokes
+        // or raw eraser tool paths, and never log coordinates).
+        strokes: activeInk.map((s) => ({
           id: s.id,
-          points: s.points.length,
           tool: s.tool,
+          points: s.points.map((p) => ({ x: p.x, y: p.y, t: p.t })),
         })),
       }),
       signal: controller.signal,
     });
     clearTimeout(timer);
-    if (!response.ok) return null;
+    if (!response.ok) {
+      return {
+        result: {
+          kind: "ink_provider_unavailable",
+          inkStrokes: activeInk.length,
+          providerStatus: `http_${response.status}`,
+          hint: "Handwriting recognizer is temporarily unavailable; confirm or enter your answer directly.",
+        },
+        confidence: 0.1,
+        modelVersion: "math-recognizer-svc",
+        scoringRule: "provider_unavailable_requires_recourse",
+        providerUnavailable: true,
+      };
+    }
     const body = (await response.json()) as {
       recognizedExpression?: string;
       correctness?: boolean;
       confidence?: number;
       misconceptions?: unknown[];
       feedbackHint?: string;
+      refused?: boolean;
     };
+    if (body.refused) {
+      return {
+        result: {
+          kind: "ink_provider_refused",
+          inkStrokes: activeInk.length,
+          recognizedExpression: body.recognizedExpression ?? null,
+          correctness: null,
+          hint: "Please confirm what you wrote or enter your answer directly.",
+        },
+        confidence: 0.15,
+        modelVersion: "math-recognizer-svc",
+        scoringRule: "provider_refused_requires_recourse",
+        providerUnavailable: true,
+      };
+    }
     return {
       result: {
         kind: "math_expression",
@@ -89,22 +127,38 @@ async function recognizeMathInk(
         correctness: body.correctness ?? null,
         misconceptions: body.misconceptions ?? [],
         feedbackHint: body.feedbackHint ?? null,
+        inkStrokes: activeInk.length,
       },
       confidence: typeof body.confidence === "number" ? body.confidence : 0.4,
       modelVersion: "math-recognizer-svc",
       scoringRule: "math_recognizer_expression_match",
     };
   } catch {
-    return null;
+    return {
+      result: {
+        kind: "ink_provider_unavailable",
+        inkStrokes: activeInk.length,
+        providerStatus: "network_error",
+        hint: "Handwriting recognizer could not be reached; your draft is saved and you can confirm or enter your answer directly.",
+      },
+      confidence: 0.1,
+      modelVersion: "math-recognizer-svc",
+      scoringRule: "provider_unavailable_requires_recourse",
+      providerUnavailable: true,
+    };
   }
 }
 
 export async function recognizeSnapshot(
   input: RecognizeSnapshotInput,
 ): Promise<RecognizeSnapshotOutput> {
+  const effectiveSnapshot: ScratchPadCanvasSnapshot = {
+    strokes: effectiveInkStrokes(input.snapshot.strokes),
+    objects: input.snapshot.objects,
+  };
   const local = recognizeSnapshotLocal({
     recognitionType: input.recognitionType,
-    snapshot: input.snapshot,
+    snapshot: effectiveSnapshot,
     expected: input.expected,
     ...(input.answerLocale ? { answerLocale: input.answerLocale } : {}),
     ...(input.inputLocale ? { inputLocale: input.inputLocale } : {}),
@@ -121,3 +175,4 @@ export async function recognizeSnapshot(
     scoringRule: local.scoringRule,
   };
 }
+

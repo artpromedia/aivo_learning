@@ -1,34 +1,50 @@
 /**
  * GET /api/learn/plan/today — the learner's Today Plan
- * (design_handoff_aivo_day_one_intelligence LEARNER-TODAY-01, backend dep 1,
- * web-local self-contained topology).
+ * (G1, G2, G5, G6, G8, G9).
  *
- * Composes a deterministic plan from REAL local sources (in-progress lesson
- * session, due retention checks, unlocked tutors, the calm surface) and
- * answers an adaptive SourceEnvelope inside the house Result transport.
- *
- * Scope: learner self only (F-15) — the learner id comes from the session
- * actor, never from the request. Adults read learner progress through the
- * existing family/teacher projections, not this surface.
+ * Supports version negotiation (`?schemaVersion=2` or
+ * `x-aivo-today-schema-version: 2`) while retaining Today v1 compatibility
+ * for previous app builds. Always sends `Cache-Control: private, no-store`
+ * so shared-device account switches never serve a previous learner's plan.
  */
 import { NextResponse } from "next/server";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { readTodayPlan } from "@/server/services/adaptive-plan/composer";
-import { TodayTasksVMSchema } from "@aivo/tutor-surface-protocol";
+import { TodayTasksV2Schema, TodayTasksVMSchema } from "@aivo/tutor-surface-protocol";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req?: Request) {
   return guard(async () => {
     const auth = await authorizeLearnerRead("progress:read");
     if (auth instanceof NextResponse) return auth;
     if (auth.actor.role !== "learner") {
       return fail("FORBIDDEN", "The Today Plan is a learner surface", 403);
     }
+    const wantsV2 =
+      req !== undefined &&
+      (new URL(req.url).searchParams.get("schemaVersion") === "2" ||
+        req.headers.get("x-aivo-today-schema-version") === "2");
+
     const db = await getDb();
     const { plan } = await readTodayPlan(db, auth.actor, new Date());
-    return ok({ state: plan.sourceState, data: { ...plan, todayTasks: TodayTasksVMSchema.parse(plan.todayTasks) }, asOf: plan.asOf });
+    const parsedV1 = TodayTasksVMSchema.parse(plan.todayTasks);
+    const parsedV2 = TodayTasksV2Schema.parse(plan.todayTasksV2);
+
+    const res = ok({
+      state: plan.sourceState,
+      data: {
+        ...plan,
+        todayTasks: wantsV2 ? parsedV2 : parsedV1,
+        todayTasksV1: parsedV1,
+        todayTasksV2: parsedV2,
+      },
+      asOf: plan.asOf,
+    });
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+    res.headers.set("Vary", "Cookie, Authorization, x-aivo-today-schema-version");
+    return res;
   });
 }

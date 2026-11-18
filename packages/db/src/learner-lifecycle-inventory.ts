@@ -566,6 +566,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerEnrichmentSessions",
+    "learner_enrichment_sessions",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
+  [
     "learnerFunctioningLevels",
     "learner_functioning_levels",
     ["learner_id"],
@@ -637,6 +643,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learner_plan_assignments",
     ["learner_id"],
     "review_required",
+  ],
+  [
+    "learnerPlanTaskOccurrences",
+    "learner_plan_task_occurrences",
+    ["learner_id"],
+    "learning-svc/export+erase",
   ],
   ["learnerPortfolioEntries", "learner_portfolio_entries", ["learner_id"], "learning-svc/export+erase"],
   ["learnerPortfolioShares", "learner_portfolio_shares", ["learner_id"], "learning-svc/export+erase"],

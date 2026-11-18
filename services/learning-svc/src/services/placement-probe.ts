@@ -84,7 +84,9 @@ export function probeBandFromAccuracy(opts: {
   independentAttempted: number;
   templateGradeBand: string | undefined;
   enrolledBand: string | null;
+  hasAccessBarrierOrDeclinedAid?: boolean;
 }): string | null {
+  if (opts.hasAccessBarrierOrDeclinedAid) return null;
   if (opts.independentAttempted < PLACEMENT_PROBE_MIN_GRADED) return null;
   const span = parseGradeSpan(opts.templateGradeBand);
   if (!span) return null;

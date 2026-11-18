@@ -337,7 +337,11 @@
     "empty": "지금 시작할 과제가 없어요.",
     "discovery": "디스커버리로 준비하기",
     "replay": "소리 내어 읽기",
-    "workStatus": "확인이 필요한 학교 과제가 있어요. 내 과제에서 찾을 수 있어요."
+    "workStatus": "확인이 필요한 학교 과제가 있어요. 내 과제에서 찾을 수 있어요.",
+    "finished": "오늘 할 일을 마쳤어요.",
+    "finishedDetail": "잘했어요. 여기서 멈추거나 추가 활동을 골라도 돼요.",
+    "finishedCount": "{count}개 완료",
+    "deferred": "쉬는 시간이에요. 다음 과제는 나중에 준비돼요."
   },
   "learnerStage": { "exit": "저장 후 나가기", "help": "도움말", "next": "다음" },
   "teachingRuntime": {

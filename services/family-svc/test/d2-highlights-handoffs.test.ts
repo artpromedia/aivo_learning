@@ -240,6 +240,8 @@ test("highlights: facts only, viewer-zone week boundary, newly mastered only, go
   assert.equal(skills[0].skillNameSource, "skill_graph");
   assert.equal(skills[1].skillName, null);
   assert.equal(skills[1].skillNameSource, null);
+  assert.equal(b.facts.governedSkillsMastered.count, 1);
+  assert.deepEqual(b.facts.governedSkillsMastered.items.map((i: any) => i.skillId), [known]);
 
   // Streak as recorded.
   assert.equal(b.facts.streak.currentDays, 4);
@@ -307,7 +309,13 @@ test("highlights: unmeasured facts are null with a reason, never zero", { skip: 
   const res = await call(app, "GET", `/api/family/learners/${w.emptyLearnerId}/weekly-highlights`, w.parent.jwt);
   assert.equal(res.status, 200);
   fx("highlights.200.unmeasured", res.body);
-  assert.deepEqual(res.body.facts, { lessonsCompleted: null, skillsMastered: null, streak: null, goalProgress: null });
+  assert.deepEqual(res.body.facts, {
+    lessonsCompleted: null,
+    skillsMastered: null,
+    governedSkillsMastered: null,
+    streak: null,
+    goalProgress: null,
+  });
   assert.deepEqual(res.body.notMeasured, [
     { fact: "lessonsCompleted", reason: "no_lesson_records" },
     { fact: "skillsMastered", reason: "no_mastery_evidence" },

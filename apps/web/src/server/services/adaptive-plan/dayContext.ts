@@ -15,11 +15,32 @@ export interface LearnerDayContext {
     version: number;
     title: string;
     subject: string;
+    objectiveSnapshot?: Record<string, unknown> | null;
     dueAt: string | null;
     minutes: number | null;
     required: boolean;
   }>;
-  completed: Array<{ id: string; completedAt: string; minutes: number | null }>;
+  completedAssignments?: Array<{
+    id: string;
+    assignmentId: string;
+    version: number;
+    title: string;
+    subject: string;
+    sessionId?: string | null;
+    completionId?: string | null;
+    completedAt: string;
+  }>;
+  completed: Array<{
+    id: string;
+    completedAt: string;
+    minutes: number | null;
+    taskOccurrenceId?: string | null;
+    assignmentId?: string | null;
+    assignmentVersion?: number | null;
+    tutorSlug?: string | null;
+    objectiveId?: string | null;
+    completionId?: string | null;
+  }>;
   /**
    * E2 project milestones (additive; absent from older family-svc builds →
    * treated as none). One next milestone per active project, never required.
@@ -108,6 +129,19 @@ export async function readDayContext(): Promise<LearnerDayContext | null> {
       )
     )
       return null;
+    const completedAssignments = Array.isArray(data.completedAssignments)
+      ? data.completedAssignments.filter(
+          (a: any) =>
+            a &&
+            typeof a.id === "string" &&
+            typeof a.assignmentId === "string" &&
+            Number.isInteger(a.version) &&
+            a.version >= 1 &&
+            typeof a.title === "string" &&
+            typeof a.subject === "string" &&
+            Number.isFinite(Date.parse(a.completedAt)),
+        )
+      : [];
     const projectWork = data.projectWork ?? [];
     if (
       !Array.isArray(projectWork) ||
@@ -126,7 +160,7 @@ export async function readDayContext(): Promise<LearnerDayContext | null> {
       )
     )
       return null;
-    return { ...data, projectWork };
+    return { ...data, completedAssignments, projectWork };
   } catch {
     return null;
   }

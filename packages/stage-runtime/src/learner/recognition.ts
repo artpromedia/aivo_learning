@@ -1,5 +1,10 @@
-import { LearnerRecognitionProjectionSchema, RecognitionEventSchema } from "@aivo/tutor-surface-protocol";
-import type { CeremonyState, RecognitionEvent } from "@aivo/tutor-surface-protocol";
+import {
+  LearnerRecognitionProjectionSchema,
+  LearnerRecognitionProjectionV2Schema,
+  RecognitionEventSchema,
+  projectCompletionReceiptV2ToV1,
+} from "@aivo/tutor-surface-protocol";
+import type { CeremonyState, GovernedEvidenceOutcome, RecognitionEvent } from "@aivo/tutor-surface-protocol";
 
 export interface CompletionRecognitionResult {
   readonly sessionId: string;
@@ -10,12 +15,26 @@ export interface CompletionRecognitionResult {
 
 export function ceremonyFromCompletion(result: CompletionRecognitionResult): CeremonyState {
   if (result.resumeNeeded) return { kind: "resume-needed", sessionId: result.sessionId };
+  const parsedV2 = LearnerRecognitionProjectionV2Schema.safeParse(result.learnerRecognition);
+  if (parsedV2.success && parsedV2.data.receipt.sessionId === result.sessionId) {
+    const receipt = projectCompletionReceiptV2ToV1(parsedV2.data.receipt);
+    const { grant } = parsedV2.data;
+    return typeof grant === "string" ? { kind: "received", receipt, grant } : { kind: "granted", receipt, grant };
+  }
   const parsed = LearnerRecognitionProjectionSchema.safeParse(result.learnerRecognition);
   if (!parsed.success || parsed.data.receipt.sessionId !== result.sessionId) {
     return { kind: "saving", sessionId: result.sessionId, queued: result.queued === true };
   }
   const { receipt, grant } = parsed.data;
   return typeof grant === "string" ? { kind: "received", receipt, grant } : { kind: "granted", receipt, grant };
+}
+
+export function extractGovernedEvidenceOutcome(result: CompletionRecognitionResult): GovernedEvidenceOutcome | null {
+  const parsedV2 = LearnerRecognitionProjectionV2Schema.safeParse(result.learnerRecognition);
+  if (parsedV2.success && parsedV2.data.receipt.sessionId === result.sessionId) {
+    return parsedV2.data.receipt.evidenceOutcome;
+  }
+  return null;
 }
 
 export function reduceRecognition(state: CeremonyState, event: RecognitionEvent): CeremonyState {

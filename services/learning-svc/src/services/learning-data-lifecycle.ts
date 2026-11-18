@@ -31,6 +31,8 @@ export const LEARNING_DATA = [
   ["classroom_help_requests", s.classroomHelpRequests],
   ["classroom_session_commands", s.classroomSessionCommands],
   ["classroom_session_participants", s.classroomSessionParticipants],
+  ["learner_plan_task_occurrences", s.learnerPlanTaskOccurrences],
+  ["learner_enrichment_sessions", s.learnerEnrichmentSessions],
   ["offline_reconciliation_ops", s.offlineReconciliationOps],
   ["offline_package_grants", s.offlinePackageGrants],
   ["learner_voice_review_items", s.learnerVoiceReviewItems],

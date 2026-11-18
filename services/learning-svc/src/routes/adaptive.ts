@@ -834,11 +834,12 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     return buildDomainDetail(inputs);
   });
 
-  // ---- BK-F2: one domain's skill tiles, paged / filtered / searchable ----
-  // The SAME tiles the detail builds (same loader, same skillTiles builder),
-  // each with the catalogue's label / subject / subDomain / gradeBand /
-  // frameworkRefs, so a long domain can be read a page at a time and grouped
-  // by sub-domain ("X of Y") without the client holding every skill.
+  // ---- BK-F2 / G3: one domain's skill tiles, paged / filtered / searchable ----
+  // Adult callers receive the full SkillTile shape (matching buildDomainDetail).
+  // Learner ("self") Path reads resolve active learner identity via the
+  // authenticated relationship and receive a learner-safe projection omitting
+  // adult-only clinical/grade/score fields while retaining explicit
+  // no-evidence states, per-skill source, and keyset paging.
   app.get("/api/learning/learners/:learnerId/adaptive/domains/:tutorSlug/skills", {
     schema: {
       tags: ["Adaptive"],
@@ -847,14 +848,70 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 422: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
-    const { learnerId, tutorSlug } = request.params as { learnerId: string; tutorSlug: string };
+    const { learnerId: rawLearnerId, tutorSlug } = request.params as { learnerId: string; tutorSlug: string };
     if (!isTutorKey(tutorSlug)) {
       return reply.code(404).send({ error: "unknown_tutor", code: "unknown_tutor" });
+    }
+    let learnerId = rawLearnerId;
+    const auth = await extractAuth(request);
+    if (auth?.sub && String(auth.role ?? "").toUpperCase() === "LEARNER") {
+      const claimLearnerId = (auth as { learnerId?: unknown }).learnerId;
+      if (rawLearnerId === "me") {
+        if (typeof claimLearnerId === "string" && claimLearnerId.length > 0) {
+          learnerId = claimLearnerId;
+        } else {
+          const [selfRow] = await db
+            .select({ id: learners.id })
+            .from(learners)
+            .where(
+              auth.tenantId
+                ? and(eq(learners.userId, auth.sub), eq(learners.tenantId, auth.tenantId))
+                : eq(learners.userId, auth.sub),
+            )
+            .limit(1);
+          if (selfRow?.id) learnerId = selfRow.id;
+        }
+      } else if (rawLearnerId === auth.sub) {
+        const [directRow] = await db
+          .select({ id: learners.id })
+          .from(learners)
+          .where(eq(learners.id, rawLearnerId))
+          .limit(1);
+        if (!directRow) {
+          const [byUserRow] = await db
+            .select({ id: learners.id })
+            .from(learners)
+            .where(
+              auth.tenantId
+                ? and(eq(learners.userId, auth.sub), eq(learners.tenantId, auth.tenantId))
+                : eq(learners.userId, auth.sub),
+            )
+            .limit(1);
+          if (byUserRow?.id) learnerId = byUserRow.id;
+        }
+      }
     }
     const access = await requireLearnerAccessTyped(request, reply, db, learnerId);
     if (!access) return;
     reply.header("cache-control", "private, no-store");
-    const parsed = parseSkillListQuery((request.query ?? {}) as Record<string, unknown>, { withSort: true });
+    const isSelf = access.relationship === "self";
+    const rawQuery = { ...((request.query ?? {}) as Record<string, unknown>) };
+    if (isSelf && typeof rawQuery.state === "string") {
+      rawQuery.state = rawQuery.state
+        .split(",")
+        .map((token) => {
+          const trimmed = token.trim().toLowerCase();
+          if (trimmed === "building_foundation") return "prerequisite_gap";
+          if (trimmed === "needs_different_tool") return "access_barrier";
+          return token;
+        })
+        .join(",");
+    }
+    if (isSelf) {
+      // Grade filter is adult-only on learner Path reads; strip if supplied so grade placement is never inferred via filter probing.
+      delete rawQuery.grade;
+    }
+    const parsed = parseSkillListQuery(rawQuery, { withSort: true });
     if (!parsed.ok) {
       return reply.code(422).send({ error: "validation", code: parsed.code, ...(parsed.allowed ? { allowed: parsed.allowed } : {}) });
     }
@@ -876,6 +933,71 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     const paged = pageTiles(tiles, query, { domainSubjectKey: inputs.subjectKey, tutorKey: tutorSlug, catalogue });
     if (!paged.ok) return reply.code(422).send({ error: "validation", code: paged.code });
     const { items, nextCursor, matched, groups } = paged.value;
+
+    const sourceBySkill = new Map<string, string>();
+    if (isSelf) {
+      for (const r of inputs.masteryRows) {
+        if (!sourceBySkill.has(r.skillId)) {
+          sourceBySkill.set(r.skillId, r.sourceSurface ?? "lesson_evidence");
+        }
+      }
+    }
+
+    const mapLearnerState = (state: string): string => {
+      if (state === "prerequisite_gap") return "building_foundation";
+      if (state === "access_barrier") return "needs_different_tool";
+      return state;
+    };
+
+    const projectedSkills = isSelf
+      ? items.map((t) => ({
+          skillId: t.skillId,
+          label: t.label,
+          subject: t.subject,
+          subDomain: t.subDomain,
+          state: mapLearnerState(t.state),
+          source: sourceBySkill.get(t.skillId) ?? (t.lastAt ? "lesson_evidence" : "skill_catalogue"),
+          independentItems: t.independentItems,
+          supportedItems: t.supportedItems,
+          unhintedItems: t.unhintedItems,
+          lastAt: t.lastAt,
+          evidence: t.evidence
+            ? {
+                observations: t.evidence.observations,
+                status: t.evidence.status,
+                masteredCurrent: t.evidence.masteredCurrent,
+                recencyDays: t.evidence.recencyDays,
+                needsRetentionCheck: t.evidence.needsRetentionCheck,
+              }
+            : null,
+        }))
+      : items;
+
+    const projectedGroups = isSelf
+      ? groups.map((g) => ({
+          subDomain: g.subDomain,
+          skills: g.skills,
+          catalogueSkills: g.catalogueSkills,
+          byState: {
+            mastered_independent: g.byState.mastered_independent ?? 0,
+            mastered_with_support: g.byState.mastered_with_support ?? 0,
+            emerging: g.byState.emerging ?? 0,
+            building_foundation: g.byState.prerequisite_gap ?? 0,
+            needs_different_tool: g.byState.access_barrier ?? 0,
+            not_assessed: g.byState.not_assessed ?? 0,
+          },
+        }))
+      : groups;
+
+    const projectedFilters = isSelf
+      ? {
+          subject: query.filters.subject,
+          subDomain: query.filters.subDomain,
+          state: query.filters.state ? query.filters.state.map(mapLearnerState) : null,
+          q: query.filters.q,
+        }
+      : query.filters;
+
     return {
       contract: "adaptive-domain-skills.v1",
       learnerId,
@@ -885,13 +1007,13 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       state: items.length > 0 ? "ok" : "empty",
       reason: items.length > 0 ? null : tiles.length > 0 ? "no_match_for_filter" : "no_evidence_recorded",
       readAt: new Date().toISOString(),
-      skills: items,
+      skills: projectedSkills,
       limit: query.limit,
       nextCursor,
       matched,
       sort: query.sort,
-      filters: query.filters,
-      groups,
+      filters: projectedFilters,
+      groups: projectedGroups,
       evidenceWindow: {
         rows: inputs.masteryRows.length,
         rowLimit: DOMAIN_EVIDENCE_ROW_LIMIT,

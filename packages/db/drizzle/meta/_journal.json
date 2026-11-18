@@ -2948,6 +2948,13 @@
       "when": 1795046400000,
       "tag": "0420_scored_lesson_review_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 421,
+      "version": "7",
+      "when": 1795046400001,
+      "tag": "0421_learner_experience_occurrences_and_enrichment",
+      "breakpoints": true
     }
   ]
 }

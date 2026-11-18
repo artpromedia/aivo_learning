@@ -1,4 +1,4 @@
-import { simplifyPoints, validateStrokes } from "./stroke-model.js";
+import { normalizeStrokes, simplifyPoints, validateStrokes } from "./stroke-model.js";
 export const AUTOSAVE_SCHEMA_VERSION = 1;
 /** Hard cap on a single autosave payload after simplification (bytes). */
 export const MAX_AUTOSAVE_BYTES = 512 * 1024;
@@ -60,6 +60,43 @@ export function estimatePayloadBytes(payload) {
     return JSON.stringify(payload).length;
 }
 /**
+ * G7: Canonical representation of an autosave delta (independent of clientClock
+ * retry jitter) so the server can distinguish an identical retry from a
+ * divergent reuse of the same `(sessionId, pageId, seq)`.
+ */
+export function canonicalAutosaveDelta(payload) {
+    const normalizedStrokes = normalizeStrokes(payload.strokes ?? []).map((s) => ({
+        id: s.id,
+        tool: s.tool,
+        color: s.color,
+        width: s.width,
+        points: s.points.map((p) => ({
+            x: p.x,
+            y: p.y,
+            t: p.t,
+            pointerType: p.pointerType,
+            ...(p.pressure !== undefined ? { pressure: p.pressure } : {}),
+        })),
+    }));
+    const normalizedObjects = (payload.objects ?? []).map((o) => ({
+        id: o.id,
+        kind: o.kind,
+        x: o.x,
+        y: o.y,
+        value: o.value,
+        ...(o.targetId !== undefined ? { targetId: o.targetId } : {}),
+    }));
+    return JSON.stringify({
+        sessionId: payload.sessionId,
+        pageId: payload.pageId,
+        seq: payload.seq,
+        strokes: normalizedStrokes,
+        objects: normalizedObjects,
+        removedStrokeIds: [...(payload.removedStrokeIds ?? [])].sort(),
+        removedObjectIds: [...(payload.removedObjectIds ?? [])].sort(),
+    });
+}
+/**
  * Server-side merge of an autosave payload into the persisted snapshot.
  * Pure so both learning-svc and the web BFF fallback share exact semantics.
  */
@@ -68,10 +105,11 @@ export function applyAutosavePayload(current, payload) {
     const removedObjects = new Set(payload.removedObjectIds);
     const existingStrokeIds = new Set(current.strokes.map((s) => s.id));
     const existingObjectIds = new Set(current.objects.map((o) => o.id));
+    const incomingStrokes = normalizeStrokes(payload.strokes ?? []);
     return {
         strokes: [
             ...current.strokes.filter((s) => !removedStrokes.has(s.id)),
-            ...payload.strokes.filter((s) => !existingStrokeIds.has(s.id) && !removedStrokes.has(s.id)),
+            ...incomingStrokes.filter((s) => !existingStrokeIds.has(s.id) && !removedStrokes.has(s.id)),
         ],
         objects: [
             ...current.objects.filter((o) => !removedObjects.has(o.id)),

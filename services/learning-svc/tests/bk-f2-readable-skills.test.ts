@@ -398,3 +398,73 @@ test("catalogue unreadable: rows still serve with nulls; only catalogue filters 
     setSkillCatalogueForTests(null);
   }
 });
+
+test("G3 learner-register Path read: active learner ('me', users.id, learners.id) gets honest per-skill states without adult-only placement fields, and sibling reads are denied", { skip: SKIP }, async () => {
+  const { signJWT } = await import("@aivo/security");
+  const { users, learners, adaptiveMasteryEvidence } = await import("@aivo/db");
+  const fam = await seed();
+  await seedEvidence(fam);
+  await db.insert(adaptiveMasteryEvidence).values({
+    tenantId: fam.tenantId,
+    learnerId: fam.learnerId,
+    lessonSessionId: randomUUID(),
+    subjectKey: "math",
+    skillId: "ccss-math.4.NBT.A.1",
+    standardCode: "4.NBT.A.1",
+    supportLevel: 1,
+    attempted: 2,
+    correct: 0,
+    outcome: "access_barrier",
+    sourceSurface: "lesson_shell",
+    createdAt: at(8),
+  } as any);
+
+  const [learnerRow] = await db.select().from(learners).where((await import("drizzle-orm")).eq(learners.id, fam.learnerId));
+  const learnerToken = await signJWT({ sub: learnerRow.userId, tenantId: fam.tenantId, role: "LEARNER" });
+
+  // Sibling learner in same family tenant cannot read this learner's Path
+  const [sibUser] = await db.insert(users).values({ tenantId: fam.tenantId, name: "Sibling", email: `sib-${randomUUID()}@test.local`, role: "LEARNER" } as any).returning();
+  await db.insert(learners).values({ tenantId: fam.tenantId, userId: sibUser.id, parentId: learnerRow.parentId, name: "Sibling", gradeLevel: "2" } as any);
+  const sibToken = await signJWT({ sub: sibUser.id, tenantId: fam.tenantId, role: "LEARNER" });
+  const denied = await get(app, `/api/learning/learners/${fam.learnerId}/adaptive/domains/nova/skills`, sibToken);
+  assert.ok([403, 404].includes(denied.status), `expected 403/404 for sibling, got ${denied.status}`);
+
+  // Learner self read works identically via "me", users.id, and learners.id
+  for (const idParam of ["me", learnerRow.userId, fam.learnerId]) {
+    const res = await get(app, `/api/learning/learners/${idParam}/adaptive/domains/nova/skills`, learnerToken);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.learnerId, fam.learnerId);
+    assert.equal(res.body.state, "ok");
+    for (const tile of res.body.skills) {
+      assert.equal("isBridge" in tile, false, "adult-only isBridge omitted");
+      assert.equal("standardCode" in tile, false, "adult-only standardCode omitted");
+      assert.equal("gradeBand" in tile, false, "adult-only gradeBand omitted");
+      assert.equal("frameworkRefs" in tile, false, "adult-only frameworkRefs omitted");
+      assert.equal(typeof tile.source, "string");
+      if (tile.evidence) {
+        assert.equal("latestScore" in tile.evidence, false, "adult-only latestScore omitted");
+        assert.equal("bestScore" in tile.evidence, false, "adult-only bestScore omitted");
+      }
+    }
+    const states = new Map(res.body.skills.map((t: any) => [t.skillId, t.state]));
+    assert.equal(states.get("math.b1"), "building_foundation");
+    assert.equal(states.get("ccss-math.4.NBT.A.1"), "needs_different_tool");
+    assert.equal(states.get("ccss-math.6.RP.A.3"), "mastered_independent");
+    assert.equal(states.get("ccss-math.3.G.A.2"), "mastered_with_support");
+  }
+
+  // Learner-register state filter aliases work directly
+  const filtered = await get(app, `/api/learning/learners/me/adaptive/domains/nova/skills?state=building_foundation,needs_different_tool`, learnerToken);
+  assert.equal(filtered.status, 200);
+  assert.deepEqual(
+    new Set(filtered.body.skills.map((t: any) => t.skillId)),
+    new Set(["math.b1", "ccss-math.4.NBT.A.1"]),
+  );
+
+  // Domain with zero evidence returns state: "empty", reason: "no_evidence_recorded"
+  const emptyDomain = await get(app, `/api/learning/learners/me/adaptive/domains/muse/skills`, learnerToken);
+  assert.equal(emptyDomain.status, 200);
+  assert.equal(emptyDomain.body.state, "empty");
+  assert.equal(emptyDomain.body.reason, "no_evidence_recorded");
+});
+

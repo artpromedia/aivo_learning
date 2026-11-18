@@ -126,6 +126,7 @@ interface ShellData {
   /** BX01 graph annotation persisted at prepare (absent on pre-BX01 sessions). */
   graphSkillIds?: string[] | null;
   evidenceRole?: "graph" | "practice_only" | null;
+  settlementSuppressedReason?: string | null;
 }
 
 function shellOf(row: { sessionData: unknown }): ShellData | null {
@@ -168,7 +169,11 @@ export function completionEvidenceCounts(shell: {
   templateId?: string;
   graphSkillIds?: string[] | null;
   evidenceRole?: "graph" | "practice_only" | null;
+  settlementSuppressedReason?: string | null;
 }): CompletionEvidenceCounts {
+  if (shell.settlementSuppressedReason) {
+    return { graded: 0, independent: 0, practiceOnly: true };
+  }
   const { graded, independent } = splitIndependentEvidence(shell.state.outcomes);
   const keying = resolveGraphEvidenceKeying({
     lesson: shell.lesson as never,

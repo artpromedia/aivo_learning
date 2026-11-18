@@ -164,4 +164,192 @@ export function describeSnapshot(snapshot) {
         return "Empty scratch pad.";
     return `Scratch pad with ${parts.join(", ")}.`;
 }
+/**
+ * G7: Normalize inbound stroke points so both tuple `[x, y, t?, pressure?]` and
+ * structured `{ x, y, t, pointerType, pressure? }` payloads round-trip without
+ * coordinate corruption while preserving validation guarantees.
+ */
+export function normalizeStrokePoint(raw, fallbackPointerType = "pen") {
+    if (Array.isArray(raw)) {
+        const [x, y, t, pressure] = raw;
+        if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) {
+            return null;
+        }
+        const point = {
+            x,
+            y,
+            t: typeof t === "number" && Number.isFinite(t) && t >= 0 ? Math.round(t) : 0,
+            pointerType: POINTER_TYPES.has(fallbackPointerType) ? fallbackPointerType : "pen",
+        };
+        if (typeof pressure === "number" && Number.isFinite(pressure)) {
+            point.pressure = pressure;
+        }
+        return point;
+    }
+    if (raw && typeof raw === "object") {
+        const p = raw;
+        if (typeof p.x !== "number" || typeof p.y !== "number" || !Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+            return null;
+        }
+        const pointerType = (p.pointerType ?? fallbackPointerType);
+        const out = {
+            x: p.x,
+            y: p.y,
+            t: typeof p.t === "number" && Number.isFinite(p.t) && p.t >= 0 ? Math.round(p.t) : 0,
+            pointerType,
+        };
+        if (p.pressure !== undefined)
+            out.pressure = p.pressure;
+        if (typeof p.tiltX === "number" && Number.isFinite(p.tiltX))
+            out.tiltX = p.tiltX;
+        if (typeof p.tiltY === "number" && Number.isFinite(p.tiltY))
+            out.tiltY = p.tiltY;
+        return out;
+    }
+    return null;
+}
+export function normalizeStroke(raw) {
+    if (!raw || typeof raw !== "object")
+        return raw;
+    const s = raw;
+    if (!Array.isArray(s.points))
+        return s;
+    const fallbackPtr = POINTER_TYPES.has(s.pointerType)
+        ? s.pointerType
+        : "pen";
+    const normalizedPoints = [];
+    for (const pt of s.points) {
+        const normPt = normalizeStrokePoint(pt, fallbackPtr);
+        if (normPt)
+            normalizedPoints.push(normPt);
+        else
+            normalizedPoints.push(pt);
+    }
+    return {
+        id: s.id,
+        tool: s.tool,
+        color: typeof s.color === "string" ? s.color : "#000000",
+        width: typeof s.width === "number" ? s.width : 3,
+        points: normalizedPoints,
+        createdAt: typeof s.createdAt === "string" && s.createdAt ? s.createdAt : new Date(0).toISOString(),
+    };
+}
+export function normalizeStrokes(raw) {
+    if (!Array.isArray(raw))
+        return [];
+    return raw.map((s) => normalizeStroke(s));
+}
+function distPointToSegmentSq(px, py, ax, ay, bx, by) {
+    const abx = bx - ax;
+    const aby = by - ay;
+    const lenSq = abx * abx + aby * aby;
+    if (lenSq === 0) {
+        const dx = px - ax;
+        const dy = py - ay;
+        return dx * dx + dy * dy;
+    }
+    const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+    const cx = ax + t * abx;
+    const cy = ay + t * aby;
+    const dx = px - cx;
+    const dy = py - cy;
+    return dx * dx + dy * dy;
+}
+function eraserIntersectsStroke(eraser, ink) {
+    if (!eraser.points.length || !ink.points.length)
+        return false;
+    const radius = Math.max(6, ((ink.width || 3) + (eraser.width || 12)) / 2 + 4);
+    const rSq = radius * radius;
+    for (const ip of ink.points) {
+        if (eraser.points.length === 1) {
+            const ep = eraser.points[0];
+            const dx = ip.x - ep.x;
+            const dy = ip.y - ep.y;
+            if (dx * dx + dy * dy <= rSq)
+                return true;
+        }
+        else {
+            for (let i = 0; i < eraser.points.length - 1; i++) {
+                const a = eraser.points[i];
+                const b = eraser.points[i + 1];
+                if (distPointToSegmentSq(ip.x, ip.y, a.x, a.y, b.x, b.y) <= rSq) {
+                    return true;
+                }
+            }
+        }
+    }
+    // Also check eraser vertices against ink segments and 2D segment-to-segment crossings.
+    if (ink.points.length >= 2) {
+        for (const ep of eraser.points) {
+            for (let i = 0; i < ink.points.length - 1; i++) {
+                const a = ink.points[i];
+                const b = ink.points[i + 1];
+                if (distPointToSegmentSq(ep.x, ep.y, a.x, a.y, b.x, b.y) <= rSq) {
+                    return true;
+                }
+            }
+        }
+        if (eraser.points.length >= 2) {
+            for (let i = 0; i < eraser.points.length - 1; i++) {
+                const e1 = eraser.points[i];
+                const e2 = eraser.points[i + 1];
+                for (let j = 0; j < ink.points.length - 1; j++) {
+                    const k1 = ink.points[j];
+                    const k2 = ink.points[j + 1];
+                    if (segmentsIntersect(e1.x, e1.y, e2.x, e2.y, k1.x, k1.y, k2.x, k2.y)) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+function ccw(ax, ay, bx, by, cx, cy) {
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}
+function onSegment(px, py, ax, ay, bx, by) {
+    return (px >= Math.min(ax, bx) &&
+        px <= Math.max(ax, bx) &&
+        py >= Math.min(ay, by) &&
+        py <= Math.max(ay, by));
+}
+function segmentsIntersect(a1x, a1y, a2x, a2y, b1x, b1y, b2x, b2y) {
+    const d1 = ccw(a1x, a1y, a2x, a2y, b1x, b1y);
+    const d2 = ccw(a1x, a1y, a2x, a2y, b2x, b2y);
+    const d3 = ccw(b1x, b1y, b2x, b2y, a1x, a1y);
+    const d4 = ccw(b1x, b1y, b2x, b2y, a2x, a2y);
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+        return true;
+    }
+    if (d1 === 0 && onSegment(b1x, b1y, a1x, a1y, a2x, a2y))
+        return true;
+    if (d2 === 0 && onSegment(b2x, b2y, a1x, a1y, a2x, a2y))
+        return true;
+    if (d3 === 0 && onSegment(a1x, a1y, b1x, b1y, b2x, b2y))
+        return true;
+    if (d4 === 0 && onSegment(a2x, a2y, b1x, b1y, b2x, b2y))
+        return true;
+    return false;
+}
+/**
+ * G7: Resolve chronological `write -> erase -> rewrite` sequences into the
+ * remaining visible ink strokes. Earlier ink strokes intersected by a later
+ * `eraser` stroke are removed, and `eraser` strokes themselves are omitted.
+ */
+export function effectiveInkStrokes(strokes) {
+    let active = [];
+    for (const rawStroke of strokes) {
+        const stroke = normalizeStroke(rawStroke);
+        if (!stroke || !Array.isArray(stroke.points))
+            continue;
+        if (stroke.tool === "eraser") {
+            active = active.filter((ink) => !eraserIntersectsStroke(stroke, ink));
+        }
+        else {
+            active.push(stroke);
+        }
+    }
+    return active;
+}
 //# sourceMappingURL=stroke-model.js.map

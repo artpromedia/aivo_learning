@@ -145,7 +145,9 @@ fi
 # cache when its revision matches the installed @playwright/test (resolved
 # through ITS playwright chain — a hoisted newer playwright-core from another
 # dep must not decide the revision); otherwise install it.
-if ! (cd "$E2E_DIR" && node -e "const { chromium } = require('playwright'); const fs = require('fs'); if (!fs.existsSync(chromium.executablePath())) process.exit(1);") >/dev/null 2>&1; then
+if [ -n "${E2E_CHROMIUM_PATH:-}" ] && [ -x "$E2E_CHROMIUM_PATH" ]; then
+  log "using pre-installed chromium at $E2E_CHROMIUM_PATH"
+elif ! (cd "$E2E_DIR" && node -e "const { chromium } = require('playwright'); const fs = require('fs'); if (!fs.existsSync(chromium.executablePath())) process.exit(1);") >/dev/null 2>&1; then
   log "installing chromium for @playwright/test..."
   (cd "$E2E_DIR" && npx playwright install chromium) >"$SCRATCH/chromium.log" 2>&1 \
     || { tail -20 "$SCRATCH/chromium.log"; bail "playwright chromium install failed"; }

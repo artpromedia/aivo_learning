@@ -658,3 +658,346 @@ test("flag off refuses new downloads but keeps contact and reconciliation workin
     process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES = "true";
   }
 });
+
+test("G8 Today occurrence binding, device permission verification, web limited actions, and airplane-mode validation", { skip: SKIP }, async () => {
+  const f = await seedFamily();
+  const pkg = await approvedPackage("g8-occ");
+  const keys = await call("GET", "/api/learning/offline/manifest-keys", bearer(f.learnerToken));
+  assert.equal(keys.status, 200);
+
+  const [occScience, occMath, occIncompatible] = await db
+    .insert(schema.learnerPlanTaskOccurrences)
+    .values([
+      {
+        tenantId: f.tenantId,
+        learnerId: f.learnerId,
+        planId: `plan-${NONCE}`,
+        civilDay: "2026-11-18",
+        slotKey: "slot-science-1",
+        category: "required",
+        targetKind: "lesson",
+        tutorSlug: "spark",
+        objectiveId: "MS-LS1-2",
+        graphSkillId: "MS-LS1-2",
+        evidenceMode: "scored",
+        state: "ready",
+      },
+      {
+        tenantId: f.tenantId,
+        learnerId: f.learnerId,
+        planId: `plan-${NONCE}`,
+        civilDay: "2026-11-18",
+        slotKey: "slot-math-1",
+        category: "required",
+        targetKind: "lesson",
+        tutorSlug: "nova",
+        objectiveId: "ccss-math.3.NF.A.3a",
+        graphSkillId: "ccss-math.3.NF.A.3a",
+        evidenceMode: "scored",
+        state: "ready",
+      },
+      {
+        tenantId: f.tenantId,
+        learnerId: f.learnerId,
+        planId: `plan-${NONCE}`,
+        civilDay: "2026-11-18",
+        slotKey: "slot-science-stale",
+        category: "selected",
+        targetKind: "lesson",
+        tutorSlug: "spark",
+        objectiveId: "MS-LS1-2",
+        contentVersion: `cv1:${"f".repeat(64)}`,
+        evidenceMode: "scored",
+        state: "ready",
+      },
+    ])
+    .returning();
+
+  // Catalog advertises exact web actions vs native actions and matches eligible Today occurrences.
+  const catalog = await call(
+    "GET",
+    `/api/learning/offline/catalog?learnerId=${f.learnerId}&taskOccurrenceId=${occScience.id}`,
+    bearer(f.learnerToken),
+  );
+  assert.equal(catalog.status, 200, JSON.stringify(catalog.body));
+  assert.equal(catalog.body.taskOccurrenceId, occScience.id);
+  assert.equal(catalog.body.platforms.web.support, "limited");
+  assert.deepEqual(catalog.body.platforms.web.supportedActions, [
+    "browse_catalog",
+    "online_session_launch",
+    "contact_grant_standing",
+    "reconcile_queued_progress",
+    "revoke_or_remove_grant",
+  ]);
+  assert.ok(catalog.body.platforms.ios.supportedActions.includes("execute_offline_session"));
+  const matchedPkg = catalog.body.packages.find((p: any) => p.packageId === pkg.packageId);
+  assert.ok(matchedPkg, "approved science package matches Today science occurrence");
+  assert.ok(matchedPkg.matchingTaskOccurrenceIds.includes(occScience.id));
+
+  // Refuses objective mismatch and incompatible contentVersion at grant issue.
+  const mismatch = await issue(f, f.learnerToken, pkg.packageId, `dev-g8-mis-${NONCE}`, {
+    taskOccurrenceId: occMath.id,
+  });
+  assert.equal(mismatch.status, 409);
+  assert.equal(mismatch.body.error.code, "occurrence_package_mismatch");
+
+  const incompatible = await issue(f, f.learnerToken, pkg.packageId, `dev-g8-ver-${NONCE}`, {
+    taskOccurrenceId: occIncompatible.id,
+  });
+  assert.equal(incompatible.status, 409);
+  assert.equal(incompatible.body.error.code, "incompatible_content_version");
+
+  // Web platform grant cannot claim Ready offline (limited web contract).
+  const webDevice = `dev-g8-web-${NONCE}`;
+  const webGrant = await issue(f, f.learnerToken, pkg.packageId, webDevice, { platform: "web" });
+  assert.equal(webGrant.status, 201);
+  const webVerified = await fetchAll(f.learnerToken, webGrant.body.manifest, webDevice);
+  const webReady = await call("POST", `/api/learning/offline/grants/${webGrant.body.manifest.grantId}/ready`, bearer(f.learnerToken), {
+    deviceId: webDevice,
+    verified: webVerified,
+  });
+  assert.equal(webReady.status, 200);
+  assert.equal(webReady.body.ready, false);
+  assert.deepEqual(webReady.body.missingPermissions, ["native_offline_storage"]);
+  assert.deepEqual(webReady.body.actions, ["use_online_session"]);
+
+  // Native iOS grant bound to Today occurrence: requires asset + permission verification.
+  const iosDevice = `dev-g8-ios-${NONCE}`;
+  const iosGrant = await issue(f, f.learnerToken, pkg.packageId, iosDevice, {
+    platform: "ios",
+    taskOccurrenceId: occScience.id,
+  });
+  assert.equal(iosGrant.status, 201, JSON.stringify(iosGrant.body));
+  const manifest = iosGrant.body.manifest;
+  assert.equal(manifest.taskOccurrenceId, occScience.id);
+  assert.equal(signing.verifyManifestSignature(manifest, keys.body.keys), true);
+
+  const [occAfterIssue] = await db
+    .select()
+    .from(schema.learnerPlanTaskOccurrences)
+    .where(eq(schema.learnerPlanTaskOccurrences.id, occScience.id));
+  assert.equal(occAfterIssue.offlineGrantId, manifest.grantId);
+  assert.equal(occAfterIssue.contentVersion, pkg.contentVersion);
+
+  const iosVerified = await fetchAll(f.learnerToken, manifest, iosDevice);
+  const missingPerm = await call("POST", `/api/learning/offline/grants/${manifest.grantId}/ready`, bearer(f.learnerToken), {
+    deviceId: iosDevice,
+    verified: iosVerified,
+    permissions: { storageGranted: true, offlineExecutionGranted: true, audioPlaybackGranted: false },
+  });
+  assert.equal(missingPerm.status, 200);
+  assert.equal(missingPerm.body.ready, false);
+  assert.deepEqual(missingPerm.body.missingPermissions, ["audio_playback"]);
+  assert.deepEqual(missingPerm.body.actions, ["grant_device_permissions"]);
+
+  const iosReady = await call("POST", `/api/learning/offline/grants/${manifest.grantId}/ready`, bearer(f.learnerToken), {
+    deviceId: iosDevice,
+    verified: iosVerified,
+    permissions: { storageGranted: true, offlineExecutionGranted: true, audioPlaybackGranted: true },
+  });
+  assert.equal(iosReady.status, 200);
+  assert.equal(iosReady.body.ready, true);
+  assert.equal(iosReady.body.status, "ready");
+
+  // Airplane mode -> complete -> reconnect: progress stays pending-validation until server completion validates it.
+  const rec = await call("POST", `/api/learning/offline/grants/${manifest.grantId}/reconcile`, bearer(f.learnerToken), {
+    deviceId: iosDevice,
+    ops: [
+      { opId: "g8-p1", kind: "progress", payload: { cursor: "check-1" } },
+      { opId: "g8-c1", kind: "completion_ready", payload: {} },
+    ],
+  });
+  assert.equal(rec.status, 200);
+  assert.equal(rec.body.evidenceState, "pending_validation");
+  const [occPending] = await db
+    .select()
+    .from(schema.learnerPlanTaskOccurrences)
+    .where(eq(schema.learnerPlanTaskOccurrences.id, occScience.id));
+  assert.equal(occPending.state, "pending-validation", "disconnected progress stays pending until server session validation");
+
+  const obs = observation(manifest.lessonSessionId, manifest.contentVersion, new Date(new Date(manifest.issuedAt).getTime() + 2000), `attempt-g8-${NONCE}`);
+  const completed = await call("POST", `/api/learning/sessions/${manifest.lessonSessionId}/complete`, bearer(f.learnerToken), {
+    beatsCompleted: 2,
+    beatsTotal: 2,
+    ...obs,
+  });
+  assert.equal(completed.status, 200, JSON.stringify(completed.body));
+  assert.equal(completed.body.offline.evidenceState, "validated");
+  assert.equal(completed.body.observation.masteryDerived, true);
+
+  const [occSettled] = await db
+    .select()
+    .from(schema.learnerPlanTaskOccurrences)
+    .where(eq(schema.learnerPlanTaskOccurrences.id, occScience.id));
+  assert.equal(occSettled.state, "completed");
+  assert.equal(occSettled.launchedSessionId, manifest.lessonSessionId);
+  assert.ok(occSettled.completionId);
+});
+
+test("G8 mid-flight incompatible content version and concurrent online finish yield exactly 1 settled task, 1 academic decision, and 1 eligible reward", { skip: SKIP }, async () => {
+  const f = await seedFamily();
+  const pkg = await approvedPackage("g8-race");
+
+  // 1. Mid-flight content version change while offline: work saved, academic credit withheld, occurrence released back to ready.
+  const [occVersionChanged] = await db
+    .insert(schema.learnerPlanTaskOccurrences)
+    .values({
+      tenantId: f.tenantId,
+      learnerId: f.learnerId,
+      planId: `plan-ver-${NONCE}`,
+      civilDay: "2026-11-18",
+      slotKey: "slot-ver-change",
+      category: "required",
+      targetKind: "lesson",
+      tutorSlug: "spark",
+      objectiveId: "MS-LS1-2",
+      evidenceMode: "scored",
+      state: "ready",
+    })
+    .returning();
+  const devVer = `dev-g8-midver-${NONCE}`;
+  const gVer = (await issue(f, f.learnerToken, pkg.packageId, devVer, { platform: "android", taskOccurrenceId: occVersionChanged.id })).body.manifest;
+  const vVer = await fetchAll(f.learnerToken, gVer, devVer);
+  await call("POST", `/api/learning/offline/grants/${gVer.grantId}/ready`, bearer(f.learnerToken), { deviceId: devVer, verified: vVer });
+
+  // Curriculum content version on the occurrence advances while device is offline.
+  await db
+    .update(schema.learnerPlanTaskOccurrences)
+    .set({ contentVersion: `cv1:${"a".repeat(64)}`, state: "pending-validation" })
+    .where(eq(schema.learnerPlanTaskOccurrences.id, occVersionChanged.id));
+
+  const contactVer = await call("POST", `/api/learning/offline/grants/${gVer.grantId}/contact`, bearer(f.learnerToken), { deviceId: devVer });
+  assert.equal(contactVer.status, 200);
+  assert.equal(contactVer.body.status, "update_required");
+  assert.ok(contactVer.body.reasons.includes("incompatible_content_version"));
+
+  const compVer = await call(
+    "POST",
+    `/api/learning/sessions/${gVer.lessonSessionId}/complete`,
+    bearer(f.learnerToken),
+    observation(gVer.lessonSessionId, gVer.contentVersion, new Date(new Date(gVer.issuedAt).getTime() + 1000), `attempt-g8-ver-${NONCE}`),
+  );
+  assert.equal(compVer.status, 200, JSON.stringify(compVer.body));
+  assert.equal(compVer.body.offline.evidenceState, "saved_not_scored");
+  assert.equal(compVer.body.offline.reason, "incompatible_content_version");
+  assert.equal(compVer.body.observation.masteryDerived, false);
+  assert.equal(compVer.body.xpEarned, 0);
+  const [occVerAfter] = await db
+    .select()
+    .from(schema.learnerPlanTaskOccurrences)
+    .where(eq(schema.learnerPlanTaskOccurrences.id, occVersionChanged.id));
+  assert.equal(occVerAfter.state, "ready", "unscored offline hold releases Today occurrence from pending-validation back to ready");
+
+  // 2. Concurrent online finish while tablet was in airplane mode -> tablet reconnects -> single settlement!
+  const [occRace] = await db
+    .insert(schema.learnerPlanTaskOccurrences)
+    .values({
+      tenantId: f.tenantId,
+      learnerId: f.learnerId,
+      planId: `plan-race-${NONCE}`,
+      civilDay: "2026-11-18",
+      slotKey: "slot-race-1",
+      category: "required",
+      targetKind: "lesson",
+      tutorSlug: "spark",
+      objectiveId: "MS-LS1-2",
+      evidenceMode: "scored",
+      state: "ready",
+    })
+    .returning();
+
+  const devRace = `dev-g8-race-${NONCE}`;
+  const gRace = (await issue(f, f.learnerToken, pkg.packageId, devRace, { platform: "android", taskOccurrenceId: occRace.id })).body.manifest;
+  const vRace = await fetchAll(f.learnerToken, gRace, devRace);
+  await call("POST", `/api/learning/offline/grants/${gRace.grantId}/ready`, bearer(f.learnerToken), { deviceId: devRace, verified: vRace });
+
+  // Meanwhile, learner launches and finishes an online session bound to the SAME Today occurrence.
+  const onlineSessionId = crypto.randomUUID();
+  const onlineStartedAt = new Date(Date.now() - 120_000);
+  const onlineBeats = beats(`online-${NONCE}`);
+  const onlineContentVersion = computeContentVersion(onlineBeats);
+  await db.insert(schema.lessonSessions).values({
+    id: onlineSessionId,
+    tenantId: f.tenantId,
+    learnerId: f.learnerId,
+    tutorSku: "spark",
+    subject: "science",
+    status: "IN_PROGRESS",
+    deliveryMode: "online",
+    contentSource: "authored",
+    curriculumObjectiveIds: ["MS-LS1-2"],
+    startedAt: onlineStartedAt,
+    sessionData: {
+      taskOccurrenceId: occRace.id,
+      stagePlan: { title: "Cells Online", objective: "Name the parts of a cell", beats: onlineBeats },
+    },
+  });
+
+  const onlineDone = await call("POST", `/api/learning/sessions/${onlineSessionId}/complete`, bearer(f.learnerToken), {
+    beatsCompleted: 2,
+    beatsTotal: 2,
+    ...observation(onlineSessionId, onlineContentVersion, new Date(onlineStartedAt.getTime() + 1000), `attempt-online-${NONCE}`),
+  });
+  assert.equal(onlineDone.status, 200, JSON.stringify(onlineDone.body));
+  assert.equal(onlineDone.body.observation.masteryDerived, true);
+  assert.ok(onlineDone.body.xpEarned > 0);
+
+  // Offline tablet reconnects and attempts contact -> reconcile -> complete.
+  const raceContact = await call("POST", `/api/learning/offline/grants/${gRace.grantId}/contact`, bearer(f.learnerToken), { deviceId: devRace });
+  assert.equal(raceContact.status, 200);
+  assert.equal(raceContact.body.usable, false);
+  assert.ok(raceContact.body.reasons.includes("occurrence_already_settled"));
+  assert.ok(raceContact.body.actions.includes("remove_download"));
+
+  const raceRec = await call("POST", `/api/learning/offline/grants/${gRace.grantId}/reconcile`, bearer(f.learnerToken), {
+    deviceId: devRace,
+    ops: [{ opId: "race-c1", kind: "completion_ready", payload: {} }],
+  });
+  assert.equal(raceRec.status, 200);
+  assert.equal(raceRec.body.results[0].disposition, "preserved_unscored");
+  assert.equal(raceRec.body.results[0].reason, "occurrence_already_settled");
+
+  const offlineDone = await call("POST", `/api/learning/sessions/${gRace.lessonSessionId}/complete`, bearer(f.learnerToken), {
+    beatsCompleted: 2,
+    beatsTotal: 2,
+    ...observation(gRace.lessonSessionId, gRace.contentVersion, new Date(new Date(gRace.issuedAt).getTime() + 1000), `attempt-offline-${NONCE}`),
+  });
+  assert.equal(offlineDone.status, 200, JSON.stringify(offlineDone.body));
+  assert.equal(offlineDone.body.offline.evidenceState, "saved_not_scored");
+  assert.equal(offlineDone.body.offline.reason, "occurrence_already_settled");
+  assert.equal(offlineDone.body.observation.masteryDerived, false);
+  assert.equal(offlineDone.body.xpEarned, 0);
+
+  // Assert single settlement across both sessions: 1 settled task, 1 academic decision, 1 eligible reward/milestone.
+  const [settledOcc] = await db
+    .select()
+    .from(schema.learnerPlanTaskOccurrences)
+    .where(eq(schema.learnerPlanTaskOccurrences.id, occRace.id));
+  assert.equal(settledOcc.state, "completed");
+  assert.equal(settledOcc.launchedSessionId, onlineSessionId, "winning online session stays authoritative");
+
+  const onlineOutbox = await db
+    .select()
+    .from(schema.adaptiveEventOutbox)
+    .where(eq(schema.adaptiveEventOutbox.aggregateId, onlineSessionId));
+  const offlineOutbox = await db
+    .select()
+    .from(schema.adaptiveEventOutbox)
+    .where(eq(schema.adaptiveEventOutbox.aggregateId, gRace.lessonSessionId));
+  assert.ok(
+    onlineOutbox.some((r: any) => r.eventType === "learning.mastery_signals"),
+    "winning online session emits academic mastery signal",
+  );
+  assert.equal(offlineOutbox.length, 0, "suppressed offline session emits zero academic outbox rows");
+
+  const raceMilestones = await db
+    .select()
+    .from(schema.learnerMilestones)
+    .where(and(eq(schema.learnerMilestones.learnerId, f.learnerId), eq(schema.learnerMilestones.type, "lesson_completed")));
+  const matchingMilestones = raceMilestones.filter((m: any) => {
+    const sid = (m.metadata as any)?.sessionId;
+    return sid === onlineSessionId || sid === gRace.lessonSessionId;
+  });
+  assert.equal(matchingMilestones.length, 1, "exactly 1 lesson_completed milestone recorded across online + offline race");
+});
+

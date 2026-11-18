@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { appendStroke, createPlacementEffects, EMPTY_INK, semanticMove, sameLessonRef, type InkDraft, type InputMode, type LearnerStageRenderContext, type SemanticOperation, type SpatialScene, type StageIdentity } from "@aivo/stage-runtime/learner";
+import { appendStroke, createPlacementEffects, EMPTY_INK, eraseInk, semanticMove, sameLessonRef, type InkDraft, type StagePoint, type InputMode, type LearnerStageRenderContext, type SemanticOperation, type SpatialScene, type StageIdentity } from "@aivo/stage-runtime/learner";
 import { SpatialMoveSchema, type WorkspaceDraft } from "@aivo/tutor-surface-protocol";
 
 /** Local work is never scored. The presentation context remains the semantic draft owner. */
@@ -46,6 +46,12 @@ export function useSpatialWorkspace(context: LearnerStageRenderContext, scene: S
     const c = latest.current; active.current.set(id, c.snapshot.ref);
     c.context.dispatch({ type: "INTERACTION_STARTED", ref: c.snapshot.ref, interactionId: id, kind: "gesture" });
   };
+  const eraseStrokes = (path: readonly StagePoint[]) => {
+    const c = latest.current;
+    const result = eraseInk(c.ink, path);
+    if (!result.erased.length) return;
+    remember(); latest.current.ink = result.draft; setInk(result.draft); setStatus("localOnly");
+  };
   const finishInk = (id: string, stroke: InkDraft["strokes"][number] | null) => {
     const ref = active.current.get(id); if (!ref) return; active.current.delete(id);
     const c = latest.current;
@@ -65,7 +71,7 @@ export function useSpatialWorkspace(context: LearnerStageRenderContext, scene: S
     return !!next;
   };
   return {
-    ink, mode, setMode, writing, setWriting, selected, select, status, setStatus, placement, entry, setEntry, note, setNote, rotation, rotate: () => setRotation((n) => (n + 90) % 360), operations, start, finishInk, place,
+    ink, mode, setMode, writing, setWriting, selected, select, status, setStatus, placement, entry, setEntry, note, setNote, rotation, rotate: () => setRotation((n) => (n + 90) % 360), operations, start, finishInk, eraseStrokes, place,
     cancel(id: string) { const ref = active.current.get(id); if (!ref) return; active.current.delete(id); latest.current.context.dispatch({ type: "GESTURE_SETTLED", ref, gestureId: id, outcome: "cancelled" }); },
     done() { remember(); update(operations, entry.trim()); setWriting(false); setStatus("answerReady"); },
     undo() { const previous = history.current.pop(); if (!previous) return; setInk(previous.ink); update(previous.operations, previous.answerText); setEntry(previous.entry); setNote(previous.note); setStatus("undone"); },

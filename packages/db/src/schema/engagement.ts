@@ -176,6 +176,11 @@ export const learnerRecognitionGrants = pgTable("learner_recognition_grants", {
   xpEventId: uuid("xp_event_id").references(() => xpEvents.id),
   earnedCardIds: text("earned_card_ids").array().default(sql`'{}'::text[]`).notNull(),
   avatarUnlockIds: text("avatar_unlock_ids").array().default(sql`'{}'::text[]`).notNull(),
+  evidenceOutcome: text("evidence_outcome"),
+  objectiveId: text("objective_id"),
+  policyVersion: text("policy_version"),
+  retractedAt: timestamp("retracted_at", { withTimezone: true }),
+  retractionReason: text("retraction_reason"),
   grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [
   unique("uq_recognition_grants_completion").on(t.tenantId, t.learnerId, t.completionId),

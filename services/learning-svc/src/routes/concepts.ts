@@ -39,7 +39,7 @@ import { resolveConceptRequest } from "@aivo/pedagogy";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { requireLearnerAccess } from "../lib/tenant.js";
-import { CONCEPT_REGISTRY, conceptCatalogEntry, draftContentDecision } from "../services/concepts/registry.js";
+import { CONCEPT_REGISTRY, conceptCatalogEntry, draftContentDecision, resolveEffectiveConceptBundle } from "../services/concepts/registry.js";
 import { conceptTargetFrom } from "../services/adaptive-teaching-prepare.js";
 import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
 import { emitLessonAudit } from "../lib/audit.js";
@@ -147,14 +147,16 @@ export function registerConceptRoutes(app: FastifyInstance, db: any) {
     }
 
     const entry = conceptCatalogEntry(resolution.concept.conceptId)!;
-    const bundle = entry.bundle;
+    const bundle = entry.bundle ? await resolveEffectiveConceptBundle(db, entry.bundle) : null;
     const draft = bundle ? draftContentDecision(bundle) : null;
-    const subjectForGraph = getTutorShell(tutorSlug ?? entry.bundle?.tutorSlug ?? "")?.subject ?? resolution.concept.subjectKey;
+    const subjectForGraph = getTutorShell(tutorSlug ?? bundle?.tutorSlug ?? "")?.subject ?? resolution.concept.subjectKey;
     const target = conceptTargetFrom(entry, subjectForGraph);
     const contentAvailable = bundle ? draft!.serve : target !== null;
     const policy = entryCheckPolicyFor(resolution.concept.subjectKey, resolution.concept.conceptId);
     const entryCheckServes = policy
-      ? policy.contentReviewStatus === "reviewed" || draftContentDecision({ reviewStatus: policy.contentReviewStatus }).serve
+      ? policy.contentReviewStatus === "reviewed" ||
+        bundle?.reviewStatus === "reviewed" ||
+        draftContentDecision({ reviewStatus: policy.contentReviewStatus }).serve
       : false;
     return reply.send({
       status: "resolved",
