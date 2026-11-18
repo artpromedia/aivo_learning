@@ -699,7 +699,12 @@ export async function getSpeechCaptureConsentRecord(
         if (!body.tenantId || body.tenantId === tenantId) {
           const c = body.consent;
           if (c && (c.status === "granted" || c.status === "revoked" || c.status === "expired" || c.status === "none")) {
-            const activeWindow = c.status === "granted" ? isEffectiveSpeechConsentWindow(c, now) : false;
+            // Judged against the clock when the answer arrived, not the one
+            // read before the round trip: a consent family-svc stamped during
+            // the request would otherwise look not-yet-effective and be
+            // reported as expired.
+            const activeWindow =
+              c.status === "granted" ? isEffectiveSpeechConsentWindow(c, opts.now ?? new Date()) : false;
             return {
               id: c.id ?? null,
               consentType: "speech_capture",
