@@ -114,4 +114,12 @@ describe("Today tasks", () => {
     render(<TodayTasks {...props()} vm={{ ...todayFixture, primary: calm, additional: [] }} />);
     expect(screen.getByTestId("today-deferred")).toBeTruthy();
   });
+  it("shows unavailable, not Calm Start, for a partial plan with no eligible required work", () => {
+    const calm = { id: "calm", title: "Calm", state: "ready" as const, target: { kind: "calm" as const } };
+    const lessons = [todayFixture.primary!, ...todayFixture.additional].map((task) => ({ ...task, state: "completed" as const }));
+    render(<TodayTasks {...props()} vm={{ ...todayFixture, availability: "partial", primary: calm, additional: lessons }} />);
+    expect(screen.queryByTestId("today-primary")).toBeNull();
+    expect(screen.queryByTestId("today-finished")).toBeNull();
+    expect(screen.getByTestId("today-empty")).toBeTruthy();
+  });
 });

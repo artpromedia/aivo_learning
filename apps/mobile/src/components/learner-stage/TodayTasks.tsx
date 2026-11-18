@@ -27,7 +27,10 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const primary = vm?.primary;
   const disposition = todayDayDisposition(vm, failure);
   const completed = todayCompletedTasks(vm);
-  const stopping = (disposition === "finished" || disposition === "deferred") && (!primary || primary.target.kind === "calm" || primary.target.kind === "browse");
+  const nonWork = !primary || primary.target.kind === "calm" || primary.target.kind === "browse";
+  const stopping = (disposition === "finished" || disposition === "deferred") && nonWork;
+  const blocked = disposition === "unavailable" && nonWork;
+  const visibleAdditional = (vm?.additional ?? []).filter((task) => !stopping || task.state !== "completed");
   const spoken = disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
   const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
   const artwork = (task: TodayTask, size: number) => "tutorId" in task.target ? <TodayTutorArt tutorId={task.target.tutorId} size={size} /> : <Icon name={task.target.kind === "calm" ? "calm" : "resources"} size={size} color={palette.ink} />;
@@ -49,7 +52,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
       <StageAudioButtonNative actionId="today-replay" audio={sharedNativeStageAudio()} stage={TODAY_AUDIO_STAGE} preferences={preferences} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: spoken.slice(0, 600), captionText: spoken.slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
 
     </View>
-    {primary && !stopping ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
+    {primary && !stopping && !blocked ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
       <View style={{ flex: compact ? 1 : undefined, flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
         <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst || compact ? 96 : width >= 768 ? 128 : 112)}</View>
         {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
@@ -69,7 +72,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
         </View>)}
       </View>}
     </View> : <View style={{ ...panel, minHeight: 200 }}><Text style={text}>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</Text><View style={compact ? { width: "28%" } : undefined}>{(retryShown || !loading || pending) && button({ testID: "today-refresh" }, t("retry"), () => { setRetryShown(true); onRefresh(); }, true)}</View></View>}
-    {!pictureFirst && !!vm?.additional.length && <View style={{ flexDirection: "row", gap: T.geometry.gap }}>{vm.additional.slice(0, 2).map((task) => <View key={task.id} style={{ ...panel, flex: 1, minWidth: 0, padding: T.geometry.compactInset, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}><View style={{ alignItems: "center", backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(task, compact ? 64 : 80)}</View><View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, flex: 1 }}>{task.title}</Text>{action(task)}</View></View>)}{vm.additional.length === 1 && <View style={{ flex: 1 }} />}</View>}
+    {!pictureFirst && !!visibleAdditional.length && <View style={{ flexDirection: "row", gap: T.geometry.gap }}>{visibleAdditional.slice(0, 2).map((task) => <View key={task.id} style={{ ...panel, flex: 1, minWidth: 0, padding: T.geometry.compactInset, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}><View style={{ alignItems: "center", backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(task, compact ? 64 : 80)}</View><View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, flex: 1 }}>{task.title}</Text>{action(task)}</View></View>)}{vm.additional.length === 1 && <View style={{ flex: 1 }} />}</View>}
     {(failure || pending || workAttention || vm?.availability === "partial" || vm?.availability === "cached") && <Text style={text} accessibilityLiveRegion="polite">{failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : ""}{pending && !failure ? ` ${t("pending")}` : ""}{workAttention ? ` ${t("workStatus")}` : ""}</Text>}
     {failure && primary ? button({ testID: "today-recover" }, t("retry"), onRefresh) : null}
     {syncPending && <View style={{ gap: T.geometry.gap }}><Text style={text} accessibilityLiveRegion="polite">{t("sync")}</Text>{button({ testID: "today-sync" }, t("retry"), onRetrySync)}</View>}
@@ -80,7 +83,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     {more && <View accessibilityLabel={t("more")} style={{ gap: T.geometry.gap }}>
       {pictureFirst && primary && <Text style={text}>{primary.title}</Text>}
       {width < 768 && !pictureFirst ? nav : null}
-      {(vm?.additional ?? []).slice(pictureFirst ? 0 : 2).map((task) => <View key={task.id} style={panel}><Text style={text}>{task.title}</Text>{action(task)}</View>)}
+      {visibleAdditional.slice(pictureFirst ? 0 : 2).map((task) => <View key={task.id} style={panel}><Text style={text}>{task.title}</Text>{action(task)}</View>)}
       {button({ testID: "today-browse" }, t("browse"), () => onNavigate("/learner/stages"))}
       {secondary}
     </View>}

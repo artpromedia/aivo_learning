@@ -24,7 +24,10 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const primary = vm?.primary;
   const disposition = todayDayDisposition(vm, failure);
   const completed = todayCompletedTasks(vm);
-  const stopping = (disposition === "finished" || disposition === "deferred") && (!primary || primary.target.kind === "calm" || primary.target.kind === "browse");
+  const nonWork = !primary || primary.target.kind === "calm" || primary.target.kind === "browse";
+  const stopping = (disposition === "finished" || disposition === "deferred") && nonWork;
+  const blocked = disposition === "unavailable" && nonWork;
+  const visibleAdditional = (vm?.additional ?? []).filter((task) => !stopping || task.state !== "completed");
   const spoken = disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
   const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
   const artwork = (task: TodayTask) => "tutorId" in task.target ? <img className={styles.avatar} src={`/images/tutors/${task.target.tutorId}.png`} alt="" /> : task.target.kind === "discovery" ? <Compass aria-hidden className={styles.avatar} /> : task.target.kind === "calm" ? <Leaf aria-hidden className={styles.avatar} /> : <BookOpen aria-hidden className={styles.avatar} />;
@@ -44,7 +47,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
       <StageAudioButton audio={sharedWebStageAudio().audio} stage={TODAY_AUDIO_STAGE} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: spoken.slice(0, 600), captionText: spoken.slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
 
     </header>
-    {primary && !stopping ? <article className={styles.primary} data-testid="today-primary">
+    {primary && !stopping && !blocked ? <article className={styles.primary} data-testid="today-primary">
       <div className={styles.identity}>
         <div className={pictureFirst ? `${styles.art} ${styles.pictureArt}` : styles.art}>{artwork(primary)}</div>
         <div className={styles.details}><h2 className={pictureFirst ? styles.srOnly : styles.taskTitle} tabIndex={pictureFirst ? undefined : 0}>{primary.title}</h2></div>
@@ -65,7 +68,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
       <div className={styles.identity}><BookOpen aria-hidden className={styles.avatar} /><p>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</p></div>
       {(retryShown || !loading || pending) && <StageAction actionId="today-refresh" label={t("retry")} primary minimumTarget={Math.max(minimumTarget, 64)} onPress={() => { setRetryShown(true); onRefresh(); }}>{t("retry")}</StageAction>}
     </article>}
-    {!pictureFirst && !!vm?.additional.length && <div className={styles.taskRow}>{vm.additional.slice(0, 2).map((task) => <article key={task.id} className={styles.task}><div className={styles.smallArt}>{artwork(task)}</div><h2>{task.title}</h2>{taskAction(task)}</article>)}</div>}
+    {!pictureFirst && !!visibleAdditional.length && <div className={styles.taskRow}>{visibleAdditional.slice(0, 2).map((task) => <article key={task.id} className={styles.task}><div className={styles.smallArt}>{artwork(task)}</div><h2>{task.title}</h2>{taskAction(task)}</article>)}</div>}
     <div className={styles.status} role="status" aria-live="polite">
       {failure ? t("unavailable") : vm?.availability === "cached" ? t("cached", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(vm.asOf)) }) : vm?.availability === "partial" ? t("partial") : null}
       {pending && !failure && <span>{t("pending")}</span>}
@@ -87,7 +90,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
       {more && <>
       {pictureFirst && primary && <h2>{primary.title}</h2>}
       <nav className={styles.moreLinks} aria-label={t("more")}><Link href="/learner/work">{t("work")}</Link>{!pictureFirst && <Link href="/learner/calm">{t("calm")}</Link>}</nav>
-      {(vm?.additional ?? []).slice(pictureFirst ? 0 : 2).map((task) => <article key={task.id} className={styles.task}><div className={styles.smallArt}>{artwork(task)}</div><h2>{task.title}</h2>{taskAction(task)}</article>)}
+      {visibleAdditional.slice(pictureFirst ? 0 : 2).map((task) => <article key={task.id} className={styles.task}><div className={styles.smallArt}>{artwork(task)}</div><h2>{task.title}</h2>{taskAction(task)}</article>)}
       <Link href="/learner/stages" className={styles.more}>{t("browse")}</Link>
       {!pictureFirst && <StageAction actionId="today-help" label={tStage("help")} minimumTarget={minimumTarget} onPress={openHelp}>{tStage("help")}</StageAction>}
       {secondary}
