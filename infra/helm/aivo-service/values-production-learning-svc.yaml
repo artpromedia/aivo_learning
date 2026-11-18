@@ -3,19 +3,21 @@
 # =============================================================================
 # Loaded AFTER values-production.yaml by deploy-from-manifest.sh (pattern:
 # values-<env>-<name>.yaml), so keys here take precedence over the shared
-# production defaults. Keys not present here are inherited unchanged —
-# including envFrom (aivo-common-env + aivo-svc-urls only), which this file
-# deliberately does NOT override.
+# production defaults. Keys not present here are inherited unchanged.
 #
-# D11 — lesson-script mode is STATED, not inherited from the code default.
-# learning-svc reads AIVO_LESSON_SCRIPT_MODE (services/learning-svc/src/
-# services/lesson-script-mode.ts), but its production pods do not mount the
-# aivo-enterprise-flags ConfigMap that declares it, so the value resolved to
-# the code default and no deploy artifact said what production serves.
-# Mounting the whole flags map here would silently change the production
-# value of every OTHER flag learning-svc reads, so only this key is pinned —
-# to the same value production already resolves (authored_only), i.e. no
-# behaviour change.
+# envFrom is REPLACED here: besides aivo-common-env and aivo-svc-urls, the
+# pods mount the aivo-enterprise-flags ConfigMap, so every flag learning-svc
+# reads resolves from that map (then tenant overrides) instead of the code
+# default. docs/release/adaptive-runtime-policy.json records the resulting
+# source of each tracked flag; when this mount was added, the map's values
+# equalled the code defaults for those flags, except
+# AIVO_FEATURE_GENERATED_LESSONS, whose explicit "false" engages the kill
+# switch (the served mode was already authored_only).
+#
+# D11 — lesson-script mode is STATED, not inherited. learning-svc reads
+# AIVO_LESSON_SCRIPT_MODE (services/learning-svc/src/services/
+# lesson-script-mode.ts); it stays pinned in `env` below so the deploy
+# artifact says what production serves whatever the map declares.
 #
 # `env` is a map: Helm deep-merges it with values-production.yaml's env (the
 # shared NODE_ENV/CORS/OTEL/... keys stay), and a container `env` entry wins

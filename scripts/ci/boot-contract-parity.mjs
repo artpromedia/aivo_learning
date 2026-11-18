@@ -181,6 +181,17 @@ export function parseContractSource(service, src) {
   return null;
 }
 
+/**
+ * The module a boot-env.ts re-exports `bootEnvContract` from, as a path
+ * relative to the service's src/ (".ts"), or null. Only a same-package
+ * relative re-export counts: `export { …, bootEnvContract, … } from "./x.js"`.
+ */
+export function reexportedContractPath(src) {
+  const m = /export\s*\{[^}]*\bbootEnvContract\b[^}]*\}\s*from\s*["']\.\/([\w./-]+)\.js["']/.exec(src);
+  if (!m || m[1].split("/").includes("..")) return null;
+  return `${m[1]}.ts`;
+}
+
 /** { [service]: { required:Set, optional:Set, kind, file } } plus parse errors. */
 export function loadBootContracts(repoRoot = REPO_ROOT) {
   const contracts = {};
@@ -189,12 +200,25 @@ export function loadBootContracts(repoRoot = REPO_ROOT) {
   for (const svc of readdirSync(servicesDir).sort()) {
     const file = join(servicesDir, svc, "src", "boot-env.ts");
     if (!existsSync(file)) continue;
-    const parsed = parseContractSource(svc, readFileSync(file, "utf8"));
+    const src = readFileSync(file, "utf8");
+    let rel = `services/${svc}/src/boot-env.ts`;
+    let parsed = parseContractSource(svc, src);
+    if (!parsed) {
+      // A boot-env.ts that only re-exports bootEnvContract from a sibling
+      // module (learning-svc keeps it in src/lib/boot-env.ts so the test
+      // helpers can import it): read the contract where it is defined.
+      const target = reexportedContractPath(src);
+      const targetFile = target && join(servicesDir, svc, "src", target);
+      if (targetFile && existsSync(targetFile)) {
+        parsed = parseContractSource(svc, readFileSync(targetFile, "utf8"));
+        rel = `services/${svc}/src/${target}`;
+      }
+    }
     if (!parsed) continue;
     errors.push(...parsed.errors);
     contracts[svc] = {
       kind: parsed.kind,
-      file: `services/${svc}/src/boot-env.ts`,
+      file: rel,
       required: new Set(parsed.required),
       optional: new Set(parsed.optional),
     };

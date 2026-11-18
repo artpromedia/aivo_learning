@@ -3,7 +3,7 @@
   "generatedBy": "hand-assembled by the runtime-trace agent from the committed files named in each entry (read on the K12-7 working tree; base d4c36e9e)",
   "scope": "Committed configuration only. It records what the committed Helm values, ConfigMaps and code defaults resolve to; it is not an observation of any running environment.",
   "howValuesReachPods": {
-    "learning-svc": "Helm chart infra/helm/aivo-service. production: values-production.yaml env (NODE_ENV=production, :70) + envFrom [aivo-common-env Secret, aivo-svc-urls ConfigMap] (:26-30) + values-production-learning-svc.yaml env (:27-28). staging: values-staging.yaml env (:54-89, NODE_ENV=staging) + the same two envFrom sources; there is no values-staging-learning-svc.yaml. The aivo-enterprise-flags ConfigMap is NOT mounted on learning-svc in either environment.",
+    "learning-svc": "Helm chart infra/helm/aivo-service. production: values-production.yaml env (NODE_ENV=production) + values-production-learning-svc.yaml, which replaces envFrom with [aivo-common-env Secret, aivo-svc-urls ConfigMap, aivo-enterprise-flags ConfigMap] and pins env AIVO_LESSON_SCRIPT_MODE. staging: values-staging.yaml env (NODE_ENV=staging) + values-staging-learning-svc.yaml with the same three envFrom sources and the same pinned mode. The aivo-enterprise-flags ConfigMap IS mounted on learning-svc in both environments (revision 2026-11-18); a container env entry still wins over an envFrom copy of the same key.",
     "tutor-svc": "Same chart; values-<env>-tutor-svc.yaml replaces envFrom with [aivo-common-env, aivo-svc-urls, aivo-enterprise-flags] (production :48-57, staging :35-44), so the enterprise flags ConfigMap (infra/k8s/base/enterprise/feature-flags-configmap.yaml) DOES reach tutor-svc pods.",
     "assessment-svc": "Same chart; no service-specific values file, so only aivo-common-env + aivo-svc-urls are mounted.",
     "notVisibleInTheRepository": "aivo-common-env is a Secret synced from Vault (externalSecrets block). Any variable delivered through it would override a code default and cannot be read from the repository. Every \"code_default\" entry below carries that caveat."
@@ -19,6 +19,13 @@
     "inGeneratedPolicyOnly": [
       "AIVO_FEATURE_ADAPTIVE_BASELINE_V2",
       "AIVO_BASELINE_BANK_ACCEPT_NARROWER"
+    ],
+    "revisions": [
+      {
+        "date": "2026-11-18",
+        "change": "learning-svc now mounts the aivo-enterprise-flags ConfigMap in production and staging (values-<env>-learning-svc.yaml envFrom). Entries for flags learning-svc reads from that map changed source from code_default to explicit; their values are the ones the ConfigMap declares. Only AIVO_FEATURE_GENERATED_LESSONS in production changes value (unset to false): the kill switch is now engaged, and the served mode stays authored_only, which AIVO_LESSON_SCRIPT_MODE already pinned.",
+        "supersedes": "the historicalDifferencesClosed entry for AIVO_FEATURE_GENERATED_LESSONS (learning-svc, production), which described the unmounted state"
+      }
     ]
   },
   "flags": [
@@ -44,10 +51,10 @@
       "flag": "AIVO_FEATURE_GENERATED_LESSONS",
       "service": "learning-svc",
       "environment": "production",
-      "value": "unset",
-      "source": "code_default",
-      "where": "services/learning-svc/src/services/lesson-script-mode.ts:61",
-      "effect": "Kill switch only: an explicit falsy value forces authored_only. PRODUCTION NOTE: the aivo-enterprise-flags ConfigMap declares it \"false\" (infra/k8s/base/enterprise/feature-flags-configmap.yaml:94) but learning-svc's Helm-deployed production pods do not mount that ConfigMap (values-production.yaml envFrom is aivo-common-env + aivo-svc-urls; values-production-learning-svc.yaml:10-18 says so), so the pod-effective value is unset and the kill switch is NOT engaged. The effective mode is authored_only only because AIVO_LESSON_SCRIPT_MODE is pinned."
+      "value": "false",
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102",
+      "effect": "Kill switch only: an explicit falsy value forces authored_only. The aivo-enterprise-flags ConfigMap declares it \"false\" and learning-svc's production pods mount that ConfigMap (values-production-learning-svc.yaml envFrom), so the kill switch IS engaged. The served mode is authored_only either way, because AIVO_LESSON_SCRIPT_MODE is also pinned to authored_only in the Helm env."
     },
     {
       "flag": "AIVO_FEATURE_GENERATED_LESSONS",
@@ -135,26 +142,26 @@
       "service": "learning-svc",
       "environment": "production",
       "value": "true",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:440",
-      "effect": "Under authored_only, a grade with no authored lesson is served a compiled, UNSCORED studio practice lesson (evidence role practice_only) and the hub says practice_only. Per-tenant override exists (studioPracticeLessonsEnabledForTenant). The ConfigMap also says \"true\" (feature-flags-configmap.yaml:219) but is not mounted on learning-svc pods; the code default is the same value."
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227",
+      "effect": "Under authored_only, a grade with no authored lesson is served a compiled, UNSCORED studio practice lesson (evidence role practice_only) and the hub says practice_only. Per-tenant override exists (studioPracticeLessonsEnabledForTenant). The value comes from the mounted aivo-enterprise-flags ConfigMap; the code default is the same value."
     },
     {
       "flag": "AIVO_FEATURE_STUDIO_PRACTICE_LESSONS",
       "service": "learning-svc",
       "environment": "staging",
       "value": "true",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:440",
-      "effect": "Under authored_only, a grade with no authored lesson is served a compiled, UNSCORED studio practice lesson (evidence role practice_only) and the hub says practice_only. Per-tenant override exists (studioPracticeLessonsEnabledForTenant). The ConfigMap also says \"true\" (feature-flags-configmap.yaml:219) but is not mounted on learning-svc pods; the code default is the same value."
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227",
+      "effect": "Under authored_only, a grade with no authored lesson is served a compiled, UNSCORED studio practice lesson (evidence role practice_only) and the hub says practice_only. Per-tenant override exists (studioPracticeLessonsEnabledForTenant). The value comes from the mounted aivo-enterprise-flags ConfigMap; the code default is the same value."
     },
     {
       "flag": "AIVO_FEATURE_TASK_SUPPORT_BINDING",
       "service": "learning-svc",
       "environment": "production",
       "value": "false",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:438",
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212",
       "effect": "Off: no approved bank item is bound into a lesson at prepare (task_support.binding reason binding_flag_off)."
     },
     {
@@ -162,8 +169,8 @@
       "service": "learning-svc",
       "environment": "staging",
       "value": "false",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:438",
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212",
       "effect": "Off: no approved bank item is bound into a lesson at prepare (task_support.binding reason binding_flag_off)."
     },
     {
@@ -171,8 +178,8 @@
       "service": "learning-svc",
       "environment": "production",
       "value": "false",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:439",
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
       "effect": "Off: target-bound teaching programs (the only authored path with a misconception branch that re-checks on a FRESH item) are not selected."
     },
     {
@@ -180,8 +187,8 @@
       "service": "learning-svc",
       "environment": "staging",
       "value": "false",
-      "source": "code_default",
-      "where": "packages/feature-flags/src/enterprise-flags.ts:439",
+      "source": "explicit",
+      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
       "effect": "Off: target-bound teaching programs (the only authored path with a misconception branch that re-checks on a FRESH item) are not selected."
     },
     {

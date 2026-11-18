@@ -36,21 +36,24 @@
      "infra/helm/aivo-service/values-production.yaml",
      "infra/helm/aivo-service/values-production-learning-svc.yaml"
     ],
-    "envFromDeclaredIn": "infra/helm/aivo-service/values-production.yaml",
+    "envFromDeclaredIn": "infra/helm/aivo-service/values-production-learning-svc.yaml",
     "mounts": [
      "secret:aivo-common-env",
-     "configMap:aivo-svc-urls"
+     "configMap:aivo-svc-urls",
+     "configMap:aivo-enterprise-flags"
     ]
    },
    "staging": {
     "valuesFiles": [
      "infra/helm/aivo-service/values.yaml",
-     "infra/helm/aivo-service/values-staging.yaml"
+     "infra/helm/aivo-service/values-staging.yaml",
+     "infra/helm/aivo-service/values-staging-learning-svc.yaml"
     ],
-    "envFromDeclaredIn": "infra/helm/aivo-service/values-staging.yaml",
+    "envFromDeclaredIn": "infra/helm/aivo-service/values-staging-learning-svc.yaml",
     "mounts": [
      "secret:aivo-common-env",
-     "configMap:aivo-svc-urls"
+     "configMap:aivo-svc-urls",
+     "configMap:aivo-enterprise-flags"
     ]
    }
   },
@@ -92,38 +95,25 @@
     "value": "authored_only",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:28"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:41"
    },
    "staging": {
     "value": "authored_only",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:84"
+    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:22"
    },
-   "declaredButNotMounted": [
-    {
-     "environment": "production",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:113",
-     "value": "authored_only"
-    },
-    {
-     "environment": "staging",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:113",
-     "value": "authored_only"
-    }
-   ]
+   "declaredButNotMounted": []
   },
   {
    "flag": "AIVO_FEATURE_GENERATED_LESSONS",
    "service": "learning-svc",
    "effect": "kill switch only: an explicit false forces authored_only; true enables nothing by itself",
    "production": {
-    "value": "unset (kill switch not engaged)",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "services/learning-svc/src/services/lesson-script-mode.ts"
+    "value": "false",
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102"
    },
    "staging": {
     "value": "true",
@@ -134,26 +124,14 @@
    "declaredButNotMounted": [
     {
      "environment": "production",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102",
-     "value": "false"
-    },
-    {
-     "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:149",
-     "value": "false"
-    },
-    {
-     "environment": "staging",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:102",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:156",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:149",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:156",
      "value": "false"
     }
    ]
@@ -200,30 +178,17 @@
    "effect": "under authored_only, a grade with no authored lesson is served a compiled, unscored studio practice lesson (evidence role practice_only)",
    "production": {
     "value": "true",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227"
    },
    "staging": {
     "value": "true",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227"
    },
-   "declaredButNotMounted": [
-    {
-     "environment": "production",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227",
-     "value": "true"
-    },
-    {
-     "environment": "staging",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:227",
-     "value": "true"
-    }
-   ]
+   "declaredButNotMounted": []
   },
   {
    "flag": "AIVO_FEATURE_TASK_SUPPORT_BINDING",
@@ -231,27 +196,27 @@
    "effect": "off: no approved bank item is bound into a lesson at prepare",
    "production": {
     "value": "false",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212"
    },
    "staging": {
     "value": "false",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212"
    },
    "declaredButNotMounted": [
     {
      "environment": "production",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212",
+     "configMap": "aivo-web-flags",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:125",
      "value": "false"
     },
     {
      "environment": "staging",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:212",
+     "configMap": "aivo-web-flags",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:125",
      "value": "false"
     }
    ]
@@ -262,27 +227,27 @@
    "effect": "off: target-bound teaching programs (the authored path whose misconception branch re-checks on a fresh item) are not selected",
    "production": {
     "value": "false",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215"
    },
    "staging": {
     "value": "false",
-    "source": "code_default",
-    "via": "code_default",
-    "where": "packages/feature-flags/src/enterprise-flags.ts"
+    "source": "explicit",
+    "via": "mounted_configmap",
+    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215"
    },
    "declaredButNotMounted": [
     {
      "environment": "production",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
+     "configMap": "aivo-web-flags",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:126",
      "value": "false"
     },
     {
      "environment": "staging",
-     "configMap": "aivo-enterprise-flags",
-     "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
+     "configMap": "aivo-web-flags",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:126",
      "value": "false"
     }
    ]
