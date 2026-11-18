@@ -1931,7 +1931,7 @@ jobs:
             --lane "android-shard${SHARD_ID}" \
             --release-sha "$RELEASE_SHA" \
             ${SCOPE[@]+"${SCOPE[@]}"} \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
@@ -2869,7 +2869,7 @@ jobs:
             --lane "android-device-${{ matrix.device.label }}" \
             --release-sha "$RELEASE_SHA" \
             --lease-shared-resources "$SHARED" \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only parent.primary \
             --manifest-out "$RUNNER_TEMP/device-reader-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl"
@@ -3848,7 +3848,7 @@ jobs:
             --lane "ios-shard${SHARD_ID}" \
             --release-sha "$RELEASE_SHA" \
             ${SCOPE[@]+"${SCOPE[@]}"} \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only "$PREFLIGHT_ALIASES" \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
@@ -4778,7 +4778,7 @@ jobs:
             --lane "ios-device-${{ matrix.device.label }}" \
             --release-sha "$RELEASE_SHA" \
             --lease-shared-resources "$SHARED" \
-            --lease-wait-seconds 900 \
+            --lease-wait-seconds 2400 \
             --only parent.primary \
             --manifest-out "$RUNNER_TEMP/device-reader-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/device-reader-lease-audit.jsonl"

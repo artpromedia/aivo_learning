@@ -427,8 +427,8 @@ export const FLOW_TIMEOUT_FLOORS = {
 };
 /** A flow's hang guard is at least this factor over its planned (worst-measured) duration. */
 export const PER_FLOW_TIMEOUT_FACTOR = 1.25;
-/** Bounded wait of a lane preflight for another run's lease (mobile-e2e.yml --lease-wait-seconds). */
-export const PREFLIGHT_LEASE_WAIT_SECONDS = 900;
+/** Bounded wait of a lane preflight for another run's lease (mobile-e2e.yml --lease-wait-seconds; 40m covers a concurrent PR shard's ~31m hold, run 44235859801). */
+export const PREFLIGHT_LEASE_WAIT_SECONDS = 2400;
 /** iOS recover-cmd (simctl shutdown + bootstatus) is bounded at 180 s by the runner. */
 export const RECOVERY_COMMAND_SECONDS = { android: 0, ios: 180 };
 /** Allowance for the other shards to drain after the gate shard reaches its exclusive segment. */
@@ -881,7 +881,7 @@ export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
  * Unit tests pin PRE_ADOPTION_JOB_MINUTES to mobile-e2e.yml and
  * RUN_LEASE_TTL_MINUTES to required-state.yaml.
  */
-export const RUN_LEASE_TTL_MINUTES = 600;
+export const RUN_LEASE_TTL_MINUTES = 660;
 /**
  * Caps of the fixed-size jobs in front of an adoption (mobile-e2e.yml
  * timeout-minutes). seed-preflight counts WHOLE: the converge stamps

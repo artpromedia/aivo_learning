@@ -1315,11 +1315,17 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 504 min .*= 549 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 554 min .*= 599 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
   assert.throws(() => assertRunLeaseCoversAdoptions(chainOf(iosOnly, "workflow_dispatch"), 300), /ios-device-e2e adopts/);
+  // Every lane preflight --lease-wait-seconds in mobile-e2e.yml (all non-seed
+  // waits) must match PREFLIGHT_LEASE_WAIT_SECONDS so shard/device caps and
+  // the actual controller wait never drift apart (exact-release 44235859801).
+  const wf = readFileSync(new URL("../../../../.github/workflows/mobile-e2e.yml", import.meta.url), "utf8");
+  const waits = [...wf.matchAll(/--lease-wait-seconds\s+(\d+)/g)].map((m) => Number(m[1]));
+  assert.deepEqual(waits, [1800, ...Array(4).fill(PREFLIGHT_LEASE_WAIT_SECONDS)]);
 });
 
 test("manifestAdoptionChain: each adopter's worst-case entry follows the needs graph", () => {
@@ -1398,7 +1404,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 504 min, ios-device-e2e ≤ 504 min; latest \+ 45 min queueing = 549 min ≤ run lease 600 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 554 min, ios-device-e2e ≤ 554 min; latest \+ 45 min queueing = 599 min ≤ run lease 660 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });
