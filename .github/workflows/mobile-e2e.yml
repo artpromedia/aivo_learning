@@ -3334,6 +3334,7 @@ jobs:
           # CompileC task environments (react-native#55381); pin cache_dir +
           # base_dir in ccache.conf and resolve CCACHE_BINARY inside both
           # launcher wrappers so TS/JS-only rebuilds reuse compiled Pods/ObjC++.
+          # shellcheck disable=SC2016  # ${…} below are JS template literals inside node -e — they must NOT shell-expand
           CCACHE_BIN="$CCACHE_BIN" CACHE_DIR="$HOME/.ccache" WORKSPACE_DIR="$GITHUB_WORKSPACE" node -e '
             const fs = require("node:fs");
             const path = require("node:path");
