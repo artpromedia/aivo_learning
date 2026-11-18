@@ -27,6 +27,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const primary = vm?.primary;
   const disposition = todayDayDisposition(vm, failure);
   const completed = todayCompletedTasks(vm);
+  const stopping = (disposition === "finished" || disposition === "deferred") && (!primary || primary.target.kind === "calm" || primary.target.kind === "browse");
   const spoken = disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
   const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
   const artwork = (task: TodayTask, size: number) => "tutorId" in task.target ? <TodayTutorArt tutorId={task.target.tutorId} size={size} /> : <Icon name={task.target.kind === "calm" ? "calm" : "resources"} size={size} color={palette.ink} />;
@@ -48,13 +49,13 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
       <StageAudioButtonNative actionId="today-replay" audio={sharedNativeStageAudio()} stage={TODAY_AUDIO_STAGE} preferences={preferences} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: spoken.slice(0, 600), captionText: spoken.slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
 
     </View>
-    {primary ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
+    {primary && !stopping ? <View testID="today-primary" style={{ ...panel, flexDirection: compact ? "row" : "column", alignItems: compact ? "center" : "stretch" }}>
       <View style={{ flex: compact ? 1 : undefined, flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
         <View style={{ backgroundColor: palette.background, borderRadius: RADIUS.card }}>{artwork(primary, pictureFirst || compact ? 96 : width >= 768 ? 128 : 112)}</View>
         {!pictureFirst && <View style={{ flex: 1, gap: T.geometry.gap }}><Text accessibilityRole="header" style={{ ...text, fontSize: T.type.prompt, lineHeight: T.type.promptLine }}>{primary.title}</Text></View>}
       </View>
       <View style={compact ? { width: "28%" } : undefined}>{action(primary, true)}</View>
-    </View> : disposition === "finished" || disposition === "deferred" ? <View testID={disposition === "finished" ? "today-finished" : "today-deferred"} style={panel}>
+    </View> : stopping ? <View testID={disposition === "finished" ? "today-finished" : "today-deferred"} style={panel}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: T.geometry.gap }}>
         <Icon name={disposition === "finished" ? "check" : "calm"} size={pictureFirst ? 96 : 64} color={palette.ink} />
         <View style={{ flex: 1, gap: T.geometry.gap }}>

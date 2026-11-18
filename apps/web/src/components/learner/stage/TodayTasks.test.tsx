@@ -104,4 +104,14 @@ describe("Today tasks", () => {
     expect(screen.getByTestId("today-help-direct")).toBeTruthy();
     expect(screen.queryByTestId("today-help")).toBeNull();
   });
+  it("gives the stopping state precedence over a ready Calm primary", () => {
+    const calm = { id: "calm", title: "Calm", state: "ready" as const, target: { kind: "calm" as const } };
+    const lessons = [todayFixture.primary!, ...todayFixture.additional].map((task) => ({ ...task, state: "completed" as const }));
+    render(<TodayTasks {...props()} vm={{ ...todayFixture, primary: calm, additional: lessons }} />);
+    expect(screen.getByTestId("today-finished")).toBeTruthy();
+    expect(screen.queryByTestId("today-primary")).toBeNull();
+    cleanup();
+    render(<TodayTasks {...props()} vm={{ ...todayFixture, primary: calm, additional: [] }} />);
+    expect(screen.getByTestId("today-deferred")).toBeTruthy();
+  });
 });

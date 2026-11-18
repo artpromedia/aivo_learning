@@ -16,4 +16,10 @@ describe("eraseInk", () => {
     expect(eraseInk(draft, [{ x: 0.5, y: 0.5, tMs: 0 }]).draft).toBe(draft);
     expect(eraseInk(draft, []).draft).toBe(draft);
   });
+  it("hits a stroke between its sampled points and a crossing eraser path", () => {
+    const line: InkDraft = { draftVersion: 1, strokes: [{ strokeId: "line", pointer: "pen", points: [{ x: 0.1, y: 0.5, tMs: 0 }, { x: 0.2, y: 0.5, tMs: 5 }] }] };
+    expect(eraseInk(line, [{ x: 0.15, y: 0.5, tMs: 9 }]).erased).toEqual(["line"]);
+    expect(eraseInk(line, [{ x: 0.15, y: 0.4, tMs: 9 }, { x: 0.15, y: 0.6, tMs: 10 }]).erased).toEqual(["line"]);
+    expect(eraseInk(line, [{ x: 0.15, y: 0.6, tMs: 9 }]).draft).toBe(line);
+  });
 });

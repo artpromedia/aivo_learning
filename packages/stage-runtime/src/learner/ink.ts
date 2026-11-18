@@ -65,12 +65,27 @@ export function undoInk(draft: InkDraft): InkDraft {
   const retained = new Set(result.strokes.map((s) => s.id));
   return { ...draft, strokes: draft.strokes.filter((s) => s.strokeId !== last.strokeId && (!s.points.length || retained.has(s.strokeId))) };
 }
+type XY = Pick<StagePoint, "x" | "y">;
+const cross = (o: XY, a: XY, b: XY) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+function pointSegment2(p: XY, a: XY, b: XY): number {
+  const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy;
+  const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len));
+  return (p.x - a.x - t * dx) ** 2 + (p.y - a.y - t * dy) ** 2;
+}
+/** Squared distance between two segments (zero when they cross); points are degenerate segments. */
+function segmentDistance2(a: XY, b: XY, c: XY, d: XY): number {
+  const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0;
+  return Math.min(pointSegment2(a, c, d), pointSegment2(b, c, d), pointSegment2(c, a, b), pointSegment2(d, a, b));
+}
 /** Whole-stroke erasure for a reported pen eraser: strokes the eraser path touches are removed. */
 export function eraseInk(draft: InkDraft, path: readonly StagePoint[], radius = 0.02): { draft: InkDraft; erased: readonly string[] } {
   if (!path.length) return { draft, erased: [] };
   const r2 = radius * radius;
-  const touched = (p: StagePoint) => path.some((e) => (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= r2);
-  const erased = draft.strokes.filter((s) => s.points.some(touched)).map((s) => s.strokeId);
+  const segments = (points: readonly StagePoint[]) => points.length === 1 ? [[points[0], points[0]] as const] : points.slice(1).map((p, i) => [points[i], p] as const);
+  const eraser = segments(path);
+  const touched = (points: readonly StagePoint[]) => segments(points).some(([a, b]) => eraser.some(([c, d]) => segmentDistance2(a, b, c, d) <= r2));
+  const erased = draft.strokes.filter((s) => s.points.length > 0 && touched(s.points)).map((s) => s.strokeId);
   if (!erased.length) return { draft, erased };
   const gone = new Set(erased);
   return { draft: { ...draft, strokes: draft.strokes.filter((s) => !gone.has(s.strokeId)) }, erased };
