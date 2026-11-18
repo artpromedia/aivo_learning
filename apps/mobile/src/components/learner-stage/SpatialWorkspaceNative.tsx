@@ -91,7 +91,7 @@ export function SpatialWorkspaceNative({ context, scene, preferences }: { contex
               </View></Movable>;
             })}
           </View>
-          <StageInkLayerNative draft={work.ink} enabled={work.enabled && work.writing} label={t("ink")} color={palette.ink} onStart={work.start} onEnd={work.finishInk} />
+          <StageInkLayerNative draft={work.ink} enabled={work.enabled && work.writing} label={t("ink")} color={palette.ink} onStart={work.start} onEnd={work.finishInk} onErase={work.eraseStrokes} />
         </View>
         <Text style={text}>{t("fingerOnly")}</Text>
         {action("more", t("more"), () => setMore(!more))}

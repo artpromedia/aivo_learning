@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { BookOpen, Compass, Leaf } from "lucide-react";
+import { BookOpen, CheckCircle2, Compass, Leaf } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { TodayTask } from "@aivo/tutor-surface-protocol";
+import { todayCompletedTasks, todayDayDisposition } from "@aivo/stage-runtime/learner/today";
 import type { TodayTasksProps } from "@/lib/today-task-props";
 export type { TodayTasksProps } from "@/lib/today-task-props";
 import { StageAudioButton } from "./StageAudioControls";
@@ -21,6 +22,9 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const [more, setMore] = useState(false);
   const [retryShown, setRetryShown] = useState(false);
   const primary = vm?.primary;
+  const disposition = todayDayDisposition(vm, failure);
+  const completed = todayCompletedTasks(vm);
+  const spoken = disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
   const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
   const artwork = (task: TodayTask) => "tutorId" in task.target ? <img className={styles.avatar} src={`/images/tutors/${task.target.tutorId}.png`} alt="" /> : task.target.kind === "discovery" ? <Compass aria-hidden className={styles.avatar} /> : task.target.kind === "calm" ? <Leaf aria-hidden className={styles.avatar} /> : <BookOpen aria-hidden className={styles.avatar} />;
   const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
@@ -36,7 +40,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     minimumTarget={Math.max(minimumTarget, main ? 64 : 56)} disabled={!canStart(task)} onFocus={() => onTaskFocus?.(task.id)} onPress={() => onActivate(task)}>{label(task)}</StageAction>;
   return <section data-learner-stage="" data-theme={theme} data-testid="today-tasks" aria-labelledby="today-heading" className={styles.root} style={{ "--today-target": `${Math.max(56, minimumTarget)}px` } as React.CSSProperties}>
     <header className={styles.header}><div><p className={styles.greeting}>{t("greeting")}</p><h1 id="today-heading">{t("title")}</h1>{date && <time dateTime={vm!.civilDay!} className={styles.date}>{date}</time>}</div>
-      <StageAudioButton audio={sharedWebStageAudio().audio} stage={TODAY_AUDIO_STAGE} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: (primary?.title ?? t("title")).slice(0, 600), captionText: (primary?.title ?? t("title")).slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
+      <StageAudioButton audio={sharedWebStageAudio().audio} stage={TODAY_AUDIO_STAGE} minimumTarget={Math.max(56, minimumTarget)} guidance={{ cueId: "today-primary", segment: { id: "today-primary", locale: /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(locale) ? locale : "en", text: spoken.slice(0, 600), captionText: spoken.slice(0, 600), source: "tts" }, availability: "manual", a11yLabel: t("replay") }} />
 
     </header>
     {primary ? <article className={styles.primary} data-testid="today-primary">
@@ -45,6 +49,17 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
         <div className={styles.details}><h2 className={pictureFirst ? styles.srOnly : styles.taskTitle} tabIndex={pictureFirst ? undefined : 0}>{primary.title}</h2></div>
       </div>
       {taskAction(primary, true)}
+    </article> : disposition === "finished" || disposition === "deferred" ? <article className={styles.primary} data-testid={disposition === "finished" ? "today-finished" : "today-deferred"} data-disposition={disposition}>
+      <div className={styles.identity}>
+        <div className={pictureFirst ? `${styles.art} ${styles.pictureArt}` : styles.art}>{disposition === "finished" ? <CheckCircle2 aria-hidden className={styles.avatar} /> : <Leaf aria-hidden className={styles.avatar} />}</div>
+        <div className={styles.details}>
+          <h2 className={styles.taskTitle} tabIndex={0}>{disposition === "finished" ? t("finished") : t("deferred")}</h2>
+          {disposition === "finished" && <p>{t("finishedDetail")}</p>}
+        </div>
+      </div>
+      {completed.length > 0 && <ul className={styles.doneList} aria-label={t("finishedCount", { count: completed.length })}>
+        {completed.map((task) => <li key={task.id} data-testid={`today-done-${task.id}`}><span className={styles.doneArt}>{artwork(task)}</span><span className={pictureFirst ? styles.srOnly : undefined}>{task.title}</span><CheckCircle2 aria-hidden className={styles.doneMark} /></li>)}
+      </ul>}
     </article> : <article className={styles.primary} data-testid="today-empty">
       <div className={styles.identity}><BookOpen aria-hidden className={styles.avatar} /><p>{failure || vm?.availability === "unavailable" || vm?.availability === "partial" || vm?.availability === "cached" ? t("unavailable") : pending ? t("pending") : loading ? null : t("empty")}</p></div>
       {(retryShown || !loading || pending) && <StageAction actionId="today-refresh" label={t("retry")} primary minimumTarget={Math.max(minimumTarget, 64)} onPress={() => { setRetryShown(true); onRefresh(); }}>{t("retry")}</StageAction>}
@@ -61,15 +76,19 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
     {!pictureFirst && <nav className={styles.secondary} aria-label={t("more")}>
       <Link href="/learner/work">{t("work")}</Link><Link href="/learner/calm">{t("calm")}</Link>
     </nav>}
+    {pictureFirst && <div className={styles.support} role="group" aria-label={tStage("help")} data-testid="today-support">
+      <Link href="/learner/calm" data-testid="today-break"><Leaf aria-hidden className={styles.supportIcon} /><span>{t("calm")}</span></Link>
+      <StageAction actionId="today-help-direct" label={tStage("help")} minimumTarget={Math.max(minimumTarget, 64)} onPress={openHelp}>{tStage("help")}</StageAction>
+    </div>}
     <StageAction actionId="today-more" label={t("more")} expanded={more} controls="today-more-tasks" minimumTarget={minimumTarget} onPress={() => setMore((value) => !value)}>{t("more")}</StageAction>
     </div>
     <div id="today-more-tasks" hidden={!more} className={styles.moreContent}>
       {more && <>
       {pictureFirst && primary && <h2>{primary.title}</h2>}
-      <nav className={styles.moreLinks} aria-label={t("more")}><Link href="/learner/work">{t("work")}</Link><Link href="/learner/calm">{t("calm")}</Link></nav>
+      <nav className={styles.moreLinks} aria-label={t("more")}><Link href="/learner/work">{t("work")}</Link>{!pictureFirst && <Link href="/learner/calm">{t("calm")}</Link>}</nav>
       {(vm?.additional ?? []).slice(pictureFirst ? 0 : 2).map((task) => <article key={task.id} className={styles.task}><div className={styles.smallArt}>{artwork(task)}</div><h2>{task.title}</h2>{taskAction(task)}</article>)}
       <Link href="/learner/stages" className={styles.more}>{t("browse")}</Link>
-      <StageAction actionId="today-help" label={tStage("help")} minimumTarget={minimumTarget} onPress={openHelp}>{tStage("help")}</StageAction>
+      {!pictureFirst && <StageAction actionId="today-help" label={tStage("help")} minimumTarget={minimumTarget} onPress={openHelp}>{tStage("help")}</StageAction>}
       {secondary}
       </>}
     </div>

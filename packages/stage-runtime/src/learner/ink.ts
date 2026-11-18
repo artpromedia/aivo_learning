@@ -65,6 +65,16 @@ export function undoInk(draft: InkDraft): InkDraft {
   const retained = new Set(result.strokes.map((s) => s.id));
   return { ...draft, strokes: draft.strokes.filter((s) => s.strokeId !== last.strokeId && (!s.points.length || retained.has(s.strokeId))) };
 }
+/** Whole-stroke erasure for a reported pen eraser: strokes the eraser path touches are removed. */
+export function eraseInk(draft: InkDraft, path: readonly StagePoint[], radius = 0.02): { draft: InkDraft; erased: readonly string[] } {
+  if (!path.length) return { draft, erased: [] };
+  const r2 = radius * radius;
+  const touched = (p: StagePoint) => path.some((e) => (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= r2);
+  const erased = draft.strokes.filter((s) => s.points.some(touched)).map((s) => s.strokeId);
+  if (!erased.length) return { draft, erased };
+  const gone = new Set(erased);
+  return { draft: { ...draft, strokes: draft.strokes.filter((s) => !gone.has(s.strokeId)) }, erased };
+}
 export function interpretInk(): InkInterpretation {
   // StubInkAssessor has zero confidence. No local recognition is a scoring authority.
   return { kind: "needs_confirmation", reason: "unavailable" };

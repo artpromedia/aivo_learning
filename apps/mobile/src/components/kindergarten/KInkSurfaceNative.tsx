@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Pressable, Text, View } from "react-native";
-import { appendStroke, EMPTY_INK, type InkDraft } from "@aivo/stage-runtime/learner";
+import { appendStroke, EMPTY_INK, eraseInk, type InkDraft } from "@aivo/stage-runtime/learner";
 import { useTranslations } from "@mobile/i18n";
 import { C } from "@mobile/theme";
 import { TIERS } from "@mobile/tierTheme";
@@ -19,7 +19,7 @@ export function KInkSurfaceNative({ label, onStrokesChange }: { label: string; o
   React.useEffect(() => { report.current(ink.strokes.length); }, [ink.strokes.length]);
   return <View style={{ gap: 12 }} testID="k-ink">
     <View accessibilityState={{ busy: drawing }} style={{ height: 288, borderRadius: TIERS.early.radius, overflow: "hidden", backgroundColor: C.white, borderWidth: 3, borderColor: TIERS.early.surface }}>
-      <StageInkLayerNative draft={ink} enabled label={label} color={TIERS.early.text} onStart={() => setDrawing(true)} onEnd={(_id, stroke) => { setDrawing(false); if (stroke) setInk((draft) => appendStroke(draft, stroke).draft); }} />
+      <StageInkLayerNative draft={ink} enabled label={label} color={TIERS.early.text} onStart={() => setDrawing(true)} onEnd={(_id, stroke) => { setDrawing(false); if (stroke) setInk((draft) => appendStroke(draft, stroke).draft); }} onErase={(path) => setInk((draft) => eraseInk(draft, path).draft)} />
     </View>
     <Text style={s.noteText}>{t("fingerOnly")}</Text>
     <Pressable accessibilityRole="button" accessibilityLabel={t("clear")} style={s.pill} testID="k-ink-clear" disabled={!ink.strokes.length} onPress={() => setInk(EMPTY_INK)}>

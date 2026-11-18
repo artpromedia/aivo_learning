@@ -16,7 +16,7 @@ jest.mock("@mobile/AppContext", () => ({
 jest.mock("@mobile/useData", () => ({ useData: () => mockLevels }));
 jest.mock("@/lib/levels/pathTrail", () => ({
   buildPathTrail: () => [
-    { band: "K", state: "mastered" },
+    { band: "K", state: "earlier" },
     { band: "1", state: "current" },
     { band: "2", state: "next" },
   ],

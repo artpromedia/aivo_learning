@@ -89,9 +89,9 @@ describe("LevelChip — four states (FX02)", () => {
 });
 
 describe("PathMapView (FX02)", () => {
-  it("renders mastered / current / next from a fixture", () => {
+  it("renders earlier / current / next from a fixture", () => {
     render(<PathMapView tutorName="Nova" nodes={buildPathTrail("Grade 3", "Grade 5")} caughtUp={false} status="ready" />);
-    expect(document.querySelector('[data-testid="path-node-2"]')?.getAttribute("data-state")).toBe("mastered");
+    expect(document.querySelector('[data-testid="path-node-2"]')?.getAttribute("data-state")).toBe("earlier");
     const current = document.querySelector('[data-testid="path-node-3"]')!;
     expect(current.getAttribute("data-state")).toBe("current");
     expect(current.getAttribute("aria-current")).toBe("step");

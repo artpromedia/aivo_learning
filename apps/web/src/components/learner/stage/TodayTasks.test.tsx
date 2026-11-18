@@ -87,4 +87,21 @@ describe("Today tasks", () => {
     expect(screen.getByTestId("today-start-resume-nova").textContent).toBe("resume");
     expect(screen.queryByTestId("today-start-assignment-1")).toBeNull();
   });
+  it("shows a positive stopping state only for a live plan whose required tasks are completed", () => {
+    const done = { ...todayFixture, primary: null, additional: [todayFixture.primary!, ...todayFixture.additional].map((task) => ({ ...task, state: "completed" as const })) };
+    render(<TodayTasks {...props()} vm={done} />);
+    expect(screen.getByTestId("today-finished").getAttribute("data-disposition")).toBe("finished");
+    expect(screen.getByText("finished")).toBeTruthy();
+    cleanup();
+    render(<TodayTasks {...props()} vm={{ ...done, availability: "cached" }} />);
+    expect(screen.queryByTestId("today-finished")).toBeNull();
+    expect(screen.getAllByText("unavailable").length).toBeGreaterThan(0);
+  });
+  it("keeps Break and Help directly operable on picture-first Today", () => {
+    render(<TodayTasks {...props()} pictureFirst />);
+    const support = screen.getByTestId("today-support");
+    expect(support.querySelector("[data-testid=today-break]")?.getAttribute("href")).toBe("/learner/calm");
+    expect(screen.getByTestId("today-help-direct")).toBeTruthy();
+    expect(screen.queryByTestId("today-help")).toBeNull();
+  });
 });

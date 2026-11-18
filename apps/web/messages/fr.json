@@ -337,7 +337,11 @@
     "empty": "Rien à commencer pour le moment.",
     "discovery": "Prépare-toi avec Découverte",
     "replay": "Lire à voix haute",
-    "workStatus": "Certains travaux scolaires demandent de l’attention. Tu les trouveras dans Mon travail."
+    "workStatus": "Certains travaux scolaires demandent de l’attention. Tu les trouveras dans Mon travail.",
+    "finished": "Tu as fini le travail du jour.",
+    "finishedDetail": "Bel effort. Tu peux t'arrêter ici ou choisir un extra.",
+    "finishedCount": "{count} terminées",
+    "deferred": "Temps de repos. Ta prochaine tâche sera prête plus tard."
   },
   "learnerStage": { "exit": "Enregistrer et quitter", "help": "Aide", "next": "Suivant" },
   "teachingRuntime": {
@@ -2319,7 +2323,7 @@
       "viewPath": "Voir ton parcours",
       "levelUpNext": "Découvre la suite de ton parcours",
       "pathState": {
-        "mastered": "Fait",
+        "earlier": "Niveau précédent",
         "current": "Tu es ici",
         "next": "À venir"
       },

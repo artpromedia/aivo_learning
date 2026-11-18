@@ -337,7 +337,11 @@
     "empty": "Gerade gibt es nichts zu starten.",
     "discovery": "Bereit für die Entdeckung",
     "replay": "Vorlesen",
-    "workStatus": "Einige Schulaufgaben brauchen Aufmerksamkeit. Du findest sie unter Meine Aufgaben."
+    "workStatus": "Einige Schulaufgaben brauchen Aufmerksamkeit. Du findest sie unter Meine Aufgaben.",
+    "finished": "Du hast die heutige Arbeit geschafft.",
+    "finishedDetail": "Gute Mühe. Du kannst hier aufhören oder etwas Zusätzliches wählen.",
+    "finishedCount": "{count} erledigt",
+    "deferred": "Pause. Deine nächste Aufgabe ist später bereit."
   },
   "learnerStage": { "exit": "Speichern und beenden", "help": "Hilfe", "next": "Weiter" },
   "teachingRuntime": {
@@ -2319,7 +2323,7 @@
       "viewPath": "Deinen Weg ansehen",
       "levelUpNext": "Sieh, was als Nächstes auf deinem Weg kommt",
       "pathState": {
-        "mastered": "Geschafft",
+        "earlier": "Frühere Stufe",
         "current": "Du bist hier",
         "next": "Als Nächstes"
       },

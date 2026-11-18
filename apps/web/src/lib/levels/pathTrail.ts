@@ -1,6 +1,6 @@
 import { levelBandIndex, normalizeLevelBand } from "@aivo/learner-ui/level-vocabulary";
 
-export type PathNodeState = "mastered" | "current" | "next";
+export type PathNodeState = "earlier" | "current" | "next";
 
 export interface PathNode {
   band: string;
@@ -9,7 +9,9 @@ export interface PathNode {
 
 /**
  * FX02 path map: the trail from the learner's first band to the enrolled
- * grade, one node per band. Bands below the delivery level are mastered, the
+ * grade, one node per band. Bands below the delivery level are earlier (a
+ * placement position, never a mastery claim: skill mastery is a server
+ * decision per skill), the
  * delivery band is current, the rest up to grade are next. Built only from
  * the server's bands; an unknown delivery level yields an empty trail rather
  * than a guessed position.
@@ -24,7 +26,7 @@ export function buildPathTrail(deliveryBand: string | null | undefined, gradeBan
   const startIdx = Math.max(-1, Math.min(levelIdx, endIdx) - 2);
   const nodes: PathNode[] = [];
   for (let i = startIdx; i <= endIdx; i += 1) {
-    nodes.push({ band: i === -1 ? "PreK" : i === 0 ? "K" : String(i), state: i < levelIdx ? "mastered" : i === levelIdx ? "current" : "next" });
+    nodes.push({ band: i === -1 ? "PreK" : i === 0 ? "K" : String(i), state: i < levelIdx ? "earlier" : i === levelIdx ? "current" : "next" });
   }
   return nodes;
 }

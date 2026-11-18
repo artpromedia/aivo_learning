@@ -170,3 +170,30 @@ export function hydrateTodayCache(input: unknown, scope: TodayScope, now: Date,
   return { ...parsed.data, availability: "cached", primary: hints[0] ?? null,
     additional: hints.slice(1), civilDay: null, civilDayEndsAt: null, timeZone: null };
 }
+
+/**
+ * One day disposition shared by both Today presentations. It only reads what
+ * the server served: a finished day needs a live plan whose tasks include a
+ * completed one and none left to start; a cached hint is stale, never finished.
+ */
+export type TodayDayDisposition = "work_remaining" | "finished" | "empty" | "deferred" | "stale" | "unavailable";
+export function todayDayDisposition(vm: TodayTasksVM | null, failure?: string | null): TodayDayDisposition | null {
+  if (failure) return "unavailable";
+  if (!vm) return null;
+  if (vm.availability === "unavailable") return "unavailable";
+  if (vm.availability === "cached") return "stale";
+  const tasks = [vm.primary, ...vm.additional].filter((task): task is TodayTask => task !== null);
+  const required = tasks.filter((task) => task.target.kind !== "calm" && task.target.kind !== "browse");
+  if (tasks.some(eligible) && required.some(eligible)) return "work_remaining";
+  if (vm.availability === "partial") return "unavailable";
+  if (required.length > 0 && required.every((task) => task.state === "completed")) return "finished";
+  if (tasks.some((task) => task.target.kind === "calm" && eligible(task)) || required.some((task) => task.state === "unavailable")) return "deferred";
+  return tasks.some(eligible) ? "work_remaining" : "empty";
+}
+
+/** Completed required tasks for the finish state: server task states only. */
+export function todayCompletedTasks(vm: TodayTasksVM | null): readonly TodayTask[] {
+  if (!vm || vm.availability !== "live") return [];
+  return [vm.primary, ...vm.additional].filter((task): task is TodayTask => task !== null && task.state === "completed"
+    && task.target.kind !== "calm" && task.target.kind !== "browse");
+}
