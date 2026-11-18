@@ -24,6 +24,16 @@
  *     sign-out that skips the teardown), and is sent under its own
  *     account's credential as soon as that account signs in again.
  */
+// jest-expo's automatic expo-crypto mock returns undefined from randomUUID(),
+// so getOrCreateOfflineDeviceId() never produced a device id and the sign-out
+// teardown skipped the grant notification at its "no device id" guard. The
+// offline test below needs a real id; the module's other exports stay real
+// (the stage journal uses digestStringAsync).
+jest.mock("expo-crypto", () => ({
+  ...jest.requireActual("expo-crypto"),
+  randomUUID: jest.fn(() => "0f8fad5b-d9cb-469f-a165-70867728950e"),
+}));
+
 import * as SecureStore from "expo-secure-store";
 import { queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
 import { setAuthHeaderProvider } from "@/lib/api/wire/base";

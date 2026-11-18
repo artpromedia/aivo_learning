@@ -147,6 +147,12 @@ class MonitorEvaluateRequest(BaseModel):
     responseFormat: Literal["json"] = "json"
 
 
+def _default_required_audience() -> list[AllowedAudience]:
+    # A typed factory: a bare lambda infers list[str], which mypy rejects for
+    # a list[AllowedAudience] field.
+    return ["parent", "teacher"]
+
+
 class MonitorAgentProposalModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -166,7 +172,7 @@ class MonitorAgentProposalModel(BaseModel):
     possibleContributingFactors: list[str] = Field(default_factory=list, max_length=20)
     explanation: str = Field(min_length=1, max_length=2000)
     proposedAction: str | None = Field(default=None, max_length=500)
-    requiredAudience: list[AllowedAudience] = Field(default_factory=lambda: ["parent", "teacher"])
+    requiredAudience: list[AllowedAudience] = Field(default_factory=_default_required_audience)
     requiredApprovals: list[str] = Field(default_factory=lambda: ["parent"])
     iepRelevant: bool = False
     expiresAt: str | None = None
