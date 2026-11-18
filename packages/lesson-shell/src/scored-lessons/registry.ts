@@ -94,12 +94,16 @@ export function scoredFormFor(templateId: string, stepId: string): ScoredForm | 
 /**
  * The guided-practice classification a scored lesson's step forces, or
  * null. A guided item and a reteach follow-up are worked with the tutor:
- * correct is good practice, never fresh independent evidence.
+ * correct is good practice, never fresh independent evidence. A `practice`
+ * form keeps the credit it earned but is never an independent observation
+ * either; only the independent, transfer and reserve forms can be.
  */
 export function scoredLessonPracticeFor(templateId: string | null | undefined, stepId: string): { mode: "guided"; reason: PracticeGuidedReason } | null {
   if (!templateId) return null;
-  const form = scoredFormFor(templateId, stepId);
-  return form && (form.role === "guided" || form.role === "guided_reteach") ? { mode: "guided", reason: "teaching_guided_phase" } : null;
+  const role = scoredFormFor(templateId, stepId)?.role;
+  if (role === "guided" || role === "guided_reteach") return { mode: "guided", reason: "teaching_guided_phase" };
+  if (role === "practice") return { mode: "guided", reason: "scored_lesson_practice" };
+  return null;
 }
 
 /**

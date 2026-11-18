@@ -55,7 +55,7 @@
       {
         "stepId": "sc-prove",
         "result": "correct",
-        "practice": null,
+        "practice": "guided",
         "masteryDelta": 8
       },
       {
@@ -78,7 +78,7 @@
       }
     ],
     "masteryAfter": {
-      "ccss-ela.1.RF.4c": 64
+      "ccss-ela.1.RF.4c": 60
     }
   }
 }

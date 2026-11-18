@@ -358,10 +358,16 @@ describe("scored lessons: wire, scoring and selection", () => {
     expect(wrong.misconceptionId).toBeUndefined();
   });
 
-  it("guided and reteach forms are guided practice; the check, the reserve forms and derived rechecks are not", () => {
+  it("guided, reteach and practice forms are guided practice; the check, the reserve forms and derived rechecks are not", () => {
     const id = "sage.self-correct-with-context.v1";
     expect(scoredLessonPracticeFor(id, "sc-guided")).toEqual({ mode: "guided", reason: "teaching_guided_phase" });
     expect(scoredLessonPracticeFor(id, "sc-fresh-lamp~reteach-followup")?.mode).toBe("guided");
+    expect(scoredLessonPracticeFor(id, "sc-prove")).toEqual({ mode: "guided", reason: "scored_lesson_practice" });
+    for (const step of ["ef-wholes", "ef-size"]) {
+      expect(scoredLessonPracticeFor("nova.equivalent-fractions.v1", step)).toEqual({ mode: "guided", reason: "scored_lesson_practice" });
+    }
+    expect(scoredLessonPracticeFor("nova.equivalent-fractions.v1", "ef-check")).toBeNull();
+    expect(scoredLessonPracticeFor("nova.equivalent-fractions.v1", "ef-transfer")).toBeNull();
     expect(scoredLessonPracticeFor(id, "sc-check")).toBeNull();
     expect(scoredLessonPracticeFor(id, "sc-recheck-bike~recheck")).toBeNull();
     expect(scoredFormFor(id, "sc-recheck-bike~recheck")?.role).toBe("recheck");

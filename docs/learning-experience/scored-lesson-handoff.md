@@ -72,7 +72,7 @@ each wrong answer, the reteach branch and the reserve forms never leave the serv
 | Serve receipt | `quality_gate_result.scoredLesson` | `{ version: "scored-lesson-serve/v1", key, contentVersion, contentDigest, reviewStatus, missingGroups, changesRequested, evidenceRole, heldReason }` |
 | Selection | `selectLesson({ scoredLessons })` | Gate on: the lesson whose target is the validated objective comes first; a bridge skill's lesson comes ahead of studio practice. Offered once in a row. Gate off: unchanged |
 | Misconception reply | `scoreAnswer` | A wrong choice or tick that names a misconception returns its own reply in `revealHint` and `misconceptionId` on the outcome. The `scaffold_applied` row carries `{ kind: "misconception_reply", misconceptionId }` |
-| Guided practice | answer route, `scoredLessonPracticeFor` | `guided` and `guided_reteach` forms are `practice: "guided"`, reason `teaching_guided_phase` |
+| Guided practice | answer route, `scoredLessonPracticeFor` | `guided` and `guided_reteach` forms are `practice: "guided"`, reason `teaching_guided_phase`. `practice` forms keep the credit they earn and are `practice: "guided"`, reason `scored_lesson_practice`, so completion observes them as supported, never independent |
 | Return check | answer route, `scoredLessonFreshChecks` | After a failed check the recheck is the reserve form (`<formId>~recheck`), never the failed item |
 | Audio exposure | event route, `read_aloud_requested` | On a step with `readAloudScope: "directions_only"`, `payload.scope` of `stimulus` or `choices` adds the item to `state.adaptive.audioExposedItemIds`. The answer is `practice: "guided"`, reason `target_read_aloud`. No scope, or `directions`, changes nothing |
 
@@ -217,9 +217,11 @@ and the platform admin's own access token, in one of two ways:
   an unavailable console or a broken response stops explicitly rather than consuming more MFA attempts.
 
 `AIVO_API_URL`, `AIVO_ADMIN_TOKEN`, `AIVO_CONSOLE_URL` and `AIVO_CONSOLE_HOST` skip the prompts; do not set the
-token inline on a command line, where the shell keeps it in its history. Admin tokens live 15 minutes. The
-command prints when the token expires, and if it has expired or is refused by the time of sending, it asks for a
-fresh one (or signs in again), checks it, and keeps every answer already typed.
+token inline on a command line, where the shell keeps it in its history. The API base URL must be `https`, or
+plain `http` only to this machine (an SSH tunnel such as `http://127.0.0.1:18080`); any other `http` address is
+refused before a token is asked for, so the token never crosses a network in clear text. Admin tokens live 15
+minutes. The command prints when the token expires, and if it has expired or is refused by the time of sending,
+it asks for a fresh one (or signs in again), checks it, and keeps every answer already typed.
 
 **An environment with no public route to learning-svc.** Staging publishes neither learning-svc nor the platform
 console. Reach both through the bastion (`docs/devops/server-inventory.md`) with one SSH command. Look the
@@ -299,11 +301,14 @@ not satisfy the work-order rule: use an authorized public HTTPS review endpoint 
 provenance-policy change. Do not expose an admin service or relax that rule just to make the export count.
 
 Corrections. Nothing recorded can be withdrawn; the review status keeps each reviewer's latest decision for a
-version. The request id is derived from every typed answer, so running again with identical answers is the same
-record (reported as already on record), and running again with a corrected name, qualification, detail, notes or
-decision for the same reviewer id and date records a new decision that replaces the first. A wrong reviewer id
-creates a separate reviewer and a date later than the true one outranks a correction, which is why those two are
-typed twice.
+version, and the items route reports it. Just before sending, the command reads that latest decision again. When
+it carries identical answers, the same request is sent and the route reports it as already on record, so a retry
+after a lost response adds nothing. Otherwise the request names the decision it follows and is recorded as the
+reviewer's newest: a corrected name, qualification, detail, notes or decision for the same reviewer id and date
+replaces the first, and approving again after a change request (or objecting again after an approval) is never
+mistaken for a replay of the earlier, superseded decision. Before `SIGN` the command shows which decision on
+record the new one replaces. A wrong reviewer id creates a separate reviewer and a date later than the true one
+outranks a correction, which is why those two are typed twice.
 
 The work order cannot read a review table, so a recorded review reaches it through one exported file:
 
@@ -338,8 +343,8 @@ a supported serving cell and an executed learner journey are still owed.
 |---|---|
 | `packages/lesson-shell` `vitest run` (full suite) | 247 files, 21,422 passed, 0 failed, 0 skipped. An earlier run failed 1 case, the pinned export list in `entry-points.test.ts`; the list was extended with the new server-only names and the suite re-run in full |
 | `services/learning-svc` `pnpm test` (full suite, real PostgreSQL) | 1,410 passed, 0 failed, 0 skipped, in the runner's three batches (11, 4 and 1,395). It includes the 10 cases of `scored-lessons.integration.test.ts` and `lx-content-reviews`, whose pinned item count moved from 35 to 37 |
-| `services/learning-svc` `scored-lessons.integration.test.ts`, re-run alone after the signing command's corrections, token renewal and confirmations were added | 12 passed, 0 failed, 0 skipped. The two signing cases run the command as a child process against the real routes over HTTP, including a corrected rerun that replaces a decision and a token that expires before the send. The full suite was not re-run after them |
-| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 25 passed, including terminal-mode credential hiding, exact password preservation, email correction, MFA throttling/outage handling, a truncated response, the host override, session-cookie and View As cases |
+| `services/learning-svc` `scored-lessons.integration.test.ts`, re-run alone (Windows, Docker `postgres:16-alpine`, fresh migrated database, receipts regenerated) after practice steps were classified guided and decisions were bound to the one they supersede | 12 passed, 0 failed, 0 skipped. The two signing cases run the command as a child process against the real routes over HTTP, including a corrected rerun that replaces a decision, a token that expires before the send, and a change request repeated after an approval (recorded anew, then replayed on retry). The completion case checks that the practice steps are emitted as supported mastery observations and the check step is not. The full suite was not re-run after them |
+| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 27 passed, including the supersede and retry sequence, refusal of a non-local `http` API address before the token prompt, terminal-mode credential hiding, exact password preservation, email correction, MFA throttling/outage handling, a truncated response, the host override, session-cookie and View As cases |
 | `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 26 passed, including the planted review-record cases |
 | `packages/feature-flags` `vitest run` | 143 passed |
 | `apps/web` `tsc --noEmit` | pass |
@@ -352,11 +357,12 @@ Not run: the `apps/web` tests outside the four directories named above; the six 
 the rest of the `apps/mobile` jest suite; Playwright; any browser, simulator or device; any assistive technology;
 text-to-speech.
 
-Latest CLI follow-up validation (Windows, Node 24): the combined CLI/work-order/tooling command passed 62 tests;
-the lesson-shell build, learning-svc type-check and database-test manifest check passed. The scored-lesson/entry-point
-test command passed 41 of 42 cases. The remaining entry-point side-effect audit has an unchanged Windows path
-bug: it joins a Windows directory with a literal `/`. The database suite's 12-case result above
-predates the console-login changes and was not re-run for them.
+Latest CLI follow-up validation (Windows, Node 24): the combined CLI/work-order/tooling command passed 64 tests;
+the lesson-shell build, `scored-lessons.test.ts` (35 cases), learning-svc type-check and database-test manifest
+check passed. The remaining entry-point side-effect audit has an unchanged Windows path bug: it joins a Windows
+directory with a literal `/`. On Windows with `core.autocrlf=true`, migrating a database from the checkout fails
+at 0418 (the recorded hash of 0415 differs from the canonical LF file); migrate from LF copies of
+`packages/db/drizzle`.
 
 Outstanding human approvals: the subject reviewer's and the access specialist's decision for each lesson (four
 records). They were reported as approved on 2026-11-18 and are not yet on record where this work can read them;

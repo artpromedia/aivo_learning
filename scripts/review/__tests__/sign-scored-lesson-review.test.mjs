@@ -18,6 +18,8 @@ import { fileURLToPath } from "node:url";
 import {
   accessTokenFrom,
   answersDigest,
+  answersOfRequestId,
+  apiUrlProblem,
   buildReviewPayload,
   buildReviewRecord,
   classifyEnvironment,
@@ -31,6 +33,7 @@ import {
   normalizeToken,
   packetItems,
   registrationGap,
+  requestIdFor,
   reviewedAtFor,
   tokenExpiresAt,
 } from "../sign-scored-lesson-review.mjs";
@@ -42,7 +45,7 @@ const GROUPS = [
   { id: "subject_teacher", label: "Certified mathematics teacher", anyOf: ["certified_teacher", "curriculum_specialist"], subjectKey: "math" },
   { id: "access_specialist", label: "Special-education teacher or speech-language pathologist", anyOf: ["sped_specialist", "speech_language_pathologist"] },
 ];
-const lesson = (review) => ({ kind: "scored_lesson_forms", key: "nova.equivalent-fractions", version: 1, digest: DIGEST, title: "Equal fractions", requiredGroups: GROUPS, review });
+const lesson = (review, latestDecisions = []) => ({ kind: "scored_lesson_forms", key: "nova.equivalent-fractions", version: 1, digest: DIGEST, title: "Equal fractions", requiredGroups: GROUPS, review, latestDecisions });
 const TYPED = { reviewerId: " Synthetic.Reviewer@test.local ", reviewerName: " Synthetic Reviewer ", qualification: "sped_specialist", qualificationDetail: " Synthetic test fixture; not a real reviewer ", decision: "approved", notes: "", standardsChecked: [], day: "2026-11-02", reviewedAt: "2026-11-02T12:00:00.000Z" };
 
 describe("the packet is the source of the digest a reviewer signs", () => {
@@ -65,7 +68,7 @@ describe("the packet is the source of the digest a reviewer signs", () => {
 describe("the request carries what was typed and nothing else", () => {
   test("every reviewer field comes from the typed values, bound to the lesson's version and digest", () => {
     const { clientRequestId, ...payload } = buildReviewPayload(lesson(), TYPED);
-    assert.match(clientRequestId, /^review-nova\.equivalent-fractions-v1-synthetic\.reviewer-test\.local-approved-20261102-[0-9a-f]{12}$/);
+    assert.match(clientRequestId, /^review-nova\.equivalent-fractions-v1-synthetic\.reviewer-test\.local-approved-20261102-[0-9a-f]{12}-first$/);
     assert.deepEqual(payload, {
       contentKind: "scored_lesson_forms",
       contentKey: "nova.equivalent-fractions",
@@ -81,20 +84,43 @@ describe("the request carries what was typed and nothing else", () => {
     const payload = buildReviewPayload(lesson(), { ...TYPED, decision: "changes_requested", notes: " The key on item 3 is wrong ", standardsChecked: ["3.NF.A.3a"] });
     assert.equal(payload.notes, "The key on item 3 is wrong");
     assert.deepEqual(payload.standardsChecked, ["3.NF.A.3a"]);
-    assert.match(payload.clientRequestId, /-changes-20261102-[0-9a-f]{12}$/);
+    assert.match(payload.clientRequestId, /-changes-20261102-[0-9a-f]{12}-first$/);
   });
 
-  test("the request id is one the route accepts, differs by reviewer, decision and day, and keeps the answers digest", () => {
-    const base = { key: "sage.self-correct-with-context", version: 1, reviewerId: "A Reviewer <a.reviewer+x@district.test.local>", decision: "approved", day: "2026-11-02", answers: "0123456789ab" };
+  test("the request id is one the route accepts, differs by reviewer, decision, day and the decision it follows, and keeps its tail", () => {
+    const base = { key: "sage.self-correct-with-context", version: 1, reviewerId: "A Reviewer <a.reviewer+x@district.test.local>", decision: "approved", day: "2026-11-02", answers: "0123456789ab", after: "first" };
     const id = clientRequestIdFor(base);
     assert.match(id, /^[A-Za-z0-9._:-]{1,128}$/);
     assert.notEqual(id, clientRequestIdFor({ ...base, decision: "changes_requested" }));
     assert.notEqual(id, clientRequestIdFor({ ...base, day: "2026-11-03" }));
     assert.notEqual(id, clientRequestIdFor({ ...base, reviewerId: "b.reviewer@district.test.local" }));
-    const long = clientRequestIdFor({ ...base, key: "k".repeat(200), reviewerId: "x".repeat(300) });
+    assert.notEqual(id, clientRequestIdFor({ ...base, after: "89abcdef" }));
+    const long = clientRequestIdFor({ ...base, key: "k".repeat(200), reviewerId: "x".repeat(300), after: "89abcdef" });
     assert.ok(long.length <= 128);
-    assert.ok(long.endsWith("-approved-20261102-0123456789ab"), "a long key or id never truncates the answers digest away");
+    assert.ok(long.endsWith("-approved-20261102-0123456789ab-89abcdef"), "a long key or id never truncates the tail away");
+    assert.equal(answersOfRequestId(long), "0123456789ab");
+    assert.equal(answersOfRequestId("review-x-v1-a-approved-20261102-0123456789ab"), "0123456789ab", "an id from before the follows part is still read");
+    assert.equal(answersOfRequestId("scored-lesson-test-123"), null);
     assert.throws(() => clientRequestIdFor({ ...base, answers: undefined }));
+    assert.throws(() => clientRequestIdFor({ ...base, after: undefined }));
+  });
+
+  test("the same answers after a different decision are a new request; a retry of the latest decision is the same request", () => {
+    const changes = { ...TYPED, decision: "changes_requested", notes: "Item 3's key is wrong" };
+    const latest = (typed, clientRequestId) => [{ reviewerId: typed.reviewerId.trim(), decision: typed.decision, reviewedAt: typed.reviewedAt, clientRequestId }];
+    const other = { reviewerId: "someone.else@test.local", decision: "changes_requested", reviewedAt: TYPED.reviewedAt, clientRequestId: "review-other" };
+
+    const approve1 = requestIdFor(lesson(), TYPED);
+    assert.equal(requestIdFor(lesson(undefined, [other]), TYPED), approve1, "another reviewer's decision does not change this one's");
+    assert.equal(requestIdFor(lesson(undefined, latest(TYPED, approve1)), TYPED), approve1, "a retry after a lost response replays the record");
+    const change = requestIdFor(lesson(undefined, latest(TYPED, approve1)), changes);
+    assert.notEqual(change, approve1);
+    const approve2 = requestIdFor(lesson(undefined, latest(changes, change)), TYPED);
+    assert.notEqual(approve2, approve1, "approving again after a change request is a new decision, never a replay of the superseded approval");
+    assert.equal(answersOfRequestId(approve2), answersOfRequestId(approve1));
+    assert.equal(requestIdFor(lesson(undefined, latest(TYPED, approve2)), TYPED), approve2, "and a retry of it replays it");
+    assert.equal(requestIdFor(lesson(undefined, latest(TYPED, "scored-lesson-test-123")), TYPED).endsWith("-first"), false, "a decision recorded some other way is still followed");
+    assert.throws(() => buildReviewPayload({ ...lesson(), latestDecisions: undefined }, TYPED), /predates this command/, "an environment that does not report latest decisions is refused");
   });
 
   test("a rerun with corrected answers is a new decision; an identical rerun is the same request", () => {
@@ -271,6 +297,24 @@ describe("signing in from a deployed environment, where no browser holds a bare 
     for (const ok of ["https://admin.example.org", "http://127.0.0.1:3200", "http://localhost:3200", "http://[::1]:3200"]) assert.equal(consoleUrlProblem(ok), null, ok);
     for (const bad of ["http://10.43.51.227:3000", "http://admin.example.org", "ftp://127.0.0.1", "not a url"]) assert.ok(consoleUrlProblem(bad), bad);
     assert.ok(consoleUrlProblem("https://admin:secret@admin.example.org"), "credentials must not be embedded in the displayed console URL");
+  });
+
+  test("the access token goes over plain http only to this machine", async () => {
+    for (const ok of ["https://api.example.org", "https://api.example.org/prefix", "http://127.0.0.1:18080", "http://localhost:3005", "http://[::1]:3005"]) assert.equal(apiUrlProblem(ok), null, ok);
+    for (const bad of ["http://api.staging.example.org", "http://10.43.186.22:3000", "http://0.0.0.0:3005", "ftp://127.0.0.1", "not a url", "https://u:p@api.example.org"]) assert.ok(apiUrlProblem(bad), bad);
+    const run = spawn(process.execPath, [join(REPO_ROOT, "scripts", "review", "sign-scored-lesson-review.mjs"), "--status"], {
+      env: { ...process.env, AIVO_API_URL: "http://api.staging.example.org", AIVO_ADMIN_TOKEN: "", AIVO_CONSOLE_URL: "", AIVO_CONSOLE_HOST: "" },
+      stdio: ["pipe", "pipe", "pipe"],
+      timeout: 5000,
+    });
+    let out = "";
+    run.stdout.on("data", (d) => (out += d));
+    run.stderr.on("data", (d) => (out += d));
+    run.stdin.end();
+    const code = await new Promise((r) => run.on("close", r));
+    assert.equal(code, 1, out);
+    assert.match(out, /AIVO_API_URL: .*plain http only to this machine/);
+    assert.doesNotMatch(out, /access token.*\(hidden\)/, "refused before the token is asked for");
   });
 
   /** A stand-in for the console's two sign-in routes, recording what reached it. */

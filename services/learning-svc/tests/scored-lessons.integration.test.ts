@@ -90,18 +90,20 @@ interface Slice {
   templateId: string;
   studioPracticeId: string;
   guided: string;
+  /** `practice` forms: scored practice that keeps its credit and is never independent evidence. */
+  practice: string[];
   check: string;
   recheck: string;
 }
 const READING: Slice = {
   key: "sage.self-correct-with-context", tutor: "sage", grade: "1", skillId: "ccss-ela.1.RF.4c", subjectKey: "reading",
   templateId: "sage.self-correct-with-context.v1", studioPracticeId: "sage.studio-practice.phrase_reader.v1",
-  guided: "sc-guided", check: "sc-check", recheck: "sc-recheck-bike",
+  guided: "sc-guided", practice: ["sc-prove"], check: "sc-check", recheck: "sc-recheck-bike",
 };
 const MATH: Slice = {
   key: "nova.equivalent-fractions", tutor: "nova", grade: "3", skillId: "ccss-math.3.NF.A.3a", subjectKey: "math",
   templateId: "nova.equivalent-fractions.v1", studioPracticeId: "nova.studio-practice.fraction_ops.v1",
-  guided: "ef-guided", check: "ef-check", recheck: "ef-recheck-half-on-eighths",
+  guided: "ef-guided", practice: ["ef-wholes", "ef-size"], check: "ef-check", recheck: "ef-recheck-half-on-eighths",
 };
 const SLICES = [READING, MATH];
 
@@ -375,7 +377,9 @@ test("walk while review is pending (reading): model first, misconception reply, 
   const prove = await answerCurrent(fam, sessionId);
   assert.equal(prove.step.id, "sc-prove");
   assert.equal(prove.body.result, "correct");
-  assert.equal(prove.body.masteryDelta, 8);
+  assert.equal(prove.body.masteryDelta, 8, "a practice form keeps the credit it earned");
+  assert.equal(prove.body.practice, "guided", "a practice form is never independent evidence");
+  assert.equal((await storedShell(h, sessionId)).state.outcomes.find((o: any) => o.stepId === "sc-prove")?.practiceReason, "scored_lesson_practice");
 
   // The independent check: a fresh sentence, first try, no hint, nothing shown.
   const check = await answerCurrent(fam, sessionId);
@@ -456,8 +460,20 @@ test("approved content binds on a normal learner request; one approval is not en
     assert.equal(check.practice, null);
     assert.equal(check.masteryDelta, 12);
     assert.equal(seen.find((s) => s.stepId === slice.guided)!.practice, "guided");
-    const done = await complete(h, fam, sessionId);
+    for (const stepId of slice.practice) {
+      const practiced = seen.find((s) => s.stepId === stepId);
+      assert.equal(practiced?.result, "correct", `${stepId} was served and answered`);
+      assert.ok(practiced!.masteryDelta > 0, `${stepId} keeps the credit it earned`);
+      assert.equal(practiced!.practice, "guided", `${stepId}: an approved lesson's practice form is never independent evidence`);
+    }
+    const done = await withEnv({ AIVO_MASTERY_MODEL_ENABLED: "true" }, () => complete(h, fam, sessionId));
     assert.equal(done.status, 200, done.raw.slice(0, 300));
+    const { adaptiveEventOutbox } = h.dbm;
+    const queued = await h.db.select().from(adaptiveEventOutbox).where(h.orm.and(h.orm.eq(adaptiveEventOutbox.aggregateId, sessionId), h.orm.eq(adaptiveEventOutbox.eventType, "learning.mastery_observations")));
+    assert.equal(queued.length, 1, `${slice.key}: one observation batch for the completion`);
+    const observed = (stepId: string) => (queued[0]!.payload as any).observations.find((o: any) => String(o.event_id).endsWith(`:step:${stepId}`));
+    for (const stepId of slice.practice) assert.equal(observed(stepId)?.supported, true, `${stepId}: observed as supported practice`);
+    assert.equal(observed(slice.check)?.supported, false, `${slice.check}: the independent check is the independent observation`);
     const row = await sessionRow(h, sessionId);
     assert.equal(row.status, "COMPLETED");
     const masteryAfter = (row.masteryAfter ?? {}) as Record<string, unknown>;
@@ -927,6 +943,25 @@ test("the signing command records what was typed through the review route; an un
   assert.match(objection.out, /Your access token has expired or is about to/);
   assert.match(objection.out, /that token was not accepted \(403/);
   assert.match(objection.out, /1 change request open/);
+
+  // The objector then approves, and later requests the same changes again. The repeat is a new decision
+  // that supersedes the approval, never a replay of the first change request; a retry of it adds nothing.
+  const objectorChanges = typed(slice, { role: 2, id: objectorId, qualification: "sped_specialist", decision: "changes_requested", notes: "Synthetic test fixture: changes requested" });
+  const withdrawn = await sign([], [...typed(slice, { role: 2, id: objectorId, qualification: "sped_specialist", decision: "approved" }), "SIGN"]);
+  assert.equal(withdrawn.code, 0, withdrawn.out);
+  assert.match(withdrawn.out, /REVIEWED \(subject_teacher: approved; access_specialist: approved\)/);
+  const rowsBefore = (await reviewRows(slice)).length;
+  const objectsAgain = await sign([], [...objectorChanges, "SIGN"]);
+  assert.equal(objectsAgain.code, 0, objectsAgain.out);
+  assert.match(objectsAgain.out, /replaces +this reviewer's earlier decision on record \(approved/);
+  assert.doesNotMatch(objectsAgain.out, /was already on record/);
+  assert.match(objectsAgain.out, /1 change request open/);
+  const retried = await sign([], [...objectorChanges, "SIGN"]);
+  assert.equal(retried.code, 0, retried.out);
+  assert.match(retried.out, /already this reviewer's latest/);
+  assert.match(retried.out, /was already on record/);
+  assert.match(retried.out, /1 change request open/);
+  assert.equal((await reviewRows(slice)).length, rowsBefore + 1, "the repeated change request is one new record, and its retry adds none");
   const held = await pinned(slice, await seedFamily(h, { grade: slice.grade, label: "sl-signed-held" }));
   assert.equal((await storedShell(h, held.body.sessionId)).evidenceRole, "practice_only");
   await clearReviews();

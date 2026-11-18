@@ -115,15 +115,40 @@ export function answersDigest(item, typed) {
 }
 
 /**
- * A request id the route accepts. It carries the answers digest, so an
- * identical rerun replays the same record and a corrected rerun is a new
- * decision that supersedes the earlier one. The digest is never truncated away.
+ * A request id the route accepts. It carries the answers digest and a short
+ * hash of the reviewer's decision it follows (`first` when there is none), so
+ * the same answers typed after a different decision are a new request rather
+ * than a replay of an older, superseded one. The tail is never truncated away.
  */
-export function clientRequestIdFor({ key, version, reviewerId, decision, day, answers }) {
+export function clientRequestIdFor({ key, version, reviewerId, decision, day, answers, after }) {
   if (!/^[0-9a-f]{12}$/.test(answers ?? "")) throw new Error("a request id needs the 12-character answers digest");
+  if (!/^(?:[0-9a-f]{8}|first)$/.test(after ?? "")) throw new Error("a request id needs the decision it follows, or first");
   const who = reviewerId.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
-  const tail = `-${decision === "approved" ? "approved" : "changes"}-${day.replaceAll("-", "")}-${answers}`;
+  const tail = `-${decision === "approved" ? "approved" : "changes"}-${day.replaceAll("-", "")}-${answers}-${after}`;
   return `review-${key}-v${version}-${who}`.slice(0, 128 - tail.length) + tail;
+}
+
+/** The answers digest inside a request id this command made (with or without the follows part), or null. */
+export function answersOfRequestId(id) {
+  return /-(?:approved|changes)-\d{8}-([0-9a-f]{12})(?:-(?:[0-9a-f]{8}|first))?$/.exec(typeof id === "string" ? id : "")?.[1] ?? null;
+}
+
+const NO_LATEST_DECISIONS = "this environment does not report each reviewer's latest decision, so a repeated decision cannot be told from a superseded one. Its build predates this command; nothing was sent.";
+
+/**
+ * The request id for this decision, from each reviewer's latest decision on
+ * record for the item's digest. When that latest decision carries these exact
+ * answers, its id is reused, so a retry replays it and adds nothing. Otherwise
+ * the id is new and names the decision it follows, so it is recorded and, being
+ * the newest, becomes the reviewer's decision of record.
+ */
+export function requestIdFor(item, typed, latestDecisions = item.latestDecisions) {
+  if (!Array.isArray(latestDecisions)) throw new Error(NO_LATEST_DECISIONS);
+  const answers = answersDigest(item, typed);
+  const latest = latestDecisions.find((d) => d?.reviewerId === typed.reviewerId.trim()) ?? null;
+  if (latest && latest.decision === typed.decision && answersOfRequestId(latest.clientRequestId) === answers) return latest.clientRequestId;
+  const after = latest ? createHash("sha256").update(String(latest.clientRequestId)).digest("hex").slice(0, 8) : "first";
+  return clientRequestIdFor({ key: item.key, version: item.version, reviewerId: typed.reviewerId, decision: typed.decision, day: typed.day, answers, after });
 }
 
 /**
@@ -141,9 +166,8 @@ export function reviewedAtFor(day, now = new Date()) {
 
 /** The body for the review route. Every reviewer field comes from `typed`; nothing is filled in. */
 export function buildReviewPayload(item, typed) {
-  const day = typed.day;
   return {
-    clientRequestId: clientRequestIdFor({ key: item.key, version: item.version, reviewerId: typed.reviewerId, decision: typed.decision, day, answers: answersDigest(item, typed) }),
+    clientRequestId: requestIdFor(item, typed),
     contentKind: item.kind,
     contentKey: item.key,
     contentVersion: item.version,
@@ -347,6 +371,11 @@ export function tokenExpiresAt(token) {
 // ── Platform console sign-in ──────────────────────────────────────────────
 
 /** Why a console address may not carry a password, or null. Plain http is accepted only to this machine (an SSH tunnel). */
+const onThisMachine = (u) => {
+  const host = u.hostname.replace(/^\[|\]$/g, "");
+  return host === "localhost" || (isIP(host) && /^(127\.|::1$)/.test(host));
+};
+
 export function consoleUrlProblem(url) {
   let u;
   try {
@@ -357,8 +386,21 @@ export function consoleUrlProblem(url) {
   if (u.username || u.password) return "do not put credentials in the console URL; use the hidden prompts";
   if (u.protocol === "https:") return null;
   if (u.protocol !== "http:") return "the console address must be https, or http to this machine";
-  const host = u.hostname.replace(/^\[|\]$/g, "");
-  return host === "localhost" || (isIP(host) && /^(127\.|::1$)/.test(host)) ? null : "a password is sent over plain http only to this machine (an SSH tunnel); use the console's https address";
+  return onThisMachine(u) ? null : "a password is sent over plain http only to this machine (an SSH tunnel); use the console's https address";
+}
+
+/** Why the access token may not be sent to this API address: https anywhere, plain http only to this machine. Null when it may. */
+export function apiUrlProblem(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return "enter a full URL such as https://api.example.org or http://127.0.0.1:18080";
+  }
+  if (u.username || u.password) return "do not put credentials in the API URL; use the hidden prompt";
+  if (u.protocol === "https:") return null;
+  if (u.protocol !== "http:") return "the API address must be https, or http to this machine";
+  return onThisMachine(u) ? null : "your access token is sent over plain http only to this machine (an SSH tunnel); use the environment's https address";
 }
 
 /** One JSON request to the console, through node:http so a Host override (needed through a tunnel) is honoured. Bodies and cookies are never printed. */
@@ -494,6 +536,8 @@ async function askTwice(question, options = {}) {
 }
 
 async function api(base, token, method, path, body) {
+  const problem = apiUrlProblem(base);
+  if (problem) throw new Error(`API address: ${problem}`);
   let res;
   try {
     res = await fetch(`${base}${path}`, {
@@ -534,7 +578,9 @@ async function main() {
   say("Scored-lesson review sign-off");
   say("A decision is recorded only when the person at this keyboard types SIGN. Nothing here fills in a reviewer or a decision.");
   say();
-  const base = (process.env.AIVO_API_URL || (await ask("API base URL of the environment (for example https://api.example.org):", { validate: (v) => (/^https?:\/\/\S+$/.test(v) ? null : "enter a full URL starting with http:// or https://") }))).replace(/\/+$/, "");
+  const envBase = process.env.AIVO_API_URL;
+  if (envBase && apiUrlProblem(envBase)) throw new Error(`AIVO_API_URL: ${apiUrlProblem(envBase)}`);
+  const base = (envBase || (await ask("API base URL of the environment (for example https://api.example.org):", { validate: apiUrlProblem }))).replace(/\/+$/, "");
   const consoleUrl = (argValue("--console") || process.env.AIVO_CONSOLE_URL || "").replace(/\/+$/, "");
   const consoleHost = argValue("--console-host") || process.env.AIVO_CONSOLE_HOST || undefined;
   if (process.argv.includes("--console") && !argValue("--console")) throw new Error("--console needs the console's address, for example --console http://127.0.0.1:3200");
@@ -627,6 +673,7 @@ async function main() {
   say();
   const pick = await ask(`Which lesson is being signed? [1-${lessons.length}]`, { validate: (v) => (/^\d+$/.test(v) && Number(v) >= 1 && Number(v) <= lessons.length ? null : "enter the number of a lesson above") });
   const lesson = lessons[Number(pick) - 1];
+  if (!Array.isArray(lesson.latestDecisions)) throw new Error(NO_LATEST_DECISIONS);
   const p = packet.get(lesson.key);
   if (!p) throw new Error(`this checkout's review packet has no item for ${lesson.key}. Check out the commit whose packet the reviewer read.`);
   if (p.digest !== lesson.digest || p.version !== lesson.version) {
@@ -663,7 +710,8 @@ async function main() {
     validate: (v) => (v.toLowerCase() === lesson.digest.slice(0, 8) ? null : "that is not this version's fingerprint. If the reviewer's page shows something else, they read a different version: stop here (Ctrl+C)."),
   });
 
-  const payload = buildReviewPayload(lesson, { reviewerId, reviewerName, qualification, qualificationDetail, decision, notes, standardsChecked: standards.split(",").map((s) => s.trim()).filter(Boolean), day, reviewedAt });
+  const answers = { reviewerId, reviewerName, qualification, qualificationDetail, decision, notes, standardsChecked: standards.split(",").map((s) => s.trim()).filter(Boolean), day, reviewedAt };
+  const payload = buildReviewPayload(lesson, answers);
 
   // A subject group counts an approval only from a reviewer registered for the subject.
   let registration = null;
@@ -702,6 +750,10 @@ async function main() {
   if (payload.standardsChecked) say(`  standards     ${payload.standardsChecked.join(", ")}`);
   say(`  signed on     ${day} (${new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })})`);
   if (registration) say(`  and register  ${registration.reviewerId} for ${registration.subjectKeys.join(", ")}`);
+  const prior = lesson.latestDecisions.find((d) => d?.reviewerId === payload.reviewer.id);
+  if (prior?.clientRequestId === payload.clientRequestId) say("  on record     this exact decision is already this reviewer's latest; signing again adds nothing");
+  else if (prior && Date.parse(payload.reviewedAt) < Date.parse(prior.reviewedAt)) say(`  NOTE          this reviewer's latest decision on record (${prior.decision}, ${String(prior.reviewedAt).slice(0, 10)}) is dated later; this one is recorded but does not replace it`);
+  else if (prior) say(`  replaces      this reviewer's earlier decision on record (${prior.decision}, ${String(prior.reviewedAt).slice(0, 10)})`);
   say();
   say("A recorded decision cannot be withdrawn. If the name, qualification, detail, notes or decision prove wrong, run this again");
   say("with the right values, the same reviewer id and the same date: the newer decision replaces this one. A wrong reviewer id cannot be replaced.");
@@ -719,6 +771,13 @@ async function main() {
 
   const expiry = tokenExpiresAt(token);
   if (expiry && expiry.getTime() - Date.now() < 30_000) token = await renewToken("Your access token has expired or is about to.");
+
+  // Re-read just before sending: another run may have recorded a decision for this reviewer since the start.
+  const fresh = await call("GET", ITEMS_PATH);
+  const current = fresh.status === 200 ? (fresh.json?.items ?? []).find((l) => l.kind === KIND && l.key === lesson.key) : null;
+  if (!current) throw new Error(`the record could not be read again before sending (${fresh.status === 200 ? "the lesson is no longer listed" : refusal(fresh)}), so nothing was sent.`);
+  if (current.digest !== lesson.digest || current.version !== lesson.version) throw new Error("the content changed while you were signing. Nothing was recorded. The reviewer must read the current wording.");
+  payload.clientRequestId = requestIdFor(current, answers);
 
   if (registration) {
     const reg = await call("POST", "/api/learning/content-reviewers", registration);

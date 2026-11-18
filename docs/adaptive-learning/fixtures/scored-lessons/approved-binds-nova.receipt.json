@@ -55,13 +55,13 @@
       {
         "stepId": "ef-wholes",
         "result": "correct",
-        "practice": null,
+        "practice": "guided",
         "masteryDelta": 8
       },
       {
         "stepId": "ef-size",
         "result": "correct",
-        "practice": null,
+        "practice": "guided",
         "masteryDelta": 8
       },
       {
@@ -84,7 +84,7 @@
       }
     ],
     "masteryAfter": {
-      "ccss-math.3.NF.A.3a": 64
+      "ccss-math.3.NF.A.3a": 58
     }
   }
 }

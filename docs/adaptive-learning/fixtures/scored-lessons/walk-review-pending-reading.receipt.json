@@ -65,8 +65,8 @@
         "stepId": "sc-prove",
         "result": "correct",
         "attempts": 1,
-        "practice": null,
-        "practiceReason": null,
+        "practice": "guided",
+        "practiceReason": "scored_lesson_practice",
         "masteryDelta": 8
       },
       {

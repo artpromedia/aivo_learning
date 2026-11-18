@@ -740,6 +740,12 @@ export type PracticeGuidedReason =
    */
   | "teaching_guided_phase"
   /**
+   * scored-lesson/v1: the step is a `practice` form, scored practice on the
+   * target. It keeps the credit it earned and is never an independent
+   * observation.
+   */
+  | "scored_lesson_practice"
+  /**
    * scored-lesson/v1: audio read the stimulus or the choices of a step whose
    * read-aloud is directions only, so the word recognition was supplied.
    */
