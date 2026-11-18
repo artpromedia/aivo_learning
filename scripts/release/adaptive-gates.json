@@ -190,6 +190,16 @@
       "proves": "the band-sequence, work-order and review-of-record rules behave as documented on fixtures"
     },
     {
+      "id": "k12-7-delivery-tests",
+      "lane": "curriculum",
+      "command": [
+        "node",
+        "--test",
+        "scripts/curriculum/__tests__/k12-7-delivery.test.mjs"
+      ],
+      "proves": "each objective's delivery status and access status are computed from evidence (planted cases for every status), a receipt never becomes an executed journey, and the committed work order keeps all 4,428 objectives, all 224 grade and subject cells and the audit baseline's counts"
+    },
+    {
       "id": "k12-7-verify-coding-1-depth",
       "lane": "curriculum",
       "command": [
