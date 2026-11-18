@@ -40,6 +40,8 @@ import { encodeFocusAddonPlan } from "@/server/services/billing/focusAddons";
 import { scopeLocalLearner, loadLocalAssignment } from "@/server/services/billing/learnerPlanReads";
 import { journeyReturnUrl } from "@/server/services/billing/checkoutReturn";
 import { authorizeEnrollment, certificationRequestContext, UnsupportedEnrollmentError } from "@aivo/billing-entitlements/qualification";
+import { isFocusGloballyKilled } from "@aivo/feature-flags";
+import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -376,10 +378,24 @@ async function addonCheckout(
   }
 
   const db = await getDb();
-  // Guardian scoping (parents lack device:manage; billing:manage got us here,
-  // but the learner must still be THEIRS — admins may act tenant-wide).
+  // Guardian scoping FIRST (parents lack device:manage; billing:manage got us
+  // here, and a non-guardian must never learn whether the learner or feature exists).
   const scoped = await scopeLocalLearner(db, actor as never, learnerId);
   if (!scoped) return fail("NOT_FOUND", "Learner not found", 404);
+
+  // Gate Focus add-on checkout on tenant-resolved `focusSessions` flag +
+  // live Focus global kill helper so parents are never charged for a feature
+  // disabled on their tenant.
+  const focusEnabled =
+    !isFocusGloballyKilled(process.env as Record<string, string | undefined>) &&
+    (await isWebTenantFlagEnabled(actor.tenantId, "focusSessions"));
+  if (!focusEnabled) {
+    return fail(
+      "FOCUS_UNAVAILABLE",
+      "AIVO Focus is currently unavailable for this account.",
+      403,
+    );
+  }
 
   // Base-plan eligibility from the canonical catalog. Enterprise learners get
   // Focus via contract provisioning, never a consumer checkout.
@@ -426,7 +442,7 @@ async function addonCheckout(
   if (!priceId) {
     return fail(
       "STRIPE_PRICE_UNCONFIGURED",
-      `No Stripe Price configured for the "${addOnId}" add-on. Set ${STORE_ENV_VARS.stripePriceFocus}.`,
+      `AIVO Focus checkout is currently unavailable: no Stripe Price is configured (${STORE_ENV_VARS.stripePriceFocus} is empty).`,
       503,
     );
   }

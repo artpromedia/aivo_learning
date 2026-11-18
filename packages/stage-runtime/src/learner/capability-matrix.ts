@@ -25,15 +25,22 @@ export function resolveStageEligibility(facts: {
   flagEnabled: boolean; surface: PlayerSurface; clientSupported: boolean;
   scopeApproved: boolean; contentSupported: boolean; rendererVersion: number;
   requiredCapabilities?: readonly Capability[]; readAloudPlaybackServed?: boolean;
+  speechEvalApproved?: boolean; approvedCaptureBuild?: boolean;
 }): EligibilityResult {
   if (facts.flagEnabled !== true) return { state: "fallback", reason: "flag" };
-  if (facts.clientSupported !== true || !Object.hasOwn(CAPABILITY_MATRIX, facts.surface)) return { state: "fallback", reason: "client" };
+  if (facts.clientSupported !== true || facts.approvedCaptureBuild === false || !Object.hasOwn(CAPABILITY_MATRIX, facts.surface)) {
+    return { state: "fallback", reason: "client" };
+  }
   if (facts.scopeApproved !== true) return { state: "fallback", reason: "scope" };
   if (facts.contentSupported !== true) return { state: "fallback", reason: "content" };
   if (facts.rendererVersion !== 1) return { state: "fallback", reason: "version" };
   const evidence = CAPABILITY_MATRIX[facts.surface];
-  const capabilities = (Object.keys(evidence) as Capability[]).filter((key) =>
-    evidence[key] === "passed" || (key === "read-aloud" && evidence[key] === "not-enabled" && facts.readAloudPlaybackServed === true));
+  const capabilities = (Object.keys(evidence) as Capability[]).filter(
+    (key) =>
+      evidence[key] === "passed" ||
+      (key === "read-aloud" && evidence[key] === "not-enabled" && facts.readAloudPlaybackServed === true) ||
+      (key === "speech-eval" && facts.speechEvalApproved === true && facts.approvedCaptureBuild !== false),
+  );
   if (facts.requiredCapabilities?.some((key) => !capabilities.includes(key))) return { state: "fallback", reason: "client" };
   return { state: "enabled", player: "learner-stage-v1", capabilities };
 }

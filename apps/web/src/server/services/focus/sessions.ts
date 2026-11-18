@@ -36,13 +36,10 @@ import {
   type FocusReleaseReason,
 } from "@aivo/focus-contract";
 import {
-  createTenantFlagResolver,
   killSwitchEnvVar,
   isFocusGloballyKilled,
   readBooleanFromSource,
-  resolveEnterpriseFlags,
   type EnterpriseFlagKey,
-  type TenantFlagResolver,
   type TenantOverrides,
 } from "@aivo/feature-flags";
 import type { Db } from "../../db/client";
@@ -52,6 +49,11 @@ import { publish } from "../../events/bus";
 import { EVENTS, type FocusReleaseEventPayload, type FocusSessionEventPayload } from "../../events/types";
 import { resolveLearnerFocusEntitlement } from "./entitlement";
 import { effectiveFocusPolicyForDevice, activeLinkedLearnerId, isManagedDevice } from "./policy";
+import {
+  clampDeviceFocusCapability,
+  resolveFocusTenantRollout,
+  setFocusRolloutOverrideLoader as setRolloutOverrideLoaderImpl,
+} from "./rollout";
 
 const deviceActor = (device: s.DeviceRow) => ({ actorId: `device:${device.id}`, actorRole: "device" });
 
@@ -281,45 +283,26 @@ export function focusStartKilled(
 /* ------------------------------------------------------------------ */
 
 /**
- * Tenant-resolved rollout flags for the START path. The `focusSessions`
- * rollout gate (default OFF) and the `focusSessionV2Protocol` migration
- * kill-switch (default ON) both govern NEW starts — with the SAME
- * exemptions as the kill switches: replays, terminals, lazy expiry, the
- * recovery queue and sync reconciliation are never gated, because a control
- * that could refuse a settlement would strand a child.
+ * Tenant-resolved rollout flags for the START path. `focusSessions` and
+ * `focusSessionV2Protocol` govern NEW starts — with the SAME exemptions as
+ * kill switches: replays, terminals, lazy expiry, the recovery queue and sync
+ * reconciliation are never gated, because refusing a settlement would strand
+ * a child.
  *
- * Overrides resolve through the storage-agnostic tenant-flag resolver; the
- * default loader is env-only (no override source wired yet), and a loader
- * failure falls back to the env defaults rather than throwing the start.
+ * Delegates to `resolveFocusTenantRollout` (`resolveWebTenantFlags` backed by
+ * durable `district_settings.feature_overrides`), with optional override
+ * injection for unit tests.
  */
-let focusRolloutLoader: (tenantId: string) => Promise<TenantOverrides | null | undefined> =
-  async () => null;
-let focusRolloutResolver: TenantFlagResolver | null = null;
-
-function getFocusRolloutResolver(): TenantFlagResolver {
-  if (!focusRolloutResolver) {
-    focusRolloutResolver = createTenantFlagResolver({ loadOverrides: focusRolloutLoader });
-  }
-  return focusRolloutResolver;
-}
-
-/** Wire a per-tenant override source (district settings); null restores env-only. */
 export function setFocusRolloutOverrideLoader(
   loader: ((tenantId: string) => Promise<TenantOverrides | null | undefined>) | null,
 ): void {
-  focusRolloutLoader = loader ?? (async () => null);
-  focusRolloutResolver = null;
+  setRolloutOverrideLoaderImpl(loader);
 }
 
 /** True when the tenant's rollout does NOT admit new v2 Focus starts. */
 export async function focusStartRolloutDisabled(tenantId: string): Promise<boolean> {
-  try {
-    const flags = await getFocusRolloutResolver().resolveForTenant(tenantId);
-    return !flags.focusSessions || !flags.focusSessionV2Protocol;
-  } catch {
-    const flags = resolveEnterpriseFlags();
-    return !flags.focusSessions || !flags.focusSessionV2Protocol;
-  }
+  const rollout = await resolveFocusTenantRollout(tenantId);
+  return !rollout.focusSessions || !rollout.focusSessionV2Protocol;
 }
 
 /**
@@ -353,15 +336,9 @@ export async function startFocusSession(
 
   const serverTime = () => new Date().toISOString();
 
-  // Kill switch + tenant rollout — NEW starts only, and never a replay: a
-  // device replaying an operation it already opened is not starting a
-  // session, it is finishing one, and refusing it would strand it. The
-  // replay branch runs first for exactly that reason.
-  const killSwitched = focusStartKilled(req.requestedCapability, req.verifiedCapability);
-  const rolloutOff = killSwitched ? false : await focusStartRolloutDisabled(device.tenantId);
-  const killedNewStart = killSwitched || rolloutOff;
-
-  // Replay path: the operation already exists for this device.
+  // Replay path FIRST: the operation already exists for this device. A device
+  // replaying an operation it already opened is finishing one, never starting
+  // a new session, so kill switches and rollout flags never block replays.
   const [existing] = await db
     .select()
     .from(s.focusSessions)
@@ -379,7 +356,17 @@ export async function startFocusSession(
     };
   }
 
-  if (killedNewStart) {
+  const killSwitched = focusStartKilled(req.requestedCapability, req.verifiedCapability);
+  const rollout = await resolveFocusTenantRollout(device.tenantId);
+  const rolloutOff = !killSwitched && (!rollout.focusSessions || !rollout.focusSessionV2Protocol);
+  const managedAndroidRefused =
+    !killSwitched &&
+    !rolloutOff &&
+    !rollout.focusManagedAndroid &&
+    (req.requestedCapability === "managed_android_lock_task" ||
+      req.verifiedCapability === "managed_android_lock_task");
+
+  if (killSwitched || rolloutOff || managedAndroidRefused) {
     await appendAudit(db, {
       tenantId: device.tenantId,
       ...deviceActor(device),
@@ -388,13 +375,20 @@ export async function startFocusSession(
       subjectId: req.learnerId,
       outcome: "Blocked",
       details: {
-        reason: rolloutOff ? "rollout_disabled" : "kill_switch",
+        reason: managedAndroidRefused
+          ? "managed_android_disabled"
+          : rolloutOff
+            ? "rollout_disabled"
+            : "kill_switch",
         requestedCapability: req.requestedCapability,
         verifiedCapability: req.verifiedCapability,
       },
     });
     return { error: "KILL_SWITCH" };
   }
+
+  const clampedVerified = clampDeviceFocusCapability(device, req.verifiedCapability, rollout);
+  const clampedRequested = clampDeviceFocusCapability(device, req.requestedCapability, rollout);
 
   // Learner link validation: BYOD devices only ever protect their LINKED
   // learner; managed (district/Pad) devices may serve any rostered learner.
@@ -518,8 +512,8 @@ export async function startFocusSession(
       sessionType: req.sessionType,
       sessionRef: req.sessionRef,
       entitlementSource: entitlement.source,
-      requestedCapability: req.requestedCapability,
-      verifiedCapability: req.verifiedCapability,
+      requestedCapability: clampedRequested.capability,
+      verifiedCapability: clampedVerified.capability,
       policyVersion: req.policyVersion,
       policyChecksum: req.policyChecksum,
       startedAt: new Date(startMs),
@@ -558,7 +552,9 @@ export async function startFocusSession(
     details: {
       clientOperationId: req.clientOperationId,
       sessionType: req.sessionType,
-      verifiedCapability: req.verifiedCapability,
+      verifiedCapability: clampedVerified.capability,
+      effectiveEnforcementTier: clampedVerified.effectiveEnforcementTier,
+      clamped: clampedVerified.clamped,
       entitlementSource: entitlement.source,
       policyVersion: req.policyVersion,
     },

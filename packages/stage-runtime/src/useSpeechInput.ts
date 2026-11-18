@@ -10,6 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 export type SpeechInputStatus = "idle" | "requesting_permission" | "listening" | "finishing" | "processing" | "cancelled" | "failed" | "error";
 
+export const HOMEWORK_SPEECH_CAPTURE_BUILD = "web-homework@1" as const;
+
 export interface UseSpeechInputOptions {
   locale?: string;
   onResult?: (transcript: string) => void;
@@ -23,6 +25,8 @@ export interface UseSpeechInputOptions {
   sessionId?: string | null;
   turnId?: string | null;
   captureEnabled?: boolean;
+  approvedCaptureBuild?: boolean;
+  captureBuild?: string;
 }
 
 export type SpeechInputError =
@@ -80,8 +84,21 @@ async function blobToBase64(blob: Blob): Promise<string> {
 }
 
 export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi {
-  const { onResult, onError, maxDurationMs = 20000, authToken, sessionId, turnId, captureEnabled = false } = opts;
-  const policyRequestKey = `${sessionId ?? ""}:${turnId ?? ""}:${captureEnabled}:${opts.locale ?? ""}`;
+  const {
+    onResult,
+    onError,
+    maxDurationMs = 20000,
+    authToken,
+    sessionId,
+    turnId,
+    captureEnabled = false,
+    approvedCaptureBuild = true,
+    captureBuild = HOMEWORK_SPEECH_CAPTURE_BUILD,
+  } = opts;
+  const trimmedBuild = captureBuild.trim();
+  const buildApproved = approvedCaptureBuild && trimmedBuild.length > 0 && trimmedBuild.length <= 128;
+  const effectiveCaptureEnabled = captureEnabled && buildApproved;
+  const policyRequestKey = `${sessionId ?? ""}:${turnId ?? ""}:${effectiveCaptureEnabled}:${trimmedBuild}:${opts.locale ?? ""}`;
   const [status, setStatus] = useState<SpeechInputStatus>("idle");
   const [transcript, setTranscript] = useState("");
   const [error, setError] = useState<SpeechInputError | null>(null);
@@ -107,10 +124,10 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
     typeof MediaRecorder !== "undefined" &&
     !!navigator.mediaDevices?.getUserMedia;
   const webSpeechSupported = !!getWebSpeech();
-  const isSupported = webSpeechSupported || recorderSupported;
+  const isSupported = buildApproved && (webSpeechSupported || recorderSupported);
 
   useEffect(() => {
-    if (!captureEnabled || !sessionId || !turnId) {
+    if (!effectiveCaptureEnabled || !sessionId || !turnId) {
       setCapturePolicyState(null);
       return;
     }
@@ -120,6 +137,7 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
     void fetch(`/api/bff/family/api/family/learner/capture-policy?${query.toString()}`, {
       credentials: "same-origin",
       cache: "no-store",
+      headers: { "x-aivo-capture-build": trimmedBuild },
       signal: controller.signal,
     })
       .then((response) => (response.ok ? response.json() : null))
@@ -137,7 +155,7 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
         if (!controller.signal.aborted) setCapturePolicyState({ key: policyRequestKey, policy: null });
       });
     return () => controller.abort();
-  }, [captureEnabled, sessionId, turnId, policyRequestKey]);
+  }, [effectiveCaptureEnabled, sessionId, turnId, policyRequestKey, trimmedBuild]);
 
   const cleanupAudio = useCallback(() => {
     if (recorderRef.current && recorderRef.current.state !== "inactive") {
@@ -298,7 +316,10 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
       try {
         const audio_base64 = await blobToBase64(blob);
         if (activeContextRef.current?.generation !== generation || cancelledRef.current) return;
-        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+          "x-aivo-capture-build": trimmedBuild,
+        };
         if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
         const controller = new AbortController();
         uploadAbortRef.current = controller;
@@ -313,6 +334,7 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
             turn_id: activeContextRef.current?.turnId,
             capture_generation: generation,
             locale: responseLanguage,
+            capture_build: trimmedBuild,
           }),
         });
         if (controller.signal.aborted || activeContextRef.current?.generation !== generation) return;
@@ -349,7 +371,7 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
         } catch {}
       }
     }, maxDurationMs);
-  }, [cleanupAudio, fail, finish, maxDurationMs, recorderSupported, safeSet, authToken]);
+  }, [cleanupAudio, fail, finish, maxDurationMs, recorderSupported, safeSet, authToken, trimmedBuild]);
 
   const start = useCallback(async () => {
     const responseLanguage = capturePolicy?.responseLanguage;
@@ -359,7 +381,7 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
       status === "requesting_permission" ||
       status === "finishing" ||
       !isSupported ||
-      !captureEnabled ||
+      !effectiveCaptureEnabled ||
       !sessionId ||
       !turnId ||
       capturePolicy?.allowed !== true ||
@@ -373,7 +395,7 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
     safeSet(setStatus, "requesting_permission" as SpeechInputStatus);
     if (startWebSpeech(generation, responseLanguage)) return;
     await startRecorder(generation, responseLanguage);
-  }, [captureEnabled, capturePolicy, sessionId, turnId, safeSet, startRecorder, startWebSpeech, status]);
+  }, [effectiveCaptureEnabled, isSupported, capturePolicy, sessionId, turnId, safeSet, startRecorder, startWebSpeech, status]);
 
   const finishCapture = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
@@ -424,7 +446,7 @@ export function useSpeechInput(opts: UseSpeechInputOptions = {}): SpeechInputApi
 
   useEffect(() => {
     return () => cancel();
-  }, [authToken, captureEnabled, sessionId, turnId, capturePolicy?.allowed, capturePolicy?.responseLanguage, cancel]);
+  }, [authToken, effectiveCaptureEnabled, sessionId, turnId, capturePolicy?.allowed, capturePolicy?.responseLanguage, cancel]);
 
   return { status, transcript, error, isSupported, start, finish: finishCapture, cancel, stop: finishCapture, reset };
 }

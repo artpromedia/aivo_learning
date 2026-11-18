@@ -19,6 +19,12 @@ import type { MultipartFile } from "@fastify/multipart";
 import { getAsrProvider, type AsrResult } from "../services/asr-provider.js";
 import { isMockMode, isProduction } from "../services/mode.js";
 import { LIVE_SCORING_METHOD, MOCK_SCORING_METHOD, type ScoringGrade, type ScoringMethod } from "../services/scoring-method.js";
+import {
+  hasSpeechCaptureConsent,
+  isApprovedCaptureBuild,
+  isStageRealSpeechCaptureKilled,
+  isTenantRealSpeechCaptureEnabled,
+} from "../services/consent.js";
 import { requireAuth } from "./require-auth.js";
 import { isEvaluationLanguageConfigured } from "./capabilities.js";
 import { speechEvalRouteLog } from "../lib/route-log.js";
@@ -146,7 +152,7 @@ export function loggableLanguageTag(language: string): string {
   return /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/.test(tag) ? tag : "unrecognized";
 }
 
-export function registerEvaluateRoute(app: FastifyInstance) {
+export function registerEvaluateRoute(app: FastifyInstance, db: any | null = null) {
   app.post(
     "/api/speech-eval/evaluate",
     {
@@ -217,6 +223,18 @@ export function registerEvaluateRoute(app: FastifyInstance) {
             additionalProperties: true,
             properties: { error: { type: "string" } },
           },
+          403: {
+            type: "object",
+            required: ["error"],
+            additionalProperties: true,
+            properties: { error: { type: "string" }, code: { type: "string" } },
+          },
+          499: {
+            type: "object",
+            required: ["error"],
+            additionalProperties: true,
+            properties: { error: { type: "string" }, code: { type: "string" } },
+          },
           503: {
             type: "object",
             required: ["error"],
@@ -232,145 +250,189 @@ export function registerEvaluateRoute(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      // Principal is populated by the requireAuth preHandler (Bearer JWT or
-      // x-service-token). Captured into a local so the handler explicitly
-      // reads caller identity for audit/log purposes.
       const auth = request.auth;
       if (!auth) {
-        // Defence in depth — should be unreachable because requireAuth would
-        // have already sent a 401. Refuse rather than silently treat as
-        // anonymous.
         return reply.code(401).send({ error: "authentication required" });
       }
 
-      // Parse multipart parts
       let audioPart: MultipartFile | undefined;
+      let audioBuf: Buffer = Buffer.alloc(0);
       let targetText = "";
       let language = "";
+      let learnerId = "";
+      let fieldCaptureBuild = "";
       const capture: Record<string, string> = {};
+      let clientAborted = Boolean(request.raw.aborted || request.raw.destroyed);
+      const onAborted = () => {
+        clientAborted = true;
+      };
+      request.raw.once("aborted", onAborted);
 
       try {
-        const parts = (request as any).parts() as AsyncIterable<
-          MultipartFile | { type: "field"; fieldname: string; value: string }
-        >;
-        for await (const part of parts) {
-          if ("file" in part) {
-            audioPart = part as MultipartFile;
-            // Drain the stream so the upload completes
-            const chunks: Buffer[] = [];
-            for await (const chunk of audioPart.file) {
-              chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        try {
+          const parts = (request as any).parts() as AsyncIterable<
+            MultipartFile | { type: "field"; fieldname: string; value: string }
+          >;
+          for await (const part of parts) {
+            if ("file" in part) {
+              audioPart = part as MultipartFile;
+              const chunks: Buffer[] = [];
+              for await (const chunk of audioPart.file) {
+                chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+              }
+              audioBuf = Buffer.concat(chunks);
+              for (const c of chunks) c.fill(0);
+            } else {
+              const field = part as { type: "field"; fieldname: string; value: string };
+              if (field.fieldname === "targetText") targetText = String(field.value ?? "");
+              if (field.fieldname === "language") language = String(field.value ?? "");
+              if (field.fieldname === "learnerId") learnerId = String(field.value ?? "").trim();
+              if (field.fieldname === "captureBuild") fieldCaptureBuild = String(field.value ?? "").trim();
+              if (["sessionId", "turnId", "captureGeneration"].includes(field.fieldname)) {
+                capture[field.fieldname] = String(field.value ?? "").slice(0, 160);
+              }
             }
-            // attach buffer so live path can use it later
-            (audioPart as any)._buf = Buffer.concat(chunks);
-          } else {
-            const field = part as { type: "field"; fieldname: string; value: string };
-            if (field.fieldname === "targetText") targetText = String(field.value ?? "");
-            if (field.fieldname === "language") language = String(field.value ?? "");
-            if (["sessionId", "turnId", "captureGeneration"].includes(field.fieldname)) capture[field.fieldname] = String(field.value ?? "").slice(0, 160);
           }
+        } catch (err: any) {
+          return reply.code(400).send({ error: `multipart parse error: ${err?.message ?? err}` });
         }
-      } catch (err: any) {
-        return reply.code(400).send({ error: `multipart parse error: ${err?.message ?? err}` });
-      }
 
-      if (!audioPart) {
-        return reply.code(400).send({ error: "Missing required field: audio" });
-      }
-      if (!targetText.trim()) {
-        return reply.code(400).send({ error: "Missing required field: targetText" });
-      }
+        if (clientAborted || request.raw.aborted) {
+          return reply.code(499).send({ error: "request aborted", code: "request_aborted" });
+        }
+        if (isStageRealSpeechCaptureKilled()) {
+          return reply.code(403).send({ error: "Real speech capture is disabled", code: "feature_disabled" });
+        }
 
-      // K-T3: speech-therapy evaluation runs only in the languages it is
-      // configured (and evaluated) for — en-US until a language is actually
-      // evaluated; SPEECH_EVAL_SUPPORTED_LANGUAGES is an ops decision, never
-      // widened in code. A named language whose base is not configured is an
-      // honest "unsupported" with no transcription call and no score, as
-      // /attempts answers. English tags and an empty language keep the
-      // route's existing behaviour.
-      if (language.trim() && !isEvaluationLanguageConfigured(language)) {
-        speechEvalRouteLog.logger.info(
-          { language: loggableLanguageTag(language), caller: auth.sub },
-          "speech-eval language not configured; refusing to score",
-        );
-        return reply.send({
-          transcript: "",
-          scores: { pronunciation: null, fluency: null },
-          degraded: true,
-          state: "unsupported",
-          scoringGrade: LIVE_SCORING_METHOD.grade,
-          language: language.trim().slice(0, 35),
-          provenance: { provider: "none", scoringMethod: LIVE_SCORING_METHOD, unsupportedReason: "language-not-configured" },
-        } satisfies EvaluateResult);
-      }
-
-      if (isMockMode()) {
-        // Defence in depth: the start() bootstrap in index.ts refuses to
-        // launch in production when SPEECH_EVAL_MODE isn't exactly "live"
-        // (see services/mode.ts assertProductionReady), but if the route is
-        // ever mounted in a prod context (custom embed, tests promoted) we
-        // still refuse to serve placeholder scores.
-        if (isProduction()) {
-          speechEvalRouteLog.logger.error(
-            { caller: auth.sub, role: auth.role },
-            "speech-eval mock mode reached in production; refusing to fabricate scores",
-          );
-          return reply.code(503).send({
-            error: "Speech evaluation is temporarily unavailable",
-            degraded: true,
-            state: "unavailable",
+        const headerBuild =
+          typeof request.headers["x-aivo-capture-build"] === "string"
+            ? request.headers["x-aivo-capture-build"]
+            : undefined;
+        const presentedBuild = headerBuild ?? (fieldCaptureBuild || undefined);
+        if ((presentedBuild !== undefined || learnerId) && !isApprovedCaptureBuild(presentedBuild)) {
+          return reply.code(403).send({
+            error: "Unapproved or missing speech capture client build",
+            code: "unapproved_capture_build",
           });
         }
-        const result = buildMockResult(targetText, language);
-        return reply.send(result);
-      }
 
-      // ── Live path (Sprint F — completion plan; CC-07 follow-up) ───────────
-      // ASR_PROVIDER=ai-svc routes the audio through ai-svc's governed
-      // transcription (tenant budget + routing receipt); the direct hosted
-      // providers are retired. Missing or unavailable providers fail closed
-      // without fabricated scores. The tenant is the caller's verified claim
-      // (JWT) or the x-tenant-id a peer asserted under the service token.
-      const provider = getAsrProvider();
-      const audioBuf = (audioPart as { _buf?: Buffer })._buf ?? Buffer.alloc(0);
-      const asrResult = await provider.transcribe({
-        audio: audioBuf,
-        mimetype: audioPart.mimetype || "application/octet-stream",
-        filename: audioPart.filename,
-        language,
-        tenantId: auth.tenantId ?? "",
-        learnerAuthorization: typeof request.headers["x-aivo-learner-authorization"] === "string" ? request.headers["x-aivo-learner-authorization"] : request.headers.authorization,
-        sessionId: capture.sessionId, turnId: capture.turnId, captureGeneration: capture.captureGeneration,
-      });
-
-      if (asrResult.status === "ok") {
-        if (typeof asrResult.confidence === "number" && asrResult.confidence < MIN_ASR_CONFIDENCE) {
-          // Real ASR ran but is itself too unsure of what it heard to trust a
-          // score built on it. A low score here would look like "the learner
-          // read poorly" when the truth is "we can't tell" — those are not
-          // the same thing, so this must never fall through to scoreAgainstTarget.
-          speechEvalRouteLog.logger.warn(
-            { provider: asrResult.provider, confidence: asrResult.confidence, caller: auth.sub },
-            "ASR confidence below threshold; refusing to score (not-enough-evidence)",
-          );
-          return reply.send(buildNotEnoughEvidenceResult(asrResult));
+        if (learnerId) {
+          if (!db) {
+            return reply.code(503).send({
+              error: "consent store unavailable",
+              degraded: true,
+              state: "unavailable",
+            });
+          }
+          const tenantScope = (auth.tenantId ?? "").trim() || null;
+          if (!(await isTenantRealSpeechCaptureEnabled(db, tenantScope))) {
+            return reply.code(403).send({ error: "Real speech capture is disabled", code: "feature_disabled" });
+          }
+          if (!(await hasSpeechCaptureConsent(db, learnerId, new Date(), tenantScope))) {
+            return reply.code(403).send({
+              error: "no recorded speech/audio consent for this learner",
+              code: "consent_required",
+            });
+          }
         }
-        const result = scoreAgainstTarget(asrResult, targetText);
-        return reply.send(result);
-      }
 
-      // Never convert an infrastructure failure into fabricated assessment
-      // scores. The client can retry or offer a non-scored activity.
-      speechEvalRouteLog.logger.warn(
-        { provider: asrResult.provider, reason: asrResult.reason, caller: auth.sub },
-        "ASR provider unavailable; speech evaluation refused",
-      );
-      return reply.code(503).send({
-        error: "Speech evaluation is temporarily unavailable",
-        degraded: true,
-        state: "unavailable",
-        provenance: { provider: asrResult.provider, reason: asrResult.reason },
-      });
+        if (!audioPart) {
+          return reply.code(400).send({ error: "Missing required field: audio" });
+        }
+        if (!targetText.trim()) {
+          return reply.code(400).send({ error: "Missing required field: targetText" });
+        }
+
+        if (language.trim() && !isEvaluationLanguageConfigured(language)) {
+          speechEvalRouteLog.logger.info(
+            { language: loggableLanguageTag(language), caller: auth.sub },
+            "speech-eval language not configured; refusing to score",
+          );
+          return reply.send({
+            transcript: "",
+            scores: { pronunciation: null, fluency: null },
+            degraded: true,
+            state: "unsupported",
+            scoringGrade: LIVE_SCORING_METHOD.grade,
+            language: language.trim().slice(0, 35),
+            provenance: { provider: "none", scoringMethod: LIVE_SCORING_METHOD, unsupportedReason: "language-not-configured" },
+          } satisfies EvaluateResult);
+        }
+
+        if (isMockMode()) {
+          if (isProduction()) {
+            speechEvalRouteLog.logger.error(
+              { caller: auth.sub, role: auth.role },
+              "speech-eval mock mode reached in production; refusing to fabricate scores",
+            );
+            return reply.code(503).send({
+              error: "Speech evaluation is temporarily unavailable",
+              degraded: true,
+              state: "unavailable",
+            });
+          }
+          const result = buildMockResult(targetText, language);
+          return reply.send(result);
+        }
+
+        const provider = getAsrProvider();
+        const asrResult = await provider.transcribe({
+          audio: audioBuf,
+          mimetype: audioPart.mimetype || "application/octet-stream",
+          filename: audioPart.filename,
+          language,
+          tenantId: auth.tenantId ?? "",
+          learnerAuthorization: typeof request.headers["x-aivo-learner-authorization"] === "string" ? request.headers["x-aivo-learner-authorization"] : request.headers.authorization,
+          sessionId: capture.sessionId, turnId: capture.turnId, captureGeneration: capture.captureGeneration,
+        });
+
+        // Re-verify abort, kill switch, and learner consent after in-flight ASR.
+        if (clientAborted || request.raw.aborted) {
+          return reply.code(499).send({ error: "request aborted", code: "request_aborted" });
+        }
+        if (isStageRealSpeechCaptureKilled()) {
+          return reply.code(403).send({ error: "Real speech capture was disabled", code: "feature_disabled" });
+        }
+        if (learnerId && db) {
+          const tenantScope = (auth.tenantId ?? "").trim() || null;
+          if (!(await isTenantRealSpeechCaptureEnabled(db, tenantScope))) {
+            return reply.code(403).send({ error: "Real speech capture was disabled", code: "feature_disabled" });
+          }
+          if (!(await hasSpeechCaptureConsent(db, learnerId, new Date(), tenantScope))) {
+            return reply.code(403).send({
+              error: "speech/audio consent was revoked before completion",
+              code: "consent_revoked",
+            });
+          }
+        }
+
+        if (asrResult.status === "ok") {
+          if (typeof asrResult.confidence === "number" && asrResult.confidence < MIN_ASR_CONFIDENCE) {
+            speechEvalRouteLog.logger.warn(
+              { provider: asrResult.provider, confidence: asrResult.confidence, caller: auth.sub },
+              "ASR confidence below threshold; refusing to score (not-enough-evidence)",
+            );
+            return reply.send(buildNotEnoughEvidenceResult(asrResult));
+          }
+          const result = scoreAgainstTarget(asrResult, targetText);
+          return reply.send(result);
+        }
+
+        speechEvalRouteLog.logger.warn(
+          { provider: asrResult.provider, reason: asrResult.reason, caller: auth.sub },
+          "ASR provider unavailable; speech evaluation refused",
+        );
+        return reply.code(503).send({
+          error: "Speech evaluation is temporarily unavailable",
+          degraded: true,
+          state: "unavailable",
+          provenance: { provider: asrResult.provider, reason: asrResult.reason },
+        });
+      } finally {
+        request.raw.removeListener("aborted", onAborted);
+        if (audioBuf.length > 0) audioBuf.fill(0);
+        if (audioPart) (audioPart as any)._buf = undefined;
+      }
     },
   );
 }

@@ -319,8 +319,11 @@ describe("Aivo Focus add-on purchase kind", () => {
     currentCookie = await sealSession({ userId: "ppl-sarah", role: "parent", tenantId: T });
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     process.env.STRIPE_PRICE_FOCUS = "price_focus_test";
+    process.env.AIVO_FEATURE_FOCUS_SESSIONS = "true";
+    const { __resetWebTenantFlagCacheForTests } = await import("../services/tenant-flags");
+    __resetWebTenantFlagCacheForTests();
   });
 
   it("creates a learner-scoped Focus checkout: catalog price env, addon metadata, NO trial, focus return URLs", async () => {

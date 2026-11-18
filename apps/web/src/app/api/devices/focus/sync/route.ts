@@ -1,18 +1,31 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { FOCUS_PROTOCOL_VERSION, type FocusSyncResponse } from "@aivo/focus-contract";
+import {
+  FOCUS_PROTOCOL_VERSION,
+  type FocusCapability,
+  type FocusDeviceCommand,
+  type FocusSyncResponse,
+} from "@aivo/focus-contract";
 import { ok, fail, guard } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
 import { checkRateLimitPolicy, DEFAULT_LIMIT, DEFAULT_WINDOW_MS } from "@/server/core/ratelimit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
+import { appendAudit } from "@/server/core/audit";
 import { authenticateDevice } from "@/server/services/devices/policy";
 import { applyCommandAck, deliverAgentCommands } from "@/server/services/devices/mdm";
 import { resolveLearnerFocusEntitlement } from "@/server/services/focus/entitlement";
 import { effectiveFocusPolicyForDevice, activeLinkedLearnerId } from "@/server/services/focus/policy";
 import { activeFocusSession, focusSessionsAwaitingRecovery } from "@/server/services/focus/sessions";
 import { deliverReleaseCommands } from "@/server/services/focus/release";
+import {
+  classifyFocusDeviceTier,
+  clampDeviceFocusCapability,
+  resolveFocusTenantRollout,
+  type EffectiveEnforcementTier,
+} from "@/server/services/focus/rollout";
+import { isManagedAndroidLockCommand } from "@/server/services/focus/enrollment";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,10 +79,10 @@ const bearer = (req: Request) => req.headers.get("authorization")?.match(/^Beare
 /**
  * POST /api/devices/focus/sync — Focus protocol v2 device sync (heartbeat +
  * reconciliation). Authenticated as the ENROLLED DEVICE. Persists the
- * capability/authorization snapshot (counts only), applies command acks
- * (evidence), and answers with: entitlement resolution, the effective focus
- * policy envelope, the active session, pending commands and server time.
- * Protocol v1 (POST /api/devices/sync) keeps serving old Pad clients.
+ * capability/authorization snapshot (counts only, clamped to tenant-enabled
+ * enforcement tiers), applies command acks (evidence), and answers with:
+ * entitlement resolution, the effective focus policy envelope, the active
+ * session, pending commands and server time.
  */
 export async function POST(req: Request) {
   return guard(async () => {
@@ -89,6 +102,10 @@ export async function POST(req: Request) {
 
     const now = new Date();
     const rep = parsed.data.capabilityReport;
+    const rollout = await resolveFocusTenantRollout(device.tenantId);
+    const deviceKind = classifyFocusDeviceTier(device);
+    const clampedCap = clampDeviceFocusCapability(device, rep.capability, rollout);
+
     // Capability status truthfulness: "verified" is only recordable alongside
     // a passing protection test — an unproven claim is clamped to "testing".
     const capabilityStatus = rep.capabilityStatus === "verified" && rep.lastFocusTestPassed !== true ? "testing" : rep.capabilityStatus;
@@ -96,7 +113,7 @@ export async function POST(req: Request) {
       .update(s.devices)
       .set({
         lastHeartbeatAt: now,
-        focusCapability: rep.capability,
+        focusCapability: clampedCap.capability,
         focusCapabilityStatus: capabilityStatus,
         isDeviceOwner: rep.isDeviceOwner,
         lockTaskState: rep.lockTaskModeState,
@@ -132,14 +149,69 @@ export async function POST(req: Request) {
     });
     const policy = await effectiveFocusPolicyForDevice(db, device, { learnerId: learnerId || null });
 
-    const releaseCommands = await deliverReleaseCommands(db, device);
-    const agentRows = await deliverAgentCommands(db, device);
+    // Release commands + recovery channel ALWAYS stay live, even when Focus is
+    // disabled or globally killed, so no device is ever left locked.
+    const releaseCommands: FocusDeviceCommand[] = await deliverReleaseCommands(db, device);
 
-    const response: FocusSyncResponse & { agentCommands: unknown[] } = {
+    // If managed Android lock-task is disabled or killed while an Android
+    // device reports LOCK_TASK_MODE_LOCKED, immediately instruct the agent to
+    // release lock task and fall back to guard_only.
+    if (
+      deviceKind !== "aivo_pad" &&
+      !rollout.focusManagedAndroid &&
+      rep.lockTaskModeState === "LOCK_TASK_MODE_LOCKED"
+    ) {
+      releaseCommands.push({
+        id: `managed-android-clamp-release:${device.id}`,
+        kind: "focus_release",
+        state: "delivered",
+        issuedAt: now.toISOString(),
+        payload: {
+          sessionId: active?.id ?? null,
+          reason: "managed_android_disabled",
+        },
+      });
+    }
+
+    const rawAgentRows = await deliverAgentCommands(db, device);
+    const allowedAgentRows: s.DeviceCommandRow[] = [];
+    for (const cmd of rawAgentRows) {
+      if (deviceKind !== "aivo_pad" && !rollout.focusManagedAndroid && isManagedAndroidLockCommand(cmd.command)) {
+        await db
+          .update(s.deviceCommands)
+          .set({ status: "cancelled", detail: "managed_android_disabled" })
+          .where(eq(s.deviceCommands.id, cmd.id));
+        await appendAudit(db, {
+          tenantId: device.tenantId,
+          actorId: "system",
+          actorRole: "system",
+          action: "mdm_dispatch",
+          resource: `device/${device.id}/command/${cmd.id}`,
+          subjectId: device.id,
+          outcome: "Blocked",
+          details: { command: cmd.command, reason: "managed_android_disabled" },
+        });
+        continue;
+      }
+      allowedAgentRows.push(cmd);
+    }
+
+    const effectiveEnforcementTier: EffectiveEnforcementTier =
+      clampedCap.capability === "unavailable"
+        ? (policy?.effectiveEnforcementTier ?? "guard_only")
+        : clampedCap.effectiveEnforcementTier;
+
+    const response: FocusSyncResponse & {
+      effectiveCapability: FocusCapability;
+      effectiveEnforcementTier: EffectiveEnforcementTier;
+      agentCommands: unknown[];
+    } = {
       protocolVersion: FOCUS_PROTOCOL_VERSION,
       serverTime: now.toISOString(),
       entitlement,
       policy,
+      effectiveCapability: clampedCap.capability,
+      effectiveEnforcementTier,
       activeSession: active
         ? {
             serverSessionId: active.id,
@@ -160,7 +232,7 @@ export async function POST(req: Request) {
       })),
       // Additive envelope extension: fleet commands riding the agent channel
       // (provider "none"); acknowledged via commandAcks with evidence.
-      agentCommands: agentRows.map((c) => ({
+      agentCommands: allowedAgentRows.map((c) => ({
         id: c.id,
         command: c.command,
         state: c.status,

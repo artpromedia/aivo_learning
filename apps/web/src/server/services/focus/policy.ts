@@ -25,6 +25,11 @@ import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { FocusPolicySchema, focusPolicyChecksum, buildFocusPolicyEnvelope, DEFAULT_FOCUS_POLICY_PARSED } from "./policy-schema";
 import { PolicyConfig, FLEET_SCOPE } from "../devices/policy";
+import {
+  clampFocusPolicyConfigForDevice,
+  resolveFocusTenantRollout,
+  type EffectiveEnforcementTier,
+} from "./rollout";
 
 export interface FocusPolicyView {
   learnerId: string;
@@ -136,24 +141,26 @@ export async function effectiveFocusPolicyForDevice(
   db: Db,
   device: s.DeviceRow,
   opts: { learnerId?: string | null } = {},
-): Promise<EffectiveFocusPolicy | null> {
+): Promise<(EffectiveFocusPolicy & { effectiveEnforcementTier: EffectiveEnforcementTier }) | null> {
+  const rollout = await resolveFocusTenantRollout(device.tenantId);
   if (isManagedDevice(device)) {
     const rows = await db.select().from(s.devicePolicies).where(eq(s.devicePolicies.tenantId, device.tenantId));
     const pool = device.pool ? rows.find((r) => r.scope === `pool:${device.pool}`) : undefined;
     const fleet = rows.find((r) => r.scope === FLEET_SCOPE);
     const row = pool ?? fleet;
-    if (!row) {
-      return buildFocusPolicyEnvelope({ scope: "fleet", version: 0, config: DEFAULT_FOCUS_POLICY_PARSED });
-    }
-    const config = PolicyConfig.parse(row.config);
-    return buildFocusPolicyEnvelope({
-      scope: row.scope as EffectiveFocusPolicy["scope"],
-      version: row.version,
-      config: config.focus as FocusPolicyConfig,
+    const rawConfig = row ? (PolicyConfig.parse(row.config).focus as FocusPolicyConfig) : DEFAULT_FOCUS_POLICY_PARSED;
+    const clamped = clampFocusPolicyConfigForDevice(device, rawConfig, rollout);
+    const envelope = buildFocusPolicyEnvelope({
+      scope: (row ? row.scope : "fleet") as EffectiveFocusPolicy["scope"],
+      version: row ? row.version : 0,
+      config: clamped.config,
     });
+    return { ...envelope, effectiveEnforcementTier: clamped.effectiveEnforcementTier };
   }
   const learnerId = opts.learnerId ?? (await activeLinkedLearnerId(db, device));
   if (!learnerId) return null; // BYOD with no linked learner — fail closed
   const view = await getParentFocusPolicy(db, device.tenantId, learnerId);
-  return buildFocusPolicyEnvelope({ scope: "parent", version: view.version, config: view.config });
+  const clamped = clampFocusPolicyConfigForDevice(device, view.config, rollout);
+  const envelope = buildFocusPolicyEnvelope({ scope: "parent", version: view.version, config: clamped.config });
+  return { ...envelope, effectiveEnforcementTier: clamped.effectiveEnforcementTier };
 }

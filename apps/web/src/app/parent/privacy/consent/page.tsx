@@ -11,6 +11,7 @@ import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import { useToast } from "@/components/primitives/Toast";
 import { AiProcessingConsentControl } from "@/components/parent/privacy/AiProcessingConsentControl";
 import { WholeLearnerConsentSection } from "@/components/parent/privacy/WholeLearnerConsentSection";
+import { SpeechCaptureConsentSection } from "./SpeechCaptureConsentSection";
 
 export default function PrivacyConsentPage() {
   const t = useTranslations("parent.privacy");
@@ -74,6 +75,12 @@ export default function PrivacyConsentPage() {
               </div>
               <AiProcessingConsentControl
                 key={`${l.id}:${consentEpoch}`}
+                learnerId={l.id}
+                learnerName={name}
+                onError={() => toast(tc("states.errorTitle"), { tone: "error" })}
+              />
+              <SpeechCaptureConsentSection
+                key={`speech:${l.id}:${consentEpoch}`}
                 learnerId={l.id}
                 learnerName={name}
                 onError={() => toast(tc("states.errorTitle"), { tone: "error" })}

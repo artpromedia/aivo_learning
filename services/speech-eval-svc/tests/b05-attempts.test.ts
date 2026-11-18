@@ -24,7 +24,15 @@ let app: any;
 let db: any;
 let closeDb: any;
 const realFetch = globalThis.fetch;
-const ENV = ["SPEECH_EVAL_SUPPORTED_LANGUAGES", "ASR_PROVIDER", "AI_SVC_URL", "SPEECH_EVAL_MODE", "INTERNAL_SERVICE_TOKEN"] as const;
+const ENV = [
+  "SPEECH_EVAL_SUPPORTED_LANGUAGES",
+  "ASR_PROVIDER",
+  "AI_SVC_URL",
+  "SPEECH_EVAL_MODE",
+  "INTERNAL_SERVICE_TOKEN",
+  "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
+  "AIVO_KILL_STAGE_REAL_SPEECH_CAPTURE",
+] as const;
 const was: Record<string, string | undefined> = {};
 let transcribeCalls = 0;
 let transcribeText = "hola";
@@ -75,6 +83,7 @@ async function attempt(s: Seed, body: Record<string, unknown>) {
       "x-service-token": "aivo-internal-dev-token",
       "x-tenant-id": s.tenantId,
       "x-aivo-learner-authorization": "Bearer synthetic-learner",
+      "x-aivo-capture-build": "web-stage@1",
       "content-type": "application/json",
     },
     payload: {
@@ -97,6 +106,8 @@ before(async () => {
   process.env.SPEECH_EVAL_SUPPORTED_LANGUAGES = "en-US, es-ES";
   process.env.ASR_PROVIDER = "ai-svc";
   process.env.AI_SVC_URL = "http://ai.test";
+  process.env.AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE = "1";
+  delete process.env.AIVO_KILL_STAGE_REAL_SPEECH_CAPTURE;
   delete process.env.SPEECH_EVAL_MODE;
   delete process.env.INTERNAL_SERVICE_TOKEN;
   stubFetch();
@@ -139,16 +150,20 @@ test("no recorded speech consent → 403 consent_required (nothing evaluated, no
   assert.equal(rows.length, 0);
 });
 
-test("an unsupported language is an honest unavailable — never a fake score", { skip: SKIP }, async () => {
+test("an unsupported language fails closed with 422 language_unsupported and 0 DB rows", { skip: SKIP }, async () => {
   const s = await seed();
-  const res = await attempt(s, { targetLang: "fr-FR" });
-  assert.equal(res.status, 200, JSON.stringify(res.body));
-  assert.equal(res.body.status, "unavailable");
-  assert.equal(res.body.evidence.participation, true, "participation is still evidence");
-  assert.equal(res.body.evidence.semantic, null);
-  assert.equal(res.body.evidence.articulation, null);
-  assert.equal(res.body.transcript, null);
+  const attemptKey = `fr-${Date.now()}`;
+  const res = await attempt(s, { targetLang: "fr-FR", attemptKey });
+  assert.equal(res.status, 422, JSON.stringify(res.body));
+  assert.equal(res.body.code, "language_unsupported");
   assert.equal(transcribeCalls, 0, "no provider call for an unevaluated language");
+  const { speechEvalAttempts } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const rows = await db
+    .select()
+    .from(speechEvalAttempts)
+    .where(and(eq(speechEvalAttempts.learnerId, s.learnerId), eq(speechEvalAttempts.attemptKey, attemptKey)));
+  assert.equal(rows.length, 0, "zero rows persisted on unsupported locale");
 });
 
 test("a duplicate attemptKey produces ONE attempt", { skip: SKIP }, async () => {

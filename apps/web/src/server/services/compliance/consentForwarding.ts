@@ -49,6 +49,8 @@ export async function forwardConsentToGovernance(payload: {
   tenantId?: string;
   /** The consent policy the decision was recorded under (migration 0073). */
   policyVersion?: string;
+  /** Explicit canonical consent types to forward (defaults to FORWARDED_CONSENT_TYPES). */
+  consentTypes?: readonly string[];
 }): Promise<ConsentForwardResult> {
   const base = serviceBaseUrl("governance");
   if (!base) return { forwarded: false, skipped: "unconfigured" };
@@ -59,6 +61,11 @@ export async function forwardConsentToGovernance(payload: {
     // the token may be provisioned while the retry window is open).
     throw new ConsentForwardError("INTERNAL_SERVICE_TOKEN is not configured", true);
   }
+
+  const consentTypes =
+    payload.consentTypes && payload.consentTypes.length > 0
+      ? [...payload.consentTypes]
+      : [...FORWARDED_CONSENT_TYPES];
 
   let res: Response;
   try {
@@ -71,7 +78,7 @@ export async function forwardConsentToGovernance(payload: {
       },
       body: JSON.stringify({
         subjectId: payload.learnerId,
-        consentTypes: [...FORWARDED_CONSENT_TYPES],
+        consentTypes,
         granted: payload.granted,
         source: "web_bff",
         ...(payload.actorId ? { actorId: payload.actorId } : {}),
@@ -104,7 +111,22 @@ export function registerConsentGovernanceForwarder(): void {
   if (registered) return;
   registered = true;
   const handler = async (_db: unknown, event: AivoEvent) => {
-    const p = event.payload as unknown as ConsentChangedPayload;
+    const p = event.payload as unknown as ConsentChangedPayload & { consentTypes?: string[] };
+    const explicitTypes = Array.isArray(p.consentTypes)
+      ? p.consentTypes.filter((t): t is string => typeof t === "string" && t.length > 0)
+      : undefined;
+    const scopeHasSpeechCapture =
+      typeof p.scope === "string" &&
+      p.scope
+        .split(",")
+        .map((s) => s.trim())
+        .includes("speech_capture");
+    const inferredTypes =
+      explicitTypes && explicitTypes.length > 0
+        ? explicitTypes
+        : scopeHasSpeechCapture
+          ? [...FORWARDED_CONSENT_TYPES, "speech_capture"]
+          : undefined;
     const result = await forwardConsentToGovernance({
       learnerId: p.learnerId,
       granted: p.granted,
@@ -112,6 +134,7 @@ export function registerConsentGovernanceForwarder(): void {
       actorRole: p.actorRole,
       tenantId: event.tenantId,
       policyVersion: typeof p.policyVersion === "string" ? p.policyVersion : undefined,
+      ...(inferredTypes ? { consentTypes: inferredTypes } : {}),
     });
     if (!result.forwarded) {
       // Topology without data-governance-svc: nothing to mirror to (the local
