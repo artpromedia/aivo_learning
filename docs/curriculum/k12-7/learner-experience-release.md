@@ -276,7 +276,7 @@ Run on one local machine, Node 22, PostgreSQL 16 migrated from the repository jo
 | `services/learning-svc`, 14 neighbouring database suites | 70 passed |
 | `services/assessment-svc` `prek-observation-evidence.test.ts` | 12 passed |
 | `services/tutor-svc` `k12-7-k-lessons-objective.test.ts` | 9 passed |
-| `packages/lesson-shell` scored lessons, entry points | 35 passed, 7 passed |
+| `packages/lesson-shell` full suite (247 files, includes the 35 scored-lesson cases) | 21,422 passed, 0 failed |
 | `packages/feature-flags` | 143 passed |
 | `apps/web` number-line tests | 16 passed |
 | Freshness checks: depth, coverage, band sequence, work order, fixtures, course inventory, runtime policy, scope matrix, packet, manifest, flag parity, down migrations | pass |

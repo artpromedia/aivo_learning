@@ -188,7 +188,7 @@ new kind after exporting them; it does not touch sessions.
 
 | Suite | Result |
 |---|---|
-| `packages/lesson-shell` `vitest run` | 247 files; 21,421 passed and 1 failed before the pinned export list in `entry-points.test.ts` was updated; that file then passed 7 of 7 and `scored-lessons.test.ts` passed 35 of 35. The full suite was not re-run after that fix |
+| `packages/lesson-shell` `vitest run` (full suite) | 247 files, 21,422 passed, 0 failed, 0 skipped. An earlier run failed 1 case, the pinned export list in `entry-points.test.ts`; the list was extended with the new server-only names and the suite re-run in full |
 | `services/learning-svc` `scored-lessons.integration.test.ts` | 10 passed, 0 failed, 0 skipped |
 | `services/learning-svc`, 14 neighbouring database suites | 70 passed, 0 failed after the pinned item count in `lx-content-reviews` moved from 35 to 37 |
 | `packages/feature-flags` `vitest run` | 143 passed |
