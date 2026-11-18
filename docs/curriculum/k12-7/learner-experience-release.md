@@ -270,7 +270,7 @@ Run on one local machine, Node 22, PostgreSQL 16 migrated from the repository jo
 
 | Suite | Result |
 |---|---|
-| `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 22 passed |
+| `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 23 passed |
 | `scripts/curriculum/__tests__/k12-7-tooling.test.mjs` | 11 passed |
 | `services/learning-svc` scored lessons | 10 passed |
 | `services/learning-svc`, 14 neighbouring database suites | 70 passed |
