@@ -10,6 +10,9 @@ const nullableString = {
 const nullableNumber = {
   anyOf: [{ type: "number" }, { type: "null" }],
 } as const;
+const nullableInteger = {
+  anyOf: [{ type: "integer" }, { type: "null" }],
+} as const;
 
 export const learnerCapturePolicySchema = {
   tags: ["Learner"],
@@ -135,6 +138,36 @@ export const learnerDayContextSchema = {
             },
           },
         },
+        // G2 (additive, optional for older readers): assignments settled in the
+        // last 48h from the authoritative assignment completion ledger.
+        completedAssignments: {
+          type: "array",
+          maxItems: 100,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "id",
+              "assignmentId",
+              "version",
+              "title",
+              "subject",
+              "sessionId",
+              "completionId",
+              "completedAt",
+            ],
+            properties: {
+              id: { type: "string" },
+              assignmentId: { type: "string" },
+              version: { type: "integer" },
+              title: { type: "string" },
+              subject: { type: "string" },
+              sessionId: nullableString,
+              completionId: nullableString,
+              completedAt: { type: "string" },
+            },
+          },
+        },
         // E2 (additive, optional for older readers): one next milestone per
         // active learner project, keyed project-milestone:<project>:<milestone>.
         projectWork: {
@@ -167,6 +200,12 @@ export const learnerDayContextSchema = {
               id: { type: "string" },
               completedAt: { type: "string" },
               minutes: nullableNumber,
+              taskOccurrenceId: nullableString,
+              assignmentId: nullableString,
+              assignmentVersion: nullableInteger,
+              tutorSlug: nullableString,
+              objectiveId: nullableString,
+              completionId: nullableString,
             },
           },
         },

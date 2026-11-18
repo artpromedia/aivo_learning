@@ -69,6 +69,10 @@ import {
   type Family,
   type Harness,
 } from "./helpers/k12-7-harness.js";
+import {
+  acquireContentReviewLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 const TEST_FILE = "services/learning-svc/tests/k12-7-science-bridge.integration.test.ts";
@@ -76,14 +80,20 @@ const CONCEPT = "science.cells.plant-animal";
 const CELLS_TARGET = "aivo.sci.cells.parts-functions";
 
 let h: Harness;
+let reviewLock: ContentReviewLockHandle | undefined;
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewLock();
   h = await bootHarness();
 });
 after(async () => {
   if (SKIP) return;
-  await h.close();
+  try {
+    await h?.close();
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 async function evidenceRows(sessionId: string) {

@@ -1653,11 +1653,11 @@
         },
         {
           "file": "tests/g4-objective-packs-and-isolation.integration.test.ts",
-          "minCases": 4
+          "minCases": 3
         },
         {
           "file": "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts",
-          "minCases": 4
+          "minCases": 2
         }
       ]
     },

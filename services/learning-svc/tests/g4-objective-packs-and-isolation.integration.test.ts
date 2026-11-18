@@ -27,19 +27,29 @@ import {
   storedShell,
   type Harness,
 } from "./helpers/k12-7-harness.js";
+import {
+  acquireContentReviewLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 
 let h: Harness;
+let reviewLock: ContentReviewLockHandle | undefined;
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewLock();
   h = await bootHarness();
 });
 
 after(async () => {
   if (SKIP) return;
-  await h.close();
+  try {
+    await h?.close();
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 async function approvePackAtDigest(packId: string, digestOverride?: string): Promise<string[]> {
@@ -93,6 +103,14 @@ test("elementary benchmarks (3.NF.A.3a fraction_ops & 1.RF.4c phrase_reader) enf
     const fam = await seedFamily(h, { grade: spec.grade, label: `g4-bench-${spec.tutorSlug}` });
     const insertedIds: string[] = [];
     try {
+      await h.db
+        .delete(h.dbm.learningContentReviews)
+        .where(
+          h.orm.and(
+            h.orm.eq(h.dbm.learningContentReviews.contentKind, "objective_teaching_pack"),
+            h.orm.eq(h.dbm.learningContentReviews.contentKey, pack.packId),
+          ),
+        );
       // 1. Unreviewed pack: stays studio-practice (unscored) rather than claiming reviewed target instruction.
       const unreviewed = await prepare(h, fam, {
         tutorSlug: spec.tutorSlug,

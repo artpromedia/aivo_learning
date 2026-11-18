@@ -454,6 +454,25 @@
       "doesNotSupport": "a subject placement, a grade change, or mastery",
       "contract": "services/learning-svc/src/services/entry-check/policy.ts"
      }
+    },
+    {
+     "policy": "EC-SCI-ECOSYSTEMS@v1",
+     "scope": "concept science.ecosystems.matter-energy",
+     "bound": 2,
+     "contentReviewStatus": "draft_pending_review",
+     "constructs": [
+      {
+       "id": "particle_matter_conservation",
+       "rubric": "EC-SCI-ECOSYSTEMS@v1",
+       "qualified": true,
+       "evidenceFor": "ngss.5-PS1-1"
+      }
+     ],
+     "interpretation": {
+      "supports": "per-construct readiness evidence for the first lesson of one concept; provisional while the check's content is pending review",
+      "doesNotSupport": "a subject placement, a grade change, or mastery",
+      "contract": "services/learning-svc/src/services/entry-check/policy.ts"
+     }
     }
    ],
    "prekObservation": {
@@ -724,7 +743,7 @@
   ],
   "withEntryCheck": [
    "music (EC-MUSIC@v1: reviewed)",
-   "science (EC-SCI-CELLS@v1: draft_pending_review)"
+   "science (EC-SCI-CELLS@v1: draft_pending_review, EC-SCI-ECOSYSTEMS@v1: draft_pending_review)"
   ],
   "withNoPlacementInstrument": [
    "art",
