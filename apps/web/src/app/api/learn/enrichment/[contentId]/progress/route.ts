@@ -9,6 +9,7 @@ import { z } from "zod";
 import { NextResponse } from "next/server";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { parseJson } from "@/server/core/validate";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { TodayIdSchema } from "@aivo/tutor-surface-protocol";
@@ -60,41 +61,58 @@ export async function POST(
     const contentVersion = body.contentVersion ?? catalogMatch?.contentVersion ?? "v1";
 
     const db = await getDb();
-    await db
-      .insert(s.webLearnerEnrichmentProgress)
-      .values({
-        tenantId: auth.actor.tenantId,
-        learnerId: auth.actor.id,
-        offerId,
-        activityKind,
-        subjectKey,
-        tutorSlug,
-        contentId,
-        contentVersion,
-        status: "in_progress",
-        narrationEnabled: body.narrationEnabled ?? false,
-        positionUnit: body.positionUnit,
-        positionIndex: body.positionIndex,
-        civilDay,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [
-          s.webLearnerEnrichmentProgress.tenantId,
-          s.webLearnerEnrichmentProgress.learnerId,
-          s.webLearnerEnrichmentProgress.contentId,
-        ],
-        set: {
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(s.webLearnerEnrichmentProgress)
+        .values({
+          tenantId: auth.actor.tenantId,
+          learnerId: auth.actor.id,
           offerId,
+          activityKind,
+          subjectKey,
+          tutorSlug,
+          contentId,
+          contentVersion,
           status: "in_progress",
           narrationEnabled: body.narrationEnabled ?? false,
           positionUnit: body.positionUnit,
           positionIndex: body.positionIndex,
           civilDay,
-          completedAt: null,
           updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: [
+            s.webLearnerEnrichmentProgress.tenantId,
+            s.webLearnerEnrichmentProgress.learnerId,
+            s.webLearnerEnrichmentProgress.contentId,
+          ],
+          set: {
+            offerId,
+            status: "in_progress",
+            narrationEnabled: body.narrationEnabled ?? false,
+            positionUnit: body.positionUnit,
+            positionIndex: body.positionIndex,
+            civilDay,
+            completedAt: null,
+            updatedAt: now,
+          },
+        });
+      await appendAudit(tx as unknown as typeof db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "enrichment_progress_saved",
+        resource: `enrichment/${contentId}`,
+        subjectId: auth.actor.id,
+        details: {
+          offerId,
+          contentVersion,
+          positionUnit: body.positionUnit,
+          positionIndex: body.positionIndex,
+          civilDay,
         },
       });
+    });
 
     return ok({
       contentId,

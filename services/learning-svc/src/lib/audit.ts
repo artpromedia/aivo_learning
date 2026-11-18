@@ -136,7 +136,11 @@ export type LessonRunAuditEventType =
   // Cross-domain learning support controls (migration 0389): a learner or
   // authorized adult declined, or withdrew a decline of, cross-domain support.
   | "CROSS_DOMAIN_SUPPORT_DECLINED"
-  | "CROSS_DOMAIN_SUPPORT_DECLINE_REVOKED";
+  | "CROSS_DOMAIN_SUPPORT_DECLINE_REVOKED"
+  // G9 optional enrichment (learner_enrichment_sessions): a saved position,
+  // and a finish or decline. Details carry content ids and position only.
+  | "ENRICHMENT_PROGRESS_SAVED"
+  | "ENRICHMENT_FINISHED";
 
 export interface EmitLessonAuditInput {
   db: any;

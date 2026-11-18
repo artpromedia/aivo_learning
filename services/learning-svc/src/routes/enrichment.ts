@@ -40,6 +40,7 @@ import {
 } from "@aivo/tutor-surface-protocol";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { checkLearnerTutorAccess } from "../lib/entitlements.js";
+import { emitLessonAudit } from "../lib/audit.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -567,6 +568,23 @@ export function registerEnrichmentRoutes(app: FastifyInstance, db: any): void {
           },
         });
 
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "ENRICHMENT_PROGRESS_SAVED",
+        tenantId: access.tenantId,
+        learnerId,
+        resourceType: "learner_enrichment_session",
+        resourceId: contentId,
+        details: {
+          offerId,
+          contentVersion,
+          positionUnit: body.positionUnit,
+          positionIndex: body.positionIndex,
+          civilDay,
+        },
+      });
+
       return {
         contentId,
         status: "in_progress",
@@ -640,6 +658,17 @@ export function registerEnrichmentRoutes(app: FastifyInstance, db: any): void {
             updatedAt: now,
           },
         });
+
+      await emitLessonAudit({
+        db,
+        request,
+        eventType: "ENRICHMENT_FINISHED",
+        tenantId: access.tenantId,
+        learnerId,
+        resourceType: "learner_enrichment_session",
+        resourceId: contentId,
+        details: { status: nextStatus, civilDay },
+      });
 
       return {
         contentId,

@@ -138,6 +138,9 @@ function makeDb(opts: { throwOnRead?: boolean; brainRow?: Record<string, unknown
           const chain: any = {
             where: () => chain,
             orderBy: () => chain,
+            // Completion locks the bound plan-task occurrence row
+            // (`.for("update")`); no occurrence is bound here.
+            for: () => chain,
             limit: async () => rows,
             then: (resolve: (v: unknown) => void) => resolve(rows),
           };

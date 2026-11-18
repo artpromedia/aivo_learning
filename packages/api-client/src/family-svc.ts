@@ -23114,6 +23114,16 @@ export interface operations {
                             minutes: number | null;
                             required: boolean;
                         }[];
+                        completedAssignments?: {
+                            id: string;
+                            assignmentId: string;
+                            version: number;
+                            title: string;
+                            subject: string;
+                            sessionId: string | null;
+                            completionId: string | null;
+                            completedAt: string;
+                        }[];
                         projectWork?: {
                             id: string;
                             projectId: string;
@@ -23129,6 +23139,12 @@ export interface operations {
                             id: string;
                             completedAt: string;
                             minutes: number | null;
+                            taskOccurrenceId?: string | null;
+                            assignmentId?: string | null;
+                            assignmentVersion?: number | null;
+                            tutorSlug?: string | null;
+                            objectiveId?: string | null;
+                            completionId?: string | null;
                         }[];
                     };
                 };
@@ -31202,6 +31218,9 @@ export interface operations {
                                 [key: string]: unknown;
                             };
                             skillsMastered?: null | {
+                                [key: string]: unknown;
+                            };
+                            governedSkillsMastered?: null | {
                                 [key: string]: unknown;
                             };
                             streak?: null | {

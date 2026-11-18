@@ -185,8 +185,10 @@ beforeEach(async () => {
 });
 
 /** L1: completed lesson 5d ago (⇒ due check via the scheduler), one restored
- *  (5d ago) + one remembered (2d ago) answered check, one summary. L2: no
- *  evidence at all. */
+ *  (5d ago) + one remembered (2d ago) answered check from earlier lessons, one
+ *  summary. L2: no evidence at all. The answered checks keep their own source
+ *  session ids: the scheduler gives each lesson at most one cycle-1 check, so
+ *  attaching them to the 5d lesson would suppress its due check. */
 async function seedClassFixture() {
   const session = await seedCompletedLesson(db, { tenantId: TENANT_A, learnerId: L1, completedAt: daysAgo(5) });
   await seedAnsweredCheck(db, {
@@ -194,7 +196,7 @@ async function seedClassFixture() {
     learnerId: L1,
     outcome: "restored",
     respondedAt: daysAgo(5),
-    sessionId: session.id,
+    sessionId: "earlier-lesson-restored",
     stepId: "answered-restored",
   });
   await seedAnsweredCheck(db, {
@@ -202,7 +204,7 @@ async function seedClassFixture() {
     learnerId: L1,
     outcome: "remembered",
     respondedAt: daysAgo(2),
-    sessionId: session.id,
+    sessionId: "earlier-lesson-remembered",
     stepId: "answered-remembered",
   });
   await db.insert(s.webLessonShellSummaries).values({
