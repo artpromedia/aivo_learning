@@ -66,7 +66,7 @@ export function ClassroomLearnerBanner() {
     setError(null);
     const result = await joinLearnerClassroom(liveSession.sessionId);
     setJoining(false);
-    if (!result.ok || result.data.sessionId !== liveSession.sessionId) {
+    if (!result.ok) {
       if (result.kind === "unavailable" || result.kind === "forbidden" || ["feature_disabled", "session_not_found", "classroom_not_found"].includes(result.error ?? "")) {
         setLiveSession(null);
         setStateNotice(null);
@@ -74,6 +74,12 @@ export function ClassroomLearnerBanner() {
       } else {
         setError(t("classroom.commandFailed"));
       }
+      return;
+    }
+    // A successful join that names another session is not this class's
+    // session: refuse to enter it, as a failed command.
+    if (result.data.sessionId !== liveSession.sessionId) {
+      setError(t("classroom.commandFailed"));
       return;
     }
     const lessonEntry = result.data.lessonEntry ?? liveSession.lessonEntry;

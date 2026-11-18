@@ -90,7 +90,9 @@ jobs:
           IMAGE_REF: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.build.outputs.digest }}
         run: |
           set -euo pipefail
-          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 \
+          # --timeout: Trivy's default 5m is the budget build-artifacts.yml
+          # run 1025 exceeded on a python image; keep both scans on 15m.
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 --timeout 15m \
             --format sarif --output trivy-help-center.sarif "${IMAGE_REF}"
 
       # Best-effort: SARIF upload needs code scanning / GHAS enabled. The CRITICAL

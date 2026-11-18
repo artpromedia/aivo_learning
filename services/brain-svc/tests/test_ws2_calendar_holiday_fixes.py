@@ -25,13 +25,15 @@ from brain_svc.services.holiday_planner import (
 )
 from brain_svc.services.lms_calendar_import import decide_lms_import
 
-DB_URL = (
-    os.environ.get("AIVO_TEST_DATABASE_URL")
-    or os.environ.get("DATABASE_URL")
-    or "postgresql://aivo:aivo@127.0.0.1:5432/aivo_test"
-)
+# No default database: the infra-free python-validate job has none, and a
+# hard-coded localhost DSN made the real-Postgres test below fail there with
+# "connection refused". It runs where a database is configured (ci.yml, the
+# job that runs test_ix03_lms_calendar_import_realdb.py).
+DB_URL = os.environ.get("AIVO_TEST_DATABASE_URL") or os.environ.get("DATABASE_URL") or ""
 if DB_URL.startswith("postgres://"):
     DB_URL = "postgresql://" + DB_URL[len("postgres://") :]
+
+requires_database = pytest.mark.skipif(not DB_URL, reason="no test database configured")
 
 
 def test_decide_lms_import_allows_same_connection_course_remap_when_owner_not_live():
@@ -183,6 +185,7 @@ def test_holiday_planner_stamps_selection_basis_and_honest_skill_graph_why():
     assert all(a["selectionBasis"] == "maintenance" for a in maint_acts)
 
 
+@requires_database
 def test_realdb_lms_course_remap_and_summer_bridge_auth(monkeypatch: pytest.MonkeyPatch):
     from sqlalchemy import create_engine, text
     from sqlalchemy.orm import sessionmaker

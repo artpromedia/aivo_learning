@@ -2422,6 +2422,10 @@ jobs:
           # IX03 LMS calendar import: yield, locks, races and rollover against
           # the migrated school_calendars (0350); skip-clean anywhere else.
           ( cd services/brain-svc && python -m pytest -q tests/test_ix03_lms_calendar_import_realdb.py )
+          # WS2 LMS course remap + summer-bridge authorization against the
+          # migrated schema. The file's real-Postgres test skips without a
+          # database, so this is the job that executes it.
+          ( cd services/brain-svc && python -m pytest -q tests/test_ws2_calendar_holiday_fixes.py )
           ( cd services/recommendation-svc && npx vitest run src/__tests__/apply-persistence.test.ts src/__tests__/brain-command-delivery.test.ts )
 
   # CC-09/CC-10 (infra): every deploy path must render an ACTIVE NetworkPolicy
