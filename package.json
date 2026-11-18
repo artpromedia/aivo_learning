@@ -252,6 +252,7 @@
     "k12:verify-pack": "pnpm --dir services/tutor-svc exec tsx ../../scripts/curriculum/k12-7-verify-pack.mjs",
     "k12:band-sequence": "node scripts/curriculum/k12-7-band-sequence.mjs",
     "k12:band-sequence:check": "node scripts/curriculum/k12-7-band-sequence.mjs --check",
+    "review:sign": "node scripts/review/sign-scored-lesson-review.mjs",
     "k12:work-order": "node scripts/curriculum/k12-7-objective-work-order.mjs",
     "k12:work-order:check": "node scripts/curriculum/k12-7-objective-work-order.mjs --check",
     "k12:v3-handoff": "node scripts/curriculum/k12-7-v3-review-handoff.mjs",

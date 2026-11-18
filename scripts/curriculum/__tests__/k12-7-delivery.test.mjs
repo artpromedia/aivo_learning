@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { ACCESS_STATUSES, GRADES, ROW_STATUSES, buildCells, deliveryFor, emptyDeliveryContext, indexReceipts, normalizeSkillId } from "../k12-7-delivery.mjs";
+import { ACCESS_STATUSES, GRADES, ROW_STATUSES, buildCells, deliveryFor, emptyDeliveryContext, indexReceipts, normalizeSkillId, SCORED_REVIEW_RECORD_KIND, scoredLessonReviewFor } from "../k12-7-delivery.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const readJson = (rel) => JSON.parse(readFileSync(join(REPO, rel), "utf8"));
@@ -122,6 +122,83 @@ describe("delivery status is computed from evidence, one per row", () => {
     assert.deepEqual(d.forms.scoredLesson, { independent: 1, transfer: 1, reserveRecheck: 1, reserveDelayed: 1 });
     assert.equal(d.work[0].type, "review");
     assert.match(d.work[0].reason, /bbbbbbbbbbbb/);
+  });
+
+  // A review of record reaches the work order through the exported record only.
+  const digests = new Map([["scored_lesson_forms:nova.equivalent-fractions", { version: 1, digest: "b".repeat(64) }]]);
+  const reviewRecord = (item = {}, source = {}) => ({
+    kind: SCORED_REVIEW_RECORD_KIND,
+    source: { environment: "staging", class: "deployed", exportedAt: "2026-11-18T10:00:00.000Z", ...source },
+    items: [{
+      kind: "scored_lesson_forms", key: "nova.equivalent-fractions", version: 1, digest: "b".repeat(64), status: "reviewed",
+      requiredGroups: ["subject_teacher", "access_specialist"], satisfiedGroups: ["subject_teacher", "access_specialist"], missingGroups: [], changesRequested: 0,
+      approvals: [{ qualification: "certified_teacher", reviewedAt: "2026-11-16T12:00:00.000Z" }, { qualification: "sped_specialist", reviewedAt: "2026-11-17T12:00:00.000Z" }],
+      ...item,
+    }],
+  });
+  const reviewed = (over = {}) => ctx({ studioPracticeBySkill: practice, scoredLessonsBySkill: scored, reviewDigests: digests, scoredReviewRecord: reviewRecord(), ...over });
+
+  test("a review of record for the current digest, gate off: held by the rollout gate, and the skill keeps its practice lesson", () => {
+    const d = deliveryFor(row(), depth(), reviewed());
+    assert.equal(d.status, "policy_held");
+    assert.match(d.statusReason, /review is on record for its current digest; AIVO_FEATURE_SCORED_LESSONS is off/);
+    const shell = d.delivery.paths.find((p) => p.route === "lesson_shell_prepare");
+    const lesson = shell.inventory.find((i) => i.kind === "scored_lesson");
+    assert.equal(lesson.review.status, "reviewed");
+    assert.equal(lesson.review.recordedReviews, 2);
+    assert.deepEqual(lesson.review.record, { environment: "staging", class: "deployed", exportedAt: "2026-11-18T10:00:00.000Z" });
+    assert.equal(shell.evidenceUnderCommittedPolicy, "practice_only", "what a completion records under the committed configuration is still the practice lesson's");
+    assert.deepEqual(d.work.map((w) => w.type), ["runtime"]);
+  });
+
+  test("a review of record for the current digest, gate on: scored and unqualified, and the review alone never qualifies it", () => {
+    const open = reviewed();
+    open.flags.set("AIVO_FEATURE_SCORED_LESSONS", { production: "true" });
+    const d = deliveryFor(row(), depth(), open);
+    assert.equal(d.status, "scored_teaching_unqualified");
+    assert.match(d.statusReason, /scored lesson whose current digest has a review of record/);
+    assert.match(d.statusReason, /no assessment item is accepted/);
+    assert.equal(d.delivery.paths.find((p) => p.route === "lesson_shell_prepare").evidenceUnderCommittedPolicy, "scored_unqualified_practice");
+    assert.equal(d.delivery.served.executedJourney, "none");
+    // Accepted items and a supported serving cell still leave the executed journey owed.
+    const best = reviewed({ registerCells: new Map([["math|3", { serving: { effective: "supported" } }]]) });
+    best.flags.set("AIVO_FEATURE_SCORED_LESSONS", { production: "true" });
+    assert.equal(deliveryFor(row({ evidence: { acceptedForImport: 2 } }), depth(), best).status, "scored_teaching_unqualified");
+  });
+
+  test("a record that is not a deployed review of the current digest leaves the lesson review pending, and says why", () => {
+    const cases = [
+      [reviewRecord({}, { class: "local" }), /synthetic run/],
+      [reviewRecord({}, { class: "ci-local-synthetic" }), /synthetic run/],
+      [reviewRecord({}, { environment: null }), /does not say which environment/],
+      [reviewRecord({ digest: "c".repeat(64) }), /lesson changed after it was reviewed/],
+      [reviewRecord({ version: 2 }), /lesson changed after it was reviewed/],
+      [reviewRecord({ key: "another.lesson" }), /holds no decision for this lesson/],
+      [reviewRecord({ satisfiedGroups: ["access_specialist"], missingGroups: ["subject_teacher"], status: "draft_pending_review" }), /no approval is on record from: subject_teacher/],
+      // A hand-edited status with a role missing is not a review.
+      [reviewRecord({ satisfiedGroups: ["subject_teacher"] }), /no approval is on record from: access_specialist/],
+      [reviewRecord({ changesRequested: 1, status: "draft_pending_review" }), /requests changes/],
+      [reviewRecord({ status: "draft_pending_review" }), /does not derive `reviewed`/],
+      [{ ...reviewRecord(), kind: "something/else" }, /not a scored-lesson review record/],
+    ];
+    for (const [record, why] of cases) {
+      const open = reviewed({ scoredReviewRecord: record });
+      open.flags.set("AIVO_FEATURE_SCORED_LESSONS", { production: "true" });
+      const d = deliveryFor(row(), depth(), open);
+      assert.equal(d.status, "review_pending", String(why));
+      assert.match(d.statusReason, why);
+      const shell = d.delivery.paths.find((p) => p.route === "lesson_shell_prepare");
+      assert.equal(shell.inventory.find((i) => i.kind === "scored_lesson").review.status, "draft_pending_review");
+      assert.equal(shell.evidenceUnderCommittedPolicy, "practice_only");
+      assert.equal(d.work[0].type, "review");
+    }
+    // No digest to compare against (the packet is missing): never reviewed.
+    assert.equal(scoredLessonReviewFor({ key: "nova.equivalent-fractions" }, null, reviewRecord()).status, "draft_pending_review");
+    // A lesson the completeness gate refuses is not served as evidence whatever its review says.
+    const refused = new Map([[SKILL, scored.get(SKILL).map((l) => ({ ...l, passedCompletenessGate: false }))]]);
+    const held = reviewed({ scoredLessonsBySkill: refused });
+    held.flags.set("AIVO_FEATURE_SCORED_LESSONS", { production: "true" });
+    assert.equal(deliveryFor(row(), depth(), held).status, "review_pending");
   });
 
   test("opening the scored-lesson gate does not make an unreviewed lesson scored", () => {

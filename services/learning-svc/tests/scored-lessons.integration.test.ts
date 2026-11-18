@@ -32,6 +32,13 @@
  *     selects a prerequisite on the path first, and an ordinary launch
  *     targets another skill.
  *
+ *   - the signing command (`scripts/review/sign-scored-lesson-review.mjs`),
+ *     run as a child process against this server: it reads status without
+ *     changing anything; sends nothing on a dry run, on a wrong fingerprint
+ *     or without the typed SIGN; records exactly what was typed through the
+ *     review route under the operator's account; and is refused for a
+ *     caller who is not a platform admin.
+ *
  * The reviewers here are test fixtures in a disposable database. They are
  * not a review of the lessons: no qualified person has read either one.
  *
@@ -40,8 +47,10 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { signJWT } from "@aivo/security";
 import { SEED_GRAPHS } from "@aivo/skill-graphs";
@@ -99,6 +108,7 @@ const SLICES = [READING, MATH];
 let h: Harness;
 let admin: string;
 let adminUserId: string;
+let adminTenantId: string;
 const saved: Record<string, string | undefined> = {};
 const receipts: Record<string, unknown> = {};
 
@@ -195,6 +205,7 @@ before(async () => {
   const [t] = await h.db.insert(h.dbm.tenants).values({ name: `sl-op-${randomUUID()}`, type: "B2C_FAMILY" } as any).returning();
   const [u] = await h.db.insert(h.dbm.users).values({ tenantId: t.id, role: "PLATFORM_ADMIN", name: "Synthetic Operator", email: `sl-op-${randomUUID()}@test.local` } as any).returning();
   adminUserId = u.id;
+  adminTenantId = t.id;
   admin = await signJWT({ sub: u.id, tenantId: t.id, role: "PLATFORM_ADMIN" });
   await clearReviews();
 });
@@ -726,3 +737,175 @@ test("normal entries: a teacher-assigned objective serves the lesson once its pr
     assert.equal(bound.shell.evidenceRole, "practice_only", "review is pending, so the assigned lesson is practice only");
   }
 });
+
+// ── The signing command ────────────────────────────────────────────────────
+
+const SIGN_SCRIPT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../scripts/review/sign-scored-lesson-review.mjs");
+let listening: string | null = null;
+
+/** The app on a real local port, so the command reaches it over HTTP as it would reach a deployment. */
+async function baseUrl(): Promise<string> {
+  if (!listening) {
+    await h.app.listen({ port: 0, host: "127.0.0.1" });
+    listening = `http://127.0.0.1:${(h.app.server.address() as { port: number }).port}`;
+  }
+  return listening;
+}
+
+/** Run the command with the given typed lines. Resolves with its exit code and everything it printed. */
+async function sign(args: string[], lines: string[], token = admin): Promise<{ code: number | null; out: string }> {
+  const url = await baseUrl();
+  return new Promise((done, fail) => {
+    const child = spawn(process.execPath, [SIGN_SCRIPT, ...args], { env: { ...process.env, AIVO_API_URL: url, AIVO_ADMIN_TOKEN: token }, stdio: ["pipe", "pipe", "pipe"] });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("error", fail);
+    child.on("close", (code) => done({ code, out }));
+    child.stdin.end(lines.length ? `${lines.join("\n")}\n` : "");
+  });
+}
+
+const reviewRows = (slice: Slice) => h.db.select().from(h.dbm.learningContentReviews).where(h.orm.eq(h.dbm.learningContentReviews.contentKey, slice.key));
+const today = () => {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+};
+/** What a person types for one decision, in the order the command asks. `register` answers the registry question when it is asked. */
+const typed = (slice: Slice, o: { role: 1 | 2; id: string; qualification: string; decision: string; notes?: string; fingerprint?: string; register?: string | null }) => [
+  String(SLICES.indexOf(slice) + 1), String(o.role), o.id, "Synthetic Reviewer", o.qualification, "Synthetic test fixture; not a real reviewer",
+  o.decision, o.notes ?? "", "", today(), o.fingerprint ?? itemOf(slice).digest.slice(0, 8), ...(o.register === undefined ? [] : [o.register ?? ""]),
+];
+
+test("the signing command reads status and sends nothing on a dry run, a wrong fingerprint, or without the typed SIGN", { skip: SKIP }, async () => {
+  await clearReviews();
+  const slice = READING;
+  const id = `synthetic-scored-lesson-${randomUUID()}@test.local`;
+
+  const status = await sign(["--status"], []);
+  assert.equal(status.code, 0, status.out);
+  for (const sl of SLICES) assert.match(status.out, new RegExp(`${sl.key} v1  fingerprint ${itemOf(sl).digest.slice(0, 16)}…  pending \\(subject_teacher: not on record; access_specialist: not on record\\)`));
+  assert.doesNotMatch(status.out, /DIFFERENT CONTENT/, "the committed packet and the served content carry the same digest");
+
+  // Dry run: every question answered, the request printed, nothing sent.
+  const dry = await sign(["--dry-run"], typed(slice, { role: 2, id, qualification: "sped_specialist", decision: "approved" }));
+  assert.equal(dry.code, 0, dry.out);
+  assert.match(dry.out, /Dry run: nothing was sent/);
+  assert.match(dry.out, new RegExp(`"contentDigest": "${itemOf(slice).digest}"`));
+
+  // The fingerprint typed from the reviewer's page is not this version's: the command never reaches the send.
+  const wrong = await sign([], [...typed(slice, { role: 2, id, qualification: "sped_specialist", decision: "approved", fingerprint: "00000000" }), "SIGN"]);
+  assert.equal(wrong.code, 1, wrong.out);
+  assert.match(wrong.out, /that is not this version's fingerprint/);
+  assert.match(wrong.out, /nothing was sent/);
+
+  // Everything typed, then anything but SIGN.
+  const declined = await sign([], [...typed(slice, { role: 2, id, qualification: "sped_specialist", decision: "approved" }), "yes"]);
+  assert.equal(declined.code, 0, declined.out);
+  assert.match(declined.out, /Stopped\. Nothing was sent\./);
+
+  // A qualification outside the role and a decision not typed in full are asked again, never guessed.
+  const guessed = await sign(["--dry-run"], [
+    "1", "2", id, "Synthetic Reviewer", "certified_teacher", "sped_specialist", "Synthetic test fixture; not a real reviewer",
+    "yes", "approved", "", "", today(), itemOf(slice).digest.slice(0, 8),
+  ]);
+  assert.equal(guessed.code, 0, guessed.out);
+  assert.match(guessed.out, /type one of: sped_specialist, speech_language_pathologist/);
+  assert.match(guessed.out, /type approved or changes_requested/);
+
+  assert.equal((await reviewRows(slice)).length, 0, "no decision was recorded by any of these runs");
+  assert.equal((await h.db.select().from(h.dbm.contentReviewers).where(h.orm.eq(h.dbm.contentReviewers.reviewerId, id))).length, 0);
+});
+
+test("the signing command records what was typed through the review route; an unregistered subject reviewer does not count; a non-admin is refused", { skip: SKIP }, async () => {
+  await clearReviews();
+  const slice = MATH;
+  const item = itemOf(slice);
+  const subjectId = `synthetic-scored-lesson-${randomUUID()}@test.local`;
+  const accessId = `synthetic-scored-lesson-${randomUUID()}@test.local`;
+
+  // A caller who is not a platform admin cannot read the record, let alone sign.
+  const teacher = await signJWT({ sub: adminUserId, tenantId: adminTenantId, role: "TEACHER" });
+  const refused = await sign([], typed(slice, { role: 2, id: accessId, qualification: "sped_specialist", decision: "approved" }), teacher);
+  assert.equal(refused.code, 1, refused.out);
+  assert.match(refused.out, /platform admin/);
+  assert.equal((await reviewRows(slice)).length, 0);
+
+  // The subject reviewer, not yet in the registry, and the operator declines to register them:
+  // the decision is recorded and the subject role stays unmet.
+  const unregistered = await sign([], [...typed(slice, { role: 1, id: subjectId, qualification: "certified_teacher", decision: "approved", register: "" }), "SIGN"]);
+  assert.equal(unregistered.code, 0, unregistered.out);
+  assert.match(unregistered.out, /is not registered in the reviewer registry/);
+  assert.match(unregistered.out, /pending \(subject_teacher: not on record; access_specialist: not on record\)/);
+  let rows = await reviewRows(slice);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].contentDigest, item.digest);
+  assert.equal(rows[0].contentVersion, item.version);
+  assert.equal(rows[0].reviewerId, subjectId);
+  assert.equal(rows[0].decision, "approved");
+  assert.equal(rows[0].recordedByUserId, adminUserId, "the record names the operator who signed it in");
+
+  // The same decision typed again the same day is the same record, not a second one.
+  const again = await sign([], [...typed(slice, { role: 1, id: subjectId, qualification: "certified_teacher", decision: "approved", register: "REGISTER" }), "SIGN"]);
+  assert.equal(again.code, 0, again.out);
+  assert.match(again.out, /already on record/);
+  assert.equal((await reviewRows(slice)).length, 1);
+  // Registered for the subject now, so the approval counts for the subject role.
+  const [registered] = await h.db.select().from(h.dbm.contentReviewers).where(h.orm.eq(h.dbm.contentReviewers.reviewerId, subjectId));
+  assert.deepEqual(registered.subjectKeys, [slice.subjectKey]);
+  assert.match(again.out, /pending \(subject_teacher: approved; access_specialist: not on record\)/);
+  assert.match(again.out, /Still needed: Special-education teacher or speech-language pathologist/);
+
+  // The access specialist: both roles on record for the current digest.
+  const access = await sign([], [...typed(slice, { role: 2, id: accessId, qualification: "speech_language_pathologist", decision: "approved" }), "SIGN"]);
+  assert.equal(access.code, 0, access.out);
+  assert.match(access.out, /REVIEWED \(subject_teacher: approved; access_specialist: approved\)/);
+  rows = await reviewRows(slice);
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every((r: any) => r.contentDigest === item.digest && r.recordedByUserId === adminUserId));
+
+  // What the server then serves: the same request as in the route cases, now graph evidence.
+  const fam = await seedFamily(h, { grade: slice.grade, label: "sl-signed" });
+  const prep = await pinned(slice, fam);
+  assert.equal((await storedShell(h, prep.body.sessionId)).evidenceRole, "graph");
+
+  // The export: what is on record, without a reviewer's name or id. This server is on this
+  // machine, so the record is marked local and the work order would not count it.
+  const dir = mkdtempSync(join(tmpdir(), "scored-lesson-record-"));
+  try {
+    const out = join(dir, "record.json");
+    const unnamed = await sign(["--export", "--out", out], []);
+    assert.equal(unnamed.code, 1, unnamed.out);
+    assert.match(unnamed.out, /name the environment/);
+    assert.equal(existsSync(out), false);
+    const exported = await sign(["--export", "--environment", "local-test", "--out", out], []);
+    assert.equal(exported.code, 0, exported.out);
+    const text = readFileSync(out, "utf8");
+    const record = JSON.parse(text);
+    assert.equal(record.kind, "aivo.k12-7.scored-lesson-review-record/1");
+    assert.equal(record.source.environment, "local-test");
+    assert.equal(record.source.class, "local");
+    const mine = record.items.find((i: any) => i.key === slice.key);
+    assert.deepEqual({ version: mine.version, digest: mine.digest, status: mine.status, satisfiedGroups: mine.satisfiedGroups, missingGroups: mine.missingGroups, changesRequested: mine.changesRequested }, {
+      version: item.version, digest: item.digest, status: "reviewed", satisfiedGroups: ["subject_teacher", "access_specialist"], missingGroups: [], changesRequested: 0,
+    });
+    assert.deepEqual(mine.approvals.map((a: any) => a.qualification).sort(), ["certified_teacher", "speech_language_pathologist"]);
+    const other = record.items.find((i: any) => i.key === READING.key);
+    assert.equal(other.status, "draft_pending_review");
+    assert.deepEqual(other.missingGroups, ["subject_teacher", "access_specialist"]);
+    assert.ok(!text.includes(subjectId) && !text.includes(accessId) && !text.includes("Synthetic Reviewer"), "no reviewer identity leaves the environment");
+    assert.equal(existsSync(resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/curriculum/k12-7/scored-lesson-review-record.json")), false, "the test never writes the committed record");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  // A change request needs notes, and returns the lesson to practice only.
+  const objectorId = `synthetic-scored-lesson-${randomUUID()}@test.local`;
+  const objection = await sign([], [...typed(slice, { role: 2, id: objectorId, qualification: "sped_specialist", decision: "changes_requested", notes: "Synthetic test fixture: changes requested" }), "SIGN"]);
+  assert.equal(objection.code, 0, objection.out);
+  assert.match(objection.out, /1 change request open/);
+  const held = await pinned(slice, await seedFamily(h, { grade: slice.grade, label: "sl-signed-held" }));
+  assert.equal((await storedShell(h, held.body.sessionId)).evidenceRole, "practice_only");
+  await clearReviews();
+});
+

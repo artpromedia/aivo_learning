@@ -1521,7 +1521,7 @@
         },
         {
           "file": "tests/scored-lessons.integration.test.ts",
-          "minCases": 10
+          "minCases": 12
         },
         {
           "file": "tests/cross-domain-support.integration.test.ts",

@@ -21204,7 +21204,9 @@
           "subject_teacher (registered for the subject)",
           "access_specialist"
          ],
-         "recordedReviews": 0
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
         },
         "forms": {
          "guided": 1,
@@ -21317,7 +21319,7 @@
    "work": [
     {
      "type": "review",
-     "reason": "record the subject reviewer's and the access specialist's decisions on nova.equivalent-fractions@1 (digest be506f9d2d6f); then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant"
+     "reason": "record the subject reviewer's and the access specialist's decisions on nova.equivalent-fractions@1 (digest be506f9d2d6f) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant"
     }
    ]
   },
@@ -21446,7 +21448,9 @@
           "subject_teacher (registered for the subject)",
           "access_specialist"
          ],
-         "recordedReviews": 0
+         "recordedReviews": 0,
+         "basis": "no review record is committed for scored lessons",
+         "record": null
         },
         "forms": {
          "guided": 1,
@@ -21559,7 +21563,7 @@
    "work": [
     {
      "type": "review",
-     "reason": "record the subject reviewer's and the access specialist's decisions on nova.equivalent-fractions@1 (digest be506f9d2d6f); then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant"
+     "reason": "record the subject reviewer's and the access specialist's decisions on nova.equivalent-fractions@1 (digest be506f9d2d6f) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant"
     }
    ]
   },

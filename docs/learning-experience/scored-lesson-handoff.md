@@ -15,6 +15,11 @@ The packet check fails when a lesson changes, so a reviewer is never handed stal
 ConfigMaps, so neither is served: each skill keeps its studio practice lesson, exactly as before. With the flag
 on for a tenant the lesson is served as practice only until both reviewer groups approve the current digest.
 
+On 2026-11-18 the owner reported that the subject reviewer and the access specialist approved both lessons. No
+record of those decisions is committed, and none is in the only review table this work could read (a local,
+disposable database with no rows), so nothing here counts them yet. Section 3.4 is how they are recorded and how
+the record reaches the work order.
+
 ## 1. Backend
 
 ### 1.1 What a definition carries
@@ -173,9 +178,10 @@ subject teacher not enough; changes requested returns the lesson to practice onl
 
 ### 3.3 Rollout and rollback
 
-1. Reviewers record decisions against the digests above through the review route.
-2. Open `AIVO_FEATURE_SCORED_LESSONS` for one tenant (`district_settings.feature_overrides.scoredLessons`).
-3. Verify a learner request with the objective named returns `evidenceRole: graph` and the `scoredLesson` receipt shows `reviewed`.
+1. Each reviewer's decision is recorded against the digests above through the review route (section 3.4).
+2. Export the record and regenerate the work order (section 3.4). The three rows leave `review_pending`.
+3. Open `AIVO_FEATURE_SCORED_LESSONS` for one tenant (`district_settings.feature_overrides.scoredLessons`).
+4. Verify a learner request with the objective named returns `evidenceRole: graph` and the `scoredLesson` receipt shows `reviewed`.
 
 Rollback: remove the tenant override, or set the flag false. New serves return to the studio practice lesson.
 Sessions already served keep their stored lesson, state, attempts and recorded evidence role: nothing in
@@ -184,12 +190,58 @@ template by id (`getTemplateById`). The test `approved content binds…` asserts
 approved stays `graph` after a later changes-requested decision. The down migration deletes review rows of the
 new kind after exporting them; it does not touch sessions.
 
+### 3.4 Recording a review, and getting it into the work order
+
+A review is recorded by a person. The route refuses a service token, so no agent or script can record one on
+its own, and the command below sends nothing until the person at the keyboard types `SIGN`.
+
+```bash
+AIVO_API_URL=https://<api of the environment> AIVO_ADMIN_TOKEN=<your platform-admin access token> pnpm review:sign
+```
+
+`scripts/review/sign-scored-lesson-review.mjs` is a terminal front end to `POST /api/learning/content-reviews`.
+It needs Node 20 or later and nothing else. Without the two variables it asks for the URL and, hidden, the token.
+
+| Step | What the command does |
+|---|---|
+| Status | Lists both lessons with version, fingerprint and what is on record for each role |
+| Digest check | Refuses to continue when the environment's digest differs from this checkout's packet: the reviewer read other wording |
+| Reviewer | Asks for the reviewer's id, name, qualification code, qualification detail, decision, notes and signing date. It has no default for any of them; a qualification outside the role or a decision not typed in full is asked again |
+| Fingerprint | Asks for the first eight characters of the fingerprint printed on the reviewer's packet page |
+| Registry | For the subject role, checks the reviewer registry. An approval counts only from a reviewer registered for `reading` (Sage) or `math` (Nova); the command offers to register them and does so only on `REGISTER` |
+| Send | Shows the record, then sends it only on `SIGN`, under the admin's own account (`recordedByUserId`) |
+| Read back | Prints the lesson's state again: `REVIEWED`, or which role is still needed |
+
+Run it once per reviewer per lesson: four runs for the two lessons. `--status` only reads. `--dry-run` asks
+everything and prints the request without sending it.
+
+The work order cannot read a review table, so a recorded review reaches it through one exported file:
+
+```bash
+AIVO_API_URL=https://<api of the environment> AIVO_ADMIN_TOKEN=<token> pnpm review:sign --export --environment <name>
+```
+
+```bash
+pnpm k12:work-order
+```
+
+The export writes `docs/curriculum/k12-7/scored-lesson-review-record.json`: versions, digests, roles and dates,
+and no reviewer name or id. The generator counts a lesson as reviewed only when that record is from a deployed
+environment (an export from a loopback address is marked `local` and ignored), names the lesson's current
+version and digest, and shows both roles approved with no change requested. A reviewed lesson moves from
+`review_pending` to `policy_held` while the gate is off in the committed configuration, and to
+`scored_teaching_unqualified` once it is on. A review never makes a row `qualified`: accepted assessment items,
+a supported serving cell and an executed learner journey are still owed.
+
 ## 4. Tests run, not run, and approvals outstanding
 
 | Suite | Result |
 |---|---|
 | `packages/lesson-shell` `vitest run` (full suite) | 247 files, 21,422 passed, 0 failed, 0 skipped. An earlier run failed 1 case, the pinned export list in `entry-points.test.ts`; the list was extended with the new server-only names and the suite re-run in full |
 | `services/learning-svc` `pnpm test` (full suite, real PostgreSQL) | 1,410 passed, 0 failed, 0 skipped, in the runner's three batches (11, 4 and 1,395). It includes the 10 cases of `scored-lessons.integration.test.ts` and `lx-content-reviews`, whose pinned item count moved from 35 to 37 |
+| `services/learning-svc` `scored-lessons.integration.test.ts`, re-run alone after the signing command was added | 12 passed, 0 failed, 0 skipped. The two new cases run the command as a child process against the real routes over HTTP. The full suite was not re-run after them |
+| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 12 passed |
+| `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 26 passed, including the planted review-record cases |
 | `packages/feature-flags` `vitest run` | 143 passed |
 | `apps/web` `tsc --noEmit` | pass |
 | `apps/web` `vitest run` over `src/lib/lesson-shell`, `src/components/learner/lesson-shell`, `src/components/learner/stage` and `src/server/__tests__` | 389 files and 5,072 cases passed, 0 failed. 6 files (22 cases) skipped: the `*.pg.test.ts` files, which skip by their own guard when the run has no database URL. None of them reads lesson content |
@@ -201,6 +253,7 @@ Not run: the `apps/web` tests outside the four directories named above; the six 
 the rest of the `apps/mobile` jest suite; Playwright; any browser, simulator or device; any assistive technology;
 text-to-speech. No GitHub Actions run exists for this branch.
 
-Outstanding human approvals: the subject reviewer and the access specialist for each lesson (four decisions);
+Outstanding human approvals: the subject reviewer's and the access specialist's decision for each lesson (four
+records). They were reported as approved on 2026-11-18 and are not yet on record where this work can read them;
 the frontend owner's confirmation of the two wire additions; the runtime owner's decision on the planner
 preference and the delayed check.

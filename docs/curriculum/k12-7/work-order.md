@@ -263,13 +263,15 @@ recorded here, because none has been made.
 
 Studio practice lessons: 126 wrappers carry the owner attestation `owner-attested:2026-11-14` (wrapper copy only; it names no individual reviewer and is not a qualified-educator review). 2 are pending and reviewed by no one (`studio-practice-lessons.nova.pinned-studio`).
 
-Scored lessons (content review kind `scored_lesson_forms`). No review is recorded for either; each is disabled
-by its rollout gate and served as practice only if the gate is opened before review.
+Scored lessons (content review kind `scored_lesson_forms`). The decisions live in the review table of the
+environment where reviewers record them. They count here only through the exported record
+`docs/curriculum/k12-7/scored-lesson-review-record.json`, for the exact digest below.
+No record is committed, so no review is counted: each lesson is disabled by its rollout gate and served as practice only if the gate is opened before review.
 
-| Skill | Lesson | Review key and version | Content digest | Review status | Completeness gate |
-|---|---|---|---|---|---|
-| `ccss.ela.1.rf.4c` | `sage.self-correct-with-context.v1` | `sage.self-correct-with-context` v1 | `ed6f94f4740ea958` | draft_pending_review | passed |
-| `ccss.math.3.nf.a.3a` | `nova.equivalent-fractions.v1` | `nova.equivalent-fractions` v1 | `be506f9d2d6f7aaa` | draft_pending_review | passed |
+| Skill | Lesson | Review key and version | Content digest | Review status | Approvals counted | Basis | Completeness gate |
+|---|---|---|---|---|---|---|---|
+| `ccss.ela.1.rf.4c` | `sage.self-correct-with-context.v1` | `sage.self-correct-with-context` v1 | `ed6f94f4740ea958` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
+| `ccss.math.3.nf.a.3a` | `nova.equivalent-fractions.v1` | `nova.equivalent-fractions` v1 | `be506f9d2d6f7aaa` | draft_pending_review | 0 | no review record is committed for scored lessons | passed |
 
 ## Work owed, by kind
 

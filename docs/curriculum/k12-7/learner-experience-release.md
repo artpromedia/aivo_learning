@@ -255,6 +255,15 @@ listed row by row in the shards with the kind of work each owes.
 No reviewer identity, decision or signature was created. The reviewers in the route suite are test fixtures in a
 disposable database, named synthetic in every row, and are deleted when the suite ends.
 
+On 2026-11-18 the owner reported that the subject reviewer and the access specialist approved both scored
+lessons. I could not confirm it: no record is committed, main is unchanged, and the one review table I can read
+is a local database with no rows. I did not enter the decisions, because the review route accepts them only from
+a signed-in person and the repository's rule is that an AI system never records a human review. The table above
+therefore still reads `draft_pending_review`. The decisions are recorded with `pnpm review:sign` and reach the
+work order through `scored-lesson-review-record.json` (handoff, section 3.4). With that record in place the
+three rows move to `policy_held`, not to a qualified status: I checked this by planting a record, regenerating,
+and removing it again.
+
 ## 11. Gates G1–G9
 
 The brief names gates G1 to G9 and three by subject: recognition (G3), instructional coverage (G4) and review
@@ -270,9 +279,11 @@ Run on one local machine, Node 22, PostgreSQL 16 migrated from the repository jo
 
 | Suite | Result |
 |---|---|
-| `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 23 passed |
+| `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 26 passed |
+| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 12 passed |
 | `scripts/curriculum/__tests__/k12-7-tooling.test.mjs` | 11 passed |
 | `services/learning-svc` full suite, real PostgreSQL (includes the 10 scored-lesson cases) | 1,410 passed, 0 failed, 0 skipped |
+| `services/learning-svc` scored-lesson file alone, after the signing command was added (12 cases) | 12 passed, 0 failed, 0 skipped; the full suite was not re-run after them |
 | `services/assessment-svc` `prek-observation-evidence.test.ts` | 12 passed |
 | `services/tutor-svc` `k12-7-k-lessons-objective.test.ts` | 9 passed |
 | `packages/lesson-shell` full suite (247 files, includes the 35 scored-lesson cases) | 21,422 passed, 0 failed |
@@ -293,6 +304,6 @@ already reported two files that differ at the audit commit (`k12-7-runtime-flags
 `adaptive-runtime-policy.json`), and reports a third here (`work-order.json`). I did not seal a new packet:
 `HANDOFF.md` makes that a separate commit after the receipts and the gate list are regenerated on a clean tree.
 
-Outstanding human decisions: four review decisions for the two lessons; the Grade 7 science goal and relation;
+Outstanding human decisions: four review records for the two lessons (reported approved, not yet on record); the Grade 7 science goal and relation;
 the high-school course map (open item A7); whether a repeated spoken word is a prompt in Pre-K; the planner
 preference and the delayed check (runtime owner); the recording screen for Pre-K (frontend owner).

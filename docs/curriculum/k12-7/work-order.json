@@ -108,6 +108,8 @@
     "version": 1,
     "contentDigest": "ed6f94f4740ea9585716ec27a1e04a0db57cc384d0e1248282e19e32ab6b86f6",
     "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
     "gate": "AIVO_FEATURE_SCORED_LESSONS",
     "passedCompletenessGate": true
    },
@@ -118,10 +120,13 @@
     "version": 1,
     "contentDigest": "be506f9d2d6f7aaae61419b3429a5f57ed1c42194a28cd1f1168e26cc4947846",
     "reviewStatus": "draft_pending_review",
+    "recordedReviews": 0,
+    "reviewBasis": "no review record is committed for scored lessons",
     "gate": "AIVO_FEATURE_SCORED_LESSONS",
     "passedCompletenessGate": true
    }
   ],
+  "scoredLessonReviewRecord": null,
   "cells": {
    "total": 224,
    "withExactGradeObjectives": 208,
@@ -9694,7 +9699,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 477,
-   "sha256": "12c173b226a680d429f765ddf8785d763a627807d87c0927a1ad6c3802884c3e"
+   "sha256": "0c121d49cbf1f37217d53d8cc5813a889517a1d5564e8869aa714b68c71ea073"
   },
   {
    "subject": "music",
@@ -9715,7 +9720,7 @@
    "file": "work-order/reading.json",
    "rows": 397,
    "remaining": 314,
-   "sha256": "8b7345e4e5d8bce7b536c8a1fe7c1bf4b97113c35b9aa5eb25586007a9347425"
+   "sha256": "4601c5f682c920a6b2b122f0b6c72b690c14ba31158b8478d9e235732a2b3f24"
   },
   {
    "subject": "science",

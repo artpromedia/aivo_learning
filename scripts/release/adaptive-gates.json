@@ -195,9 +195,10 @@
       "command": [
         "node",
         "--test",
-        "scripts/curriculum/__tests__/k12-7-delivery.test.mjs"
+        "scripts/curriculum/__tests__/k12-7-delivery.test.mjs",
+        "scripts/review/__tests__/sign-scored-lesson-review.test.mjs"
       ],
-      "proves": "each objective's delivery status and access status are computed from evidence (planted cases for every status), a receipt never becomes an executed journey, and the committed work order keeps all 4,428 objectives, all 224 grade and subject cells and the audit baseline's counts"
+      "proves": "each objective's delivery status and access status are computed from evidence (planted cases for every status), a receipt never becomes an executed journey, a scored lesson counts as reviewed only through a deployed record of its current digest, the signing command sends only what was typed, and the committed work order keeps all 4,428 objectives, all 224 grade and subject cells and the audit baseline's counts"
     },
     {
       "id": "k12-7-verify-coding-1-depth",

@@ -34,6 +34,16 @@
  *
  *   access: all_declared_levels_bound | inaccessible_response_method | not_applicable
  *
+ * A scored lesson's review. The human decisions live in the review table of
+ * the environment where reviewers recorded them, which this generator cannot
+ * read. They reach the work order through one committed file, exported from
+ * that table by `services/learning-svc/scripts/scored-lesson-review-record.ts`
+ * (`SCORED_REVIEW_RECORD_PATH`). A lesson counts as reviewed only when that
+ * record is from a deployed environment, names the lesson's CURRENT version
+ * and digest, and shows both reviewer groups satisfied with no change
+ * requested. Anything else, including no record, is `draft_pending_review`.
+ * A review moves a row out of `review_pending`; it never makes it qualified.
+ *
  * Pure functions over loaded inputs; `loadDeliveryInputs` is the only reader.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -52,6 +62,10 @@ export const ROW_STATUSES = [
 export const ACCESS_STATUSES = ["all_declared_levels_bound", "inaccessible_response_method", "not_applicable"];
 export const DELIVERY_ROUTES = ["prek_observation", "k_lesson_session", "tutor_agent_plan", "lesson_shell_prepare"];
 export const GRADES = ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+export const SCORED_REVIEW_RECORD_KIND = "aivo.k12-7.scored-lesson-review-record/1";
+export const SCORED_REVIEW_RECORD_PATH = "docs/curriculum/k12-7/scored-lesson-review-record.json";
+/** The reviewer groups a scored lesson needs (`scoredLessonReviewItem` in the review registry). */
+export const SCORED_REVIEW_GROUPS = ["subject_teacher", "access_specialist"];
 
 /** Catalogue spelling of a skill id ("ccss-ela.1.RF.4c" → "ccss.ela.1.rf.4c"). */
 export const normalizeSkillId = (id) => String(id).trim().toLowerCase().replace(/^([a-z0-9]+)-/, "$1.");
@@ -69,6 +83,7 @@ export function emptyDeliveryContext() {
     scoredLessonsBySkill: new Map(),
     studioPracticeReview: { attested: null, attestedCount: 0, pendingKeys: [] },
     reviewDigests: new Map(),
+    scoredReviewRecord: null,
     flags: new Map(),
     routes: new Map(),
     registerCells: new Map(),
@@ -173,6 +188,9 @@ export async function loadDeliveryInputs(repoRoot, knownSkillIds) {
     for (const m of readFileSync(packetPath, "utf8").matchAll(re)) ctx.reviewDigests.set(`${m[1]}:${m[2]}`, { version: Number(m[3]), digest: m[4] });
   }
 
+  // The exported review record for scored lessons, when one has been committed.
+  ctx.scoredReviewRecord = readJsonIf(join(repoRoot, SCORED_REVIEW_RECORD_PATH));
+
   const policy = readJsonIf(join(repoRoot, "docs/release/adaptive-runtime-policy.json"));
   for (const f of policy?.flags ?? []) ctx.flags.set(f.flag, { production: f.production?.value ?? null, staging: f.staging?.value ?? null });
   for (const r of policy?.routes ?? []) ctx.routes.set(r.route, { production: r.production ?? null, staging: r.staging ?? null });
@@ -200,6 +218,30 @@ export async function loadDeliveryInputs(repoRoot, knownSkillIds) {
   ctx.hsCourseStatus = hs?.status ?? null;
   for (const o of hs?.objectives ?? []) ctx.hsCourses.set(o.id, { traditional: o.traditional?.course ?? null, integrated: o.integrated?.course ?? null, assignmentState: o.assignmentState ?? null });
   return ctx;
+}
+
+/**
+ * A scored lesson's review status, from the committed record and the current
+ * digest. Never `reviewed` unless every condition holds; each refusal says why.
+ */
+export function scoredLessonReviewFor(lesson, current, record) {
+  const pending = (reason, recordedReviews = 0, source = null) => ({ status: "draft_pending_review", recordedReviews, reason, source });
+  if (!record) return pending("no review record is committed for scored lessons");
+  if (record.kind !== SCORED_REVIEW_RECORD_KIND) return pending("the committed file is not a scored-lesson review record");
+  const source = { environment: record.source?.environment ?? null, class: record.source?.class ?? null, exportedAt: record.source?.exportedAt ?? null };
+  if (source.class !== "deployed") return pending("the committed record comes from a synthetic run, which is not a review", 0, source);
+  if (!source.environment || !source.exportedAt) return pending("the committed record does not say which environment it was exported from, or when", 0, source);
+  const item = (record.items ?? []).find((i) => i.kind === "scored_lesson_forms" && i.key === lesson.key) ?? null;
+  if (!item) return pending("the committed record holds no decision for this lesson", 0, source);
+  const approvals = Array.isArray(item.approvals) ? item.approvals.length : 0;
+  if (!current?.digest) return pending("the lesson's current digest cannot be read from the review packet", approvals, source);
+  if (item.version !== current.version || item.digest !== current.digest) return pending("the decisions on record are for other content: the lesson changed after it was reviewed, so the current version has no review", approvals, source);
+  const satisfied = new Set(item.satisfiedGroups ?? []);
+  const missing = SCORED_REVIEW_GROUPS.filter((g) => !satisfied.has(g));
+  if (missing.length) return pending(`no approval is on record from: ${missing.join(", ")}`, approvals, source);
+  if ((item.changesRequested ?? 0) > 0) return pending("a reviewer's latest decision requests changes", approvals, source);
+  if (item.status !== "reviewed" || (item.missingGroups ?? []).length) return pending("the record does not derive `reviewed` for the lesson", approvals, source);
+  return { status: "reviewed", recordedReviews: approvals, reason: "both reviewer groups approved the current digest and no change is requested", source };
 }
 
 const flagIs = (ctx, flag, wanted) => String(ctx.flags.get(flag)?.production ?? "").toLowerCase().startsWith(wanted);
@@ -297,6 +339,10 @@ export function deliveryFor(row, d, ctx) {
   const authored = authoredIds.map((id) => ctx.templatesById.get(id) ?? { id, tutor: row.tutor, version: null, gradeBand: null, evidenceRole: "graph", teachingProgram: null, scoredSteps: null, checks: null });
   const practice = skillIds.flatMap((id) => ctx.studioPracticeBySkill.get(id) ?? []);
   const scored = skillIds.flatMap((id) => ctx.scoredLessonsBySkill.get(id) ?? []);
+  const scoredReviews = new Map(scored.map((s) => [s.key, scoredLessonReviewFor(s, ctx.reviewDigests.get(`scored_lesson_forms:${s.key}`) ?? null, ctx.scoredReviewRecord)]));
+  // Reviewed AND through the completeness gate: the only scored lessons whose completion can be evidence.
+  const reviewedScored = scored.filter((s) => s.passedCompletenessGate && scoredReviews.get(s.key).status === "reviewed");
+  let servesReviewedScoredLesson = false;
   if (authored.length || practice.length || scored.length) {
     const teachingProgramsOn = flagIs(ctx, "AIVO_FEATURE_TEACHING_PROGRAMS", "true");
     const studioPracticeOn = flagIs(ctx, "AIVO_FEATURE_STUDIO_PRACTICE_LESSONS", "true");
@@ -311,10 +357,11 @@ export function deliveryFor(row, d, ctx) {
       })),
       ...scored.map((s) => {
         const digest = ctx.reviewDigests.get(`scored_lesson_forms:${s.key}`) ?? null;
+        const review = scoredReviews.get(s.key);
         return {
           kind: "scored_lesson", id: s.id, version: s.version, gradeBand: s.gradeBand, locale: s.locale, passedCompletenessGate: s.passedCompletenessGate,
           gate: "AIVO_FEATURE_SCORED_LESSONS", gateOpenInCommittedConfig: scoredOn,
-          review: { kind: "scored_lesson_forms", key: s.key, contentVersion: digest?.version ?? s.version, contentDigest: digest?.digest ?? null, status: "draft_pending_review", requiredGroups: ["subject_teacher (registered for the subject)", "access_specialist"], recordedReviews: 0 },
+          review: { kind: "scored_lesson_forms", key: s.key, contentVersion: digest?.version ?? s.version, contentDigest: digest?.digest ?? null, status: review.status, requiredGroups: ["subject_teacher (registered for the subject)", "access_specialist"], recordedReviews: review.recordedReviews, basis: review.reason, record: review.source },
           forms: s.forms, responseMethods: s.responseMethods, responseMethodsNotSupported: s.responseMethodsNotSupported,
         };
       }),
@@ -328,6 +375,7 @@ export function deliveryFor(row, d, ctx) {
     ];
     const servesScored = servableAuthored.length > 0;
     const servesScoredLesson = scored.some((s) => s.passedCompletenessGate) && scoredOn;
+    servesReviewedScoredLesson = reviewedScored.length > 0 && scoredOn;
     const servesPractice = practice.length > 0 && studioPracticeOn;
     paths.push({
       route: "lesson_shell_prepare",
@@ -337,14 +385,20 @@ export function deliveryFor(row, d, ctx) {
       heldBy: servesScored || servesScoredLesson || servesPractice
         ? null
         : scored.length
-          ? "the scored lesson's rollout gate is off in the committed configuration and its forms have no recorded review"
+          ? reviewedScored.length
+            ? "the scored lesson's review is on record; its rollout gate is off in the committed configuration"
+            : "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record"
           : authored.some((t) => t.teachingProgram)
             ? "the teaching-program gate is off in the committed configuration"
             : "the studio practice gate is off in the committed configuration",
       // What a completion records today, never what it could record.
-      evidenceUnderCommittedPolicy: servesScored ? "scored_unqualified_practice" : servesScoredLesson ? "practice_only" : servesPractice ? "practice_only" : "none",
+      evidenceUnderCommittedPolicy: servesScored || servesReviewedScoredLesson ? "scored_unqualified_practice" : servesScoredLesson ? "practice_only" : servesPractice ? "practice_only" : "none",
       evidenceNote: servesScored
         ? "graph evidence is recorded, and the serve is labelled unqualified_practice because no serving coverage cell is `supported`"
+        : servesReviewedScoredLesson
+          ? "the scored lesson's review is on record for its current digest, so a completion records graph evidence; the serve is labelled unqualified_practice because no serving coverage cell is `supported`"
+        : reviewedScored.length
+          ? "the scored lesson's review is on record; with its gate off in the committed configuration the skill keeps its studio practice lesson, and a tenant whose override opens the gate is served the scored lesson"
         : scored.length
           ? "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson"
           : "a studio practice lesson records no skill-graph evidence and moves no level",
@@ -404,15 +458,24 @@ export function deliveryFor(row, d, ctx) {
   } else if (d.classification === "complete" && tutor?.evidenceUnderCommittedPolicy === "scored") {
     status = "scored_teaching_unqualified";
     statusReason = `a reviewed-of-record loop with keyed scoring is bound by the planner; still owed: ${owes.join("; ")}`;
+  } else if (shell?.evidenceUnderCommittedPolicy === "scored_unqualified_practice" && servesReviewedScoredLesson && !authored.some((t) => t.evidenceRole === "graph")) {
+    status = "scored_teaching_unqualified";
+    statusReason = `a scored lesson whose current digest has a review of record binds the skill and records graph evidence; still owed: ${owes.join("; ")}`;
   } else if (shell?.evidenceUnderCommittedPolicy === "scored_unqualified_practice") {
     status = "scored_teaching_unqualified";
     statusReason = `an authored lesson-shell lesson binds the skill and records graph evidence; still owed: a content review of record for the lesson; ${owes.join("; ")}`;
   } else if (d.classification === "complete" && tutor?.evidenceUnderCommittedPolicy === "rubric") {
     status = "observed_or_rubric";
     statusReason = "the bound loop is judged by rubric only (no keyed activity), by design of the objective";
+  } else if (reviewedScored.length) {
+    status = "policy_held";
+    statusReason = "the scored lesson's review is on record for its current digest; AIVO_FEATURE_SCORED_LESSONS is off in the committed configuration, so the lesson reaches only a tenant whose override opens it";
   } else if (scored.length) {
     status = "review_pending";
-    statusReason = "a scored lesson is authored and passed the completeness gate; its forms have no recorded human review, so it is disabled by default and practice only when its gate is opened";
+    const basis = [...new Set(scored.map((s) => scoredReviews.get(s.key).reason))].join("; ");
+    statusReason = ctx.scoredReviewRecord
+      ? `a scored lesson is authored and passed the completeness gate; it has no review of record (${basis}), so it is disabled by default and practice only when its gate is opened`
+      : "a scored lesson is authored and passed the completeness gate; its forms have no recorded human review, so it is disabled by default and practice only when its gate is opened";
   } else if ((d.teaching?.draftPhases ?? []).length && d.classification !== "complete") {
     status = "review_pending";
     statusReason = "the only teaching for the skill is an agent-authored draft supplement pending human review, which the committed policy denies";
@@ -447,7 +510,7 @@ export function deliveryFor(row, d, ctx) {
   }
   if (d.classification === "partial_loop" && status !== "missing_content") work.push({ type: "content", reason: missing[0] ?? "complete the planner loop for the covering skill" });
   if (status === "review_pending" && scored.length) {
-    for (const s of scored) work.push({ type: "review", reason: `record the subject reviewer's and the access specialist's decisions on ${s.key}@${s.version} (digest ${ctx.reviewDigests.get(`scored_lesson_forms:${s.key}`)?.digest?.slice(0, 12) ?? "see the review packet"}); then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant` });
+    for (const s of scored) work.push({ type: "review", reason: `record the subject reviewer's and the access specialist's decisions on ${s.key}@${s.version} (digest ${ctx.reviewDigests.get(`scored_lesson_forms:${s.key}`)?.digest?.slice(0, 12) ?? "see the review packet"}) through the review route, export the record, then open AIVO_FEATURE_SCORED_LESSONS for a pilot tenant${ctx.scoredReviewRecord ? ` (${scoredReviews.get(s.key).reason})` : ""}` });
   }
   if (status === "review_pending" && !scored.length) work.push({ type: "review", reason: "a human review of the draft supplement, or reviewed replacement content" });
   if (status === "policy_held") work.push({ type: "runtime", reason: statusReason });
