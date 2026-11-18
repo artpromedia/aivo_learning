@@ -12,7 +12,7 @@
  */
 import * as jose from "jose";
 import { and, eq } from "drizzle-orm";
-import { ltiPlatforms, ltiDeployments, ltiContexts, ltiResourceLinks } from "@aivo/db";
+import { ltiPlatforms, ltiDeployments, ltiContexts, ltiResourceLinks, tenants } from "@aivo/db";
 import { assertSafeOutboundUrl, type OutboundLookup } from "@aivo/security/outbound-url";
 import { currentLtiKid } from "./keys.js";
 
@@ -36,6 +36,10 @@ export interface PlatformScoreTarget extends PlatformTokenTarget {
   jwksUrl: string;
   authLoginUrl: string;
   agsEndpoints: string[] | null;
+  deploymentRowId?: string;
+  deploymentId?: string;
+  deploymentRegistered?: boolean;
+  deploymentLabel?: string | null;
 }
 
 const platformScoreColumns = {
@@ -48,6 +52,102 @@ const platformScoreColumns = {
   authLoginUrl: ltiPlatforms.authLoginUrl,
   agsEndpoints: ltiPlatforms.agsEndpoints,
 };
+
+const resourceLinkScoreColumns = {
+  ...platformScoreColumns,
+  deploymentRowId: ltiDeployments.id,
+  deploymentId: ltiDeployments.deploymentId,
+  deploymentRegistered: ltiDeployments.registered,
+  deploymentLabel: ltiDeployments.label,
+};
+
+export function isDeploymentLabelRevoked(label: unknown): boolean {
+  return typeof label === "string" && /\b(revoked|inactive|disabled)\b/i.test(label);
+}
+
+export async function isTenantActive(db: any, tenantId: string | null | undefined): Promise<boolean> {
+  if (!db || typeof db.select !== "function" || !tenantId) return true;
+  const rows = await db
+    .select({ status: tenants.status, suspendedAt: tenants.suspendedAt })
+    .from(tenants)
+    .where(eq(tenants.id, tenantId))
+    .limit(1);
+  const row = rows?.[0];
+  if (!row) return true;
+  if (row.suspendedAt) return false;
+  if (typeof row.status === "string" && row.status !== "active") return false;
+  return true;
+}
+
+export async function isDeploymentActiveForPlatform(
+  db: any,
+  platformId: string,
+  target: {
+    deploymentRowId?: string;
+    deploymentId?: string;
+    deploymentRegistered?: boolean;
+    deploymentLabel?: string | null;
+  },
+): Promise<boolean> {
+  if (isDeploymentLabelRevoked(target.deploymentLabel)) return false;
+  if (!db || typeof db.select !== "function") return true;
+  if (target.deploymentRegistered === false) {
+    const registeredRows = await db
+      .select({ id: ltiDeployments.id })
+      .from(ltiDeployments)
+      .where(and(eq(ltiDeployments.platformId, platformId), eq(ltiDeployments.registered, true)))
+      .limit(1);
+    if (Array.isArray(registeredRows) && registeredRows.length > 0) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export async function isNamedDeploymentActiveForPlatform(
+  db: any,
+  platformId: string,
+  deploymentId: string,
+): Promise<boolean> {
+  if (!db || typeof db.select !== "function" || !platformId || !deploymentId) return true;
+  const rows = await db
+    .select({
+      id: ltiDeployments.id,
+      deploymentId: ltiDeployments.deploymentId,
+      registered: ltiDeployments.registered,
+      label: ltiDeployments.label,
+    })
+    .from(ltiDeployments)
+    .where(eq(ltiDeployments.platformId, platformId));
+  if (!Array.isArray(rows) || rows.length === 0) return true;
+  const anyRegistered = rows.some((r: any) => r.registered === true);
+  const match = rows.find((r: any) => r.deploymentId === deploymentId);
+  if (!match) {
+    return !anyRegistered;
+  }
+  if (isDeploymentLabelRevoked(match.label)) return false;
+  if (anyRegistered && match.registered === false) return false;
+  return true;
+}
+
+export async function isResourceLinkDeploymentActive(
+  db: any,
+  resourceLinkDbId: string | null | undefined,
+  tenantId: string,
+  platformId?: string | null,
+): Promise<{ ok: true; target: PlatformScoreTarget } | { ok: false; code: "resource_link_missing" | "deployment_inactive" }> {
+  if (!resourceLinkDbId) {
+    return { ok: false, code: "resource_link_missing" };
+  }
+  const target = await resolvePlatformForResourceLink(db, resourceLinkDbId);
+  if (!target || target.tenantId !== tenantId || (platformId && target.platformId !== platformId)) {
+    return { ok: false, code: "deployment_inactive" };
+  }
+  if (!(await isDeploymentActiveForPlatform(db, target.platformId, target))) {
+    return { ok: false, code: "deployment_inactive" };
+  }
+  return { ok: true, target };
+}
 
 /**
  * The AGS scores URL for a line item. Per IMS AGS §3.3 the scores container
@@ -116,7 +216,7 @@ export async function resolvePlatformForResourceLink(
   resourceLinkDbId: string,
 ): Promise<PlatformScoreTarget | null> {
   const rows = await db
-    .select(platformScoreColumns)
+    .select(resourceLinkScoreColumns)
     .from(ltiResourceLinks)
     .innerJoin(ltiContexts, eq(ltiResourceLinks.contextId, ltiContexts.id))
     .innerJoin(ltiDeployments, eq(ltiContexts.deploymentId, ltiDeployments.id))
@@ -179,9 +279,15 @@ export async function mintAgsAccessToken(
   if (!res.ok) {
     throw new Error(`platform token endpoint rejected client-credentials grant (HTTP ${res.status})`);
   }
-  const payload = (await res.json().catch(() => null)) as { access_token?: string } | null;
+  const payload = (await res.json().catch(() => null)) as { access_token?: string; scope?: string } | null;
   if (!payload?.access_token) {
     throw new Error("platform token endpoint returned no access_token");
+  }
+  if (typeof payload.scope === "string" && payload.scope.trim().length > 0) {
+    const granted = payload.scope.trim().split(/[\s,]+/);
+    if (!granted.includes(AGS_SCORE_SCOPE)) {
+      throw new Error("platform token endpoint omitted AGS score scope (HTTP 403)");
+    }
   }
   return payload.access_token;
 }

@@ -593,6 +593,49 @@ export async function createHouseholdLearnerCheckoutSession(
   );
 }
 
+/**
+ * Sync the recurring positional household discount coupon and policy metadata
+ * onto an existing Stripe household subscription when a household rebalance
+ * shifts a learner's position (e.g., sibling cancellation/refund or
+ * verification-hold release). No-ops cleanly when Stripe or subscription
+ * update support is unavailable in unit-test stubs.
+ */
+export async function syncHouseholdSubscriptionDiscountOnStripe(args: {
+  stripeSubscriptionId: string;
+  discountPercent: number;
+  policyVersion: string;
+  householdId: string;
+  learnerId: string;
+}): Promise<boolean> {
+  if (!stripeConfigured()) return false;
+  let stripe: any;
+  try {
+    stripe = getStripe();
+  } catch {
+    return false;
+  }
+  if (typeof stripe?.subscriptions?.update !== "function") return false;
+  const couponId = getHouseholdCouponIdForPercent(args.discountPercent);
+  if (couponId === null) {
+    throw new HouseholdDiscountNotRepresentableError(args.discountPercent);
+  }
+  await stripe.subscriptions.update(
+    args.stripeSubscriptionId,
+    {
+      discounts: couponId ? [{ coupon: couponId }] : [],
+      metadata: {
+        [STRIPE_METADATA_HOUSEHOLD_KEY]: args.householdId,
+        [STRIPE_METADATA_LEARNER_KEY]: args.learnerId,
+        [STRIPE_METADATA_POLICY_VERSION_KEY]: args.policyVersion,
+      },
+    } as Stripe.SubscriptionUpdateParams,
+    {
+      idempotencyKey: `rebalance:household:${args.householdId}:${args.stripeSubscriptionId}:${args.policyVersion}:pct${args.discountPercent}`,
+    },
+  );
+  return true;
+}
+
 export interface PortalSessionArgs {
   customerId: string;
   returnUrl?: string;

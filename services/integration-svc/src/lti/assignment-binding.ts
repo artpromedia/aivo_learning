@@ -28,6 +28,7 @@ import {
   type LmsGradingMode,
 } from "@aivo/db";
 import { resolveCatalogActivity, DEFAULT_SCORE_MAXIMUM } from "./activity-catalog.js";
+import { AGS_SCORE_SCOPE } from "./ags-token.js";
 import { isUuid } from "./jit.js";
 import type { LtiDb } from "./persistence.js";
 
@@ -67,8 +68,10 @@ export function boundedTitle(value: unknown, fallback: string): string {
 }
 
 export interface LaunchAssignmentClaims {
-  /** AGS endpoint claim `lineitem` (unvalidated). */
+  /** AGS endpoint claim `lineitem` (unvalidated; null when AGS score scope was withheld). */
   lineitem: string | null;
+  /** True when the AGS endpoint claim permits posting scores (`.../scope/score`). */
+  hasScoreScope: boolean;
   /** custom aivo_assignment_id when it is a uuid. */
   assignmentId: string | null;
   /** custom aivo_activity_type + aivo_activity_id when they name a catalogue activity. */
@@ -77,11 +80,24 @@ export interface LaunchAssignmentClaims {
   scoreMaximum: number;
 }
 
+function claimGrantsAgsScoreScope(scopeClaim: unknown, hasLineitem: boolean): boolean {
+  if (scopeClaim === undefined) return hasLineitem;
+  if (Array.isArray(scopeClaim)) {
+    return scopeClaim.some((s) => typeof s === "string" && s.trim() === AGS_SCORE_SCOPE);
+  }
+  if (typeof scopeClaim === "string") {
+    return scopeClaim.split(/[\s,]+/).includes(AGS_SCORE_SCOPE);
+  }
+  return false;
+}
+
 /** Read the AGS endpoint + AIVO custom params off a verified launch's claims. */
 export function parseLaunchAssignmentClaims(claims: Record<string, unknown>): LaunchAssignmentClaims {
-  const ags = claims[AGS_ENDPOINT_CLAIM] as { lineitem?: unknown } | undefined;
+  const ags = claims[AGS_ENDPOINT_CLAIM] as { lineitem?: unknown; scope?: unknown } | undefined;
   const custom = (claims[CUSTOM_CLAIM] ?? {}) as Record<string, unknown>;
-  const lineitem = typeof ags?.lineitem === "string" && ags.lineitem ? ags.lineitem : null;
+  const rawLineitem = typeof ags?.lineitem === "string" && ags.lineitem ? ags.lineitem : null;
+  const hasScoreScope = claimGrantsAgsScoreScope(ags?.scope, rawLineitem !== null);
+  const lineitem = hasScoreScope ? rawLineitem : null;
   const assignmentId = isUuid(custom.aivo_assignment_id) ? custom.aivo_assignment_id : null;
   let activity: LaunchAssignmentClaims["activity"] = null;
   if (typeof custom.aivo_activity_type === "string" && typeof custom.aivo_activity_id === "string") {
@@ -91,6 +107,7 @@ export function parseLaunchAssignmentClaims(claims: Record<string, unknown>): La
   const requested = parseGradingMode(custom.aivo_grading_mode) ?? "graded";
   return {
     lineitem,
+    hasScoreScope,
     assignmentId,
     activity,
     gradingMode: activity ? effectiveGradingMode(activity.activityType, requested) : requested,

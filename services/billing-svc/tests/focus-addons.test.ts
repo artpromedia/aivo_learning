@@ -20,7 +20,7 @@
  *     pending NEVER grants;
  *   - cancelling Focus never cancels the base plan and vice versa.
  */
-import { test, beforeEach } from "node:test";
+import { test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
@@ -34,7 +34,13 @@ import {
   enterpriseContractEntitlements,
   enterpriseSeatAssignments,
   invoices as invoicesTable,
+  districtSettings,
 } from "@aivo/db";
+import {
+  ENTERPRISE_FLAG_ENV_VARS,
+  FOCUS_GLOBAL_KILL_ENV_VAR,
+  killSwitchEnvVar,
+} from "@aivo/feature-flags";
 import { ADDON_CATALOG_VERSION, isPlanId } from "@aivo/billing-entitlements";
 import { registerPlanRoutes } from "../src/routes/plans.js";
 import { registerFocusAddonRoutes } from "../src/routes/focus-addons.js";
@@ -172,8 +178,13 @@ async function focusApp(db: FakeDb) {
   return app;
 }
 
+const FOCUS_FLAG_ENV = ENTERPRISE_FLAG_ENV_VARS.focusSessions;
+const FOCUS_KILL_ENV = killSwitchEnvVar("focusSessions");
 let token: string;
 beforeEach(async () => {
+  process.env[FOCUS_FLAG_ENV] = "true";
+  delete process.env[FOCUS_KILL_ENV];
+  delete process.env[FOCUS_GLOBAL_KILL_ENV_VAR];
   token = await signJWT({
     sub: USER,
     role: "PARENT",
@@ -181,6 +192,11 @@ beforeEach(async () => {
     availableRoles: ["PARENT"],
     email: "parent@focus.test.local",
   } as any);
+});
+after(() => {
+  delete process.env[FOCUS_FLAG_ENV];
+  delete process.env[FOCUS_KILL_ENV];
+  delete process.env[FOCUS_GLOBAL_KILL_ENV_VAR];
 });
 const authHeaders = () => ({ authorization: `Bearer ${token}` });
 
@@ -393,6 +409,86 @@ test("enterprise learners cannot self-serve purchase (contract-provisioned inste
   assert.equal(res.statusCode, 409);
   assert.equal(res.json().code, "ADDON_NOT_ELIGIBLE_FOR_PLAN");
   await app.close();
+});
+
+test("Focus checkout enforces tenant focusSessions capability and global/scoped kill switches before charging", async () => {
+  delete process.env[FOCUS_FLAG_ENV];
+  process.env.STRIPE_PRICE_FOCUS = "price_focus_gate_test";
+  setStripeClientForTests({
+    checkout: {
+      sessions: {
+        create: async () => ({ id: "cs_focus_gate", url: "https://checkout.stripe.com/c/focus-gate" }),
+      },
+    },
+  });
+
+  try {
+    const db = makeDb();
+    seedLearner(db);
+    const app = await focusApp(db);
+
+    const checkoutPayload = {
+      termsAccepted: true,
+      successUrl: "https://app.test/billing/success",
+      cancelUrl: "https://app.test/billing/cancel",
+    };
+
+    // 1. Default OFF globally and no tenant override -> 409 FOCUS_SESSIONS_DISABLED
+    const denied = await app.inject({
+      method: "POST",
+      url: `/api/billing/learners/${LEARNER}/addons/focus/checkout`,
+      headers: authHeaders(),
+      payload: checkoutPayload,
+    });
+    assert.equal(denied.statusCode, 409, denied.body);
+    assert.equal(denied.json().code, "FOCUS_SESSIONS_DISABLED");
+
+    // 2. Tenant override ON in district_settings -> 200 checkout URL
+    db.seed(districtSettings, [
+      {
+        tenantId: TENANT,
+        featureOverrides: { focusSessions: true },
+      },
+    ]);
+    const allowed = await app.inject({
+      method: "POST",
+      url: `/api/billing/learners/${LEARNER}/addons/focus/checkout`,
+      headers: authHeaders(),
+      payload: checkoutPayload,
+    });
+    assert.equal(allowed.statusCode, 200, allowed.body);
+    assert.equal(allowed.json().checkoutUrl, "https://checkout.stripe.com/c/focus-gate");
+
+    // 3. Scoped kill switch AIVO_KILL_FOCUS_SESSIONS=true overrides tenant true -> 409
+    process.env[FOCUS_KILL_ENV] = "true";
+    const killedScoped = await app.inject({
+      method: "POST",
+      url: `/api/billing/learners/${LEARNER}/addons/focus/checkout`,
+      headers: authHeaders(),
+      payload: checkoutPayload,
+    });
+    assert.equal(killedScoped.statusCode, 409, killedScoped.body);
+    assert.equal(killedScoped.json().code, "FOCUS_SESSIONS_DISABLED");
+    delete process.env[FOCUS_KILL_ENV];
+
+    // 4. Global Focus kill switch AIVO_KILL_FOCUS=true overrides tenant true -> 409
+    process.env[FOCUS_GLOBAL_KILL_ENV_VAR] = "true";
+    const killedGlobal = await app.inject({
+      method: "POST",
+      url: `/api/billing/learners/${LEARNER}/addons/focus/checkout`,
+      headers: authHeaders(),
+      payload: checkoutPayload,
+    });
+    assert.equal(killedGlobal.statusCode, 409, killedGlobal.body);
+    assert.equal(killedGlobal.json().code, "FOCUS_SESSIONS_DISABLED");
+
+    await app.close();
+  } finally {
+    setStripeClientForTests(null);
+    delete process.env.STRIPE_PRICE_FOCUS;
+    delete process.env[FOCUS_KILL_ENV];
+    delete process.env[FOCUS_GLOBAL_KILL_ENV_VAR];
+  }
 });
 
 test("Stripe webhook projects add-on subscriptions onto the add-on domain, never the plan tables", async () => {

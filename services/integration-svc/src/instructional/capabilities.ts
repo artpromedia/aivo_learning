@@ -24,7 +24,9 @@ import {
   type InstructionalSyncMode,
 } from "./contract.js";
 import { isFeatureEnabled } from "../lib/feature-gate.js";
-import type { TenantSyncFlags } from "../lib/tenant-feature-gate.js";
+import { resolveTenantSyncFlags, type TenantSyncFlags } from "../lib/tenant-feature-gate.js";
+
+export { resolveTenantSyncFlags, type TenantSyncFlags };
 
 /** Capabilities each sync mode permits (policy dimension #3). */
 const MODE_ALLOWS: Record<InstructionalSyncMode, ReadonlySet<InstructionalCapability>> = {
@@ -83,7 +85,15 @@ export interface ResolveCapabilitiesInput {
    * env) from resolveTenantSyncFlags / the tenant gate. Absent → the env
    * flags, exactly as before (unit suites and list views).
    */
-  flags?: Pick<TenantSyncFlags, "classroomSync" | "classroomSyncSubmissions" | "classroomSyncCalendars">;
+  flags?: Partial<
+    Pick<
+      TenantSyncFlags,
+      | "classroomSync"
+      | "classroomSyncSubmissions"
+      | "classroomSyncCalendars"
+      | "classroomSyncNotifications"
+    >
+  >;
 }
 
 /** Resolve every instructional capability to its truthful state. */
@@ -96,6 +106,8 @@ export function resolveCapabilities(input: ResolveCapabilitiesInput): Capability
   const featureOn = input.flags?.classroomSync ?? isFeatureEnabled("classroomSync");
   const submissionFeatureOn = input.flags?.classroomSyncSubmissions ?? isFeatureEnabled("classroomSyncSubmissions");
   const calendarFeatureOn = input.flags?.classroomSyncCalendars ?? isFeatureEnabled("classroomSyncCalendars");
+  const notificationFeatureOn =
+    input.flags?.classroomSyncNotifications ?? isFeatureEnabled("classroomSyncNotifications");
   const connectionHealthy = connectionStatus === "active" || connectionStatus === "authorized" || connectionStatus === "syncing";
   const reauthNeeded = connectionStatus === "error" || connectionStatus === "disconnected";
 
@@ -115,6 +127,9 @@ export function resolveCapabilities(input: ResolveCapabilitiesInput): Capability
     }
     if (capability === "CALENDAR_READ" && !calendarFeatureOn) {
       return { capability, status: "DISABLED_BY_POLICY", reason: "calendar_import_flag_off" };
+    }
+    if (capability === "CHANGE_NOTIFICATIONS" && !notificationFeatureOn) {
+      return { capability, status: "DISABLED_BY_POLICY", reason: "notifications_flag_off" };
     }
     if (!modeAllows.has(capability)) {
       return { capability, status: "DISABLED_BY_POLICY", reason: `mode_${mode}` };

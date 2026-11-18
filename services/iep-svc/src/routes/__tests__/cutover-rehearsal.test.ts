@@ -16,6 +16,7 @@ import {
   iepGoals,
   iepPresentLevels,
   iepProfiles,
+  iepRecords,
   iepServices,
   learners,
   spedAccommodations,
@@ -333,5 +334,96 @@ describe("cohort cutover rehearsal", () => {
     await api(s, admin).post(`/runs/${runId}/parity`, { source: PLATFORM });
     expect((await api(s, admin).post(`/runs/${runId}/rollback`, { reason: "Rehearsal." })).statusCode).toBe(200);
     expect(await read()).toEqual(before);
+  });
+
+  it("enforces signed non-dry-run receipts, live post-parity legacy drift (stale_parity_source_changed), and AIVO_KILL_IEP_CANONICAL_CUTOVER override", async (ctx) => {
+    if (!stack) return ctx.skip(skipReason);
+    const s = stack;
+    const identityA = await seedIdentity(s.db, { bootstrap: false });
+    const identityB = await seedIdentity(s.db, { bootstrap: false });
+    const adminA = await districtAdmin(s, identityA.tenantId);
+    const adminB = await districtAdmin(s, identityB.tenantId);
+
+    // Seed an archived legacy IEP so adoptionRequired is 0 once migrated & parity-checked
+    const legacyA = await seedLegacyIep(s, identityA.learnerId, "archived");
+    const runId = await createRun(s, adminA);
+    expect((await api(s, adminA).post(`/runs/${runId}/dry-run`, { source: PLATFORM })).statusCode).toBe(200);
+    expect(
+      (await api(s, adminA).post(`/runs/${runId}/apply`, { signedByName: "District A Admin", source: PLATFORM }))
+        .statusCode,
+    ).toBe(200);
+    expect((await api(s, adminA).post(`/runs/${runId}/parity`, { source: PLATFORM })).json().clean).toBe(true);
+
+    // Fresh readiness: Tenant A is ready, Tenant B is unready
+    const freshA = (await api(s, adminA).get("/cutover-readiness")).json();
+    expect(freshA).toMatchObject({ ready: true, blockers: [], cutoverFlagOn: false });
+    const freshB = (await api(s, adminB).get("/cutover-readiness")).json();
+    expect(freshB).toMatchObject({ ready: false, blockers: ["no_applied_migration_run"], cutoverFlagOn: false });
+
+    // Tamper receipt to dryRun=true -> blocks readiness with missing_migration_receipt
+    await s.db
+      .update(spedMigrationReceipts)
+      .set({ dryRun: true })
+      .where(eq(spedMigrationReceipts.runId, runId));
+    expect((await api(s, adminA).get("/cutover-readiness")).json().blockers).toContain(
+      `missing_migration_receipt:${runId}`,
+    );
+    await s.db
+      .update(spedMigrationReceipts)
+      .set({ dryRun: false })
+      .where(eq(spedMigrationReceipts.runId, runId));
+    expect((await api(s, adminA).get("/cutover-readiness")).json().ready).toBe(true);
+
+    // Post-parity mutation on iep_present_levels.updatedAt -> stale_parity_source_changed
+    const futureTs = new Date(Date.now() + 60_000);
+    await s.db
+      .update(iepPresentLevels)
+      .set({ updatedAt: futureTs })
+      .where(eq(iepPresentLevels.iepProfileId, legacyA.profileId));
+    const staleAfterPl = (await api(s, adminA).get("/cutover-readiness")).json();
+    expect(staleAfterPl.ready).toBe(false);
+    expect(staleAfterPl.blockers).toContain(`stale_parity_source_changed:${runId}`);
+
+    // Restore updatedAt to pre-parity, verify ready again, then insert post-parity iep_records row
+    const pastTs = new Date(Date.now() - 60_000);
+    await s.db
+      .update(iepPresentLevels)
+      .set({ updatedAt: pastTs })
+      .where(eq(iepPresentLevels.iepProfileId, legacyA.profileId));
+    expect((await api(s, adminA).get("/cutover-readiness")).json().ready).toBe(true);
+
+    const [rec] = await s.db
+      .insert(iepRecords)
+      .values({
+        learnerId: identityA.learnerId,
+        status: "active",
+        startDate: "2026-09-01",
+        reviewDate: "2027-09-01",
+        createdAt: futureTs,
+        updatedAt: futureTs,
+      })
+      .returning();
+    const staleAfterRecord = (await api(s, adminA).get("/cutover-readiness")).json();
+    expect(staleAfterRecord.ready).toBe(false);
+    expect(staleAfterRecord.blockers).toContain(`stale_parity_source_changed:${runId}`);
+    await s.db.delete(iepRecords).where(eq(iepRecords.id, rec!.id));
+    expect((await api(s, adminA).get("/cutover-readiness")).json().ready).toBe(true);
+
+    // Enable cutover on Tenant A only; verify AIVO_KILL_IEP_CANONICAL_CUTOVER overrides immediately
+    await setCutoverFlag(s, identityA.tenantId, true);
+    expect((await api(s, adminA).get("/cutover-readiness")).json().cutoverFlagOn).toBe(true);
+    expect((await api(s, adminB).get("/cutover-readiness")).json().cutoverFlagOn).toBe(false);
+
+    process.env.AIVO_KILL_IEP_CANONICAL_CUTOVER = "true";
+    try {
+      expect((await api(s, adminA).get("/cutover-readiness")).json().cutoverFlagOn).toBe(false);
+      // With kill switch engaged, emergency rollback is permitted even though DB override row is true
+      const emergencyRollback = await api(s, adminA).post(`/runs/${runId}/rollback`, {
+        reason: "Emergency kill-switch rollback rehearsal.",
+      });
+      expect(emergencyRollback.statusCode, emergencyRollback.body).toBe(200);
+    } finally {
+      delete process.env.AIVO_KILL_IEP_CANONICAL_CUTOVER;
+    }
   });
 });

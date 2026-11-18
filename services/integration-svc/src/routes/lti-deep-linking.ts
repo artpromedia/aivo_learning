@@ -22,8 +22,14 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import * as jose from "jose";
 import { verifyJWT } from "@aivo/security";
 import { LMS_ACTIVITY_TYPES, type LmsActivityType } from "@aivo/db";
-import { requireFeature } from "../lib/feature-gate.js";
+import { createTenantFeatureGate, type TenantFeatureGate } from "../lib/tenant-feature-gate.js";
+import { isNamedDeploymentActiveForPlatform } from "../lti/ags-token.js";
 import { isUuid } from "../lti/jit.js";
+import {
+  assertLtiNotKilled,
+  assertTenantLtiAllowed,
+  extractBearerTenantId,
+} from "../lti/tenant-runtime-gate.js";
 import {
   listCatalogActivities,
   resolveCatalogActivity,
@@ -114,11 +120,15 @@ export async function requireDeepLinkTeacher(
     reply.code(401).send({ error: "missing_authorization" });
     return false;
   }
-  let claims: { sub?: unknown; tenantId?: unknown };
+  let claims: { sub?: unknown; tenantId?: unknown; role?: unknown };
   try {
-    claims = (await verifyJWT(auth.slice(7))) as { sub?: unknown; tenantId?: unknown };
+    claims = (await verifyJWT(auth.slice(7))) as { sub?: unknown; tenantId?: unknown; role?: unknown };
   } catch {
     reply.code(401).send({ error: "invalid_token" });
+    return false;
+  }
+  if (claims.role && claims.role !== "TEACHER" && claims.role !== "SCHOOL_ADMIN" && claims.role !== "DISTRICT_ADMIN") {
+    reply.code(403).send({ error: "deep_linking_requires_teacher" });
     return false;
   }
   if (claims.sub !== dl.aivoUserId || claims.tenantId !== dl.tenantId) {
@@ -140,6 +150,8 @@ function isActivityType(v: unknown): v is LmsActivityType {
 
 export interface DeepLinkingRouteOptions {
   secret: () => Uint8Array;
+  db?: any;
+  gate?: TenantFeatureGate;
 }
 
 /** GET /api/lti/deeplinking/activities (secured scope). */
@@ -148,6 +160,8 @@ export function registerLtiDeepLinkingRoutes(
   store: LtiRuntimeStore,
   opts: DeepLinkingRouteOptions,
 ): void {
+  const gate = opts.gate ?? createTenantFeatureGate(opts.db ?? null);
+
   app.get<{
     Querystring: {
       deep_link_session?: string;
@@ -157,13 +171,28 @@ export function registerLtiDeepLinkingRoutes(
       limit?: string;
       offset?: string;
     };
-  }>("/api/lti/deeplinking/activities", { preHandler: requireFeature("lti13") }, async (request, reply) => {
+  }>("/api/lti/deeplinking/activities", async (request, reply) => {
+    if (!assertLtiNotKilled(reply)) return;
     const q = request.query ?? {};
     const dl = await verifyDeepLinkSession(q.deep_link_session, opts.secret());
+    const candidateTenant = dl?.tenantId ?? (await extractBearerTenantId(request.headers));
+    const gateCheck = await assertTenantLtiAllowed({
+      db: opts.db,
+      gate,
+      tenantId: candidateTenant,
+      reply,
+    });
+    if (!gateCheck.ok) return;
     if (!dl) return reply.code(401).send({ error: "invalid_deep_link_session" });
     if (!(await requireDeepLinkTeacher(request.headers, dl, reply))) return;
     if (!(await sessionPlatformStillOwned(store, dl))) {
       return reply.code(401).send({ error: "invalid_deep_link_session" });
+    }
+    if (opts.db && dl.platformId && dl.deploymentId) {
+      const active = await isNamedDeploymentActiveForPlatform(opts.db, dl.platformId, dl.deploymentId);
+      if (!active) {
+        return reply.code(409).send({ error: "deployment_inactive" });
+      }
     }
     if (q.activityType !== undefined && !isActivityType(q.activityType)) {
       return reply.code(400).send({ error: "invalid_request", field: "activityType" });
@@ -179,6 +208,9 @@ export function registerLtiDeepLinkingRoutes(
       activities: page.activities,
       total: page.total,
       classroomId: dl.classroomId,
+      deploymentId: dl.deploymentId,
+      contextId: dl.contextId,
+      returnUrl: dl.returnUrl ?? null,
       // What POST /select will answer, so the picker can say so up front.
       ...(dl.contextId && dl.classroomId
         ? { assignable: true }

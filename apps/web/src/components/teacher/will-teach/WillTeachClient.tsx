@@ -32,35 +32,75 @@ function rowState(r: WillTeachRow["resolution"]): StateCode {
   return "READY_PUBLISHED_CURRICULUM";
 }
 
-export function WillTeachClient() {
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function todayIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function WillTeachClient({ initialOn }: { initialOn?: string } = {}) {
   const t = useTranslations("teacher.willTeach");
   const tsn = useTranslations("subjectNames");
   const [subject, setSubject] = React.useState<SubjectId>("math");
-  const result = useResult(() => getTeacherWillTeach(subject), [subject]);
+  const [selectedDate, setSelectedDate] = React.useState<string>(() =>
+    initialOn && ISO_DATE_RE.test(initialOn) ? initialOn : todayIsoDate(),
+  );
+
+  const effectiveOn = ISO_DATE_RE.test(selectedDate) ? selectedDate : undefined;
+  const result = useResult(() => getTeacherWillTeach(subject, effectiveOn), [subject, effectiveOn]);
+
+  const handleDateChange = (nextDate: string) => {
+    setSelectedDate(nextDate);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (ISO_DATE_RE.test(nextDate)) {
+        url.searchParams.set("on", nextDate);
+      } else {
+        url.searchParams.delete("on");
+      }
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-4xl">
       <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
       <p className="mt-1 text-sm font-semibold text-muted">{t("subtitle")}</p>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label={t("subjectLabel")}>
-        {SUBJECT_IDS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            role="tab"
-            aria-selected={subject === s}
-            onClick={() => setSubject(s)}
-            className={cn(
-              "min-h-[44px] rounded-pill border px-4 py-2 text-sm font-extrabold",
-              subject === s
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-default bg-card text-muted-strong hover:bg-surface",
-            )}
-          >
-            {tsn(SUBJECT_NAME_KEYS[s])}
-          </button>
-        ))}
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("subjectLabel")}>
+          {SUBJECT_IDS.map((s) => (
+            <button
+              key={s}
+              type="button"
+              role="tab"
+              aria-selected={subject === s}
+              onClick={() => setSubject(s)}
+              className={cn(
+                "min-h-[44px] rounded-pill border px-4 py-2 text-sm font-extrabold",
+                subject === s
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-default bg-card text-muted-strong hover:bg-surface",
+              )}
+            >
+              {tsn(SUBJECT_NAME_KEYS[s])}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor="will-teach-date" className="text-xs font-extrabold text-muted-strong">
+            {t.has("dateLabel") ? t("dateLabel") : "Preview date"}
+          </label>
+          <input
+            id="will-teach-date"
+            data-testid="will-teach-date-input"
+            type="date"
+            value={selectedDate}
+            onChange={(e) => handleDateChange(e.target.value)}
+            className="min-h-[44px] rounded-input border border-default bg-card px-3 py-1.5 text-sm font-bold text-ink focus:border-primary focus:outline-none"
+          />
+        </div>
       </div>
 
       <DataStateBoundary
@@ -103,6 +143,14 @@ export function WillTeachClient() {
                   checkedAt={data.generatedAt}
                   className="mt-2"
                 />
+                {row.resolution.curriculumVersionId ? (
+                  <p
+                    data-testid="will-teach-curriculum-version"
+                    className="mt-1.5 font-mono text-xs font-bold text-muted-strong"
+                  >
+                    Curriculum version: {row.resolution.curriculumVersionId}
+                  </p>
+                ) : null}
                 {row.resolution.degradationReason && (
                   <p className="mt-1.5 text-xs font-bold text-amber-800">
                     {t("degradedLine", { reason: row.resolution.degradationReason })}
