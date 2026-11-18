@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TodayTask, TodayTasksVM } from "@aivo/tutor-surface-protocol";
-import { todayCompletedTasks, todayDayDisposition } from "../learner/today.js";
+import { resolveTodaySources, todayCompletedTasks, todayDayDisposition } from "../learner/today.js";
 
 const task = (id: string, state: TodayTask["state"], kind: "lesson" | "calm" = "lesson"): TodayTask =>
   ({ id, title: id, state, target: kind === "calm" ? { kind: "calm" } : { kind: "lesson", tutorId: "nova" } });
@@ -35,5 +35,19 @@ describe("todayDayDisposition", () => {
     expect(todayDayDisposition(vm([task("a", "unavailable")]))).toBe("deferred");
     expect(todayDayDisposition(vm([]))).toBe("empty");
     expect(todayDayDisposition(vm([task("a", "ready")], "unavailable"))).toBe("unavailable");
+  });
+  it("preserves finished and deferred live plans when resolveTodaySources also receives a fallback mission", () => {
+    const done = vm([task("a", "completed"), task("b", "completed")]);
+    const rest = vm([task("calm", "ready", "calm")]);
+    const mission: TodayTasksVM = {
+      schemaVersion: 1, source: "mission", planId: null, civilDay: null, civilDayEndsAt: null, timeZone: null,
+      asOf: "2026-11-18T12:00:00Z", primary: task("fallback", "ready"), additional: [], availability: "live",
+    };
+    const resolvedDone = resolveTodaySources({ plan: done, mission });
+    expect(resolvedDone?.source).toBe("plan");
+    expect(todayDayDisposition(resolvedDone)).toBe("finished");
+    const resolvedRest = resolveTodaySources({ plan: rest, mission });
+    expect(resolvedRest?.source).toBe("plan");
+    expect(todayDayDisposition(resolvedRest)).toBe("deferred");
   });
 });

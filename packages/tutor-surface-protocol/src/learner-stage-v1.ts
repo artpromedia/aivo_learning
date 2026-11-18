@@ -112,7 +112,7 @@ export const StageCommandSchema = z.object({
   authority: z.object({
     supportsRevision: revision.optional(), planVersion: revision,
     profileRevisionId: id.nullable().optional(), hintsUsed: z.number().int().nonnegative().max(1000),
-    inputMode: z.enum(["tap", "type", "voice", "aac", "switch", "partner", "look"]),
+    inputMode: z.enum(["tap", "type", "pen", "voice", "aac", "switch", "partner", "look", "draw", "ink"]),
   }).strict().optional(),
   payload: z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("attempt"), response: AttemptEvidenceSchema }).strict(),
@@ -201,3 +201,109 @@ export type CapturePolicy = z.infer<typeof CapturePolicySchema>;
 export type SpeechAttemptReceipt = z.infer<typeof SpeechAttemptReceiptSchema>;
 export type StageSpeechAttemptRequest = z.infer<typeof StageSpeechAttemptRequestSchema>;
 export type StageSpeechAttemptResult = z.infer<typeof StageSpeechAttemptResultSchema>;
+
+/**
+ * G6 — Resolved item access & hardware input certification contract.
+ * Exposes learner-safe modality/accommodation rules without clinical notes.
+ */
+export const HardwareInputCertificationStatusSchema = z.enum([
+  "certified",
+  "device-proof-pending",
+  "not-enabled",
+]);
+export type HardwareInputCertificationStatus = z.infer<typeof HardwareInputCertificationStatusSchema>;
+
+export const ResolvedItemAccessPolicySchema = z.object({
+  itemId: id,
+  construct: z.enum([
+    "math_reasoning",
+    "reading_decoding",
+    "reading_comprehension",
+    "writing_expression",
+    "handwriting_strokes",
+    "oral_fluency",
+    "general_academic",
+  ]),
+  supportedModes: z.array(z.enum(["tap", "type", "pen", "voice", "aac", "switch", "partner", "look"])).min(1).max(8),
+  preferredMode: z.enum(["tap", "type", "pen", "voice", "aac", "switch", "partner", "look"]),
+  readAloudMode: z.enum(["enabled", "available", "construct_restricted", "off"]),
+  audioOff: z.boolean(),
+  relaxablePacing: z.boolean(),
+  reducedMotion: z.boolean(),
+  accommodationTreatment: z.enum(["none", "construct_preserving", "construct_altering"]),
+  equivalentApprovedOptionAvailable: z.boolean(),
+  hardwareCertification: z.object({
+    pen: HardwareInputCertificationStatusSchema,
+    voice: HardwareInputCertificationStatusSchema,
+    switch: HardwareInputCertificationStatusSchema,
+    aac: HardwareInputCertificationStatusSchema,
+  }).strict(),
+}).strict();
+export type ResolvedItemAccessPolicy = Readonly<z.infer<typeof ResolvedItemAccessPolicySchema>>;
+
+/**
+ * G7 — Scratch-pad handwriting attempt receipt & uncertain recognition recourse.
+ * Binds final artifact revision, principal, session, step, replay ID, and scoring construct.
+ */
+export const ScratchPadScoringConstructSchema = z.enum([
+  "handwriting_strokes",
+  "math_expression",
+  "symbolic_choice",
+  "open_work",
+]);
+export type ScratchPadScoringConstruct = z.infer<typeof ScratchPadScoringConstructSchema>;
+
+export const ScratchPadResolutionModeSchema = z.enum([
+  "recognized_confident",
+  "learner_confirmed",
+  "learner_corrected_text",
+  "typed_fallback",
+  "switch_fallback",
+  "unconfirmed_draft",
+]);
+export type ScratchPadResolutionMode = z.infer<typeof ScratchPadResolutionModeSchema>;
+
+export const ScratchPadAttemptReceiptSchema = z.object({
+  version: z.literal("scratch-pad-attempt-receipt@v1"),
+  scratchPadSessionId: id,
+  artifactId: id,
+  artifactRevision: revision,
+  lessonSessionId: id,
+  stepId: id,
+  operationId: id,
+  scoringConstruct: ScratchPadScoringConstructSchema,
+  resolutionMode: ScratchPadResolutionModeSchema,
+  interpretedValue: z.string().max(2000).nullable(),
+  digest,
+}).strict();
+export type ScratchPadAttemptReceipt = Readonly<z.infer<typeof ScratchPadAttemptReceiptSchema>>;
+
+export const UncertainRecognitionRecourseActionSchema = z.enum([
+  "confirm_interpreted",
+  "correct_text",
+  "typed_fallback",
+  "switch_fallback",
+  "rewrite_ink",
+]);
+export type UncertainRecognitionRecourseAction = z.infer<typeof UncertainRecognitionRecourseActionSchema>;
+
+export const UncertainRecognitionRecourseSchema = z.object({
+  status: z.literal("uncertain"),
+  recognitionId: id,
+  artifactId: id,
+  artifactRevision: revision,
+  interpretedCandidate: z.string().max(2000).nullable(),
+  confidence: z.number().min(0).max(1),
+  draftRetained: z.literal(true),
+  marksWrong: z.literal(false),
+  allowedRecourses: z.array(UncertainRecognitionRecourseActionSchema).min(1).max(5),
+  constructEffectByRecourse: z.object({
+    confirm_interpreted: z.enum(["scored", "practice_only", "disallowed"]),
+    correct_text: z.enum(["scored", "practice_only"]),
+    typed_fallback: z.enum(["scored", "participation_only"]),
+    switch_fallback: z.enum(["scored", "participation_only"]),
+    rewrite_ink: z.literal("scored"),
+  }).strict(),
+}).strict();
+export type UncertainRecognitionRecourse = Readonly<z.infer<typeof UncertainRecognitionRecourseSchema>>;
+

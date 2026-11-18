@@ -92,6 +92,7 @@ export const scratchPadStrokes = pgTable(
     seq: integer("seq").notNull(),
     /** The full autosave payload (delta) as applied. */
     payloadJson: jsonb("payload_json").notNull().default({}),
+    payloadDigest: text("payload_digest"),
     strokeCount: integer("stroke_count").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -107,6 +108,7 @@ export const scratchPadArtifacts = pgTable(
     id: text("id").primaryKey(),
     sessionId: text("session_id").notNull(),
     tenantId: text("tenant_id").notNull(),
+    artifactRevision: integer("artifact_revision").notNull().default(1),
     /** Private storage key for the vector JSON artifact. */
     storageKey: text("storage_key").notNull(),
     /** Private storage key for the fast-review preview image. */
@@ -153,6 +155,14 @@ export const scratchPadRecognitionResults = pgTable(
     id: text("id").primaryKey(),
     sessionId: text("session_id").notNull(),
     tenantId: text("tenant_id").notNull(),
+    artifactId: text("artifact_id"),
+    artifactRevision: integer("artifact_revision").notNull().default(1),
+    lessonSessionId: text("lesson_session_id"),
+    lessonStepId: text("lesson_step_id"),
+    operationId: text("operation_id"),
+    scoringConstruct: text("scoring_construct"),
+    resolutionMode: text("resolution_mode"),
+    receiptDigest: text("receipt_digest"),
     recognitionType: text("recognition_type").notNull(),
     resultJson: jsonb("result_json").notNull().default({}),
     confidence: real("confidence").notNull().default(0),

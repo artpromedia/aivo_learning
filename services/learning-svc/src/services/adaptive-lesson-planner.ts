@@ -398,7 +398,7 @@ export function alignmentWithGovernedPlacements(
   alignment: unknown,
   academicPlacements: PlanAdaptiveLessonInput["academicPlacements"],
 ): unknown {
-  if (!academicPlacements || typeof academicPlacements !== "object") return alignment;
+  if (!alignment && (!academicPlacements || typeof academicPlacements !== "object")) return alignment;
   const baseAlignment =
     alignment && typeof alignment === "object"
       ? ({ ...(alignment as Record<string, unknown>) } as Record<string, unknown>)
@@ -412,26 +412,93 @@ export function alignmentWithGovernedPlacements(
       ? ({ ...(baseAlignment.delivery_levels_status as Record<string, unknown>) } as Record<string, unknown>)
       : {};
   let overlaid = false;
-  for (const [rawKey, placement] of Object.entries(academicPlacements)) {
-    const key = canonicalSubjectKey(rawKey) ?? rawKey;
-    const rawLevel = placement?.currentInstructionalLevel;
-    if (typeof rawLevel !== "string" || rawLevel.includes(".")) continue;
-    const band = normalizeGradeBand(rawLevel);
-    if (!band) continue;
-    const prevBand = baseLevels[key];
-    const prevStatus = baseStatuses[key];
-    baseLevels[key] = band;
-    baseStatuses[key] =
-      placement?.sufficiency?.level === "provisional"
-        ? "provisional"
-        : prevStatus === "provisional" && prevBand === band
+  const sources =
+    baseAlignment.delivery_levels_source_by_subject &&
+    typeof baseAlignment.delivery_levels_source_by_subject === "object"
+      ? ({ ...(baseAlignment.delivery_levels_source_by_subject as Record<string, unknown>) } as Record<string, unknown>)
+      : {};
+  // G4 subject isolation: Math/ELA Discovery never places unmeasured subjects
+  // (Science, Social Studies, etc.). Strip any cross-subject discovery source
+  // back to enrolled-grade / not_measured before overlaying governed placements.
+  const enrolledBand = normalizeGradeBand(
+    typeof baseAlignment.grade_band === "string" ? baseAlignment.grade_band : null,
+  );
+  const globalBaselineBand = normalizeGradeBand(
+    typeof baseAlignment.delivery_level === "string"
+      ? baseAlignment.delivery_level
+      : typeof baseAlignment.delivery_band === "string"
+        ? baseAlignment.delivery_band
+        : null,
+  );
+  const alignSource =
+    typeof baseAlignment.source === "string" ? baseAlignment.source.toLowerCase() : "";
+  if (
+    enrolledBand &&
+    globalBaselineBand &&
+    (alignSource === "baseline" || alignSource === "discovery")
+  ) {
+    if (!baseAlignment.delivery_level) {
+      baseAlignment.delivery_level = globalBaselineBand;
+      overlaid = true;
+    }
+    for (const unmeasuredSubj of [
+      "science",
+      "social_studies",
+      "sel",
+      "speech",
+      "executive_function",
+      "life_skills",
+    ]) {
+      if (!baseLevels[unmeasuredSubj]) {
+        baseLevels[unmeasuredSubj] = enrolledBand;
+        baseStatuses[unmeasuredSubj] = "not_measured";
+        overlaid = true;
+      }
+    }
+  }
+  for (const [subjKey, src] of Object.entries(sources)) {
+    if (typeof src !== "string") continue;
+    const normSrc = src.toLowerCase();
+    const foreignMathOrElaDiscovery =
+      (normSrc.includes("math") && subjKey !== "math") ||
+      ((normSrc.includes("ela") || normSrc.includes("reading")) &&
+        subjKey !== "ela" &&
+        subjKey !== "reading" &&
+        subjKey !== "writing");
+    if (foreignMathOrElaDiscovery) {
+      if (enrolledBand) {
+        baseLevels[subjKey] = enrolledBand;
+      } else {
+        delete baseLevels[subjKey];
+      }
+      baseStatuses[subjKey] = "not_measured";
+      delete sources[subjKey];
+      overlaid = true;
+    }
+  }
+  if (academicPlacements && typeof academicPlacements === "object") {
+    for (const [rawKey, placement] of Object.entries(academicPlacements)) {
+      const key = canonicalSubjectKey(rawKey) ?? rawKey;
+      const rawLevel = placement?.currentInstructionalLevel;
+      if (typeof rawLevel !== "string" || rawLevel.includes(".")) continue;
+      const band = normalizeGradeBand(rawLevel);
+      if (!band) continue;
+      const prevBand = baseLevels[key];
+      const prevStatus = baseStatuses[key];
+      baseLevels[key] = band;
+      baseStatuses[key] =
+        placement?.sufficiency?.level === "provisional"
           ? "provisional"
-          : "sufficient";
-    overlaid = true;
+          : prevStatus === "provisional" && prevBand === band
+            ? "provisional"
+            : "sufficient";
+      overlaid = true;
+    }
   }
   if (!overlaid) return alignment;
   baseAlignment.delivery_levels = baseLevels;
   baseAlignment.delivery_levels_status = baseStatuses;
+  baseAlignment.delivery_levels_source_by_subject = sources;
   return baseAlignment;
 }
 

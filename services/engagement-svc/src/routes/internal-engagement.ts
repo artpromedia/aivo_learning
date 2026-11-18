@@ -46,8 +46,13 @@ import {
   xpEvents,
 } from "@aivo/db";
 import { resolveServiceIdentity, SERVICE_TOKEN_HEADER } from "@aivo/security";
-import { CompletionReceiptSchema } from "@aivo/tutor-surface-protocol";
-import { grantCompletionRecognition, readRecognitionGrant, unlockKnowledgeCards } from "../lib/completion-recognition.js";
+import { CompletionReceiptSchema, type GovernedEvidenceOutcome } from "@aivo/tutor-surface-protocol";
+import {
+  grantCompletionRecognition,
+  readRecognitionGrant,
+  retractRecognitionGrants,
+  unlockKnowledgeCards,
+} from "../lib/completion-recognition.js";
 import { emitEngagementAudit } from "../lib/audit.js";
 import { computeLessonXp, resolveXpPolicy } from "../xp-policy.js";
 import { BADGE_RULES, calculateLevel, getStreakTier, xpForNextLevel } from "./xp.js";
@@ -133,6 +138,13 @@ export interface LessonCompletedEvent {
   stars?: number;
   completionId?: string;
   masteryStatus?: "mastered" | "practice-completed" | "pending";
+  /** G3 governed objective-level completion outcome & provenance. */
+  evidenceOutcome?: GovernedEvidenceOutcome;
+  objectiveId?: string | null;
+  targetSkillIds?: string[];
+  contentVersion?: string | null;
+  policyVersion?: string | null;
+  taskOccurrenceId?: string | null;
 }
 
 export interface LessonRewards {
@@ -585,6 +597,71 @@ export function registerInternalEngagementRoutes(
       });
 
       return { alreadyAwarded: false, badge, xpAwarded: xpAmount };
+    });
+
+    return outcome;
+  });
+
+  app.post("/api/engagement/internal/recognition/retract", async (request, reply) => {
+    if (!requireService(request, reply)) return;
+    const body = request.body as {
+      tenantId?: string;
+      learnerId?: string;
+      completionIds?: string[];
+      incidentId?: string;
+      reason?: string;
+    };
+    const uuid = CompletionReceiptSchema.shape.completionId;
+    if (
+      !body ||
+      !uuid.safeParse(body.tenantId).success ||
+      !uuid.safeParse(body.learnerId).success ||
+      typeof body.incidentId !== "string" ||
+      body.incidentId.trim().length === 0 ||
+      typeof body.reason !== "string" ||
+      body.reason.trim().length === 0 ||
+      !Array.isArray(body.completionIds) ||
+      body.completionIds.length > 200 ||
+      !body.completionIds.every((id) => uuid.safeParse(id).success)
+    ) {
+      return reply.status(400).send({ error: "invalid_recognition_retraction" });
+    }
+    const tenantId = body.tenantId!;
+    const learnerId = body.learnerId!;
+    const incidentId = body.incidentId.trim();
+    const reason = body.reason.trim();
+    const completionIds = body.completionIds;
+    if (!(await requireLearnerInTenant(db, reply, learnerId, tenantId))) return;
+
+    const outcome = await db.transaction(async (tx) => {
+      await tx.select({ id: learners.id }).from(learners).where(eq(learners.id, learnerId)).for("update");
+      const retracted = await retractRecognitionGrants(tx, {
+        tenantId,
+        learnerId,
+        completionIds,
+        incidentId,
+        reason,
+      });
+      await emitEngagementAudit({
+        db: tx,
+        request,
+        eventType: "RECOGNITION_RETRACTED",
+        tenantId,
+        learnerId,
+        resourceId: incidentId,
+        resourceType: "recognition_retraction",
+        details: {
+          incidentId,
+          completionIds,
+          retractedCount: retracted.retractedCount,
+          alreadyRetractedCount: retracted.alreadyRetractedCount,
+        },
+      });
+      return {
+        incidentId,
+        retractedCount: retracted.retractedCount,
+        alreadyRetractedCount: retracted.alreadyRetractedCount,
+      };
     });
 
     return outcome;

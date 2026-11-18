@@ -66,6 +66,10 @@ import { composeLocalExplainer, localExplainerDescriptor, localExplainersEnabled
 import { webLocalLessonServeDecision } from "./serve-policy";
 import { resolveAgenticForPrepare } from "./agentic";
 import { isTeachReadyBrain, newestBrainState } from "../brain/governing";
+import {
+  isDecodingConstruct,
+  resolveLearnerDeliveryContext,
+} from "../adaptive-plan/learnerDeliveryPrefs";
 
 // ---------------------------------------------------------------------------
 // Shell session payload (web_lesson_shell_sessions.session_data)
@@ -455,6 +459,7 @@ export interface PrepareInput {
   tutorSlug: TutorKey;
   mode: "lesson" | "homework";
   resumeSessionId?: string;
+  taskOccurrenceId?: string;
   startFresh?: boolean;
   /** Durable local homework intake id when running in the web-local topology (HWI-02). */
   intakeId?: string;
@@ -726,8 +731,13 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     });
   }
 
-  // Gate 7 — adaptation (deterministic engine derivation from the web brain row).
-  const adaptation = deriveAdaptationProfile({
+  // Gate 7 — adaptation + G6 learner/adult delivery preferences.
+  const deliveryContext = await resolveLearnerDeliveryContext(db, {
+    tenantId,
+    learnerId,
+    grade: gradeLevel,
+  });
+  const baseAdaptation = deriveAdaptationProfile({
     learnerTenantId: tenantId,
     tutorSlug,
     brain: toBrainSnapshot(brainRow),
@@ -738,6 +748,60 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     },
     gradeLevel,
   });
+  const p = deliveryContext.profile;
+  const mergedRenderProfile: RenderProfile = {
+    ...baseAdaptation.renderProfile,
+    readAloudAuto: baseAdaptation.renderProfile.readAloudAuto || p.readAloud || p.audioFirst,
+    chunking: baseAdaptation.renderProfile.chunking || p.shorterSteps,
+    largeText: baseAdaptation.renderProfile.largeText || p.largeText,
+    visualsFirst: baseAdaptation.renderProfile.visualsFirst || p.visualSupports,
+    breakReminders: baseAdaptation.renderProfile.breakReminders || p.breakReminders,
+    extraWaitTime: baseAdaptation.renderProfile.extraWaitTime || p.extraWaitTime,
+    reducedMotion: baseAdaptation.renderProfile.reducedMotion || p.reducedMotion,
+    highContrast: baseAdaptation.renderProfile.highContrast || p.highContrast,
+    switchScan:
+      baseAdaptation.renderProfile.switchScan ||
+      (p.aacEnabled && (p.aacInputMethod === "switch_1" || p.aacInputMethod === "switch_2")),
+  };
+  const adaptation: TutorAdaptationProfile = {
+    ...baseAdaptation,
+    pacing: p.extraWaitTime || p.shorterSteps ? "slow" : baseAdaptation.pacing,
+    renderProfile: mergedRenderProfile,
+  };
+
+  // Resolve bound Today taskOccurrenceId (explicitly passed OR an activated Today occurrence for this tutor).
+  let resolvedOccurrenceId: string | null = null;
+  if (input.taskOccurrenceId) {
+    const [occRow] = await db
+      .select({ id: s.webAdaptiveTaskOccurrences.id })
+      .from(s.webAdaptiveTaskOccurrences)
+      .where(
+        and(
+          eq(s.webAdaptiveTaskOccurrences.tenantId, tenantId),
+          eq(s.webAdaptiveTaskOccurrences.learnerId, learnerId),
+          eq(s.webAdaptiveTaskOccurrences.id, input.taskOccurrenceId),
+        ),
+      )
+      .limit(1);
+    resolvedOccurrenceId = occRow?.id ?? input.taskOccurrenceId;
+  } else if (mode === "lesson") {
+    const [startedOcc] = await db
+      .select({ id: s.webAdaptiveTaskOccurrences.id, launchedSessionId: s.webAdaptiveTaskOccurrences.launchedSessionId })
+      .from(s.webAdaptiveTaskOccurrences)
+      .where(
+        and(
+          eq(s.webAdaptiveTaskOccurrences.tenantId, tenantId),
+          eq(s.webAdaptiveTaskOccurrences.learnerId, learnerId),
+          eq(s.webAdaptiveTaskOccurrences.tutorSlug, tutorSlug),
+          eq(s.webAdaptiveTaskOccurrences.state, "in-progress"),
+        ),
+      )
+      .orderBy(desc(s.webAdaptiveTaskOccurrences.updatedAt))
+      .limit(1);
+    if (startedOcc && !startedOcc.launchedSessionId) {
+      resolvedOccurrenceId = startedOcc.id;
+    }
+  }
 
   // Gate 8 — selection + composition (failure = tutor_unavailable, never a chat fallback).
   let selection: SelectResult | null = null;
@@ -780,6 +844,13 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         },
       });
     }
+    // G6 construct-preserving rule: on decoding constructs, do not auto-read target text aloud.
+    const effectiveRenderProfile: RenderProfile =
+      isDecodingConstruct(selection.template.skillCode) && mergedRenderProfile.readAloudAuto
+        ? { ...mergedRenderProfile, readAloudAuto: false }
+        : mergedRenderProfile;
+    adaptation.renderProfile = effectiveRenderProfile;
+
     composed = composeLesson({
       template: selection.template,
       adaptation,
@@ -802,7 +873,11 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
   const shellState = initShellState({ now, mode, masteryStart });
 
-  const sessionData: ShellSessionData & { intakeId?: string | null } = {
+  const sessionData: ShellSessionData & {
+    intakeId?: string | null;
+    taskOccurrenceId?: string | null;
+    accessContext?: ReturnType<typeof deliveryContext.accessForTask>;
+  } = {
     lesson: composed.lesson,
     state: shellState,
     renderProfile: adaptation.renderProfile,
@@ -812,12 +887,13 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     composer: composed.composer,
     selectionRationale: selection.context.rationale,
     ...(confirmedLocalIntakeId ? { intakeId: confirmedLocalIntakeId } : {}),
+    ...(resolvedOccurrenceId ? { taskOccurrenceId: resolvedOccurrenceId } : {}),
+    accessContext: deliveryContext.accessForTask({
+      tutorSlug,
+      objectiveOrSkill: selection.template.skillCode,
+    }),
   };
 
-  // Pre-lesson explainer (ADR 0017): compose deterministically from the
-  // exact composed lesson; the storyboard + ledger persist inside the same
-  // session_data JSONB. Best-effort — a null attaches nothing and the
-  // lesson serves exactly as before.
   if (localExplainersEnabled()) {
     const explainer = composeLocalExplainer({
       sessionData,
@@ -836,10 +912,29 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       subject: identity.subject,
       mode,
       status: "in_progress",
+      taskOccurrenceId: resolvedOccurrenceId,
       sessionData: sessionData as unknown as Record<string, unknown>,
       startedAt: now,
     })
     .returning();
+
+  if (resolvedOccurrenceId) {
+    await db
+      .update(s.webAdaptiveTaskOccurrences)
+      .set({
+        state: "in-progress",
+        launchedSessionId: session.id,
+        startedAt: now,
+        updatedAt: now,
+      })
+      .where(
+        and(
+          eq(s.webAdaptiveTaskOccurrences.tenantId, tenantId),
+          eq(s.webAdaptiveTaskOccurrences.learnerId, learnerId),
+          eq(s.webAdaptiveTaskOccurrences.id, resolvedOccurrenceId),
+        ),
+      );
+  }
 
   await logShellEvent(db, {
     sessionId: session.id,
@@ -853,10 +948,9 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
       skillCode: selection.context.skillCode,
       difficultyBand: adaptation.difficultyBand,
       composer: composed.composer,
+      ...(resolvedOccurrenceId ? { taskOccurrenceId: resolvedOccurrenceId } : {}),
     },
   });
-  // Design §4: the stage stream opens with the first stage; later
-  // boundaries are emitted from the answer path.
   await logShellEvent(db, {
     sessionId: session.id,
     tenantId,
@@ -872,10 +966,6 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     sessionId: session.id,
     learnerStageCapabilities: LEARNER_STAGE_CAPABILITIES,
     planVersion: shellState.adaptive?.planVersion ?? 0,
-    // The stored lesson (sessionData.lesson) keeps every answer key because
-    // the answer route grades from it; the learner client only ever receives
-    // the projection (A06). Same rule on resume and GET. The render profile
-    // decides per learner whether the reducedChoices subsets travel (C03).
     lesson: projectLessonForClient(composed.lesson, adaptation.renderProfile),
     stepIndex: 0,
     renderProfile: adaptation.renderProfile,
@@ -889,9 +979,6 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
         }
       : null,
     ...(freshExplainer ? { explainer: freshExplainer } : {}),
-    // Phase 9: server-authoritative agentic discovery (never throws; an
-    // unreachable/unconfigured tutor-svc reads { available: false } honestly
-    // and the deterministic lesson above is the entire session).
     agentic: await resolveAgenticForPrepare(tutorSlug),
   });
 }

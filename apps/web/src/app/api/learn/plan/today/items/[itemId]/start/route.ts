@@ -1,10 +1,9 @@
 /**
  * POST /api/learn/plan/today/items/:itemId/start — record a plan-item start.
  *
- * Append-only event with client-op idempotency; the event row id IS the
- * operation receipt the learner UI renders. Validates the item against the
- * exact stored plan the learner saw; a mismatched plan id answers 409 so a
- * stale client refetches instead of acting on yesterday's plan.
+ * Enforces G1 Discovery readiness before allowing graded tasks to activate,
+ * updates the immutable G2 task occurrence (`web_adaptive_task_occurrences`),
+ * and returns the occurrence identity alongside the append-only receipt.
  */
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
@@ -13,7 +12,12 @@ import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import type { StoredPlanItem } from "@/server/services/adaptive-plan/composer";
-import { planOperationIsCurrent, replayPlanOperation, validPlanOperation } from "@/server/services/adaptive-plan/operations";
+import { resolveDiscoveryForToday } from "@/server/services/adaptive-plan/discoveryReadiness";
+import {
+  planOperationIsCurrent,
+  replayPlanOperation,
+  validPlanOperation,
+} from "@/server/services/adaptive-plan/operations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,7 +37,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
       return fail("VALIDATION", "Body must be JSON", 400);
     }
     if (!body || typeof body.planId !== "string") return fail("VALIDATION", "planId is required", 400);
-    const operation = { planId: body.planId, itemId, clientOpId: body.clientOpId, eventType: "started" as const };
+    const operation = {
+      planId: body.planId,
+      itemId,
+      clientOpId: body.clientOpId,
+      eventType: "started" as const,
+    };
     if (!validPlanOperation(operation)) return fail("VALIDATION", "Invalid operation identity", 400);
 
     const db = await getDb();
@@ -48,12 +57,67 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
         ),
       );
     if (!plan) return fail("STALE_PLAN", "That plan is no longer current", 409);
+
     const replay = await replayPlanOperation(db, auth.actor, operation);
     if (replay) return replay;
-    if (!(await planOperationIsCurrent(db, auth.actor, plan.id))) return fail("STALE_PLAN", "The original learner day has ended", 409);
+
+    const now = new Date();
+    if (!(await planOperationIsCurrent(db, auth.actor, plan.id, now))) {
+      return fail("STALE_PLAN", "The original learner day has ended", 409);
+    }
+
     const items = plan.itemsJson as StoredPlanItem[];
-    if (!items.some((i) => i.id === itemId && i.state !== "completed" && i.state !== "unavailable")) {
+    const targetItem = items.find((i) => i.id === itemId);
+    if (!targetItem || targetItem.state === "completed" || targetItem.state === "unavailable") {
       return fail("STALE_PLAN", "That item is not on the current plan", 409);
+    }
+
+    // G1 readiness check: Discovery readiness controls what can launch.
+    if (targetItem.sourceType !== "calm") {
+      const [learner] = await db
+        .select({ grade: s.learners.grade })
+        .from(s.learners)
+        .where(
+          and(
+            eq(s.learners.tenantId, auth.actor.tenantId),
+            eq(s.learners.id, auth.actor.id),
+          ),
+        );
+      const discovery = await resolveDiscoveryForToday(db, {
+        tenantId: auth.actor.tenantId,
+        learnerId: auth.actor.id,
+        grade: learner?.grade ?? null,
+        now,
+      });
+      if (targetItem.sourceType === "discovery") {
+        if (!discovery.projection.launchAllowed) {
+          return fail("DISCOVERY_NOT_READY", "Discovery cannot launch right now", 409);
+        }
+      } else if (!discovery.activeLearningPermitted) {
+        return fail(
+          "DISCOVERY_REQUIRED",
+          "Finish Discovery before starting a placement-gated lesson",
+          409,
+        );
+      }
+    }
+
+    const occurrenceId = targetItem.occurrenceId ?? null;
+    if (occurrenceId && targetItem.sourceType !== "calm") {
+      await db
+        .update(s.webAdaptiveTaskOccurrences)
+        .set({
+          state: "in-progress",
+          startedAt: now,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(s.webAdaptiveTaskOccurrences.tenantId, auth.actor.tenantId),
+            eq(s.webAdaptiveTaskOccurrences.id, occurrenceId),
+            eq(s.webAdaptiveTaskOccurrences.learnerId, auth.actor.id),
+          ),
+        );
     }
 
     const inserted = await db
@@ -64,16 +128,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
         learnerId: auth.actor.id,
         itemId,
         eventType: "started",
-        payload: {},
+        payload: occurrenceId ? { occurrenceId } : {},
         clientOpId: body.clientOpId ?? null,
       })
       .onConflictDoNothing()
       .returning();
     const event = inserted[0];
-    if (!event) return (await replayPlanOperation(db, auth.actor, operation)) ?? fail("CONFLICT", "Could not record the command", 409);
+    if (!event) {
+      return (
+        (await replayPlanOperation(db, auth.actor, operation)) ??
+        fail("CONFLICT", "Could not record the command", 409)
+      );
+    }
     if (inserted.length > 0) {
-      // Hash-chained audit trail row for the ledger insert above; an
-      // idempotent replay writes nothing and therefore audits nothing.
       await appendAudit(db, {
         tenantId: auth.actor.tenantId,
         actorId: auth.actor.id,
@@ -81,7 +148,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
         action: "plan_item_started",
         resource: `plan/${plan.id}/item/${itemId}`,
         subjectId: auth.actor.id,
-        details: { eventId: event.id },
+        details: {
+          eventId: event.id,
+          ...(occurrenceId ? { occurrenceId } : {}),
+        },
       });
     }
     return ok({
@@ -90,6 +160,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
         kind: "plan.item.start",
         actor: "learner",
         at: event.createdAt.toISOString(),
+        ...(occurrenceId ? { occurrenceId } : {}),
       },
     });
   });

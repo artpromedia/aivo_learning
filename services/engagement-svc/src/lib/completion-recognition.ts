@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { avatarInventory, avatarItems, learnerKnowledgeCards, learnerRecognitionGrants, xpEvents } from "@aivo/db";
 import type { Database } from "@aivo/db";
 import type { RecognitionGrant } from "@aivo/tutor-surface-protocol";
@@ -29,18 +29,24 @@ export const RECOGNITION_CATALOG_V1 = {
   ],
 } as const;
 
-type RecognitionDb = Pick<Database, "select" | "insert">;
+type RecognitionDb = Pick<Database, "select" | "insert" | "update" | "delete">;
 type Scope = { tenantId: string; learnerId: string; completionId: string };
 const grantScope = (scope: Scope) => and(
-  eq(learnerRecognitionGrants.tenantId, scope.tenantId), eq(learnerRecognitionGrants.learnerId, scope.learnerId),
+  eq(learnerRecognitionGrants.tenantId, scope.tenantId),
+  eq(learnerRecognitionGrants.learnerId, scope.learnerId),
   eq(learnerRecognitionGrants.completionId, scope.completionId),
+  isNull(learnerRecognitionGrants.retractedAt),
 );
 
 export function completionEffortStars(eligible: boolean, independentCorrect: number, supportedSteps: number): number {
   return eligible ? 1 + Number(independentCorrect + supportedSteps >= 3) + Number(independentCorrect >= 1) : 0;
 }
 
-export async function readRecognitionGrant(db: RecognitionDb, scope: Scope, sessionId?: string): Promise<RecognitionGrant | null> {
+export async function readRecognitionGrant(
+  db: Pick<Database, "select">,
+  scope: Scope,
+  sessionId?: string,
+): Promise<RecognitionGrant | null> {
   const [row] = await db.select({ grant: learnerRecognitionGrants, xpAwarded: xpEvents.xpAmount })
     .from(learnerRecognitionGrants).leftJoin(xpEvents, eq(learnerRecognitionGrants.xpEventId, xpEvents.id))
     .where(and(grantScope(scope), sessionId ? eq(learnerRecognitionGrants.sessionId, sessionId) : undefined)).limit(1);
@@ -52,7 +58,11 @@ export async function readRecognitionGrant(db: RecognitionDb, scope: Scope, sess
   };
 }
 
-export async function unlockKnowledgeCards(db: RecognitionDb, scope: Scope, skillIds: readonly string[]): Promise<string[]> {
+export async function unlockKnowledgeCards(
+  db: Pick<Database, "insert">,
+  scope: Scope,
+  skillIds: readonly string[],
+): Promise<string[]> {
   const earned: string[] = [];
   for (const entry of RECOGNITION_CATALOG_V1.cards) {
     const skillId = entry.skillIds.find((id) => skillIds.includes(id));
@@ -70,10 +80,23 @@ export async function grantCompletionRecognition(db: RecognitionDb, event: Lesso
   if (!event.completionId) return null;
   const scope = { tenantId: event.tenantId, learnerId: event.learnerId, completionId: event.completionId };
   const effortStars = completionEffortStars(true, event.independentCorrect ?? 0, event.supportedSteps ?? 0);
-  const earnedCardIds = event.masteryStatus === "mastered" && (event.independentCorrect ?? 0) > 0
-    ? await unlockKnowledgeCards(db, scope, event.graphSkillIds ?? []) : [];
+  const newlyMastered =
+    (event.evidenceOutcome ? event.evidenceOutcome === "mastered" : event.masteryStatus === "mastered") &&
+    event.servedRole !== "bridge" &&
+    event.servedRole !== "unbound" &&
+    event.servedRole !== "open_topic" &&
+    (event.independentCorrect ?? 0) > 0;
+  const candidateCardSkills = event.targetSkillIds ?? event.graphSkillIds ?? [];
+  const earnedCardIds = newlyMastered ? await unlockKnowledgeCards(db, scope, candidateCardSkills) : [];
   const [previous] = await db.select({ stars: sql<number>`COALESCE(SUM(${learnerRecognitionGrants.effortStars}), 0)::int` })
-    .from(learnerRecognitionGrants).where(and(eq(learnerRecognitionGrants.tenantId, scope.tenantId), eq(learnerRecognitionGrants.learnerId, scope.learnerId)));
+    .from(learnerRecognitionGrants)
+    .where(
+      and(
+        eq(learnerRecognitionGrants.tenantId, scope.tenantId),
+        eq(learnerRecognitionGrants.learnerId, scope.learnerId),
+        isNull(learnerRecognitionGrants.retractedAt),
+      ),
+    );
   const cumulativeStars = Number(previous?.stars ?? 0) + effortStars;
   const avatarUnlockIds: string[] = [];
   for (const tier of RECOGNITION_CATALOG_V1.avatarTiers) {
@@ -87,8 +110,83 @@ export async function grantCompletionRecognition(db: RecognitionDb, event: Lesso
     if (owned.length) avatarUnlockIds.push(tier.unlockId);
   }
   await db.insert(learnerRecognitionGrants).values({
-    ...scope, sessionId: event.sessionId, catalogVersion: RECOGNITION_CATALOG_V1.version,
-    effortStars, xpEventId, earnedCardIds, avatarUnlockIds,
+    ...scope,
+    sessionId: event.sessionId,
+    catalogVersion: RECOGNITION_CATALOG_V1.version,
+    effortStars,
+    xpEventId,
+    earnedCardIds,
+    avatarUnlockIds,
+    evidenceOutcome: event.evidenceOutcome ?? null,
+    objectiveId: event.objectiveId ?? null,
+    policyVersion: event.policyVersion ?? null,
   });
   return readRecognitionGrant(db, scope, event.sessionId);
+}
+
+/**
+ * G3: Auditable recognition retraction for F1 evidence corrections.
+ * Stamps `retractedAt`, `retractedReason`, and `retractedByIncidentId` on
+ * affected grants without silently deleting committed historical rows.
+ */
+export async function retractRecognitionGrants(
+  db: RecognitionDb,
+  input: {
+    tenantId: string;
+    learnerId: string;
+    completionIds: readonly string[];
+    incidentId: string;
+    reason: string;
+    now?: Date;
+  },
+): Promise<{ retractedCount: number; alreadyRetractedCount: number }> {
+  if (input.completionIds.length === 0) return { retractedCount: 0, alreadyRetractedCount: 0 };
+  const now = input.now ?? new Date();
+  let retractedCount = 0;
+  let alreadyRetractedCount = 0;
+  for (const completionId of input.completionIds) {
+    const [existing] = await db
+      .select({ id: learnerRecognitionGrants.id, retractedAt: learnerRecognitionGrants.retractedAt })
+      .from(learnerRecognitionGrants)
+      .where(
+        and(
+          eq(learnerRecognitionGrants.tenantId, input.tenantId),
+          eq(learnerRecognitionGrants.learnerId, input.learnerId),
+          eq(learnerRecognitionGrants.completionId, completionId),
+        ),
+      )
+      .limit(1);
+    if (!existing) continue;
+    if (existing.retractedAt !== null) {
+      alreadyRetractedCount += 1;
+      continue;
+    }
+    await db
+      .update(learnerRecognitionGrants)
+      .set({
+        retractedAt: now,
+        retractionReason: `${input.incidentId}: ${input.reason}`.slice(0, 500),
+      })
+      .where(eq(learnerRecognitionGrants.id, existing.id));
+    await db
+      .delete(learnerKnowledgeCards)
+      .where(
+        and(
+          eq(learnerKnowledgeCards.tenantId, input.tenantId),
+          eq(learnerKnowledgeCards.learnerId, input.learnerId),
+          eq(learnerKnowledgeCards.completionId, completionId),
+        ),
+      );
+    await db
+      .delete(avatarInventory)
+      .where(
+        and(
+          eq(avatarInventory.learnerId, input.learnerId),
+          eq(avatarInventory.acquisitionSource, "recognition_tier"),
+          eq(avatarInventory.acquisitionCompletionId, completionId),
+        ),
+      );
+    retractedCount += 1;
+  }
+  return { retractedCount, alreadyRetractedCount };
 }

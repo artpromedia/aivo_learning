@@ -29,8 +29,11 @@ export type {
   ScratchPadRecognitionResult,
   ScratchPadAutosavePayload,
   ScratchPadCanvasSnapshot,
+  ScratchPadScoringConstruct,
+  ScratchPadRecourseMode,
+  ScratchPadAttemptReceipt,
 } from "./types.js";
-export { ALL_TUTOR_KEYS } from "./types.js";
+export { ALL_TUTOR_KEYS, SCRATCH_PAD_RECOURSE_OPTIONS } from "./types.js";
 
 export {
   SCRATCH_PAD_MODES,
@@ -62,6 +65,10 @@ export {
   simplifyPoints,
   computeStrokeStats,
   describeSnapshot,
+  normalizeStrokePoint,
+  normalizeStroke,
+  normalizeStrokes,
+  effectiveInkStrokes,
 } from "./stroke-model.js";
 export type { StrokeValidationIssue, StrokeStats } from "./stroke-model.js";
 
@@ -117,6 +124,7 @@ export {
   buildAutosavePayload,
   autosaveIdempotencyKey,
   estimatePayloadBytes,
+  canonicalAutosaveDelta,
   applyAutosavePayload,
 } from "./autosave.js";
 export type { AutosaveCursor, BuildAutosaveResult } from "./autosave.js";

@@ -306,3 +306,182 @@ test("a resumed studio is still a valid, owned segment after storage, for every 
     assert.equal(owner!.tutor, tutor);
   }
 });
+
+test("mid-task flag rollback and outstanding-receipt rollback preserve in-flight sessions, settle bound Today occurrences, and keep committed records readable", { skip: SKIP }, async () => {
+  const { correctAnswerFor } = await import("@aivo/lesson-shell");
+  const { adaptiveEventOutbox, learnerPlanTaskOccurrences } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+
+  const fam = await seedFamily("3");
+  const [occ] = await db
+    .insert(learnerPlanTaskOccurrences)
+    .values({
+      tenantId: fam.tenantId,
+      learnerId: fam.learnerId,
+      planId: `plan-rollback-${Date.now()}`,
+      civilDay: "2026-11-18",
+      slotKey: "slot-rollback-1",
+      category: "required",
+      targetKind: "lesson",
+      tutorSlug: "spark",
+      objectiveId: "3-LS1-1",
+      evidenceMode: "scored",
+      state: "ready",
+    })
+    .returning();
+
+  const savedEnv = {
+    AIVO_FEATURE_TEACHING_PROGRAMS: process.env.AIVO_FEATURE_TEACHING_PROGRAMS,
+    AIVO_FEATURE_LEARNER_STAGE_V1: process.env.AIVO_FEATURE_LEARNER_STAGE_V1,
+    AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES,
+    AIVO_FEATURE_STUDIO_PRACTICE_LESSONS: process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS,
+    AIVO_KILL_TEACHING_PROGRAMS: process.env.AIVO_KILL_TEACHING_PROGRAMS,
+    AIVO_KILL_LEARNER_STAGE_V1: process.env.AIVO_KILL_LEARNER_STAGE_V1,
+    AIVO_KILL_OFFLINE_LEARNING_PACKAGES: process.env.AIVO_KILL_OFFLINE_LEARNING_PACKAGES,
+  };
+
+  try {
+    // 1. Start task while cohort flags are enabled.
+    process.env.AIVO_FEATURE_TEACHING_PROGRAMS = "true";
+    process.env.AIVO_FEATURE_LEARNER_STAGE_V1 = "true";
+    process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES = "true";
+    process.env.AIVO_FEATURE_STUDIO_PRACTICE_LESSONS = "true";
+
+    const prep = await prepare(fam, "spark", { taskOccurrenceId: occ.id, startFresh: true });
+    assert.equal(prep.body.status, "ready", JSON.stringify(prep.body).slice(0, 300));
+    const sessionId = prep.body.sessionId as string;
+
+    // Answer the first two steps in order so the session is genuinely mid-task before rollback.
+    for (let k = 0; k < 2; k += 1) {
+      const shell = ((await sessionRow(sessionId)).sessionData as any).lessonShell;
+      const cur = shell.lesson.steps[shell.state.stepIndex];
+      if (!cur || shell.state.completedAt) break;
+      const ans = await app.inject({
+        method: "POST",
+        url: `/api/learning/lesson-shell/${sessionId}/answer`,
+        headers: { authorization: `Bearer ${fam.parentToken}` },
+        payload: {
+          stepId: cur.id,
+          response: correctAnswerFor(cur),
+          hintsUsed: 0,
+          inputMode: "tap",
+          clientEventId: `rb-pre-${k}-${Date.now()}`,
+        },
+      });
+      assert.equal(ans.statusCode, 200, ans.body);
+    }
+
+    // 2. Engage incident kill-switches and baseline rollback MID-TASK!
+    process.env.AIVO_FEATURE_TEACHING_PROGRAMS = "false";
+    process.env.AIVO_FEATURE_LEARNER_STAGE_V1 = "false";
+    process.env.AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES = "false";
+    process.env.AIVO_KILL_TEACHING_PROGRAMS = "1";
+    process.env.AIVO_KILL_LEARNER_STAGE_V1 = "1";
+    process.env.AIVO_KILL_OFFLINE_LEARNING_PACKAGES = "1";
+
+    // Resume mid-task after rollback: session resumes cleanly with no data loss or leaked keys.
+    const resumed = await prepare(fam, "spark", { resumeSessionId: sessionId });
+    assert.equal(resumed.body.status, "ready", JSON.stringify(resumed.body).slice(0, 300));
+    assert.equal(resumed.body.sessionId, sessionId);
+    assert.doesNotMatch(JSON.stringify(resumed.body), /"correct":\s*true/);
+
+    // Complete remaining steps in order under rolled-back flags.
+    for (let guard = 0; guard < 60; guard += 1) {
+      const shell = ((await sessionRow(sessionId)).sessionData as any).lessonShell;
+      const cur = shell.lesson.steps[shell.state.stepIndex];
+      if (!cur || shell.state.completedAt) break;
+      const ans = await app.inject({
+        method: "POST",
+        url: `/api/learning/lesson-shell/${sessionId}/answer`,
+        headers: { authorization: `Bearer ${fam.parentToken}` },
+        payload: {
+          stepId: cur.id,
+          response: correctAnswerFor(cur),
+          hintsUsed: 0,
+          inputMode: "tap",
+          clientEventId: `rb-post-${guard}-${Date.now()}`,
+        },
+      });
+      assert.equal(ans.statusCode, 200, ans.body);
+      if (ans.json().completed) break;
+    }
+
+    const {
+      LearnerRecognitionProjectionSchema,
+      LearnerRecognitionProjectionV2Schema,
+    } = await import("@aivo/tutor-surface-protocol");
+
+    const done = await app.inject({
+      method: "POST",
+      url: `/api/learning/lesson-shell/${sessionId}/complete`,
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+      payload: { taskOccurrenceId: occ.id },
+    });
+    assert.equal(done.statusCode, 200, done.body);
+    const doneBody = done.json();
+    // Old-client V1 fields and new V2 recognition fields coexist cleanly.
+    LearnerRecognitionProjectionSchema.parse(doneBody.learnerRecognition);
+    const v2Done = LearnerRecognitionProjectionV2Schema.parse(doneBody.learnerRecognitionV2);
+    assert.equal(v2Done.schemaVersion, 2);
+
+    // Bound Today occurrence settled atomically despite mid-task rollback.
+    const [settledOcc] = await db
+      .select()
+      .from(learnerPlanTaskOccurrences)
+      .where(eq(learnerPlanTaskOccurrences.id, occ.id));
+    assert.equal(settledOcc.state, "completed");
+    assert.equal(settledOcc.launchedSessionId, sessionId);
+    assert.ok(settledOcc.completionId);
+
+    // 3. Outstanding outbox receipts remain readable and honest while downstream fetch is unavailable.
+    const outboxRows = await db
+      .select()
+      .from(adaptiveEventOutbox)
+      .where(eq(adaptiveEventOutbox.aggregateId, sessionId));
+    assert.ok(outboxRows.length > 0, "academic outbox rows persisted");
+
+    const recV1Res = await app.inject({
+      method: "GET",
+      url: `/api/learning/lesson-shell/${sessionId}/recognition`,
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+    });
+    assert.equal(recV1Res.statusCode, 200, recV1Res.body);
+    LearnerRecognitionProjectionSchema.parse(recV1Res.json());
+
+    const recV2Res = await app.inject({
+      method: "GET",
+      url: `/api/learning/lesson-shell/${sessionId}/recognition?schemaVersion=2`,
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+    });
+    assert.equal(recV2Res.statusCode, 200, recV2Res.body);
+    assert.deepEqual(recV2Res.json(), v2Done);
+
+    const receiptRes = await app.inject({
+      method: "GET",
+      url: `/api/learning/lesson-shell/${sessionId}/completion-receipt`,
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+    });
+    assert.equal(receiptRes.statusCode, 200, receiptRes.body);
+    assert.equal(receiptRes.json().sessionId, sessionId);
+    assert.equal(receiptRes.json().delivery.state, "pending");
+
+    // Committed session read endpoints remain readable without leaking keys.
+    const sessionRead = await app.inject({
+      method: "GET",
+      url: `/api/learning/sessions/${sessionId}`,
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+    });
+    assert.equal(sessionRead.statusCode, 200, sessionRead.body);
+    assert.doesNotMatch(sessionRead.body, /"correct":\s*true/);
+
+    // Subsequent new prepare under authored_only + studioPracticeLessons=true continues serving cleanly.
+    const grade3NoAuthored = await seedFamily("3");
+    const practiceServed = await prepare(grade3NoAuthored, "muse", { startFresh: true });
+    assert.equal(practiceServed.body.status, "ready", JSON.stringify(practiceServed.body).slice(0, 300));
+  } finally {
+    for (const [k, v] of Object.entries(savedEnv)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+});

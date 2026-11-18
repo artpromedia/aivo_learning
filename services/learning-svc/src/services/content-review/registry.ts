@@ -29,6 +29,10 @@ import {
   type ScoredLessonDefinition,
 } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
+import { SCIENCE_CELLS_BUNDLE } from "../concepts/science-cells-bundle.js";
+import { SCIENCE_ECOSYSTEMS_BUNDLE } from "../concepts/science-ecosystems-bundle.js";
+import type { ConceptContentBundle } from "../concepts/types.js";
+import { OBJECTIVE_TEACHING_PACKS, type ObjectiveTeachingPack } from "../objective-teaching-packs.js";
 import { noBridgeItem, relationItems } from "./cross-domain-items.js";
 
 export const CONTENT_REVIEW_KINDS = [
@@ -64,6 +68,9 @@ export const CONTENT_REVIEW_KINDS = [
   // either lesson and none may be written by anything but a qualified
   // reviewer's own decision.
   "scored_lesson_forms",
+  // Concept instruction bundles & objective teaching packs (migration 0421).
+  "concept_bundle",
+  "objective_teaching_pack",
 ] as const;
 export type ContentReviewKind = (typeof CONTENT_REVIEW_KINDS)[number];
 
@@ -406,10 +413,74 @@ export function listReviewableItems(): ReviewableItem[] {
       }),
     );
   }
-  // Scored lessons: one item per authored definition. Listed from the
-  // authored set (not the gated registry) so a definition the completeness
+  // Scored lessons: one item per authored definition (items 36-37). Listed from
+  // the authored set (not the gated registry) so a definition the completeness
   // gate refused is still visible to reviewers and operators as draft.
   for (const def of SCORED_LESSON_DEFINITIONS) items.push(scoredLessonReviewItem(def));
+
+  const conceptBundles: readonly ConceptContentBundle[] = [SCIENCE_CELLS_BUNDLE, SCIENCE_ECOSYSTEMS_BUNDLE];
+  for (const b of conceptBundles) {
+    items.push(
+      item({
+        kind: "concept_bundle",
+        key: b.bundleId,
+        version: Number(b.version) || 1,
+        title: `Concept bundle: ${b.template.lesson.title} (${b.conceptId})`,
+        intendedUse: `Served when a learner or authorized adult launches concept ${b.conceptId}. Includes the target lesson (${b.template.id}), optional prerequisite bridge lessons, fresh post-help checks, and delayed review forms.`,
+        usedBy: "POST /api/learning/lesson-shell/prepare & POST /api/learning/learners/:learnerId/entry-check",
+        content: {
+          bundleId: b.bundleId,
+          version: b.version,
+          conceptId: b.conceptId,
+          subjectKey: b.subjectKey,
+          targetSkillId: b.targetSkillId,
+          template: b.template,
+          prerequisiteTemplates: b.prerequisiteTemplates ?? {},
+          freshChecks: b.freshChecks,
+          delayedReviewForms: b.delayedReviewForms ?? [],
+          essentialDistinctions: b.essentialDistinctions,
+        },
+        requiredGroups: [SUBJECT_TEACHER(SUBJECT_NAMES[b.subjectKey] ?? b.subjectKey), ACCESS_SPECIALIST],
+        checklist: [
+          "The target lesson and prerequisite bridge lessons are scientifically/academically accurate and age-respectful for the intended grade band.",
+          "Every check item has one unambiguous correct answer and never leaks the answer key in teaching chunks.",
+          "Prerequisite checks assess only the prerequisite skill and never claim target-grade credit.",
+          "Wording and diagrams work across read-aloud, high-contrast, reduced-choices, and alternative input modes.",
+        ],
+      }),
+    );
+  }
+  for (const p of OBJECTIVE_TEACHING_PACKS) {
+    items.push({
+      kind: "objective_teaching_pack",
+      key: p.packId,
+      version: p.version,
+      title: `Objective pack: ${p.template.lesson.title} (${p.skillId})`,
+      intendedUse: `Equips target objective ${p.skillId} (${p.tutorSlug}, grade ${p.gradeBand}) with worked example, guided activity, independent check, misconception reteach, fresh post-help form, and equivalent delayed-review form.`,
+      usedBy: "POST /api/learning/lesson-shell/prepare & POST /api/learning/lesson-shell/:sessionId/answer",
+      content: {
+        packId: p.packId,
+        version: p.version,
+        skillId: p.skillId,
+        standardCode: p.standardCode,
+        subjectKey: p.subjectKey,
+        tutorSlug: p.tutorSlug,
+        gradeBand: p.gradeBand,
+        expectedStudioKind: p.expectedStudioKind,
+        template: p.template,
+        freshChecks: p.freshChecks,
+        delayedReviewForms: p.delayedReviewForms,
+      },
+      digest: p.digest,
+      requiredGroups: [SUBJECT_TEACHER(SUBJECT_NAMES[p.subjectKey] ?? p.subjectKey), ACCESS_SPECIALIST],
+      checklist: [
+        "Worked example, guided activity, independent item, fresh post-help form, and delayed-review form all assess the exact objective named.",
+        "Each form is distinct (no cloned answer keys across independent, post-help, and delayed review).",
+        "Accommodations preserve the construct measured (e.g. decoding/self-correction vs quantitative reasoning).",
+        "No deficit, diagnosis, or babyish phrasing appears anywhere.",
+      ],
+    });
+  }
   return items;
 }
 

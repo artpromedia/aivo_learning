@@ -32,6 +32,11 @@ export const webLessonShellSessions = pgTable(
     mode: text("mode").notNull().default("lesson"),
     // in_progress | completed | abandoned
     status: text("status").notNull().default("in_progress"),
+    taskOccurrenceId: text("task_occurrence_id"),
+    objectiveId: text("objective_id"),
+    assignmentId: text("assignment_id"),
+    assignmentVersion: integer("assignment_version"),
+    completionId: text("completion_id"),
     sessionData: jsonb("session_data").notNull().default({}),
     /** Server-authoritative active seconds (from LessonShellState.activeMs) — the Free weekly ledger. */
     activeSeconds: integer("active_seconds").notNull().default(0),
@@ -40,7 +45,10 @@ export const webLessonShellSessions = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("web_lesson_shell_session_learner_idx").on(t.tenantId, t.learnerId, t.tutorSlug, t.status)],
+  (t) => [
+    index("web_lesson_shell_session_learner_idx").on(t.tenantId, t.learnerId, t.tutorSlug, t.status),
+    index("web_lesson_shell_session_occ_idx").on(t.tenantId, t.learnerId, t.taskOccurrenceId),
+  ],
 );
 
 export const webLessonShellEvents = pgTable(

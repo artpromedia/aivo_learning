@@ -527,8 +527,11 @@ async function runReconcile(db: any, job: JobRow, _deps: JobDeps): Promise<PassR
       // Owner-side supersede of stale findings / recommendations / tasks:
       // announced through the transactional outbox (same tx), applied by
       // recommendation-svc — never written here.
-      const retracted: Array<{ evidenceRef: string }> = await tx
-        .select({ evidenceRef: evidenceAdjudications.evidenceRef })
+      const retracted: Array<{ evidenceRef: string; adjudication: string }> = await tx
+        .select({
+          evidenceRef: evidenceAdjudications.evidenceRef,
+          adjudication: evidenceAdjudications.adjudication,
+        })
         .from(evidenceAdjudications)
         .where(and(eq(evidenceAdjudications.incidentId, job.incidentId), eq(evidenceAdjudications.learnerId, learnerId), eq(evidenceAdjudications.evidenceKind, "mastery_observation")));
       const tenantId = skillReceipts[0]?.tenantId ?? incident.tenantId ?? null;
@@ -562,6 +565,54 @@ async function runReconcile(db: any, job: JobRow, _deps: JobDeps): Promise<PassR
         outcome: "superseded",
         detail: { announced: enqueued.enqueued, outboxId: enqueued.id ?? null, note: "owner (recommendation-svc) supersedes findings/recommendations/tasks citing retracted evidence" },
       });
+
+      // G3: Reconcile previously issued recognition claims via engagement-svc
+      // outbox when mastery observations for a session are retracted or negatively corrected.
+      const affectedSessionIds = new Set<string>();
+      for (const r of retracted) {
+        if (r.adjudication !== "retract" && r.adjudication !== "correct") continue;
+        const candidateSessionId = r.evidenceRef.split(":")[0] ?? "";
+        if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidateSessionId)) {
+          affectedSessionIds.add(candidateSessionId);
+        }
+      }
+      if (tenantId && affectedSessionIds.size > 0) {
+        const { deriveCompletionId } = await import("@aivo/tutor-surface-protocol");
+        const completionIds = [...affectedSessionIds].map((sid) => deriveCompletionId(tenantId, learnerId, sid));
+        const retractEnqueued = await enqueueAdaptiveEvent(tx, {
+          tenantId,
+          learnerId,
+          eventType: "learning.recognition_retracted",
+          aggregateType: "learning_correction_incident",
+          aggregateId: incident.id,
+          payload: {
+            incidentId: incident.id,
+            incidentKey: incident.incidentKey,
+            tenantId,
+            learnerId,
+            completionIds,
+            reason: `Evidence correction incident ${incident.incidentKey}`,
+          },
+          sourceService: SERVICE_NAME,
+          audience: "engagement-svc",
+          targetPath: "/api/engagement/internal/recognition/retract",
+          correlationId: incident.id,
+          idempotencyKey: `recognition-retracted:${incident.incidentKey}:${learnerId}`,
+        });
+        await receipt(tx, job, {
+          recordKind: "recognition_grant",
+          recordId: `outbox:recognition:${learnerId}`,
+          tenantId,
+          learnerId,
+          outcome: "retracted",
+          detail: {
+            announced: retractEnqueued.enqueued,
+            outboxId: retractEnqueued.id ?? null,
+            completionIds,
+          },
+        });
+      }
+
       totals.superseded += 1;
       totals.processed += 1;
       await tx

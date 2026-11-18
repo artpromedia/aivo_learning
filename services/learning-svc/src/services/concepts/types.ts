@@ -47,7 +47,7 @@ export interface DiagramLabel {
  */
 export interface DiagramSpec {
   id: string;
-  kind: "plant_cell_model" | "animal_cell_model" | "plant_animal_comparison";
+  kind: "plant_cell_model" | "animal_cell_model" | "plant_animal_comparison" | "ecosystem_matter_energy_flow";
   title: string;
   /** Always shown: diagrams are representative models, not photographs. */
   modelDisclaimer: string;
@@ -106,11 +106,17 @@ export interface ConceptContentBundle {
   /** Extra prerequisite edges onto existing graph nodes (node id → prereq ids). */
   overlayEdges: Record<string, string[]>;
   template: LessonTemplate;
+  /** Optional dedicated prerequisite bridge lesson templates keyed by prerequisite skillId. */
+  prerequisiteTemplates?: Record<string, LessonTemplate>;
+  /** Optional fresh checks keyed by prerequisite skillId for prerequisite bridge lessons. */
+  prerequisiteFreshChecks?: Record<string, Step[]>;
   representations: Record<string, StepRepresentations>;
   /** Reviewed prerequisite teaching, keyed by overlay/graph node id. */
   prerequisiteTeaching: PrerequisiteTeaching[];
   /** Spare never-served independent items for the target (fresh checks after exposure). */
   freshChecks: Step[];
+  /** Equivalent delayed-review forms for retention checks across time. */
+  delayedReviewForms?: Step[];
   misconceptions: ConceptMisconception[];
   /** term → plain-language definition. */
   glossary: Record<string, string>;

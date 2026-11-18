@@ -9,27 +9,33 @@
  * scratch_pad_review_events and audited.
  */
 import { and, desc, eq } from "drizzle-orm";
-import { randomUUID } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import {
   SCRATCH_PAD_MODES,
+  SCRATCH_PAD_RECOURSE_OPTIONS,
   SCRATCH_PAD_TEMPLATES,
   applyAutosavePayload,
   buildRecognitionResult,
+  canonicalAutosaveDelta,
   computeStrokeStats,
   decideRecognitionOutcome,
   describeSnapshot,
   gradeBandToAgeTier,
+  normalizeStrokes,
   recognizeSnapshotLocal,
   renderPreviewSvg,
   resolveAdaptation,
   sanitizeAnalyticsPayload,
   validateStrokes,
+  type ScratchPadAttemptReceipt,
   type ScratchPadAutosavePayload,
   type ScratchPadCanvasSnapshot,
   type ScratchPadLearnerProfile,
   type ScratchPadMode,
   type ScratchPadRecognitionPolicy,
   type ScratchPadRecognitionType,
+  type ScratchPadRecourseMode,
+  type ScratchPadScoringConstruct,
   type ScratchPadTemplate,
 } from "@aivo/scratch-pad";
 import type { Db } from "../../db/client";
@@ -221,16 +227,39 @@ export async function getScratchPadSession(db: Db, actor: Actor, sessionId: stri
     session,
     pages,
     feedback,
-    recognition: recognition.map((r) => ({
-      id: r.id,
-      recognitionType: r.recognitionType,
-      confidence: r.confidence,
-      confidenceBand: r.confidenceBand,
-      requiresHumanReview: r.requiresHumanReview,
-      learnerConfirmed: r.learnerConfirmed,
-      adultConfirmed: r.adultConfirmed,
-      createdAt: r.createdAt,
-    })),
+    recognition: recognition.map((r) => {
+      const rj =
+        r.resultJson && typeof r.resultJson === "object" && !Array.isArray(r.resultJson)
+          ? (r.resultJson as Record<string, unknown>)
+          : {};
+      const interpretedValue =
+        typeof rj.text === "string"
+          ? rj.text
+          : typeof rj.expression === "string"
+            ? rj.expression
+            : typeof rj.interpretedValue === "string"
+              ? rj.interpretedValue
+              : null;
+      return {
+        id: r.id,
+        recognitionType: r.recognitionType,
+        confidence: r.confidence,
+        confidenceBand: r.confidenceBand,
+        requiresHumanReview: r.requiresHumanReview,
+        learnerConfirmed: r.learnerConfirmed,
+        adultConfirmed: r.adultConfirmed,
+        artifactRevision: r.artifactRevision,
+        resolutionMode: r.resolutionMode ?? null,
+        scoringConstruct: r.scoringConstruct ?? null,
+        interpretedValue,
+        selectedAnswer: typeof rj.selectedAnswer === "string" ? rj.selectedAnswer : interpretedValue,
+        correctionProvenance:
+          rj.correctionProvenance && typeof rj.correctionProvenance === "object"
+            ? rj.correctionProvenance
+            : null,
+        createdAt: r.createdAt,
+      };
+    }),
   };
 }
 
@@ -248,7 +277,7 @@ export async function patchScratchPadSession(
     const allowed: Record<string, string[]> = {
       active: ["abandoned", "draft"],
       draft: ["active", "abandoned"],
-      submitted: ["reviewed"],
+      submitted: ["reviewed", "active"],
       abandoned: ["active"],
       reviewed: [],
     };
@@ -296,89 +325,103 @@ export async function autosaveScratchPad(
   if (!Number.isInteger(payload.seq) || payload.seq < 1) {
     return { error: "invalid_seq", status: 400 as const };
   }
-  const strokes = Array.isArray(payload.strokes) ? payload.strokes : [];
+  const strokes = normalizeStrokes(Array.isArray(payload.strokes) ? payload.strokes : []);
   const strokeIssues = validateStrokes(strokes);
   if (strokeIssues.length > 0) {
     return { error: "invalid_strokes", status: 422 as const, issues: strokeIssues.slice(0, 5) };
   }
 
-  const [page] = await db
-    .select()
-    .from(s.scratchPadPages)
-    .where(eq(s.scratchPadPages.id, payload.pageId))
-    .limit(1);
-  if (!page || page.sessionId !== sessionId) {
-    return { error: "page_not_found", status: 404 as const };
-  }
+  const normalizedPayload: ScratchPadAutosavePayload = {
+    ...payload,
+    strokes,
+    objects: Array.isArray(payload.objects) ? payload.objects.slice(0, 500) : [],
+    removedStrokeIds: Array.isArray(payload.removedStrokeIds)
+      ? payload.removedStrokeIds.slice(0, 2000)
+      : [],
+    removedObjectIds: Array.isArray(payload.removedObjectIds)
+      ? payload.removedObjectIds.slice(0, 500)
+      : [],
+  };
+  const payloadDigest = createHash("sha256")
+    .update(canonicalAutosaveDelta(normalizedPayload))
+    .digest("hex");
 
-  // Idempotency: (session, page, seq) ledger row is unique.
-  const [existing] = await db
-    .select({ id: s.scratchPadStrokes.id })
-    .from(s.scratchPadStrokes)
-    .where(
-      and(
-        eq(s.scratchPadStrokes.sessionId, sessionId),
-        eq(s.scratchPadStrokes.pageId, payload.pageId),
-        eq(s.scratchPadStrokes.seq, payload.seq),
-      ),
-    )
-    .limit(1);
-  if (existing) {
-    const currentStrokes = (page.strokesJson as unknown[]) ?? [];
-    const currentObjects = (page.objectsJson as unknown[]) ?? [];
+  return db.transaction(async (tx) => {
+    const [page] = await tx
+      .select()
+      .from(s.scratchPadPages)
+      .where(eq(s.scratchPadPages.id, payload.pageId))
+      .limit(1);
+    if (!page || page.sessionId !== sessionId) {
+      return { error: "page_not_found", status: 404 as const };
+    }
+
+    // Idempotency & conflict check: (session, page, seq) ledger row is unique.
+    const [existing] = await tx
+      .select({
+        id: s.scratchPadStrokes.id,
+        payloadDigest: s.scratchPadStrokes.payloadDigest,
+      })
+      .from(s.scratchPadStrokes)
+      .where(
+        and(
+          eq(s.scratchPadStrokes.sessionId, sessionId),
+          eq(s.scratchPadStrokes.pageId, payload.pageId),
+          eq(s.scratchPadStrokes.seq, payload.seq),
+        ),
+      )
+      .limit(1);
+    if (existing) {
+      if (existing.payloadDigest && existing.payloadDigest !== payloadDigest) {
+        return { error: "autosave_seq_conflict", status: 409 as const };
+      }
+      const currentStrokes = (page.strokesJson as unknown[]) ?? [];
+      const currentObjects = (page.objectsJson as unknown[]) ?? [];
+      return {
+        applied: false,
+        duplicate: true,
+        lastSeq: session.lastSeq,
+        strokeCount: currentStrokes.length,
+        objectCount: currentObjects.length,
+        savedAt: new Date().toISOString(),
+      };
+    }
+
+    const merged = applyAutosavePayload(
+      {
+        strokes: (page.strokesJson as never[]) ?? [],
+        objects: (page.objectsJson as never[]) ?? [],
+      },
+      normalizedPayload,
+    );
+    await tx
+      .update(s.scratchPadPages)
+      .set({ strokesJson: merged.strokes, objectsJson: merged.objects, updatedAt: new Date() })
+      .where(eq(s.scratchPadPages.id, payload.pageId));
+    await tx.insert(s.scratchPadStrokes).values({
+      sessionId,
+      pageId: payload.pageId,
+      tenantId: session.tenantId,
+      seq: payload.seq,
+      payloadJson: normalizedPayload as unknown as Record<string, unknown>,
+      payloadDigest,
+      strokeCount: strokes.length,
+    });
+    const lastSeq = Math.max(session.lastSeq, payload.seq);
+    await tx
+      .update(s.scratchPadSessions)
+      .set({ lastSeq, updatedAt: new Date() })
+      .where(eq(s.scratchPadSessions.id, sessionId));
+
     return {
-      applied: false,
-      duplicate: true,
-      lastSeq: session.lastSeq,
-      strokeCount: currentStrokes.length,
-      objectCount: currentObjects.length,
+      applied: true,
+      duplicate: false,
+      lastSeq,
+      strokeCount: merged.strokes.length,
+      objectCount: merged.objects.length,
       savedAt: new Date().toISOString(),
     };
-  }
-
-  const merged = applyAutosavePayload(
-    {
-      strokes: (page.strokesJson as never[]) ?? [],
-      objects: (page.objectsJson as never[]) ?? [],
-    },
-    {
-      ...payload,
-      strokes,
-      objects: Array.isArray(payload.objects) ? payload.objects.slice(0, 500) : [],
-      removedStrokeIds: Array.isArray(payload.removedStrokeIds)
-        ? payload.removedStrokeIds.slice(0, 2000)
-        : [],
-      removedObjectIds: Array.isArray(payload.removedObjectIds)
-        ? payload.removedObjectIds.slice(0, 500)
-        : [],
-    },
-  );
-  await db
-    .update(s.scratchPadPages)
-    .set({ strokesJson: merged.strokes, objectsJson: merged.objects, updatedAt: new Date() })
-    .where(eq(s.scratchPadPages.id, payload.pageId));
-  await db.insert(s.scratchPadStrokes).values({
-    sessionId,
-    pageId: payload.pageId,
-    tenantId: session.tenantId,
-    seq: payload.seq,
-    payloadJson: payload as unknown as Record<string, unknown>,
-    strokeCount: strokes.length,
   });
-  const lastSeq = Math.max(session.lastSeq, payload.seq);
-  await db
-    .update(s.scratchPadSessions)
-    .set({ lastSeq, updatedAt: new Date() })
-    .where(eq(s.scratchPadSessions.id, sessionId));
-
-  return {
-    applied: true,
-    duplicate: false,
-    lastSeq,
-    strokeCount: merged.strokes.length,
-    objectCount: merged.objects.length,
-    savedAt: new Date().toISOString(),
-  };
 }
 
 async function mergedSnapshot(db: Db, sessionId: string): Promise<ScratchPadCanvasSnapshot> {
@@ -393,12 +436,69 @@ async function mergedSnapshot(db: Db, sessionId: string): Promise<ScratchPadCanv
   };
 }
 
+async function latestArtifactForSession(db: Db, sessionId: string) {
+  const [artifact] = await db
+    .select()
+    .from(s.scratchPadArtifacts)
+    .where(eq(s.scratchPadArtifacts.sessionId, sessionId))
+    .orderBy(desc(s.scratchPadArtifacts.artifactRevision), desc(s.scratchPadArtifacts.createdAt))
+    .limit(1);
+  return artifact ?? null;
+}
+
+function inferScoringConstructForMode(mode: string): ScratchPadScoringConstruct {
+  if (mode === "letter_writing" || mode === "number_writing") {
+    return "handwriting_strokes_required";
+  }
+  return "academic_equivalent";
+}
+
+function signWebScratchPadReceipt(input: {
+  sessionId: string;
+  artifactId: string | null;
+  artifactRevision: number;
+  recognitionId: string;
+  operationId: string;
+  authorizedLearnerId: string;
+  lessonSessionId: string | null;
+  lessonStepId: string | null;
+  scoringConstruct: ScratchPadScoringConstruct;
+  resolutionMode: ScratchPadRecourseMode;
+  selectedAnswer: string | null;
+  issuedAt: string;
+}): ScratchPadAttemptReceipt {
+  const secret =
+    process.env.SCRATCH_PAD_RECEIPT_SECRET ??
+    process.env.INTERNAL_API_SECRET ??
+    "aivo-scratch-pad-receipt-dev-secret";
+  const canonical = JSON.stringify([
+    input.sessionId,
+    input.artifactId ?? "",
+    input.artifactRevision,
+    input.recognitionId,
+    input.operationId,
+    input.authorizedLearnerId,
+    input.lessonSessionId ?? "",
+    input.lessonStepId ?? "",
+    input.scoringConstruct,
+    input.resolutionMode,
+    input.selectedAnswer ?? "",
+  ]);
+  const receiptDigest = createHmac("sha256", secret).update(canonical).digest("hex");
+  return {
+    ...input,
+    scratchPadSessionId: input.sessionId,
+    receiptDigest,
+  };
+}
+
 async function runRecognition(
   db: Db,
   session: s.ScratchPadSessionRow,
   snapshot: ScratchPadCanvasSnapshot,
   recognitionType: ScratchPadRecognitionType,
   expected?: string | string[],
+  artifact?: { id: string; artifactRevision: number } | null,
 ) {
   const policy = session.recognitionPolicy as ScratchPadRecognitionPolicy;
   const output = recognizeSnapshotLocal({ recognitionType, snapshot, expected });
@@ -410,13 +510,20 @@ async function runRecognition(
     policy,
   });
   const decision = decideRecognitionOutcome(policy, output.confidence);
+  const sanitizedResult = { ...output.result };
+  delete sanitizedResult.expected;
   const [row] = await db
     .insert(s.scratchPadRecognitionResults)
     .values({
       sessionId: session.id,
       tenantId: session.tenantId,
+      artifactId: artifact?.id ?? null,
+      artifactRevision: artifact?.artifactRevision ?? 1,
+      lessonSessionId: session.lessonId || null,
+      lessonStepId: session.beatId || null,
+      scoringConstruct: inferScoringConstructForMode(session.mode),
       recognitionType,
-      resultJson: output.result,
+      resultJson: sanitizedResult,
       confidence: result.confidence,
       confidenceBand: result.band,
       modelVersion: output.modelVersion,
@@ -432,14 +539,14 @@ export async function submitScratchPad(db: Db, actor: Actor, sessionId: string) 
   if (!session) return { notFound: true as const };
   if (!(await canParticipate(db, actor, session.learnerId))) return null;
 
+  const priorArtifact = await latestArtifactForSession(db, sessionId);
   if (session.status === "submitted" || session.status === "reviewed") {
-    const [artifact] = await db
-      .select({ id: s.scratchPadArtifacts.id })
-      .from(s.scratchPadArtifacts)
-      .where(eq(s.scratchPadArtifacts.sessionId, sessionId))
-      .orderBy(desc(s.scratchPadArtifacts.createdAt))
-      .limit(1);
-    return { submitted: true, duplicate: true, artifactId: artifact?.id ?? null };
+    return {
+      submitted: true,
+      duplicate: true,
+      artifactId: priorArtifact?.id ?? null,
+      artifactRevision: priorArtifact?.artifactRevision ?? 1,
+    };
   }
 
   const pages = await db
@@ -460,14 +567,17 @@ export async function submitScratchPad(db: Db, actor: Actor, sessionId: string) 
     guideSpacing: templateDef?.guideSpacing,
   });
 
+  const nextRevision = (priorArtifact?.artifactRevision ?? 0) + 1;
   const [artifact] = await db
     .insert(s.scratchPadArtifacts)
     .values({
       sessionId,
       tenantId: session.tenantId,
+      artifactRevision: nextRevision,
       vectorJson: {
         version: 1,
         sessionId,
+        artifactRevision: nextRevision,
         mode: session.mode,
         template: session.template,
         pages: pages.map((p) => ({ pageIndex: p.pageIndex, strokes: p.strokesJson, objects: p.objectsJson })),
@@ -495,12 +605,17 @@ export async function submitScratchPad(db: Db, actor: Actor, sessionId: string) 
       session,
       snapshot,
       modeDef.recognitionTypes[0],
+      undefined,
+      { id: artifact.id, artifactRevision: nextRevision },
     );
     recognitionSummary = {
       recognitionType: modeDef.recognitionTypes[0],
       confidenceBand: result.band,
       requiresHumanReview: result.requiresHumanReview,
       nextStep: decision.nextStep,
+      mayMarkIncorrect: decision.mayMarkIncorrect,
+      draftRetained: true,
+      recourseOptions: decision.nextStep === "accept" ? [] : [...SCRATCH_PAD_RECOURSE_OPTIONS],
     };
   }
 
@@ -513,6 +628,7 @@ export async function submitScratchPad(db: Db, actor: Actor, sessionId: string) 
     subjectId: session.learnerId,
     details: sanitizeAnalyticsPayload({
       sessionId,
+      artifactRevision: nextRevision,
       strokeCount: stats.strokeCount,
       objectCount: snapshot.objects.length,
       mode: session.mode,
@@ -528,6 +644,7 @@ export async function submitScratchPad(db: Db, actor: Actor, sessionId: string) 
       learnerId: session.learnerId,
       surface: "scratch_pad",
       sessionId,
+      artifactRevision: nextRevision,
       mode: session.mode,
       strokeCount: stats.strokeCount,
       objectCount: snapshot.objects.length,
@@ -538,6 +655,7 @@ export async function submitScratchPad(db: Db, actor: Actor, sessionId: string) 
     submitted: true,
     duplicate: false,
     artifactId: artifact.id,
+    artifactRevision: nextRevision,
     strokeCount: stats.strokeCount,
     objectCount: snapshot.objects.length,
     durationMs: stats.durationMs,
@@ -567,21 +685,32 @@ export async function recognizeScratchPad(
     return { error: "recognition_type_not_supported_by_mode", status: 400 as const };
   }
   const snapshot = await mergedSnapshot(db, sessionId);
+  const latestArtifact = await latestArtifactForSession(db, sessionId);
+  // Server-authoritative item policy: ignore client-supplied expected when bound to a lesson step.
+  const effectiveExpected = session.lessonId ? undefined : input.expected;
   const { row, result, decision, output } = await runRecognition(
     db,
     session,
     snapshot,
     recognitionType,
-    input.expected,
+    effectiveExpected,
+    latestArtifact
+      ? { id: latestArtifact.id, artifactRevision: latestArtifact.artifactRevision }
+      : null,
   );
+  const safeResult = { ...output.result };
+  delete safeResult.expected;
   return {
     recognitionId: row.id,
     recognitionType,
     confidence: result.confidence,
     confidenceBand: result.band,
     requiresHumanReview: result.requiresHumanReview,
+    mayMarkIncorrect: decision.mayMarkIncorrect,
+    draftRetained: true,
+    recourseOptions: decision.nextStep === "accept" ? [] : [...SCRATCH_PAD_RECOURSE_OPTIONS],
     decision,
-    result: output.result,
+    result: safeResult,
   };
 }
 
@@ -590,14 +719,162 @@ export async function confirmScratchPadRecognition(
   actor: Actor,
   sessionId: string,
   recognitionId: string,
+  options?: {
+    operationId?: string;
+    resolutionMode?: ScratchPadRecourseMode;
+    correctedValue?: string;
+  },
 ) {
   const session = await loadSession(db, sessionId);
   if (!session) return { notFound: true as const };
   if (!(await canParticipate(db, actor, session.learnerId))) return null;
-  const patch = actor.role === "learner" ? { learnerConfirmed: true } : { adultConfirmed: true };
+
+  const [existing] = await db
+    .select()
+    .from(s.scratchPadRecognitionResults)
+    .where(
+      and(
+        eq(s.scratchPadRecognitionResults.id, recognitionId),
+        eq(s.scratchPadRecognitionResults.sessionId, sessionId),
+      ),
+    )
+    .limit(1);
+  if (!existing) return { notFound: true as const };
+
+  const resolutionMode: ScratchPadRecourseMode =
+    options?.resolutionMode ?? "confirm_interpreted";
+  const correctedValue =
+    options?.correctedValue !== undefined ? sanitizeText(options.correctedValue, 500) : undefined;
+  const existingResultObj =
+    existing.resultJson && typeof existing.resultJson === "object" && !Array.isArray(existing.resultJson)
+      ? (existing.resultJson as Record<string, unknown>)
+      : {};
+  const interpretedValue =
+    typeof existingResultObj.text === "string"
+      ? existingResultObj.text
+      : typeof existingResultObj.expression === "string"
+        ? existingResultObj.expression
+        : typeof existingResultObj.interpretedValue === "string"
+          ? existingResultObj.interpretedValue
+          : null;
+  const selectedAnswer =
+    correctedValue !== undefined && correctedValue.length > 0
+      ? correctedValue
+      : interpretedValue;
+
+  if (options?.operationId) {
+    const [opMatch] = await db
+      .select()
+      .from(s.scratchPadRecognitionResults)
+      .where(
+        and(
+          eq(s.scratchPadRecognitionResults.sessionId, sessionId),
+          eq(s.scratchPadRecognitionResults.operationId, options.operationId),
+        ),
+      )
+      .limit(1);
+    if (opMatch) {
+      const priorResultObj =
+        opMatch.resultJson && typeof opMatch.resultJson === "object" && !Array.isArray(opMatch.resultJson)
+          ? (opMatch.resultJson as Record<string, unknown>)
+          : {};
+      const priorAnswer =
+        typeof priorResultObj.selectedAnswer === "string" ? priorResultObj.selectedAnswer : null;
+      if (
+        opMatch.id !== recognitionId ||
+        (opMatch.resolutionMode ?? "confirm_interpreted") !== resolutionMode ||
+        (priorAnswer ?? null) !== (selectedAnswer ?? null)
+      ) {
+        return { error: "operation_conflict", status: 409 as const };
+      }
+      const latestArtifact = await latestArtifactForSession(db, sessionId);
+      const artifactId = opMatch.artifactId ?? latestArtifact?.id ?? null;
+      const artifactRevision = opMatch.artifactRevision ?? latestArtifact?.artifactRevision ?? 1;
+      const scoringConstruct =
+        (opMatch.scoringConstruct as ScratchPadScoringConstruct | null) ??
+        inferScoringConstructForMode(session.mode);
+      const receipt = signWebScratchPadReceipt({
+        sessionId,
+        artifactId,
+        artifactRevision,
+        recognitionId: opMatch.id,
+        operationId: options.operationId,
+        authorizedLearnerId: session.learnerId,
+        lessonSessionId: opMatch.lessonSessionId ?? (session.lessonId || null),
+        lessonStepId: opMatch.lessonStepId ?? (session.beatId || null),
+        scoringConstruct,
+        resolutionMode,
+        selectedAnswer,
+        issuedAt: new Date().toISOString(),
+      });
+      return {
+        confirmed: true,
+        duplicate: true,
+        by: actor.role === "learner" ? "learner" : "adult",
+        recognitionId: opMatch.id,
+        learnerConfirmed: opMatch.learnerConfirmed,
+        adultConfirmed: opMatch.adultConfirmed,
+        resolutionMode,
+        scoringConstruct,
+        selectedAnswer,
+        receipt,
+      };
+    }
+    if (existing.operationId && existing.operationId !== options.operationId) {
+      return { error: "operation_conflict", status: 409 as const };
+    }
+  }
+
+  const latestArtifact = await latestArtifactForSession(db, sessionId);
+  const artifactId = existing.artifactId ?? latestArtifact?.id ?? null;
+  const artifactRevision = existing.artifactRevision ?? latestArtifact?.artifactRevision ?? 1;
+  const scoringConstruct =
+    (existing.scoringConstruct as ScratchPadScoringConstruct | null) ??
+    inferScoringConstructForMode(session.mode);
+  const effectiveOperationId = options?.operationId ?? existing.operationId ?? `confirm:${recognitionId}`;
+  const issuedAt = new Date().toISOString();
+  const receipt = signWebScratchPadReceipt({
+    sessionId,
+    artifactId,
+    artifactRevision,
+    recognitionId,
+    operationId: effectiveOperationId,
+    authorizedLearnerId: session.learnerId,
+    lessonSessionId: existing.lessonSessionId ?? (session.lessonId || null),
+    lessonStepId: existing.lessonStepId ?? (session.beatId || null),
+    scoringConstruct,
+    resolutionMode,
+    selectedAnswer,
+    issuedAt,
+  });
+
+  const nextResultJson: Record<string, unknown> = {
+    ...existingResultObj,
+    interpretedValue,
+    selectedAnswer,
+    correctionProvenance: {
+      actorRole: actor.role === "learner" ? "learner" : "adult",
+      resolutionMode,
+      corrected: correctedValue !== undefined && correctedValue !== interpretedValue,
+      confirmedAt: issuedAt,
+    },
+  };
+  delete nextResultJson.expected;
+
+  const rolePatch =
+    actor.role === "learner" ? { learnerConfirmed: true } : { adultConfirmed: true };
   const [row] = await db
     .update(s.scratchPadRecognitionResults)
-    .set(patch)
+    .set({
+      ...rolePatch,
+      artifactId,
+      artifactRevision,
+      operationId: options?.operationId ?? existing.operationId ?? null,
+      resolutionMode,
+      scoringConstruct,
+      receiptDigest: receipt.receiptDigest,
+      resultJson: nextResultJson,
+    })
     .where(
       and(
         eq(s.scratchPadRecognitionResults.id, recognitionId),
@@ -608,10 +885,15 @@ export async function confirmScratchPadRecognition(
   if (!row) return { notFound: true as const };
   return {
     confirmed: true,
+    duplicate: false,
     by: actor.role === "learner" ? "learner" : "adult",
     recognitionId,
     learnerConfirmed: row.learnerConfirmed,
     adultConfirmed: row.adultConfirmed,
+    resolutionMode,
+    scoringConstruct,
+    selectedAnswer,
+    receipt,
   };
 }
 

@@ -369,7 +369,8 @@
                 "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts": 1,
                 "src/server/services/safety/__tests__/c09-probe-v7-concurrent-recompute.pg.test.ts": 1,
                 "src/server/services/safety/__tests__/delivery-concurrency.pg.test.ts": 5,
-                "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts": 5
+                "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts": 5,
+                "src/server/__tests__/g1-g9-today-retention-enrichment.pg.test.ts": 4
               },
               "learning-svc": {
                 "tests/sg07-weekly-evidence-identity.test.ts": 9,
@@ -499,7 +500,9 @@
                 "tests/fx08-break-mode.test.ts": 4,
                 "tests/generated-lessons-resilience.test.ts": 3,
                 "tests/project-media-hardening.test.ts": 4,
-                "tests/teacher-target-preview-coteacher.test.ts": 1
+                "tests/teacher-target-preview-coteacher.test.ts": 1,
+                "tests/g4-objective-packs-and-isolation.integration.test.ts": 4,
+                "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 4
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,

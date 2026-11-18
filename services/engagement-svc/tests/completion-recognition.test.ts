@@ -216,4 +216,74 @@ describe("transactional completion recognition", { skip: SKIP }, () => {
     assert.equal((await settle({ ...settlement, learnerId: other.learnerId })).status, 404);
     assert.equal((await settle({ ...settlement, tenantId: randomUUID() })).status, 400);
   });
+
+  it("awards effort stars without mastery cards for progress, retained_learning, and prerequisite_built", async () => {
+    for (const evidenceOutcome of ["progress", "retained_learning", "prerequisite_built"] as const) {
+      const input = await event({
+        masteryStatus: "practice-completed",
+        evidenceOutcome,
+        independentCorrect: 2,
+        supportedSteps: 0,
+      });
+      const res = await deliver(input);
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      assert.ok(res.body.recognitionGrant.effortStars >= 2);
+      assert.deepEqual(res.body.recognitionGrant.earnedCardIds, []);
+      assert.equal((await counts(input.learnerId)).cards, 0);
+    }
+  });
+
+  it("retracts grants, cards, and sole-source tier unlocks idempotently and excludes retracted stars from future tiers", async () => {
+    const input = await event();
+    const first = await deliver(input);
+    assert.equal(first.status, 200);
+    assert.deepEqual(first.body.recognitionGrant.earnedCardIds, ["unit-fractions"]);
+    assert.deepEqual(first.body.recognitionGrant.avatarUnlockIds, ["explorer-hat"]);
+    assert.deepEqual(await counts(input.learnerId), { grants: 1, xp: 1, cards: 1, avatars: 1 });
+
+    // Unauthorized retract is rejected
+    const unauth = await app.inject({
+      method: "POST",
+      url: "/api/engagement/internal/recognition/retract",
+      payload: { tenantId, learnerId: input.learnerId, completionIds: [input.completionId], incidentId: "inc-1", reason: "wrong_answer_key" },
+    });
+    assert.equal(unauth.statusCode, 401);
+
+    // Authorized retract marks grant retracted and removes card + tier unlock
+    const retract = await app.inject({
+      method: "POST",
+      url: "/api/engagement/internal/recognition/retract",
+      headers,
+      payload: { tenantId, learnerId: input.learnerId, completionIds: [input.completionId], incidentId: "inc-1", reason: "wrong_answer_key" },
+    });
+    assert.equal(retract.statusCode, 200, retract.body);
+    assert.deepEqual(retract.json(), { incidentId: "inc-1", retractedCount: 1, alreadyRetractedCount: 0 });
+    assert.deepEqual(await counts(input.learnerId), { grants: 1, xp: 1, cards: 0, avatars: 0 });
+
+    // Replay is idempotent
+    const replay = await app.inject({
+      method: "POST",
+      url: "/api/engagement/internal/recognition/retract",
+      headers,
+      payload: { tenantId, learnerId: input.learnerId, completionIds: [input.completionId], incidentId: "inc-1", reason: "wrong_answer_key" },
+    });
+    assert.equal(replay.statusCode, 200);
+    assert.deepEqual(replay.json(), { incidentId: "inc-1", retractedCount: 0, alreadyRetractedCount: 1 });
+
+    // Next 1-star participation session sees 0 active prior stars (not 3 retracted stars), so 0 + 1 = 1 < 3 (explorer-hat not unlocked yet)
+    const nextSessionId = randomUUID();
+    const next = await deliver({
+      ...input,
+      sessionId: nextSessionId,
+      completionId: deriveCompletionId(tenantId, input.learnerId, nextSessionId),
+      masteryStatus: "practice-completed",
+      evidenceOutcome: "participation_only",
+      independentCorrect: 0,
+      supportedSteps: 0,
+    });
+    assert.equal(next.status, 200);
+    assert.equal(next.body.recognitionGrant.effortStars, 1);
+    assert.deepEqual(next.body.recognitionGrant.avatarUnlockIds, []);
+    assert.equal((await counts(input.learnerId)).avatars, 0);
+  });
 });

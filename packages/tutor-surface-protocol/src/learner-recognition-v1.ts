@@ -124,3 +124,84 @@ export function deriveCompletionId(tenantId: string, learnerId: string, sessionI
   for (const value of [tenantId, learnerId, sessionId]) id.refine((part) => !part.includes(":"), "Identity cannot contain ':'").parse(value);
   return deriveUuidV5(`lesson-completion:v1:${tenantId}:${learnerId}:${sessionId}`, COMPLETION_ID_NAMESPACE);
 }
+
+/**
+ * Governed objective-level evidence outcome (G3):
+ * - `mastered`: newly attained governed mastery criterion on target objective
+ * - `retained_learning`: already-attained skill confirmed/maintained at criterion (e.g. 85 -> 85)
+ * - `progress`: independent progress (e.g. 20 -> 21) while skill remains below mastery criterion
+ * - `supported_practice`: assisted, scaffolded, or construct-altering accommodation used
+ * - `access_barrier`: unmet access requirement or technical/renderer barrier (never failure)
+ * - `prerequisite_built`: prerequisite bridge skill practiced during detour
+ * - `participation_only`: unscored reflective, creative, observation, or studio-practice work
+ * - `pending_evidence`: delayed delivery, offline pending validation, or no scored data
+ */
+export const GovernedEvidenceOutcomeSchema = z.enum([
+  "mastered",
+  "retained_learning",
+  "progress",
+  "supported_practice",
+  "access_barrier",
+  "prerequisite_built",
+  "participation_only",
+  "pending_evidence",
+]);
+export type GovernedEvidenceOutcome = z.infer<typeof GovernedEvidenceOutcomeSchema>;
+
+export const AccommodationTreatmentSchema = z.enum([
+  "none",
+  "construct_preserving",
+  "construct_altering",
+]);
+export type AccommodationTreatment = z.infer<typeof AccommodationTreatmentSchema>;
+
+export const CompletionReceiptV2Schema = z.object({
+  schemaVersion: z.literal(2),
+  completionId: uuid,
+  sessionId: id,
+  taskOccurrenceId: id.nullable(),
+  completedAt: timestamp,
+  masteryStatus: z.enum(["mastered", "practice-completed", "pending"]),
+  evidenceOutcome: GovernedEvidenceOutcomeSchema,
+  objectiveId: id.nullable(),
+  graphSkillId: id.nullable(),
+  accommodationTreatment: AccommodationTreatmentSchema,
+  policyVersion: id,
+  sourceVersion: id,
+  effortEligible: z.boolean(),
+  masteryCardEligible: z.boolean(),
+}).strict();
+export type CompletionReceiptV2 = Readonly<z.infer<typeof CompletionReceiptV2Schema>>;
+
+export const LearnerRecognitionProjectionV2Schema = z.object({
+  schemaVersion: z.literal(2),
+  receipt: CompletionReceiptV2Schema,
+  grant: z.union([RecognitionGrantSchema, z.enum(["pending", "ineligible"])]),
+}).strict().refine(({ receipt, grant }) => typeof grant === "string" || grant.completionId === receipt.completionId, {
+  message: "Grant must belong to the receipt",
+  path: ["grant", "completionId"],
+});
+export type LearnerRecognitionProjectionV2 = Readonly<{
+  schemaVersion: 2;
+  receipt: CompletionReceiptV2;
+  grant: RecognitionGrant | "pending" | "ineligible";
+}>;
+
+export function mapEvidenceOutcomeToV1MasteryStatus(
+  evidenceOutcome: GovernedEvidenceOutcome,
+): CompletionReceipt["masteryStatus"] {
+  if (evidenceOutcome === "pending_evidence") return "pending";
+  if (evidenceOutcome === "mastered") return "mastered";
+  return "practice-completed";
+}
+
+export function projectCompletionReceiptV2ToV1(receipt: CompletionReceiptV2): CompletionReceipt {
+  const parsed = CompletionReceiptV2Schema.parse(receipt);
+  return CompletionReceiptSchema.parse({
+    completionId: parsed.completionId,
+    sessionId: parsed.sessionId,
+    completedAt: parsed.completedAt,
+    masteryStatus: parsed.masteryStatus,
+  });
+}
+

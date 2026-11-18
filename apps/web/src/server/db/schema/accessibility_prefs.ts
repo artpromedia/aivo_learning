@@ -20,7 +20,7 @@
  *    AAC input method and scan timing, and the route validates against the
  *    contract's strict schema.
  */
-import { pgTable, jsonb, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { integer, pgTable, jsonb, text, uniqueIndex } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
 
 export const webLearnerAccessibilityPrefs = pgTable(
@@ -31,6 +31,7 @@ export const webLearnerAccessibilityPrefs = pgTable(
     learnerId: text("learner_id").notNull(),
     /** The COMPLETE AccessibilityProfile as the server now holds it. */
     prefs: jsonb("prefs").notNull().default({}),
+    version: integer("version").notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -41,3 +42,4 @@ export const webLearnerAccessibilityPrefs = pgTable(
 );
 
 export type WebLearnerAccessibilityPrefs = typeof webLearnerAccessibilityPrefs.$inferSelect;
+

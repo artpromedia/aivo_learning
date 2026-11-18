@@ -270,3 +270,63 @@ test("recognition: empty stores return an empty win list, never a placeholder", 
     await app.close();
   }
 });
+
+test("recognition: retracted completion grants exclude their cards, avatar unlocks, and stamps from active collection", async () => {
+  const activeCompletion = "11111111-1111-4111-8111-111111111111";
+  const retractedCompletion = "22222222-2222-4222-8222-222222222222";
+  const now = new Date("2026-07-10T12:00:00.000Z");
+  const customDb = {
+    transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({ select: () => ({ from: () => chainOver([]) }) }),
+    select() {
+      return {
+        from(table: unknown) {
+          const name = String((table as Record<symbol, unknown>)?.[Symbol.for("drizzle:Name")] ?? "");
+          if (name === "learner_knowledge_cards") {
+            return chainOver([
+              { cardId: "unit-fractions", catalogVersion: "recognition-catalog@1", completionId: activeCompletion, earnedAt: now },
+              { cardId: "main-idea", catalogVersion: "recognition-catalog@1", completionId: retractedCompletion, earnedAt: now },
+            ]);
+          }
+          if (name === "learner_recognition_grants") {
+            return chainOver([
+              { completionId: activeCompletion, grantedAt: now, avatarUnlockIds: ["explorer-hat"], retractedAt: null },
+              { completionId: retractedCompletion, grantedAt: now, avatarUnlockIds: ["star-cape"], retractedAt: now },
+            ]);
+          }
+          if (name === "avatar_inventory") {
+            return chainOver([
+              { acquisitionCompletionId: activeCompletion, purchasedAt: now },
+              { acquisitionCompletionId: retractedCompletion, purchasedAt: now },
+            ]);
+          }
+          if (name === "learner_recognition_stamps") {
+            return chainOver([
+              { id: "33333333-3333-4333-8333-333333333333", completionId: activeCompletion, preset: "kept-going", senderRole: "family", createdAt: now },
+              { id: "44444444-4444-4444-8444-444444444444", completionId: retractedCompletion, preset: "great-effort", senderRole: "family", createdAt: now },
+            ]);
+          }
+          return chainOver([]);
+        },
+      };
+    },
+  };
+  const app = await buildApp(customDb);
+  try {
+    const token = await tokenFor({ sub: LEARNER_ID, role: "LEARNER", tenantId: "tenant-demo" });
+    const res = await app.inject({ method: "GET", url, headers: { authorization: `Bearer ${token}` } });
+    assert.equal(res.statusCode, 200, res.payload);
+    const body = res.json() as {
+      collection: {
+        cards: Array<{ cardId: string; completionId: string }>;
+        avatarUnlocks: Array<{ unlockId: string; completionId: string }>;
+        stamps: Array<{ completionId: string }>;
+      };
+    };
+    assert.deepEqual(body.collection.cards.map((c) => c.cardId), ["unit-fractions"]);
+    assert.deepEqual(body.collection.avatarUnlocks.map((u) => u.unlockId), ["explorer-hat"]);
+    assert.deepEqual(body.collection.stamps.map((s) => s.completionId), [activeCompletion]);
+  } finally {
+    await app.close();
+  }
+});

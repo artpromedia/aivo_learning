@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const Point = z.object({
+const ObjectPoint = z.object({
   x: z.number().min(-100_000).max(100_000),
   y: z.number().min(-100_000).max(100_000),
   t: z.number().min(0),
@@ -17,6 +17,23 @@ const Point = z.object({
   tiltY: z.number().optional(),
   pointerType: z.enum(["touch", "pen", "mouse"]),
 });
+
+const TuplePoint = z.union([
+  z.tuple([z.number().min(-100_000).max(100_000), z.number().min(-100_000).max(100_000)]),
+  z.tuple([
+    z.number().min(-100_000).max(100_000),
+    z.number().min(-100_000).max(100_000),
+    z.number().min(0),
+  ]),
+  z.tuple([
+    z.number().min(-100_000).max(100_000),
+    z.number().min(-100_000).max(100_000),
+    z.number().min(0),
+    z.number().min(0).max(1),
+  ]),
+]);
+
+const Point = z.union([ObjectPoint, TuplePoint]);
 
 const Stroke = z.object({
   id: z.string().min(1).max(64),

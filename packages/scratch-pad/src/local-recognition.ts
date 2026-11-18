@@ -13,6 +13,7 @@ import type {
   ScratchPadCanvasSnapshot,
   ScratchPadRecognitionType,
 } from "./types.js";
+import { effectiveInkStrokes } from "./stroke-model.js";
 import {
   foldNumeralInput,
   isNonEnglishNumeralContext,
@@ -56,7 +57,7 @@ function typedText(snapshot: ScratchPadCanvasSnapshot): string {
 }
 
 function inkOnly(input: LocalRecognitionInput, hint: string): LocalRecognitionOutput {
-  const inkStrokes = input.snapshot.strokes.filter((s) => s.tool !== "eraser").length;
+  const inkStrokes = effectiveInkStrokes(input.snapshot.strokes).length;
   return {
     result: { kind: "ink_unconfirmed", inkStrokes, hint },
     // Below the "uncertain" threshold: routes to confirmation, never scoring.
@@ -140,7 +141,7 @@ export function recognizeSnapshotLocal(input: LocalRecognitionInput): LocalRecog
     }
     case "free_drawing_classification":
     default: {
-      const inkStrokes = input.snapshot.strokes.filter((s) => s.tool !== "eraser").length;
+      const inkStrokes = effectiveInkStrokes(input.snapshot.strokes).length;
       return {
         result: {
           kind: "free_drawing",

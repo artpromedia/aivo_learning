@@ -190,6 +190,7 @@ export async function loadWeeklyHighlights(
       .limit(1),
   );
   let skillsMastered: null | { count: number; truncated: boolean; items: unknown[] } = null;
+  let governedSkillsMastered: null | { count: number; truncated: boolean; items: unknown[] } = null;
   let masteryAsOf: string | null = null;
   if (!anyEvidence) {
     notMeasured.push({ fact: "skillsMastered", reason: "no_mastery_evidence" });
@@ -220,26 +221,57 @@ export async function loadWeeklyHighlights(
       .filter((r) => new Date(r.createdAt) >= week.start)
       .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id));
     const kept = fresh.slice(0, HIGHLIGHT_ITEM_LIMIT);
+    const formatSkillHighlight = (r: (typeof fresh)[number]) => {
+      const skill = canonicalSkill(r.skillId);
+      return {
+        kind: "skill_mastered",
+        source: "adaptive_mastery_evidence",
+        sourceId: r.id,
+        at: iso(r.createdAt),
+        skillId: r.skillId,
+        skillName: skill?.title ?? null,
+        skillNameSource: skill ? "skill_graph" : null,
+        subjectKey: r.subjectKey,
+        standardCode: r.standardCode ?? null,
+        outcome: r.outcome,
+        labelKey: "highlights.skillMastered",
+        params: { skillId: r.skillId, skillName: skill?.title ?? null, outcome: r.outcome },
+      };
+    };
     skillsMastered = {
       count: fresh.length,
       truncated: fresh.length > HIGHLIGHT_ITEM_LIMIT,
-      items: kept.map((r) => {
-        const skill = canonicalSkill(r.skillId);
-        return {
-          kind: "skill_mastered",
-          source: "adaptive_mastery_evidence",
-          sourceId: r.id,
-          at: iso(r.createdAt),
-          skillId: r.skillId,
-          skillName: skill?.title ?? null,
-          skillNameSource: skill ? "skill_graph" : null,
-          subjectKey: r.subjectKey,
-          standardCode: r.standardCode ?? null,
-          outcome: r.outcome,
-          labelKey: "highlights.skillMastered",
-          params: { skillId: r.skillId, skillName: skill?.title ?? null, outcome: r.outcome },
-        };
-      }),
+      items: kept.map(formatSkillHighlight),
+    };
+    // G3: Governed newly attained independent mastery (excludes supported practice and non-standard bridge rows).
+    const firstIndependent = (await readSource("adaptive_mastery_evidence", () =>
+      db
+        .selectDistinctOn([adaptiveMasteryEvidence.skillId], {
+          id: adaptiveMasteryEvidence.id,
+          skillId: adaptiveMasteryEvidence.skillId,
+          subjectKey: adaptiveMasteryEvidence.subjectKey,
+          outcome: adaptiveMasteryEvidence.outcome,
+          standardCode: adaptiveMasteryEvidence.standardCode,
+          createdAt: adaptiveMasteryEvidence.createdAt,
+        })
+        .from(adaptiveMasteryEvidence)
+        .where(
+          and(
+            eq(adaptiveMasteryEvidence.learnerId, learnerId),
+            eq(adaptiveMasteryEvidence.outcome, "mastered_independent"),
+            lt(adaptiveMasteryEvidence.createdAt, week.endExclusive),
+          ),
+        )
+        .orderBy(asc(adaptiveMasteryEvidence.skillId), asc(adaptiveMasteryEvidence.createdAt), asc(adaptiveMasteryEvidence.id)),
+    )) as Array<{ id: string; skillId: string; subjectKey: string; outcome: string; standardCode: string | null; createdAt: Date }>;
+    const freshGoverned = firstIndependent
+      .filter((r) => new Date(r.createdAt) >= week.start && (r.standardCode !== null || Boolean(canonicalSkill(r.skillId))))
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || a.id.localeCompare(b.id));
+    const keptGoverned = freshGoverned.slice(0, HIGHLIGHT_ITEM_LIMIT);
+    governedSkillsMastered = {
+      count: freshGoverned.length,
+      truncated: freshGoverned.length > HIGHLIGHT_ITEM_LIMIT,
+      items: keptGoverned.map(formatSkillHighlight),
     };
     masteryAsOf = iso(kept[kept.length - 1]?.createdAt ?? null);
   }
@@ -336,7 +368,7 @@ export async function loadWeeklyHighlights(
   }
 
   return {
-    facts: { lessonsCompleted, skillsMastered, streak, goalProgress },
+    facts: { lessonsCompleted, skillsMastered, governedSkillsMastered, streak, goalProgress },
     notMeasured,
     sourceAsOf: newest(lessonsAsOf, masteryAsOf, streak?.at ?? null, goalsAsOf),
   };
@@ -371,7 +403,13 @@ export const getLearnerWeeklyHighlightsSchema = {
         facts: {
           type: "object",
           additionalProperties: true,
-          properties: { lessonsCompleted: factList, skillsMastered: factList, streak: factList, goalProgress: factList },
+          properties: {
+            lessonsCompleted: factList,
+            skillsMastered: factList,
+            governedSkillsMastered: factList,
+            streak: factList,
+            goalProgress: factList,
+          },
         },
         notMeasured: { type: "array", items: { type: "object", additionalProperties: true } },
         readAt: { type: "string" },

@@ -241,4 +241,29 @@ export interface ScratchPadCanvasSnapshot {
     strokes: ScratchPadStroke[];
     objects: ScratchPadObject[];
 }
+/**
+ * G7: Whether the assessed construct accepts equivalent non-ink input for full
+ * academic credit (`academic_equivalent`) or specifically assesses handwriting
+ * stroke formation (`handwriting_strokes_required`, where a non-stroke fallback
+ * permits completion/participation without a mastery claim).
+ */
+export type ScratchPadScoringConstruct = "academic_equivalent" | "handwriting_strokes_required";
+/**
+ * G7: Explicit recourse / resolution paths when recognition is confident,
+ * uncertain, unavailable, or overridden by the learner or an authorized adult.
+ */
+export type ScratchPadRecourseMode = "recognized" | "confirm_interpreted" | "correct_text" | "typed_fallback" | "switch_fallback" | "rewrite_ink";
+export declare const SCRATCH_PAD_RECOURSE_OPTIONS: readonly Exclude<ScratchPadRecourseMode, "recognized">[];
+export interface ScratchPadAttemptReceipt {
+    scratchPadSessionId: string;
+    recognitionId: string;
+    artifactId: string | null;
+    artifactRevision: number;
+    lessonSessionId: string | null;
+    lessonStepId: string | null;
+    scoringConstruct: ScratchPadScoringConstruct;
+    resolutionMode: ScratchPadRecourseMode;
+    receiptDigest: string;
+    issuedAt: string;
+}
 //# sourceMappingURL=types.d.ts.map

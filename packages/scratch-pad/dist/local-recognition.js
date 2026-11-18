@@ -1,3 +1,4 @@
+import { effectiveInkStrokes } from "./stroke-model.js";
 import { foldNumeralInput, isNonEnglishNumeralContext, localeNumeralsEqual, } from "@aivo/i18n-contract/numerals";
 export const LOCAL_RECOGNITION_MODEL_VERSION = "scratch-pad-local-v1";
 const norm = (v) => v.replace(/\s+/g, " ").trim().toLowerCase();
@@ -9,7 +10,7 @@ function typedText(snapshot) {
         .trim();
 }
 function inkOnly(input, hint) {
-    const inkStrokes = input.snapshot.strokes.filter((s) => s.tool !== "eraser").length;
+    const inkStrokes = effectiveInkStrokes(input.snapshot.strokes).length;
     return {
         result: { kind: "ink_unconfirmed", inkStrokes, hint },
         // Below the "uncertain" threshold: routes to confirmation, never scoring.
@@ -88,7 +89,7 @@ export function recognizeSnapshotLocal(input) {
         }
         case "free_drawing_classification":
         default: {
-            const inkStrokes = input.snapshot.strokes.filter((s) => s.tool !== "eraser").length;
+            const inkStrokes = effectiveInkStrokes(input.snapshot.strokes).length;
             return {
                 result: {
                     kind: "free_drawing",

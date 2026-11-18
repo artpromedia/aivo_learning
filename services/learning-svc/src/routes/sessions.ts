@@ -1,6 +1,19 @@
 import { FastifyInstance } from "fastify";
-import { eq, and, desc, ne } from "drizzle-orm";
-import { lessonSessions, lessonContent, gradebookEntries, learningPaths, learners, learnerProfiles, brainStates, learnerAdaptiveProfiles, consents, tutorServedSurfaces } from "@aivo/db";
+import { eq, and, desc, ne, or, inArray, sql } from "drizzle-orm";
+import {
+  lessonSessions,
+  lessonContent,
+  gradebookEntries,
+  learningPaths,
+  learners,
+  learnerProfiles,
+  brainStates,
+  learnerAdaptiveProfiles,
+  consents,
+  tutorServedSurfaces,
+  learnerPlanTaskOccurrences,
+} from "@aivo/db";
+import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
 import { canTeach } from "@aivo/db";
 import { emitLessonAudit } from "../lib/audit.js";
 import {
@@ -634,8 +647,13 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       sessionDate?: string;
       durationMinutes?: number | string;
       supplemental?: boolean;
+      taskOccurrenceId?: string;
     };
     const { learnerId, tutorSku, topic, contentType } = body;
+    const taskOccurrenceId =
+      typeof body.taskOccurrenceId === "string" && body.taskOccurrenceId.trim().length > 0
+        ? body.taskOccurrenceId.trim().slice(0, 160)
+        : null;
     if (!learnerId || !tutorSku) {
       return reply.code(400).send({ error: "learnerId and tutorSku required" });
     }
@@ -1090,8 +1108,31 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             : provenance.curriculumObjectiveIds,
         ...(startedAt ? { startedAt } : {}),
         ...(durationSeconds > 0 ? { durationSeconds } : {}),
+        ...(taskOccurrenceId ? { sessionData: { taskOccurrenceId } } : {}),
       })
       .returning();
+
+    if (taskOccurrenceId) {
+      const occIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskOccurrenceId);
+      await db
+        .update(learnerPlanTaskOccurrences)
+        .set({
+          launchedSessionId: session.id,
+          state: "in-progress",
+          startedAt: sql`coalesce(${learnerPlanTaskOccurrences.startedAt}, now())`,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(learnerPlanTaskOccurrences.tenantId, tenantId),
+            eq(learnerPlanTaskOccurrences.learnerId, learnerId),
+            occIsUuid
+              ? eq(learnerPlanTaskOccurrences.id, taskOccurrenceId)
+              : eq(learnerPlanTaskOccurrences.slotKey, taskOccurrenceId),
+            inArray(learnerPlanTaskOccurrences.state, ["ready", "in-progress"]),
+          ),
+        );
+    }
 
     // Cross-replica fan-out for parent co-view: a new session row exists.
     // Parents watching `session.coview.<learnerId>` get a push immediately;
@@ -1785,6 +1826,54 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           .returning({ id: lessonSessions.id });
         if (!claimedRows || claimedRows.length === 0) return { claimed: false as const };
 
+        const rawOccId =
+          typeof (sessionDataBefore as { taskOccurrenceId?: unknown }).taskOccurrenceId === "string"
+            ? (sessionDataBefore as { taskOccurrenceId: string }).taskOccurrenceId.trim()
+            : typeof (sessionDataBefore as { offlinePackage?: { taskOccurrenceId?: unknown } }).offlinePackage?.taskOccurrenceId === "string"
+              ? ((sessionDataBefore as { offlinePackage: { taskOccurrenceId: string } }).offlinePackage.taskOccurrenceId).trim()
+              : "";
+        const boundOccurrenceId = rawOccId || null;
+        const boundOccIsUuid =
+          boundOccurrenceId !== null &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(boundOccurrenceId);
+        const [lockedOcc] = await tx
+          .select()
+          .from(learnerPlanTaskOccurrences)
+          .where(
+            and(
+              eq(learnerPlanTaskOccurrences.tenantId, session.tenantId),
+              eq(learnerPlanTaskOccurrences.learnerId, session.learnerId),
+              boundOccurrenceId
+                ? or(
+                    boundOccIsUuid
+                      ? eq(learnerPlanTaskOccurrences.id, boundOccurrenceId)
+                      : eq(learnerPlanTaskOccurrences.slotKey, boundOccurrenceId),
+                    eq(learnerPlanTaskOccurrences.launchedSessionId, session.id),
+                  )
+                : eq(learnerPlanTaskOccurrences.launchedSessionId, session.id),
+            ),
+          )
+          .for("update");
+        const occurrenceSettledElsewhere = Boolean(
+          lockedOcc &&
+            lockedOcc.state === "completed" &&
+            lockedOcc.launchedSessionId &&
+            lockedOcc.launchedSessionId !== session.id,
+        );
+        const contentVersionChanged = Boolean(
+          sessionDataBefore.offlinePackage &&
+            lockedOcc?.contentVersion &&
+            verdict?.ok &&
+            lockedOcc.contentVersion !== verdict.contentVersion,
+        );
+        const txOfflineHold = offlineHold || occurrenceSettledElsewhere || contentVersionChanged;
+        const txOfflineOutcome = occurrenceSettledElsewhere
+          ? ({ evidenceState: "saved_not_scored" as const, reason: "occurrence_already_settled" as const })
+          : contentVersionChanged && !offlineHold
+            ? ({ evidenceState: "saved_not_scored" as const, reason: "incompatible_content_version" as const })
+            : offlineOutcome;
+        const txMasteryEvidence = txOfflineHold ? null : masteryEvidence;
+
         // CC-08: mastery is DERIVED here from the server-verified evidence
         // above and PROPOSED to brain-svc (the owner) as a fold command in
         // the SAME transaction; the derived subject aggregate feeds this
@@ -1792,14 +1881,14 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // recommendation signals).
         let effectiveMasteryUpdates: Record<string, number> | undefined;
         let brainFoldCommandKey: string | null = null;
-        if (masteryEvidence) {
+        if (txMasteryEvidence) {
           const fold = await proposeSessionMasteryToBrainState(tx, learningRouteLog.logger, {
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             sessionId,
             subject: session.subject,
             topic: typeof stagePlanTitle === "string" ? stagePlanTitle : undefined,
-            correctness: masteryEvidence,
+            correctness: txMasteryEvidence,
             observedAt: completedAtNow,
           });
           brainFoldCommandKey = fold?.command.idempotencyKey ?? null;
@@ -1808,7 +1897,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           // gradebook + web mastery store + recommendation signals see the
           // same movement proposed to the brain.
           effectiveMasteryUpdates = {
-            [familyKey]: fold?.subjectAfter ?? foldSubjectMastery(0, masteryEvidence.ratio),
+            [familyKey]: fold?.subjectAfter ?? foldSubjectMastery(0, txMasteryEvidence.ratio),
           };
         }
 
@@ -1828,7 +1917,11 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         };
         const computedXp = computeLessonXp(signals);
         const completionQuality = computeCompletionQuality(signals);
-        const finalXp = typeof xpEarned === "number" ? xpEarned : computedXp;
+        const finalXp = txOfflineHold
+          ? 0
+          : typeof xpEarned === "number"
+            ? xpEarned
+            : computedXp;
 
         const acceptedObservation = verdict?.ok
           ? {
@@ -1841,8 +1934,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               unverifiableItems: verdict.observations.filter((o) => !o.verifiable).length,
               clientDisagreements: verdict.observations.filter((o) => o.clientDisagreed).length,
               servedGradableItems: verdict.servedGradableItems,
-              masteryDerived: masteryEvidence !== null,
-              correctnessSource: masteryEvidence?.source ?? null,
+              masteryDerived: txMasteryEvidence !== null,
+              correctnessSource: txMasteryEvidence?.source ?? null,
               engagementCountsSource: engagementCounts?.source ?? null,
               ...(servingQuarantine
                 ? {
@@ -1853,7 +1946,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                     },
                   }
                 : {}),
-              ...(offlineOutcome ? { offline: offlineOutcome } : {}),
+              ...(txOfflineOutcome ? { offline: txOfflineOutcome } : {}),
             }
           : null;
 
@@ -1880,7 +1973,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // F1: a quarantined content version completes as saved work — its
         // graded items are NOT forwarded as scoring evidence (mastery-svc's
         // intake does not re-check quarantine, so this gate is the only one).
-        if (verdict?.ok && !offlineHold && !servingQuarantine) {
+        if (verdict?.ok && !txOfflineHold && !servingQuarantine) {
           const gradedBatchBody = {
             contractVersion: LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,
             attemptId: verdict.payload.attemptId,
@@ -2032,12 +2125,40 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
 
         // P1 (learner progress pipeline): streak + daily-activity milestone +
         // badge awards — committed with the claim, so a retry after an abort
-        // lands them exactly once instead of never.
-        await recordLessonEngagement(tx, learningRouteLog.logger, {
-          learnerId: session.learnerId,
-          subject: session.subject,
-          sessionId: session.id,
-        });
+        // lands them exactly once instead of never. Suppressed when the bound
+        // Today occurrence was already settled or the offline grant is held.
+        if (!txOfflineHold && !servingQuarantine) {
+          await recordLessonEngagement(tx, learningRouteLog.logger, {
+            learnerId: session.learnerId,
+            subject: session.subject,
+            sessionId: session.id,
+          });
+        }
+
+        // G2 & G8: Settle bound Today task occurrence once (only when eligible and not already settled elsewhere).
+        if (lockedOcc && !occurrenceSettledElsewhere) {
+          if (!txOfflineHold && !servingQuarantine) {
+            await tx
+              .update(learnerPlanTaskOccurrences)
+              .set({
+                state: "completed",
+                launchedSessionId: session.id,
+                completionId: deriveCompletionId(session.tenantId, session.learnerId, session.id),
+                completedAt: completedAtNow,
+                updatedAt: completedAtNow,
+              })
+              .where(eq(learnerPlanTaskOccurrences.id, lockedOcc.id));
+          } else if (lockedOcc.state === "pending-validation") {
+            await tx
+              .update(learnerPlanTaskOccurrences)
+              .set({
+                state: "ready",
+                offlineGrantId: null,
+                updatedAt: completedAtNow,
+              })
+              .where(eq(learnerPlanTaskOccurrences.id, lockedOcc.id));
+          }
+        }
 
         return {
           claimed: true as const,
@@ -2047,6 +2168,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           effectiveMasteryUpdates,
           brainFoldCommandKey,
           acceptedObservation,
+          txOfflineOutcome,
+          txMasteryEvidence,
         };
       });
 
@@ -2060,7 +2183,16 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           completionQuality: (sessionDataBefore.completionQuality as number | null) ?? null,
         };
       }
-      const { finalXp, completionQuality, masteryDelta, effectiveMasteryUpdates, brainFoldCommandKey, acceptedObservation } = txOut;
+      const {
+        finalXp,
+        completionQuality,
+        masteryDelta,
+        effectiveMasteryUpdates,
+        brainFoldCommandKey,
+        acceptedObservation,
+        txOfflineOutcome,
+        txMasteryEvidence,
+      } = txOut;
 
       // Parent co-view fan-out: session moved to COMPLETED. Watching
       // parents get a push so their list flips off the "live" badge
@@ -2093,7 +2225,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             : 0,
           masterySource: "server_derived",
           masteryDerived: effectiveMasteryUpdates !== undefined,
-          correctnessSource: masteryEvidence?.source ?? null,
+          correctnessSource: txMasteryEvidence?.source ?? null,
           engagementCountsSource: engagementCounts?.source ?? null,
           brainFoldCommandKey,
           observationContract: acceptedObservation
@@ -2124,8 +2256,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               },
             }
           : {}),
-        // E4: validated vs saved-not-scored for an offline-package session.
-        ...(offlineOutcome ? { offline: offlineOutcome } : {}),
+        // E4 & G8: validated vs saved-not-scored for an offline-package or concurrently settled session.
+        ...(txOfflineOutcome ? { offline: txOfflineOutcome } : {}),
       };
     },
   );
