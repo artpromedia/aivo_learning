@@ -1489,20 +1489,20 @@ jobs:
   # schedule | workflow_dispatch) — Mobile E2E has no workflow_run lane, so
   # one deployment spawns exactly one device lane.
   #
-  # Which suite: `full` unless the repository variable
-  # MOBILE_E2E_POST_DEPLOY_SUITE says `release-critical`. A full lane takes a
-  # median 275 minutes (10 green runs), every deployment starts one, and a
-  # newer deployment cancels the one in flight, so a busy day spends hours of
-  # device time on lanes that never finish and the nightly queues behind
-  # them (294 and 69 minutes in two measured cases). With
-  # `release-critical` each deployment gets the tagged release-critical
-  # flows on both platforms and no device matrix. That lane is titled
+  # Which suite: `release-critical` unless the repository variable
+  # MOBILE_E2E_POST_DEPLOY_SUITE says `full`. A full lane includes the 4-device
+  # supplemental matrix, every deployment starts a post-deploy lane, and a
+  # newer deployment cancels the one in flight, so running `full` on every push
+  # spends hours of device time on lanes that get superseded and queues the
+  # nightly behind them. With `release-critical` (default when unset) each
+  # deployment gets the tagged release-critical flows on both platforms with no
+  # device matrix (<1h with split fixture families). That lane is titled
   # "post-deploy lane (release-critical)", NOT "exact-release lane": it is
   # not device certification, production promotion does not accept it
   # (policy: suite full), and Mobile Release carry-forward ignores it. The
-  # SHA to promote then needs a full lane of its own: the nightly on main
-  # HEAD, or a manual dispatch of Mobile E2E with release_sha=<sha> and
-  # suite=full. Leave the variable unset to keep certifying every deployment.
+  # SHA to promote then gets its full lane from the nightly on main HEAD, a
+  # manual dispatch of Mobile E2E with release_sha=<sha> and suite=full, or
+  # by setting MOBILE_E2E_POST_DEPLOY_SUITE=full.
   #
   # Dispatching on THIS run's ref means an exact-SHA branch deployment runs
   # the BRANCH's own mobile-e2e.yml against the branch's deployed build —
@@ -1528,7 +1528,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           SHA: ${{ needs.resolve.outputs.sha }}
           REF: ${{ github.ref_name }}
-          SUITE: ${{ vars.MOBILE_E2E_POST_DEPLOY_SUITE || 'full' }}
+          SUITE: ${{ vars.MOBILE_E2E_POST_DEPLOY_SUITE || 'release-critical' }}
         run: |
           set -euo pipefail
           case "${SUITE}" in
