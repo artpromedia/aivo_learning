@@ -220,8 +220,49 @@ after(async () => {
   if (db && closeDb) await closeDb(db);
 });
 
+/**
+ * Hold the outbox drain's leader lock for the span in which this file's rows
+ * exist, the way a production replica does while it drains.
+ *
+ * The service's own drain worker runs inside every test process that builds
+ * the app: `node:test` does not set NODE_ENV=test, which is what turns it off
+ * (`src/index.ts`). It is a second fleet worker with a different delivery
+ * path. It claims the oldest due rows table-wide, and after the hygiene
+ * delete in `boot()` this learner's are the oldest. A signal row it claims
+ * is `delivering` (then `failed`) in a process whose fetch this file did not
+ * stub, so the pass below claims nothing and the payload is never captured
+ * here. CI run 44378065788 failed exactly so: "drain stalled with this
+ * learner's rows undelivered: delivered,delivered,delivering". Every other
+ * suite drains by its own idempotency keys; this one drains as the fleet
+ * worker, so it has to hold the fleet worker's lock.
+ *
+ * Replicas serialise on this lock, so while it is held no other replica can
+ * start a drain, and it cannot be taken while one is mid-drain.
+ */
+async function leadOutboxDrain(): Promise<() => Promise<void>> {
+  const { createDrizzleAdvisoryLock } = await import("@aivo/scheduling");
+  const { LEARNING_OUTBOX_DRAIN_JOB } = await import("../src/index.js");
+  const lock = createDrizzleAdvisoryLock(db as never);
+  const deadline = Date.now() + 120_000;
+  for (;;) {
+    const release = await lock.tryAcquire(LEARNING_OUTBOX_DRAIN_JOB);
+    if (release) return release;
+    assert.ok(Date.now() < deadline, "another replica held the outbox drain's leader lock for two minutes");
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
 test("the promise, end to end: leveled generation → skill walk → upward evidence", { skip: SKIP }, async () => {
   const fam = await seedCanonicalLearner();
+  const stopLeading = await leadOutboxDrain();
+  try {
+    await thePromise(fam);
+  } finally {
+    await stopLeading();
+  }
+});
+
+async function thePromise(fam: Family): Promise<void> {
 
   // ---- Session 1: grade-4 objectives, grade-2 language, graph skill -------
   const s1 = await playStrongSession(fam);
@@ -358,4 +399,4 @@ test("the promise, end to end: leveled generation → skill walk → upward evid
     (last.signals as any[]).some((s) => s.metadata?.kind === "snapshot"),
     "snapshot peers must ride along for single-skill lessons",
   );
-});
+}

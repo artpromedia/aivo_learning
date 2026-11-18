@@ -81,6 +81,15 @@ const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 1
  * the same route surface and call `app.swagger()` without starting
  * background work or listening on a socket.
  */
+
+/**
+ * The outbox drain's scheduled-job name. Replicas serialise on the
+ * scheduler's leader lock for this name, so anything else that acts as a
+ * drain worker (a suite that drains with its own delivery stub) takes the
+ * same lock to keep this worker off the rows it is about to deliver.
+ */
+export const LEARNING_OUTBOX_DRAIN_JOB = "learning-outbox-drain";
+
 export async function buildApp() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = Fastify({ logger: false });
@@ -187,7 +196,7 @@ export async function buildApp() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const dbAny = db as any;
     const outboxHandle = startSafeCron({
-      jobName: "learning-outbox-drain",
+      jobName: LEARNING_OUTBOX_DRAIN_JOB,
       periodMs: 60 * 1000,
       tickIntervalMs: 30 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
