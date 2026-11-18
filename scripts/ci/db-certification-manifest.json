@@ -641,6 +641,22 @@
         {
           "file": "test/d13-curriculum-versions-archived.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "test/fx08-holiday-review.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/fx08-teacher-holiday-summary.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "test/ws2-learner-voice-and-speech-consent.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/ws2-planning-assistant-and-will-teach.test.ts",
+          "minCases": 3
         }
       ]
     },
@@ -1610,6 +1626,22 @@
         {
           "file": "tests/k12-7-science-bridge.integration.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "tests/fx08-break-mode.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/generated-lessons-resilience.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/project-media-hardening.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/teacher-target-preview-coteacher.test.ts",
+          "minCases": 1
         }
       ]
     },
@@ -1808,6 +1840,10 @@
         {
           "file": "src/__tests__/ws5-classwork-provider-connection.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "src/__tests__/workstream1-classroom-sync.test.ts",
+          "minCases": 7
         }
       ]
     },

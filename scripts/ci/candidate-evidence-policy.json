@@ -306,7 +306,11 @@
                 "test/bx08-holiday-lifecycle.test.ts": 15,
                 "test/ix03-contract-mappings-and-settings.test.ts": 4,
                 "test/whole-learner-consents.test.ts": 13,
-                "test/invite-eligibility-and-delivery.test.ts": 5
+                "test/invite-eligibility-and-delivery.test.ts": 5,
+                "test/fx08-holiday-review.test.ts": 2,
+                "test/fx08-teacher-holiday-summary.test.ts": 1,
+                "test/ws2-learner-voice-and-speech-consent.test.ts": 2,
+                "test/ws2-planning-assistant-and-will-teach.test.ts": 3
               },
               "iep-svc": {
                 "src/lib/plan-head-audit.test.ts": 3,
@@ -490,7 +494,11 @@
                 "tests/k12-7-evidence-scope.integration.test.ts": 4,
                 "tests/k12-7-readiness-prepare-parity.integration.test.ts": 6,
                 "tests/k12-7-replay-recovery.integration.test.ts": 4,
-                "tests/k12-7-science-bridge.integration.test.ts": 3
+                "tests/k12-7-science-bridge.integration.test.ts": 3,
+                "tests/fx08-break-mode.test.ts": 4,
+                "tests/generated-lessons-resilience.test.ts": 3,
+                "tests/project-media-hardening.test.ts": 4,
+                "tests/teacher-target-preview-coteacher.test.ts": 1
               },
               "integration-svc": {
                 "__tests__/ws1-provider-registry-receipts.test.ts": 5,
@@ -518,7 +526,8 @@
                 "src/__tests__/passback-journey.test.ts": 16,
                 "src/__tests__/ix04-journey-lti.test.ts": 11,
                 "src/__tests__/ix04-journey-google-classroom.test.ts": 7,
-                "src/__tests__/ix03-calendar-sync-step.test.ts": 10
+                "src/__tests__/ix03-calendar-sync-step.test.ts": 10,
+                "src/__tests__/workstream1-classroom-sync.test.ts": 7
               },
               "assessment-svc": {
                 "test/baseline-access-modes-db.test.ts": 9,
