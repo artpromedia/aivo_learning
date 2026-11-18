@@ -1077,7 +1077,11 @@ export function LessonShellClient({
   const welcomeExplainerSlot = explainerSlot || expandedSlot ? <>{explainerSlot}{expandedSlot}</> : null;
   const accessBarrierKeys = view.lastAnswer?.verdict.accessBarrier?.supportKeys ?? [];
   const rawStageState = view.stagePresentation?.state;
-  const preservedStageDraft = React.useMemo(() => {
+  // A plain computation, not a hook: this point is only reached after the
+  // early returns above, so a hook here changes the hook count between the
+  // loading render and the in-step render and React throws. Every branch
+  // returns a reference already held in stage state, so identity is stable.
+  const preservedStageDraft = (() => {
     if (view.stagePresentation?.eligible || !rawStageState || rawStageState.outcome?.advance) return null;
     if (
       rawStageState.draft &&
@@ -1097,7 +1101,7 @@ export function LessonShellClient({
       .reverse()
       .find((entry) => entry.ref.sessionId === view.sessionId && entry.ref.problemId === step.id);
     return parked?.draft ?? null;
-  }, [view.stagePresentation?.eligible, rawStageState, view.sessionId, step.id]);
+  })();
 
   const canvas = (
     <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
