@@ -17,12 +17,15 @@ import { fileURLToPath } from "node:url";
 
 import {
   HOUSEHOLD_COUPON_PERCENTS,
+  HOUSEHOLD_DISCOUNT_COHORT_ENV,
   HOUSEHOLD_DISCOUNT_FLAG_ENV,
+  HOUSEHOLD_DISCOUNT_KILL_ENV,
   RTDN_TOKEN_REQUIRED_SWITCH,
   PLAN_PRICE_ENVS,
   completeProductionEnv,
   evaluateBillingEnv,
   householdDiscountPolicyEnabled,
+  householdLadderReach,
   runSelftest,
 } from "../check-billing-env.mjs";
 
@@ -92,38 +95,105 @@ test("the household-ladder switch mirrors billing-svc householdDiscountPolicyEna
   assert.equal(on(undefined, "production"), false, "absent in production is OFF (dark launch)");
   assert.equal(on(undefined, "staging"), true, "absent outside production is ON");
   assert.equal(on("maybe", "production"), false, "an unrecognized value falls back to the NODE_ENV default");
+
+  // The kill switch wins in billing-svc before the flag is read, and the
+  // preflight mirrors both its name and its truthy values.
+  const body = fn.slice(0, fn.indexOf("\n}\n"));
+  assert.ok(
+    body.indexOf('readBooleanFromSource(env, killSwitchEnvVar("householdDiscountPolicy"), false)') > -1 &&
+      body.indexOf('killSwitchEnvVar("householdDiscountPolicy")') < body.indexOf("HOUSEHOLD_DISCOUNT_FLAG_ENV"),
+    "billing-svc checks the kill switch before the rollout flag",
+  );
+  const flags = source("packages", "feature-flags", "src", "enterprise-flags.ts");
+  assert.ok(flags.includes(`householdDiscountPolicy: "${HOUSEHOLD_DISCOUNT_FLAG_ENV}"`));
+  assert.ok(flags.includes("return `AIVO_KILL_${ENTERPRISE_FLAG_ENV_VARS[key].replace(/^AIVO_FEATURE_/, \"\")}`;"));
+  assert.equal(HOUSEHOLD_DISCOUNT_KILL_ENV, `AIVO_KILL_${HOUSEHOLD_DISCOUNT_FLAG_ENV.replace(/^AIVO_FEATURE_/, "")}`);
+  assert.ok(flags.includes('const TRUTHY_VALUES = new Set(["1", "true", "yes", "on"]);'));
+  for (const v of ["1", "true", " YES ", "on"]) {
+    assert.equal(
+      householdDiscountPolicyEnabled({ NODE_ENV: "staging", [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "true", [HOUSEHOLD_DISCOUNT_KILL_ENV]: v }),
+      false,
+      `kill switch "${v}" turns the ladder off even with the flag on`,
+    );
+  }
+  assert.equal(
+    householdDiscountPolicyEnabled({ NODE_ENV: "production", [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "true", [HOUSEHOLD_DISCOUNT_KILL_ENV]: "false" }),
+    true,
+    "a falsy kill switch does not kill",
+  );
+  assert.ok(
+    svc.includes(`HOUSEHOLD_DISCOUNT_COHORT_ENV = "${HOUSEHOLD_DISCOUNT_COHORT_ENV}"`),
+    "the preflight reads the same cohort allowlist billing-svc reads",
+  );
 });
 
-test("household coupons are P0 only in production with the ladder ON", () => {
+test("household coupons are P0 in production when the flag or a cohort applies the ladder, P1 when only a tenant override could", () => {
   const prod = without(completeProductionEnv(), "STRIPE_COUPON_HOUSEHOLD_40");
   assert.equal(prod[HOUSEHOLD_DISCOUNT_FLAG_ENV], "true");
+  assert.equal(householdLadderReach(prod), "fleet");
   assert.deepEqual(p0Names(prod), ["STRIPE_COUPON_HOUSEHOLD_40"]);
 
-  // Dark launch (the committed production state): no coupon is read, so a
-  // missing coupon must not fail the preflight — it stays visible as INFO.
+  // Dark launch (the committed production state): the fleet flag is off and no
+  // cohort is allowlisted, so nothing reads a coupon by default. A per-tenant
+  // override can still turn the ladder on, and the environment does not show
+  // one, so a missing coupon is a P1 to review — it does not fail the
+  // preflight.
   for (const dark of [
     without(completeProductionEnv(), HOUSEHOLD_DISCOUNT_FLAG_ENV, ...coupons),
     { ...without(completeProductionEnv(), ...coupons), [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "false" },
   ]) {
     const result = evaluateBillingEnv(dark);
     assert.equal(result.householdDiscountPolicy, "off");
+    assert.equal(result.householdLadderReach, "tenant-override");
     assert.deepEqual(p0Names(dark), []);
-    assert.deepEqual(p1Names(dark), []);
-    assert.deepEqual(
-      result.findings.filter((f) => f.severity === "INFO" && coupons.includes(f.name)).map((f) => f.name).sort(),
-      [...coupons].sort(),
-    );
+    assert.deepEqual(p1Names(dark), [...coupons].sort());
+    assert.equal(result.findings.some((f) => f.severity === "INFO" && coupons.includes(f.name)), false);
   }
 
-  // Outside production the ladder is ON by default but nothing is P0.
-  assert.deepEqual(p0Names({ ...without(completeProductionEnv(), HOUSEHOLD_DISCOUNT_FLAG_ENV, ...coupons), NODE_ENV: "staging" }), []);
+  // A canary cohort applies the ladder to its households with the flag off.
+  const cohort = {
+    ...without(completeProductionEnv(), "STRIPE_COUPON_HOUSEHOLD_15"),
+    [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "false",
+    [HOUSEHOLD_DISCOUNT_COHORT_ENV]: " , household-a ,tenant-b",
+  };
+  assert.equal(householdLadderReach(cohort), "cohort");
+  assert.deepEqual(p0Names(cohort), ["STRIPE_COUPON_HOUSEHOLD_15"]);
+  assert.deepEqual(p1Names(cohort), []);
+  // An allowlist of separators only names no one.
+  assert.equal(householdLadderReach({ ...cohort, [HOUSEHOLD_DISCOUNT_COHORT_ENV]: " , ," }), "tenant-override");
+
+  // The kill switch wins over the flag and the cohort: no coupon is read.
+  const killed = {
+    ...without(completeProductionEnv(), ...coupons),
+    [HOUSEHOLD_DISCOUNT_COHORT_ENV]: "household-a",
+    [HOUSEHOLD_DISCOUNT_KILL_ENV]: "true",
+  };
+  const killedResult = evaluateBillingEnv(killed);
+  assert.equal(killedResult.householdLadderReach, "killed");
+  assert.deepEqual(p0Names(killed), []);
+  assert.deepEqual(p1Names(killed), []);
+  assert.deepEqual(
+    killedResult.findings.filter((f) => f.severity === "INFO" && coupons.includes(f.name)).map((f) => f.name).sort(),
+    [...coupons].sort(),
+  );
+
+  // Outside production nothing about the coupons is P0 or P1.
+  for (const staging of [
+    { ...without(completeProductionEnv(), HOUSEHOLD_DISCOUNT_FLAG_ENV, ...coupons), NODE_ENV: "staging" },
+    { ...without(completeProductionEnv(), ...coupons), NODE_ENV: "staging", [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "false" },
+    { ...cohort, NODE_ENV: "staging" },
+  ]) {
+    assert.deepEqual(p0Names(staging), []);
+    assert.deepEqual(p1Names(staging).filter((n) => coupons.includes(n)), []);
+  }
 });
 
-test("billing-svc reads a household coupon only behind the ladder flag (why a missing coupon is INFO while it is off)", () => {
-  // The INFO rating above is only honest while NO billing-svc path can price a
-  // non-zero household position with the ladder off. If any pin below fails,
-  // a coupon can be read in the committed (dark) production state and the
-  // preflight must rate a missing coupon P0 in production unconditionally.
+test("billing-svc reaches the household ladder only through the paths the preflight rates (flag, cohort, tenant override; kill switch first)", () => {
+  // The ratings above are only honest while these are the ONLY ways billing-svc
+  // can price a non-zero household position: the fleet flag, a cohort
+  // allowlist, or a per-tenant override — each behind the kill switch. If any
+  // pin below fails, a coupon can be read on a path the preflight does not
+  // rate, and the ratings must be revisited before this test is changed.
   const svcRoot = path.join(ROOT, "services", "billing-svc", "src");
   const files = readdirSync(svcRoot, { recursive: true })
     .map(String)
@@ -140,15 +210,52 @@ test("billing-svc reads a household coupon only behind the ladder flag (why a mi
   const reader = stripe.slice(stripe.indexOf("export function getHouseholdCouponIdForPercent"));
   assert.match(reader.slice(0, reader.indexOf("\n}\n")), /^\s*if \(percent === 0\) return "";\n\s*const v = process\.env\[/m);
 
-  // 2. The graduated ladder is resolved in exactly one place, behind the flag;
+  // 2. The graduated ladder is resolved in one file, by two functions only;
   //    the two other policies billing-svc prices under are 0% at every position.
   const billing = files.find((f) => f.rel === "lib/household-billing.ts").text;
-  assert.ok(
-    billing.includes("return householdDiscountPolicyEnabled() ? getActiveHouseholdDiscountPolicy(now) : ZERO_DISCOUNT_POLICY;"),
+  const fnBody = (decl) => {
+    const start = billing.indexOf(decl);
+    assert.notEqual(start, -1, `${decl} was found`);
+    return { start, end: start + billing.slice(start).indexOf("\n}\n") };
+  };
+  const fleet = fnBody("export function resolveHouseholdPolicy(");
+  const effective = fnBody("export async function resolveEffectiveHouseholdPolicyForAccount(");
+  const ladderCalls = files.flatMap((f) =>
+    [...f.text.matchAll(/getActiveHouseholdDiscountPolicy\(/g)].map((m) => ({ rel: f.rel, at: m.index })),
+  );
+  assert.deepEqual([...new Set(ladderCalls.map((c) => c.rel))], ["lib/household-billing.ts"], "no other billing-svc file resolves the active ladder");
+  for (const c of ladderCalls) {
+    assert.ok(
+      (c.at > fleet.start && c.at < fleet.end) || (c.at > effective.start && c.at < effective.end),
+      "the active ladder is resolved only by resolveHouseholdPolicy and resolveEffectiveHouseholdPolicyForAccount",
+    );
+  }
+
+  //    2a. Fleet flag: resolveHouseholdPolicy gates the ladder on
+  //        householdDiscountPolicyEnabled, which checks the kill switch first.
+  assert.match(
+    billing.slice(fleet.start, fleet.end),
+    /return householdDiscountPolicyEnabled\(env\)\s*\? getActiveHouseholdDiscountPolicy\(now\)\s*: ZERO_DISCOUNT_POLICY;/,
     "resolveHouseholdPolicy gates the active ladder on the rollout flag",
   );
-  const ladderCalls = files.flatMap((f) => [...f.text.matchAll(/getActiveHouseholdDiscountPolicy\(/g)].map(() => f.rel));
-  assert.deepEqual(ladderCalls, ["lib/household-billing.ts"], "no other billing-svc path resolves the active ladder");
+
+  //    2b. Effective policy: the kill switch returns the zero policy before any
+  //        path can return the ladder; the ladder is then reachable through a
+  //        tenant override (P1 — the environment cannot show it) and through
+  //        the cohort allowlist (P0), and otherwise only via 2a.
+  const eff = billing.slice(effective.start, effective.end);
+  const killAt = eff.indexOf('if (readBooleanFromSource(env, killSwitchEnvVar("householdDiscountPolicy"), false)) {\n    return ZERO_DISCOUNT_POLICY;');
+  assert.notEqual(killAt, -1, "the effective policy honours the kill switch");
+  assert.ok(killAt < eff.indexOf("getActiveHouseholdDiscountPolicy("), "the kill switch is checked before any path returns the ladder");
+  assert.ok(
+    eff.includes("return flags.householdDiscountPolicy ? getActiveHouseholdDiscountPolicy(now) : ZERO_DISCOUNT_POLICY;"),
+    "a per-tenant override can turn the ladder on with the fleet flag off (why a missing coupon is P1 in the dark state)",
+  );
+  assert.ok(
+    eff.includes("const cohortIds = parseCohortAllowlist(env);") && eff.includes("candidates.some((id) => cohortIds.has(id))"),
+    "a cohort allowlist can turn the ladder on with the fleet flag off (why a missing coupon is P0 when one is set)",
+  );
+  assert.ok(eff.trimEnd().endsWith("return resolveHouseholdPolicy(now, env);"), "with neither, the effective policy is the fleet flag's");
   for (const name of ["ZERO_DISCOUNT_POLICY", "VERIFICATION_HOLD_POLICY"]) {
     const decl = billing.slice(billing.indexOf(`const ${name}: HouseholdDiscountPolicyDefinition = {`));
     const pcts = [...decl.slice(0, decl.indexOf("\n};\n")).matchAll(/percentageOff:\s*(\d+)/g)].map((m) => Number(m[1]));
