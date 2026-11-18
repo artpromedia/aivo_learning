@@ -571,7 +571,13 @@ describe.skipIf(!URL_)("G1, G2, G5, G6 & G9 Today, retention, preferences, and e
                 stage: "show",
                 kind: "manipulate",
                 prompt: "Tap 3/4 on the eighths line.",
+                hints: [],
                 isCheck: true,
+                scene: {
+                  id: "ef-check-scene",
+                  bandActivity: { kind: "fracline", denominator: 8 },
+                  answer: { kind: "count", target: 6 },
+                } as unknown as Step["scene"],
               },
             ],
             nextUp: "Compare fractions",
@@ -608,7 +614,7 @@ describe.skipIf(!URL_)("G1, G2, G5, G6 & G9 Today, retention, preferences, and e
       tenantId: TENANT,
       learnerId,
       checkId: sageCheck!.id,
-      choiceId: "c0", // "dropped" in sc-delayed-cake
+      choiceId: "c0", // "cake" in sc-delayed-cake
       clientOpId: "op-scored-sage-1",
     });
     expect(sageSubmit.kind).toBe("ok");

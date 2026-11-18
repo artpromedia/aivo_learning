@@ -318,6 +318,7 @@ export async function projectLearnerCompletionV2(
 ): Promise<LearnerRecognitionProjectionV2 | null> {
   const data = session.sessionData as {
     lessonShell?: {
+      taskOccurrenceId?: string | null;
       entry?: { taskOccurrenceId?: string | null };
       lesson?: { skillCode?: string | null };
       state?: { outcomes?: StepOutcome[] };
@@ -333,7 +334,10 @@ export async function projectLearnerCompletionV2(
   const derived = deriveCompletionEvidenceOutcome(summary, data.lessonShell.state?.outcomes ?? []);
   const completionId = deriveCompletionId(session.tenantId, session.learnerId, session.id);
   const taskOccurrenceId =
-    derived.taskOccurrenceId ?? data.lessonShell.entry?.taskOccurrenceId ?? null;
+    derived.taskOccurrenceId ??
+    data.lessonShell.taskOccurrenceId ??
+    data.lessonShell.entry?.taskOccurrenceId ??
+    null;
   const fallbackSkill = data.lessonShell.lesson?.skillCode || null;
   const receipt = CompletionReceiptV2Schema.parse({
     schemaVersion: 2,

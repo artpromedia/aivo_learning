@@ -360,7 +360,10 @@ export async function ensureRetentionChecks(
     const selected = selectDelayedRetrievalForm({
       tutorSlug: session.tutorSlug,
       skillCode,
-      templateId: (shell as { templateId?: string | null }).templateId ?? null,
+      templateId:
+        (shell as { templateId?: string | null }).templateId ??
+        (shell.lesson as { id?: string | null }).id ??
+        null,
       sourceStep,
       lessonEquivalentForms,
       exposedStepIds: exposedBySkill.get(skillCode) ?? new Set([sourceStep.id]),
@@ -432,7 +435,11 @@ export async function ensureRetentionChecks(
     const selected = selectDelayedRetrievalForm({
       tutorSlug: check.tutorSlug,
       skillCode,
-      templateId: originShell ? ((originShell as { templateId?: string | null }).templateId ?? null) : null,
+      templateId: originShell
+        ? ((originShell as { templateId?: string | null }).templateId ??
+          (originShell.lesson as { id?: string | null }).id ??
+          null)
+        : null,
       sourceStep,
       lessonEquivalentForms,
       exposedStepIds: exposedBySkill.get(skillCode) ?? new Set([check.stepId, check.formId]),

@@ -7763,7 +7763,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           ? ("construct_preserving" as const)
           : ("none" as const);
       const contentVersionAtCompletion = servedContentVersion(shellData.lesson.steps as unknown[]);
-      const boundTaskOccurrenceId = shellData.entry?.taskOccurrenceId ?? null;
+      const boundTaskOccurrenceId =
+        shellData.taskOccurrenceId ?? shellData.entry?.taskOccurrenceId ?? null;
       const objectiveIdAtCompletion =
         planTarget.standardCode && planTarget.standardCode !== "authored"
           ? planTarget.standardCode
@@ -7896,7 +7897,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ) {
           return { claimed: false as const, stale: true as const };
         }
-        const lockedOccurrenceId = lockedShell.entry?.taskOccurrenceId ?? boundTaskOccurrenceId;
+        const lockedOccurrenceId =
+          lockedShell.taskOccurrenceId ?? lockedShell.entry?.taskOccurrenceId ?? boundTaskOccurrenceId;
         const lockedOccIsUuid =
           lockedOccurrenceId !== null &&
           /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lockedOccurrenceId);
