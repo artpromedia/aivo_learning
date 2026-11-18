@@ -118,7 +118,7 @@ test("a post-deploy lane for a different SHA is superseded; one for the same SHA
   assert.doesNotMatch("Mobile E2E — schedule", RELEASE_LANE_TITLE);
 });
 
-test("only a full-suite release run is titled an exact-release lane, and the deploy dispatches full unless told otherwise", () => {
+test("only a full-suite release run is titled an exact-release lane, and the deploy dispatches release-critical unless told otherwise", () => {
   const root = new URL("../../../", import.meta.url);
   const e2e = readFileSync(new URL(".github/workflows/mobile-e2e.yml", root), "utf8");
   // The title other workflows act on needs BOTH a release SHA and the full suite.
@@ -128,8 +128,8 @@ test("only a full-suite release run is titled an exact-release lane, and the dep
 
   const deploy = readFileSync(new URL(".github/workflows/deploy-staging.yml", root), "utf8");
   const job = deploy.slice(deploy.indexOf("\n  dispatch-mobile-e2e:\n"));
-  // Unset variable = full = certification of every deployment, as before.
-  assert.match(job, /SUITE: \$\{\{ vars\.MOBILE_E2E_POST_DEPLOY_SUITE \|\| 'full' \}\}/);
+  // Unset variable = release-critical post-deploy lane; set MOBILE_E2E_POST_DEPLOY_SUITE=full to certify every deployment.
+  assert.match(job, /SUITE: \$\{\{ vars\.MOBILE_E2E_POST_DEPLOY_SUITE \|\| 'release-critical' \}\}/);
   assert.match(job, /-f suite="\$\{SUITE\}"/);
   assert.doesNotMatch(job, /-f suite=full\b/, "the suite is never hard-coded past the switch");
   // Anything but the two known suites stops the dispatch.

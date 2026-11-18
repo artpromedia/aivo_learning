@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { resolveFamily, familyEnv, controllerEnv, deriveEmail, ROLES, FAMILIES } from "../fixture-family.mjs";
 import { shardPhase, expectedShardIds, listAttemptJobs, waitForTurn, PHASES } from "../wait-for-platform-turn.mjs";
-import { familiesOfRun, deviceFlows, parseLeasedSecrets, resolvedEnvOf, childBase, seedFamily, cleanupFamily } from "../seed-fixture-families.mjs";
+import { familiesOfRun, deviceFlows, parseLeasedSecrets, resolvedEnvOf, childBase, seedFamily, cleanupFamily, seedFamiliesParallel, cleanupFamiliesParallel } from "../seed-fixture-families.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const SHARED = { MAESTRO_PARENT_EMAIL: "Fixture.Parent@example.test", MAESTRO_PARENT_PASSWORD: "Sh4red-Parent!" };
@@ -421,6 +421,52 @@ test("the seed CLI does nothing for an all-shared run and refuses to run half-co
   assert.equal(run(["verify"], shared).status, 1);
   // cleanup is best effort in every one of those states.
   for (const env of [shared, { ...shared, IOS_FAMILY: "android-dev" }, { ...shared, IOS_FAMILY: "ios", IOS_SELECTED_FLOWS: "a.yaml" }]) assert.equal(run(["cleanup"], env).status, 0);
+});
+
+test("seedFamiliesParallel masks every family's accounts before spawning a child and converges all families concurrently", async () => {
+  const tempDir = mkdtempSync(path.join(os.tmpdir(), "seed-parallel-"));
+  const families = [
+    { family: "ios", platform: "ios", flows: "login-parent.yaml" },
+    { family: "android-dev", platform: "android", flows: "login-learner.yaml" },
+    { family: "ios-dev", platform: "ios", flows: "parent-learner-switch.yaml" },
+  ];
+  const logged = [];
+  let inFlightConverge = 0;
+  let maxInFlightConverge = 0;
+  let maskCountAtFirstSpawn = -1;
+  const runAsync = async (label, args, opts) => {
+    if (maskCountAtFirstSpawn < 0) {
+      maskCountAtFirstSpawn = logged.filter((line) => line.startsWith("::add-mask::")).length;
+    }
+    if (label === "select aliases") return { status: 0, stdout: "parent.primary,learner.alpha\n", output: "" };
+    if (label === "list required fixtures") return { status: 0, stdout: JSON.stringify({ required: ["MAESTRO_PARENT_EMAIL"] }), output: "" };
+    if (label === "converge") {
+      inFlightConverge += 1;
+      maxInFlightConverge = Math.max(maxInFlightConverge, inFlightConverge);
+      await new Promise((r) => setTimeout(r, 15));
+      inFlightConverge -= 1;
+      const fam = opts.env.FIXTURE_FAMILY;
+      writeFileSync(args[args.indexOf("--manifest-out") + 1], JSON.stringify({ resolvedEnv: { MAESTRO_LEARNER_ID: `learner-${fam}` } }));
+      writeFileSync(args[args.indexOf("--secrets-out") + 1], `MAESTRO_INVITE_TOKEN=leased-${fam}\n`);
+      return { status: 0, stdout: "", output: `converged tenant for ${fam}\n` };
+    }
+    if (label === "health") return { status: 0, stdout: "", output: "health ok\n" };
+    if (label === "cleanup") return { status: opts.env.FIXTURE_FAMILY === "android-dev" ? 2 : 0, stdout: "", output: "" };
+    throw new Error(`unexpected child ${label}`);
+  };
+  await seedFamiliesParallel(families, { env: SEED_ENV, run: runAsync, log: (line) => logged.push(line), tempDir });
+  // 3 families × 4 roles × (email + password) = 24 masks emitted before the first child started.
+  assert.equal(maskCountAtFirstSpawn, 24);
+  assert.equal(maxInFlightConverge, 3, "all three separate families converge concurrently");
+  for (const fam of ["ios", "android-dev", "ios-dev"]) {
+    const maskIdx = logged.indexOf(`::add-mask::leased-${fam}`);
+    const outIdx = logged.indexOf(`[${fam}] converged tenant for ${fam}`);
+    assert.ok(maskIdx > 0 && outIdx > maskIdx, `${fam}: leased token is masked before child output is flushed`);
+  }
+
+  const cleanupLogs = [];
+  await cleanupFamiliesParallel(families, { env: { ...SEED_ENV, RUNNER_TEMP: tempDir }, run: runAsync, log: (line) => cleanupLogs.push(line) });
+  assert.ok(cleanupLogs.some((line) => line.includes("the android-dev family's cleanup did not complete cleanly")));
 });
 
 // ── the turn gates ───────────────────────────────────────────────────────────

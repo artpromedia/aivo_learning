@@ -1146,10 +1146,11 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   const families = (mode: string, android: string, ios: string, devices: string) =>
     decideFamilies({ IN_FAMILIES: mode, VAR_FAMILIES: "", RUN_ANDROID: android, RUN_IOS: ios, DEVICE_MATRIX: devices });
   const SHARED_ALL = { ios_family: "shared", android_device_family: "shared", ios_device_family: "shared", separate_families: "false" };
+  const SPLIT_ALL = { ios_family: "ios", android_device_family: "android-dev", ios_device_family: "ios-dev", separate_families: "true" };
   assert.deepEqual(families("shared", "true", "true", "true"), SHARED_ALL);
-  assert.deepEqual(families("default", "true", "true", "true"), SHARED_ALL, "the default is the shared family");
-  assert.deepEqual(families("", "true", "true", "true"), SHARED_ALL, "an event with no input (schedule, pull_request) is shared unless the variable says otherwise");
-  assert.deepEqual(families("split", "true", "true", "true"), { ios_family: "ios", android_device_family: "android-dev", ios_device_family: "ios-dev", separate_families: "true" });
+  assert.deepEqual(families("default", "true", "true", "true"), SPLIT_ALL, "the default is split families so platform shards and device lanes overlap safely");
+  assert.deepEqual(families("", "true", "true", "true"), SPLIT_ALL, "an event with no input (schedule, pull_request) uses split families unless the variable says otherwise");
+  assert.deepEqual(families("split", "true", "true", "true"), SPLIT_ALL);
   assert.deepEqual(families("split", "true", "true", "false"), { ios_family: "ios", android_device_family: "none", ios_device_family: "none", separate_families: "true" });
   // One platform alone: its shards keep the family they always used; its device lanes still get their own.
   assert.deepEqual(families("split", "false", "true", "true"), { ios_family: "shared", android_device_family: "none", ios_device_family: "ios-dev", separate_families: "true" });
@@ -1157,10 +1158,11 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   assert.deepEqual(families("split", "true", "false", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
   assert.deepEqual(families("shared", "true", "true", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
   assert.match(families("parallel", "true", "true", "true").error, /Unknown fixture family mode/);
-  // The repository variable is the default's value; an explicit input wins over it.
+  // The repository variable overrides the default; an explicit input wins over it.
   const both = { RUN_ANDROID: "true", RUN_IOS: "true", DEVICE_MATRIX: "true" };
-  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "split" }).ios_family, "ios");
-  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "", VAR_FAMILIES: "split" }).ios_family, "ios");
+  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "shared" }).ios_family, "shared");
+  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "", VAR_FAMILIES: "shared" }).ios_family, "shared");
+  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "split", VAR_FAMILIES: "shared" }).ios_family, "ios");
   assert.equal(decideFamilies({ ...both, IN_FAMILIES: "shared", VAR_FAMILIES: "split" }).ios_family, "shared");
   assert.match(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "yes" }).error, /Unknown fixture family mode/);
 
