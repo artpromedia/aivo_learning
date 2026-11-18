@@ -10,6 +10,7 @@
  */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, join } from "node:path";
@@ -21,6 +22,7 @@ import {
   buildReviewRecord,
   classifyEnvironment,
   clientRequestIdFor,
+  consoleRequest,
   consoleSignIn,
   consoleUrlProblem,
   describeState,
@@ -200,7 +202,7 @@ describe("what is on record, in words and as the exported record", () => {
   test("the token is accepted as pasted from a cookie or header, and its expiry is read for a warning only", () => {
     const payload = Buffer.from(JSON.stringify({ sub: "admin", exp: 1_800_000_000 })).toString("base64url");
     const jwt = `eyJhbGciOiJIUzI1NiJ9.${payload}.c2lnbmF0dXJl`;
-    for (const pasted of [jwt, ` ${jwt}\n`, `Bearer ${jwt}`, `access_token=${jwt}; Path=/; HttpOnly`, `"${jwt}"`]) assert.equal(normalizeToken(pasted), jwt, pasted);
+    for (const pasted of [jwt, ` ${jwt}\n`, `Bearer ${jwt}`, `access_token=${jwt}; Path=/; HttpOnly`, `Set-Cookie: access_token=${jwt}; Path=/; HttpOnly`, `"${jwt}"`]) assert.equal(normalizeToken(pasted), jwt, pasted);
     assert.equal(tokenExpiresAt(jwt)?.toISOString(), new Date(1_800_000_000 * 1000).toISOString());
     assert.equal(tokenExpiresAt("opaque-session-token-without-claims"), null);
     assert.equal(tokenExpiresAt("a.!!!.c"), null);
@@ -249,6 +251,7 @@ describe("signing in from a deployed environment, where no browser holds a bare 
     for (const pasted of [
       SESSION,
       `aivo_platform_session=${SESSION}; Path=/; HttpOnly; Secure; SameSite=strict`,
+      `Set-Cookie: aivo_platform_session=${SESSION}; Path=/; HttpOnly; Secure`,
       `Cookie: theme=dark; aivo_platform_session=${SESSION}; other=1`,
       `aivo_session=${SESSION}`,
       ADMIN_TOKEN,
@@ -267,6 +270,7 @@ describe("signing in from a deployed environment, where no browser holds a bare 
   test("a password goes over plain http only to this machine", () => {
     for (const ok of ["https://admin.example.org", "http://127.0.0.1:3200", "http://localhost:3200", "http://[::1]:3200"]) assert.equal(consoleUrlProblem(ok), null, ok);
     for (const bad of ["http://10.43.51.227:3000", "http://admin.example.org", "ftp://127.0.0.1", "not a url"]) assert.ok(consoleUrlProblem(bad), bad);
+    assert.ok(consoleUrlProblem("https://admin:secret@admin.example.org"), "credentials must not be embedded in the displayed console URL");
   });
 
   /** A stand-in for the console's two sign-in routes, recording what reached it. */
@@ -276,7 +280,7 @@ describe("signing in from a deployed environment, where no browser holds a bare 
       let body = "";
       req.on("data", (c) => (body += c));
       req.on("end", () => {
-        seen.push({ path: req.url, host: req.headers.host, cookie: req.headers.cookie ?? "", body: body ? JSON.parse(body) : null });
+        seen.push({ path: req.url, host: req.headers.host, cookie: req.headers.cookie ?? "", authorization: req.headers.authorization, body: body ? JSON.parse(body) : null });
         const [status, json, cookies = []] = handler(seen.at(-1));
         res.writeHead(status, { "content-type": "application/json", "set-cookie": cookies });
         res.end(JSON.stringify(json));
@@ -334,6 +338,102 @@ describe("signing in from a deployed environment, where no browser holds a bare 
       await assert.rejects(consoleSignIn(wrongHost.base, { host: "localhost:3200", email: "a@b.c", password: "p", askCode: async () => "" }), /--console-host/);
     } finally {
       await wrongHost.close();
+    }
+  });
+
+  test("MFA throttling and outages stop without asking for more codes or restarting login", async () => {
+    for (const status of [429, 502, 503]) {
+      const fake = await fakeConsole((req) => req.path === "/api/auth/mfa" ? [status, { code: "VERIFICATION_FAILED" }] : consoleRoutes(req));
+      try {
+        let asked = 0;
+        await assert.rejects(consoleSignIn(fake.base, {
+          host: HOST, email: "admin@example.org", password: "right password",
+          askCode: async () => { asked++; return "123456"; },
+        }), (err) => !err.retry && err.message.includes(String(status)));
+        assert.equal(asked, 1, "an outage or rate limit is not a mistyped code");
+      } finally {
+        await fake.close();
+      }
+    }
+  });
+
+  test("a truncated console response is an explicit request failure", async () => {
+    const server = createServer((_req, res) => {
+      res.writeHead(200, { "content-type": "application/json", "content-length": 1000 });
+      res.write('{"next":');
+      setImmediate(() => res.destroy());
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      await assert.rejects(consoleRequest(`http://127.0.0.1:${server.address().port}`, { method: "POST", path: "/api/auth/login", body: {} }), /console.*(response|aborted|ECONNRESET)/i);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+
+  test("the CLI retries the email, preserves the password exactly, and hides passwords and MFA codes", async () => {
+    const password = "  synthetic password with spaces  ";
+    const code = "654321";
+    const fake = await fakeConsole(({ path, body, authorization }) => {
+      if (path === "/api/auth/login") {
+        if (body.email !== "admin@example.org" || body.password !== password) return [401, { error: "INVALID_CREDENTIALS" }];
+        return [200, { next: "/login/mfa" }, ["aivo_platform_mfa_challenge=chal-1; Secure; HttpOnly", "aivo_platform_mfa_method=totp; Secure; HttpOnly"]];
+      }
+      if (path === "/api/auth/mfa") {
+        if (body.code !== code) return [401, { code: "VERIFICATION_FAILED" }];
+        return [200, { next: "/platform" }, [`aivo_platform_session=${SESSION}; Secure; HttpOnly`]];
+      }
+      if (authorization === `Bearer ${ADMIN_TOKEN}`) return [200, { items: [lesson()] }];
+      return [401, {}];
+    });
+    try {
+      const script = join(REPO_ROOT, "scripts", "review", "sign-scored-lesson-review.mjs");
+      const prompts = [
+        ["Platform-admin email:", "wrong@example.org"],
+        ["Password (hidden):", password],
+        ["Platform-admin email:", "admin@example.org"],
+        ["Password (hidden):", password],
+        ["Code from your authenticator app", code],
+      ];
+      const result = await new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, ["--input-type=module", "-e", `
+          import { pathToFileURL } from "node:url";
+          process.stdin.isTTY = true;
+          await import(pathToFileURL(process.argv[1]).href);
+        `, "--", script, "--status", "--console", fake.base, "--console-host", HOST], {
+          env: { ...process.env, AIVO_API_URL: fake.base, AIVO_ADMIN_TOKEN: "", AIVO_CONSOLE_URL: "", AIVO_CONSOLE_HOST: "" },
+          stdio: ["pipe", "pipe", "pipe"],
+          timeout: 5000,
+        });
+        let output = "";
+        let cursor = 0;
+        let next = 0;
+        child.on("error", reject);
+        child.stdin.on("error", reject);
+        child.stderr.on("data", (chunk) => { output += chunk; });
+        child.stdout.on("data", (chunk) => {
+          output += chunk;
+          const prompt = prompts[next];
+          if (!prompt) return;
+          const at = output.indexOf(prompt[0], cursor);
+          if (at < 0) return;
+          cursor = at + prompt[0].length;
+          next++;
+          child.stdin.write(`${prompt[1]}\n`);
+          if (next === prompts.length) child.stdin.end();
+        });
+        child.on("close", (exitCode) => resolve({ exitCode, output, answered: next }));
+      });
+      assert.equal(result.exitCode, 0, result.output);
+      assert.equal(result.answered, prompts.length);
+      assert.match(result.output, /nova\.equivalent-fractions v1/);
+      for (const secret of [password.trim(), code, ADMIN_TOKEN, SESSION]) assert.ok(!result.output.includes(secret), "terminal output must not echo credentials");
+      assert.deepEqual(fake.seen.filter((req) => req.path === "/api/auth/login").map((req) => req.body), [
+        { email: "wrong@example.org", password },
+        { email: "admin@example.org", password },
+      ]);
+    } finally {
+      await fake.close();
     }
   });
 });

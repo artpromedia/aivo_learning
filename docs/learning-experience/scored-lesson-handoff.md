@@ -209,10 +209,12 @@ and the platform admin's own access token, in one of two ways:
   `Set-Cookie` line or a whole `Cookie:` header are accepted as well. A View As session is refused: its token is
   the impersonated user's, and a decision must be recorded under the admin's own account.
 - **Signed in from the terminal**, with `--console <url>` (and `--console-host <host>` when the console is reached
-  under another name). The command asks for the email, the password (hidden) and the email, authenticator or
-  recovery code, and sends them only to the console's own `/api/auth/login` and `/api/auth/mfa`, which apply every
+  under another name). The command asks for the email, the password (hidden, with spaces preserved) and the
+  email, authenticator or recovery code (also hidden), and sends them only to the console's own `/api/auth/login` and `/api/auth/mfa`, which apply every
   check they apply in a browser. The token is held in memory only. A passkey second factor cannot be completed in
   a terminal; a recovery code can stand in for it. Plain `http` is accepted only to this machine (an SSH tunnel).
+  A rejected password lets you correct both email and password. A mistyped code can be retried, but throttling,
+  an unavailable console or a broken response stops explicitly rather than consuming more MFA attempts.
 
 `AIVO_API_URL`, `AIVO_ADMIN_TOKEN`, `AIVO_CONSOLE_URL` and `AIVO_CONSOLE_HOST` skip the prompts; do not set the
 token inline on a command line, where the shell keeps it in its history. Admin tokens live 15 minutes. The
@@ -255,6 +257,47 @@ record, but an export through the tunnel is marked `local` (below) and the work 
 Run it once per reviewer per lesson: four runs for the two lessons. `--status` only reads. `--dry-run` asks
 everything and prints the request without sending it.
 
+#### Four-review session
+
+1. **Prepare the environment first.** Merge the reviewed enablement PR after its required checks pass, apply
+   the pending migrations (including `0420_scored_lesson_review_kind`) using the governed staging migration
+   workflow, and deploy that exact release. Keep the scored-lessons feature flag off during review.
+   Run the command with `--status` and the console options above. Both lesson keys below must be listed.
+   If it reports no scored lessons or a different packet version, stop: a local rehearsal is not a deployed review.
+2. **Read the packet.** In [the content review packet](./content-review-packet.md), review all of item 36 (Sage)
+   and item 37 (Nova), including every scored/reserve/delayed form, answer key, response method, checklist and
+   sign-off table. The subject reviewer checks correctness, grade/skill alignment and equivalent difficulty.
+   The access specialist checks response methods, assistive support and whether assistance changes the evidence.
+   Each person completes their own table with their actual decision, notes, date and signature.
+3. **Record these four decisions, one run each.** The platform admin authenticates; the reviewer supplies their
+   own details from their signed table. Select the lesson by its displayed key, not an assumed menu number.
+
+   | Run | Lesson / packet item | Reviewer role | Qualification code / registration |
+   |---|---|---|---|
+   | 1 | `sage.self-correct-with-context` / 36 | Reading subject reviewer | `certified_teacher` or `curriculum_specialist`; registered for `reading` |
+   | 2 | `sage.self-correct-with-context` / 36 | Access specialist | `sped_specialist` or `speech_language_pathologist` |
+   | 3 | `nova.equivalent-fractions` / 37 | Mathematics subject reviewer | `certified_teacher` or `curriculum_specialist`; registered for `math` |
+   | 4 | `nova.equivalent-fractions` / 37 | Access specialist | `sped_specialist` or `speech_language_pathologist` |
+
+   Use different people for the two roles on each lesson. The same person may review both lessons when
+   qualified, but must keep their real reviewer id: do not create aliases to fill both roles. Only that id's
+   latest decision for a lesson version counts. Do not share the admin's password, token or MFA code with
+   reviewers or paste them into chat. Reviewers do not need admin accounts to supply signed sign-off tables.
+
+   Remove `--status` for each recording run. Enter the actual reviewer id (twice), name, qualification,
+   qualification detail, `approved` or `changes_requested`, notes, checked standards and signing date (twice).
+   Copy the fingerprint prefix from that reviewer's packet page. For a subject reviewer, type `REGISTER` only
+   if the proposed registration is accurate. Read the entire confirmation together; type `SIGN` only if it
+   matches the signed table. Use `changes_requested` with notes whenever changes are needed.
+4. **Verify before exporting.** Run `--status` again. Both lessons must say `REVIEWED`, both groups must be
+   approved, and no change request may be open before describing them as reviewed. Otherwise finish the
+   missing review or address the requested changes; never edit an export to manufacture approval. The admin
+   account is the audit recorder, not a substitute for either reviewer's identity.
+
+Open the evidence/work-order PR only after the real exported record exists. The tunnel's `local` export does
+not satisfy the work-order rule: use an authorized public HTTPS review endpoint or obtain a separately reviewed
+provenance-policy change. Do not expose an admin service or relax that rule just to make the export count.
+
 Corrections. Nothing recorded can be withdrawn; the review status keeps each reviewer's latest decision for a
 version. The request id is derived from every typed answer, so running again with identical answers is the same
 record (reported as already on record), and running again with a corrected name, qualification, detail, notes or
@@ -296,7 +339,7 @@ a supported serving cell and an executed learner journey are still owed.
 | `packages/lesson-shell` `vitest run` (full suite) | 247 files, 21,422 passed, 0 failed, 0 skipped. An earlier run failed 1 case, the pinned export list in `entry-points.test.ts`; the list was extended with the new server-only names and the suite re-run in full |
 | `services/learning-svc` `pnpm test` (full suite, real PostgreSQL) | 1,410 passed, 0 failed, 0 skipped, in the runner's three batches (11, 4 and 1,395). It includes the 10 cases of `scored-lessons.integration.test.ts` and `lx-content-reviews`, whose pinned item count moved from 35 to 37 |
 | `services/learning-svc` `scored-lessons.integration.test.ts`, re-run alone after the signing command's corrections, token renewal and confirmations were added | 12 passed, 0 failed, 0 skipped. The two signing cases run the command as a child process against the real routes over HTTP, including a corrected rerun that replaces a decision and a token that expires before the send. The full suite was not re-run after them |
-| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 22 passed, including sign-in through a stand-in console over HTTP (host override, a retried code, a wrong password, a wrong host) and the session-cookie and View As cases |
+| `scripts/review/__tests__/sign-scored-lesson-review.test.mjs` | 25 passed, including terminal-mode credential hiding, exact password preservation, email correction, MFA throttling/outage handling, a truncated response, the host override, session-cookie and View As cases |
 | `scripts/curriculum/__tests__/k12-7-delivery.test.mjs` | 26 passed, including the planted review-record cases |
 | `packages/feature-flags` `vitest run` | 143 passed |
 | `apps/web` `tsc --noEmit` | pass |
@@ -307,7 +350,13 @@ a supported serving cell and an executed learner journey are still owed.
 
 Not run: the `apps/web` tests outside the four directories named above; the six web database files that skipped;
 the rest of the `apps/mobile` jest suite; Playwright; any browser, simulator or device; any assistive technology;
-text-to-speech. No GitHub Actions run exists for this branch.
+text-to-speech.
+
+Latest CLI follow-up validation (Windows, Node 24): the combined CLI/work-order/tooling command passed 62 tests;
+the lesson-shell build, learning-svc type-check and database-test manifest check passed. The scored-lesson/entry-point
+test command passed 41 of 42 cases. The remaining entry-point side-effect audit has an unchanged Windows path
+bug: it joins a Windows directory with a literal `/`. The database suite's 12-case result above
+predates the console-login changes and was not re-run for them.
 
 Outstanding human approvals: the subject reviewer's and the access specialist's decision for each lesson (four
 records). They were reported as approved on 2026-11-18 and are not yet on record where this work can read them;

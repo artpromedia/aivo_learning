@@ -296,7 +296,7 @@ const TOKEN_COOKIES = [...SESSION_COOKIES, "access_token"];
  * which the session or access-token cookie is kept).
  */
 export function normalizeToken(raw) {
-  const text = String(raw ?? "").trim().replace(/^bearer\s+/i, "").replace(/^cookie:\s*/i, "");
+  const text = String(raw ?? "").trim().replace(/^bearer\s+/i, "").replace(/^(?:set-)?cookie:\s*/i, "");
   const pairs = text.split(/;\s*/);
   const named = TOKEN_COOKIES.map((name) => pairs.find((p) => p.startsWith(`${name}=`))).find(Boolean);
   return (named ? named.slice(named.indexOf("=") + 1) : pairs[0])
@@ -354,6 +354,7 @@ export function consoleUrlProblem(url) {
   } catch {
     return "enter a full URL such as https://admin.example.org or http://127.0.0.1:3200";
   }
+  if (u.username || u.password) return "do not put credentials in the console URL; use the hidden prompts";
   if (u.protocol === "https:") return null;
   if (u.protocol !== "http:") return "the console address must be https, or http to this machine";
   const host = u.hostname.replace(/^\[|\]$/g, "");
@@ -362,6 +363,8 @@ export function consoleUrlProblem(url) {
 
 /** One JSON request to the console, through node:http so a Host override (needed through a tunnel) is honoured. Bodies and cookies are never printed. */
 export function consoleRequest(base, { method, path, body, cookies = {}, host }) {
+  const problem = consoleUrlProblem(base);
+  if (problem) return Promise.reject(new Error(`console address: ${problem}`));
   const url = new URL(path, base);
   const payload = body === undefined ? undefined : JSON.stringify(body);
   const cookie = Object.entries(cookies).map(([k, v]) => `${k}=${v}`).join("; ");
@@ -374,6 +377,7 @@ export function consoleRequest(base, { method, path, body, cookies = {}, host })
   return new Promise((resolve, reject) => {
     const req = (url.protocol === "https:" ? https : http).request(url, { method, headers, timeout: 30_000 }, (res) => {
       const chunks = [];
+      res.on("error", (err) => reject(new Error(`the console response failed: ${err.code ?? "connection closed"}`)));
       res.on("data", (c) => chunks.push(c));
       res.on("end", () => {
         const setCookies = {};
@@ -433,7 +437,9 @@ export async function consoleSignIn(base, { host, email, password, askCode }, re
       }
       if (mfa.status === 440) throw retryable("the sign-in challenge expired (it lasts five minutes)");
       if (mfa.json?.code === "ROLE_NOT_AUTHORIZED") throw new Error("this account is not a platform admin (403 ROLE_NOT_AUTHORIZED)");
-      if (attempt >= 3) throw retryable(`the second factor was not accepted (${consoleRefusal(mfa)})`);
+      const message = `the second factor was not accepted (${consoleRefusal(mfa)})`;
+      if (![400, 401].includes(mfa.status) || mfa.json?.code !== "VERIFICATION_FAILED") throw new Error(message);
+      if (attempt >= 3) throw retryable(message);
     }
   }
   if (!session) throw new Error(`the console did not issue a session (${consoleRefusal(login)})`);
@@ -456,7 +462,7 @@ function openTerminal() {
 }
 const readLine = () => (pendingLines.length ? Promise.resolve(pendingLines.shift()) : closed ? Promise.resolve(null) : new Promise((res) => waiters.push(res)));
 
-async function ask(question, { validate = () => null, hidden = false } = {}) {
+async function ask(question, { validate = () => null, hidden = false, trim = true } = {}) {
   for (;;) {
     process.stdout.write(`${question} `);
     const muted = hidden && process.stdin.isTTY === true;
@@ -468,7 +474,7 @@ async function ask(question, { validate = () => null, hidden = false } = {}) {
       process.stdout.write("\n");
     }
     if (line === null) throw new Error("input ended before the review was signed; nothing was sent");
-    const value = line.trim();
+    const value = trim ? line.trim() : line;
     const problem = validate(value);
     if (!problem) return value;
     console.log(`  ${problem}`);
@@ -532,23 +538,25 @@ async function main() {
   const consoleUrl = (argValue("--console") || process.env.AIVO_CONSOLE_URL || "").replace(/\/+$/, "");
   const consoleHost = argValue("--console-host") || process.env.AIVO_CONSOLE_HOST || undefined;
   if (process.argv.includes("--console") && !argValue("--console")) throw new Error("--console needs the console's address, for example --console http://127.0.0.1:3200");
-  if (consoleUrl && consoleUrlProblem(consoleUrl)) throw new Error(`--console ${consoleUrl}: ${consoleUrlProblem(consoleUrl)}`);
+  if (consoleUrl) {
+    const problem = consoleUrlProblem(consoleUrl);
+    if (problem) throw new Error(`--console: ${problem}`);
+  }
   const tokenProblem = (v) => accessTokenFrom(v).problem ?? null;
   const pasteToken = async (question) => accessTokenFrom(await ask(question, { hidden: true, validate: tokenProblem })).token;
   const codePrompt = (method, attempt) =>
     (attempt > 1 ? "That code was not accepted. " : "") +
     (method === "webauthn"
-      ? "Your second factor is a passkey, which cannot be completed in a terminal. Type a recovery code (it is used up), or press Enter to stop:"
-      : `Code from your ${method === "totp" ? "authenticator app" : "sign-in email"} (or a recovery code; Enter to stop):`);
-  let email = null;
+      ? "Your second factor is a passkey, which cannot be completed in a terminal. Type a recovery code (hidden; used up on success), or press Enter to stop:"
+      : `Code from your ${method === "totp" ? "authenticator app" : "sign-in email"} (hidden; or a recovery code; Enter to stop):`);
   /** Sign in through the console, asking again after a mistyped password or code. */
   const signInAtConsole = async () => {
     say(`Sign in to the platform console at ${consoleUrl}${consoleHost ? ` (host ${consoleHost})` : ""}. Your password and code go only to the console and are not kept.`);
-    email ??= await ask("Platform-admin email:", { validate: (v) => (/^\S+@\S+$/.test(v) ? null : "enter the email you sign in with") });
     for (;;) {
-      const password = await ask("Password (hidden):", { hidden: true, validate: (v) => (v ? null : "enter your password") });
+      const email = await ask("Platform-admin email:", { validate: (v) => (/^\S+@\S+$/.test(v) ? null : "enter the email you sign in with") });
+      const password = await ask("Password (hidden):", { hidden: true, trim: false, validate: (v) => (v ? null : "enter your password") });
       try {
-        const signedIn = await consoleSignIn(consoleUrl, { host: consoleHost, email, password, askCode: (method, attempt) => ask(codePrompt(method, attempt)) });
+        const signedIn = await consoleSignIn(consoleUrl, { host: consoleHost, email, password, askCode: (method, attempt) => ask(codePrompt(method, attempt), { hidden: true }) });
         say("Signed in.");
         return signedIn;
       } catch (err) {
