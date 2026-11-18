@@ -116,6 +116,6 @@ export async function GET(req: Request) {
       },
       now,
     );
-    return ok({ mission });
+    return ok({ mission, breakMode: null });
   });
 }

@@ -1,9 +1,9 @@
 import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { getLocale } from "next-intl/server";
+import { HOMEWORK_CAPTURE_CLIENT_BUILD } from "@aivo/stage-runtime";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getDb } from "@/server/db/client";
-import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
+import { resolveLearnerSpeechCaptureEligibility } from "@/server/services/learner-stage-config";
 import { HomeworkSessionClient } from "@/components/learner/HomeworkSessionClient";
 
 /** Guided homework working surface: works through ONE uploaded assignment. */
@@ -15,19 +15,31 @@ export default async function HomeworkSessionPage({
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { assignmentId } = await params;
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  let speechCaptureEnabled = false;
-  if (flags.stageRealSpeechCapture && user.tenantId) {
-    const db = await getDb();
-    speechCaptureEnabled = await hasSpeechCaptureConsent(db, user.tenantId, user.id);
+  let locale = "en-US";
+  try {
+    locale = await getLocale();
+  } catch {
+    locale = "en-US";
   }
+  const eligibility = await resolveLearnerSpeechCaptureEligibility(
+    {
+      userId: user.id,
+      role: user.role,
+      tenantId: user.tenantId,
+      accessToken: (user as { accessToken?: string | null }).accessToken ?? null,
+    },
+    {
+      locale,
+      captureBuild: HOMEWORK_CAPTURE_CLIENT_BUILD,
+    },
+  );
   return (
     <div className={styles.page}>
-    <HomeworkSessionClient
-      learnerId={user.id}
-      assignmentId={assignmentId}
-      speechCaptureEnabled={speechCaptureEnabled}
-    />
-      </div>
+      <HomeworkSessionClient
+        learnerId={user.id}
+        assignmentId={assignmentId}
+        speechCaptureEnabled={eligibility.speechCaptureEnabled}
+      />
+    </div>
   );
 }

@@ -11,8 +11,8 @@
  * share, the media item and the viewer. Copies already downloaded cannot be
  * recalled; the preview and the export say so.
  */
-import type { FastifyInstance } from "fastify";
-import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import {
   learnerPortfolioEntries as entries,
   learnerPortfolioShares as shares,
@@ -26,7 +26,7 @@ import {
   UUID_RE,
   callerOf,
   emitExperienceEvent,
-  experienceEnabled,
+  experienceEnabledForTenant,
   featureDisabled,
   isUniqueViolation,
   refuse,
@@ -89,7 +89,8 @@ const isShareLive = (s: any, now = new Date()) => s.status === "active" && (!s.e
 
 export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: PortfolioRouteDeps = {}): void {
   const storage = () => deps.storage ?? defaultMediaStorage();
-  const enabled = () => experienceEnabled("learnerProjectsPortfolio");
+  const enabled = (req: FastifyRequest, context?: string | null | { learnerId?: string | null; tenantId?: string | null }) =>
+    experienceEnabledForTenant(db, req, "learnerProjectsPortfolio", context);
 
   const revisionOfArtifact = async (artifactId: string, revisionId: string) => {
     if (!UUID_RE.test(revisionId)) return null;
@@ -101,7 +102,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
   // Entries (learner curates)
   // -------------------------------------------------------------------------
   app.post<{ Params: { learnerId: string }; Body: any }>("/api/learning/learners/:learnerId/portfolio/entries", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "portfolio");
+    if (!(await enabled(request, request.params.learnerId))) return featureDisabled(reply, "portfolio");
     const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, ["self"]);
     if (!scope) return;
     const b: any = request.body ?? {};
@@ -167,7 +168,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     }
     return {
       contract: CONTRACT,
-      enabled: enabled(),
+      enabled: await enabled(request, { tenantId: scope.tenantId }),
       state: rows.length > 0 ? "ok" : "empty",
       readAt: new Date().toISOString(),
       entries: rows.map((e: any) => ({
@@ -197,7 +198,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
       patch.position = b.position;
     }
     if (b.revisionId !== undefined && b.revisionId !== e.revisionId) {
-      if (!enabled()) return featureDisabled(reply, "portfolio");
+      if (!(await enabled(request, { tenantId: e.tenantId }))) return featureDisabled(reply, "portfolio");
       const rev = await revisionOfArtifact(e.artifactId, String(b.revisionId));
       if (!rev || rev.status === "conflicted") return refuse(reply, 404, "revision_not_found", "pick a saved version of this work");
       // Existing shares keep their own pinned revision.
@@ -283,13 +284,13 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
       unavailableReason: members.length ? null : "no_adult_with_this_relationship",
       revision: { id: rev.id, revisionNumber: rev.revisionNumber, createdAt: iso(rev.createdAt), content: rev.content },
       media: mediaRows.map(mediaWire),
-      mediaReady: mediaRows.every((m: any) => m.status === "ready"),
+      mediaReady: mediaRows.every((m: any) => m.status === "ready" && !m.deletedAt),
       copyNotice: PORTFOLIO_COPY_NOTICE,
     };
   });
 
   app.post<{ Params: { entryId: string }; Body: any }>("/api/learning/portfolio/entries/:entryId/shares", async (request, reply) => {
-    if (!enabled()) return featureDisabled(reply, "portfolio");
+    if (!(await enabled(request))) return featureDisabled(reply, "portfolio");
     const loaded = await loadEntry(db, request, reply, request.params.entryId, ["self"]);
     if (!loaded) return;
     const { row: e, scope } = loaded;
@@ -308,7 +309,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     if (!members.length) return refuse(reply, 422, "share_audience_unauthorized", "no adult with that relationship can see this right now", { recovery: { action: "choose_another_audience" } });
     const [rev] = await db.select().from(revisions).where(eq(revisions.id, e.revisionId)).limit(1);
     const mediaRows = await mediaOfRevision(rev);
-    if (mediaRows.some((m: any) => m.status !== "ready")) return refuse(reply, 409, "media_not_ready", "a file in this version is not ready to share");
+    if (mediaRows.some((m: any) => m.status !== "ready" || m.deletedAt)) return refuse(reply, 409, "media_not_ready", "a file in this version is not ready to share");
     let row: any;
     await db.transaction(async (tx: any) => {
       [row] = await tx
@@ -366,8 +367,8 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     const [s] = await db.select().from(shares).where(eq(shares.id, shareId)).limit(1);
     if (!s) {
       refuse(reply, 404, "share_not_found", "not found");
-      return null;
     }
+    if (!s) return null;
     const rels = await liveRelationshipsOf(db, caller.sub, s.learnerId);
     const isLearner = rels.includes("self");
     const inAudience = ((s.audienceUserIds as string[]) ?? []).includes(caller.sub);
@@ -410,7 +411,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     const s = viewer.share;
     const [e] = await db.select().from(entries).where(eq(entries.id, s.entryId)).limit(1);
     const [rev] = await db.select().from(revisions).where(eq(revisions.id, s.revisionId)).limit(1);
-    const mediaRows = await mediaOfRevision(rev);
+    const mediaRows = (await mediaOfRevision(rev)).filter((m: any) => m.status === "ready" && !m.deletedAt);
     if (!viewer.isLearner)
       await emitLessonAudit({ db, request, eventType: "PORTFOLIO_SHARED_READ", tenantId: s.tenantId, learnerId: s.learnerId, resourceType: "learner_portfolio_share", resourceId: s.id, details: { audience: s.audience } });
     return {
@@ -420,7 +421,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
       // The pinned revision — never the learner's newer private edits.
       revision: { id: rev.id, revisionNumber: rev.revisionNumber, createdAt: iso(rev.createdAt), content: rev.content, provenance: rev.provenance },
       media: mediaRows.map((m: any) => {
-        const link = m.status === "ready" ? mintMediaLinkToken(s.id, m.id, viewer.caller.sub) : null;
+        const link = mintMediaLinkToken(s.id, m.id, viewer.caller.sub);
         return {
           ...mediaWire(m),
           link: link ? { href: `/api/learning/portfolio/shares/${s.id}/media/${m.id}?token=${encodeURIComponent(link.token)}`, expiresAt: link.expiresAt } : null,
@@ -459,7 +460,12 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     const revIds = rows.map((r: any) => r.revisionId);
     const revRows = revIds.length ? await db.select().from(revisions).where(inArray(revisions.id, revIds)) : [];
     const mediaIds = [...new Set(revRows.flatMap((r: any) => (r.mediaIds as string[]) ?? []))] as string[];
-    const mediaRows = mediaIds.length ? await db.select().from(media).where(inArray(media.id, mediaIds)) : [];
+    const mediaRows = mediaIds.length
+      ? await db
+          .select()
+          .from(media)
+          .where(and(inArray(media.id, mediaIds), eq(media.status, "ready"), isNull(media.deletedAt)))
+      : [];
     const shareRows = rows.length ? await db.select().from(shares).where(inArray(shares.entryId, rows.map((r: any) => r.id))) : [];
     reply.header("cache-control", "private, no-store");
     return {

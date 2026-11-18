@@ -86,6 +86,7 @@ import {
 } from "../services/instructional-target.js";
 import { readTeacherAlignmentPolicy } from "../services/objective-skill-mapping.js";
 import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
+import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
 import { breakTargetFrom, learnerSessionProvenance } from "../services/holiday-target.js";
 import {
   createSessionSchema,
@@ -2352,6 +2353,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             curriculumVersionId: row.curriculumVersionId ?? null,
             startedAt: row.startedAt ?? null,
           },
+          whyLessonPanelEnabled: await isTenantFlagEnabled(db, row.tenantId, "whyLessonPanel"),
         }),
         // Keys stay server-side (F05): clients render the redacted beats but
         // echo the contentVersion issued over the STORED beats below.

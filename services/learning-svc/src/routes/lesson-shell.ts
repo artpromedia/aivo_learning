@@ -193,13 +193,15 @@ import {
   assistanceForAttempt,
   bindTaskSupportStep,
   persistTaskResponse,
+  requiredTaskSupportResponseMethod,
   taskLedgerOf,
   taskObservationFields,
   taskSchemaOf,
-  taskSupportBindingEnabled,
+  taskSupportBindingEnabledForTenant,
   withAssistanceRecord,
   withDraft,
 } from "../services/task-support/runtime.js";
+import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
 import {
   ADJUST_EVENT_TYPE,
   ATTEMPT_EVENT_TYPE,
@@ -222,12 +224,13 @@ import {
   wholeLearnerSafetyIdempotencyKey,
 } from "../services/whole-learner-safety.js";
 import { requestWholeLearnerShare } from "../services/whole-learner-share.js";
+import { classifyWholeLearnerEvidence } from "../services/whole-learner-approval.js";
 import {
+  wholeLearnerBankedStepGate,
   wholeLearnerServePolicy,
   wholeLearnerServePolicyMemo,
-  wholeLearnerStepGate,
-  withholdWholeLearnerStepList,
-  withholdWholeLearnerSteps,
+  withholdWholeLearnerStepListResolved,
+  withholdWholeLearnerStepsResolved,
 } from "../services/whole-learner-policy.js";
 import {
   contentLocaleOfSource,
@@ -817,12 +820,38 @@ export function parseSummaryMonth(value: unknown): { key: string; start: Date; e
   return { key: value, start: new Date(Date.UTC(year, monthIndex, 1)), end: new Date(Date.UTC(year, monthIndex + 1, 1)) };
 }
 
+function wholeLearnerSessionLocale(lesson: unknown, qualityGateResult?: unknown): string | null {
+  const fromLesson =
+    lesson &&
+    typeof lesson === "object" &&
+    "languages" in lesson &&
+    (lesson as Record<string, unknown>).languages &&
+    typeof ((lesson as Record<string, unknown>).languages as Record<string, unknown>).instructionLanguage === "string"
+      ? (((lesson as Record<string, unknown>).languages as Record<string, unknown>).instructionLanguage as string).trim()
+      : "";
+  if (fromLesson) return fromLesson;
+  const fromGate =
+    qualityGateResult &&
+    typeof qualityGateResult === "object" &&
+    "languageContext" in qualityGateResult &&
+    (qualityGateResult as Record<string, unknown>).languageContext &&
+    typeof ((qualityGateResult as Record<string, unknown>).languageContext as Record<string, unknown>).instructionLanguage === "string"
+      ? (((qualityGateResult as Record<string, unknown>).languageContext as Record<string, unknown>).instructionLanguage as string).trim()
+      : "";
+  if (fromGate) return fromGate;
+  return answerNumeralLocale(lesson, qualityGateResult).answerLocale ?? null;
+}
+
 export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // abc-design §A: banked itemRef steps get their learner-visible payload
   // from the approved bank row at serve time (answer_key never leaves it).
   const hydrate = async (lesson: Lesson): Promise<Lesson> => {
-    await hydrateDomainItemPayloads(db, lesson);
-    return lesson;
+    const cloned: Lesson = {
+      ...lesson,
+      steps: lesson.steps.map((s) => (s.domainTask ? { ...s, domainTask: { ...s.domainTask } } : s)),
+    };
+    await hydrateDomainItemPayloads(db, cloned);
+    return cloned;
   };
   /**
    * The stored lesson a resume or replay serves, checked against the pin
@@ -1780,11 +1809,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       // Deep-link replay / cross-device resume: an OPEN session under this
       // assignment+version is returned, never duplicated.
-      let replaySession: { id: string; shell: ShellSessionData["lessonShell"] } | null = null;
+      let replaySession: { id: string; shell: ShellSessionData["lessonShell"]; locale: string | null } | null = null;
       if (resolution.resumeSessionId) {
         const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, resolution.resumeSessionId));
         const existingShell = existing ? shellOf(existing) : null;
-        if (existing && existingShell) replaySession = { id: existing.id, shell: existingShell };
+        if (existing && existingShell) {
+          replaySession = {
+            id: existing.id,
+            shell: existingShell,
+            locale: wholeLearnerSessionLocale(existingShell.lesson, (existing as any).qualityGateResult),
+          };
+        }
       }
       if (replaySession) {
         // The replay path returns the stored session's own progress — never
@@ -1792,7 +1827,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(replaySession.shell, learningRouteLog.logger, "replay")), await servePolicyFor()), replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(
+            await withholdWholeLearnerStepsResolved(
+              db,
+              await hydrate(storedLessonFor(replaySession.shell, learningRouteLog.logger, "replay")),
+              await servePolicyFor(),
+              { locale: replaySession.locale },
+            ),
+            replaySession.shell.renderProfile,
+          ),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
           // The saved studio cursor is returned only while it still belongs
@@ -1936,7 +1979,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (existing && existingShell) {
           return state("ready", {
             sessionId: existing.id,
-            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")), await servePolicyFor()), existingShell.renderProfile),
+            lesson: projectLessonForClient(
+              await withholdWholeLearnerStepsResolved(
+                db,
+                await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
+                await servePolicyFor(),
+                { locale: wholeLearnerSessionLocale(existingShell.lesson, (existing as any).qualityGateResult) },
+              ),
+              existingShell.renderProfile,
+            ),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
             ...teachingWireForStored(existingShell),
@@ -2104,6 +2155,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // derivation shared with the access-plan preview route.
     const governed = governedPlanningInputs({ lookup: governedLookup, tutorSlug, brainAccommodations, prefs: accessibilityPrefs });
     const { approvedRevision, requiredAccommodations, earlySupports } = governed;
+    const preferredTaskResponseMethod = requiredTaskSupportResponseMethod({
+      earlySupports,
+      accessProfile: governed.plannerInputs.accessProfile,
+      requiredAccommodations: governed.plannerInputs.activeAccommodations,
+    });
 
     // ---- Concept request (B3): server re-validation of a resolved concept --
     // The client may only NAME a concept the intake route resolved; the
@@ -2370,7 +2426,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(resumed, learningRouteLog.logger, "resume")), await servePolicyFor()), resumed.renderProfile),
+          lesson: projectLessonForClient(
+            await withholdWholeLearnerStepsResolved(
+              db,
+              await hydrate(storedLessonFor(resumed, learningRouteLog.logger, "resume")),
+              await servePolicyFor(),
+              { locale: wholeLearnerSessionLocale(resumed.lesson, (row as any).qualityGateResult) },
+            ),
+            resumed.renderProfile,
+          ),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -2493,6 +2557,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let holidayLaunch: HolidayLaunch | null = null;
     const explicitHolidayItemId =
       typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId ? body.holidayPlanItemId : null;
+    if (explicitHolidayItemId && !(await isTenantFlagEnabled(db, tenantId, "holidayPlans"))) {
+      return reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans", code: "feature_disabled" });
+    }
     const holidayLookup =
       targetBundle.holidayLaunch ??
       (explicitHolidayItemId
@@ -2501,6 +2568,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (holidayLookup) {
       if (!holidayLookup.ok && holidayLookup.code === "holiday_item_not_found") {
         return reply.code(404).send({ error: "Holiday plan item not found", code: "holiday_item_not_found" });
+      }
+      if (!holidayLookup.ok && holidayLookup.code === "holiday_item_quarantined") {
+        return reply.code(409).send({
+          error: "This holiday plan activity is unavailable",
+          code: "holiday_item_quarantined",
+        });
       }
       if (!holidayLookup.ok) {
         return reply.code(409).send({
@@ -3406,7 +3479,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // for this learner, it stays: a scored, reviewed task is worth more to
       // the learner than an unscored practice, and a practice lesson cannot
       // carry one (items align to an authored lesson's skill code).
-      if (selection?.template.studioPractice && authoredSelectInput && mode === "lesson" && taskSupportBindingEnabled()) {
+      if (selection?.template.studioPractice && authoredSelectInput && mode === "lesson" && (await taskSupportBindingEnabledForTenant(db, tenantId))) {
         const authoredPick = selectLesson({ ...authoredSelectInput, studioPractice: false });
         if (authoredPick) {
           const wouldBind = await bindTaskSupportStep(db, {
@@ -3416,6 +3489,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             tenantId,
             learnerId,
             enabled: true,
+            preferredResponseMethod: preferredTaskResponseMethod,
           }).catch(() => null);
           if (wouldBind?.bound) {
             learningRouteLog.logger.info(
@@ -4479,7 +4553,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // A studio practice lesson is unscored (practice_only): a bank
           // item bound into it would have its evidence dropped. Selection
           // already kept the authored lesson where one would carry an item.
-          enabled: taskSupportBindingEnabled() && !selection.template.studioPractice,
+          enabled: (await taskSupportBindingEnabledForTenant(db, tenantId)) && !selection.template.studioPractice,
+          preferredResponseMethod: preferredTaskResponseMethod,
         });
         // Fixed teaching (an authored step model, a lesson-level program)
         // cannot be re-generated around a bank item. If it shows the item's
@@ -5169,6 +5244,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               approvedByParent: true,
             }
           : null,
+      whyLessonPanelEnabled: await isTenantFlagEnabled(db, tenantId, "whyLessonPanel"),
     });
 
     // Onboarding decision 5: the same served lesson, labelled honestly — the
@@ -5184,7 +5260,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(composed.lesson), await servePolicyFor()), servedRenderProfile),
+      lesson: projectLessonForClient(
+        await withholdWholeLearnerStepsResolved(
+          db,
+          await hydrate(composed.lesson),
+          await servePolicyFor(),
+          { locale: wholeLearnerSessionLocale(composed.lesson, (session as any)?.qualityGateResult) },
+        ),
+        servedRenderProfile,
+      ),
       stepIndex: 0,
       renderProfile: servedRenderProfile,
       shellState: pickShellState(shellState),
@@ -5475,7 +5559,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // it is never re-served. Safety screening (below) still runs on any
         // text that reached the server.
         const servePolicy = await wholeLearnerServePolicy(tx, { tenantId: scope.tenantId, learnerId: scope.learnerId });
-        const withheld = wholeLearnerStepGate(step, servePolicy);
+        const withheld = await wholeLearnerBankedStepGate(tx, step, servePolicy, {
+          locale: wholeLearnerSessionLocale(lesson, locked.qualityGateResult),
+          representation: body.inputMode ?? null,
+        });
         if (withheld) {
           learningRouteLog.logger.info(
             { event: "whole_learner.task_withheld", sessionId, stepId: step.id, schema: step.domainTask?.schema ?? null, reason: withheld.reason, policySource: servePolicy.source },
@@ -5748,6 +5835,52 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         await answerFaultPoint("after_attempt_event");
 
+        // D02/D03 + §A: label the domain-response validity honestly BEFORE
+        // snapshotting the verdict so duplicate replays return the exact same
+        // validity and Whole-Learner evidence classification.
+        const domainValidity = withheld
+          ? { validity: "unscored" as const, reasonCode: withheld.reason, countsTowardMastery: false }
+          : taskAttempt
+          ? taskAttempt.validity
+          : domainUnscored && bankedScore
+            ? bankedScore.feedsMastery
+              ? { validity: "valid" as const, reasonCode: null, countsTowardMastery: true }
+              : bankedScore.result === "recorded" || bankedScore.result === "pending_review"
+                ? { validity: "unscored" as const, reasonCode: bankedScore.result === "pending_review" ? "adult_review_pending" : "scorer_pending", countsTowardMastery: false }
+                : { validity: "unscored" as const, reasonCode: bankedScore.result, countsTowardMastery: false }
+            : domainUnscored
+              ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
+              // B10: the speak step's own validity (computed with the verdict).
+              : speechValidity;
+
+        const wlEvidenceClassification =
+          bankedScore?.evidenceClassification ??
+          classifyWholeLearnerEvidence({
+            schema: step.domainTask?.schema ?? submittedDomainResponse?.schema ?? null,
+            scoringMode: null,
+          });
+        const wlCountsTowardMastery = Boolean(
+          !withheld &&
+            wlEvidenceClassification &&
+            wlEvidenceClassification !== "learner_self_report" &&
+            bankedScore?.feedsMastery,
+        );
+        const wlApprovalDigest =
+          bankedScore?.evidence &&
+          typeof bankedScore.evidence === "object" &&
+          !Array.isArray(bankedScore.evidence) &&
+          typeof (bankedScore.evidence as Record<string, unknown>).approvalDigest === "string"
+            ? ((bankedScore.evidence as Record<string, unknown>).approvalDigest as string)
+            : null;
+        const wlWholeLearnerEvidence = wlEvidenceClassification
+          ? {
+              evidenceClassification: wlEvidenceClassification,
+              practiceOnly: !wlCountsTowardMastery,
+              countsTowardMastery: wlCountsTowardMastery,
+              approvalDigest: wlApprovalDigest,
+            }
+          : null;
+
         // The verdict receipt: the row the tutor agent's decision record and
         // every replay resolve. Its payload snapshots the verdict so a lost
         // response is replayed verbatim, never re-derived.
@@ -5769,6 +5902,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // counted, never credited — the client reads it from here, never
           // from `result`/`masteryDelta`; the snapshot makes a replay verbatim.
           practice: practice?.mode ?? null,
+          ...(domainValidity ?? {}),
+          ...(wlEvidenceClassification && wlWholeLearnerEvidence
+            ? {
+                evidenceClassification: wlEvidenceClassification,
+                wholeLearnerEvidence: wlWholeLearnerEvidence,
+              }
+            : {}),
           // task-support@v1: the per-dimension receipt + its validity,
           // snapshotted so a replay is verbatim (never re-scored).
           ...(taskAttempt ? { taskEvidence: taskAttempt.receipt, ...taskAttempt.validity } : {}),
@@ -5849,24 +5989,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         await answerFaultPoint("before_commit");
 
-        // D02/D03 + §A: label the domain-response validity honestly.
-        // A banked-scored result reports its real validity (valid for
-        // correct/incorrect; the scorer's result code otherwise); only an
-        // unbanked/recorded response keeps scorer_pending.
-        const domainValidity = withheld
-          ? { validity: "unscored" as const, reasonCode: withheld.reason, countsTowardMastery: false }
-          : taskAttempt
-          ? taskAttempt.validity
-          : domainUnscored && bankedScore
-            ? bankedScore.feedsMastery
-              ? { validity: "valid" as const, reasonCode: null, countsTowardMastery: true }
-              : bankedScore.result === "recorded" || bankedScore.result === "pending_review"
-                ? { validity: "unscored" as const, reasonCode: bankedScore.result === "pending_review" ? "adult_review_pending" : "scorer_pending", countsTowardMastery: false }
-                : { validity: "unscored" as const, reasonCode: bankedScore.result, countsTowardMastery: false }
-            : domainUnscored
-              ? { validity: "unscored" as const, reasonCode: "scorer_pending", countsTowardMastery: false }
-              // B10: the speak step's own validity (computed with the verdict).
-              : speechValidity;
         if (taskAttempt) {
           learningRouteLog.logger.info(
             {
@@ -5893,7 +6015,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
-            replacementSteps: replacementSteps ? projectStepsForClient(withholdWholeLearnerStepList(replacementSteps, servePolicy), current.renderProfile) : null,
+            replacementSteps: replacementSteps
+              ? projectStepsForClient(
+                  await withholdWholeLearnerStepListResolved(tx, replacementSteps, servePolicy, {
+                    locale: wholeLearnerSessionLocale(nextLesson, locked.qualityGateResult),
+                  }),
+                  current.renderProfile,
+                )
+              : null,
             usage: null,
             receipt: answerReceiptFor(scope.sessionId, step.id, attemptKey, verdictRow),
             replayed: false,
@@ -6241,7 +6370,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
-                  ? projectStepsForClient(withholdWholeLearnerStepList(shellData.lesson.steps.slice(startIdx), await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId })), shellData.renderProfile)
+                  ? projectStepsForClient(
+                      await withholdWholeLearnerStepListResolved(
+                        tx,
+                        shellData.lesson.steps.slice(startIdx),
+                        await wholeLearnerServePolicy(tx, { tenantId: access.tenantId, learnerId: row.learnerId }),
+                        { locale: wholeLearnerSessionLocale(shellData.lesson, locked.qualityGateResult) },
+                      ),
+                      shellData.renderProfile,
+                    )
                   : null,
               learnerMessage: decision.learnerMessage,
               planVersion: ledger.planVersion,
@@ -6349,7 +6486,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           revision: revisionBody(revisionRow),
           learnerStagePatch,
           support: supportText ? { kind: decision.action, text: supportText } : null,
-          replacementSteps: remaining ? projectStepsForClient(withholdWholeLearnerStepList(remaining, await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId })), shellData.renderProfile) : null,
+          replacementSteps: remaining
+            ? projectStepsForClient(
+                await withholdWholeLearnerStepListResolved(
+                  tx,
+                  remaining,
+                  await wholeLearnerServePolicy(tx, { tenantId: access.tenantId, learnerId: row.learnerId }),
+                  { locale: wholeLearnerSessionLocale(shellData.lesson, locked.qualityGateResult) },
+                ),
+                shellData.renderProfile,
+              )
+            : null,
           learnerMessage: disposition === "refused" ? "Let's keep going — I'll find another way in a moment." : decision.learnerMessage,
           // What the client may offer next (honest, from the decision).
           nextActions:
@@ -7906,13 +8053,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         startedAt: row.startedAt ?? null,
       },
       accessPlan: accessPlan as never,
+      whyLessonPanelEnabled: await isTenantFlagEnabled(db, access.tenantId, "whyLessonPanel"),
     });
     return {
       sessionId: row.id,
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: projectLessonForClient(withholdWholeLearnerSteps(shellData.lesson, await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId })), shellData.renderProfile),
+      lesson: projectLessonForClient(
+        await withholdWholeLearnerStepsResolved(
+          db,
+          await hydrate(shellData.lesson),
+          await wholeLearnerServePolicy(db, { tenantId: access.tenantId, learnerId: row.learnerId }),
+          { locale: wholeLearnerSessionLocale(shellData.lesson, (row as any).qualityGateResult) },
+        ),
+        shellData.renderProfile,
+      ),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),
@@ -8252,6 +8408,8 @@ type VerdictSnapshot = Pick<
   | "reasonCode"
   | "countsTowardMastery"
   | "speechEvidence"
+  | "evidenceClassification"
+  | "wholeLearnerEvidence"
 >;
 
 interface AnswerCommit {
@@ -8401,7 +8559,15 @@ async function replayCommittedAttempt(
   }
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? projectStepsForClient(withholdWholeLearnerStepList(lesson.steps.slice(stepIndex + 1), await wholeLearnerServePolicy(tx, { tenantId: scope.tenantId, learnerId: scope.learnerId })), current.renderProfile)
+      ? projectStepsForClient(
+          await withholdWholeLearnerStepListResolved(
+            tx,
+            lesson.steps.slice(stepIndex + 1),
+            await wholeLearnerServePolicy(tx, { tenantId: scope.tenantId, learnerId: scope.learnerId }),
+            { locale: wholeLearnerSessionLocale(lesson, null) },
+          ),
+          current.renderProfile,
+        )
       : null;
   return {
     fresh: false,
@@ -8428,6 +8594,19 @@ async function replayCommittedAttempt(
       // D01 §1 / C03: the classification snapshotted with the verdict; for a
       // pre-D01 row the durable outcome still carries it. Never re-derived.
       practice: snap?.practice ?? storedOutcome?.practice ?? null,
+      ...(snap?.validity !== undefined && !snap?.taskEvidence && !snap?.speechEvidence && snap?.reasonCode !== "not_yet"
+        ? {
+            validity: snap.validity,
+            reasonCode: snap.reasonCode ?? null,
+            countsTowardMastery: snap.countsTowardMastery ?? false,
+          }
+        : {}),
+      ...(snap?.evidenceClassification
+        ? { evidenceClassification: snap.evidenceClassification }
+        : {}),
+      ...(snap?.wholeLearnerEvidence
+        ? { wholeLearnerEvidence: snap.wholeLearnerEvidence }
+        : {}),
       // task-support@v1: the receipt and validity exactly as committed; a
       // clarification verdict keeps its "stay on this step" advance.
       ...(snap?.taskEvidence
@@ -8557,7 +8736,7 @@ async function evaluateTaskAttempt(
       itemVersion: ref.version,
       payload: item?.payload ?? null,
       key: item?.answerKey ?? null,
-      approved: item?.status === "approved",
+      approved: item?.status === "approved" && item?.scoringMode !== "unscored",
       response: responseValue,
       assistance,
       numeralLocale: input.numeralLocale,

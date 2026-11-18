@@ -1253,5 +1253,21 @@ export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
     "resolution",
     "createdAt",
   ],
+  speech_eval_attempts: [
+    "id",
+    "tenantId",
+    "learnerId",
+    "sessionId",
+    "stepId",
+    "targetLang",
+    "attemptKey",
+    "status",
+    "evidence",
+    "transcript",
+    "provider",
+    "modelVersion",
+    "createdAt",
+  ],
 };
+
 

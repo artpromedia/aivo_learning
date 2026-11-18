@@ -179,10 +179,19 @@ function s3ExplainerMediaStorage(bucket: string): ExplainerMediaStorage {
 
 let configured: ExplainerMediaStorage | null = null;
 
-/** The deployment's explainer media store (env-selected, memoized). */
+export function isExplainerMediaS3Configured(): boolean {
+  return Boolean((process.env.EXPLAINER_MEDIA_S3_BUCKET ?? "").trim());
+}
+
+/** The deployment's explainer media store (env-selected, memoized; refuses local disk in production). */
 export function defaultExplainerMediaStorage(): ExplainerMediaStorage {
   if (!configured) {
-    const bucket = process.env.EXPLAINER_MEDIA_S3_BUCKET || "";
+    const bucket = (process.env.EXPLAINER_MEDIA_S3_BUCKET ?? "").trim();
+    if (!bucket && process.env.NODE_ENV === "production") {
+      throw new Error(
+        "learning-svc: EXPLAINER_MEDIA_S3_BUCKET is required in production (local-disk explainer media fallback is disabled).",
+      );
+    }
     configured = bucket
       ? s3ExplainerMediaStorage(bucket)
       : localExplainerMediaStorage(process.env.EXPLAINER_MEDIA_LOCAL_DIR || ".data/explainer-media");

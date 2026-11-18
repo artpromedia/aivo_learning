@@ -31,7 +31,7 @@ import {
   type WhyLessonContextKind,
   type WhyLessonDescriptor,
 } from "@aivo/aivo-intelligence-contracts";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { killSwitchEnvVar, readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { classGoalWithheld, learnerMayNameClassGoal, teacherVerdictWithholdsClassGoal } from "./holiday-target.js";
 import { AUTHORITATIVE_CURRICULUM_SOURCES } from "./instructional-target.js";
 
@@ -135,6 +135,8 @@ export interface AssembleWhyLessonArgs {
    * launch passes its item's own, which reads persist on `holiday`). */
   objectiveText?: string | null;
   holidayContext?: WhyLessonDescriptor["holidayContext"] | null;
+  /** Tenant-resolved `whyLessonPanel` flag (defaults to process env resolution). */
+  whyLessonPanelEnabled?: boolean;
 }
 
 function asStr(v: unknown): string | null {
@@ -197,7 +199,12 @@ export function contextKindFor(
  * AIVO_KILL_WHY_LESSON_PANEL therefore works everywhere at once.
  */
 export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLessonDescriptor | null {
-  if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).whyLessonPanel) {
+  const env = process.env as Record<string, string | undefined>;
+  if (readBooleanFromSource(env, killSwitchEnvVar("whyLessonPanel"), false)) {
+    return null;
+  }
+  const panelEnabled = args.whyLessonPanelEnabled ?? resolveEnterpriseFlags(env).whyLessonPanel;
+  if (!panelEnabled) {
     return null;
   }
   const { row } = args;

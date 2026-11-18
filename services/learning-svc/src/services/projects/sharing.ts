@@ -90,15 +90,48 @@ export async function resolveShareAudience(
   return out.sort((a, b) => a.displayName.localeCompare(b.displayName));
 }
 
-function linkKey(): Buffer | null {
-  const key = process.env.AIVO_PORTFOLIO_LINK_KEY;
-  if (key && key.length >= 32) return Buffer.from(key, "utf8");
+const MIN_PORTFOLIO_LINK_KEY_LEN = 32;
+
+function primaryLinkKey(): Buffer | null {
+  const configured = (process.env.AIVO_PORTFOLIO_LINK_SIGNING_KEY || process.env.AIVO_PORTFOLIO_LINK_KEY || "").trim();
+  if (configured.length >= MIN_PORTFOLIO_LINK_KEY_LEN) return Buffer.from(configured, "utf8");
+  if (configured.length > 0) return null;
   if (process.env.NODE_ENV === "production") return null;
   return Buffer.from("aivo-portfolio-link-dev-key-not-for-production", "utf8");
 }
 
+function previousLinkKeys(): Buffer[] {
+  const raw = process.env.AIVO_PORTFOLIO_LINK_PREVIOUS_KEYS ?? "";
+  if (!raw.trim()) return [];
+  return raw
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length >= MIN_PORTFOLIO_LINK_KEY_LEN)
+    .map((entry) => Buffer.from(entry, "utf8"));
+}
+
+function verificationKeyRing(): Buffer[] {
+  const primary = primaryLinkKey();
+  if (!primary) return [];
+  return [primary, ...previousLinkKeys()];
+}
+
+export function portfolioLinkSigningReadiness(): {
+  configured: boolean;
+  ready: boolean;
+  rotationKeysActive: boolean;
+} {
+  const configuredRaw = (process.env.AIVO_PORTFOLIO_LINK_SIGNING_KEY || process.env.AIVO_PORTFOLIO_LINK_KEY || "").trim();
+  const configured = configuredRaw.length >= MIN_PORTFOLIO_LINK_KEY_LEN;
+  return {
+    configured,
+    ready: primaryLinkKey() !== null,
+    rotationKeysActive: previousLinkKeys().length > 0,
+  };
+}
+
 export function mediaLinksAvailable(): boolean {
-  return linkKey() !== null;
+  return primaryLinkKey() !== null;
 }
 
 function sign(key: Buffer, shareId: string, mediaId: string, viewerId: string, exp: number): string {
@@ -106,7 +139,7 @@ function sign(key: Buffer, shareId: string, mediaId: string, viewerId: string, e
 }
 
 export function mintMediaLinkToken(shareId: string, mediaId: string, viewerId: string, now = new Date()): { token: string; expiresAt: string } | null {
-  const key = linkKey();
+  const key = primaryLinkKey();
   if (!key) return null;
   const exp = Math.floor(now.getTime() / 1000) + PORTFOLIO_MEDIA_LINK_TTL_SECONDS;
   return { token: `${exp}.${sign(key, shareId, mediaId, viewerId, exp)}`, expiresAt: new Date(exp * 1000).toISOString() };
@@ -119,15 +152,21 @@ export function verifyMediaLinkToken(
   viewerId: string,
   now = new Date(),
 ): "valid" | "expired" | "invalid" | "unavailable" {
-  const key = linkKey();
-  if (!key) return "unavailable";
+  const ring = verificationKeyRing();
+  if (!ring.length) return "unavailable";
   if (typeof token !== "string") return "invalid";
   const [expRaw, sig] = token.split(".");
   const exp = Number(expRaw);
   if (!Number.isInteger(exp) || !sig) return "invalid";
-  const expected = Buffer.from(sign(key, shareId, mediaId, viewerId, exp));
   const given = Buffer.from(sig);
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return "invalid";
+  let matched = false;
+  for (const key of ring) {
+    const expected = Buffer.from(sign(key, shareId, mediaId, viewerId, exp));
+    if (expected.length === given.length && timingSafeEqual(expected, given)) {
+      matched = true;
+    }
+  }
+  if (!matched) return "invalid";
   return exp * 1000 < now.getTime() ? "expired" : "valid";
 }
 

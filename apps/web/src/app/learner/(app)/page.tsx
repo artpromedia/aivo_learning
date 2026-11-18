@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser, getSession } from "@/lib/auth/session";
+import { resolveWebTenantFlags } from "@/server/services/tenant-flags";
 import { ReceiptToastProvider } from "@/components/adaptive/ReceiptToast";
 import { TodayGate } from "@/components/learner/today/TodayGate";
 
@@ -16,7 +16,7 @@ export default async function LearnerHomePage() {
   // gate untouched; the home still resolves its own presentation through
   // useLearnerPresentation — nothing about support level, profile or age
   // band is decided here on the server.
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+  const flags = await resolveWebTenantFlags(user.tenantId);
   const session = await getSession();
   const account = session?.impersonator as { userId?: string } | undefined;
   return (

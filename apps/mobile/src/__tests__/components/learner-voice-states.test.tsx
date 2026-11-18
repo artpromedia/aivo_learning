@@ -21,11 +21,15 @@ import { LearnerVoice } from "@mobile/screens/LearnerVoice";
 const mockStrings: Record<string, string> = {
   "voice.cardSavedVersion": "Your support card is saved (version {version}).",
   "voice.cardStale": "Your support card changed on another device. We loaded the newest version — check it and save again.",
+  "voice.cardSaveConflict": "Saving your card didn't finish because it changed somewhere else. Your words are still here — check them, then save again.",
   "voice.cardSaveFailed": "We couldn't save your support card yet.",
   "voice.serviceUnavailable": "My voice isn't reachable right now. Your words are still here — try again in a moment.",
   "voice.notAllowed": "You can't change this from here.",
   "voice.goalStale": "This goal changed on another device. We loaded the newest version — try again.",
   "voice.goalUpdateFailed": "We couldn't update your goal yet.",
+  "voice.previewAudience": "This is what {audience} will see",
+  "voice.chosenPerson": "your chosen person",
+  "voice.cardShared": "Your support card was shared.",
 };
 
 jest.mock("@mobile/AppContext", () => ({
@@ -54,6 +58,7 @@ jest.mock("@mobile/lib/learning-experience/api", () => ({
   getLearnerGoals: jest.fn(),
   getSupportAudiences: jest.fn(),
   getSupportCard: jest.fn(),
+  previewSupportCardShare: jest.fn(),
   revokeSupportShare: jest.fn(),
   saveReflection: jest.fn(),
   saveSupportCard: jest.fn(),
@@ -73,6 +78,9 @@ beforeEach(() => {
   api.getLearnerGoals.mockResolvedValue(ok({ goals: [goal] }));
   api.getSupportCard.mockResolvedValue(ok(card));
   api.getSupportAudiences.mockResolvedValue(ok({ audiences: [] }));
+  api.previewSupportCardShare.mockImplementation(async ({ audienceId, cardVersion }: { audienceId: string; cardVersion: number }) =>
+    ok({ audienceId, cardVersion, subjectId: "rev-3", previewDigest: "digest-rev-3", recipients: ["Ms. Rivera"], policyNotice: null }),
+  );
 });
 
 describe("LearnerVoice shows errors and advances version after save", () => {
@@ -102,6 +110,73 @@ describe("LearnerVoice shows errors and advances version after save", () => {
     api.saveSupportCard.mockResolvedValueOnce(ok({ revisionId: "rev-10", card: { revision: 10 }, conflicts: [], authoritativeSupportsChanged: false }));
     fireEvent.press(screen.getByLabelText("voice.saveCard"));
     await waitFor(() => expect(api.saveSupportCard).toHaveBeenLastCalledWith(expect.objectContaining({ baseVersion: 9 })));
+  });
+
+  it("preserves unsaved learner chip edits on 409 stale_version and supports merging with server changes", async () => {
+    api.saveSupportCard.mockResolvedValueOnce(failed("conflict", "stale_version", { currentVersion: 9, retryable: true }));
+    api.getSupportCard
+      .mockResolvedValueOnce(ok(card))
+      .mockResolvedValueOnce(ok({ ...card, version: 9, revisionId: "rev-9", strengths: ["Curious", "Kind"] }))
+      .mockResolvedValueOnce(ok({ ...card, version: 10, revisionId: "rev-10", strengths: ["Curious", "Kind", "Brave"] }));
+
+    render(<LearnerVoice />);
+    const strengthsField = await screen.findByLabelText("voice.cardFields.strengths");
+    fireEvent.changeText(strengthsField, "Curious, Brave");
+    fireEvent.press(screen.getByLabelText("voice.saveCard"));
+
+    expect(await screen.findByText(/Your words are still here/)).toBeTruthy();
+    await waitFor(() => expect(api.getSupportCard).toHaveBeenCalledTimes(2));
+    // Learner's unsaved "Brave" selection is NOT wiped by the server reload:
+    expect(screen.getByLabelText("voice.cardFields.strengths").props.value).toBe("Curious, Brave");
+
+    // Merging combines server's "Kind" + learner's unsaved "Brave" and saves against version 9:
+    fireEvent.press(screen.getByLabelText("projects.putBothTogether"));
+    expect(screen.getByLabelText("voice.cardFields.strengths").props.value).toBe("Curious, Kind, Brave");
+
+    api.saveSupportCard.mockResolvedValueOnce(
+      ok({ revisionId: "rev-10", card: { revision: 10 }, conflicts: [], authoritativeSupportsChanged: false }),
+    );
+    fireEvent.press(screen.getByLabelText("voice.saveCard"));
+    await waitFor(() =>
+      expect(api.saveSupportCard).toHaveBeenLastCalledWith(
+        expect.objectContaining({ baseVersion: 9, strengths: ["Curious", "Kind", "Brave"] }),
+      ),
+    );
+  });
+
+  it("calls server /shares/preview via previewSupportCardShare before enabling shareSupportCard", async () => {
+    api.getSupportAudiences.mockResolvedValue(
+      ok({ audiences: [{ relationshipId: "teachers", kind: "teachers", label: "Teachers", policyRequiredAdult: false }] }),
+    );
+    api.shareSupportCard.mockResolvedValueOnce(ok({ share: { id: "share-1" } }));
+
+    render(<LearnerVoice />);
+    await screen.findByLabelText("Teachers");
+    expect(screen.getByLabelText("voice.shareCard").props.accessibilityState?.disabled).toBe(true);
+
+    fireEvent.press(screen.getByLabelText("Teachers"));
+    fireEvent.press(screen.getByLabelText("voice.previewBeforeSharing"));
+    await waitFor(() =>
+      expect(api.previewSupportCardShare).toHaveBeenCalledWith({
+        learnerId: "learner-1",
+        audienceId: "teachers",
+        cardVersion: 3,
+        revisionId: "rev-3",
+      }),
+    );
+    expect(await screen.findByText("This is what Ms. Rivera will see")).toBeTruthy();
+    expect(screen.getByLabelText("voice.shareCard").props.accessibilityState?.disabled).toBe(false);
+
+    fireEvent.press(screen.getByLabelText("voice.shareCard"));
+    await waitFor(() =>
+      expect(api.shareSupportCard).toHaveBeenCalledWith({
+        learnerId: "learner-1",
+        relationshipIds: ["teachers"],
+        cardVersion: 3,
+        revisionId: "rev-3",
+        previewDigest: "digest-rev-3",
+      }),
+    );
   });
 
   it("renders an unavailable service and a forbidden write as their own states", async () => {

@@ -33,6 +33,7 @@ import {
 } from "@aivo/db";
 import { domainScorerFor, PIXEL_CODE_SCHEMA, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
+import type { WholeLearnerEvidenceClassification } from "@aivo/lesson-shell";
 import {
   codeRunBindingEquals,
   codeRunSourceDigest,
@@ -42,6 +43,13 @@ import {
   type CodeRunBinding,
 } from "@aivo/security";
 import type { CodeRunnerClient } from "./code-run-client.js";
+import {
+  WHOLE_LEARNER_EVIDENCE_VERSION,
+  classifyWholeLearnerEvidence,
+  isWholeLearnerSelfReportSchema,
+  verifyWholeLearnerItemApproval,
+  type WholeLearnerPersistedEvidence,
+} from "./whole-learner-approval.js";
 
 export interface WholeLearnerItemIssue {
   code: "policy_topic_required" | "policy_topic_mismatch";
@@ -139,11 +147,12 @@ export interface DomainScoreOutcome {
   replayed: boolean;
   responseId: string;
   /**
-   * B10: the persisted `domain_item_responses.evidence` for this attempt —
-   * for PIXEL-CODE the verified assessed-code receipt (or the typed reason
-   * none could be obtained). Undefined for schemas without evidence.
+   * B10 / Whole-Learner: the persisted `domain_item_responses.evidence` for
+   * this attempt — for PIXEL-CODE the verified assessed-code receipt; for
+   * Whole-Learner schemas the classified WholeLearnerPersistedEvidence.
    */
   evidence?: unknown;
+  evidenceClassification?: WholeLearnerEvidenceClassification | null;
 }
 
 /** B10: the `evidence` column payload an assessed-code attempt persists. */
@@ -304,20 +313,53 @@ export async function scoreBankedDomainResponse(
     .limit(1);
   if (prior) {
     const result = prior.result as DomainScoreOutcome["result"];
+    const priorClassification =
+      isRecord(prior.evidence) && typeof prior.evidence.evidenceClassification === "string"
+        ? (prior.evidence.evidenceClassification as WholeLearnerEvidenceClassification)
+        : null;
+    const feedsMastery =
+      priorClassification !== "learner_self_report" &&
+      (result === "correct" || result === "incorrect");
     return {
       itemId: prior.itemId ?? null,
       itemVersion: prior.itemVersion ?? input.itemVersion,
       scorerVersion: prior.scorerVersion ?? null,
       result,
-      feedsMastery: result === "correct" || result === "incorrect",
-      correct: result === "correct" ? true : result === "incorrect" ? false : null,
+      feedsMastery,
+      correct: feedsMastery ? result === "correct" : null,
       replayed: true,
       responseId: prior.id,
       ...(prior.evidence != null ? { evidence: prior.evidence } : {}),
+      ...(priorClassification ? { evidenceClassification: priorClassification } : {}),
     };
   }
 
   const item = await loadDomainItem(db, input.itemKey, input.itemVersion);
+  const candidateSchema = item?.schema ?? input.stepSchema ?? input.responseSchema ?? null;
+  const wlClassification = classifyWholeLearnerEvidence({
+    schema: candidateSchema,
+    scoringMode: item?.scoringMode ?? null,
+  });
+  const buildWlEvidence = (opts: {
+    countsTowardMastery: boolean;
+    approvalDigest?: string | null;
+    rubricDigest?: string | null;
+    withheldReason?: string | null;
+  }): WholeLearnerPersistedEvidence | undefined => {
+    if (!wlClassification || !candidateSchema) return undefined;
+    return {
+      kind: "whole_learner_evidence",
+      evidenceVersion: WHOLE_LEARNER_EVIDENCE_VERSION,
+      schema: candidateSchema,
+      evidenceClassification: wlClassification,
+      practiceOnly: !opts.countsTowardMastery,
+      countsTowardMastery: opts.countsTowardMastery,
+      approvalDigest: opts.approvalDigest ?? null,
+      rubricDigest: opts.rubricDigest ?? null,
+      ...(opts.withheldReason ? { withheldReason: opts.withheldReason } : {}),
+    };
+  };
+
   const record = async (result: DomainScoreOutcome["result"], scorerVersion: string | null, scoredAt: Date | null, evidence?: unknown) => {
     const [row] = await db
       .insert(domainItemResponses)
@@ -341,8 +383,50 @@ export async function scoreBankedDomainResponse(
 
   // Unapproved/missing item or unscored mode → recorded, zero credit.
   if (!item || item.status !== "approved" || item.scoringMode === "unscored") {
-    const responseId = await record("recorded", null, null);
-    return { itemId: item?.id ?? null, itemVersion: input.itemVersion, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
+    const unscoredApproval =
+      item && item.status === "approved" ? verifyWholeLearnerItemApproval(item) : null;
+    const wlEvidence = buildWlEvidence({
+      countsTowardMastery: false,
+      approvalDigest: unscoredApproval?.ok ? (unscoredApproval.binding?.contentDigest ?? null) : null,
+      rubricDigest: unscoredApproval?.ok ? (unscoredApproval.binding?.rubricDigest ?? null) : null,
+      withheldReason: unscoredApproval && !unscoredApproval.ok ? unscoredApproval.reason : null,
+    });
+    const responseId = await record("recorded", null, null, wlEvidence);
+    return {
+      itemId: item?.id ?? null,
+      itemVersion: input.itemVersion,
+      scorerVersion: null,
+      result: "recorded",
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      ...(wlEvidence ? { evidence: wlEvidence } : {}),
+      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
+    };
+  }
+
+  // Whole-Learner digest & scope verification: an item whose content, rubric,
+  // or pack digest drifted after approval is recorded neutrally, never scored.
+  const approvalCheck = verifyWholeLearnerItemApproval(item);
+  if (!approvalCheck.ok) {
+    const wlEvidence = buildWlEvidence({
+      countsTowardMastery: false,
+      withheldReason: approvalCheck.reason,
+    });
+    const responseId = await record("recorded", null, null, wlEvidence);
+    return {
+      itemId: item.id,
+      itemVersion: item.version,
+      scorerVersion: null,
+      result: "recorded",
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      ...(wlEvidence ? { evidence: wlEvidence } : {}),
+      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
+    };
   }
 
   // A response declared under another schema than the item's (or served by
@@ -354,25 +438,96 @@ export async function scoreBankedDomainResponse(
     (input.responseSchema !== undefined && input.responseSchema !== item.schema) ||
     (input.stepSchema !== undefined && input.stepSchema !== item.schema);
   if (schemaMismatch) {
-    const responseId = await record("malformed", SCORER_VERSION, new Date());
-    return { itemId: item.id, itemVersion: item.version, scorerVersion: SCORER_VERSION, result: "malformed", feedsMastery: false, correct: null, replayed: false, responseId };
+    const wlEvidence = buildWlEvidence({
+      countsTowardMastery: false,
+      approvalDigest: approvalCheck.binding?.contentDigest ?? null,
+      rubricDigest: approvalCheck.binding?.rubricDigest ?? null,
+    });
+    const responseId = await record("malformed", SCORER_VERSION, new Date(), wlEvidence);
+    return {
+      itemId: item.id,
+      itemVersion: item.version,
+      scorerVersion: SCORER_VERSION,
+      result: "malformed",
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      ...(wlEvidence ? { evidence: wlEvidence } : {}),
+      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
+    };
+  }
+
+  // Self-report Whole-Learner schemas NEVER enter adult grading queues and
+  // NEVER feed mastery, even if item metadata wrongly set `adult_review`.
+  if (isWholeLearnerSelfReportSchema(item.schema) && item.scoringMode === "adult_review") {
+    const wlEvidence = buildWlEvidence({
+      countsTowardMastery: false,
+      approvalDigest: approvalCheck.binding?.contentDigest ?? null,
+      rubricDigest: approvalCheck.binding?.rubricDigest ?? null,
+    });
+    const responseId = await record("recorded", null, null, wlEvidence);
+    return {
+      itemId: item.id,
+      itemVersion: item.version,
+      scorerVersion: null,
+      result: "recorded",
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      ...(wlEvidence ? { evidence: wlEvidence } : {}),
+      evidenceClassification: "learner_self_report",
+    };
   }
 
   if (item.scoringMode === "adult_review") {
-    const responseId = await record("pending_review", SCORER_VERSION, null);
+    const wlEvidence = buildWlEvidence({
+      countsTowardMastery: false,
+      approvalDigest: approvalCheck.binding?.contentDigest ?? null,
+      rubricDigest: approvalCheck.binding?.rubricDigest ?? null,
+    });
+    const responseId = await record("pending_review", SCORER_VERSION, null, wlEvidence);
     await db.insert(domainResponseReviews).values({
       responseId,
       rubricVersion: item.rubric && typeof item.rubric === "object" ? ((item.rubric as Record<string, unknown>).version as string | undefined) ?? null : null,
       aiSuggestion: null, // §A HYPOTHESIS resolved: no LLM gateway client exists — suggestion stays null.
       status: "pending",
     });
-    return { itemId: item.id, itemVersion: item.version, scorerVersion: SCORER_VERSION, result: "pending_review", feedsMastery: false, correct: null, replayed: false, responseId };
+    return {
+      itemId: item.id,
+      itemVersion: item.version,
+      scorerVersion: SCORER_VERSION,
+      result: "pending_review",
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      ...(wlEvidence ? { evidence: wlEvidence } : {}),
+      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
+    };
   }
 
   const scorer = domainScorerFor(item.schema);
   if (!scorer || item.answerKey == null) {
-    const responseId = await record("recorded", null, null);
-    return { itemId: item.id, itemVersion: item.version, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
+    const wlEvidence = buildWlEvidence({
+      countsTowardMastery: false,
+      approvalDigest: approvalCheck.binding?.contentDigest ?? null,
+      rubricDigest: approvalCheck.binding?.rubricDigest ?? null,
+    });
+    const responseId = await record("recorded", null, null, wlEvidence);
+    return {
+      itemId: item.id,
+      itemVersion: item.version,
+      scorerVersion: null,
+      result: "recorded",
+      feedsMastery: false,
+      correct: null,
+      replayed: false,
+      responseId,
+      ...(wlEvidence ? { evidence: wlEvidence } : {}),
+      ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
+    };
   }
 
   // B10: a PIXEL-CODE submission is scored from a receipt the RUNNER issued
@@ -380,7 +535,7 @@ export async function scoreBankedDomainResponse(
   // server-side, from the item's server-only declared tests. The client's
   // own execution output (or any receipt it sends) is never what is scored.
   let scoredValue: unknown = input.response;
-  let evidence: AssessedCodeEvidence | undefined;
+  let evidence: AssessedCodeEvidence | WholeLearnerPersistedEvidence | undefined;
   if (item.schema === PIXEL_CODE_SCHEMA) {
     const prepared = await prepareAssessedCodeResponse(
       input.response,
@@ -400,7 +555,16 @@ export async function scoreBankedDomainResponse(
   }
 
   const result = scorer(scoredValue, item.answerKey as Record<string, unknown>, input.numeralLocale);
-  const feedsMastery = result === "correct" || result === "incorrect";
+  const feedsMastery =
+    !isWholeLearnerSelfReportSchema(item.schema) &&
+    (result === "correct" || result === "incorrect");
+  if (evidence === undefined) {
+    evidence = buildWlEvidence({
+      countsTowardMastery: feedsMastery,
+      approvalDigest: approvalCheck.binding?.contentDigest ?? null,
+      rubricDigest: approvalCheck.binding?.rubricDigest ?? null,
+    });
+  }
   const responseId = await record(result, SCORER_VERSION, new Date(), evidence);
   if (feedsMastery) await updateCalibrationStats(db, item, result === "correct");
   return {
@@ -413,6 +577,7 @@ export async function scoreBankedDomainResponse(
     replayed: false,
     responseId,
     ...(evidence !== undefined ? { evidence } : {}),
+    ...(wlClassification ? { evidenceClassification: wlClassification } : {}),
   };
 }
 
@@ -582,11 +747,25 @@ export async function resolveReviewSkillBinding(
   const itemRef = (step.domainTask as { itemRef?: { itemKey?: string; version?: number } } | undefined)?.itemRef ?? null;
   if (input.itemId) {
     const [item] = await db
-      .select({ id: domainItems.id, itemKey: domainItems.itemKey, version: domainItems.version, rubric: domainItems.rubric })
+      .select({
+        id: domainItems.id,
+        itemKey: domainItems.itemKey,
+        version: domainItems.version,
+        schema: domainItems.schema,
+        construct: domainItems.construct,
+        scoringMode: domainItems.scoringMode,
+        payload: domainItems.payload,
+        answerKey: domainItems.answerKey,
+        rubric: domainItems.rubric,
+        authoredBy: domainItems.authoredBy,
+      })
       .from(domainItems)
       .where(eq(domainItems.id, input.itemId))
       .limit(1);
     if (!item) return { ok: false, status: 409, error: "item_not_found" };
+    if (isWholeLearnerSelfReportSchema(item.schema)) {
+      return { ok: false, status: 409, error: "self_report_not_gradable", detail: "learner self-report items never enter adult grading" };
+    }
     if (!itemRef || itemRef.itemKey !== item.itemKey) return { ok: false, status: 409, error: "item_binding_mismatch", detail: "the step's banked item is not the item this response answered" };
     if (itemRef.version !== item.version || item.version !== input.itemVersion) {
       return { ok: false, status: 409, error: "item_version_mismatch", detail: `step serves v${itemRef.version}, response recorded v${input.itemVersion}, item row is v${item.version}` };
@@ -594,6 +773,10 @@ export async function resolveReviewSkillBinding(
     const rubricVersion = isRecord(item.rubric) && typeof item.rubric.version === "string" ? item.rubric.version : null;
     if ((rubricVersion ?? null) !== (input.reviewRubricVersion ?? null)) {
       return { ok: false, status: 409, error: "rubric_version_changed", detail: `review queued under ${input.reviewRubricVersion ?? "no rubric"}, item now carries ${rubricVersion ?? "no rubric"}` };
+    }
+    const approvalCheck = verifyWholeLearnerItemApproval(item);
+    if (!approvalCheck.ok) {
+      return { ok: false, status: 409, error: "approval_digest_mismatch", detail: `item approval binding failed (${approvalCheck.reason})` };
     }
   }
 
@@ -694,6 +877,18 @@ export async function decideDomainReview(
     if (!review) return { ok: false as const, status: 404, error: "review_not_found" };
     if (review.status !== "pending") return { ok: false as const, status: 409, error: "review_already_decided" };
 
+    const [respRow] = await tx
+      .select({ evidence: domainItemResponses.evidence })
+      .from(domainItemResponses)
+      .where(eq(domainItemResponses.id, input.responseId))
+      .limit(1);
+    if (
+      isRecord(respRow?.evidence) &&
+      respRow.evidence.evidenceClassification === "learner_self_report"
+    ) {
+      return { ok: false as const, status: 409, error: "self_report_not_gradable" };
+    }
+
     const decidedAt = new Date();
     const [won] = await tx
       .update(domainResponseReviews)
@@ -711,12 +906,25 @@ export async function decideDomainReview(
     }
 
     const correct = input.score!.correct === true;
+    const feedsMasteryNow = input.feedsMastery !== false;
+    const updatedEvidence =
+      isRecord(respRow?.evidence) && respRow.evidence.kind === "whole_learner_evidence"
+        ? {
+            ...respRow.evidence,
+            countsTowardMastery: feedsMasteryNow,
+            practiceOnly: !feedsMasteryNow,
+          }
+        : undefined;
     await tx
       .update(domainItemResponses)
-      .set({ result: correct ? "correct" : "incorrect", scoredAt: decidedAt })
+      .set({
+        result: correct ? "correct" : "incorrect",
+        scoredAt: decidedAt,
+        ...(updatedEvidence ? { evidence: updatedEvidence } : {}),
+      })
       .where(eq(domainItemResponses.id, input.responseId));
 
-    if (input.feedsMastery === false) {
+    if (!feedsMasteryNow) {
       return { ok: true as const, confirmedResult: correct, reviewId: review.id as string, masteryEnqueued: false, outboxIdempotencyKey: null };
     }
     const scope = `review:${review.id}`;
@@ -757,16 +965,16 @@ export async function decideDomainReview(
 /**
  * Hydrate step.domainTask payloads from the bank before client projection:
  * a step whose domainTask carries an itemRef gets the APPROVED item's
- * learner-visible payload (answer_key never leaves the bank row). Missing,
- * unapproved or retired items leave the stored payload unchanged — the
- * surface still renders and the response lands as recorded/unscored.
+ * learner-visible payload (answer_key never leaves the bank row) ONLY when
+ * its approval digest binding still holds. Missing, unapproved, retired, or
+ * digest-drifted items leave the stored payload unchanged.
  */
 export async function hydrateDomainItemPayloads(db: any, lesson: { steps: Array<{ domainTask?: { itemRef?: { itemKey: string; version: number }; payload?: Record<string, unknown> } }> }): Promise<void> {
   for (const step of lesson.steps) {
     const ref = step.domainTask?.itemRef;
     if (!ref) continue;
     const item = await loadDomainItem(db, ref.itemKey, ref.version);
-    if (item?.status === "approved") {
+    if (item?.status === "approved" && verifyWholeLearnerItemApproval(item).ok) {
       step.domainTask!.payload = (item.payload ?? {}) as Record<string, unknown>;
     }
   }

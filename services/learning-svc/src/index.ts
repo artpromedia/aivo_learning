@@ -67,7 +67,9 @@ import { registerCrossDomainRoutes } from "./routes/cross-domain.js";
 import { registerProjectRoutes } from "./routes/projects.js";
 import { registerPortfolioRoutes } from "./routes/portfolio.js";
 import { MEDIA_DELETION_DRAIN_JOB, drainMediaDeletionTasksOnce } from "./services/projects/media-deletion.js";
-import { defaultMediaStorage } from "./services/projects/media-storage.js";
+import { defaultMediaStorage, isProjectMediaS3Configured } from "./services/projects/media-storage.js";
+import { defaultMediaScanner } from "./services/projects/media-validation.js";
+import { PROJECT_MEDIA_QUARANTINE_RESCAN_JOB, rescanQuarantinedProjectMediaOnce } from "./services/projects/quarantine-rescan.js";
 import { learningRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("learning-svc");
@@ -114,7 +116,7 @@ export async function buildApp() {
     await app.register(swaggerUI, { routePrefix: "/docs" });
   }
 
-  registerHealthRoutes(app);
+  registerHealthRoutes(app, db);
   registerAuthHook(app);
   registerSessionRoutes(app, db);
   registerSessionCoviewStreamRoutes(app, db);
@@ -270,6 +272,9 @@ export async function buildApp() {
       ledger: createDrizzleLedger(dbAny),
       log: learningRouteLog.logger as never,
       run: async () => {
+        if (process.env.NODE_ENV === "production" && !isProjectMediaS3Configured()) {
+          return { status: "ok" as const, sent: 0, failed: 0 };
+        }
         const r = await drainMediaDeletionTasksOnce(db, defaultMediaStorage(), { limit: 200 });
         return {
           status: r.review > 0 ? ("partial" as const) : ("ok" as const),
@@ -279,6 +284,34 @@ export async function buildApp() {
       },
     });
     app.addHook("onClose", async () => mediaDeletionHandle.stop());
+
+    // E2: rescan project media held in quarantine/ during temporary ClamAV
+    // unavailability, promoting clean files to primary keys and purging infected ones.
+    const quarantineRescanHandle = startSafeCron({
+      jobName: PROJECT_MEDIA_QUARANTINE_RESCAN_JOB,
+      periodMs: 2 * 60 * 1000,
+      tickIntervalMs: 30 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: learningRouteLog.logger as never,
+      run: async () => {
+        if (process.env.NODE_ENV === "production" && !isProjectMediaS3Configured()) {
+          return { status: "ok" as const, sent: 0, failed: 0 };
+        }
+        const r = await rescanQuarantinedProjectMediaOnce(
+          db,
+          defaultMediaStorage(),
+          defaultMediaScanner(),
+          { limit: 100 },
+        );
+        return {
+          status: r.held > 0 ? ("partial" as const) : ("ok" as const),
+          sent: r.promoted + r.rejected + r.erased,
+          failed: r.held,
+        };
+      },
+    });
+    app.addHook("onClose", async () => quarantineRescanHandle.stop());
 
     // F1: drive pending correction jobs (recompute / reconcile) one pass per
     // tick — leased, checkpointed, resumable; a dead-lettered job stays

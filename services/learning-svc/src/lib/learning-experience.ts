@@ -19,6 +19,7 @@ import { enqueueAdaptiveEvent, learners, resolveLearnerAccess, type LearnerRelat
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { createCounter, createHistogram } from "@aivo/observability";
 import type { LearningExperienceError } from "@aivo/aivo-intelligence-contracts";
+import { isTenantFlagEnabled } from "./tenant-flags.js";
 
 export type ExperienceFlag =
   | "coLearningCoach"
@@ -41,6 +42,36 @@ export function experienceEnabled(flag: ExperienceFlag): boolean {
     case "offlineLearningPackages":
       return flags.offlineLearningPackages === true;
   }
+}
+
+/**
+ * Tenant-scoped E1–E4 gate backed by `district_settings.feature_overrides`
+ * (honoring kill switches immediately). Resolves tenant from explicit option,
+ * authenticated caller claims, or the target `learners` row when needed.
+ */
+export async function experienceEnabledForTenant(
+  db: unknown,
+  req: FastifyRequest | null | undefined,
+  flag: ExperienceFlag,
+  context?: string | null | { learnerId?: string | null; tenantId?: string | null },
+): Promise<boolean> {
+  const caller = req ? callerOf(req) : null;
+  const opts = typeof context === "string" || context === null ? { learnerId: context } : (context ?? {});
+  let tenantId = opts.tenantId ?? caller?.tenantId ?? null;
+  const learnerId = typeof opts.learnerId === "string" && UUID_RE.test(opts.learnerId) ? opts.learnerId : null;
+  if (learnerId && db && typeof (db as any).select === "function" && (!tenantId || caller?.role === "PLATFORM_ADMIN")) {
+    try {
+      const [row] = await (db as any)
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (row?.tenantId) tenantId = String(row.tenantId);
+    } catch {
+      /* degrade to caller/env tenant */
+    }
+  }
+  return isTenantFlagEnabled(db, tenantId, flag);
 }
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

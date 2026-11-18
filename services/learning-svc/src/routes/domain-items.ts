@@ -31,7 +31,21 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
-import { appendAudit, auditEvents, domainItems, domainItemResponses, domainItemStats, domainResponseReviews, learners, learnerTeachers, learnerTherapists } from "@aivo/db";
+import {
+  appendAudit,
+  auditEvents,
+  domainItems,
+  domainItemResponses,
+  domainItemStats,
+  domainResponseReviews,
+  isWholeLearnerSensitiveTopic,
+  learners,
+  learnerTeachers,
+  learnerTherapists,
+  resolveLearnerAccess,
+  wholeLearnerShareRequests,
+  wholeLearnerTopicForStep,
+} from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
 import { decideDomainReview, domainItemForClient, loadDomainItem, resolveReviewSkillBinding, wholeLearnerItemIssues, type DomainItemRow } from "../services/domain-item-bank.js";
 import { DOMAIN_SCORERS } from "../services/domain-scorers.js";
@@ -56,6 +70,21 @@ import {
   normalizeDomainItemSurface,
   parseDomainItemListQuery,
 } from "../services/domain-item-list.js";
+import {
+  classifyWholeLearnerEvidence,
+  isWholeLearnerAnySchema,
+  isWholeLearnerHealthSelFamilySchema,
+  isWholeLearnerSelfReportSchema,
+  readWholeLearnerApprovalBinding,
+  validateWholeLearnerApproveBody,
+  verifyWholeLearnerItemApproval,
+} from "../services/whole-learner-approval.js";
+import {
+  wholeLearnerHealthSelEnabledForTenant,
+  wholeLearnerServePolicy,
+  wholeLearnerStepGate,
+  type WholeLearnerServePolicy,
+} from "../services/whole-learner-policy.js";
 import { isTaskSupportSchema, validateTaskSupportItem } from "@aivo/lesson-shell";
 
 /**
@@ -90,12 +119,14 @@ type DomainItemAdminRow = DomainItemRow & {
 };
 
 function adminProjection(row: DomainItemAdminRow) {
+  const approvalBinding = readWholeLearnerApprovalBinding(row.rubric);
   return {
     ...domainItemForClient(row),
     status: row.status,
     authoredBy: row.authoredBy,
     reviewedBy: row.reviewedBy,
     hasAnswerKey: row.answerKey != null,
+    ...(approvalBinding ? { approvalBinding } : {}),
     // Catalogue metadata (BK-F4): null when not recorded.
     subject: row.subject ?? null,
     grade: row.grade ?? null,
@@ -319,6 +350,9 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       return reply.code(400).send({ error: "invalid_item", required: ["itemKey", "schema", "construct"] });
     }
     const scoringMode = (b.scoringMode as string) ?? "unscored";
+    if (isWholeLearnerSelfReportSchema(b.schema) && scoringMode === "adult_review") {
+      return reply.code(400).send({ error: "self_report_not_gradable", schema: b.schema });
+    }
     if (scoringMode === "auto" && !(b.schema in DOMAIN_SCORERS) && !isTaskSupportSchema(b.schema)) {
       return reply.code(400).send({ error: "no_scorer_for_schema", schema: b.schema });
     }
@@ -383,12 +417,46 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     }
     const approveRefused = itemIssues({ ...(row as DomainItemRow), status: "approved", reviewedBy: auth.sub });
     if (approveRefused) return reply.code(400).send(approveRefused);
+
+    const rawApproveBody = request.body && typeof request.body === "object" && !Array.isArray(request.body)
+      ? (request.body as Record<string, unknown>)
+      : null;
+    const hasExplicitBindingBody = Boolean(rawApproveBody && Object.keys(rawApproveBody).length > 0);
+    const shouldBindApproval = isWholeLearnerAnySchema(row.schema) || hasExplicitBindingBody;
+    let nextRubric = row.rubric;
+    let approvalAuditDetails: Record<string, unknown> = {};
+    if (shouldBindApproval) {
+      const validated = validateWholeLearnerApproveBody(rawApproveBody, row as DomainItemRow, auth.sub);
+      if (!validated.ok) {
+        return reply.code(validated.status).send({ error: validated.error, detail: validated.detail });
+      }
+      nextRubric = validated.updatedRubric;
+      approvalAuditDetails = {
+        contentDigest: validated.binding.contentDigest,
+        rubricDigest: validated.binding.rubricDigest,
+        packId: validated.binding.packId,
+        packDigest: validated.binding.packDigest,
+        scope: validated.binding.scope,
+      };
+    }
+
     await db
       .update(domainItems)
-      .set({ status: "approved", reviewedBy: auth.sub, approvedAt: new Date() })
+      .set({
+        status: "approved",
+        reviewedBy: auth.sub,
+        approvedAt: new Date(),
+        ...(shouldBindApproval ? { rubric: nextRubric } : {}),
+      })
       .where(eq(domainItems.id, id));
-    await emitItemBankAudit(request, "DOMAIN_ITEM_APPROVED", id, { itemKey: row.itemKey, version: row.version, authoredBy: row.authoredBy }, db);
-    return adminProjection({ ...(row as DomainItemRow), status: "approved", reviewedBy: auth.sub });
+    await emitItemBankAudit(
+      request,
+      "DOMAIN_ITEM_APPROVED",
+      id,
+      { itemKey: row.itemKey, version: row.version, authoredBy: row.authoredBy, ...approvalAuditDetails },
+      db,
+    );
+    return adminProjection({ ...(row as DomainItemRow), status: "approved", reviewedBy: auth.sub, rubric: nextRubric });
   });
 
   app.post("/api/learning/domain-items/:id/retire", { schema: { tags: ["DomainItems"], operationId: "retireDomainItem", params: LOOSE, body: LOOSE } }, async (request, reply) => {
@@ -419,10 +487,51 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
   // ---- Serving: client-safe item payload ---------------------------------
 
   app.get("/api/learning/domain-items/serve", { schema: { tags: ["DomainItems"], operationId: "serveDomainItem", querystring: LOOSE } }, async (request, reply) => {
-    const q = request.query as { itemKey?: string; version?: string };
+    const q = request.query as {
+      itemKey?: string;
+      version?: string;
+      learnerId?: string;
+      gradeBand?: string;
+      locale?: string;
+      representation?: string;
+      topic?: string;
+    };
     if (!q.itemKey) return reply.code(400).send({ error: "itemKey_required" });
     const item = await loadDomainItem(db, q.itemKey, Number(q.version ?? "1"));
     if (!item || item.status !== "approved") return reply.code(404).send({ error: "item_not_found" });
+
+    let policy: WholeLearnerServePolicy | null = null;
+    if (isWholeLearnerHealthSelFamilySchema(item.schema)) {
+      const auth = await extractAuth(request);
+      if (!auth?.tenantId) return reply.code(404).send({ error: "item_not_found" });
+      if (q.learnerId) {
+        policy = await wholeLearnerServePolicy(db, { tenantId: auth.tenantId, learnerId: q.learnerId });
+        const withheld = wholeLearnerStepGate(
+          { domainTask: { schema: item.schema, payload: (item.payload ?? {}) as Record<string, unknown> } },
+          policy,
+        );
+        if (withheld) return reply.code(404).send({ error: "item_not_found" });
+      } else if (!(await wholeLearnerHealthSelEnabledForTenant(db, auth.tenantId))) {
+        return reply.code(404).send({ error: "item_not_found" });
+      }
+    }
+
+    const effectiveTopic =
+      q.topic ??
+      wholeLearnerTopicForStep(item.schema, (item.payload ?? undefined) as Record<string, unknown> | undefined) ??
+      null;
+    const approvalCheck = verifyWholeLearnerItemApproval(item, {
+      ...(q.gradeBand !== undefined
+        ? { gradeBand: q.gradeBand as any }
+        : policy
+          ? { gradeBand: policy.gradeBand }
+          : {}),
+      topic: typeof effectiveTopic === "string" ? effectiveTopic : null,
+      locale: q.locale ?? null,
+      representation: q.representation ?? null,
+    });
+    if (!approvalCheck.ok) return reply.code(404).send({ error: "item_not_found" });
+
     return domainItemForClient(item);
   });
 
@@ -481,6 +590,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
         reviewId: domainResponseReviews.id,
         status: domainResponseReviews.status,
         responseId: domainItemResponses.id,
+        tenantId: domainItemResponses.tenantId,
         learnerId: domainItemResponses.learnerId,
         learnerName: learners.name,
         sessionId: domainItemResponses.sessionId,
@@ -511,23 +621,50 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       ))
       .orderBy(desc(domainItemResponses.createdAt))
       .limit(200);
-    return {
-      reviews: rows.map((row: Record<string, unknown>) => {
-        const { itemSchema, itemRubric, itemPayload, itemSubject, itemGrade, ...base } = row;
-        return {
-          ...base,
-          ...kQueueRowExtras({
-            itemSchema: itemSchema as string | null,
-            itemRubric,
-            itemPayload,
-            itemSubject: itemSubject as string | null,
-            itemGrade: itemGrade as string | null,
-            rubricVersion: base.rubricVersion as string | null,
-            response: base.response,
-          }),
-        };
-      }),
+
+    const policyByLearner = new Map<string, Promise<WholeLearnerServePolicy>>();
+    const policyFor = (tenantId: string, learnerId: string) => {
+      const key = `${tenantId}:${learnerId}`;
+      let p = policyByLearner.get(key);
+      if (!p) {
+        p = wholeLearnerServePolicy(db, { tenantId, learnerId });
+        policyByLearner.set(key, p);
+      }
+      return p;
     };
+
+    const visibleReviews: Array<Record<string, unknown>> = [];
+    for (const row of rows as Array<Record<string, unknown>>) {
+      const { tenantId: rowTenantId, itemSchema, itemRubric, itemPayload, itemSubject, itemGrade, ...base } = row;
+      const schemaStr = (itemSchema as string | null) ?? null;
+      if (isWholeLearnerSelfReportSchema(schemaStr)) continue;
+      if (isWholeLearnerHealthSelFamilySchema(schemaStr)) {
+        const policy = await policyFor(String(rowTenantId), String(base.learnerId));
+        const withheld = wholeLearnerStepGate(
+          { domainTask: { schema: schemaStr, payload: ((itemPayload ?? {}) as Record<string, unknown>) } },
+          policy,
+        );
+        if (withheld) continue;
+      }
+      const evidenceClassification = classifyWholeLearnerEvidence({
+        schema: schemaStr,
+        scoringMode: "adult_review",
+      });
+      visibleReviews.push({
+        ...base,
+        ...(evidenceClassification ? { evidenceClassification } : {}),
+        ...kQueueRowExtras({
+          itemSchema: schemaStr,
+          itemRubric,
+          itemPayload,
+          itemSubject: itemSubject as string | null,
+          itemGrade: itemGrade as string | null,
+          rubricVersion: base.rubricVersion as string | null,
+          response: base.response,
+        }),
+      });
+    }
+    return { reviews: visibleReviews };
   });
 
   app.post("/api/learning/domain-reviews/:responseId/decide", { schema: { tags: ["DomainItems"], operationId: "decideDomainReview", params: LOOSE, body: LOOSE } }, async (request, reply) => {
@@ -556,6 +693,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       reviewStatus: domainResponseReviews.status,
       itemSchema: domainItems.schema,
       itemRubric: domainItems.rubric,
+      itemPayload: domainItems.payload,
       itemConstruct: domainItems.construct,
       itemSubject: domainItems.subject,
     })
@@ -565,6 +703,9 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       .where(eq(domainItemResponses.id, responseId))
       .limit(1);
     if (!resp) return reply.code(404).send({ error: "response_not_found" });
+    if (isWholeLearnerSelfReportSchema(resp.itemSchema)) {
+      return reply.code(409).send({ error: "self_report_not_gradable" });
+    }
     const isKRow = resp.itemSchema === K_SUMMATIVE_SCHEMA;
     if (kBody && !isKRow) {
       return reply.code(400).send({ error: "invalid_decision", detail: "criteria + confirm|needs_another_look is the k_summative body; this row takes confirmed|rejected" });
@@ -579,6 +720,16 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
     const access = await reviewerCanAccess(request, reply, db, resp.learnerId);
     if (!access) return;
     if (access.tenantId !== resp.tenantId) return reply.code(409).send({ error: "response_tenant_mismatch" });
+    if (isWholeLearnerHealthSelFamilySchema(resp.itemSchema)) {
+      const policy = await wholeLearnerServePolicy(db, { tenantId: resp.tenantId, learnerId: resp.learnerId });
+      const withheld = wholeLearnerStepGate(
+        { domainTask: { schema: resp.itemSchema, payload: ((resp.itemPayload ?? {}) as Record<string, unknown>) } },
+        policy,
+      );
+      if (withheld) {
+        return reply.code(403).send({ error: "whole_learner_policy_withheld", reason: withheld.reason });
+      }
+    }
     if (resp.reviewStatus !== "pending") {
       if (!kBody) return reply.code(409).send({ error: "review_already_decided" });
       const who = await reviewDecisionAttribution(db, responseId);
@@ -690,4 +841,299 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
       masteryEnqueued: decided.masteryEnqueued,
     };
   });
+
+  /**
+   * Whole-Learner Health & SEL — purpose- and role-bounded evidence read.
+   *
+   *   - Approved purposes ONLY: `learner_self_review`, `learner_sharing`,
+   *     `instructional_support` (analytics / marketing / model_training /
+   *     unspecified purposes fail closed with 403 `purpose_not_approved`).
+   *   - `learner_self_review`: learner `self` ONLY.
+   *   - `learner_sharing`: `guardian`, `therapist`, or `case_manager` ONLY,
+   *     restricted to explicit `whole_learner_share_requests` rows permitted
+   *     by active district policy + statutory `shareRecipients` floor.
+   *   - `instructional_support`: `self`, `guardian`, `teacher`, `therapist`,
+   *     `case_manager`, or `sped_lead` ONLY. Staff NEVER receive private
+   *     `learner_self_report` rows; guardians only see `learner_self_report`
+   *     rows explicitly shared by the learner.
+   */
+  const WHOLE_LEARNER_EVIDENCE_PURPOSES = [
+    "learner_self_review",
+    "learner_sharing",
+    "instructional_support",
+  ] as const;
+  type WholeLearnerEvidencePurpose = (typeof WHOLE_LEARNER_EVIDENCE_PURPOSES)[number];
+
+  app.get(
+    "/api/learning/learners/:learnerId/whole-learner/evidence",
+    {
+      schema: {
+        tags: ["DomainItems"],
+        operationId: "getWholeLearnerEvidence",
+        params: LOOSE,
+        querystring: LOOSE,
+      },
+    },
+    async (request, reply) => {
+      const auth = await extractAuth(request);
+      if (!auth) return reply.code(401).send({ error: "unauthorized" });
+
+      const { learnerId } = request.params as { learnerId: string };
+      const { purpose } = (request.query ?? {}) as { purpose?: string };
+      if (
+        typeof purpose !== "string" ||
+        !(WHOLE_LEARNER_EVIDENCE_PURPOSES as readonly string[]).includes(purpose)
+      ) {
+        return reply.code(403).send({ error: "purpose_not_approved" });
+      }
+      const typedPurpose = purpose as WholeLearnerEvidencePurpose;
+
+      const [learner] = await db
+        .select({ id: learners.id, tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learner) return reply.code(404).send({ error: "learner_not_found" });
+
+      if (!(await wholeLearnerHealthSelEnabledForTenant(db, learner.tenantId))) {
+        return reply.code(403).send({ error: "whole_learner_feature_disabled" });
+      }
+
+      const decision = await resolveLearnerAccess(db, {
+        actorId: auth.sub,
+        actorRole: auth.role,
+        actorTenantId: auth.tenantId,
+        learnerId,
+        learnerSession: true,
+      });
+      if (!decision.allow) {
+        return reply.code(403).send({ error: "forbidden", reason: decision.reason });
+      }
+
+      const rels = new Set(decision.relationships);
+      if (typedPurpose === "learner_self_review" && !rels.has("self")) {
+        return reply.code(403).send({ error: "role_not_permitted_for_purpose" });
+      }
+      if (
+        typedPurpose === "learner_sharing" &&
+        !rels.has("guardian") &&
+        !rels.has("therapist") &&
+        !rels.has("case_manager")
+      ) {
+        return reply.code(403).send({ error: "role_not_permitted_for_purpose" });
+      }
+      if (
+        typedPurpose === "instructional_support" &&
+        !rels.has("self") &&
+        !rels.has("guardian") &&
+        !rels.has("teacher") &&
+        !rels.has("therapist") &&
+        !rels.has("case_manager") &&
+        !rels.has("sped_lead")
+      ) {
+        return reply.code(403).send({ error: "role_not_permitted_for_purpose" });
+      }
+
+      const policy = await wholeLearnerServePolicy(db, {
+        tenantId: learner.tenantId,
+        learnerId,
+      });
+
+      const shareRows = await db
+        .select()
+        .from(wholeLearnerShareRequests)
+        .where(
+          and(
+            eq(wholeLearnerShareRequests.tenantId, learner.tenantId),
+            eq(wholeLearnerShareRequests.learnerId, learnerId),
+          ),
+        )
+        .orderBy(desc(wholeLearnerShareRequests.requestedAt));
+
+      if (typedPurpose === "learner_sharing") {
+        const items = [];
+        for (const share of shareRows) {
+          const summaryObj =
+            share.summary && typeof share.summary === "object" && !Array.isArray(share.summary)
+              ? (share.summary as Record<string, unknown>)
+              : {};
+          if (
+            isWholeLearnerHealthSelFamilySchema(share.schema) &&
+            wholeLearnerStepGate({ domainTask: { schema: share.schema, payload: summaryObj } }, policy)
+          ) {
+            continue;
+          }
+          if (!rels.has("guardian")) {
+            const topic = wholeLearnerTopicForStep(share.schema, summaryObj);
+            if (isWholeLearnerSensitiveTopic(topic)) {
+              const allowedRecipients = policy.floors?.full.get(topic)?.shareRecipients ?? [];
+              const permitted =
+                (rels.has("therapist") && allowedRecipients.includes("counselor")) ||
+                (rels.has("case_manager") && allowedRecipients.includes("case_manager"));
+              if (!permitted) continue;
+            }
+          }
+          items.push({
+            requestId: share.id,
+            responseId: share.responseId,
+            lessonSessionId: share.lessonSessionId,
+            stepId: share.stepId,
+            schema: share.schema,
+            evidenceClassification:
+              classifyWholeLearnerEvidence({ schema: share.schema, scoringMode: null }) ??
+              "learner_self_report",
+            practiceOnly: true,
+            countsTowardMastery: false,
+            state: share.state,
+            summary: summaryObj,
+            redactedPaths: share.redactedPaths,
+            requestedAt: share.requestedAt,
+          });
+        }
+        return { learnerId, purpose: typedPurpose, items };
+      }
+
+      const sharedResponseIds = new Set<string>();
+      const sharedStepKeys = new Set<string>();
+      for (const share of shareRows) {
+        if (share.responseId) sharedResponseIds.add(share.responseId);
+        sharedStepKeys.add(`${share.lessonSessionId}:${share.stepId}`);
+      }
+
+      const responseRows = await db
+        .select({
+          id: domainItemResponses.id,
+          sessionId: domainItemResponses.sessionId,
+          stepId: domainItemResponses.stepId,
+          itemId: domainItemResponses.itemId,
+          itemVersion: domainItemResponses.itemVersion,
+          response: domainItemResponses.response,
+          result: domainItemResponses.result,
+          evidence: domainItemResponses.evidence,
+          createdAt: domainItemResponses.createdAt,
+          itemKey: domainItems.itemKey,
+          itemSchema: domainItems.schema,
+          itemConstruct: domainItems.construct,
+          itemScoringMode: domainItems.scoringMode,
+          itemPayload: domainItems.payload,
+          itemAnswerKey: domainItems.answerKey,
+          itemRubric: domainItems.rubric,
+          itemStatus: domainItems.status,
+          itemAuthoredBy: domainItems.authoredBy,
+        })
+        .from(domainItemResponses)
+        .leftJoin(domainItems, eq(domainItems.id, domainItemResponses.itemId))
+        .where(
+          and(
+            eq(domainItemResponses.tenantId, learner.tenantId),
+            eq(domainItemResponses.learnerId, learnerId),
+          ),
+        )
+        .orderBy(desc(domainItemResponses.createdAt));
+
+      const items = [];
+      for (const row of responseRows) {
+        const ev =
+          row.evidence && typeof row.evidence === "object" && !Array.isArray(row.evidence)
+            ? (row.evidence as Record<string, unknown>)
+            : null;
+        const respObj =
+          row.response && typeof row.response === "object" && !Array.isArray(row.response)
+            ? (row.response as Record<string, unknown>)
+            : {};
+        const schema =
+          row.itemSchema ??
+          (typeof ev?.schema === "string" ? ev.schema : null) ??
+          (typeof respObj.schema === "string" ? respObj.schema : null);
+        if (!isWholeLearnerAnySchema(schema)) continue;
+        if (ev && typeof ev.withheldReason === "string" && ev.withheldReason.length > 0) {
+          continue;
+        }
+
+        const itemPayload =
+          row.itemPayload && typeof row.itemPayload === "object" && !Array.isArray(row.itemPayload)
+            ? (row.itemPayload as Record<string, unknown>)
+            : {};
+        if (isWholeLearnerHealthSelFamilySchema(schema)) {
+          if (wholeLearnerStepGate({ domainTask: { schema, payload: itemPayload } }, policy)) {
+            continue;
+          }
+          if (row.itemId && row.itemSchema) {
+            if (row.itemStatus !== "approved") continue;
+            const topic = wholeLearnerTopicForStep(schema, itemPayload);
+            const verified = verifyWholeLearnerItemApproval(
+              {
+                version: row.itemVersion,
+                schema: row.itemSchema,
+                construct: row.itemConstruct ?? "",
+                scoringMode: row.itemScoringMode ?? "unscored",
+                payload: row.itemPayload,
+                answerKey: row.itemAnswerKey,
+                rubric: row.itemRubric,
+                authoredBy: row.itemAuthoredBy,
+              },
+              {
+                gradeBand: policy.gradeBand,
+                topic: typeof topic === "string" ? topic : null,
+              },
+            );
+            if (!verified.ok) continue;
+          }
+        }
+
+        const evidenceClassification =
+          (typeof ev?.evidenceClassification === "string"
+            ? (ev.evidenceClassification as
+                | "adult_observation"
+                | "learner_self_report"
+                | "skill_practice")
+            : null) ??
+          classifyWholeLearnerEvidence({
+            schema,
+            scoringMode: row.itemScoringMode ?? null,
+          });
+        if (!evidenceClassification) continue;
+
+        if (typedPurpose === "instructional_support") {
+          if (!rels.has("self") && !rels.has("guardian")) {
+            // Staff NEVER receive private learner self-report reflections.
+            if (evidenceClassification === "learner_self_report") continue;
+          } else if (rels.has("guardian") && !rels.has("self")) {
+            const isShared =
+              sharedResponseIds.has(row.id) ||
+              sharedStepKeys.has(`${row.sessionId}:${row.stepId}`);
+            if (evidenceClassification === "learner_self_report" && !isShared) continue;
+          }
+        }
+
+        items.push({
+          responseId: row.id,
+          sessionId: row.sessionId,
+          stepId: row.stepId,
+          itemKey: row.itemKey ?? null,
+          itemVersion: row.itemVersion,
+          schema,
+          result: row.result,
+          evidenceClassification,
+          practiceOnly:
+            evidenceClassification === "learner_self_report"
+              ? true
+              : typeof ev?.practiceOnly === "boolean"
+                ? ev.practiceOnly
+                : row.result !== "correct" && row.result !== "incorrect",
+          countsTowardMastery:
+            evidenceClassification === "learner_self_report"
+              ? false
+              : typeof ev?.countsTowardMastery === "boolean"
+                ? ev.countsTowardMastery
+                : false,
+          approvalDigest: typeof ev?.approvalDigest === "string" ? ev.approvalDigest : null,
+          response: respObj,
+          createdAt: row.createdAt,
+        });
+      }
+
+      return { learnerId, purpose: typedPurpose, items };
+    },
+  );
 }

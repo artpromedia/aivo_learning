@@ -967,9 +967,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
                 parentDestination: "tutors",
               }),
             }) : undefined}
-            onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }}
+            onDone={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }}
           />
-          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />
+          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }} />
         </View>
       )
     );

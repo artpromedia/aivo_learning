@@ -16,12 +16,13 @@
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { domainItemResponses, domainItems, domainResponseReviews } from "@aivo/db";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { killSwitchEnvVar, readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
 import {
   adaptiveLedgerOf,
   entryStageFromHistory,
   isItemExposed,
   resolveTaskSupportCapability,
+  scoreTaskSupportAttempt,
   TASK_SUPPORT_CONTRACT_VERSION,
   TASK_SUPPORT_KEY_SCHEMAS,
   TASK_SUPPORT_PAYLOAD_SCHEMAS,
@@ -44,11 +45,19 @@ import {
   type WordProblemPayload,
 } from "@aivo/lesson-shell";
 import type { DomainItemRow } from "../domain-item-bank.js";
+import { isTenantFlagEnabled } from "../../lib/tenant-flags.js";
 
 const EMPTY_LEDGER: TaskSupportLedger = { drafts: {}, assistance: {} };
 
 export function taskSupportBindingEnabled(): boolean {
   return resolveEnterpriseFlags().taskSupportBinding;
+}
+
+export async function taskSupportBindingEnabledForTenant(
+  db: any,
+  tenantId: string | null | undefined,
+): Promise<boolean> {
+  return isTenantFlagEnabled(db, tenantId, "taskSupportBinding");
 }
 
 export function taskLedgerOf(state: Pick<LessonShellState, "taskSupport">): TaskSupportLedger {
@@ -153,11 +162,71 @@ function parseTaskItem(row: DomainItemRow): ParsedTaskItem | null {
   };
 }
 
+export function hasRegisteredTaskSupportScorer(schema: unknown): boolean {
+  return isTaskSupportSchema(schema) && typeof scoreTaskSupportAttempt === "function";
+}
+
+/**
+ * Derive a learner's required/governing task-support CompositionMethod from
+ * their session support plan, governing accessProfile, or accommodation list.
+ * Neutral touch/default profiles return `null` so any item-offered method may
+ * be used; explicit AAC, switch/eye-gaze, speech-to-text, or typing mandates
+ * constrain binding to items that offer that method.
+ */
+export function requiredTaskSupportResponseMethod(input: {
+  earlySupports?: { requirements?: ReadonlyArray<{ key: string; level: string }> } | null;
+  accessProfile?: { requiresAAC?: boolean; responseMode?: string } | null;
+  requiredAccommodations?: readonly string[] | null;
+  sessionResponseMethod?: string | null;
+}): CompositionMethod | null {
+  const reqs = input.earlySupports?.requirements ?? [];
+  const accs = new Set((input.requiredAccommodations ?? []).map((a) => a.toLowerCase()));
+  const hasSupport = (key: string, levels: readonly string[]) =>
+    reqs.some((r) => r.key === key && levels.includes(r.level));
+
+  if (
+    hasSupport("aac", ["required", "recommended", "learner_selected"]) ||
+    input.accessProfile?.requiresAAC === true ||
+    input.accessProfile?.responseMode === "aac" ||
+    accs.has("aac") ||
+    accs.has("aac_support") ||
+    input.sessionResponseMethod === "aac"
+  ) {
+    return "aac";
+  }
+  if (
+    hasSupport("switch_access", ["required", "recommended"]) ||
+    input.accessProfile?.responseMode === "switch" ||
+    input.accessProfile?.responseMode === "eye_gaze" ||
+    accs.has("switch_access") ||
+    input.sessionResponseMethod === "switch"
+  ) {
+    return "choice";
+  }
+  if (
+    hasSupport("speech_to_text", ["required"]) ||
+    input.accessProfile?.responseMode === "speech" ||
+    accs.has("speech_to_text") ||
+    accs.has("dictation") ||
+    input.sessionResponseMethod === "voice"
+  ) {
+    return "dictation";
+  }
+  if (
+    hasSupport("keyboard_input", ["required"]) ||
+    input.accessProfile?.responseMode === "typing" ||
+    accs.has("keyboard_input")
+  ) {
+    return "text";
+  }
+  return null;
+}
+
 /** Item-bank facts for the capability resolver at one subject × family × band. */
 export async function contentFactsFor(
   db: any,
-  scope: { subject: string; family: TaskFamily; gradeBand: string | null; targetLanguage: string | null },
-): Promise<{ approved: number; inReview: number; methods: CompositionMethod[] }> {
+  scope: { subject: string; family: TaskFamily; gradeBand: string | null; targetLanguage: string | null; method?: CompositionMethod | null },
+): Promise<{ approved: number; inReview: number; scoredApproved: number; methods: CompositionMethod[] }> {
   const schemas = TASK_SUPPORT_SCHEMAS.filter((s) => FAMILY_FOR_SCHEMA[s] === scope.family);
   const rows = (await db
     .select()
@@ -165,7 +234,9 @@ export async function contentFactsFor(
     .where(and(inArray(domainItems.schema, schemas as unknown as string[]), inArray(domainItems.status, ["approved", "in_review", "draft"])))) as DomainItemRow[];
   let approved = 0;
   let inReview = 0;
+  let scoredApproved = 0;
   const methods = new Set<CompositionMethod>();
+  const matching: ParsedTaskItem[] = [];
   for (const row of rows) {
     const parsed = parseTaskItem(row);
     if (!parsed) continue;
@@ -173,11 +244,23 @@ export async function contentFactsFor(
     if (scope.gradeBand && parsed.payload.gradeBand !== scope.gradeBand) continue;
     const lang = (parsed.payload.language.target ?? parsed.payload.language.instruction).split("-")[0];
     if (scope.targetLanguage && lang !== scope.targetLanguage.split("-")[0]) continue;
-    if (row.status === "approved") approved++;
-    else inReview++;
     for (const m of parsed.payload.responseMethods) methods.add(m);
+    matching.push(parsed);
   }
-  return { approved, inReview, methods: [...methods].sort() };
+  for (const parsed of matching) {
+    if (scope.method && methods.has(scope.method) && !parsed.payload.responseMethods.includes(scope.method)) {
+      continue;
+    }
+    if (parsed.row.status === "approved") {
+      approved++;
+      if (parsed.row.scoringMode !== "unscored" && hasRegisteredTaskSupportScorer(parsed.schema)) {
+        scoredApproved++;
+      }
+    } else {
+      inReview++;
+    }
+  }
+  return { approved, inReview, scoredApproved, methods: [...methods].sort() };
 }
 
 /** The learner's most recent receipt dimensions on any item of this construct. */
@@ -276,10 +359,16 @@ export async function bindTaskSupportStep(
     gradeLevel: string | null;
     tenantId: string;
     learnerId: string;
-    enabled: boolean;
+    enabled?: boolean;
+    /** Optional learner accessibility/IEP response method preference. */
+    preferredResponseMethod?: CompositionMethod | null;
   },
 ): Promise<BindingOutcome> {
-  if (!input.enabled) return { lesson: input.lesson, bound: null, reason: "binding_flag_off" };
+  if (readBooleanFromSource(process.env as Record<string, string | undefined>, killSwitchEnvVar("taskSupportBinding"), false)) {
+    return { lesson: input.lesson, bound: null, reason: "binding_flag_off" };
+  }
+  const bindingEnabled = input.enabled ?? (await taskSupportBindingEnabledForTenant(db, input.tenantId));
+  if (!bindingEnabled) return { lesson: input.lesson, bound: null, reason: "binding_flag_off" };
   if (input.lesson.steps.some((s) => taskSchemaOf(s))) return { lesson: input.lesson, bound: null, reason: "already_bound" };
   const band = gradeBandFor(input.gradeLevel);
   if (!band) return { lesson: input.lesson, bound: null, reason: "grade_band_unknown" };
@@ -295,13 +384,21 @@ export async function bindTaskSupportStep(
     .filter((p) => {
       const lang = p.payload.language.target ?? p.payload.language.instruction;
       const subject = p.payload.subjects.find((s) => input.subjects.includes(s))!;
+      const scorerQualified = hasRegisteredTaskSupportScorer(p.schema);
       const cap = resolveTaskSupportCapability({
         subject,
         family: p.family,
         targetLanguage: lang,
-        method: null,
-        content: { approved: 1, inReview: 0, methods: p.payload.responseMethods },
+        method: input.preferredResponseMethod ?? null,
+        content: {
+          approved: 1,
+          inReview: 0,
+          scoredApproved: p.row.scoringMode !== "unscored" && scorerQualified ? 1 : 0,
+          methods: p.payload.responseMethods,
+        },
         bindingEnabled: true,
+        scoringMode: p.row.scoringMode,
+        scorerQualified,
       });
       return cap.state === "usable";
     })
@@ -357,6 +454,10 @@ function buildTaskStep(item: ParsedTaskItem, entryStage: DomainTaskSupportBindin
     item.family === "word_problem"
       ? String((payload.problem as { text: string }).text)
       : String(payload.prompt);
+  const usable =
+    item.row.status === "approved" &&
+    item.row.scoringMode !== "unscored" &&
+    hasRegisteredTaskSupportScorer(item.schema);
   return {
     id: `ts-${item.row.itemKey}@${item.row.version}`,
     stage: "practice",
@@ -380,7 +481,7 @@ function buildTaskStep(item: ParsedTaskItem, entryStage: DomainTaskSupportBindin
       itemRef: { itemKey: item.row.itemKey, version: item.row.version },
       taskSupport: {
         contractVersion: TASK_SUPPORT_CONTRACT_VERSION,
-        capability: item.row.status === "approved" ? "usable" : "practice_only",
+        capability: usable ? "usable" : "practice_only",
         entryStage,
         role: "target",
       },

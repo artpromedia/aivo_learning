@@ -1,9 +1,9 @@
 import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { getLocale } from "next-intl/server";
+import { HOMEWORK_CAPTURE_CLIENT_BUILD } from "@aivo/stage-runtime";
 import { getCurrentUser } from "@/lib/auth/session";
-import { getDb } from "@/server/db/client";
-import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
+import { resolveLearnerSpeechCaptureEligibility } from "@/server/services/learner-stage-config";
 import { HomeworkIntakeClient } from "@/components/learner/HomeworkIntakeClient";
 
 /**
@@ -14,18 +14,30 @@ import { HomeworkIntakeClient } from "@/components/learner/HomeworkIntakeClient"
 export default async function HomeworkHelperPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  let speechCaptureEnabled = false;
-  if (flags.stageRealSpeechCapture && user.tenantId) {
-    const db = await getDb();
-    speechCaptureEnabled = await hasSpeechCaptureConsent(db, user.tenantId, user.id);
+  let locale = "en-US";
+  try {
+    locale = await getLocale();
+  } catch {
+    locale = "en-US";
   }
+  const eligibility = await resolveLearnerSpeechCaptureEligibility(
+    {
+      userId: user.id,
+      role: user.role,
+      tenantId: user.tenantId,
+      accessToken: (user as { accessToken?: string | null }).accessToken ?? null,
+    },
+    {
+      locale,
+      captureBuild: HOMEWORK_CAPTURE_CLIENT_BUILD,
+    },
+  );
   return (
     <div className={styles.page}>
-    <HomeworkIntakeClient
-      learnerId={user.id}
-      speechCaptureEnabled={speechCaptureEnabled}
-    />
-      </div>
+      <HomeworkIntakeClient
+        learnerId={user.id}
+        speechCaptureEnabled={eligibility.speechCaptureEnabled}
+      />
+    </div>
   );
 }

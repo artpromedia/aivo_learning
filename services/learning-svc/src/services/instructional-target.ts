@@ -52,6 +52,7 @@ import { TEACHER_OBJECTIVE_UNBOUND, normalizeSourceAnchor, normalizeTeacherConst
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { eq, sql } from "drizzle-orm";
 import { curriculumObjectiveStandards, curriculumUnitObjectives, curriculumVersionUnits } from "@aivo/db";
+import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
 import {
   fetchActiveWeeklyPlan,
   fetchWeeklyObjectiveEvidence,
@@ -113,7 +114,7 @@ export async function fetchCurriculumContext(
   try {
     const res = await fetch(
       `${BRAIN_SVC_URL}/api/brain/${encodeURIComponent(learnerId)}/curriculum-context?subject=${encodeURIComponent(subject)}${onParam}`,
-      { headers },
+      { headers, ...(ctx.signal ? { signal: ctx.signal } : {}) },
     );
     if (res.ok) {
       return (await res.json()) as Record<string, unknown>;
@@ -869,10 +870,10 @@ export async function resolveInstructionalTarget(
   // pre-loaded (its refusal stays typed for the Lesson Shell); without one,
   // today's open item for this subject in an ACTIVE plan (plan timezone,
   // never UTC) takes the same launch path. Read failures never invent one.
-  const holidayPlansOn = resolveEnterpriseFlags(process.env).holidayPlans === true;
+  const holidayPlansOn = await isTenantFlagEnabled(opts.db, opts.tenantId, "holidayPlans");
   const explicitItemId = asStr(opts.holidayPlanItemId);
   let holidayLaunch: HolidayLaunchLookup | null = null;
-  if (explicitItemId && opts.db) {
+  if (explicitItemId && opts.db && holidayPlansOn) {
     holidayLaunch = await loadHolidayLaunch(opts.db, {
       learnerId: opts.learnerId,
       itemId: explicitItemId,

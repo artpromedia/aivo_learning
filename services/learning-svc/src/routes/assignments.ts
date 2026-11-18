@@ -3,7 +3,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { resolveLearnerAccess, teacherAssignmentVersions, teacherLessonAssignments, users } from "@aivo/db";
 import { checkLearnerAccess, requireLearnerAccess } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
-import { callerOf, experienceEnabled, UUID_RE } from "../lib/learning-experience.js";
+import { callerOf, experienceEnabledForTenant, UUID_RE } from "../lib/learning-experience.js";
 import { learnersInCallerClasses } from "../services/classroom/authority.js";
 import { learningRouteLog } from "../lib/route-log.js";
 
@@ -83,8 +83,11 @@ async function refusedAssignees(request: any, db: any, learnerIds: string[]): Pr
  * row) for a producer that still needs migrating; it is ignored whenever
  * classroom live sessions are enabled, because E3 depends on cohort integrity.
  */
-function rosterEnforced(): boolean {
-  return process.env.AIVO_ASSIGNMENT_ROSTER_ENFORCEMENT !== "audit" || experienceEnabled("classroomLiveSessions");
+async function rosterEnforced(db: any, request: any, tenantId: string): Promise<boolean> {
+  return (
+    process.env.AIVO_ASSIGNMENT_ROSTER_ENFORCEMENT !== "audit" ||
+    (await experienceEnabledForTenant(db, request, "classroomLiveSessions", { tenantId }))
+  );
 }
 
 async function teacherAuth(request: any, reply: any, db: any) {
@@ -134,7 +137,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
     let unverifiedLearnerIds: string[] = [];
     if (requestedLearnerIds.length > 0) {
       const refused = await refusedAssignees(request, db, requestedLearnerIds);
-      if (refused.length > 0 && !rosterEnforced()) {
+      if (refused.length > 0 && !(await rosterEnforced(db, request, auth.tenantId))) {
         unverifiedLearnerIds = refused;
         learningRouteLog.logger.warn(
           { event: "learning.assignment_unverified_learners", count: refused.length },

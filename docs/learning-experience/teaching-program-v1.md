@@ -39,11 +39,11 @@ and teach or remove `n7`.
 | `teaching/evidence.ts` | `teachingPracticeFor` (guided phase ⇒ guided practice) and `classifyTeachingOutcome` (exposure / participation / guided / supported / independent) | executed |
 | `teaching/programs/nova-unit-fractions.ts` | The Nova vertical slice, 3.NF.A.1. Five realizations: neutral bar (all registers), trains cargo panel (child, quiet), trains rail logistics (teen, quiet), oranges sectors, apple tart | authored + qualified offline. **Not reviewed by a subject expert or by learners.** |
 | `reteach.ts` | Contingent misconception branch: a different model, then a **fresh** supported item. Runs once per skill; diagnosis `misconception` | executed (unit + real route) |
-| `select.ts` + `AIVO_FEATURE_TEACHING_PROGRAMS` (per tenant, default **OFF**) | When on, a teaching program whose canonical target is the bound skill is chosen first. When off, selection is exactly the previous rotation | executed (both states) |
+| `select.ts` + `AIVO_FEATURE_TEACHING_PROGRAMS` (per tenant via `district_settings.feature_overrides`, default **OFF**) | When on (and `AIVO_KILL_TEACHING_PROGRAMS` not active), a teaching program whose canonical target is the bound skill is chosen first. When off, selection is exactly the previous rotation | executed (both states) |
 | learning-svc prepare / answer | The realization is recompiled at prepare from tutor-svc's decision and a safe `teachingRealization` receipt is stored in `quality_gate_result`. Guided-phase answers are classified as guided | executed (real route + Postgres) |
 | tutor-svc `POST /api/internal/tutor/lesson-personalization` | Same `resolveInterestContext` engine. Stop/pause/avoid exclude a theme; a sensory caution returns `needsQuiet` instead of deleting the interest; age is handled by register downstream | executed (unit; route boots in the DB suite) |
 | web `WorkedModelView` | SVG drawn from the semantic state (never a bitmap), Back / Next / Replay, captions in sync, Hear-this-step, hatch plus color, static equivalent as the accessible name, no animation | executed (jsdom with the real compiled lessons) |
-| mobile | Not changed. Gets `chunks` + bars/scene fallbacks (compatible instruction) | **not executed on device** |
+| mobile `WorkedModelViewNative` (`apps/mobile/src/components/WorkedModelViewNative.tsx`, mounted in `apps/mobile/src/components/lessonShell.tsx`) | Native `react-native-svg` renderer for `worked-model/v1` in both `demonstration` (step counter, `ModelPictureNative` bars & sectors across `plain`/`cargo_panel`/`orange`/`apple` skins, polite live-region captions, narration, `why`, Back / Next / Replay) and `stimulus` modes, with `staticEquivalent` `accessibilityLabel`; falls back to `chunks` + bars/scene only when `teachingModel` is absent | authored + wired in native lesson shell (**physical device run pending**) |
 
 ## 3. Nova acceptance case (I3) — executed rows
 
@@ -54,7 +54,7 @@ route = `services/learning-svc/tests/teaching-program-prepare.integration.test.t
 | Requirement | Evidence | Result |
 |---|---|---|
 | Start goes into explanation and model without typing | Route: welcome → check-in → explain → model, all answered with Got it | pass |
-| Whole → 4 equal → 1 shaded → 1/4, narration and captions in sync, manual step/replay | Unit + web jsdom (`WorkedModelView.test.tsx`) | pass |
+| Whole → 4 equal → 1 shaded → 1/4, narration and captions in sync, manual step/replay | Unit + web jsdom (`WorkedModelView.test.tsx`); native `WorkedModelViewNative` wired in `lessonShell.tsx` | pass (web) / wired (native) |
 | Nothing scored before Learn; I'm-new route has no penalty | Unit (ready = welcome + unscored check-in); route (picked "I'm new", 0 mastery) | pass |
 | Guided one-of-three gives valid feedback and is guided practice | Route: `practice: "guided"`, masteryDelta 0 | pass |
 | Unequal-parts miss → different model + fresh item | Route: `replacementSteps` = `~reteach-model` (`overlay_recut`) + `~reteach-followup`, keyless on the wire; ledger diagnosis `misconception`; first error kept (`attempts: 2`) | pass |
@@ -67,7 +67,7 @@ route = `services/learning-svc/tests/teaching-program-prepare.integration.test.t
 | Large text, keyboard | Web: `largeText` sizing, native buttons | partial (no viewport/screenshot run) |
 | Phone/tablet/desktop viewports, real browser screenshots | — | **not executed** |
 | Ask-about-step preserves cursor / chat exposure reclassifies | Existing exposure ledger (BX07) untouched; not re-proven for this lesson | **not executed** |
-| Native app root | — | **not executed** |
+| Native app root (`WorkedModelViewNative` on physical iOS/Android hardware) | Renderer built & wired in `apps/mobile/src/components/WorkedModelViewNative.tsx` + `lessonShell.tsx`; Maestro physical device run pending | **device run pending** |
 
 ## 4. Profile personalization (I7 / B7)
 
@@ -99,8 +99,8 @@ Nobody has signed off on any domain other than this one Nova objective.
 - **Subject-expert and representative-user review** of the five realizations. Owner: curriculum.
 - **AI authoring of programs/realizations** (B3/B4): not wired. Programs are hand-authored, and nothing here calls a model.
 - **Durable authoring/media jobs and outages (I5)**: not built. The only outage proven is "interest engine unavailable".
-- **Mobile `worked-model/v1` renderer**: not built (fallbacks only).
-- **Rollout**: `AIVO_FEATURE_TEACHING_PROGRAMS` is OFF in `infra/k8s/base/enterprise/feature-flags-configmap.yaml`. A tenant override opens it per cohort.
+- **Mobile `worked-model/v1` physical device verification**: `WorkedModelViewNative` is implemented and wired into `apps/mobile/src/components/lessonShell.tsx` (`demonstration` and `stimulus` modes); signed physical iPad/Android execution remains with mobile QA.
+- **Rollout**: `AIVO_FEATURE_TEACHING_PROGRAMS` is OFF in `infra/k8s/base/enterprise/feature-flags-configmap.yaml`. A tenant override (`district_settings.feature_overrides.teachingPrograms`) opens it per cohort, and `AIVO_KILL_TEACHING_PROGRAMS` disables it immediately.
 - **k12 coverage**: `3.NF.A.1` now counts as complete on all four layers. Its lesson layer is this template, which is registered but gated.
 
 ## 7. Commands run (this environment)

@@ -19,7 +19,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
-import { classroomEnrollments, classrooms, learnerTeachers, learners } from "@aivo/db";
+import { classroomCoTeachers, classroomEnrollments, classrooms, learnerTeachers, learners } from "@aivo/db";
 import { extractAuth } from "../lib/tenant.js";
 import { resolveInstructionalTarget } from "../services/instructional-target.js";
 
@@ -27,6 +27,7 @@ const LOOSE = { type: "object", additionalProperties: true } as const;
 
 async function teacherTeachesLearner(
   db: any,
+  tenantId: string,
   teacherId: string,
   learnerId: string,
   classId: string | null,
@@ -38,6 +39,7 @@ async function teacherTeachesLearner(
     .where(
       and(
         eq(classroomEnrollments.learnerId, learnerId),
+        eq(classrooms.tenantId, tenantId),
         eq(classrooms.teacherId, teacherId),
         isNull(classroomEnrollments.removedAt),
         ...(classId ? [eq(classrooms.id, classId)] : []),
@@ -45,6 +47,31 @@ async function teacherTeachesLearner(
     )
     .limit(1);
   if (enrollmentRows.length > 0) return true;
+
+  const coTeacherRows = await db
+    .select({ classroomId: classroomEnrollments.classroomId })
+    .from(classroomEnrollments)
+    .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+    .innerJoin(
+      classroomCoTeachers,
+      and(
+        eq(classroomCoTeachers.classroomId, classrooms.id),
+        eq(classroomCoTeachers.tenantId, classrooms.tenantId),
+      ),
+    )
+    .where(
+      and(
+        eq(classroomEnrollments.learnerId, learnerId),
+        eq(classrooms.tenantId, tenantId),
+        eq(classroomCoTeachers.userId, teacherId),
+        eq(classroomCoTeachers.status, "active"),
+        isNull(classroomEnrollments.removedAt),
+        ...(classId ? [eq(classrooms.id, classId)] : []),
+      ),
+    )
+    .limit(1);
+  if (coTeacherRows.length > 0) return true;
+
   if (classId) return false; // an explicit class was named — the link must be through it
   const linkRows = await db
     .select({ id: learnerTeachers.id })
@@ -100,7 +127,13 @@ export function registerTeacherTargetPreviewRoutes(app: FastifyInstance, db: any
       return reply.code(404).send({ error: "Learner not found" });
     }
     if (role === "TEACHER") {
-      const teaches = await teacherTeachesLearner(db, String(auth.sub ?? ""), learnerId, classId ?? null);
+      const teaches = await teacherTeachesLearner(
+        db,
+        String(learner.tenantId),
+        String(auth.sub ?? ""),
+        learnerId,
+        classId ?? null,
+      );
       if (!teaches) return reply.code(404).send({ error: "Learner not found" });
     }
 

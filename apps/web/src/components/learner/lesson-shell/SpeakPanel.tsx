@@ -51,6 +51,8 @@ export interface SpeakPanelProps {
    * never independent evidence.
    */
   onModelRevealed?: (via: "hear_it" | "show_example") => void;
+  /** Uncommitted typed response carried over from Learner Stage V1 when stageEnabled flips mid-step. */
+  initialDraftText?: string | null;
 }
 
 /**
@@ -107,6 +109,7 @@ export function SpeakPanel({
   onVoiceUnsupported,
   onHearModel,
   onModelRevealed,
+  initialDraftText,
 }: SpeakPanelProps) {
   const locale = useLocale();
   const t = useTranslations("learner.lesson");
@@ -116,10 +119,18 @@ export function SpeakPanel({
     if (step.isCheck && !modelShown) onModelRevealed?.(via);
     setModelShown(true);
   };
-  const [typed, setTyped] = React.useState("");
+  const [typed, setTyped] = React.useState(() => initialDraftText ?? "");
   const [heard, setHeard] = React.useState<string | null>(null);
   const [dictated, setDictated] = React.useState(false);
-  const [mode, setMode] = React.useState<AnswerMode>(responseMethod === "type" ? "type" : "say");
+  const [mode, setMode] = React.useState<AnswerMode>(() =>
+    initialDraftText ? "type" : responseMethod === "type" ? "type" : "say",
+  );
+  React.useEffect(() => {
+    if (initialDraftText && !submittedTextRef.current) {
+      setTyped((prev) => prev || initialDraftText);
+      setMode("type");
+    }
+  }, [initialDraftText]);
   /** A tap on the attestation is honestly a switch/AAC/partner/look tap when
    *  that is how the learner is reaching controls this session. */
   const attestMode = responseInputMode(responseMethod);

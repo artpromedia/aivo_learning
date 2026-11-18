@@ -63,7 +63,13 @@ export function registerAuthHook(app: FastifyInstance): void {
     // also let any route merely starting with /health (e.g. /health-report)
     // through without a credential: the same class as the /docs bypass (X11).
     const path = url.split("?", 1)[0];
-    if (req.method === "OPTIONS" || path === "/" || path === "/health") {
+    if (
+      req.method === "OPTIONS" ||
+      path === "/" ||
+      path === "/health" ||
+      path === "/ready" ||
+      path === "/api/learning/ready"
+    ) {
       return;
     }
 

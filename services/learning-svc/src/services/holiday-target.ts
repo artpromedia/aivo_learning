@@ -485,6 +485,13 @@ export function learnerSessionProvenance(
 /** Item statuses still to be done today ("moved" = moved TO its plannedDate). */
 const OPEN_ITEM_STATUSES = new Set(["planned", "moved"]);
 
+/** FAM-HOL migration 0419: unverified legacy client-authored items are quarantined from learner delivery. */
+export function isHolidayItemQuarantined(adaptationPlan: unknown): boolean {
+  if (!adaptationPlan || typeof adaptationPlan !== "object") return false;
+  const flag = (adaptationPlan as Record<string, unknown>).quarantined;
+  return flag === true || flag === "true";
+}
+
 export interface TodaysHolidayItem {
   itemId: string;
   planId: string;
@@ -580,12 +587,14 @@ export async function findTodaysHolidayItem(
         subject: holidayLearningPlanItems.subject,
         status: holidayLearningPlanItems.status,
         plannedDate: holidayLearningPlanItems.plannedDate,
+        adaptationPlan: holidayLearningPlanItems.adaptationPlan,
       })
       .from(holidayLearningPlanItems)
       .where(and(eq(holidayLearningPlanItems.planId, plan.id), eq(holidayLearningPlanItems.plannedDate, today)))
       .orderBy(asc(holidayLearningPlanItems.orderIndex));
-    const hit = items.find((i: { subject: unknown; status: unknown }) => {
+    const hit = items.find((i: { subject: unknown; status: unknown; adaptationPlan: unknown }) => {
       if (!OPEN_ITEM_STATUSES.has(String(i.status))) return false;
+      if (isHolidayItemQuarantined(i.adaptationPlan)) return false;
       const key = canonicalSubjectKey(String(i.subject ?? ""));
       return key !== null && subjectKeys.has(key);
     });
@@ -613,6 +622,7 @@ export interface HolidayLaunch {
 export type HolidayLaunchLookup =
   | { ok: true; launch: HolidayLaunch }
   | { ok: false; code: "holiday_item_not_found" }
+  | { ok: false; code: "holiday_item_quarantined" }
   | { ok: false; code: "holiday_plan_not_active"; planStatus: string };
 
 /**
@@ -632,11 +642,21 @@ export async function loadHolidayLaunch(
     : [null];
   if (!item || !plan || plan.learnerId !== args.learnerId) return { ok: false, code: "holiday_item_not_found" };
   if (plan.status !== "ACTIVE") return { ok: false, code: "holiday_plan_not_active", planStatus: String(plan.status) };
+  if (isHolidayItemQuarantined(item.adaptationPlan)) return { ok: false, code: "holiday_item_quarantined" };
   const allItems = await db
-    .select({ plannedDate: holidayLearningPlanItems.plannedDate })
+    .select({
+      plannedDate: holidayLearningPlanItems.plannedDate,
+      adaptationPlan: holidayLearningPlanItems.adaptationPlan,
+    })
     .from(holidayLearningPlanItems)
     .where(eq(holidayLearningPlanItems.planId, plan.id));
-  const dates = [...new Set(allItems.map((r: { plannedDate: unknown }) => String(r.plannedDate)))].sort();
+  const dates = [
+    ...new Set(
+      allItems
+        .filter((r: { adaptationPlan: unknown }) => !isHolidayItemQuarantined(r.adaptationPlan))
+        .map((r: { plannedDate: unknown }) => String(r.plannedDate)),
+    ),
+  ].sort();
   const dayIndex = dates.indexOf(String(item.plannedDate));
   const adaptationPlan = (item.adaptationPlan ?? {}) as Record<string, unknown>;
   return {

@@ -33,6 +33,14 @@ import {
   wholeLearnerServePolicy,
 } from "../src/services/whole-learner-policy.js";
 import { WHOLE_LEARNER_SAFETY_EVENT_TYPE } from "../src/services/whole-learner-safety.js";
+import {
+  wholeLearnerContentDigest,
+  wholeLearnerPackDigestFor,
+  wholeLearnerRubricDigest,
+} from "../src/services/whole-learner-approval.js";
+import { stableDigest } from "../src/lib/learning-experience.js";
+import { invalidateLearningTenantFlags } from "../src/lib/tenant-flags.js";
+import { learningData } from "../src/services/learning-data-lifecycle.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import * as seed from "./helpers/whole-learner-policy-seed.js";
 
@@ -407,3 +415,738 @@ test("BH-09: with the release flag OFF (default), no P8 health/SEL task is serve
   assert.equal(ack.body.masteryDelta, 0);
   assert.equal((await shellState(sessionId)).stepIndex, stepIndex + 2);
 });
+
+const SCENARIO_PAYLOAD = {
+  start: "s1",
+  nodes: [
+    {
+      id: "s1",
+      text: "A classmate looks left out at lunch.",
+      choices: [{ id: "c1", label: "Invite them to join", next: "end1" }],
+    },
+    { id: "end1", text: "They smile and sit down.", choices: [] },
+  ],
+  endNodes: ["end1"],
+};
+
+async function setTenantWholeLearnerOverride(tenantId: string, enabled: boolean | null) {
+  const featureOverrides = enabled === null ? {} : { wholeLearnerHealthSel: enabled };
+  const [existing] = await db
+    .select({ id: dbmod.districtSettings.id })
+    .from(dbmod.districtSettings)
+    .where(orm.eq(dbmod.districtSettings.tenantId, tenantId));
+  if (existing) {
+    await db
+      .update(dbmod.districtSettings)
+      .set({ featureOverrides, updatedAt: new Date() })
+      .where(orm.eq(dbmod.districtSettings.id, existing.id));
+  } else {
+    await db.insert(dbmod.districtSettings).values({ tenantId, featureOverrides } as any);
+  }
+  invalidateLearningTenantFlags(tenantId);
+}
+
+test("Whole-Learner E2E: tenant-scoped district_settings.feature_overrides rollout serves approved tenant while global flag stays OFF, blocks unapproved tenant, and honors AIVO_KILL_WHOLE_LEARNER_HEALTH_SEL immediately", { skip: SKIP }, async () => {
+  delete process.env[FLAG];
+  delete process.env.AIVO_KILL_WHOLE_LEARNER_HEALTH_SEL;
+  const approvedFam = await seedFamily();
+  const blockedFam = await seedFamily();
+  try {
+    await districtApprovesWithConsent(approvedFam);
+    await districtApprovesWithConsent(blockedFam);
+    await setTenantWholeLearnerOverride(approvedFam.tenantId, true);
+    await setTenantWholeLearnerOverride(blockedFam.tenantId, false);
+
+    const stepApproved = wholeLearnerStep("VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "nutrition");
+    const stepBlocked = wholeLearnerStep("VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "nutrition");
+    const { sessionId: approvedSession } = await sessionWithSteps(approvedFam, [stepApproved]);
+    const { sessionId: blockedSession } = await sessionWithSteps(blockedFam, [stepBlocked]);
+
+    // Global env flag is OFF, yet approvedFam serves via tenant cohort while blockedFam is withheld.
+    const wireApproved = await wireLesson(approvedFam, approvedSession);
+    assert.equal(wireStep(wireApproved.steps, stepApproved).domainTask.payload.districtApproved, true);
+
+    const wireBlocked = await wireLesson(blockedFam, blockedSession);
+    assertWithheld(wireStep(wireBlocked.steps, stepBlocked), stepBlocked);
+    const blockedEv = await call(
+      blockedFam.learnerToken,
+      "GET",
+      `/api/learning/learners/${blockedFam.learnerId}/whole-learner/evidence?purpose=learner_self_review`,
+    );
+    assert.equal(blockedEv.status, 403);
+    assert.equal(blockedEv.body.error, "whole_learner_feature_disabled");
+
+    // Kill switch immediately overrides tenant cohort at wire exit, /answer, and /whole-learner/evidence.
+    process.env.AIVO_KILL_WHOLE_LEARNER_HEALTH_SEL = "1";
+    invalidateLearningTenantFlags();
+    const wireKilled = await wireLesson(approvedFam, approvedSession);
+    assertWithheld(wireStep(wireKilled.steps, stepApproved), stepApproved);
+
+    const killedAns = await call(approvedFam.token, "POST", `/api/learning/lesson-shell/${approvedSession}/answer`, {
+      stepId: stepApproved.id,
+      response: {},
+      hintsUsed: 0,
+      clientEventId: `wl-kill-${randomUUID()}`,
+      domainResponse: { schema: "VIG-LIT@v1", value: { answerId: "ask" } },
+    });
+    assert.equal(killedAns.status, 200);
+    assert.equal(killedAns.body.result, "recorded");
+    assert.equal(killedAns.body.reasonCode, "feature_disabled");
+    assert.equal(killedAns.body.masteryDelta, 0);
+
+    const killedEv = await call(
+      approvedFam.learnerToken,
+      "GET",
+      `/api/learning/learners/${approvedFam.learnerId}/whole-learner/evidence?purpose=learner_self_review`,
+    );
+    assert.equal(killedEv.status, 403);
+    assert.equal(killedEv.body.error, "whole_learner_feature_disabled");
+  } finally {
+    delete process.env.AIVO_KILL_WHOLE_LEARNER_HEALTH_SEL;
+    delete process.env[FLAG];
+    invalidateLearningTenantFlags();
+  }
+});
+
+test("Whole-Learner E2E: digest- & scope-bound Harmony/Vigor banked items enforce dual sign-off, classify self-report vs skill-practice vs adult-observation, withhold on content/rubric/pack/scope/policy drift, enforce purpose+role read boundaries, and export+erase cleanly under DSAR", { skip: SKIP }, async () => {
+  delete process.env[FLAG];
+  delete process.env.AIVO_KILL_WHOLE_LEARNER_HEALTH_SEL;
+  const fam = await seedFamily();
+  const createdItemIds: string[] = [];
+  let activePackId: string | null = null;
+  let originalLegalReview: unknown = undefined;
+
+  try {
+    const districtPolicy = await districtApprovesWithConsent(fam);
+    await setTenantWholeLearnerOverride(fam.tenantId, true);
+
+    const authorId = `author-${randomUUID()}`;
+    const approverId = `approver-${randomUUID()}`;
+    const eduReviewerId = `edu-reviewer-${randomUUID()}`;
+    const safetyReviewerId = `safety-reviewer-${randomUUID()}`;
+    const authorToken = await signJWT({ sub: authorId, tenantId: fam.tenantId, role: "PLATFORM_ADMIN" });
+    const approverToken = await signJWT({ sub: approverId, tenantId: fam.tenantId, role: "PLATFORM_ADMIN" });
+
+    // Linked teacher + unlinked teacher in the same tenant for role/purpose boundary checks.
+    const [linkedTeacherUser] = await db
+      .insert(dbmod.users)
+      .values({ tenantId: fam.tenantId, name: "Linked T", email: `wl-lt-${randomUUID().slice(0, 8)}@t.local`, role: "TEACHER" } as any)
+      .returning();
+    await db.insert(dbmod.learnerTeachers).values({
+      tenantId: fam.tenantId,
+      learnerId: fam.learnerId,
+      teacherEmail: linkedTeacherUser.email,
+      teacherUserId: linkedTeacherUser.id,
+      invitedBy: fam.parentUserId,
+      status: "ACCEPTED",
+    } as any);
+    const linkedTeacherToken = await signJWT({ sub: linkedTeacherUser.id, tenantId: fam.tenantId, role: "TEACHER" });
+
+    const [unlinkedTeacherUser] = await db
+      .insert(dbmod.users)
+      .values({ tenantId: fam.tenantId, name: "Unlinked T", email: `wl-ut-${randomUUID().slice(0, 8)}@t.local`, role: "TEACHER" } as any)
+      .returning();
+    const unlinkedTeacherToken = await signJWT({ sub: unlinkedTeacherUser.id, tenantId: fam.tenantId, role: "TEACHER" });
+
+    // 1. Self-report schemas CANNOT be created with adult_review scoringMode.
+    const badSelfReport = await call(authorToken, "POST", "/api/learning/domain-items", {
+      itemKey: `test.wl.bad-check.${randomUUID().slice(0, 8)}`,
+      version: 1,
+      schema: "HAR-CHECK@v1",
+      construct: "self-awareness",
+      payload: CHECK_PAYLOAD,
+      answerKey: { payload: CHECK_PAYLOAD },
+      scoringMode: "adult_review",
+    });
+    assert.equal(badSelfReport.status, 400, badSelfReport.text);
+    assert.equal(badSelfReport.body.error, "self_report_not_gradable");
+
+    const packId = "sel-k2-fall-2026";
+    const expectedPackDigest = wholeLearnerPackDigestFor(packId);
+    assert.ok(expectedPackDigest, "seeded SEL pack digest must resolve");
+
+    async function createSubmitAndApprove(spec: {
+      schema: string;
+      construct: string;
+      payload: Record<string, unknown>;
+      answerKey: Record<string, unknown>;
+      scoringMode: "unscored" | "auto" | "adult_review";
+      rubric?: Record<string, unknown> | null;
+      topic: string;
+    }) {
+      const itemKey = `test.wl.${spec.schema.split("@")[0]!.toLowerCase()}.${randomUUID().slice(0, 8)}`;
+      const created = await call(authorToken, "POST", "/api/learning/domain-items", {
+        itemKey,
+        version: 1,
+        schema: spec.schema,
+        construct: spec.construct,
+        payload: spec.payload,
+        answerKey: spec.answerKey,
+        scoringMode: spec.scoringMode,
+        ...(spec.rubric ? { rubric: spec.rubric } : {}),
+      });
+      assert.equal(created.status, 200, created.text);
+      const id = created.body.itemId as string;
+      assert.ok(id, "created domain item must return itemId");
+      createdItemIds.push(id);
+
+      const submitted = await call(authorToken, "POST", `/api/learning/domain-items/${id}/submit`, {});
+      assert.equal(submitted.status, 200, submitted.text);
+
+      const contentDigest = wholeLearnerContentDigest({
+        schema: spec.schema,
+        construct: spec.construct,
+        scoringMode: spec.scoringMode,
+        payload: spec.payload,
+        answerKey: spec.answerKey,
+      });
+      const rubricDigest = wholeLearnerRubricDigest(spec.rubric ?? null);
+
+      // Mismatched expectedContentDigest is rejected with 409 approval_digest_mismatch.
+      const wrongDigest = await call(approverToken, "POST", `/api/learning/domain-items/${id}/approve`, {
+        expectedContentDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      });
+      assert.equal(wrongDigest.status, 409, wrongDigest.text);
+      assert.equal(wrongDigest.body.error, "approval_digest_mismatch");
+
+      // Same reviewer for both education + safety is rejected with 400.
+      const sameDual = await call(approverToken, "POST", `/api/learning/domain-items/${id}/approve`, {
+        expectedContentDigest: contentDigest,
+        expectedRubricDigest: rubricDigest,
+        educationApproval: { reviewerId: eduReviewerId, reviewerRole: "SEL_SPECIALIST" },
+        contentSafetyApproval: { reviewerId: eduReviewerId, reviewerRole: "CHILD_SAFETY" },
+      });
+      assert.equal(sameDual.status, 400, sameDual.text);
+
+      const approved = await call(approverToken, "POST", `/api/learning/domain-items/${id}/approve`, {
+        expectedContentDigest: contentDigest,
+        expectedRubricDigest: rubricDigest,
+        packId,
+        expectedPackDigest,
+        scope: {
+          gradeBands: ["g912"],
+          topic: spec.topic,
+          curriculum: "ccss",
+          representations: ["tap", "type"],
+          locales: ["en"],
+        },
+        educationApproval: { reviewerId: eduReviewerId, reviewerRole: "SEL_SPECIALIST" },
+        contentSafetyApproval: { reviewerId: safetyReviewerId, reviewerRole: "CHILD_SAFETY" },
+      });
+      assert.equal(approved.status, 200, approved.text);
+      assert.equal(approved.body.approvalBinding.contentDigest, contentDigest);
+      assert.equal(approved.body.approvalBinding.packDigest, expectedPackDigest);
+      return { id, itemKey, version: 1, contentDigest, rubricDigest };
+    }
+
+    const harCheckItem = await createSubmitAndApprove({
+      schema: "HAR-CHECK@v1",
+      construct: "self-awareness",
+      payload: CHECK_PAYLOAD,
+      answerKey: { payload: CHECK_PAYLOAD },
+      scoringMode: "unscored",
+      topic: "feelings_checkin",
+    });
+    const vigMoveItem = await createSubmitAndApprove({
+      schema: "VIG-MOVE@v1",
+      construct: "motor-skills",
+      payload: MOVE_PAYLOAD,
+      answerKey: { payload: MOVE_PAYLOAD },
+      scoringMode: "unscored",
+      topic: "movement_reflection",
+    });
+    const vigLitItem = await createSubmitAndApprove({
+      schema: "VIG-LIT@v1",
+      construct: "health-literacy",
+      payload: SENSITIVE_LIT_PAYLOAD,
+      answerKey: { payload: SENSITIVE_LIT_PAYLOAD, serverOnlySecretMarker: "SERVER_ONLY_ANSWER_KEY_NEVER_EXPORTED" },
+      scoringMode: "auto",
+      topic: "substance_use",
+    });
+    const harScenRubric = {
+      version: "har-scen-obs@v1",
+      criteria: [{ id: "perspective_taking", description: "Recognizes peer perspective" }],
+    };
+    const harScenItem = await createSubmitAndApprove({
+      schema: "HAR-SCEN@v1",
+      construct: "social-awareness",
+      payload: SCENARIO_PAYLOAD,
+      answerKey: { payload: SCENARIO_PAYLOAD },
+      scoringMode: "adult_review",
+      rubric: harScenRubric,
+      topic: "peer_inclusion",
+    });
+
+    function bankedStep(item: { itemKey: string; version: number }, schema: string, payload: Record<string, unknown>, scored: boolean, construct: string): Step {
+      return stepSchema.parse({
+        id: `wl-banked-${schema.split("@")[0]!.toLowerCase()}-${randomUUID().slice(0, 8)}`,
+        stage: "practice",
+        kind: "guided",
+        prompt: `Reviewed ${construct} task`,
+        hints: ["Take your time."],
+        purpose: "practice",
+        constructId: construct,
+        objectiveRole: "target",
+        domainTask: {
+          schema,
+          construct,
+          scored,
+          payload,
+          itemRef: { itemKey: item.itemKey, version: item.version },
+        },
+      });
+    }
+
+    const sCheck = bankedStep(harCheckItem, "HAR-CHECK@v1", CHECK_PAYLOAD, false, "self-awareness");
+    const sMove = bankedStep(vigMoveItem, "VIG-MOVE@v1", MOVE_PAYLOAD, false, "motor-skills");
+    const sLit = bankedStep(vigLitItem, "VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "health-literacy");
+    const sScen = bankedStep(harScenItem, "HAR-SCEN@v1", SCENARIO_PAYLOAD, false, "social-awareness");
+    const sRepReject = bankedStep(vigLitItem, "VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "health-literacy");
+
+    const { sessionId } = await sessionWithSteps(fam, [sCheck, sMove, sLit, sScen, sRepReject]);
+
+    // 2. Wire exit serves all approved in-scope items with answer_key never serialized.
+    const wire = await wireLesson(fam, sessionId);
+    assert.equal(wire.text.includes("SERVER_ONLY_ANSWER_KEY_NEVER_EXPORTED"), false);
+    assert.equal(wireStep(wire.steps, sLit).domainTask.payload.districtApproved, true);
+    assert.equal(wireStep(wire.steps, sCheck).domainTask.schema, "HAR-CHECK@v1");
+
+    // 3a. Answer HAR-CHECK@v1 (shared self-report) + duplicate submit idempotency.
+    const checkKey = `wl-check-${randomUUID()}`;
+    const checkAns = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sCheck.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: checkKey,
+      domainResponse: {
+        schema: "HAR-CHECK@v1",
+        value: { optionId: "curious", note: "Excited to build my project", shareWithAdult: true },
+      },
+    });
+    assert.equal(checkAns.status, 200, checkAns.text);
+    assert.equal(checkAns.body.result, "recorded");
+    assert.equal(checkAns.body.masteryDelta, 0);
+    assert.equal(checkAns.body.countsTowardMastery, false);
+    assert.equal(checkAns.body.evidenceClassification, "learner_self_report");
+    assert.deepEqual(checkAns.body.wholeLearnerEvidence, {
+      evidenceClassification: "learner_self_report",
+      practiceOnly: true,
+      countsTowardMastery: false,
+      approvalDigest: harCheckItem.contentDigest,
+    });
+    assert.equal(checkAns.body.wholeLearnerShare?.state, "pending");
+
+    const checkReplay = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sCheck.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: checkKey,
+      domainResponse: {
+        schema: "HAR-CHECK@v1",
+        value: { optionId: "curious", note: "Excited to build my project", shareWithAdult: true },
+      },
+    });
+    assert.equal(checkReplay.status, 200, checkReplay.text);
+    assert.equal(checkReplay.body.replayed, true);
+    assert.equal(checkReplay.body.evidenceClassification, "learner_self_report");
+    assert.equal(checkReplay.body.countsTowardMastery, false);
+
+    // 3b. Answer VIG-MOVE@v1 (PRIVATE unshared self-report).
+    const moveAns = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sMove.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: `wl-move-${randomUUID()}`,
+      domainResponse: {
+        schema: "VIG-MOVE@v1",
+        value: { movementId: "reach", variant: "seated", reps: 3, stoppedForPain: false },
+      },
+    });
+    assert.equal(moveAns.status, 200, moveAns.text);
+    assert.equal(moveAns.body.evidenceClassification, "learner_self_report");
+    assert.equal(moveAns.body.countsTowardMastery, false);
+
+    // 3c. Answer VIG-LIT@v1 (objective skill practice) + duplicate submit idempotency.
+    const litKey = `wl-lit-${randomUUID()}`;
+    const litAns = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sLit.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: litKey,
+      domainResponse: { schema: "VIG-LIT@v1", value: { answerId: "ask" } },
+    });
+    assert.equal(litAns.status, 200, litAns.text);
+    assert.equal(litAns.body.result, "correct");
+    assert.equal(litAns.body.countsTowardMastery, true);
+    assert.equal(litAns.body.evidenceClassification, "skill_practice");
+    assert.deepEqual(litAns.body.wholeLearnerEvidence, {
+      evidenceClassification: "skill_practice",
+      practiceOnly: false,
+      countsTowardMastery: true,
+      approvalDigest: vigLitItem.contentDigest,
+    });
+    const masteryAfterFirstLit = litAns.body.masteryEst;
+
+    const litReplay = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sLit.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: litKey,
+      domainResponse: { schema: "VIG-LIT@v1", value: { answerId: "ask" } },
+    });
+    assert.equal(litReplay.status, 200, litReplay.text);
+    assert.equal(litReplay.body.replayed, true);
+    assert.equal(litReplay.body.masteryEst, masteryAfterFirstLit, "duplicate submit never double-credits mastery");
+    assert.equal(litReplay.body.evidenceClassification, "skill_practice");
+
+    // 3d. Answer HAR-SCEN@v1 (adult_observation) -> pending adult review, never self-report.
+    const scenAns = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sScen.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "type",
+      clientEventId: `wl-scen-${randomUUID()}`,
+      domainResponse: {
+        schema: "HAR-SCEN@v1",
+        value: { path: ["s1", "end1"], reflection: "Invited them to sit together." },
+      },
+    });
+    assert.equal(scenAns.status, 200, scenAns.text);
+    assert.equal(scenAns.body.result, "recorded");
+    assert.equal(scenAns.body.reasonCode, "adult_review_pending");
+    assert.equal(scenAns.body.evidenceClassification, "adult_observation");
+    assert.equal(scenAns.body.wholeLearnerEvidence.practiceOnly, true);
+
+    // Verify self-report NEVER entered domainResponseReviews while HAR-SCEN@v1 did.
+    const reviewQueue = await call(linkedTeacherToken, "GET", "/api/learning/domain-reviews");
+    assert.equal(reviewQueue.status, 200, reviewQueue.text);
+    const learnerReviews = (reviewQueue.body.reviews as any[]).filter((r) => r.learnerId === fam.learnerId);
+    assert.equal(learnerReviews.length, 1, "only adult_observation item enters review queue; self-report never does");
+    assert.equal(learnerReviews[0].evidenceClassification, "adult_observation");
+    const scenResponseId = learnerReviews[0].responseId as string;
+
+    // 4. Unsupported representation (`partner` when scope only approved `["tap", "type"]`) -> scope_not_approved.
+    const repAns = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${sessionId}/answer`, {
+      stepId: sRepReject.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "partner",
+      clientEventId: `wl-rep-${randomUUID()}`,
+      domainResponse: { schema: "VIG-LIT@v1", value: { answerId: "ask" } },
+    });
+    assert.equal(repAns.status, 200, repAns.text);
+    assert.equal(repAns.body.result, "recorded");
+    assert.equal(repAns.body.reasonCode, "scope_not_approved");
+    assert.equal(repAns.body.masteryDelta, 0);
+
+    // 5. Unsupported locale (`fr` when scope only approved `["en"]`) -> withheld at GET and scope_not_approved at /answer.
+    const sFrStep = bankedStep(vigLitItem, "VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "health-literacy");
+    const { sessionId: frSessionId } = await sessionWithSteps(fam, [sFrStep]);
+    const [frRow] = await db.select().from(dbmod.lessonSessions).where(orm.eq(dbmod.lessonSessions.id, frSessionId));
+    const frData = frRow.sessionData as any;
+    frData.lessonShell.lesson.languages = { instructionLanguage: "fr", responseLanguage: "fr" };
+    await db.update(dbmod.lessonSessions).set({ sessionData: frData }).where(orm.eq(dbmod.lessonSessions.id, frSessionId));
+
+    const frWire = await wireLesson(fam, frSessionId);
+    assertWithheld(wireStep(frWire.steps, sFrStep), sFrStep);
+    const frAns = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${frSessionId}/answer`, {
+      stepId: sFrStep.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: `wl-fr-${randomUUID()}`,
+      domainResponse: { schema: "VIG-LIT@v1", value: { answerId: "ask" } },
+    });
+    assert.equal(frAns.body.reasonCode, "scope_not_approved");
+
+    // 6. Unsupported grade band (`g35` learner when item scope only approved `["g912"]`) -> withheld & scope_not_approved.
+    const [youngChild] = await db
+      .insert(dbmod.users)
+      .values({ tenantId: fam.tenantId, name: "G4", email: `wl-g4-${randomUUID().slice(0, 8)}@t.local`, role: "LEARNER" } as any)
+      .returning();
+    const [youngLearner] = await db
+      .insert(dbmod.learners)
+      .values({
+        tenantId: fam.tenantId,
+        userId: youngChild.id,
+        parentId: fam.parentUserId,
+        name: "G4",
+        gradeLevel: "4",
+        dateOfBirth: new Date(Date.now() - 9 * 365.25 * 864e5).toISOString().slice(0, 10),
+      } as any)
+      .returning();
+    await db.insert(dbmod.brainStates).values({
+      tenantId: fam.tenantId,
+      learnerId: youngLearner.id,
+      masteryLevels: { math: 0.5, ela: 0.5 },
+      functioningLevelProfile: { level: "STANDARD" },
+      activeAccommodations: [],
+      curriculumAlignment: { grade_band: "4" },
+      approvalStatus: "approved",
+      version: 1,
+    } as any);
+    await db.insert(dbmod.learnerProfiles).values({ learnerId: youngLearner.id, tenantId: fam.tenantId, thetaPlacement: 0, subjectThetas: { math: 0 } } as any);
+    for (const topic of ["substance_use", "feelings_checkin"]) {
+      await seed.recordConsent(ctx, { tenantId: fam.tenantId, learnerId: youngLearner.id, topic, policyVersion: districtPolicy.id, actorId: fam.parentUserId });
+    }
+    const youngFam: Family = {
+      ...fam,
+      learnerId: youngLearner.id,
+      learnerToken: await signJWT({ sub: youngChild.id, tenantId: fam.tenantId, role: "LEARNER", learnerId: youngLearner.id }),
+    };
+    const sYoungCheck = bankedStep(harCheckItem, "HAR-CHECK@v1", CHECK_PAYLOAD, false, "self-awareness");
+    const { sessionId: youngSessionId } = await sessionWithSteps(youngFam, [sYoungCheck]);
+    const youngWire = await wireLesson(youngFam, youngSessionId);
+    assertWithheld(wireStep(youngWire.steps, sYoungCheck), sYoungCheck);
+    const youngAns = await call(youngFam.learnerToken, "POST", `/api/learning/lesson-shell/${youngSessionId}/answer`, {
+      stepId: sYoungCheck.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: `wl-young-${randomUUID()}`,
+      domainResponse: { schema: "HAR-CHECK@v1", value: { optionId: "calm" } },
+    });
+    assert.equal(youngAns.body.reasonCode, "scope_not_approved");
+
+    // 7. Purpose + role read boundaries on GET /api/learning/learners/:learnerId/whole-learner/evidence.
+    const badPurpose = await call(
+      fam.learnerToken,
+      "GET",
+      `/api/learning/learners/${fam.learnerId}/whole-learner/evidence?purpose=analytics`,
+    );
+    assert.equal(badPurpose.status, 403);
+    assert.equal(badPurpose.body.error, "purpose_not_approved");
+
+    const unlinkedRead = await call(
+      unlinkedTeacherToken,
+      "GET",
+      `/api/learning/learners/${fam.learnerId}/whole-learner/evidence?purpose=instructional_support`,
+    );
+    assert.equal(unlinkedRead.status, 403);
+
+    const teacherWrongPurpose = await call(
+      linkedTeacherToken,
+      "GET",
+      `/api/learning/learners/${fam.learnerId}/whole-learner/evidence?purpose=learner_self_review`,
+    );
+    assert.equal(teacherWrongPurpose.status, 403);
+    assert.equal(teacherWrongPurpose.body.error, "role_not_permitted_for_purpose");
+
+    // Linked teacher with instructional_support sees skill_practice + adult_observation, NEVER learner_self_report!
+    const teacherEv = await call(
+      linkedTeacherToken,
+      "GET",
+      `/api/learning/learners/${fam.learnerId}/whole-learner/evidence?purpose=instructional_support`,
+    );
+    assert.equal(teacherEv.status, 200, teacherEv.text);
+    const teacherClassifications = (teacherEv.body.items as any[]).map((i) => i.evidenceClassification).sort();
+    assert.deepEqual(teacherClassifications, ["adult_observation", "skill_practice"]);
+    assert.equal(teacherEv.text.includes("Excited to build my project"), false, "teacher never receives learner self-report");
+
+    // Guardian with learner_sharing sees ONLY the shared HAR-CHECK@v1 reflection (not unshared VIG-MOVE@v1).
+    const guardianSharing = await call(
+      fam.token,
+      "GET",
+      `/api/learning/learners/${fam.learnerId}/whole-learner/evidence?purpose=learner_sharing`,
+    );
+    assert.equal(guardianSharing.status, 200, guardianSharing.text);
+    assert.equal(guardianSharing.body.items.length, 1);
+    assert.equal(guardianSharing.body.items[0].schema, "HAR-CHECK@v1");
+    assert.equal(guardianSharing.body.items[0].evidenceClassification, "learner_self_report");
+
+    // Guardian with instructional_support does NOT see unshared VIG-MOVE@v1 self-report.
+    const guardianSupport = await call(
+      fam.token,
+      "GET",
+      `/api/learning/learners/${fam.learnerId}/whole-learner/evidence?purpose=instructional_support`,
+    );
+    assert.equal(guardianSupport.status, 200, guardianSupport.text);
+    assert.equal(
+      (guardianSupport.body.items as any[]).some((i) => i.schema === "VIG-MOVE@v1"),
+      false,
+      "unshared self-report is excluded from guardian instructional_support",
+    );
+
+    // Learner self with learner_self_review sees all 4 of their own Whole-Learner responses (including unshared VIG-MOVE@v1).
+    const selfEv = await call(
+      fam.learnerToken,
+      "GET",
+      `/api/learning/learners/${fam.learnerId}/whole-learner/evidence?purpose=learner_self_review`,
+    );
+    assert.equal(selfEv.status, 200, selfEv.text);
+    assert.equal(selfEv.body.items.length, 4);
+
+    // 8. Older approval invalidated on content / rubric mutation + pack rulesDigest drift + mid-review policy revocation.
+    // 8a. Mutate HAR-SCEN@v1 rubric criteria without re-approval -> decide refuses with 409 approval_digest_mismatch.
+    const [origScenRow] = await db.select().from(dbmod.domainItems).where(orm.eq(dbmod.domainItems.id, harScenItem.id));
+    await db
+      .update(dbmod.domainItems)
+      .set({
+        rubric: {
+          ...(origScenRow.rubric as Record<string, unknown>),
+          criteria: [{ id: "tampered_criterion", description: "Unreviewed rubric change" }],
+        },
+      })
+      .where(orm.eq(dbmod.domainItems.id, harScenItem.id));
+
+    const driftedReviewDecide = await call(
+      linkedTeacherToken,
+      "POST",
+      `/api/learning/domain-reviews/${scenResponseId}/decide`,
+      { decision: "confirmed", score: { correct: true } },
+    );
+    assert.equal(driftedReviewDecide.status, 409, driftedReviewDecide.text);
+    assert.equal(driftedReviewDecide.body.error, "approval_digest_mismatch");
+
+    // Restore original rubric so item binding matches again.
+    await db
+      .update(dbmod.domainItems)
+      .set({ rubric: origScenRow.rubric })
+      .where(orm.eq(dbmod.domainItems.id, harScenItem.id));
+
+    // 8b. Mutate VIG-LIT@v1 payload after approval -> withheld at GET, 404 on /domain-items/serve, and approval_digest_mismatch at /answer.
+    const [origLitRow] = await db.select().from(dbmod.domainItems).where(orm.eq(dbmod.domainItems.id, vigLitItem.id));
+    await db
+      .update(dbmod.domainItems)
+      .set({ payload: { ...(origLitRow.payload as Record<string, unknown>), info: "Unreviewed edited health text" } })
+      .where(orm.eq(dbmod.domainItems.id, vigLitItem.id));
+
+    const serveDrifted = await call(
+      fam.learnerToken,
+      "GET",
+      `/api/learning/domain-items/serve?itemKey=${encodeURIComponent(vigLitItem.itemKey)}&version=1&learnerId=${fam.learnerId}`,
+    );
+    assert.equal(serveDrifted.status, 404, serveDrifted.text);
+
+    const sDrifted = bankedStep(vigLitItem, "VIG-LIT@v1", SENSITIVE_LIT_PAYLOAD, true, "health-literacy");
+    const { sessionId: driftSessionId } = await sessionWithSteps(fam, [sDrifted]);
+    const driftWire = await wireLesson(fam, driftSessionId);
+    assertWithheld(wireStep(driftWire.steps, sDrifted), sDrifted);
+    assert.equal(driftWire.text.includes("Unreviewed edited health text"), false);
+
+    const driftAns = await call(fam.learnerToken, "POST", `/api/learning/lesson-shell/${driftSessionId}/answer`, {
+      stepId: sDrifted.id,
+      response: {},
+      hintsUsed: 0,
+      inputMode: "tap",
+      clientEventId: `wl-drift-${randomUUID()}`,
+      domainResponse: { schema: "VIG-LIT@v1", value: { answerId: "ask" } },
+    });
+    assert.equal(driftAns.status, 200, driftAns.text);
+    assert.equal(driftAns.body.result, "recorded");
+    assert.equal(driftAns.body.reasonCode, "approval_digest_mismatch");
+    assert.equal(driftAns.body.masteryDelta, 0);
+
+    await db
+      .update(dbmod.domainItems)
+      .set({ payload: origLitRow.payload })
+      .where(orm.eq(dbmod.domainItems.id, vigLitItem.id));
+
+    // 8c. Policy pack legalReview.rulesDigest drift -> pack_not_active fail-closed.
+    const [activePack] = await db
+      .select()
+      .from(dbmod.wholeLearnerPolicyPacks)
+      .where(orm.and(orm.eq(dbmod.wholeLearnerPolicyPacks.jurisdiction, "US"), orm.eq(dbmod.wholeLearnerPolicyPacks.state, "active")))
+      .limit(1);
+    activePackId = activePack.id;
+    originalLegalReview = activePack.legalReview;
+    const realRulesDigest = stableDigest(activePack.rules);
+    await db
+      .update(dbmod.wholeLearnerPolicyPacks)
+      .set({ legalReview: { ...(activePack.legalReview as Record<string, unknown>), rulesDigest: `${realRulesDigest}-tampered` } })
+      .where(orm.eq(dbmod.wholeLearnerPolicyPacks.id, activePack.id));
+    const tamperedPolicy = await wholeLearnerServePolicy(db, { tenantId: fam.tenantId, learnerId: fam.learnerId });
+    assert.deepEqual(tamperedPolicy.decide("substance_use", "g912"), { reason: "pack_not_active" });
+    await db
+      .update(dbmod.wholeLearnerPolicyPacks)
+      .set({ legalReview: { ...(activePack.legalReview as Record<string, unknown>), rulesDigest: realRulesDigest } })
+      .where(orm.eq(dbmod.wholeLearnerPolicyPacks.id, activePack.id));
+    const validDigestPolicy = await wholeLearnerServePolicy(db, { tenantId: fam.tenantId, learnerId: fam.learnerId });
+    assert.equal(validDigestPolicy.decide("substance_use", "g912"), null);
+
+    // 8d. Revoke tenant rollout mid-review -> pending HAR-SCEN@v1 review disappears from queue and decide refuses 403 whole_learner_policy_withheld.
+    await setTenantWholeLearnerOverride(fam.tenantId, false);
+    const queueWhenDisabled = await call(linkedTeacherToken, "GET", "/api/learning/domain-reviews");
+    assert.equal(
+      (queueWhenDisabled.body.reviews as any[]).some((r) => r.responseId === scenResponseId),
+      false,
+      "withheld Whole-Learner item is hidden from review queue",
+    );
+    const decideWhenDisabled = await call(
+      linkedTeacherToken,
+      "POST",
+      `/api/learning/domain-reviews/${scenResponseId}/decide`,
+      { decision: "confirmed", score: { correct: true } },
+    );
+    assert.equal(decideWhenDisabled.status, 403);
+    assert.equal(decideWhenDisabled.body.error, "whole_learner_policy_withheld");
+    await setTenantWholeLearnerOverride(fam.tenantId, true);
+
+    // 9. DSAR export + erase via learningData: clear upstream-owner tables (billing/brain/identity) first as the DSAR coordinator does, then verify learning-svc exports Whole-Learner responses + share requests (no answerKey) and erases all cleanly.
+    for (const upstreamTable of [
+      dbmod.learningUsageEvents,
+      dbmod.learningUsageSessions,
+      dbmod.learnerWeeklyUsage,
+      dbmod.usageReservations,
+      dbmod.adaptiveEventOutbox,
+      dbmod.brainStates,
+      dbmod.learnerProfiles,
+      dbmod.learnerTeachers,
+    ] as any[]) {
+      if (upstreamTable?.learnerId) {
+        await db.delete(upstreamTable).where(orm.eq(upstreamTable.learnerId, fam.learnerId));
+      }
+    }
+    const exported = await learningData(
+      db,
+      { subjectId: fam.learnerId, tenantId: fam.tenantId },
+      false,
+    );
+    assert.ok((exported.counts.domain_item_responses ?? 0) >= 4);
+    assert.equal(exported.counts.whole_learner_share_requests, 1);
+    assert.equal(JSON.stringify(exported).includes("SERVER_ONLY_ANSWER_KEY_NEVER_EXPORTED"), false, "no server answerKey in DSAR export");
+    assert.equal(JSON.stringify(exported.bundle.domain_item_responses).includes("acceptedAnswers"), false);
+    assert.equal(
+      ((exported.bundle.domain_item_responses ?? []) as any[]).some(
+        (r) => r.evidence?.evidenceClassification === "learner_self_report",
+      ),
+      true,
+    );
+
+    const erased = await learningData(
+      db,
+      { subjectId: fam.learnerId, tenantId: fam.tenantId },
+      true,
+    );
+    assert.ok(Object.values(erased.counts).reduce((sum, n) => sum + n, 0) > 0);
+    const afterErase = await learningData(
+      db,
+      { subjectId: fam.learnerId, tenantId: fam.tenantId },
+      false,
+    );
+    assert.equal(
+      Object.values(afterErase.counts).reduce((sum, n) => sum + n, 0),
+      0,
+      "DSAR erase removes all Whole-Learner responses, shares, and sessions",
+    );
+  } finally {
+    if (activePackId && originalLegalReview !== undefined) {
+      await db
+        .update(dbmod.wholeLearnerPolicyPacks)
+        .set({ legalReview: originalLegalReview })
+        .where(orm.eq(dbmod.wholeLearnerPolicyPacks.id, activePackId));
+    }
+    if (createdItemIds.length > 0) {
+      await db.delete(dbmod.domainItems).where(orm.inArray(dbmod.domainItems.id, createdItemIds));
+    }
+    delete process.env[FLAG];
+    delete process.env.AIVO_KILL_WHOLE_LEARNER_HEALTH_SEL;
+    invalidateLearningTenantFlags();
+  }
+});
+

@@ -15,17 +15,24 @@
  * celebration renders before the completion write commits.
  */
 import { FastifyInstance } from "fastify";
-import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import {
+  HOLIDAY_PLAN_READ,
   appendAudit,
   auditEvents,
+  authorizeLearnerRead,
   holidayLearningPlanItems,
   holidayLearningPlans,
   markHolidayPlanItem,
 } from "@aivo/db";
-import { requireLearnerAccess } from "../lib/tenant.js";
-import { holidayPlanTimezone, learnerPlanningTimezone, todayInTimezone } from "../services/holiday-target.js";
+import { extractAuth, requireLearnerAccess } from "../lib/tenant.js";
+import { isTenantFlagEnabled } from "../lib/tenant-flags.js";
+import {
+  holidayPlanTimezone,
+  isHolidayItemQuarantined,
+  learnerPlanningTimezone,
+  todayInTimezone,
+} from "../services/holiday-target.js";
 import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -43,6 +50,48 @@ function tutorForSubject(subject: string): string | null {
   return SUBJECT_TO_TUTOR[subject.trim().toLowerCase()] ?? null;
 }
 
+/**
+ * FX08 / LS-A (§20): `/holiday-today` is narrowed to family plan readers +
+ * learner self + named internal services. Teachers, therapists (including
+ * caseload), case managers, and school/district admins receive 404.
+ */
+async function canReadHolidayToday(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  db: any,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  request: any,
+  learnerId: string,
+  access: { tenantId: string; relationship: string },
+): Promise<boolean> {
+  if (access.relationship === "self" || access.relationship === "service") {
+    return true;
+  }
+  const allowedRelationships = new Set(["guardian", "caregiver", "platform_support"]);
+  if (!allowedRelationships.has(access.relationship)) {
+    return false;
+  }
+  const jwt = await extractAuth(request);
+  if (!jwt?.sub) return false;
+  const decision = await authorizeLearnerRead(
+    db,
+    {
+      sub: jwt.sub,
+      role: String(jwt.role ?? ""),
+      tenantId: String(jwt.tenantId || access.tenantId),
+      learnerId: typeof (jwt as { learnerId?: unknown }).learnerId === "string" ? (jwt as { learnerId: string }).learnerId : undefined,
+    },
+    learnerId,
+    HOLIDAY_PLAN_READ,
+  );
+  if (!decision.allow) return false;
+  return (
+    decision.via === "platform_admin" ||
+    decision.via === "self" ||
+    decision.via === "owner" ||
+    (decision.via === "grant" && decision.relationship === "caregiver")
+  );
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
   /** Today's holiday-plan card: the ACTIVE plan's items for today (or the
@@ -57,13 +106,16 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
     },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
-    // holidayPlans flag off → the card is simply absent (plan:null) — the
-    // learner home stays calm; never an error, never a dead button.
-    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
-      return { learnerId, plan: null };
-    }
     const access = await requireLearnerAccess(request, reply, db, learnerId);
     if (!access) return;
+    if (!(await canReadHolidayToday(db, request, learnerId, access))) {
+      return reply.code(404).send({ error: "not_found" });
+    }
+    // holidayPlans flag off → the card is simply absent (plan:null) — the
+    // learner home stays calm; never an error, never a dead button.
+    if (!(await isTenantFlagEnabled(db, access.tenantId, "holidayPlans"))) {
+      return { learnerId, plan: null };
+    }
     const [plan] = await db
       .select()
       .from(holidayLearningPlans)
@@ -81,11 +133,17 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
     // Angeles on the last break day UTC is already tomorrow.
     const timezone = await holidayPlanTimezone(db, plan, () => learnerPlanningTimezone(db, learnerId));
     const today = todayInTimezone(timezone);
-    const items = await db
+    // FX08 §20: once today (in the plan's timezone) is past plan.endDate,
+    // the card disappears immediately without waiting for the hourly job.
+    if (plan.endDate && today > String(plan.endDate)) {
+      return { learnerId, plan: null };
+    }
+    const rawItems = await db
       .select()
       .from(holidayLearningPlanItems)
       .where(eq(holidayLearningPlanItems.planId, plan.id))
       .orderBy(asc(holidayLearningPlanItems.plannedDate), asc(holidayLearningPlanItems.orderIndex));
+    const items = rawItems.filter((i: any) => !isHolidayItemQuarantined(i.adaptationPlan));
     const dates = [...new Set(items.map((i: any) => String(i.plannedDate)))].sort();
     const todayItems = items.filter((i: any) => String(i.plannedDate) === today);
     const planDay = dates.indexOf(today) + 1;
@@ -127,7 +185,8 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
       },
     }, async (request, reply) => {
       const { planId, itemId } = request.params as { planId: string; itemId: string };
-      if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
+      const callerJwt = await extractAuth(request);
+      if (!(await isTenantFlagEnabled(db, callerJwt?.tenantId ?? null, "holidayPlans"))) {
         return reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
       }
       const [plan] = await db
@@ -137,6 +196,22 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
       const access = await requireLearnerAccess(request, reply, db, plan.learnerId, "write");
       if (!access) return;
+      if (!(await isTenantFlagEnabled(db, plan.tenantId ?? access.tenantId, "holidayPlans"))) {
+        return reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+      }
+      if (action === "start") {
+        const [itemRow] = await db
+          .select({ adaptationPlan: holidayLearningPlanItems.adaptationPlan })
+          .from(holidayLearningPlanItems)
+          .where(and(eq(holidayLearningPlanItems.id, itemId), eq(holidayLearningPlanItems.planId, planId)))
+          .limit(1);
+        if (itemRow && isHolidayItemQuarantined(itemRow.adaptationPlan)) {
+          return reply.code(409).send({
+            error: "This holiday plan activity is unavailable",
+            code: "holiday_item_quarantined",
+          });
+        }
+      }
       const body = (request.body ?? {}) as { idempotencyKey?: unknown; sessionId?: unknown };
       const idempotencyKey = (
         typeof body.idempotencyKey === "string" && body.idempotencyKey.trim()
