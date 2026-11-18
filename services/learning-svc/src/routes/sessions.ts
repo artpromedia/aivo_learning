@@ -1836,7 +1836,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         const boundOccIsUuid =
           boundOccurrenceId !== null &&
           /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(boundOccurrenceId);
-        const [lockedOcc] = await tx
+        const occQuery = tx
           .select()
           .from(learnerPlanTaskOccurrences)
           .where(
@@ -1852,8 +1852,12 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                   )
                 : eq(learnerPlanTaskOccurrences.launchedSessionId, session.id),
             ),
-          )
-          .for("update");
+          );
+        const [lockedOcc] = await (
+          typeof (occQuery as { for?: unknown }).for === "function"
+            ? occQuery.for("update")
+            : occQuery
+        );
         const occurrenceSettledElsewhere = Boolean(
           lockedOcc &&
             lockedOcc.state === "completed" &&

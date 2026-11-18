@@ -289,6 +289,7 @@ export async function ensureRetentionChecks(
       formId: s.webRetentionChecks.formId,
       skillCode: s.webRetentionChecks.skillCode,
       cycle: s.webRetentionChecks.cycle,
+      outcome: s.webRetentionChecks.outcome,
     })
     .from(s.webRetentionChecks)
     .where(
@@ -298,9 +299,16 @@ export async function ensureRetentionChecks(
       ),
     );
 
-  const cycle1Sessions = new Set(
-    existingChecks.filter((c) => c.cycle === 1).map((c) => c.sessionId),
-  );
+  const cycle1BySession = new Map<
+    string,
+    Array<{ stepId: string; formId: string; outcome: string | null }>
+  >();
+  for (const c of existingChecks) {
+    if (c.cycle !== 1) continue;
+    const list = cycle1BySession.get(c.sessionId) ?? [];
+    list.push({ stepId: c.stepId, formId: c.formId, outcome: c.outcome });
+    cycle1BySession.set(c.sessionId, list);
+  }
   const exposedBySkill = new Map<string, Set<string>>();
   const recordExposure = (skillCode: string, id: string) => {
     if (!id) return;
@@ -332,6 +340,7 @@ export async function ensureRetentionChecks(
           WHERE rc.tenant_id = ${s.webLessonShellSessions.tenantId}
             AND rc.session_id = ${s.webLessonShellSessions.id}
             AND rc.cycle = 1
+            AND (rc.form_id <> '' OR rc.outcome IS NULL)
         )`,
       ),
     )
@@ -339,7 +348,7 @@ export async function ensureRetentionChecks(
     .limit(50);
 
   for (const session of completed) {
-    if (!session.completedAt || cycle1Sessions.has(session.id)) continue;
+    if (!session.completedAt) continue;
     const shell = shellOf(session);
     if (!shell) continue;
     if (getTutorShell(session.tutorSlug)?.scoringMode === "unscored_reflective") continue;
@@ -348,6 +357,14 @@ export async function ensureRetentionChecks(
 
     const sourceStep = pickCheckStep(shell.lesson.steps);
     if (!sourceStep) continue;
+    const priorCycle1 = cycle1BySession.get(session.id) ?? [];
+    if (
+      priorCycle1.some(
+        (c) => c.formId !== "" || c.outcome == null || c.stepId === sourceStep.id,
+      )
+    ) {
+      continue;
+    }
 
     const skillCode = shell.lesson.skillCode ?? "";
     for (const st of shell.lesson.steps) {

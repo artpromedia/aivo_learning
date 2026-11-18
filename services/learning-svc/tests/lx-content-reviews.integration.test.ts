@@ -12,6 +12,10 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import {
+  acquireContentReviewLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 process.env.AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO = "true";
@@ -22,9 +26,11 @@ let s: any;
 let d: any;
 let signJWT: any;
 let admin = "";
+let reviewLock: ContentReviewLockHandle | undefined;
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewLock();
   const security = await import("@aivo/security");
   await security.initKeys();
   signJWT = security.signJWT;
@@ -40,9 +46,13 @@ before(async () => {
 });
 after(async () => {
   if (SKIP) return;
-  await db?.delete(s.learningContentReviews);
-  await app?.close?.();
-  await db?.$client?.end?.();
+  try {
+    await db?.delete(s.learningContentReviews);
+    await app?.close?.();
+    await db?.$client?.end?.();
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 async function call(token: string | null, method: string, url: string, payload?: unknown, headers: Record<string, string> = {}) {

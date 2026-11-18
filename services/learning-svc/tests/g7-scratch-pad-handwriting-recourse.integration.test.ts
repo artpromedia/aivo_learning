@@ -18,10 +18,15 @@ import {
   storedShell,
   type Harness,
 } from "./helpers/k12-7-harness.js";
+import {
+  acquireContentReviewLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 
 let h: Harness;
+let reviewLock: ContentReviewLockHandle | undefined;
 let mockRecognizerServer: Server;
 let mockRecognizerPort = 0;
 
@@ -40,6 +45,7 @@ let capturedRecognizerRequests: Array<Record<string, unknown>> = [];
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewLock();
   process.env.AIVO_ALLOW_TEST_FAULT_INJECTION = "1";
   process.env.SCRATCH_PAD_LOCAL_DIR = `/tmp/aivo-g7-scratch-pad-${process.pid}`;
 
@@ -87,8 +93,12 @@ after(async () => {
   if (SKIP) return;
   delete process.env.AIVO_ALLOW_TEST_FAULT_INJECTION;
   delete process.env.MATH_RECOGNIZER_URL;
-  await h?.close();
-  await new Promise<void>((resolve) => mockRecognizerServer?.close(() => resolve()));
+  try {
+    await h?.close();
+    await new Promise<void>((resolve) => mockRecognizerServer?.close(() => resolve()));
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 async function approvePack(packId: string): Promise<string[]> {

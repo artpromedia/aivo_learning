@@ -76,6 +76,10 @@ import {
   type Family,
   type Harness,
 } from "./helpers/k12-7-harness.js";
+import {
+  acquireContentReviewLock,
+  type ContentReviewLockHandle,
+} from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 const GATE = "AIVO_FEATURE_SCORED_LESSONS";
@@ -108,6 +112,7 @@ const MATH: Slice = {
 const SLICES = [READING, MATH];
 
 let h: Harness;
+let reviewLock: ContentReviewLockHandle | undefined;
 let admin: string;
 let adminUserId: string;
 let adminTenantId: string;
@@ -199,6 +204,7 @@ async function graphObservations(fam: Family, skillId: string) {
 
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewLock();
   for (const k of [GATE, "AIVO_LESSON_SCRIPT_MODE", "AIVO_FEATURE_GENERATED_LESSONS"]) saved[k] = process.env[k];
   process.env.AIVO_LESSON_SCRIPT_MODE = "authored_only";
   delete process.env.AIVO_FEATURE_GENERATED_LESSONS;
@@ -213,12 +219,16 @@ before(async () => {
 });
 after(async () => {
   if (SKIP) return;
-  await clearReviews();
-  for (const [k, v] of Object.entries(saved)) {
-    if (v === undefined) delete process.env[k];
-    else process.env[k] = v;
+  try {
+    if (h) await clearReviews();
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+    await h?.close();
+  } finally {
+    await reviewLock?.release();
   }
-  await h?.close();
   if (process.env.SCORED_LESSONS_WRITE_RECEIPTS === "1") {
     const dir = resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/adaptive-learning/fixtures/scored-lessons");
     mkdirSync(dir, { recursive: true });

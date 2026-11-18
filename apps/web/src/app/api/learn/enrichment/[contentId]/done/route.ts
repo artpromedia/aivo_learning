@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import { TodayIdSchema } from "@aivo/tutor-surface-protocol";
@@ -54,37 +55,55 @@ export async function POST(
     const nextStatus = parsedBody.declined ? "declined" : "done";
 
     const db = await getDb();
-    await db
-      .insert(s.webLearnerEnrichmentProgress)
-      .values({
-        tenantId: auth.actor.tenantId,
-        learnerId: auth.actor.id,
-        offerId: `enrich:${civilDay}:${contentId}`,
-        activityKind: catalogMatch?.kind ?? "reading_chapter",
-        subjectKey: catalogMatch?.subjectKey ?? "reading",
-        tutorSlug: catalogMatch?.tutorSlug ?? null,
-        contentId,
-        contentVersion: catalogMatch?.contentVersion ?? "v1",
-        status: nextStatus,
-        positionUnit: catalogMatch?.positionUnit ?? "page",
-        positionIndex: 0,
-        civilDay,
-        completedAt: now,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [
-          s.webLearnerEnrichmentProgress.tenantId,
-          s.webLearnerEnrichmentProgress.learnerId,
-          s.webLearnerEnrichmentProgress.contentId,
-        ],
-        set: {
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(s.webLearnerEnrichmentProgress)
+        .values({
+          tenantId: auth.actor.tenantId,
+          learnerId: auth.actor.id,
+          offerId: `enrich:${civilDay}:${contentId}`,
+          activityKind: catalogMatch?.kind ?? "reading_chapter",
+          subjectKey: catalogMatch?.subjectKey ?? "reading",
+          tutorSlug: catalogMatch?.tutorSlug ?? null,
+          contentId,
+          contentVersion: catalogMatch?.contentVersion ?? "v1",
           status: nextStatus,
+          positionUnit: catalogMatch?.positionUnit ?? "page",
+          positionIndex: 0,
           civilDay,
           completedAt: now,
           updatedAt: now,
+        })
+        .onConflictDoUpdate({
+          target: [
+            s.webLearnerEnrichmentProgress.tenantId,
+            s.webLearnerEnrichmentProgress.learnerId,
+            s.webLearnerEnrichmentProgress.contentId,
+          ],
+          set: {
+            status: nextStatus,
+            civilDay,
+            completedAt: now,
+            updatedAt: now,
+          },
+        });
+
+      await appendAudit(tx as unknown as typeof db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: nextStatus === "declined" ? "enrichment_declined" : "enrichment_completed",
+        resource: `enrichment/${contentId}`,
+        subjectId: auth.actor.id,
+        details: {
+          contentId,
+          status: nextStatus,
+          civilDay,
+          affectsMastery: false,
+          affectsDailyRequirement: false,
         },
       });
+    });
 
     return ok({
       contentId,
