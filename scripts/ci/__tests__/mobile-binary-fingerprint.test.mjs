@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CACHE_EPOCH, NON_INPUT_PREFIXES, WORKFLOW_PATH, environmentInputs, fingerprint, inputListing } from "../mobile-binary-fingerprint.mjs";
+import { CACHE_EPOCH, NON_INPUT_PREFIXES, WORKFLOW_PATH, environmentInputs, fingerprint, inputListing, workflowBuildSlice } from "../mobile-binary-fingerprint.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const isNonInput = (file) => file !== WORKFLOW_PATH && NON_INPUT_PREFIXES.some(([prefix]) => file.startsWith(prefix));
@@ -109,6 +109,13 @@ test("the fingerprint stays put for flows, the E2E harness, services, docs and t
       ["apps/mobile/scripts/e2e-plan.mjs", "export const plan = 2;\n"],
       ["apps/mobile/scripts/run-maestro-flows.mjs", "export {};\n"],
       ["apps/mobile/src/__tests__/a.test.ts", "test 2\n"],
+      ["apps/mobile/store/en-US/description.txt", "listing copy\n"],
+      ["apps/help-center/src/app/page.tsx", "export default null;\n"],
+      ["apps/platform-admin/src/app/page.tsx", "export default null;\n"],
+      ["apps/shop/src/app/page.tsx", "export default null;\n"],
+      ["apps/web/src/app/api/health/route.ts", "export const GET = () => new Response('ok');\n"],
+      ["apps/web/scripts/check.mjs", "export {};\n"],
+      ["apps/web/src/test/setup.ts", "export {};\n"],
       ["services/learning-svc/src/index.ts", "export const svc = 2;\n"],
       ["docs/readme.md", "# docs 2\n"],
       ["scripts/ci/tool.mjs", "export const x = 1;\n"],
@@ -120,6 +127,100 @@ test("the fingerprint stays put for flows, the E2E harness, services, docs and t
       repo.write(file, content);
       repo.commit(`change ${file}`);
       assert.equal(keyOf(repo.dir), base, `${file} is not an input of the binary`);
+    }
+  } finally {
+    rmSync(repo.dir, { recursive: true, force: true });
+  }
+});
+
+test("workflow hashing scopes mobile-e2e.yml to shared top-level build config and the platform's own build job", () => {
+  const repo = scratchRepo();
+  const renderWorkflow = ({
+    topEnv = "NODE_OPTIONS: --max-old-space-size=4096",
+    androidRun = "gradle assembleRelease",
+    iosRun = "xcodebuild -scheme Aivo",
+    e2eRun = "node run-maestro-flows.mjs --lease-wait-seconds 1800",
+  } = {}) =>
+    [
+      "name: Mobile E2E",
+      "on:",
+      "  schedule:",
+      "    - cron: '0 4 * * *'",
+      "permissions:",
+      "  contents: read",
+      "defaults:",
+      "  run:",
+      "    shell: bash",
+      "env:",
+      `  ${topEnv}`,
+      "jobs:",
+      "  plan:",
+      "    runs-on: ubuntu-latest",
+      "    steps:",
+      "      - run: node apps/mobile/scripts/e2e-plan.mjs",
+      "  android-build:",
+      "    runs-on: ubuntu-latest",
+      "    steps:",
+      `      - run: ${androidRun}`,
+      "  android-e2e:",
+      "    runs-on: ubuntu-latest",
+      "    steps:",
+      `      - run: ${e2eRun}`,
+      "  ios-build:",
+      "    runs-on: macos-15",
+      "    steps:",
+      `      - run: ${iosRun}`,
+      "  ios-e2e:",
+      "    runs-on: macos-15",
+      "    steps:",
+      `      - run: ${e2eRun}`,
+      "",
+    ].join("\n");
+  try {
+    repo.write(WORKFLOW_PATH, renderWorkflow());
+    repo.commit("structured workflow");
+    const baseAndroid = keyOf(repo.dir, "android");
+    const baseIos = keyOf(repo.dir, "ios");
+
+    // Changing shard/harness jobs leaves BOTH native binary keys untouched.
+    repo.write(WORKFLOW_PATH, renderWorkflow({ e2eRun: "node run-maestro-flows.mjs --lease-wait-seconds 2400" }));
+    repo.commit("change e2e jobs only");
+    assert.equal(keyOf(repo.dir, "android"), baseAndroid, "E2E job edits must not invalidate Android binary cache");
+    assert.equal(keyOf(repo.dir, "ios"), baseIos, "E2E job edits must not invalidate iOS binary cache");
+
+    // Changing android-build moves ONLY android, leaving ios cached.
+    repo.write(WORKFLOW_PATH, renderWorkflow({ androidRun: "gradle assembleRelease --info" }));
+    repo.commit("change android-build only");
+    const nextAndroid = keyOf(repo.dir, "android");
+    assert.notEqual(nextAndroid, baseAndroid, "android-build edits must move Android key");
+    assert.equal(keyOf(repo.dir, "ios"), baseIos, "android-build edits must not invalidate iOS binary cache");
+
+    // Changing ios-build moves ONLY ios, leaving android cached.
+    repo.write(WORKFLOW_PATH, renderWorkflow({ androidRun: "gradle assembleRelease --info", iosRun: "xcodebuild -scheme Aivo -quiet" }));
+    repo.commit("change ios-build only");
+    const nextIos = keyOf(repo.dir, "ios");
+    assert.equal(keyOf(repo.dir, "android"), nextAndroid, "ios-build edits must not invalidate Android binary cache");
+    assert.notEqual(nextIos, baseIos, "ios-build edits must move iOS key");
+
+    // Changing top-level env moves BOTH platforms.
+    repo.write(WORKFLOW_PATH, renderWorkflow({ topEnv: "NODE_OPTIONS: --max-old-space-size=6144", androidRun: "gradle assembleRelease --info", iosRun: "xcodebuild -scheme Aivo -quiet" }));
+    repo.commit("change top-level env");
+    assert.notEqual(keyOf(repo.dir, "android"), nextAndroid, "top-level env must move Android key");
+    assert.notEqual(keyOf(repo.dir, "ios"), nextIos, "top-level env must move iOS key");
+
+    // Verify against this repository's real mobile-e2e.yml via PyYAML.
+    const realRaw = readFileSync(path.join(ROOT, WORKFLOW_PATH), "utf8");
+    for (const platform of ["android", "ios"]) {
+      const slice = workflowBuildSlice(realRaw, platform);
+      assert.ok(slice.length < realRaw.length * 0.25, `${platform} slice should be <25% of mobile-e2e.yml`);
+      const parsed = spawnSync("python3", ["-c", "import json,sys,yaml;print(json.dumps(yaml.safe_load(sys.stdin.read())))"], {
+        input: slice,
+        encoding: "utf8",
+      });
+      assert.equal(parsed.status, 0, parsed.stderr);
+      const doc = JSON.parse(parsed.stdout);
+      assert.deepEqual(Object.keys(doc.jobs), [`${platform}-build`], `${platform} slice keeps only ${platform}-build`);
+      assert.ok(doc.defaults && doc.env, `${platform} slice preserves top-level defaults and env`);
     }
   } finally {
     rmSync(repo.dir, { recursive: true, force: true });
@@ -226,8 +327,14 @@ test("no source the bundle can reach imports a file from an excluded directory",
       if (/^packages\/[^/]+\/scripts\//.test(rel)) continue;
       for (const match of readFileSync(file, "utf8").matchAll(IMPORT)) {
         const spec = match[1];
-        if (!spec.startsWith(".")) continue;
-        const target = path.relative(ROOT, path.resolve(path.dirname(file), spec)).split(path.sep).join("/");
+        let resolved = null;
+        if (spec.startsWith(".")) {
+          resolved = path.resolve(path.dirname(file), spec);
+        } else if (spec.startsWith("@/")) {
+          resolved = path.resolve(ROOT, "apps/web/src", spec.slice(2));
+        }
+        if (!resolved) continue;
+        const target = path.relative(ROOT, resolved).split(path.sep).join("/");
         if (target.startsWith("..")) continue; // outside the repository: not ours to judge
         if (isNonInput(`${target}/`) || isNonInput(target)) offenders.push(`${rel} -> ${spec}`);
       }

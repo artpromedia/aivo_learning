@@ -691,7 +691,13 @@ test("the iOS nightly no longer fits the old 2 × 3300 s plan — and the new pl
   const measured = selectedFlows.reduce((s: number, f: string) => s + planSeconds("ios", f), 0);
   assert.ok(measured > 2 * 3300, `measured iOS suite ${measured}s must exceed the old two-shard capacity`);
   const shards = shardsOf(scheduled, "ios");
+  assert.ok(MAX_SHARDS.ios <= 5, `MAX_SHARDS.ios (${MAX_SHARDS.ios}) must fit 5 concurrent hosted macOS runners without queueing a 6th shard`);
   assert.ok(shards.length > 2 && shards.length <= MAX_SHARDS.ios, `iOS shards: ${shards.length}`);
+  for (const platform of ["android", "ios"] as const) {
+    const platShards = shardsOf(scheduled, platform);
+    const maxBudget = Math.max(...platShards.map((s) => s.budgetSeconds));
+    assert.equal(platShards[0].budgetSeconds, maxBudget, `${platform}: shard 1 must be the critical-path shard`);
+  }
 });
 
 test("at planned durations every scheduled flow STARTS — even after one worst-placed hung infrastructure attempt", () => {
@@ -1315,7 +1321,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 554 min .*= 599 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 533 min .*= 578 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -1404,7 +1410,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 554 min, ios-device-e2e ≤ 554 min; latest \+ 45 min queueing = 599 min ≤ run lease 660 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 533 min, ios-device-e2e ≤ 533 min; latest \+ 45 min queueing = 578 min ≤ run lease 660 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });

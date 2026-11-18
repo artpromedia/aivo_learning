@@ -407,9 +407,16 @@ export function zeroFlowPlatforms(p) {
  * (run-maestro-flows, e2e-lane-result, the certification manifest); the plan
  * only stops scheduling them into shards that cannot run them.
  */
-export const TARGET_SHARD_BUDGET_SECONDS = { android: 3300, ios: 3300 };
-/** Android emulators are cheap; iOS shards run on macOS runners (plan limit 6 concurrent). */
-export const MAX_SHARDS = { android: 5, ios: 6 };
+/**
+ * Main-phase runner budget target per shard. iOS accounts for its 180 s
+ * simulator recovery reserve plus ~1.9x simulator flow caps so five ~45-minute
+ * main phases pack into 5 shards without spilling onto a queued 6th macOS
+ * runner, while still rejecting >65-minute multi-unit PR bins (e.g. Login +
+ * learner-lesson-complete at 3960 s).
+ */
+export const TARGET_SHARD_BUDGET_SECONDS = { android: 3300, ios: 3900 };
+/** Linux ubuntu-latest emulators have ample concurrency; hosted macOS concurrency is 5 runners (run 44235859801 queued shard 6 for 20.5m behind shard 1). */
+export const MAX_SHARDS = { android: 6, ios: 5 };
 /** Runner defaults this plan must agree with (run-maestro-flows.mjs / mobile-e2e.yml). */
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 /**
@@ -533,28 +540,37 @@ export function shardMatrix(p, platform, { baseline = loadBaseline(), maxShards 
 
   const evaluate = (count) => {
     const bins = packUnits(main, count, secondsOf).filter((b) => b.flows.length > 0);
-    // The exclusive segment rides the shard whose main phase ends LAST: the
-    // gate must wait for every reader anyway, so this adds no idle time.
+    if (exclusiveFlowNames.length > 0 && bins.length === 0) {
+      bins.push({ flows: [], groups: [], seconds: 0, units: [] });
+    }
+    const baseMain = bins.map((b) => orderFlows(b.flows, timeoutOf, secondsOf));
+    const mainNeed = baseMain.map((mainFlows) => shardBudget({ platform, mainFlows, secondsOf, timeoutOf }));
+    const worstMainEnd = (m) => Math.max(m.guardSeconds, m.plannedSeconds) + m.recoverySeconds;
+    // The exclusive segment rides the shard whose main phase can end LAST
+    // (counting guard + recovery, tie-breaking by planned seconds): the gate
+    // must wait for every reader anyway, and placing it on the latest
+    // worst-case main shard minimizes gateWaitSeconds across all shards.
     let gateIdx = -1;
     if (exclusiveFlowNames.length > 0) {
-      if (bins.length === 0) bins.push({ flows: [], groups: [], seconds: 0, units: [] });
       gateIdx = 0;
-      for (let i = 1; i < bins.length; i++) if (bins[i].seconds > bins[gateIdx].seconds) gateIdx = i;
+      for (let i = 1; i < bins.length; i++) {
+        const diff = worstMainEnd(mainNeed[i]) - worstMainEnd(mainNeed[gateIdx]);
+        if (diff > 0 || (diff === 0 && bins[i].seconds > bins[gateIdx].seconds)) gateIdx = i;
+      }
     }
-    const drafts = bins.map((b, i) => {
-      const mainFlows = orderFlows(b.flows, timeoutOf, secondsOf);
-      const exclusiveFlows = i === gateIdx ? orderFlows(exclusiveFlowNames, timeoutOf, secondsOf) : [];
-      return { bin: b, mainFlows, exclusiveFlows };
-    });
+    const drafts = bins.map((b, i) => ({
+      bin: b,
+      mainFlows: baseMain[i],
+      exclusiveFlows: i === gateIdx ? orderFlows(exclusiveFlowNames, timeoutOf, secondsOf) : [],
+    }));
     // Gate wait: until the slowest OTHER shard's main phase can have ended
     // (its guard need + recovery), from this shard's own main end, plus skew.
-    const mainNeed = drafts.map((d) => shardBudget({ platform, mainFlows: d.mainFlows, secondsOf, timeoutOf }));
     return drafts.map((d, i) => {
       let gateWaitSeconds = 0;
       if (d.exclusiveFlows.length > 0) {
         const others = mainNeed
           .filter((_, j) => j !== i)
-          .map((m) => Math.max(m.guardSeconds, m.plannedSeconds) + m.recoverySeconds);
+          .map(worstMainEnd);
         gateWaitSeconds = Math.max(0, (others.length ? Math.max(...others) : 0) - mainNeed[i].plannedSeconds) + GATE_SKEW_SECONDS;
       }
       const b = shardBudget({ platform, mainFlows: d.mainFlows, exclusiveFlows: d.exclusiveFlows, gateWaitSeconds, secondsOf, timeoutOf });
@@ -605,7 +621,14 @@ export function shardMatrix(p, platform, { baseline = loadBaseline(), maxShards 
     );
   }
 
-  return chosen.map((s, i) => {
+  // Order heaviest shards first so shard 1 is always the critical-path job and
+  // claims the first runner slot even when another workflow holds a runner.
+  const orderedShards = chosen
+    .map((s, idx) => ({ s, idx }))
+    .sort((a, b) => b.s.budgetSeconds - a.s.budgetSeconds || b.s.plannedSeconds - a.s.plannedSeconds || a.idx - b.idx)
+    .map(({ s }) => s);
+
+  return orderedShards.map((s, i) => {
     const flows = [...s.mainFlows, ...s.exclusiveFlows];
     const mainDomains = s.mainFlows.length ? leaseDomainsForFlows(s.mainFlows) : { exclusive: [], shared: [] };
     const segmentDomains = s.exclusiveFlows.length ? leaseDomainsForFlows(s.exclusiveFlows) : { exclusive: [], shared: [] };
