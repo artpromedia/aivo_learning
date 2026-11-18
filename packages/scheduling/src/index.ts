@@ -693,6 +693,12 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     periodMs: 5 * 60_000,
   },
   {
+    jobName: "project-media-quarantine-rescan",
+    service: "learning-svc",
+    description: "Re-scan project media held in quarantine while the malware scanner was unavailable; promote clean files, purge infected ones.",
+    periodMs: 2 * 60_000,
+  },
+  {
     jobName: "learning-correction-jobs",
     service: "learning-svc",
     description: "Drive pending learning correction jobs (recompute, reconcile).",
