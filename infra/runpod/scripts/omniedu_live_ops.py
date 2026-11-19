@@ -38,6 +38,7 @@ for p in (str(RUNPOD_ROOT), str(ML_SRC), str(RUNPOD_ROOT / "scripts")):
         sys.path.insert(0, p)
 
 from aivo_ml.acquisition.hardware_profiles import get_hardware_profile  # noqa: E402
+from aivo_ml.acquisition.inspection import load_json_guarded  # noqa: E402
 from aivo_ml.acquisition.model_stack_intake import validate_candidate_record  # noqa: E402
 from aivo_ml.acquisition.policy import (  # noqa: E402
     DEFAULT_ALLOWED_FILE_PATTERNS,
@@ -45,6 +46,8 @@ from aivo_ml.acquisition.policy import (  # noqa: E402
     DEFAULT_FORBIDDEN_EXECUTABLE_PATTERNS,
     DEFAULT_FORBIDDEN_WEIGHT_PATTERNS,
     IMMUTABLE_REVISION_RE,
+    WEIGHT_INDEX_SUFFIX,
+    WEIGHT_SHARD_RE,
     AcquisitionPolicy,
 )
 from aivo_runpod.budget import BudgetLedger  # noqa: E402
@@ -95,6 +98,79 @@ def _policy_for_format(artifact_format: str) -> AcquisitionPolicy:
             allowed_file_patterns=(*DEFAULT_ALLOWED_FILE_PATTERNS, "*.gguf"),
         )
     return AcquisitionPolicy()
+
+
+def _snapshot_object_key(
+    snapshot_prefix: str,
+    snapshot_dir: Path,
+    file_manifest: list[dict[str, Any]],
+    artifact_format: str,
+) -> str:
+    """Return an object key that exists and can identify the snapshot entrypoint."""
+    paths = {str(entry["path"]) for entry in file_manifest}
+
+    if artifact_format == "safetensors":
+        shards = {
+            path: match
+            for path in paths
+            if "/" not in path
+            if (match := WEIGHT_SHARD_RE.fullmatch(path)) is not None
+        }
+        indexes = sorted(path for path in paths if path.endswith(WEIGHT_INDEX_SUFFIX))
+        if shards:
+            stems = {match.group(1) for match in shards.values()}
+            if len(stems) != 1:
+                raise ValueError(f"snapshot-sharded-weight-stems-invalid:{sorted(stems)}")
+            expected_index = f"{next(iter(stems))}{WEIGHT_INDEX_SUFFIX}"
+            if indexes != [expected_index] or expected_index not in paths:
+                raise ValueError(f"snapshot-weight-index-missing-or-ambiguous:{expected_index}")
+            index_payload, index_issues = load_json_guarded(
+                snapshot_dir / expected_index, AcquisitionPolicy().max_json_bytes
+            )
+            if index_issues:
+                raise ValueError(
+                    f"snapshot-weight-index-invalid:{expected_index}:{index_issues[0]}"
+                )
+            weight_map = (
+                index_payload.get("weight_map") if isinstance(index_payload, dict) else None
+            )
+            if not isinstance(weight_map, dict) or not weight_map:
+                raise ValueError(f"snapshot-weight-index-invalid:{expected_index}:no-weight-map")
+            referenced_shards: set[str] = set()
+            for tensor, shard in weight_map.items():
+                if (
+                    not isinstance(tensor, str)
+                    or not isinstance(shard, str)
+                    or "/" in shard
+                    or shard not in shards
+                ):
+                    raise ValueError(f"snapshot-weight-index-invalid:{expected_index}:unsafe-shard")
+                referenced_shards.add(shard)
+            if referenced_shards != set(shards):
+                raise ValueError(f"snapshot-weight-index-incomplete:{expected_index}")
+            return f"{snapshot_prefix}/{expected_index}"
+        if indexes:
+            raise ValueError(f"snapshot-weight-index-without-shards:{indexes}")
+
+        weights = sorted(
+            path for path in paths if path in ("model.safetensors", "consolidated.safetensors")
+        )
+        all_weights = sorted(path for path in paths if path.endswith(".safetensors"))
+        if len(weights) != 1 or all_weights != weights:
+            raise ValueError(
+                f"snapshot-single-safetensors-entrypoint-invalid:weights={all_weights}"
+            )
+        return f"{snapshot_prefix}/{weights[0]}"
+
+    if artifact_format == "gguf":
+        weights = sorted(
+            path for path in paths if path.endswith(".gguf") and "mmproj" not in path.lower()
+        )
+        if len(weights) != 1:
+            raise ValueError(f"snapshot-gguf-entrypoint-invalid:weights={weights}")
+        return f"{snapshot_prefix}/{weights[0]}"
+
+    raise ValueError(f"snapshot-artifact-format-unsupported:{artifact_format}")
 
 
 def scan_local_snapshot_dir(
@@ -170,7 +246,13 @@ def scan_local_snapshot_dir(
         e
         for e in manifest
         if e["path"]
-        in ("tokenizer.json", "tokenizer_config.json", "tokenizer.model", "vocab.json", "merges.txt")
+        in (
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "tokenizer.model",
+            "vocab.json",
+            "merges.txt",
+        )
     ]
     tokenizer_digest = (
         _canonical_sha256([{"path": e["path"], "sha256": e["sha256"]} for e in tokenizer_entries])
@@ -215,7 +297,10 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
     if slug not in _SAFE_CANDIDATES:
         print(
             json.dumps(
-                {"outcome": "refused", "issues": [f"unsupported-candidate:{slug!r}:allowed={list(_SAFE_CANDIDATES)}"]},
+                {
+                    "outcome": "refused",
+                    "issues": [f"unsupported-candidate:{slug!r}:allowed={list(_SAFE_CANDIDATES)}"],
+                },
                 indent=2,
             )
         )
@@ -340,7 +425,23 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
             plan_report["outcome"] = "REFUSED_POLICY_VIOLATION"
             plan_report["issues"] = scan["issues"]
             if args.out:
-                Path(args.out).write_text(json.dumps(plan_report, indent=2) + "\n", encoding="utf-8")
+                Path(args.out).write_text(
+                    json.dumps(plan_report, indent=2) + "\n", encoding="utf-8"
+                )
+            print(json.dumps(plan_report, indent=2))
+            return 2
+
+        try:
+            snapshot_object_key = _snapshot_object_key(
+                s3_prefix, local_dir, scan["fileManifest"], args.artifact_format
+            )
+        except ValueError as exc:
+            plan_report["outcome"] = "REFUSED_SNAPSHOT_LAYOUT"
+            plan_report["issues"] = [str(exc)]
+            if args.out:
+                Path(args.out).write_text(
+                    json.dumps(plan_report, indent=2) + "\n", encoding="utf-8"
+                )
             print(json.dumps(plan_report, indent=2))
             return 2
 
@@ -358,9 +459,8 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
             s3.upload_file(str(src), args.bucket, key)
             uploaded += 1
 
-        index_key = f"{s3_prefix}/model.safetensors.index.json"
         plan_report["uploadedObjects"] = uploaded
-        plan_report["snapshotObjectKey"] = index_key
+        plan_report["snapshotObjectKey"] = snapshot_object_key
         plan_report["pinningPatch"] = {
             "candidateFile": f"ml/model-stack-candidates/{slug}.json",
             "sourceRevision": revision,
@@ -372,7 +472,7 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
             "visionProjectorDigest": scan["visionProjectorDigest"],
             "licenseTextDigest": scan["licenseTextDigest"],
             "noticeDigest": scan["noticeDigest"],
-            "snapshotObjectKey": index_key,
+            "snapshotObjectKey": snapshot_object_key,
         }
         plan_report["outcome"] = "ACQUIRED_AND_UPLOADED_PENDING_HUMAN_REVIEW"
         if args.out:
@@ -388,7 +488,9 @@ def cmd_pod_lifecycle(args: argparse.Namespace) -> int:
             json.dumps(
                 {
                     "outcome": "refused",
-                    "issues": [f"unknown-pod-manifest:{manifest_name!r}:allowed={list(_ALLOWED_POD_MANIFESTS)}"],
+                    "issues": [
+                        f"unknown-pod-manifest:{manifest_name!r}:allowed={list(_ALLOWED_POD_MANIFESTS)}"
+                    ],
                 },
                 indent=2,
             )
@@ -532,7 +634,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_acq.add_argument("--out", default="")
 
     p_pod = sub.add_parser("pod-lifecycle")
-    p_pod.add_argument("--action", required=True, choices=("plan", "inspect", "create", "drain", "terminate"))
+    p_pod.add_argument(
+        "--action", required=True, choices=("plan", "inspect", "create", "drain", "terminate")
+    )
     p_pod.add_argument("--manifest", required=True, choices=_ALLOWED_POD_MANIFESTS)
     p_pod.add_argument("--budget-cap-usd", type=float, default=50.0)
     p_pod.add_argument("--confirm-paid-compute", default="")

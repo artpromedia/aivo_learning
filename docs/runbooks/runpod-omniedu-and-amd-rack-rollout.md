@@ -83,6 +83,12 @@ gh workflow run runpod-omniedu-operations.yml --ref main \
 gh workflow run runpod-omniedu-operations.yml --ref main \
   -f operation=acquire-snapshot -f candidate=omni-edu-9b -f hf_revision=<40_HEX_SHA> -f apply=true
 
+# The report's snapshotObjectKey names an uploaded object: a single-file
+# Safetensors snapshot points to its weight file; sharded weights point to
+# their existing index. Incomplete or ambiguous layouts are refused before upload.
+# On apply, the workflow frees unused runner SDKs and requires 24 GiB available
+# before installing clients or downloading weights; it fails closed if space is short.
+
 # [READ-ONLY] Preview RunPod pod lifecycle plan or bakeoff readiness blockers
 gh workflow run runpod-omniedu-operations.yml --ref main \
   -f operation=pod-lifecycle -f pod_manifest=aivo-omniedu-9b-tutor-a -f pod_action=plan
