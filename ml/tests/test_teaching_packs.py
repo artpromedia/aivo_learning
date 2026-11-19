@@ -93,7 +93,10 @@ def v2_pack_document(tmp_path_factory):
 
 def test_committed_cell_packs_load_unchanged_under_edu_eval_1():
     paths = list_packs()
-    assert len(paths) == 5
+    # 5 packs before the model-stack 2026-11 work, which committed 10 more.
+    # Every committed pack must still load as an edu-eval/1 pack, so the loop
+    # below covers all 15.
+    assert len(paths) == 15
     for path in paths:
         raw = json.loads(path.read_text(encoding="utf-8"))
         assert "suiteVersion" not in raw

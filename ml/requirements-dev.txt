@@ -25,3 +25,10 @@ PyYAML>=6.0
 # tests refuse to skip without it (ml-validate installs only this file). Exact pin: the parser
 # identity records the version, so a bump is a deliberate derived-version change.
 pypdf==6.16.2
+# Model-stack OCR eval fixtures: ml/evals/homework_ocr/generate_synthetic_fixtures.py renders the
+# committed PNG and PDF fixtures with Pillow, and its --check (run by
+# tests/test_model_stack_eval_fixtures.py) compares them byte for byte. The bytes depend on the
+# Pillow release: 11.3.0 renders them differently, 12.0.0 through 12.3.0 reproduce them. Exact pin,
+# equal to the training image's (docker/Dockerfile.ali-training), so the CC-02 user-site install
+# on the Pod finds it already satisfied and shadows nothing. A bump means regenerating the fixtures.
+Pillow==12.3.0
