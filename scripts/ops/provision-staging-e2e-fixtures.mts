@@ -97,6 +97,16 @@ function parseArgs(argv: string[]): Args {
   };
 }
 
+/**
+ * Operation reference for one add-learner save (see learnerOperationKey in
+ * staging-fixture-controller.mts; the BFF validates
+ * `^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$`). Minted here because this script is
+ * self-contained and imports nothing.
+ */
+function learnerOperationKey(): string {
+  return `fixture-learner.${globalThis.crypto.randomUUID()}`;
+}
+
 interface Envelope<T> {
   status?: string;
   data?: T;
@@ -107,12 +117,14 @@ async function post<T>(
   url: string,
   body: unknown,
   cookie?: string,
+  extraHeaders?: Record<string, string>,
 ): Promise<{ status: number; json: Envelope<T> | null; setCookies: string[] }> {
   const res = await fetch(url, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       ...(cookie ? { cookie } : {}),
+      ...extraHeaders,
     },
     body: JSON.stringify(body),
     redirect: "manual",
@@ -274,6 +286,9 @@ async function ensureFamily(
     `${base}/api/parent/learners`,
     { firstName: `${label} Learner`, grade: "g35" },
     cookie,
+    // The BFF answers 428 IDEMPOTENCY_KEY_REQUIRED without an operation
+    // reference; one per attempt, the same shape the fixture controller sends.
+    { "idempotency-key": learnerOperationKey() },
   );
   if (learner.json?.status !== "success" || !learner.json.data?.id) {
     throw new Error(

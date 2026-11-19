@@ -642,7 +642,7 @@ Bound packs come from the real `resolvePlanContentPacks` (drafts denied) in serv
 | executive-function-1-2-fall-2026@1.0.0 | seeded | executive_function | 1 | 22 | match, multiple_choice, narration, tap | 22/22/22/22/22 | 16/0/4/0 | 2 | 2 |
 | life-skills-1-2-fall-2026@1.0.0 | seeded | life_skills | 1 | 22 | match, multiple_choice, narration, tap | 22/22/22/22/22 | 16/0/4/0 | 2 | 2 |
 | pe-health-1-2-fall-2026@1.0.0 | seeded | pe_health | 1 | 22 | match, multiple_choice, narration, tap | 22/22/22/22/22 | 16/0/4/0 | 2 | 2 |
-| speech-1-2-fall-2026@1.0.0 | seeded | speech | 1 | 22 | match, multiple_choice, narration, tap | 22/22/22/22/22 | 16/0/4/0 | 2 | 2 |
+| speech-1-2-fall-2026@1.0.0 | seeded | speech | 1 | 22 | drag_drop, match, multiple_choice, narration, tap | 22/22/22/22/22 | 16/0/4/0 | 2 | 2 |
 | creative-arts-3-5-depth-fall-2026@1.0.0 | seeded | creative_arts | 3 | 22 | match, multiple_choice, narration, tap | 22/22/22/22/22 | 16/0/4/0 | 2 | 2 |
 | geography-3-5-depth-fall-2026@1.0.0 | seeded | geography | 3 | 30 | match, multiple_choice, narration, tap | 30/30/30/30/30 | 21/0/3/0 | 3 | 3 |
 | pe-health-3-5-depth-fall-2026@1.0.0 | seeded | pe_health | 3 | 22 | match, multiple_choice, narration, tap | 22/22/22/22/22 | 16/0/4/0 | 2 | 2 |

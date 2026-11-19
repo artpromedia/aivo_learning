@@ -4634,13 +4634,14 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
+       "drag_drop",
        "match",
        "multiple_choice",
-       "narration",
-       "tap"
+       "narration"
       ],
       "scorers": {
        "choiceKeyed": 8,
@@ -6438,6 +6439,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -7264,6 +7266,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -8210,6 +8213,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -8695,6 +8699,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -9601,6 +9606,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -11238,6 +11244,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -11804,6 +11811,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -12876,6 +12884,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -13321,6 +13330,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -14061,6 +14071,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [

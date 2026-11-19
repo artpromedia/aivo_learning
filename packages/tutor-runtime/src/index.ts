@@ -242,9 +242,16 @@ export function planSession(
     const authoredVariant = pick.adaptations?.variants?.[ctx.functioningLevel];
     let adapted: Activity;
     if (authoredVariant) {
+      const stimulusPrefix =
+        pick.stimulus &&
+        pick.stimulus.trim().length > 0 &&
+        !authoredVariant.prompt.includes(pick.stimulus.trim())
+          ? `${pick.stimulus.trim()}\n\n`
+          : "";
       const variantApplied: Activity = {
         ...pick,
-        prompt: authoredVariant.prompt,
+        ...(pick.stimulus ? { stimulus: pick.stimulus } : {}),
+        prompt: `${stimulusPrefix}${authoredVariant.prompt}`,
         adaptations: {
           ...(pack.defaultAdaptations ?? {}),
           ...(pick.adaptations ?? {}),

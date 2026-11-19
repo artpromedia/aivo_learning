@@ -21,8 +21,8 @@
       "tutorKey": "muse",
       "band": "3-5",
       "sourcePath": "packages/content-pack/src/seeds/creative-arts-3-5-depth-fall-2026.ts",
-      "sourceFileSha256": "5bd8b5a14a3f05ab1c1c9045f86a1677018908f61a21c5bdd970cf221468b9ee",
-      "sealedContentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+      "sourceFileSha256": "6250b14884e5747e0ba7c73cb69b236e570bcd74cfce8455588a6bf48f0abdcc",
+      "sealedContentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
       "remediatedCellIds": [
         "art:4",
         "art:5"
@@ -42,8 +42,8 @@
       "tutorKey": "muse",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/creative-arts-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "317d12b347a2b58416199e89a2aa29fb98601c8c6f68bdefc0f12127095e6afa",
-      "sealedContentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+      "sourceFileSha256": "325e25fc3e63eee56a6fc743e3d4c95ad2b1c46b667b13ccf89f38c1d2551764",
+      "sealedContentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "remediatedCellIds": [
         "art:6",
         "art:7",
@@ -64,8 +64,8 @@
       "tutorKey": "muse",
       "band": "9-12",
       "sourcePath": "packages/content-pack/src/seeds/creative-arts-9-12-depth-fall-2026.ts",
-      "sourceFileSha256": "c8a03684f05aa3611116644fe9c6055e205db34d823600221f66b0efd58ad96b",
-      "sealedContentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+      "sourceFileSha256": "7d616965239b765486813ccda82a47dd4bcfb942874fbac4aa101a6d36e7cff9",
+      "sealedContentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "remediatedCellIds": [
         "art:10",
         "art:11",
@@ -87,8 +87,8 @@
       "tutorKey": "sage",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/ela-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "5238663efeea80dba75fee80cfcdd889432437a4f7d63d18e94a82a9209ae56a",
-      "sealedContentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
+      "sourceFileSha256": "b94098e99f764e48e54b4eb84ace2261392424894eeef541d81d2c1502af3886",
+      "sealedContentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
       "remediatedCellIds": [
         "reading:7",
         "reading:8"
@@ -108,8 +108,8 @@
       "tutorKey": "compass",
       "band": "K-2",
       "sourcePath": "packages/content-pack/src/seeds/executive-function-1-2-fall-2026.ts",
-      "sourceFileSha256": "c9ce8dfbd784e025d446de9c50e5a791aeb2e42da0f8f13a9d98a0f48bc0e5d5",
-      "sealedContentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
+      "sourceFileSha256": "fd045f847489071c9c6e78e55bd1c35e62e67aca79ac39891057f5cd84d85690",
+      "sealedContentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
       "remediatedCellIds": [
         "executive-function:1",
         "executive-function:2"
@@ -129,8 +129,8 @@
       "tutorKey": "atlas",
       "band": "3-5",
       "sourcePath": "packages/content-pack/src/seeds/geography-3-5-depth-fall-2026.ts",
-      "sourceFileSha256": "0cd3a98b418e254f4a10a3a12d96b09bf7b34e2f54c473ba2e1b3572357b7a1a",
-      "sealedContentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+      "sourceFileSha256": "5490e31aa22a55be91f95645d0120852b7ea386e6f716ecc04c3a0db769805f3",
+      "sealedContentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
       "remediatedCellIds": [
         "geography:4"
       ],
@@ -149,8 +149,8 @@
       "tutorKey": "atlas",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/geography-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "bb35844adb953aa70c9b555a656242daf1d6946fe6d10ffdad261ebbbd9c2bbb",
-      "sealedContentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+      "sourceFileSha256": "a8ab5027a5b9f0bf66023b8a656b8ecd5b1446725654203081df0638c764454d",
+      "sealedContentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
       "remediatedCellIds": [
         "geography:7",
         "geography:8"
@@ -170,8 +170,8 @@
       "tutorKey": "compass",
       "band": "K-2",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-1-2-fall-2026.ts",
-      "sourceFileSha256": "b64b544a89784b27717707c4dbdb945549c3a5ae8cba4664ff431d58d6a7177a",
-      "sealedContentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+      "sourceFileSha256": "ed68287b413d64cd8ac1c572ccc397a3cbf55b9e627c7dd04261e4b5da220032",
+      "sealedContentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
       "remediatedCellIds": [
         "life:1",
         "life:2"
@@ -191,8 +191,8 @@
       "tutorKey": "compass",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "947d22d136188f836a214a212a7a616a1135131dc91aa4a5e23eda6f6d9f5e5d",
-      "sealedContentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+      "sourceFileSha256": "a4aec2fcc1f3d7d9596525156d0999512d9655e38dc242491c704d23f979cd1a",
+      "sealedContentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "remediatedCellIds": [
         "life:6",
         "life:7",
@@ -213,8 +213,8 @@
       "tutorKey": "compass",
       "band": "9-12",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-9-12-depth-fall-2026.ts",
-      "sourceFileSha256": "9c4b64b9a847090a03eeabf696c709034b0ed5a2dcd13a9b929f96875749cf0f",
-      "sealedContentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+      "sourceFileSha256": "121e7c18abdbb3c8a78238061bfb76d9511e9ebad0311c83db694328c258a69d",
+      "sealedContentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "remediatedCellIds": [
         "life:10",
         "life:11",
@@ -236,8 +236,8 @@
       "tutorKey": "cadence",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/music-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "d3c65ce81d7e48136156be46edfb5e83c6bcc74ea939140bdfda159908b9cef5",
-      "sealedContentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
+      "sourceFileSha256": "7f6645cd1eb595202e76adb5333462df2a0fb2c6c361dc780d4b6dffc25069b4",
+      "sealedContentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
       "remediatedCellIds": [
         "music:6",
         "music:7"
@@ -257,8 +257,8 @@
       "tutorKey": "vigor",
       "band": "K-2",
       "sourcePath": "packages/content-pack/src/seeds/pe-health-1-2-fall-2026.ts",
-      "sourceFileSha256": "963f8a48c132edd37ea0364d9e71fed388c7fdfa6b0d24d58823c2f0026d70e8",
-      "sealedContentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+      "sourceFileSha256": "9a527cbac6cbbe76de0d238387d47cb0fe7a992c1ef036544b24859e06a843b8",
+      "sealedContentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
       "remediatedCellIds": [
         "physical-education:1",
         "physical-education:2"
@@ -278,8 +278,8 @@
       "tutorKey": "vigor",
       "band": "3-5",
       "sourcePath": "packages/content-pack/src/seeds/pe-health-3-5-depth-fall-2026.ts",
-      "sourceFileSha256": "72b13fd39c3b822fc853d6137d78e1c17ef4daecc9ed5417a803e1b0bfc0f5a3",
-      "sealedContentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+      "sourceFileSha256": "10496dbb1a0455fdb842debb4a5c6306da949cfa6f778beeeeebe669a95ba155",
+      "sealedContentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
       "remediatedCellIds": [
         "physical-education:4",
         "physical-education:5"
@@ -299,8 +299,8 @@
       "tutorKey": "vigor",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/pe-health-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "ef483d683b0a4b49f5761f8b25c39a033fd7a5e273d80b035ceddf4de0319c72",
-      "sealedContentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+      "sourceFileSha256": "a45dfa034c2220076a1d5f3af526cc3bc863653faf0af598f3da62ed98a9f5ef",
+      "sealedContentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "remediatedCellIds": [
         "physical-education:6",
         "physical-education:7",
@@ -321,8 +321,8 @@
       "tutorKey": "spark",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/science-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "dc031b96e9a253c22d10ee5584e3a0b093580bc2fdc0dbc85e90ec1567174311",
-      "sealedContentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+      "sourceFileSha256": "eb7b6d3e43e667292d9df28328c5f8f5d39642ee343086f43c967a73fb126ec0",
+      "sealedContentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "remediatedCellIds": [
         "science:6",
         "science:7",
@@ -343,8 +343,8 @@
       "tutorKey": "harmony",
       "band": "3-5",
       "sourcePath": "packages/content-pack/src/seeds/sel-3-5-depth-fall-2026.ts",
-      "sourceFileSha256": "04dfdf7b5aef0074205c2f86bb1fde3ecf34f709840dfa3c07f8333d9fecb343",
-      "sealedContentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
+      "sourceFileSha256": "ccaa657bfcca40b1bc4760eeeb499e15ed36da1264c28b9e7d20897204be541b",
+      "sealedContentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
       "remediatedCellIds": [
         "social:3",
         "social:5"
@@ -364,8 +364,8 @@
       "tutorKey": "harmony",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/sel-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "e8c11cc55297ce6adc89065aaf536819f97869ffd0fff9a3e3ef0609564644e7",
-      "sealedContentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+      "sourceFileSha256": "140dc75d9ffae7d1a2d6bda7986e29876ede28a320ea05a71732cb366f14dae3",
+      "sealedContentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
       "remediatedCellIds": [
         "social:6",
         "social:7",
@@ -386,8 +386,8 @@
       "tutorKey": "harmony",
       "band": "9-12",
       "sourcePath": "packages/content-pack/src/seeds/sel-9-12-depth-fall-2026.ts",
-      "sourceFileSha256": "b3f3dcf50ca8ca494befbae9f172f925daeff44bd7df62cf1e1f66f45fa29d95",
-      "sealedContentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+      "sourceFileSha256": "6c49c21decda56859d21f6e5cd63a3674ff17da786184064bedd80096befde18",
+      "sealedContentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
       "remediatedCellIds": [
         "social:10",
         "social:11",
@@ -409,8 +409,8 @@
       "tutorKey": "chrono",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/social-studies-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "313f7105bc97b3e09ac865e28a65842647d9aeebaec362504660027f85e191f0",
-      "sealedContentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+      "sourceFileSha256": "bf811b7e35d4090e1199f1125892ff83e6308ea2d90ecf24d38158e8c7ab0c67",
+      "sealedContentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "remediatedCellIds": [
         "social-studies:6",
         "social-studies:7",
@@ -431,8 +431,8 @@
       "tutorKey": "echo",
       "band": "K-2",
       "sourcePath": "packages/content-pack/src/seeds/speech-1-2-fall-2026.ts",
-      "sourceFileSha256": "0525af78c116fcda3e429bdabf699277bbf7b1d2b788c3ca0a1408b0b13ead4e",
-      "sealedContentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+      "sourceFileSha256": "fc70aaca39e171efcbc3d33f080f4e3156f61535ce7d3f19ba10124721f71e16",
+      "sealedContentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
       "remediatedCellIds": [
         "speech:1",
         "speech:2"
@@ -452,8 +452,8 @@
       "tutorKey": "echo",
       "band": "3-5",
       "sourcePath": "packages/content-pack/src/seeds/speech-3-5-depth-fall-2026.ts",
-      "sourceFileSha256": "cf918fe1ece67fe477ad4ffa0d0a2c76f7cbe44d798f2389a1dd5d7fc10bb88f",
-      "sealedContentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+      "sourceFileSha256": "38dbcc6bffb8d7714815655fde4b41fc0e654684b928b4ee9ea1355b04dad24c",
+      "sealedContentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
       "remediatedCellIds": [
         "speech:3",
         "speech:4",
@@ -474,8 +474,8 @@
       "tutorKey": "echo",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/speech-6-8-depth-fall-2026.ts",
-      "sourceFileSha256": "beb9aec8629b1178bc7d71228b4500088c17ba85073f3cb1b95887775190184a",
-      "sealedContentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+      "sourceFileSha256": "488be51d2af6410f9356438b27936c51571a3d06562845a02dc0a1477dbdf4a9",
+      "sealedContentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
       "remediatedCellIds": [
         "speech:6",
         "speech:8"
@@ -495,8 +495,8 @@
       "tutorKey": "echo",
       "band": "9-12",
       "sourcePath": "packages/content-pack/src/seeds/speech-9-12-depth-fall-2026.ts",
-      "sourceFileSha256": "6434082eb0cfdf16916da91ed31276a81d3af4051df6f270d11c922c0cee36d8",
-      "sealedContentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+      "sourceFileSha256": "0b9a59354c4c82b3fc7a447a0b760540db7027fcfbdb55b853e85c1fabe3d9d2",
+      "sealedContentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "remediatedCellIds": [
         "speech:10",
         "speech:11",
@@ -518,8 +518,8 @@
       "tutorKey": "lingua",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/world-languages-6-8-fall-2026.ts",
-      "sourceFileSha256": "91ffaf76a77ea6d9d9cf791fbd2127c0e26415de6db58223c9eb1beee8ca3fec",
-      "sealedContentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+      "sourceFileSha256": "4152760265fca9d1776a34ad3d37e4d70e7cbe91b5c0f4407b8da93c8599da87",
+      "sealedContentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "remediatedCellIds": [
         "world-languages:6",
         "world-languages:7",
@@ -540,8 +540,8 @@
       "tutorKey": "lingua",
       "band": "9-12",
       "sourcePath": "packages/content-pack/src/seeds/world-languages-9-12-depth-fall-2026.ts",
-      "sourceFileSha256": "b52ebb6a3f365b4a2f44ae1d220155b536664f59b4b7a3f6eabce2827fccdc60",
-      "sealedContentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+      "sourceFileSha256": "ab406655ba12af1b025e4bd774c9d70bb6e357f92e4aa9b605dc1c5239b7ae9a",
+      "sealedContentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "remediatedCellIds": [
         "world-languages:10",
         "world-languages:11",
@@ -563,8 +563,8 @@
       "tutorKey": "sage",
       "band": "6-8",
       "sourcePath": "packages/content-pack/src/seeds/writing-6-8-loops-fall-2026.ts",
-      "sourceFileSha256": "248ce3ab4b5ca56727b1aedcd82cf6a4e31195beef5e0f98794be46fb5675da6",
-      "sealedContentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+      "sourceFileSha256": "ad71af6fb79c8a0ac07e3b231b0203acc68eb007d227059ab9f0bf36b8360016",
+      "sealedContentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "remediatedCellIds": [
         "writing:6",
         "writing:7",
@@ -815,7 +815,7 @@
       "recordId": "REV-EVAL-rights-cleared-training-queue",
       "artifactKind": "model_stack_eval_artifact",
       "path": "ml/evals/model-stack-2026-11/rights-cleared-training-queue.json",
-      "sha256": "8bdaa848201caa78b60bd257485994b39ee77a85c419388a6de6e16b0d344460",
+      "sha256": "b987c32bda4cf22eadd88ece0e63c7d3b3ae851595887b9b6b1df34f82c6a60a",
       "requiredSpecialistCredential": "Curriculum & Psychometrics Lead + Subject Specialists + Special Education/AT Specialist",
       "status": "pending_human_review",
       "reviewerName": "",

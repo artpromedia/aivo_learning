@@ -9,18 +9,16 @@
  * data-state vocabulary this mirrors.
  */
 import type { SourceEnvelope, TodayPlanItemVM, TodayPlanVM } from "@aivo/adaptive-states";
+import { isTodayPlanServable } from "../../../../packages/adaptive-states/src/today-plan.ts";
 
 /**
- * Whether the Today plan is honest to render: a `live`/`partial`/`degraded`
- * envelope carrying at least one item. Anything else (unavailable, empty,
- * not-run, unsupported, not-enough-evidence, stale) is NOT servable — the
- * caller must fall back to the existing learner home, never a blank or
- * fabricated plan (mirrors web TodayGate.planIsServable exactly).
+ * Whether the Today plan is honest to render: delegates to the shared
+ * `@aivo/adaptive-states` runtime validator (`isTodayPlanServable`) so web
+ * and native enforce the exact same null/absent/malformed `items` contract
+ * without throwing `TypeError` on malformed wire responses.
  */
-export function isPlanServable(envelope: SourceEnvelope<TodayPlanVM> | null): boolean {
-  const plan = envelope?.data ?? null;
-  if (!plan || plan.items.length === 0) return false;
-  return envelope!.state === "live" || envelope!.state === "partial" || envelope!.state === "degraded";
+export function isPlanServable(envelope: SourceEnvelope<TodayPlanVM> | null | undefined): boolean {
+  return isTodayPlanServable(envelope);
 }
 
 /** Status-chip copy key for one plan card (mirrors web TodayPlanCard.statusKey). */

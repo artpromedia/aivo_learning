@@ -339,12 +339,15 @@ def summarize_capacity(
     headroom_fraction: float | None = None,
     cloud_warm_replica_policy_permitted: bool = False,
     cloud_warm_replica_proven_rps: float = 0.0,
+    cloud_warm_replica_proven_rps_by_role: Mapping[str, float] | None = None,
+    rollback_target_warm_rps: float = 0.0,
     cold_overflow_rps_ignored: float = 0.0,
     turns_per_active_learner_per_min: float = 1.0,
     routed_share: float = 1.0,
     escalation_rate: float = 0.15,
 ) -> dict[str, Any]:
-    """Summarize installed/qualified capacity, N-1 failover, headroom, and cohort ceiling.
+    """Summarize installed/qualified capacity per model role, failover after loss
+    of EITHER failure domain, headroom, rollback preservation, and cohort ceiling.
 
     Note: ``cold_overflow_rps_ignored`` is intentionally excluded from warm
     capacity (a cold overflow route supplies ZERO warm capacity).
@@ -371,29 +374,91 @@ def summarize_capacity(
     for s in qualified_healthy:
         by_role[s["role"]] = by_role.get(s["role"], 0) + 1
 
-    # Serving RPS comes ONLY from healthy qualified serving units (never reserved,
-    # never unqualified installed, never dedicated_training).
-    serving_rps_list = sorted(
-        float(s["measuredSuccessfulRps"])
-        for s in qualified_healthy
-        if s["role"] in SERVING_ROLES and s["measuredSuccessfulRps"] is not None
-    )
-    gross_local_serving_rps = sum(serving_rps_list)
-    # N-1: capacity after loss of the busiest single local serving unit.
-    n_minus_1_local_rps = sum(serving_rps_list[:-1]) if len(serving_rps_list) >= 2 else 0.0
+    # Per-model-role serving RPS (routine_tutor and deeper_teaching are distinct
+    # model roles that CANNOT cover each other's single-unit or domain loss).
+    per_role_capacity: dict[str, dict[str, Any]] = {}
+    cloud_by_role_clean: dict[str, float] = {}
+    if cloud_warm_replica_policy_permitted and cloud_warm_replica_proven_rps_by_role is not None:
+        for role_name in sorted(SERVING_ROLES):
+            raw_val = float(cloud_warm_replica_proven_rps_by_role.get(role_name, 0.0))
+            cloud_by_role_clean[role_name] = raw_val if raw_val > 0 else 0.0
+
+    for role_name in sorted(SERVING_ROLES):
+        role_rps_list = sorted(
+            float(s["measuredSuccessfulRps"])
+            for s in qualified_healthy
+            if s["role"] == role_name and s["measuredSuccessfulRps"] is not None
+        )
+        role_gross_local = sum(role_rps_list)
+        # N-1 WITHIN this model role: losing the busiest unit of THIS role.
+        role_n_minus_1_local = sum(role_rps_list[:-1]) if len(role_rps_list) >= 2 else 0.0
+        role_cloud_warm = cloud_by_role_clean.get(role_name, 0.0)
+        # Loss of local rack domain -> only cloud warm replica for this role survives.
+        role_loss_local_domain = role_cloud_warm
+        # Loss of cloud domain -> only local serving units for this role survive.
+        role_loss_cloud_domain = role_gross_local
+        role_two_domain = bool(role_rps_list) and role_cloud_warm > 0.0
+        role_worst_domain_loss = (
+            min(role_loss_local_domain, role_loss_cloud_domain) if role_two_domain else 0.0
+        )
+        role_effective_failover = (
+            min(role_worst_domain_loss, max(role_n_minus_1_local, role_cloud_warm))
+            if role_two_domain
+            else role_n_minus_1_local
+        )
+        per_role_capacity[role_name] = {
+            "qualifiedLocalUnits": len(role_rps_list),
+            "grossLocalServingRps": round(role_gross_local, 4),
+            "nMinusOneLocalServingRps": round(role_n_minus_1_local, 4),
+            "policyPermittedProvenCloudWarmRps": round(role_cloud_warm, 4),
+            "lossOfLocalFailureDomainRps": round(role_loss_local_domain, 4),
+            "lossOfCloudFailureDomainRps": round(role_loss_cloud_domain, 4),
+            "worstFailureDomainLossRps": round(role_worst_domain_loss, 4),
+            "sustainableRpsAfterFailoverAndHeadroom": round(
+                role_effective_failover * (1.0 - margin), 4
+            ),
+            "twoFailureDomainEligible": role_two_domain,
+        }
+
+    gross_local_serving_rps = sum(r["grossLocalServingRps"] for r in per_role_capacity.values())
+    # Aggregate N-1 is strictly the sum of per-role N-1 (never pretending a
+    # deeper_teaching unit backs up a lone routine_tutor unit or vice versa).
+    n_minus_1_local_rps = sum(r["nMinusOneLocalServingRps"] for r in per_role_capacity.values())
 
     # Cloud warm replica counts ONLY when policy-permitted AND proven > 0 RPS.
-    warm_cloud_rps = (
-        float(cloud_warm_replica_proven_rps)
-        if cloud_warm_replica_policy_permitted and cloud_warm_replica_proven_rps > 0
+    if cloud_warm_replica_policy_permitted and cloud_warm_replica_proven_rps_by_role is not None:
+        warm_cloud_rps = sum(cloud_by_role_clean.values())
+    elif cloud_warm_replica_policy_permitted and cloud_warm_replica_proven_rps > 0:
+        warm_cloud_rps = float(cloud_warm_replica_proven_rps)
+    else:
+        warm_cloud_rps = 0.0
+
+    has_local_serving = gross_local_serving_rps > 0.0
+    failure_domains_available = (1 if has_local_serving else 0) + (1 if warm_cloud_rps > 0 else 0)
+
+    # Loss of EITHER failure domain:
+    #   - If the single local rack loses power/WAN, local serving RPS drops to 0 and
+    #     ONLY warm_cloud_rps survives.
+    #   - If the cloud failure domain is lost, cloud RPS drops to 0 and ONLY local
+    #     serving RPS survives.
+    # Never add local + cloud together as if both survive a failure-domain outage.
+    loss_of_local_domain_rps = warm_cloud_rps
+    loss_of_cloud_domain_rps = gross_local_serving_rps
+    worst_failure_domain_loss_rps = (
+        min(loss_of_local_domain_rps, loss_of_cloud_domain_rps)
+        if failure_domains_available >= 2
         else 0.0
     )
-    failure_domains_available = (1 if serving_rps_list else 0) + (1 if warm_cloud_rps > 0 else 0)
 
-    # Effective serving RPS under N-1 unit loss and serving headroom margin.
-    # If only 1 local unit exists without a policy-permitted proven warm cloud replica,
-    # N-1 failover RPS is 0.0 ("One unit alone cannot cover its own failure").
-    failover_warm_rps = n_minus_1_local_rps + warm_cloud_rps
+    if failure_domains_available >= 2:
+        if cloud_warm_replica_proven_rps_by_role is not None:
+            failover_warm_rps = sum(
+                r["worstFailureDomainLossRps"] for r in per_role_capacity.values()
+            )
+        else:
+            failover_warm_rps = worst_failure_domain_loss_rps
+    else:
+        failover_warm_rps = n_minus_1_local_rps
     sustainable_rps_after_headroom = failover_warm_rps * (1.0 - margin)
 
     # Convert sustainable RPS back into maximum simultaneous active learners.
@@ -406,8 +471,25 @@ def summarize_capacity(
         else 0
     )
 
+    active_local_roles = [
+        role_name
+        for role_name, info in per_role_capacity.items()
+        if info["qualifiedLocalUnits"] > 0
+    ]
+    all_local_roles_two_domain = bool(active_local_roles) and all(
+        per_role_capacity[role_name]["twoFailureDomainEligible"]
+        for role_name in active_local_roles
+    )
+    rollback_capacity_preserved = bool(
+        by_role.get("warm_recovery", 0) >= 1 or rollback_target_warm_rps > 0
+    )
     production_two_domain_eligible = (
-        failure_domains_available >= 2 and len(serving_rps_list) + (1 if warm_cloud_rps > 0 else 0) >= 2
+        failure_domains_available >= 2
+        and (
+            all_local_roles_two_domain
+            if cloud_warm_replica_proven_rps_by_role is not None
+            else len(active_local_roles) == 1
+        )
     )
     review_triggers: list[str] = []
     if installed_count == 0:
@@ -415,9 +497,26 @@ def summarize_capacity(
     elif not qualified_healthy:
         review_triggers.append("installed-amd-units-not-yet-qualified")
     if installed_count > 0 and not production_two_domain_eligible:
-        review_triggers.append("single-failure-domain-or-missing-n-minus-1-redundancy")
+        review_triggers.append("single-failure-domain-or-missing-per-role-redundancy")
+    if (
+        cloud_warm_replica_policy_permitted
+        and cloud_warm_replica_proven_rps > 0
+        and cloud_warm_replica_proven_rps_by_role is None
+        and len(active_local_roles) > 1
+    ):
+        review_triggers.append("cloud-warm-rps-must-be-proven-per-model-role")
+    if installed_count > 0 and not rollback_capacity_preserved:
+        review_triggers.append(
+            "rollback-capacity-unpreserved:retain-warm-recovery-or-proven-rollback-target"
+        )
     if installed_count > 0 and by_role.get("dedicated_training", 0) == 0:
-        review_triggers.append("no-local-dedicated-training-unit:use-bounded-runpod-training-window")
+        review_triggers.append(
+            "no-local-dedicated-training-unit:schedule-separate-budgeted-training-window"
+        )
+    if installed_count > 0 and by_role.get("evaluation", 0) == 0:
+        review_triggers.append(
+            "no-local-evaluation-unit:schedule-separate-budgeted-evaluation-window"
+        )
 
     return {
         "schema": "aivo.amd-rack-capacity-summary/1",
@@ -428,15 +527,28 @@ def summarize_capacity(
         "physicallyInstalledUnits": installed_count,
         "qualifiedHealthyUnits": len(qualified_healthy),
         "qualifiedByRole": by_role,
+        "perRoleCapacity": per_role_capacity,
         "headroomFraction": margin,
         "grossLocalServingRps": round(gross_local_serving_rps, 4),
         "nMinusOneLocalServingRps": round(n_minus_1_local_rps, 4),
         "policyPermittedProvenCloudWarmRps": round(warm_cloud_rps, 4),
+        "lossOfLocalRackDomainRps": round(loss_of_local_domain_rps, 4),
+        "lossOfCloudDomainRps": round(loss_of_cloud_domain_rps, 4),
+        "worstFailureDomainLossRps": round(worst_failure_domain_loss_rps, 4),
         "coldOverflowWarmRps": 0.0,
         "sustainableRpsAfterFailoverAndHeadroom": round(sustainable_rps_after_headroom, 4),
         "maxSimultaneousActiveLearners": max_simultaneous_active_learners,
         "failureDomainsAvailable": failure_domains_available,
         "productionTwoFailureDomainEligible": production_two_domain_eligible,
+        "rollbackCapacityPreserved": rollback_capacity_preserved,
+        "separateTrainingAndEvaluationWindows": {
+            "dedicatedTrainingUnits": by_role.get("dedicated_training", 0),
+            "evaluationUnits": by_role.get("evaluation", 0),
+            "trainingOverlapsLiveInferenceGpu": False,
+            "separateBudgetedWindowRequired": (
+                by_role.get("dedicated_training", 0) == 0 or by_role.get("evaluation", 0) == 0
+            ),
+        },
         "actualPaidHardwareSpendUsd": inventory["paidCostsLedger"]["actualHardwareSpendUsd"],
         "actualMonthlyEnergySpendUsd": inventory["paidCostsLedger"]["actualMonthlyEnergySpendUsd"],
         "capacityReviewRequired": bool(review_triggers),

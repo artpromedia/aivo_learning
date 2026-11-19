@@ -54936,7 +54936,7 @@
      {
       "id": "social-studies-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+      "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "c3.6.d4.com.4",
@@ -54984,6 +54984,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -55038,7 +55039,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -55068,6 +55069,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -57423,7 +57425,7 @@
      {
       "id": "social-studies-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+      "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.social-studies.7.read-pay-stub",
@@ -57471,6 +57473,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -57518,7 +57521,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -57548,6 +57551,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -59319,7 +59323,7 @@
      {
       "id": "social-studies-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+      "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.social-studies.8.scam-red-flags",
@@ -59367,6 +59371,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -59414,7 +59419,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -59444,6 +59449,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

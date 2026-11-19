@@ -19626,7 +19626,7 @@
      {
       "id": "science-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+      "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "aivo.science.6.sort-evidence-from-opinion",
@@ -19676,6 +19676,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -19723,7 +19724,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -19753,6 +19754,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -28715,7 +28717,7 @@
      {
       "id": "science-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+      "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.science.7.find-patterns-and-error",
@@ -28765,6 +28767,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -28812,7 +28815,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -28842,6 +28845,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -29202,7 +29206,7 @@
      {
       "id": "science-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+      "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.science.8.compare-competing-models",
@@ -29252,6 +29256,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -29299,7 +29304,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -29329,6 +29334,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

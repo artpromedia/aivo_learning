@@ -14201,7 +14201,7 @@
      {
       "id": "geography-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+      "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
       "gradeLabel": "3",
       "exactGrade": true,
       "skillId": "aivo.geography.3.compare-two-biomes",
@@ -14251,6 +14251,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -14298,7 +14299,7 @@
         "gradeLabel": "3",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+        "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -14328,6 +14329,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      },
@@ -15883,7 +15885,7 @@
      {
       "id": "geography-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+      "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "aivo.geography.4.link-trees-erosion",
@@ -15933,6 +15935,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -15980,7 +15983,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+        "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -16010,6 +16013,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -20056,7 +20060,7 @@
      {
       "id": "geography-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+      "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "aivo.geography.5.map-school-issue",
@@ -20107,6 +20111,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -20180,7 +20185,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+        "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -20211,6 +20216,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -25471,7 +25477,7 @@
      {
       "id": "geography-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+      "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.geography.7.match-map-purpose",
@@ -25521,6 +25527,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -25568,7 +25575,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+        "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -25598,6 +25605,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -26734,7 +26742,7 @@
      {
       "id": "geography-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+      "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.geography.8.model-monsoon-cycle",
@@ -26784,6 +26792,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -26831,7 +26840,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+        "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -26861,6 +26870,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

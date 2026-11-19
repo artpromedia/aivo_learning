@@ -10690,6 +10690,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -10918,6 +10919,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [
@@ -11188,6 +11190,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ],
       "activityTypes": [

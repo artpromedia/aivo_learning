@@ -79,11 +79,17 @@ tags:
 - assertNotVisible: "Source not recognised"
 
 # ── Weekly plans (5e) ──
+# EVERY reveal that is followed by a tap CENTRES its control (exact-release
+# 43906969965 / 44235859801). The phone tab bar is an absolute overlay at
+# the bottom of the shell. A plain reveal stopped with "Add this week's plan"
+# under the IEP tab, so every tapped control is centred clear of the tab bar
+# with timeout room for end-of-column centring swipes.
 - scrollUntilVisible:
     element:
       id: "weekly-plans-toggle"
     direction: DOWN
     timeout: 30000
+    centerElement: true
 - tapOn:
     id: "weekly-plans-toggle"
 - extendedWaitUntil:
@@ -98,7 +104,8 @@ tags:
     element:
       id: "weekly-plans-add"
     direction: DOWN
-    timeout: 20000
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: "weekly-plans-add"
 - extendedWaitUntil:
@@ -112,7 +119,8 @@ tags:
     element:
       id: "weekly-plan-composer-save"
     direction: DOWN
-    timeout: 15000
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: "weekly-plan-composer-save"
 - extendedWaitUntil:
@@ -122,24 +130,30 @@ tags:
     element:
       id: "weekly-plan-composer-cancel"
     direction: DOWN
-    timeout: 15000
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: "weekly-plan-composer-cancel"
 - extendedWaitUntil:
     notVisible:
       id: "weekly-plan-composer"
     timeout: 10000
+# Centred as well. The toggle heads the card that this control ends, so when
+# the toggle is on screen it is above a control that is clear of the tab bar,
+# and when it is not, the UP reveal below brings it in from the top.
 - scrollUntilVisible:
     element:
       id: "weekly-plans-add"
     direction: DOWN
-    timeout: 15000
+    timeout: 30000
+    centerElement: true
 # Closing the panel takes the add control with it.
 - scrollUntilVisible:
     element:
       id: "weekly-plans-toggle"
     direction: UP
-    timeout: 20000
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: "weekly-plans-toggle"
 - extendedWaitUntil:

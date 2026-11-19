@@ -13697,7 +13697,7 @@
      {
       "id": "creative-arts-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+      "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "aivo.art.4.match-target-color",
@@ -13747,6 +13747,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -13794,7 +13795,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+        "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -13824,6 +13825,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -15742,7 +15744,7 @@
      {
       "id": "creative-arts-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+      "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "aivo.art.5.trace-exchange-styles",
@@ -15792,6 +15794,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -15839,7 +15842,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+        "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -15869,6 +15872,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -19110,7 +19114,7 @@
      {
       "id": "creative-arts-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+      "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "aivo.art.6.restate-received-critique",
@@ -19160,6 +19164,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -19207,7 +19212,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -19237,6 +19242,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -22482,7 +22488,7 @@
      {
       "id": "creative-arts-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+      "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.art.7.caption-each-piece",
@@ -22532,6 +22538,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -22579,7 +22586,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -22609,6 +22616,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -24802,7 +24810,7 @@
      {
       "id": "creative-arts-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+      "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.art.8.push-material-limits",
@@ -24852,6 +24860,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -24899,7 +24908,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -24929,6 +24938,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -27087,7 +27097,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "exactGrade": true,
       "skillId": "aivo.art.9.observe-in-two-media",
@@ -27137,6 +27147,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -27184,7 +27195,7 @@
         "gradeLabel": "9",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -27214,6 +27225,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -28866,7 +28878,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.art.10.revise-after-critique",
@@ -28916,6 +28928,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -28963,7 +28976,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -28993,6 +29006,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -31051,7 +31065,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.art.11.sustain-inquiry-body",
@@ -31101,6 +31115,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -31148,7 +31163,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -31178,6 +31193,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -32974,7 +32990,7 @@
      {
       "id": "creative-arts-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+      "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.art.12.annotate-rejected-layouts",
@@ -33024,6 +33040,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -33071,7 +33088,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -33101,6 +33118,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

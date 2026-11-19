@@ -228,14 +228,20 @@ def test_cohort_hard_cap_cannot_be_configured_away():
     assert any("cohort-max-size-out-of-range" in i for i in issues)
 
 
+STUDENT_A = "c" * 32
+
+
 def test_admit_routes_only_allowlisted_tenants_and_nothing_before_start():
     declared = _controller()
-    assert declared.admit(COHORT[0]) == "baseline"  # not started -> baseline
+    assert declared.admit(COHORT[0], student_boundary=STUDENT_A, roster_member=True) == "baseline"
     controller = _running()
-    assert controller.admit(COHORT[0]) == "canary"
-    assert controller.admit(COHORT[1]) == "canary"
-    assert controller.admit("ff" * 16) == "baseline"
-    assert controller.admit("*") == "baseline"
+    # Student boundary and authenticated roster membership are mandatory (R20).
+    assert controller.admit(COHORT[0]) == "baseline"
+    assert controller.admit(COHORT[0], student_boundary=STUDENT_A, roster_member=False) == "baseline"
+    assert controller.admit(COHORT[0], student_boundary=STUDENT_A, roster_member=True) == "canary"
+    assert controller.admit(COHORT[1], student_boundary="d" * 32, roster_member=True) == "canary"
+    assert controller.admit("ff" * 16, student_boundary=STUDENT_A, roster_member=True) == "baseline"
+    assert controller.admit("*", student_boundary=STUDENT_A, roster_member=True) == "baseline"
 
 
 # ── no automatic widening ────────────────────────────────────────────
@@ -254,7 +260,7 @@ def test_widening_requires_a_new_signed_approval_for_the_new_cohort():
     # A NEW approval signed for the NEW cohort digest with the widen purpose does.
     ok, issues = controller.widen(WIDER, _approval(cohort=WIDER, purpose="widen-canary"), env=ENV)
     assert ok, issues
-    assert controller.admit(WIDER[2]) == "canary"
+    assert controller.admit(WIDER[2], student_boundary="e" * 32, roster_member=True) == "canary"
 
 
 def test_widening_never_happens_without_any_approval_and_respects_the_cap():
@@ -275,7 +281,7 @@ def test_nothing_in_the_controller_widens_on_its_own():
     controller = _running()
     before = canary.cohort_digest(controller.cohort)
     # Drive everything except widen().
-    controller.admit(COHORT[0])
+    controller.admit(COHORT[0], student_boundary=STUDENT_A, roster_member=True)
     controller.evaluate_auto_halt(canary.ArmStats(samples=10), canary.ArmStats(samples=10))
     assert canary.cohort_digest(controller.cohort) == before
 
@@ -365,7 +371,7 @@ def test_halt_is_terminal_removes_cohort_from_canary_and_blocks_widening():
     assert record is not None
     # Idempotent: a second evaluation returns None, state stays halted.
     assert controller.evaluate_auto_halt(baseline, arm) is None
-    assert controller.admit(COHORT[0]) == "baseline"
+    assert controller.admit(COHORT[0], student_boundary=STUDENT_A, roster_member=True) == "baseline"
     ok, issues = controller.widen(WIDER, _approval(cohort=WIDER, purpose="widen-canary"), env=ENV)
     assert not ok and any("canary-not-running:halted" in i for i in issues)
     # And it can never be started again.

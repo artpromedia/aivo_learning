@@ -16261,7 +16261,7 @@
      {
       "id": "world-languages-6-8-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+      "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "aivo.world-languages.6.narrate-picture-sequence",
@@ -16309,6 +16309,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -16356,7 +16357,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -16386,6 +16387,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -18679,7 +18681,7 @@
      {
       "id": "world-languages-6-8-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+      "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.world-languages.7.photo-essay-captions",
@@ -18727,6 +18729,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -18774,7 +18777,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -18804,6 +18807,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -19665,7 +19669,7 @@
      {
       "id": "world-languages-6-8-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+      "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.world-languages.8.exchange-opinions-reasons",
@@ -19713,6 +19717,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -19760,7 +19765,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -19790,6 +19795,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -21428,7 +21434,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "exactGrade": true,
       "skillId": "aivo.world-languages.9.compare-time-expression",
@@ -21476,6 +21482,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -21523,7 +21530,7 @@
         "gradeLabel": "9",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -21553,6 +21560,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -24725,7 +24733,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.world-languages.10.extended-anecdote",
@@ -24773,6 +24781,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -24820,7 +24829,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -24850,6 +24859,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -27536,7 +27546,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.world-languages.11.transcribe-spoken-passages",
@@ -27584,6 +27594,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -27631,7 +27642,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -27661,6 +27672,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -29306,7 +29318,7 @@
      {
       "id": "world-languages-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+      "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.world-languages.12.persuasive-essay-rebuttal",
@@ -29354,6 +29366,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -29401,7 +29414,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -29431,6 +29444,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

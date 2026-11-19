@@ -6325,7 +6325,7 @@
      {
       "id": "pe-health-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+      "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "aivo.physical-education.1.chart-feelings-movement",
@@ -6375,6 +6375,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -6422,7 +6423,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+        "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -6452,6 +6453,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -8234,7 +8236,7 @@
      {
       "id": "pe-health-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+      "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "aivo.physical-education.2.sort-fitness-helpers",
@@ -8284,6 +8286,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -8331,7 +8334,7 @@
         "gradeLabel": "1",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+        "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -8361,6 +8364,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -13913,7 +13917,7 @@
      {
       "id": "pe-health-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+      "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "aivo.physical-education.4.plan-recovery-snack",
@@ -13963,6 +13967,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -14010,7 +14015,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+        "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -14040,6 +14045,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -16613,7 +16619,7 @@
      {
       "id": "pe-health-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+      "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "aivo.physical-education.5.report-head-bumps",
@@ -16663,6 +16669,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -16710,7 +16717,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+        "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -16740,6 +16747,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -17742,7 +17750,7 @@
      {
       "id": "pe-health-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+      "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "aivo.physical-education.6.sustain-cooperative-rally",
@@ -17792,6 +17800,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -17839,7 +17848,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -17869,6 +17878,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -19922,7 +19932,7 @@
      {
       "id": "pe-health-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+      "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.physical-education.7.skills-under-pressure",
@@ -19972,6 +19982,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -20019,7 +20030,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -20049,6 +20060,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -23155,7 +23167,7 @@
      {
       "id": "pe-health-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+      "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.physical-education.8.walk-through-aed",
@@ -23205,6 +23217,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -23252,7 +23265,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -23282,6 +23295,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

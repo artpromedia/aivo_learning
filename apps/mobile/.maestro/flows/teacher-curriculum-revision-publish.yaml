@@ -44,44 +44,68 @@ tags:
 - eraseText: 128
 # typing-guard-exempt: authored fixture text changes the seeded objective.
 - inputText: Compare fractions using fraction strips.
-- pressKey: Back
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "unit-objectives-heading-1"
+          retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 3000
+# REACHING THE ENDS OF THE EDITOR (exact-release 43906969965 / 44235859801).
 - scrollUntilVisible:
     element:
       id: "review-unsaved-banner"
     direction: UP
-    timeout: 10000
-    centerElement: true
+    timeout: 20000
 - assertVisible:
     id: "review-unsaved-banner"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 88%"
-          end: "50%, 29%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-publish"
+    direction: DOWN
+    timeout: 90000
+    centerElement: true
 - assertVisible:
     id: "review-publish"
     enabled: false
 - takeScreenshot: teacher-curriculum-revision-publish-dirty
+- scrollUntilVisible:
+    element:
+      id: "review-check"
+    direction: DOWN
+    timeout: 90000
+    centerElement: true
 - tapOn:
     id: "review-check"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 29%"
-          end: "50%, 88%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-back"
+    direction: UP
+    timeout: 90000
+- extendedWaitUntil:
+    notVisible:
+      id: "review-unsaved-banner"
+    timeout: 20000
 - assertNotVisible:
     id: "review-unsaved-banner"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 88%"
-          end: "50%, 29%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-publish"
+    direction: DOWN
+    timeout: 90000
+    centerElement: true
+- extendedWaitUntil:
+    visible:
+      id: "review-publish"
+      enabled: true
+    timeout: 20000
 - assertVisible:
     id: "review-publish"
     enabled: true
@@ -92,6 +116,14 @@ tags:
     visible:
       id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
     timeout: 10000
+# The publish panel opens where Publish was and lists every learner, so the
+# target row can sit under the tab bar. Centre it before the tap.
+- scrollUntilVisible:
+    element:
+      id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
 - assertVisible:

@@ -32,6 +32,7 @@
  *   node scripts/curriculum/k12-8-remediation-packs.mjs         # write packs
  *   node scripts/curriculum/k12-8-remediation-packs.mjs --check # drift gate
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -393,77 +394,183 @@ export const REMEDIATION_PACK_SPECS = [
 const q = (v) => JSON.stringify(v);
 const slugOf = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
-const firstClause = (s, max = 140) => {
-  const c = clean(s);
-  if (c.length <= max) return c;
-  const sent = /^(.*?[.!?])(\s|$)/.exec(c)?.[1];
-  if (sent && sent.length >= 28 && sent.length <= max) return sent;
-  return `${c.slice(0, max - 1).trimEnd()}…`;
-};
 const endDot = (s) => {
   const c = clean(s);
+  if (!c) return "";
   return /[.?!]$/.test(c) ? c : `${c}.`;
 };
 const normText = (s) => clean(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-function sanitizeLabel(text, max = 115) {
-  const c = clean(text);
-  if (c.length <= max) return c;
-  const cut = c.slice(0, max - 1);
-  const sp = cut.lastIndexOf(" ");
-  return `${(sp > 40 ? cut.slice(0, sp) : cut).trimEnd()}…`;
+/**
+ * Convert rubric/educator phrasing into direct, complete, learner-facing text
+ * without ever slicing mid-sentence with "…".
+ */
+function toLearnerChoiceText(raw, maxLen = 220) {
+  let c = clean(raw)
+    .replace(/^(?:HARD CONSTRUCT BOUNDARY|CRITICAL CONSTRUCT FIREWALL|HARD BOUNDARY)\s*:\s*/i, "")
+    .replace(/^Authorized PE educator directly observes\s+/i, "Demonstrate in observed practice: ")
+    .replace(/^Authorized (?:educator|observer|SLP)\s+(?:directly\s+)?(?:observes|verifies|checks)\s+/i, "Demonstrate in observed practice: ")
+    .replace(/^(?:The\s+)?(?:Learner|Student)\s+(?:accurately|independently|correctly|promptly|consistently|successfully)\s+/i, "")
+    .replace(/^(?:The\s+)?(?:Learner|Student)\s+/i, "");
+  if (c.length > 0) c = c[0].toUpperCase() + c.slice(1);
+  if (c.length <= maxLen) return endDot(c);
+
+  // Keep complete sentences that fit within maxLen (never emit trailing "…").
+  const sentences = c.match(/[^.!?]+[.!?]+/g) ?? [];
+  let acc = "";
+  for (const s of sentences) {
+    const candidate = clean(`${acc} ${s}`);
+    if (candidate.length <= maxLen) {
+      acc = candidate;
+    } else {
+      break;
+    }
+  }
+  if (acc.length >= 36) return endDot(acc);
+
+  // Single long sentence: trim cleanly at a clause boundary and close with a period.
+  const slice = c.slice(0, maxLen);
+  const clauseIdx = Math.max(
+    slice.lastIndexOf("; "),
+    slice.lastIndexOf(" — "),
+    slice.lastIndexOf("—"),
+    slice.lastIndexOf(", "),
+  );
+  if (clauseIdx >= 48) {
+    return endDot(slice.slice(0, clauseIdx).replace(/[,;:\-—\s]+$/, ""));
+  }
+  const sp = slice.lastIndexOf(" ");
+  const cut = (sp >= 40 ? slice.slice(0, sp) : slice).replace(/[,;:\-—\s]+$/, "");
+  return endDot(cut);
 }
 
-function buildVariantCues(basePrompt, bandGroup, phase, materials) {
-  const shortCore = firstClause(basePrompt, 180);
+/**
+ * Strip opening generic praise sentences ("Great catch...!", "Awesome...!")
+ * when concrete instructional repair guidance follows in the same response.
+ */
+function extractInstructionalRepairMove(raw) {
+  const c = clean(raw);
+  const sentences = c.match(/[^.!?]+[.!?]+/g) ?? [c];
+  const praiseRe =
+    /^(?:great|awesome|nice|good|wonderful|smooth|crisp|excellent|terrific|smart|sharp|clear|you\s+caught|you\s+carried|your\s+[a-z\s]+\s+is)\b/i;
+  if (sentences.length >= 2 && praiseRe.test(sentences[0].trim())) {
+    const rest = clean(sentences.slice(1).join(" "));
+    if (rest.length >= 28) return rest;
+  }
+  return c;
+}
+
+/**
+ * Deterministic choice permutation keyed by activity ID so the correct answer
+ * is evenly distributed across indices 0, 1, and 2 (never fixed per template).
+ */
+function deterministicCorrectSlot(actId, choiceCount) {
+  const hash = createHash("sha256").update(String(actId)).digest();
+  return hash[0] % choiceCount;
+}
+
+const PERFORMANCE_EVIDENCE_MODES = new Set([
+  "rubric_artifact_or_model",
+  "observed_motor_performance",
+  "slp_communication_practice",
+  "private_reflection_or_practice",
+]);
+
+function evidenceClaimFor(evidenceMode, title, grade) {
+  switch (evidenceMode) {
+    case "rubric_artifact_or_model":
+      return {
+        demand: "recognition",
+        note: `Digital criterion-recognition and draft/model analysis for Grade ${grade} ${title}. Original writing, speaking, or creative artifact production is evaluated separately with the activity rubric.`,
+      };
+    case "observed_motor_performance":
+      return {
+        demand: "recognition",
+        note: `Digital tactical and safety planning check for Grade ${grade} ${title} only. Physical motor performance mastery requires live observation by an authorized PE educator.`,
+      };
+    case "slp_communication_practice":
+      return {
+        demand: "recognition",
+        note: `Digital auditory/communication strategy awareness check for Grade ${grade} ${title} only. Spoken speech or motor articulation is never scored digitally and requires credentialed SLP review.`,
+      };
+    case "private_reflection_or_practice":
+      return {
+        demand: "recognition",
+        note: `Digital strategy-recognition check for Grade ${grade} ${title}. Personal self-reflection and habit practice remain private and ungraded.`,
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Build complete, untruncated functioning-level variant prompts.
+ * Full passages, source notes, excerpts, and scenarios live in `activity.stimulus`
+ * (preserved independently by tutor-runtime and k-lesson-steps) so variants
+ * simplify only directions and response expectations — NEVER slicing with "…".
+ */
+function buildVariantCues(directionPrompt, bandGroup, phase, materials) {
+  const dir = clean(directionPrompt);
   const bandVoice = {
     "1-2": {
       sup: "Work one step at a time using the modeled example beside the board.",
       lv: "Point, tap, or say one key word to show your answer.",
-      nv: "Tap, point to, or select your choice on the fixed board or AAC device.",
+      nv: "Select your answer by tap, pointer, switch scan, eye gaze, or AAC symbol on the fixed board.",
       pre: `Lay out ${materials} to mirror this task; pause for the learner's reach, gaze, or object selection before modeling.`,
     },
     "3-5": {
       sup: "Break the task into one step at a time and check the worked model beside the prompt.",
-      lv: "Give one key word, number, or tap to answer.",
-      nv: "Use tap targets, matching cards, switch scan, or AAC selection; no speech is needed.",
+      lv: "Choose an option or give one key word or number to answer.",
+      nv: "Use tap targets, matching cards, switch scan, eye gaze, or AAC selection; no speech is needed.",
       pre: `Present ${materials} mirroring the lesson board; observe the learner's reach, placement, or switch choice before offering modeling.`,
     },
     "6-8": {
       sup: "Use the step checklist and worked example alongside this prompt before choosing.",
       lv: "Select the best option or name one key term to express your reasoning.",
-      nv: "Answer by tapping, matching, keyboard selection, or AAC symbol with zero speech demand.",
+      nv: "Answer by tapping, matching, keyboard selection, switch scan, or AAC symbol with zero speech demand.",
       pre: `Offer age-respectful concrete ${materials} corresponding to the diagram; ask consent before physical guidance and record independent selection first.`,
     },
     "9-12": {
       sup: "Review the reference model and work through one criterion at a time with extended thinking time.",
       lv: "Choose the matching analytical option or supply one concise key term.",
-      nv: "Respond via keyboard, pointer, switch scan, or AAC symbol; choices remain fixed on screen.",
+      nv: "Respond via keyboard, pointer, switch scan, eye gaze, or AAC symbol; choices remain fixed on screen.",
       pre: `Present age-respectful real-world ${materials} matching the concept; respect learner autonomy and record independent reach, gaze, or selection before modeling.`,
     },
   }[bandGroup];
 
   if (phase === "instruction" || phase === "reteach" || phase === "worked_example") {
     return [
-      `${basePrompt} ${bandVoice.sup}`,
-      `${shortCore} Listen or follow along; point to the key part when ready.`,
-      `${shortCore} Follow the visual board beside the prompt; tap Next or signal when ready.`,
-      `Introduce the concept with ${materials} while reading aloud: ${shortCore} No scored demand on this step.`,
+      `${dir} ${bandVoice.sup}`,
+      `${dir} Listen or follow along; point to the key part when ready.`,
+      `${dir} Follow the visual board beside the prompt; tap Next, switch-scan, or signal when ready.`,
+      `Introduce the concept with ${materials} while reading aloud: ${dir} No scored demand on this step.`,
     ];
   }
   return [
-    `${basePrompt} ${bandVoice.sup}`,
-    `${shortCore} ${bandVoice.lv}`,
-    `${shortCore} ${bandVoice.nv}`,
-    `${bandVoice.pre} Prompt focus: ${shortCore}`,
+    `${dir} ${bandVoice.sup}`,
+    `${dir} ${bandVoice.lv}`,
+    `${dir} ${bandVoice.nv}`,
+    `${bandVoice.pre} Task focus: ${dir}`,
   ];
 }
 
-function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummative, seenPrompts, seenDistractorSets, bankPromptsForSkill) {
+function makeSkillLoopActivities(
+  spec,
+  cell,
+  exactSkillId,
+  includeSecondSummative,
+  seenPrompts,
+  seenDistractorSets,
+  bankPromptsForSkill,
+) {
   const g = cell.grade;
   const idPrefix = `${slugOf(spec.id)}-g${g}-${slugOf(exactSkillId).slice(-24)}`;
   const boardId = `board-${slugOf(exactSkillId)}`;
   const title = clean(cell.lessonTitle);
+  const evidenceMode = clean(cell.independentOpportunity?.evidenceMode ?? "scored_independent_check");
+  const isPerformanceCell = PERFORMANCE_EVIDENCE_MODES.has(evidenceMode);
+  const recognitionClaim = evidenceClaimFor(evidenceMode, title, g);
+
   const outcome = clean(cell.entryElicitation.observableOutcome);
   const warmup = clean(cell.entryElicitation.warmupPrompt);
   const weContext = clean(cell.workedExample.context);
@@ -478,14 +585,22 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
   const miscResp = clean(cell.misconceptionAndRouting.realisticLearnerResponse);
   const miscWhy = clean(cell.misconceptionAndRouting.whyPlausible);
   const miscFeedback = clean(cell.misconceptionAndRouting.responseSpecificFeedback);
-  const altDesc = clean(cell.misconceptionAndRouting.alternativeRepresentationOrPrerequisite?.description ?? miscFeedback);
+  const altDesc = clean(
+    cell.misconceptionAndRouting.alternativeRepresentationOrPrerequisite?.description ?? miscFeedback,
+  );
   const indContext = clean(cell.independentOpportunity.context);
   const indStimulus = clean(cell.independentOpportunity.stimulus);
   const indSuccess = clean(cell.independentOpportunity.successCriterion);
   const d0 = clean(cell.independentOpportunity.plausibleDistractors?.[0]?.option ?? miscResp);
   const d0Rat = clean(cell.independentOpportunity.plausibleDistractors?.[0]?.rationale ?? miscWhy);
-  const d1 = clean(cell.independentOpportunity.plausibleDistractors?.[1]?.option ?? "Skips verifying the core evidence before finalizing");
-  const d1Rat = clean(cell.independentOpportunity.plausibleDistractors?.[1]?.rationale ?? "Leaves out an essential verification step");
+  const d1 = clean(
+    cell.independentOpportunity.plausibleDistractors?.[1]?.option ??
+      "Finalize the work without checking whether it matches the target criteria.",
+  );
+  const d1Rat = clean(
+    cell.independentOpportunity.plausibleDistractors?.[1]?.rationale ??
+      "Skip the verification step and submit the first draft unchanged.",
+  );
   const trContext = clean(cell.transferOpportunity.context);
   const trStimulus = clean(cell.transferOpportunity.stimulus);
   const trExpected = clean(cell.transferOpportunity.expectedResponseOrRubric);
@@ -493,47 +608,71 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
   const drContext = clean(cell.delayedRetrieval.context);
   const drStimulus = clean(cell.delayedRetrieval.stimulus);
   const drExpected = clean(cell.delayedRetrieval.expectedResponseOrRubric);
-  const preserve0 = clean(cell.supportsAndAccommodations.preserveConstruct?.[0] ?? "Read-aloud and visual checklist");
-  const changeEv0 = clean(cell.supportsAndAccommodations.changeEvidence?.[0] ?? "Adult modeling of the exact final answer");
+  const preserve0 = clean(
+    cell.supportsAndAccommodations.preserveConstruct?.[0] ?? "Read-aloud and visual checklist",
+  );
+  const changeEv0 = clean(
+    cell.supportsAndAccommodations.changeEvidence?.[0] ?? "Rely on pre-filled answers instead of independent reasoning",
+  );
   const classTask = clean(cell.teacherReviewPacket.illustrativeClassroomTask);
   const indepSuccResp = clean(cell.teacherReviewPacket.responseCases.independentSuccess.learnerResponse);
-  const packetMiscResp = clean(cell.teacherReviewPacket.responseCases.realisticMisconception.learnerResponse);
+  const packetMiscResp = clean(
+    cell.teacherReviewPacket.responseCases.realisticMisconception.learnerResponse,
+  );
+  const ambiguousResp = clean(
+    cell.teacherReviewPacket.responseCases.ambiguous?.learnerResponse ?? d1,
+  );
+  const packetMiscUtterance = clean(
+    cell.teacherReviewPacket.responseCases.realisticMisconception.assistantNextUtterance ?? miscFeedback,
+  );
 
-  // Helper to guarantee unique distractor sets across the whole pack
-  function registerChoices(actId, labels, correctIdx, tag) {
-    const out = labels.map((l) => sanitizeLabel(l, 118));
-    // Ensure all choices within this activity are distinct
+  // Helper to guarantee neutral, complete, distinct choices with deterministic key rotation
+  function registerChoices(actId, rawLabels, initialCorrectIdx, tag) {
+    const out = rawLabels.map((l) => toLearnerChoiceText(l, 210));
     for (let i = 0; i < out.length; i++) {
       for (let j = i + 1; j < out.length; j++) {
         if (normText(out[i]) === normText(out[j])) {
-          out[j] = sanitizeLabel(`${out[j]} (${tag} distractor ${j})`, 118);
+          out[j] = toLearnerChoiceText(`${out[j].replace(/\.$/, "")} during the ${tag} check`, 210);
         }
       }
     }
-    const distractorKey = () =>
-      out
-        .filter((_, idx) => idx !== correctIdx)
+    const distractorKey = (arr, cIdx) =>
+      arr
+        .filter((_, idx) => idx !== cIdx)
         .map((x) => x.trim().toLowerCase().replace(/\s+/g, " "))
         .sort()
         .join("\u0000");
-    let key = distractorKey();
+
+    let key = distractorKey(out, initialCorrectIdx);
     if (seenDistractorSets.has(key)) {
-      const idxToTweak = correctIdx === 0 ? 1 : 0;
-      out[idxToTweak] = sanitizeLabel(`${out[idxToTweak]} — in the ${tag} task`, 118);
-      key = distractorKey();
+      const idxToTweak = initialCorrectIdx === 0 ? 1 : 0;
+      out[idxToTweak] = toLearnerChoiceText(
+        `${out[idxToTweak].replace(/\.$/, "")} in this ${tag} scenario`,
+        210,
+      );
+      key = distractorKey(out, initialCorrectIdx);
     }
     seenDistractorSets.add(key);
-    return { labels: out, correctIdx };
+
+    // Deterministically permute so the correct answer rotates across positions 0, 1, 2
+    const targetIdx = deterministicCorrectSlot(actId, out.length);
+    const rotated = [...out];
+    if (targetIdx !== initialCorrectIdx) {
+      const tmp = rotated[targetIdx];
+      rotated[targetIdx] = rotated[initialCorrectIdx];
+      rotated[initialCorrectIdx] = tmp;
+    }
+    return { labels: rotated, correctIdx: targetIdx };
   }
 
-  function registerPrompt(actId, promptText) {
+  function registerPrompt(actId, promptText, stimulusText = "") {
     let p = clean(promptText);
     const key = p.toLowerCase().replace(/\s+/g, " ");
     if (seenPrompts.has(key)) {
       p = `${p} (Grade ${g}: ${title}.)`;
     }
     // Verify zero overlap with v3 bank prompts for this skill
-    const normP = normText(p);
+    const normP = normText(`${stimulusText} ${p}`);
     for (const bp of bankPromptsForSkill) {
       if (bp.text.length >= 24 && (normP === bp.text || normP.includes(bp.text))) {
         throw new Error(`v3 bank prompt overlap on ${actId} (${exactSkillId}): ${bp.key}`);
@@ -545,10 +684,342 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
 
   const acts = [];
 
+  // ── R15 Bespoke interactive Grade 1 Speech loop (aivo.speech.1.produce-s-z-l) ──
+  if (exactSkillId === "aivo.speech.1.produce-s-z-l") {
+    const speechPhonemes = ["/s/", "/z/", "/l/"];
+    const speechClaim = {
+      demand: "recognition",
+      note: "Auditory phonemic position awareness only (/s/, /z/, /l/ at start, middle, or end of words). Does not score spoken motor articulation; any optional consented vocal practice is routed exclusively to a credentialed SLP.",
+    };
+
+    const instStimulus = `${endDot(warmup)} Goal: ${endDot(outcome)} Strategy: ${endDot(weThinkAloud)}`;
+    const instPrompt = registerPrompt(
+      `${idPrefix}-instruction`,
+      `Grade 1 Speech and Communication — ${title}. Listen for where the target sound lands in each word (Start, Middle, or End).`,
+      instStimulus,
+    );
+    acts.push({
+      id: `${idPrefix}-instruction`,
+      title: `${title}: lesson focus and strategy`,
+      skillId: exactSkillId,
+      type: "narration",
+      phase: "instruction",
+      difficulty: "intro",
+      assetRefs: [boardId, "steps-board"],
+      targetPhonemes: speechPhonemes,
+      stimulus: instStimulus,
+      prompt: instPrompt,
+      cues: buildVariantCues(instPrompt, spec.bandGroup, "instruction", spec.materials),
+    });
+
+    const weStim = `Worked example (${weContext}): ${endDot(weStimulus)} ${endDot(weThinkAloud)} ${endDot(weTry)}`;
+    const wePrompt = registerPrompt(
+      `${idPrefix}-worked-example`,
+      `Follow the three-car sound train example for 'seal' (Start), 'basket' (Middle), and 'grass' (End), then predict where the target sound sits in 'lemon'.`,
+      weStim,
+    );
+    acts.push({
+      id: `${idPrefix}-worked-example`,
+      title: `${title}: worked example`,
+      skillId: exactSkillId,
+      type: "narration",
+      phase: "guided_practice",
+      difficulty: "intro",
+      assetRefs: [boardId, "steps-board"],
+      targetPhonemes: speechPhonemes,
+      stimulus: weStim,
+      prompt: wePrompt,
+      cues: buildVariantCues(wePrompt, spec.bandGroup, "worked_example", spec.materials),
+    });
+
+    // Guided practice: real interactive drag_drop bin sorting for /z/ (zebra, puzzle, cheese)
+    const gpStim = `${endDot(gpStimulus)} Hint: ${endDot(gpHint)}`;
+    const gpPrompt = registerPrompt(
+      `${idPrefix}-guided-check`,
+      `Sort each word card ('zebra', 'puzzle', 'cheese') onto the Start Pad, Middle Pad, or End Pad to show where you hear the buzzing /z/ sound.`,
+      gpStim,
+    );
+    acts.push({
+      id: `${idPrefix}-guided-check`,
+      title: `${title}: guided sound-spot sort`,
+      skillId: exactSkillId,
+      type: "drag_drop",
+      phase: "guided_practice",
+      difficulty: "intro",
+      assetRefs: [boardId, "access-supports"],
+      targetPhonemes: ["/z/"],
+      stimulus: gpStim,
+      prompt: gpPrompt,
+      dragDropItems: [
+        { id: `${idPrefix}-gp-zebra`, label: "zebra", value: "Start Pad" },
+        { id: `${idPrefix}-gp-puzzle`, label: "puzzle", value: "Middle Pad" },
+        { id: `${idPrefix}-gp-cheese`, label: "cheese", value: "End Pad" },
+      ],
+      evidenceClaim: speechClaim,
+      cues: buildVariantCues(gpPrompt, spec.bandGroup, "guided_practice", spec.materials),
+    });
+
+    // Independent practice #1: real interactive drag_drop bin sorting for /l/ (lantern, melon, snail)
+    const indStim = endDot(indStimulus);
+    const indPrompt = registerPrompt(
+      `${idPrefix}-independent`,
+      `Place each camping word card ('lantern', 'melon', 'snail') into the Start Tent, Middle Tent, or End Tent to show where you hear the /l/ sound.`,
+      indStim,
+    );
+    acts.push({
+      id: `${idPrefix}-independent`,
+      title: `${title}: independent tent sort`,
+      skillId: exactSkillId,
+      type: "drag_drop",
+      phase: "independent_practice",
+      difficulty: "core",
+      assetRefs: [boardId],
+      targetPhonemes: ["/l/"],
+      stimulus: indStim,
+      prompt: indPrompt,
+      dragDropItems: [
+        { id: `${idPrefix}-ind-lantern`, label: "lantern", value: "Start Tent" },
+        { id: `${idPrefix}-ind-melon`, label: "melon", value: "Middle Tent" },
+        { id: `${idPrefix}-ind-snail`, label: "snail", value: "End Tent" },
+      ],
+      evidenceClaim: speechClaim,
+      cues: buildVariantCues(indPrompt, spec.bandGroup, "independent_practice", spec.materials),
+    });
+
+    // Independent practice #2: concept & support match
+    const matchPrompt = registerPrompt(
+      `${idPrefix}-match`,
+      `Match each part of our Grade 1 sound-spot routine to its matching description.`,
+    );
+    acts.push({
+      id: `${idPrefix}-match`,
+      title: `${title}: connect listening routine and supports`,
+      skillId: exactSkillId,
+      type: "match",
+      phase: "independent_practice",
+      difficulty: "core",
+      assetRefs: [boardId, "access-supports"],
+      targetPhonemes: speechPhonemes,
+      prompt: matchPrompt,
+      matchPairs: [
+        {
+          id: `${idPrefix}-p1`,
+          label: "Target listening skill",
+          value: "Locate whether /s/, /z/, or /l/ lands at the start, middle, or end of a word.",
+        },
+        {
+          id: `${idPrefix}-p2`,
+          label: "Spelling trap to watch for",
+          value: "Listen for the spoken sound instead of matching a written letter like 's' in 'cheese'.",
+        },
+        {
+          id: `${idPrefix}-p3`,
+          label: "Access support",
+          value: "Replayable studio audio, picture cards, and tap, switch, or AAC position buttons.",
+        },
+      ],
+      evidenceClaim: speechClaim,
+      cues: buildVariantCues(matchPrompt, spec.bandGroup, "independent_practice", spec.materials),
+    });
+
+    // Formative diagnostic: concrete non-praise coaching move for 'snail' (/l/ at End, not /s/ at Start)
+    const fc1Stim = `Lucas is sorting words by where the target /l/ sound appears. He puts 'snail' into the Start Tent because he hears /s/ at the very beginning.`;
+    const fc1Prompt = registerPrompt(
+      `${idPrefix}-formative-diagnostic`,
+      `Which coaching move directly helps Lucas locate the target /l/ sound in 'snail'?`,
+      fc1Stim,
+    );
+    const fc1Choices = registerChoices(
+      `${idPrefix}-formative-diagnostic`,
+      [
+        "Model stretching 'snai-lll' so Lucas listens for the target /l/ sound at the end rather than the opening /s/, then have him place a fresh /l/ word independently.",
+        "Have Lucas sort solely by the first letter he sees in 'snail' so every word starting with 's' goes into the Start Tent.",
+        "Leave 'snail' in the Start Tent because hearing /s/ at the beginning already shows where the target /l/ sound sits.",
+      ],
+      0,
+      `grade-${g}-diagnostic`,
+    );
+    acts.push({
+      id: `${idPrefix}-formative-diagnostic`,
+      title: `${title}: spot and repair the target-sound slip`,
+      skillId: exactSkillId,
+      type: "multiple_choice",
+      phase: "formative_check",
+      difficulty: "core",
+      assetRefs: [boardId],
+      targetPhonemes: ["/s/", "/l/"],
+      stimulus: fc1Stim,
+      prompt: fc1Prompt,
+      choices: fc1Choices,
+      evidenceClaim: speechClaim,
+      cues: buildVariantCues(fc1Prompt, spec.bandGroup, "formative_check", spec.materials),
+    });
+
+    // Formative retrieval: real interactive drag_drop mailbox sorting for /z/ (zipper, lizard, rose)
+    const fc2Stim = endDot(drStimulus);
+    const fc2Prompt = registerPrompt(
+      `${idPrefix}-formative-retrieval`,
+      `Sort each fresh /z/-sound word ('zipper', 'lizard', 'rose') into the Start Mailbox, Middle Mailbox, or End Mailbox.`,
+      fc2Stim,
+    );
+    acts.push({
+      id: `${idPrefix}-formative-retrieval`,
+      title: `${title}: fresh-form mailbox sort`,
+      skillId: exactSkillId,
+      type: "drag_drop",
+      phase: "formative_check",
+      difficulty: "core",
+      assetRefs: [boardId],
+      targetPhonemes: ["/z/"],
+      stimulus: fc2Stim,
+      prompt: fc2Prompt,
+      dragDropItems: [
+        { id: `${idPrefix}-dr-zipper`, label: "zipper", value: "Start Mailbox" },
+        { id: `${idPrefix}-dr-lizard`, label: "lizard", value: "Middle Mailbox" },
+        { id: `${idPrefix}-dr-rose`, label: "rose", value: "End Mailbox" },
+      ],
+      evidenceClaim: speechClaim,
+      cues: buildVariantCues(fc2Prompt, spec.bandGroup, "formative_check", spec.materials),
+    });
+
+    // Reteach (narration)
+    const reteachStim = `Why spelling can trick our ears: ${endDot(miscWhy)} Listen by sound first: ${endDot(miscFeedback)} Alternative practice: ${endDot(altDesc)}`;
+    const reteachPrompt = registerPrompt(
+      `${idPrefix}-reteach`,
+      `Practice listening to where the spoken sound lands with picture-only cards (Start vs. End first) before adding the Middle spot.`,
+      reteachStim,
+    );
+    acts.push({
+      id: `${idPrefix}-reteach`,
+      title: `${title}: alternative representation and reteach`,
+      skillId: exactSkillId,
+      type: "narration",
+      phase: "reteach",
+      difficulty: "intro",
+      assetRefs: [boardId, "access-supports"],
+      targetPhonemes: speechPhonemes,
+      stimulus: reteachStim,
+      prompt: reteachPrompt,
+      cues: buildVariantCues(reteachPrompt, spec.bandGroup, "reteach", spec.materials),
+    });
+
+    // Transfer: real interactive drag_drop kitchen pantry sorting for /s/ (soup, pencil, bus)
+    const trStim = `${endDot(trStimulus)} New challenge: ${endDot(trChanged)}`;
+    const trPrompt = registerPrompt(
+      `${idPrefix}-transfer`,
+      `Place each kitchen picture card ('soup', 'pencil', 'bus') onto the Start Shelf, Middle Shelf, or End Shelf for the /s/ sound.`,
+      trStim,
+    );
+    acts.push({
+      id: `${idPrefix}-transfer`,
+      title: `${title}: transfer kitchen pantry sort`,
+      skillId: exactSkillId,
+      type: "drag_drop",
+      phase: "transfer",
+      difficulty: "stretch",
+      assetRefs: [boardId, "steps-board"],
+      targetPhonemes: ["/s/"],
+      stimulus: trStim,
+      prompt: trPrompt,
+      dragDropItems: [
+        { id: `${idPrefix}-tr-soup`, label: "soup", value: "Start Shelf" },
+        { id: `${idPrefix}-tr-pencil`, label: "pencil", value: "Middle Shelf" },
+        { id: `${idPrefix}-tr-bus`, label: "bus", value: "End Shelf" },
+      ],
+      evidenceClaim: speechClaim,
+      cues: buildVariantCues(trPrompt, spec.bandGroup, "transfer", spec.materials),
+    });
+
+    // Summative #1 (multiple_choice + rubric + explicit phonemic awareness evidenceClaim)
+    const sum1Stim = endDot(classTask);
+    const sum1Prompt = registerPrompt(
+      `${idPrefix}-summative`,
+      `Review these three completed tent sorts for the target /l/ sound ('lantern', 'melon', 'snail'). Which completed sort is accurate?`,
+      sum1Stim,
+    );
+    const sum1Choices = registerChoices(
+      `${idPrefix}-summative`,
+      [
+        "Place 'lantern' in the Start Tent, 'melon' in the Middle Tent, and 'snail' in the End Tent.",
+        "Place 'lantern' in the Start Tent, 'melon' in the End Tent, and 'snail' in the Middle Tent.",
+        "Place 'snail' in the Start Tent, 'lantern' in the Middle Tent, and 'melon' in the End Tent.",
+      ],
+      0,
+      `grade-${g}-summative`,
+    );
+    acts.push({
+      id: `${idPrefix}-summative`,
+      title: `${title}: summative mastery check`,
+      skillId: exactSkillId,
+      type: "multiple_choice",
+      phase: "summative",
+      difficulty: "stretch",
+      assetRefs: [boardId, "rubric-cards"],
+      targetPhonemes: ["/l/"],
+      stimulus: sum1Stim,
+      prompt: sum1Prompt,
+      choices: sum1Choices,
+      evidenceClaim: speechClaim,
+      rubric: {
+        construct: `${title} (Grade 1, auditory phonemic position awareness only)`,
+        notYet: "Places words by visual letter spelling or initial consonant rather than the requested target phoneme position.",
+        developing: "Identifies start or end position accurately with a slow auditory stretch cue, while still sorting middle positions inconsistently.",
+        demonstrated: "Independently sorts start, middle, and end positions for /s/, /z/, and /l/ by ear across familiar and irregular spellings (separate from SLP-evaluated speech production).",
+      },
+      cues: buildVariantCues(sum1Prompt, spec.bandGroup, "summative", spec.materials),
+    });
+
+    if (includeSecondSummative) {
+      const sum2Stim = `Compare how two fresh word sets work when listening by sound instead of spelling: kitchen /s/ words ('soup', 'pencil', 'bus') and mailbox /z/ words ('zipper', 'lizard', 'rose').`;
+      const sum2Prompt = registerPrompt(
+        `${idPrefix}-summative-synthesis`,
+        `Which combined placement accurately tracks both /s/ in 'pencil' and /z/ in 'rose' by spoken sound?`,
+        sum2Stim,
+      );
+      const sum2Choices = registerChoices(
+        `${idPrefix}-summative-synthesis`,
+        [
+          "Put 'pencil' in Middle for /s/ (listening past the letter 'c') and 'rose' in End for /z/ (listening past the letters 's-e').",
+          "Skip 'pencil' and 'rose' because neither word is spelled with the target letter in the matching spot.",
+          "Put 'pencil' in End for /s/ and 'rose' in Start for /z/ based on the closest vowel sound.",
+        ],
+        0,
+        `grade-${g}-synthesis`,
+      );
+      acts.push({
+        id: `${idPrefix}-summative-synthesis`,
+        title: `${title}: summative transfer synthesis`,
+        skillId: exactSkillId,
+        type: "multiple_choice",
+        phase: "summative",
+        difficulty: "stretch",
+        assetRefs: [boardId, "rubric-cards"],
+        targetPhonemes: ["/s/", "/z/"],
+        stimulus: sum2Stim,
+        prompt: sum2Prompt,
+        choices: sum2Choices,
+        evidenceClaim: speechClaim,
+        rubric: {
+          construct: `transfer synthesis for ${title} (Grade 1, auditory phonemic position awareness only)`,
+          notYet: "Relies on letter-name matching rather than listening for spoken /s/ and /z/ positions.",
+          developing: "Tracks one irregular spelling ('pencil' or 'rose') accurately with a reminder to listen rather than look at letters.",
+          demonstrated: "Independently locates both medial /s/ in 'pencil' and final /z/ in 'rose' by spoken sound without visual letter cues.",
+        },
+        cues: buildVariantCues(sum2Prompt, spec.bandGroup, "summative", spec.materials),
+      });
+    }
+
+    return { boardId, exactSkillId, title, grade: g, acts };
+  }
+
+  // ── Standard 7-phase loop builder for all other 71 K12-8 cells ──────────
+
   // 1. Instruction (narration)
+  const instStimulus = `${endDot(warmup)} Goal: ${endDot(outcome)} Key thinking strategy: ${endDot(weThinkAloud)}`;
   const instPrompt = registerPrompt(
     `${idPrefix}-instruction`,
-    `Grade ${g} ${spec.subjectTitle} — ${title}. ${endDot(warmup)} Goal: ${endDot(outcome)} Key thinking strategy: ${endDot(weThinkAloud)}`,
+    `Grade ${g} ${spec.subjectTitle} — ${title}. Review the goal and strategy before trying the worked example.`,
+    instStimulus,
   );
   acts.push({
     id: `${idPrefix}-instruction`,
@@ -558,14 +1029,17 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "instruction",
     difficulty: "intro",
     assetRefs: [boardId, "steps-board"],
+    stimulus: instStimulus,
     prompt: instPrompt,
     cues: buildVariantCues(instPrompt, spec.bandGroup, "instruction", spec.materials),
   });
 
-  // 2. Guided Practice #1 — Worked Example (narration: required distinct worked_example for planner & 9-12 tests)
+  // 2. Guided Practice #1 — Worked Example (narration)
+  const weStim = `Worked example (${weContext}): ${endDot(weStimulus)} Why each step works: ${endDot(weThinkAloud)} Prediction check: ${endDot(weTry)}`;
   const wePrompt = registerPrompt(
     `${idPrefix}-worked-example`,
-    `Worked example (${weContext}): ${endDot(weStimulus)} Notice why each step works: ${endDot(weThinkAloud)} Check your prediction: ${endDot(weTry)}`,
+    `Study the Grade ${g} worked example for ${title} and check your prediction before guided practice.`,
+    weStim,
   );
   acts.push({
     id: `${idPrefix}-worked-example`,
@@ -575,22 +1049,23 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "guided_practice",
     difficulty: "intro",
     assetRefs: [boardId, "steps-board"],
+    stimulus: weStim,
     prompt: wePrompt,
     cues: buildVariantCues(wePrompt, spec.bandGroup, "worked_example", spec.materials),
   });
 
   // 3. Guided Practice #2 — Guided Check (tap, keyed + hint)
+  const gpStim = `Guided scenario (${gpContext}): ${endDot(gpStimulus)} Hint: ${endDot(gpHint)}`;
   const gpPrompt = registerPrompt(
     `${idPrefix}-guided-check`,
-    `Guided try (${gpContext}): ${endDot(gpStimulus)} Hint: ${endDot(gpHint)}`,
+    isPerformanceCell
+      ? `Review the guided ${title} scenario above. Which response best applies the Grade ${g} strategy?`
+      : `Use the hint in the guided ${title} scenario above. Which choice matches the Grade ${g} target?`,
+    gpStim,
   );
   const gpChoices = registerChoices(
     `${idPrefix}-guided-check`,
-    [
-      sanitizeLabel(`Guided step: ${firstClause(gpExpected, 95)}`),
-      sanitizeLabel(`Guided slip: ${firstClause(miscResp, 95)}`),
-      sanitizeLabel(`Incomplete guided attempt: ${firstClause(d0Rat, 95)}`),
-    ],
+    [gpExpected, miscResp, d0Rat],
     0,
     `grade-${g}-guided`,
   );
@@ -602,23 +1077,25 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "guided_practice",
     difficulty: "intro",
     assetRefs: [boardId, "access-supports"],
+    stimulus: gpStim,
     prompt: gpPrompt,
     choices: gpChoices,
+    ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
     cues: buildVariantCues(gpPrompt, spec.bandGroup, "guided_practice", spec.materials),
   });
 
   // 4. Independent Practice #1 — Fresh On-Level Task (multiple_choice, keyed)
+  const indStim = `Task context (${indContext}): ${endDot(indStimulus)}`;
   const indPrompt = registerPrompt(
     `${idPrefix}-independent`,
-    `Independent task (${indContext}): ${endDot(indStimulus)} Which response fully meets the Grade ${g} target?`,
+    isPerformanceCell
+      ? `Analyze the Grade ${g} ${title} task above. Which sample response fully meets the target criteria? (Live writing, speaking, creative, or motor production is evaluated separately.)`
+      : `Solve the Grade ${g} ${title} task above. Which response fully meets the target?`,
+    indStim,
   );
   const indChoices = registerChoices(
     `${idPrefix}-independent`,
-    [
-      sanitizeLabel(d0),
-      sanitizeLabel(firstClause(indSuccess, 108)),
-      sanitizeLabel(d1),
-    ],
+    [d0, indSuccess, d1],
     1,
     `grade-${g}-independent`,
   );
@@ -630,8 +1107,10 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "independent_practice",
     difficulty: "core",
     assetRefs: [boardId],
+    stimulus: indStim,
     prompt: indPrompt,
     choices: indChoices,
+    ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
     cues: buildVariantCues(indPrompt, spec.bandGroup, "independent_practice", spec.materials),
   });
 
@@ -650,25 +1129,25 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     assetRefs: [boardId, "access-supports"],
     prompt: matchPrompt,
     matchPairs: [
-      { id: `${idPrefix}-p1`, label: `Target outcome (${title})`, value: sanitizeLabel(firstClause(outcome, 92)) },
-      { id: `${idPrefix}-p2`, label: `Pitfall to catch (${miscId})`, value: sanitizeLabel(firstClause(miscResp, 92)) },
-      { id: `${idPrefix}-p3`, label: "Construct-preserving support", value: sanitizeLabel(firstClause(preserve0, 92)) },
+      { id: `${idPrefix}-p1`, label: `Target outcome (${title})`, value: toLearnerChoiceText(outcome, 160) },
+      { id: `${idPrefix}-p2`, label: `Pitfall to catch (${miscId})`, value: toLearnerChoiceText(miscResp, 160) },
+      { id: `${idPrefix}-p3`, label: "Construct-preserving support", value: toLearnerChoiceText(preserve0, 160) },
     ],
+    ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
     cues: buildVariantCues(matchPrompt, spec.bandGroup, "independent_practice", spec.materials),
   });
 
   // 6. Formative Check #1 — Misconception Diagnostic (multiple_choice, keyed)
+  const repairMove = extractInstructionalRepairMove(packetMiscUtterance);
+  const fc1Stim = `A Grade ${g} classmate working on ${title} responds this way: "${endDot(packetMiscResp)}"`;
   const fc1Prompt = registerPrompt(
     `${idPrefix}-formative-diagnostic`,
-    `A Grade ${g} classmate working on ${title} responds this way: "${firstClause(packetMiscResp, 130)}" Which next move directly repairs this error?`,
+    `Which next step directly repairs the classmate's error in ${title}?`,
+    fc1Stim,
   );
   const fc1Choices = registerChoices(
     `${idPrefix}-formative-diagnostic`,
-    [
-      sanitizeLabel(`Repeat the same habit: ${firstClause(miscWhy, 88)}`),
-      sanitizeLabel(`Bypass the check: ${firstClause(d1Rat, 88)}`),
-      sanitizeLabel(firstClause(miscFeedback, 112)),
-    ],
+    [d0Rat, d1Rat, repairMove],
     2,
     `grade-${g}-diagnostic`,
   );
@@ -680,23 +1159,25 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "formative_check",
     difficulty: "core",
     assetRefs: [boardId],
+    stimulus: fc1Stim,
     prompt: fc1Prompt,
     choices: fc1Choices,
+    ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
     cues: buildVariantCues(fc1Prompt, spec.bandGroup, "formative_check", spec.materials),
   });
 
   // 7. Formative Check #2 — Delayed-Retrieval Fresh Form (multiple_choice, keyed)
+  const fc2Stim = `Fresh scenario (${drContext}): ${endDot(drStimulus)}`;
   const fc2Prompt = registerPrompt(
     `${idPrefix}-formative-retrieval`,
-    `Fresh revisit (${drContext}): ${endDot(drStimulus)} Which answer demonstrates the skill on this new situation?`,
+    isPerformanceCell
+      ? `Review the fresh ${title} scenario above. Which response shows the right Grade ${g} criteria?`
+      : `Use the fresh ${title} scenario above. Which answer demonstrates the Grade ${g} skill?`,
+    fc2Stim,
   );
   const fc2Choices = registerChoices(
     `${idPrefix}-formative-retrieval`,
-    [
-      sanitizeLabel(firstClause(drExpected, 112)),
-      sanitizeLabel(`Fresh-form slip: ${firstClause(d0, 92)}`),
-      sanitizeLabel(`Unverified shortcut: ${firstClause(changeEv0, 92)}`),
-    ],
+    [drExpected, d0, ambiguousResp],
     0,
     `grade-${g}-retrieval`,
   );
@@ -708,15 +1189,19 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "formative_check",
     difficulty: "core",
     assetRefs: [boardId],
+    stimulus: fc2Stim,
     prompt: fc2Prompt,
     choices: fc2Choices,
+    ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
     cues: buildVariantCues(fc2Prompt, spec.bandGroup, "formative_check", spec.materials),
   });
 
   // 8. Reteach (narration)
+  const reteachStim = `Why "${miscId}" is a common slip in ${title}: ${endDot(miscWhy)} Clearer way to check it: ${endDot(miscFeedback)} Alternative model: ${endDot(altDesc)}`;
   const reteachPrompt = registerPrompt(
     `${idPrefix}-reteach`,
-    `Let's unpack why "${miscId}" is a natural slip in ${title}: ${endDot(miscWhy)} Here is a clearer way to see it: ${endDot(miscFeedback)} Alternative model to try: ${endDot(altDesc)}`,
+    `Review this alternative way to spot and repair "${miscId}" in Grade ${g} ${title}.`,
+    reteachStim,
   );
   acts.push({
     id: `${idPrefix}-reteach`,
@@ -726,22 +1211,23 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "reteach",
     difficulty: "intro",
     assetRefs: [boardId, "access-supports"],
+    stimulus: reteachStim,
     prompt: reteachPrompt,
     cues: buildVariantCues(reteachPrompt, spec.bandGroup, "reteach", spec.materials),
   });
 
   // 9. Transfer (tap, keyed)
+  const trStim = `New setting (${trContext} — what changed: ${endDot(trChanged)}): ${endDot(trStimulus)}`;
   const trPrompt = registerPrompt(
     `${idPrefix}-transfer`,
-    `New setting (${trContext} — what changed: ${trChanged}): ${endDot(trStimulus)}`,
+    isPerformanceCell
+      ? `Review the new ${title} setting above. Which option adapts the strategy accurately to what changed?`
+      : `Apply ${title} to the new setting above. Which response adjusts accurately for what changed?`,
+    trStim,
   );
   const trChoices = registerChoices(
     `${idPrefix}-transfer`,
-    [
-      sanitizeLabel(`Ignores what changed (${firstClause(d1, 84)})`),
-      sanitizeLabel(firstClause(trExpected, 112)),
-      sanitizeLabel(`Carries over earlier error (${firstClause(packetMiscResp, 78)})`),
-    ],
+    [d1, trExpected, packetMiscResp],
     1,
     `grade-${g}-transfer`,
   );
@@ -753,23 +1239,25 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "transfer",
     difficulty: "stretch",
     assetRefs: [boardId, "steps-board"],
+    stimulus: trStim,
     prompt: trPrompt,
     choices: trChoices,
+    ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
     cues: buildVariantCues(trPrompt, spec.bandGroup, "transfer", spec.materials),
   });
 
   // 10. Summative #1 (multiple_choice, keyed + 2-criterion rubric)
+  const sum1Stim = `Summative task (${title}, Grade ${g}): ${endDot(classTask)}`;
   const sum1Prompt = registerPrompt(
     `${idPrefix}-summative`,
-    `Summative performance check (${title}, Grade ${g}): ${endDot(classTask)} Which completed work shows independent mastery?`,
+    isPerformanceCell
+      ? `Compare these three completed work samples for Grade ${g} ${title}. Which sample fulfills every rubric criterion? (Original performance or artifact work is scored separately by rubric/educator.)`
+      : `Compare these three completed responses for Grade ${g} ${title}. Which response demonstrates independent mastery?`,
+    sum1Stim,
   );
   const sum1Choices = registerChoices(
     `${idPrefix}-summative`,
-    [
-      sanitizeLabel(`Misconception draft: ${firstClause(packetMiscResp, 90)}`),
-      sanitizeLabel(`Incomplete draft: ${firstClause(d0, 90)}`),
-      sanitizeLabel(firstClause(indepSuccResp, 112)),
-    ],
+    [packetMiscResp, d0, indepSuccResp],
     2,
     `grade-${g}-summative`,
   );
@@ -781,30 +1269,30 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
     phase: "summative",
     difficulty: "stretch",
     assetRefs: [boardId, "rubric-cards"],
+    stimulus: sum1Stim,
     prompt: sum1Prompt,
     choices: sum1Choices,
+    ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
     rubric: {
       construct: `${title} (Grade ${g})`,
       notYet: `Response reproduces the misconception (${miscId}) or omits the target criterion.`,
-      developing: `Response addresses part of the Grade ${g} target (${firstClause(outcome, 70)}) but needs a cue to verify completeness.`,
-      demonstrated: `Response independently fulfills the full target: ${firstClause(indSuccess, 100)}`,
+      developing: `Response addresses part of the Grade ${g} target (${toLearnerChoiceText(outcome, 120)}) but needs a cue to verify completeness.`,
+      demonstrated: `Response independently fulfills the full target: ${toLearnerChoiceText(indSuccess, 160)}`,
     },
     cues: buildVariantCues(sum1Prompt, spec.bandGroup, "summative", spec.materials),
   });
 
   // 11. Optional Summative #2 for 2-skill packs so summative count >= 3 (PHASE_MINIMUMS.summative = 3)
   if (includeSecondSummative) {
+    const sum2Stim = `Combined verification for Grade ${g} ${title}: compare the new setting (${trContext}) and the fresh revisit (${drContext}). Key shift: ${endDot(trChanged)}`;
     const sum2Prompt = registerPrompt(
       `${idPrefix}-summative-synthesis`,
-      `Extended summative synthesis for Grade ${g} ${title} (combining ${trContext} with ${drContext}): which final verification confirms the skill transferred cleanly without answer modeling?`,
+      `Which completion plan confirms Grade ${g} ${title} transferred accurately across both the new setting and the fresh revisit?`,
+      sum2Stim,
     );
     const sum2Choices = registerChoices(
       `${idPrefix}-summative-synthesis`,
-      [
-        sanitizeLabel(`Verifies transfer and fresh-form criteria: ${firstClause(outcome, 72)}`),
-        sanitizeLabel(`Relies on adult answer modeling (${firstClause(changeEv0, 74)})`),
-        sanitizeLabel(`Stops before adjusting for ${firstClause(trChanged, 74)}`),
-      ],
+      [outcome, miscResp, ambiguousResp],
       0,
       `grade-${g}-synthesis`,
     );
@@ -816,13 +1304,15 @@ function makeSkillLoopActivities(spec, cell, exactSkillId, includeSecondSummativ
       phase: "summative",
       difficulty: "stretch",
       assetRefs: [boardId, "rubric-cards"],
+      stimulus: sum2Stim,
       prompt: sum2Prompt,
       choices: sum2Choices,
+      ...(recognitionClaim ? { evidenceClaim: recognitionClaim } : {}),
       rubric: {
         construct: `transfer synthesis for ${title} (Grade ${g})`,
         notYet: `Unable to distinguish independent transfer from answer-modeled or unadjusted work.`,
-        developing: `Identifies one transfer condition (${firstClause(trChanged, 68)}) with a prompt cue.`,
-        demonstrated: `Independently confirms both the core target and transfer adjustment (${firstClause(trExpected, 84)}).`,
+        developing: `Identifies one transfer condition (${toLearnerChoiceText(trChanged, 120)}) with a prompt cue.`,
+        demonstrated: `Independently confirms both the core target and transfer adjustment (${toLearnerChoiceText(trExpected, 150)}).`,
       },
       cues: buildVariantCues(sum2Prompt, spec.bandGroup, "summative", spec.materials),
     });
@@ -849,9 +1339,9 @@ function renderPackTs(spec, skillLoops) {
     `  ], "Three mastery rubric achievement levels: Not yet, Developing, and Demonstrated."),`,
     `  referenceCardsSvg("access-supports", "Construct-Preserving Supports", [`,
     `    { label: "Read Aloud", fill: "#dde8f3" },`,
-    `    { label: "AAC / Tap", fill: "#e8f2ee" },`,
+    `    { label: "AAC / Switch", fill: "#e8f2ee" },`,
     `    { label: "Checklist", fill: "#f5e6c8" },`,
-    `  ], "Construct-preserving access supports available across every activity: read-aloud audio, AAC/tap response, and step checklist."),`,
+    `  ], "Construct-preserving access supports available across every activity: read-aloud audio, AAC/switch/tap response, and step checklist."),`,
     ...skillLoops.map(
       (l) =>
         `  skillDiagramSvg(${q(l.boardId)}, ${q(`Grade ${l.grade} · ${l.title}`)}, ${q(`Skill: ${l.exactSkillId}`)}, ["Model", "Guide", "Apply", "Verify"], ${q(`Visual workflow diagram for Grade ${l.grade} ${spec.subjectTitle} skill ${l.exactSkillId} (${l.title}): model, guide, apply, and verify.`)}),`,
@@ -870,16 +1360,33 @@ function renderPackTs(spec, skillLoops) {
         `phase: ${q(a.phase)}`,
         `difficulty: ${q(a.difficulty)}`,
         `assetRefs: ${q(a.assetRefs)}`,
-        `prompt: ${q(a.prompt)}`,
       ];
+      if (a.targetPhonemes) {
+        fields.push(`targetPhonemes: ${q(a.targetPhonemes)}`);
+      }
+      if (a.stimulus) {
+        fields.push(`stimulus: ${q(a.stimulus)}`);
+      }
+      fields.push(`prompt: ${q(a.prompt)}`);
       if (a.choices) {
         fields.push(`choices: remChoices(${q(a.choices.labels)}, ${a.choices.correctIdx})`);
+      }
+      if (a.dragDropItems) {
+        const items = a.dragDropItems
+          .map((p) => `{ id: ${q(p.id)}, label: ${q(p.label)}, value: ${q(p.value)}, correct: true }`)
+          .join(", ");
+        fields.push(`choices: [${items}]`);
       }
       if (a.matchPairs) {
         const pairs = a.matchPairs
           .map((p) => `{ id: ${q(p.id)}, label: ${q(p.label)}, value: ${q(p.value)}, correct: true }`)
           .join(", ");
         fields.push(`choices: [${pairs}]`);
+      }
+      if (a.evidenceClaim) {
+        fields.push(
+          `evidenceClaim: { demand: ${q(a.evidenceClaim.demand)}, note: ${q(a.evidenceClaim.note)} }`,
+        );
       }
       if (a.rubric) {
         fields.push(

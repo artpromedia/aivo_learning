@@ -45,30 +45,45 @@ tags:
 - eraseText: 128
 # typing-guard-exempt: authored fixture text changes the seeded objective.
 - inputText: Compare fractions using fraction strips.
-- pressKey: Back
-- repeat:
-    times: 5
+- runFlow:
+    when:
+      platform: Android
     commands:
-      - swipe:
-          start: "50%, 88%"
-          end: "50%, 29%"
-          duration: 500
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          id: "unit-objectives-heading-1"
+          retryTapIfNoChange: false
+- waitForAnimationToEnd:
+    timeout: 3000
+# REACHING THE ENDS OF THE EDITOR (exact-release 43906969965 / 44235859801).
+- scrollUntilVisible:
+    element:
+      id: "review-save"
+    direction: DOWN
+    timeout: 90000
+    centerElement: true
 - tapOn:
     id: "review-save"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 29%"
-          end: "50%, 88%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-back"
+    direction: UP
+    timeout: 90000
+- extendedWaitUntil:
+    notVisible:
+      id: "review-unsaved-banner"
+    timeout: 20000
 - assertNotVisible:
     id: "review-unsaved-banner"
 - scrollUntilVisible:
     element:
       id: "objective-source-row"
     direction: DOWN
-    timeout: 10000
+    timeout: 20000
     centerElement: true
 - tapOn:
     id: "objective-source-row"
@@ -80,7 +95,7 @@ tags:
     element:
       id: "source-excerpt-quote"
     direction: DOWN
-    timeout: 10000
+    timeout: 15000
     centerElement: true
 - assertVisible:
     id: "source-excerpt-quote"
@@ -89,7 +104,7 @@ tags:
     element:
       id: "web-handoff-open"
     direction: DOWN
-    timeout: 10000
+    timeout: 15000
     centerElement: true
 # This origin is intentionally non-resolving so Chrome retains the native URL.
 - tapOn:
@@ -116,20 +131,18 @@ tags:
     timeout: 15000
 - tapOn:
     id: "source-back"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 29%"
-          end: "50%, 88%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-back"
+    direction: UP
+    timeout: 90000
 - assertNotVisible:
     id: "review-unsaved-banner"
 - scrollUntilVisible:
     element:
       id: "objective-text-1-1"
     direction: DOWN
-    timeout: 10000
+    timeout: 20000
     centerElement: true
 - extendedWaitUntil:
     visible:

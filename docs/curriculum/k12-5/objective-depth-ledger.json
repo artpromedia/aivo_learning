@@ -33916,7 +33916,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
+   "contentDigest": "ee7491f85c9d569af5d14386c2e0a810d182c15c0ca36db1265215e89fba7a54",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -33948,22 +33948,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34020,7 +34024,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+   "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34052,22 +34056,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34124,7 +34132,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+   "contentDigest": "bb72eaf73add39240d6f99098fd6e448d9c5f1317d47a030e2a8117395d7a83f",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34156,22 +34164,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34228,12 +34240,13 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+   "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
    },
    "activityTypes": [
+    "drag_drop",
     "match",
     "multiple_choice",
     "narration",
@@ -34260,22 +34273,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34332,7 +34349,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+   "contentDigest": "f3115684e176f19d89a774f08cff8a1ebdbbd7130a09541fbfde91e901120e9c",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34364,22 +34381,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34436,7 +34457,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+   "contentDigest": "dcd114815e87ef690cf9e1bf24eb341992d00471ba56c4802912a85c0e656323",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34468,22 +34489,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34555,7 +34580,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+   "contentDigest": "d10652239b4effd10cdf534e41cacb69508bfb23f9346d87368fa53307fe3b01",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34587,22 +34612,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34659,7 +34688,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
+   "contentDigest": "7aa4f7c495343ee7f1522f75f83e1af15b46406a7106a6404f8dcb5ac0c70357",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34691,22 +34720,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34763,7 +34796,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+   "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34795,22 +34828,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -34882,7 +34919,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+   "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -34914,22 +34951,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35001,7 +35042,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
+   "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35033,22 +35074,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35105,7 +35150,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+   "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35137,22 +35182,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35209,7 +35258,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+   "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35241,22 +35290,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35328,7 +35381,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
+   "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35360,22 +35413,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35432,7 +35489,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+   "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35464,22 +35521,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35551,7 +35612,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+   "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35583,22 +35644,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35670,7 +35735,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+   "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35702,22 +35767,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35789,7 +35858,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+   "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35821,22 +35890,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -35908,7 +35981,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+   "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -35940,22 +36013,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -36012,7 +36089,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+   "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -36044,22 +36121,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -36131,7 +36212,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+   "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -36163,22 +36244,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -36250,7 +36335,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+   "contentDigest": "2dd0f3df1b4f5426f5813720adbdf9bbba888d2bbfbd772e691eb208a075457a",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -36282,22 +36367,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -36384,7 +36473,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+   "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -36416,22 +36505,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -36518,7 +36611,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+   "contentDigest": "1a42e95d9ef8ddc98f85ae27dd3a7182616a6a13db706bb46822e13e2c98a2db",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -36550,22 +36643,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -36652,7 +36749,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+   "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -36684,22 +36781,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -36786,7 +36887,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+   "contentDigest": "1ddba84fcc97b1e9a07d24a8801ae42471adfaed6564867f7a42f619fcb3235f",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -36818,22 +36919,26 @@
      "verbal"
     ],
     "LOW_VERBAL": [
+     "aac_symbol",
      "manipulation",
      "pointing",
      "selection",
-     "single_word"
+     "single_word",
+     "switch_scan"
     ],
     "NON_VERBAL": [
      "aac_symbol",
      "eye_gaze",
      "manipulation",
      "pointing",
-     "selection"
+     "selection",
+     "switch_scan"
     ],
     "PRE_SYMBOLIC": [
      "eye_gaze",
      "gesture",
-     "manipulation"
+     "manipulation",
+     "switch_scan"
     ]
    },
    "scorers": {
@@ -38943,11 +39048,11 @@
    "packages/content-pack/src/seeds/coding-k2-fall-2026.ts": "2021101875baa4276f51a27970e9a5c07928c711dff95190b24ac801f0e12498",
    "packages/content-pack/src/seeds/coding-prek-fall-2026.ts": "6051e493f3c365cfb59d70d2a1ea423be81cb0a8ac96b66d89b2ca7be1889f19",
    "packages/content-pack/src/seeds/coding-prek-protocols-fall-2026.ts": "dcace38b379e0ac6b7d241e93ed1bbc23135ee463119e52681939b53b6c4d2ae",
-   "packages/content-pack/src/seeds/creative-arts-3-5-depth-fall-2026.ts": "5bd8b5a14a3f05ab1c1c9045f86a1677018908f61a21c5bdd970cf221468b9ee",
+   "packages/content-pack/src/seeds/creative-arts-3-5-depth-fall-2026.ts": "6250b14884e5747e0ba7c73cb69b236e570bcd74cfce8455588a6bf48f0abdcc",
    "packages/content-pack/src/seeds/creative-arts-3-5-fall-2026.ts": "13c803044969c6e552e14fe88f381f0dbaa18247ece0454d36da9df72b112af2",
    "packages/content-pack/src/seeds/creative-arts-6-8-fall-2026.ts": "a57bfb3a98ac6e6fcb3b55b32e96dd00fbfbb34d4a6a4261c10f9976975d84d4",
-   "packages/content-pack/src/seeds/creative-arts-6-8-loops-fall-2026.ts": "317d12b347a2b58416199e89a2aa29fb98601c8c6f68bdefc0f12127095e6afa",
-   "packages/content-pack/src/seeds/creative-arts-9-12-depth-fall-2026.ts": "c8a03684f05aa3611116644fe9c6055e205db34d823600221f66b0efd58ad96b",
+   "packages/content-pack/src/seeds/creative-arts-6-8-loops-fall-2026.ts": "325e25fc3e63eee56a6fc743e3d4c95ad2b1c46b667b13ccf89f38c1d2551764",
+   "packages/content-pack/src/seeds/creative-arts-9-12-depth-fall-2026.ts": "7d616965239b765486813ccda82a47dd4bcfb942874fbac4aa101a6d36e7cff9",
    "packages/content-pack/src/seeds/creative-arts-9-12-fall-2026.ts": "7e762971d79eb87914a55b2978571f525fd2ecd58fa719388794df9204a40374",
    "packages/content-pack/src/seeds/creative-arts-k-fall-2026.ts": "1b25fdc3205903ecc6441406908514fe82da78b99fc8f9650fcc8747757f1323",
    "packages/content-pack/src/seeds/creative-arts-k-lessons-fall-2026.ts": "f738b9a055864475aaba8b9a1e5f61c5e1553bd72ad50f8f367d217ad5a73845",
@@ -38960,13 +39065,13 @@
    "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "788819ca161d4e65a69edae9509b3e5c3de04c97e7924f5c78ff9f4830867bd9",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "44ba9fda01c3c1c013917a6b256fb0c7ecdfcaf649e6bd1a33b351daf14779ef",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "f819b521edde2d0a96722605cc631ed4eb9494122efa660da17ef1f0100e63d7",
-   "packages/content-pack/src/seeds/ela-6-8-loops-fall-2026.ts": "5238663efeea80dba75fee80cfcdd889432437a4f7d63d18e94a82a9209ae56a",
+   "packages/content-pack/src/seeds/ela-6-8-loops-fall-2026.ts": "b94098e99f764e48e54b4eb84ace2261392424894eeef541d81d2c1502af3886",
    "packages/content-pack/src/seeds/ela-9-12-fall-2026.ts": "5de4c1848f43231974c36c30141c6206bfad5861ed0bb339852581a5b1cf5902",
    "packages/content-pack/src/seeds/ela-k-fall-2026.ts": "48546ff9c134ef8f9fe2b08686f1e6be913cae941132d41ebdf07e22b39e67ca",
    "packages/content-pack/src/seeds/ela-k-lessons-fall-2026.ts": "66cf790bd16ce00069c45a94671d35f97edfa42ac3e853af27ddaf932ff40bf5",
    "packages/content-pack/src/seeds/ela-prek-fall-2026.ts": "28d5b00758ffae4288fe378d124f74ba4c2e600863e9a6a8336be51581fd0ce5",
    "packages/content-pack/src/seeds/ela-prek-protocols-fall-2026.ts": "115c22468931cc4d6e0dd2182fe125c1871163af837140447a3801e895c60d0e",
-   "packages/content-pack/src/seeds/executive-function-1-2-fall-2026.ts": "c9ce8dfbd784e025d446de9c50e5a791aeb2e42da0f8f13a9d98a0f48bc0e5d5",
+   "packages/content-pack/src/seeds/executive-function-1-2-fall-2026.ts": "fd045f847489071c9c6e78e55bd1c35e62e67aca79ac39891057f5cd84d85690",
    "packages/content-pack/src/seeds/executive-function-3-5-fall-2026.ts": "6a44b472bbfde0d784a23ebcd1ca5f3465f8e9a2299d5fc5104d98e285765fe8",
    "packages/content-pack/src/seeds/executive-function-6-8-fall-2026.ts": "64affd07ecc9255d86c98a66d05980b771eb8f1246f54a5bff9dfae8ac0e61cd",
    "packages/content-pack/src/seeds/executive-function-9-12-fall-2026.ts": "60327911aa29571f8c1a397de70acc3c14a408a81ce678cb279b0ea917edf9ed",
@@ -38974,10 +39079,10 @@
    "packages/content-pack/src/seeds/executive-function-k-lessons-fall-2026.ts": "0d2e5ea64a69738321f4691104e867c943bdc7e2085881abfdfe8b68cdc58284",
    "packages/content-pack/src/seeds/executive-function-prek-fall-2026.ts": "53ef73a13ace7f0c214e7dddc11adad8bd1c392a5939595d05d60017f30e55e2",
    "packages/content-pack/src/seeds/executive-function-prek-protocols-fall-2026.ts": "7b0f77de3f4aa525518fbcc2fa226137e11214bc505334b33ea6c505945b295e",
-   "packages/content-pack/src/seeds/geography-3-5-depth-fall-2026.ts": "0cd3a98b418e254f4a10a3a12d96b09bf7b34e2f54c473ba2e1b3572357b7a1a",
+   "packages/content-pack/src/seeds/geography-3-5-depth-fall-2026.ts": "5490e31aa22a55be91f95645d0120852b7ea386e6f716ecc04c3a0db769805f3",
    "packages/content-pack/src/seeds/geography-3-5-fall-2026.ts": "42bb54ddaa4a07386323d749fd170978fd80844f0521f96408d4495ed73f38a5",
    "packages/content-pack/src/seeds/geography-6-8-fall-2026.ts": "d5536a6339be59424f4bb24120dedaf9ae722209f9f370f464a90b1f3131d39a",
-   "packages/content-pack/src/seeds/geography-6-8-loops-fall-2026.ts": "bb35844adb953aa70c9b555a656242daf1d6946fe6d10ffdad261ebbbd9c2bbb",
+   "packages/content-pack/src/seeds/geography-6-8-loops-fall-2026.ts": "a8ab5027a5b9f0bf66023b8a656b8ecd5b1446725654203081df0638c764454d",
    "packages/content-pack/src/seeds/geography-9-12-fall-2026.ts": "e4d893e0836395fcb71803bbfd38199758f9d1298afbe19617ab9487c05bfecd",
    "packages/content-pack/src/seeds/geography-k-fall-2026.ts": "25d7188ad0cd0220f7f0f489dc25120c7444e285d5c785184b3040fdf9c062cb",
    "packages/content-pack/src/seeds/geography-k-lessons-fall-2026.ts": "b9d743af715f2dff92dcdc7ed5d0d52ad5c48133a60bae0d675aa48de0a9d340",
@@ -38987,11 +39092,11 @@
    "packages/content-pack/src/seeds/history-3-5-fall-2026.ts": "b54e9a71dd40e48d7975ccf5de9b989fd6a5bd108ac580b778dd418aec8078bc",
    "packages/content-pack/src/seeds/index.ts": "ae7ec14eaa9678512b9186721f0153f96dd92a0fe2c43225e6b2f9da015459ed",
    "packages/content-pack/src/seeds/k-shared.ts": "e52d1efa4fbb416075660f96fbd073faa31342f823bd31a66c349ef3a8981d82",
-   "packages/content-pack/src/seeds/life-skills-1-2-fall-2026.ts": "b64b544a89784b27717707c4dbdb945549c3a5ae8cba4664ff431d58d6a7177a",
+   "packages/content-pack/src/seeds/life-skills-1-2-fall-2026.ts": "ed68287b413d64cd8ac1c572ccc397a3cbf55b9e627c7dd04261e4b5da220032",
    "packages/content-pack/src/seeds/life-skills-3-5-fall-2026.ts": "6b079091747288c3e012f5e2e6561798dec15e35f4b3026093b70af2ec17161e",
-   "packages/content-pack/src/seeds/life-skills-6-8-loops-fall-2026.ts": "947d22d136188f836a214a212a7a616a1135131dc91aa4a5e23eda6f6d9f5e5d",
+   "packages/content-pack/src/seeds/life-skills-6-8-loops-fall-2026.ts": "a4aec2fcc1f3d7d9596525156d0999512d9655e38dc242491c704d23f979cd1a",
    "packages/content-pack/src/seeds/life-skills-6-plus-fall-2026.ts": "cb48384923cf4ba771af57f31c4247563acec2f50607674094beb2954db12960",
-   "packages/content-pack/src/seeds/life-skills-9-12-depth-fall-2026.ts": "9c4b64b9a847090a03eeabf696c709034b0ed5a2dcd13a9b929f96875749cf0f",
+   "packages/content-pack/src/seeds/life-skills-9-12-depth-fall-2026.ts": "121e7c18abdbb3c8a78238061bfb76d9511e9ebad0311c83db694328c258a69d",
    "packages/content-pack/src/seeds/life-skills-9-12-fall-2026.ts": "93cf4adcb715bed4191c7915fcec6fc3097bf7ed0757c6760e47568568320d6f",
    "packages/content-pack/src/seeds/life-skills-k-fall-2026.ts": "76338600c8e0f7afcc4a720d57b69e71817dbeb3d3bc3f57598fa41f0931b4d9",
    "packages/content-pack/src/seeds/life-skills-k-lessons-fall-2026.ts": "39cc7ae9e35fb1cbdd92084e79221739b06052800c4a796c72797b95368654a8",
@@ -39010,18 +39115,18 @@
    "packages/content-pack/src/seeds/math-prek-protocols-fall-2026.ts": "dc3616530e1d7a0338faacdfeef2bd57a1534d17f1ececd60b567a265a0d7be5",
    "packages/content-pack/src/seeds/music-3-5-fall-2026.ts": "f4c4ad4b3f0cf4b244ed235e1fa63b6f415021bdb4c1520193fa30858a85d7bf",
    "packages/content-pack/src/seeds/music-6-8-fall-2026.ts": "f03b4249dcbd8f209eb110151f4c4cb2e57a7f17dfcd21b403e0dd3ed34e0d98",
-   "packages/content-pack/src/seeds/music-6-8-loops-fall-2026.ts": "d3c65ce81d7e48136156be46edfb5e83c6bcc74ea939140bdfda159908b9cef5",
+   "packages/content-pack/src/seeds/music-6-8-loops-fall-2026.ts": "7f6645cd1eb595202e76adb5333462df2a0fb2c6c361dc780d4b6dffc25069b4",
    "packages/content-pack/src/seeds/music-9-12-fall-2026.ts": "8fe9f0ba539f272d7d07d4504b1f7bfca15cde8c9d837047fb692f2ab58c6734",
    "packages/content-pack/src/seeds/music-k-fall-2026.ts": "271714d367b44e04a372dea809e7add0cdc96d347ef722260f3e2460e1040be1",
    "packages/content-pack/src/seeds/music-k-lessons-fall-2026.ts": "5cfaf234855d81bebee10e6f879b9d8425fab23583b9e022ed1ead729276a381",
    "packages/content-pack/src/seeds/music-k2-fall-2026.ts": "a61386672970fc2717f3f716baea15402b4ac8c27da9a5cdbe12fae4c372220b",
    "packages/content-pack/src/seeds/music-prek-fall-2026.ts": "3eb9f109a3211dc5ceea62dd5c1c4f0960264d1c597770a8985b4cbfdb6caa4f",
    "packages/content-pack/src/seeds/music-prek-protocols-fall-2026.ts": "db2f5bb67471b32fe2c32e9a10dd14ea118d78bdac4cc97626e88c4e6057caa7",
-   "packages/content-pack/src/seeds/pe-health-1-2-fall-2026.ts": "963f8a48c132edd37ea0364d9e71fed388c7fdfa6b0d24d58823c2f0026d70e8",
-   "packages/content-pack/src/seeds/pe-health-3-5-depth-fall-2026.ts": "72b13fd39c3b822fc853d6137d78e1c17ef4daecc9ed5417a803e1b0bfc0f5a3",
+   "packages/content-pack/src/seeds/pe-health-1-2-fall-2026.ts": "9a527cbac6cbbe76de0d238387d47cb0fe7a992c1ef036544b24859e06a843b8",
+   "packages/content-pack/src/seeds/pe-health-3-5-depth-fall-2026.ts": "10496dbb1a0455fdb842debb4a5c6306da949cfa6f778beeeeebe669a95ba155",
    "packages/content-pack/src/seeds/pe-health-3-5-fall-2026.ts": "d650f697ddd5f7708d1e36efae7f5bcec83179f9e109923f0d1889e9d372f479",
    "packages/content-pack/src/seeds/pe-health-6-8-fall-2026.ts": "558cfed17d568d8b9e32e20d067d7c35e5e84d60960618bd3b34808b959f4021",
-   "packages/content-pack/src/seeds/pe-health-6-8-loops-fall-2026.ts": "ef483d683b0a4b49f5761f8b25c39a033fd7a5e273d80b035ceddf4de0319c72",
+   "packages/content-pack/src/seeds/pe-health-6-8-loops-fall-2026.ts": "a45dfa034c2220076a1d5f3af526cc3bc863653faf0af598f3da62ed98a9f5ef",
    "packages/content-pack/src/seeds/pe-health-9-12-fall-2026.ts": "37206340a58d3e3e1a33b7f69b0c7e1b401945b6a6604746bb96f41266249d3d",
    "packages/content-pack/src/seeds/pe-health-k-fall-2026.ts": "6825666105bf551137338cd4f4ca41cf91d1389cb2c54e2099e356a22f95a2c5",
    "packages/content-pack/src/seeds/pe-health-k-lessons-fall-2026.ts": "34adecaf5af5298678060291bd27094407c4890c3109de157770a56c4b716e1f",
@@ -39029,21 +39134,21 @@
    "packages/content-pack/src/seeds/pe-health-prek-fall-2026.ts": "9bdc2b21e5e932c4db99bd18c546b2ef5d2780264d3ce51ea4d93ba833e73fe4",
    "packages/content-pack/src/seeds/pe-health-prek-protocols-fall-2026.ts": "0e3e7a2644300f69f4da2ee3d93c3c9f3c3199e8d3196fef55e553996f296434",
    "packages/content-pack/src/seeds/prek-shared.ts": "569a3b55e2fabee7340f1b8bf3151b5eaee352174233d5ae03239ff044d6708f",
-   "packages/content-pack/src/seeds/remediation-shared.ts": "ae3e1db27b6de7d5321bc2b8a687d23e6bc71b73c199aad0338eaea85e6887d1",
+   "packages/content-pack/src/seeds/remediation-shared.ts": "d8fa31e65dda9f30a559ae200cb398b050459bf5ea5475bcbe55cea2c049b68c",
    "packages/content-pack/src/seeds/science-3-5-fall-2026.ts": "ff0d98630eaf38cd8287c67b83f33d1600b37897d3bd7d7dbd06d0b1426723ca",
    "packages/content-pack/src/seeds/science-6-8-fall-2026.ts": "adee0f59e43ded80c504ac2689aa0777af132a1940b03c2441538ba5d33bae33",
-   "packages/content-pack/src/seeds/science-6-8-loops-fall-2026.ts": "dc031b96e9a253c22d10ee5584e3a0b093580bc2fdc0dbc85e90ec1567174311",
+   "packages/content-pack/src/seeds/science-6-8-loops-fall-2026.ts": "eb7b6d3e43e667292d9df28328c5f8f5d39642ee343086f43c967a73fb126ec0",
    "packages/content-pack/src/seeds/science-9-12-fall-2026.ts": "488b782eca4e1e07435941c139e80147b3ca94fe9568861d6e93790224fe2fce",
    "packages/content-pack/src/seeds/science-k-fall-2026.ts": "0c5f2ddc7c98983d4ea49e0c84b6ab6624581f645d49d9c29ba0cc4916915f27",
    "packages/content-pack/src/seeds/science-k-lessons-fall-2026.ts": "2116dd64f58f94547fbfc9973c952d184e615d3194f15aa530ef536b9878bd33",
    "packages/content-pack/src/seeds/science-k2-fall-2026.ts": "b4324b70f9ac5136f90b99da255c7473459752fb280d4017453e4c6216162b8e",
    "packages/content-pack/src/seeds/science-prek-fall-2026.ts": "917bc84b9c7777523509090e7fc5921599a01990aaa9ee41754e37f437e60739",
    "packages/content-pack/src/seeds/science-prek-protocols-fall-2026.ts": "4e7f19509a031947869a7748341b3c23a1fc8c11673743a49f5b5d34a7f03c3c",
-   "packages/content-pack/src/seeds/sel-3-5-depth-fall-2026.ts": "04dfdf7b5aef0074205c2f86bb1fde3ecf34f709840dfa3c07f8333d9fecb343",
+   "packages/content-pack/src/seeds/sel-3-5-depth-fall-2026.ts": "ccaa657bfcca40b1bc4760eeeb499e15ed36da1264c28b9e7d20897204be541b",
    "packages/content-pack/src/seeds/sel-3-5-fall-2026.ts": "54ba6adfd96cd4aa2efe709a330534522c2b3ab3ceee103a7040a4d1f85a390d",
    "packages/content-pack/src/seeds/sel-6-8-fall-2026.ts": "5d8306905d80488645a1a5fb15a1518469877f8085ecd51d0655d0f44ab18c5f",
-   "packages/content-pack/src/seeds/sel-6-8-loops-fall-2026.ts": "e8c11cc55297ce6adc89065aaf536819f97869ffd0fff9a3e3ef0609564644e7",
-   "packages/content-pack/src/seeds/sel-9-12-depth-fall-2026.ts": "b3f3dcf50ca8ca494befbae9f172f925daeff44bd7df62cf1e1f66f45fa29d95",
+   "packages/content-pack/src/seeds/sel-6-8-loops-fall-2026.ts": "140dc75d9ffae7d1a2d6bda7986e29876ede28a320ea05a71732cb366f14dae3",
+   "packages/content-pack/src/seeds/sel-9-12-depth-fall-2026.ts": "6c49c21decda56859d21f6e5cd63a3674ff17da786184064bedd80096befde18",
    "packages/content-pack/src/seeds/sel-9-12-fall-2026.ts": "60dd2cea3c3a47f9873dc64b2abc9f93bfc8fd70c3649e67a00ed88479e79d61",
    "packages/content-pack/src/seeds/sel-k-fall-2026.ts": "750fdfc5d73633d5825078fa177cdc799fb843d96c6ba9d8666c27c81abbb7c3",
    "packages/content-pack/src/seeds/sel-k-lessons-fall-2026.ts": "73dceb0fd9a1cf8c31045459b751778cb42b3dbc8d72307b66aa9f764205bec0",
@@ -39053,18 +39158,18 @@
    "packages/content-pack/src/seeds/social-studies-1-fall-2026.ts": "47284105ced0bf6ca87aa1f9100d4157227315cfa5b0caf50aa1aeafb3dc2eb0",
    "packages/content-pack/src/seeds/social-studies-2-fall-2026.ts": "74919ba9c8dfce83e27f44a48b835c0f967ebf4a27682a7be2c517cff0cd9f11",
    "packages/content-pack/src/seeds/social-studies-6-8-fall-2026.ts": "e2ed86f6e7a2f104c66c1e0e21cf0893b024b35d77b4a9151e94673f07d7ca7b",
-   "packages/content-pack/src/seeds/social-studies-6-8-loops-fall-2026.ts": "313f7105bc97b3e09ac865e28a65842647d9aeebaec362504660027f85e191f0",
+   "packages/content-pack/src/seeds/social-studies-6-8-loops-fall-2026.ts": "bf811b7e35d4090e1199f1125892ff83e6308ea2d90ecf24d38158e8c7ab0c67",
    "packages/content-pack/src/seeds/social-studies-9-12-fall-2026.ts": "d96cddf75a5270fde285d45dd2b175c0b17c6372650a4dc730ba7ff6d4b6c47d",
    "packages/content-pack/src/seeds/social-studies-k-fall-2026.ts": "d857ac9fc3787888f6ecf5346de2ec646a130aec5ec5ba1d2d0c73cb9122ddb1",
    "packages/content-pack/src/seeds/social-studies-k-lessons-fall-2026.ts": "be4ab358168a620d4e368ae81a676d4f4f589ffca9f6ca8a3854ed780924ee0d",
    "packages/content-pack/src/seeds/social-studies-prek-fall-2026.ts": "3de9be0d9ab8f1dc6a3b5cf5337f7f9bce63e1b6c8b0bf8b0031982b8ee1aa11",
    "packages/content-pack/src/seeds/social-studies-prek-protocols-fall-2026.ts": "87eb7105b6eb7ce14266593756da37ebff307fcb4e032cf06f72814a971633d4",
-   "packages/content-pack/src/seeds/speech-1-2-fall-2026.ts": "0525af78c116fcda3e429bdabf699277bbf7b1d2b788c3ca0a1408b0b13ead4e",
-   "packages/content-pack/src/seeds/speech-3-5-depth-fall-2026.ts": "cf918fe1ece67fe477ad4ffa0d0a2c76f7cbe44d798f2389a1dd5d7fc10bb88f",
+   "packages/content-pack/src/seeds/speech-1-2-fall-2026.ts": "fc70aaca39e171efcbc3d33f080f4e3156f61535ce7d3f19ba10124721f71e16",
+   "packages/content-pack/src/seeds/speech-3-5-depth-fall-2026.ts": "38dbcc6bffb8d7714815655fde4b41fc0e654684b928b4ee9ea1355b04dad24c",
    "packages/content-pack/src/seeds/speech-3-fall-2026.ts": "603fd00a8ee89bdf27af014085510c6e2b03cbc9bb93723412fff074b8df4171",
-   "packages/content-pack/src/seeds/speech-6-8-depth-fall-2026.ts": "beb9aec8629b1178bc7d71228b4500088c17ba85073f3cb1b95887775190184a",
+   "packages/content-pack/src/seeds/speech-6-8-depth-fall-2026.ts": "488be51d2af6410f9356438b27936c51571a3d06562845a02dc0a1477dbdf4a9",
    "packages/content-pack/src/seeds/speech-6-fall-2026.ts": "c59c2eee17bdea535bf1482f5fcb1191c29c86e682d60697fec4ec20ed42c3f8",
-   "packages/content-pack/src/seeds/speech-9-12-depth-fall-2026.ts": "6434082eb0cfdf16916da91ed31276a81d3af4051df6f270d11c922c0cee36d8",
+   "packages/content-pack/src/seeds/speech-9-12-depth-fall-2026.ts": "0b9a59354c4c82b3fc7a447a0b760540db7027fcfbdb55b853e85c1fabe3d9d2",
    "packages/content-pack/src/seeds/speech-9-fall-2026.ts": "fa4c715d1509570779a697d0b1e5b22c0ca3337729647a4711b3ab8d9aeba9ed",
    "packages/content-pack/src/seeds/speech-early-fall-2026.ts": "705a19c7b8f15f97848950934662154537faae50bf860ffb226f3a02e30a64a0",
    "packages/content-pack/src/seeds/speech-k-fall-2026.ts": "c02bc5439e946fd2de725be8913cffd54ef9076315fc8527d8be5cd406817afb",
@@ -39082,8 +39187,8 @@
    "packages/content-pack/src/seeds/superseded/math-1-fall-2026.v2.0.0.ts": "1c6f02aeac59dca3a68d8185ca5b9a849c4b18a6caf7705cd9310c02ea53f548",
    "packages/content-pack/src/seeds/superseded/math-2-fall-2026.v2.0.0.ts": "4c50ef1843d1300bf2fad46c0a8e3ebc083bcef4dcbc016a68ae1063797977e5",
    "packages/content-pack/src/seeds/world-languages-3-5-fall-2026.ts": "42f774a2f92c597880be146dfbba6d94e72878a5fa82f662fcb57191de7cd448",
-   "packages/content-pack/src/seeds/world-languages-6-8-fall-2026.ts": "91ffaf76a77ea6d9d9cf791fbd2127c0e26415de6db58223c9eb1beee8ca3fec",
-   "packages/content-pack/src/seeds/world-languages-9-12-depth-fall-2026.ts": "b52ebb6a3f365b4a2f44ae1d220155b536664f59b4b7a3f6eabce2827fccdc60",
+   "packages/content-pack/src/seeds/world-languages-6-8-fall-2026.ts": "4152760265fca9d1776a34ad3d37e4d70e7cbe91b5c0f4407b8da93c8599da87",
+   "packages/content-pack/src/seeds/world-languages-9-12-depth-fall-2026.ts": "ab406655ba12af1b025e4bd774c9d70bb6e357f92e4aa9b605dc1c5239b7ae9a",
    "packages/content-pack/src/seeds/world-languages-9-12-fall-2026.ts": "0a220b768373925d5f0a08cbdb31e83d182313f14bbe7ebf4e29e14ef716885f",
    "packages/content-pack/src/seeds/world-languages-k-fall-2026.ts": "0ce198ede84d4ae332b69d5a8793f7618fe5c62939695e5a3ffb3e95d99433d8",
    "packages/content-pack/src/seeds/world-languages-k-lessons-fall-2026.ts": "a548f63fa2c0691fa49869db1ef9d2beefff6743cb349e30dba91cf212c4a220",
@@ -39094,7 +39199,7 @@
    "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "597cbd70057388fe26871a650e3390ffc46a3ebf05db9b3462c8c2fbaa51d98f",
    "packages/content-pack/src/seeds/writing-3-5-fall-2026.ts": "86b356455fb1005ffec3dcd97f59eaf09dbcef32b889f336f1d368434bd3ef8e",
    "packages/content-pack/src/seeds/writing-6-8-fall-2026.ts": "242a50dc5b76a77019f08a4626352df00bb0436bcf610f78f21a534197ed1df8",
-   "packages/content-pack/src/seeds/writing-6-8-loops-fall-2026.ts": "248ce3ab4b5ca56727b1aedcd82cf6a4e31195beef5e0f98794be46fb5675da6",
+   "packages/content-pack/src/seeds/writing-6-8-loops-fall-2026.ts": "ad71af6fb79c8a0ac07e3b231b0203acc68eb007d227059ab9f0bf36b8360016",
    "packages/content-pack/src/seeds/writing-9-12-fall-2026.ts": "f40fe856903dd21e429cda715b6bd903e4d7ffee45fd5365a6b6a5f467347d94",
    "packages/content-pack/src/seeds/writing-k-fall-2026.ts": "0cad87a88d51756da6a84b7d19de529a6b1d8121e932b42e7a3c243d0cb902d1",
    "packages/content-pack/src/seeds/writing-k-lessons-fall-2026.ts": "7ab50e0235157cc352b8db81ae26d66c1edc07ff4be8baa59936560f6e0f1917",

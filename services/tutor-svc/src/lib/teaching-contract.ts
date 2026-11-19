@@ -27,8 +27,8 @@
  *     new turn. A settled turn is replayed by the orchestrator before this
  *     is ever consulted, so its receipt never changes.
  */
-import { eq } from "drizzle-orm";
-import { learners, lookupGoverningProfile, type GoverningProfileLookup } from "@aivo/db";
+import { and, eq } from "drizzle-orm";
+import { iepGoals, learners, lookupGoverningProfile, type GoverningProfileLookup } from "@aivo/db";
 import {
   TUTOR_SUBJECTS,
   canonicalizeSubject,
@@ -38,6 +38,7 @@ import {
   sha256Hex,
   stableStringify,
   teachingContractChanges,
+  type AccessPlanResponseMode,
   type PriorResponseClass,
   type SubjectId,
   type TeachingContract,
@@ -46,6 +47,18 @@ import {
 import { buildTeachingContract, type TeachingContractObjectiveInput } from "@aivo/pedagogy";
 import type { BrainContextFetch } from "./brain.js";
 import { resolveGovernedInstructionalContext } from "./instructional-context.js";
+
+/** Verified approved IEP goal binding attached to an individualized session. */
+export interface SessionIepGoalBinding {
+  goalId: string;
+  iepProfileId: string | null;
+  domain: string | null;
+  baseline: string | null;
+  targetCriteria: string | null;
+  planRevisionId: string;
+  profileVersion: number;
+  permittedSupports: string[];
+}
 
 /** What an agent session holds about its teaching scope (in `agent_state`). */
 export interface SessionTeaching {
@@ -63,17 +76,23 @@ export interface SessionTeaching {
   requiredAccommodations: string[];
   /** The subject the session asked for (any spelling), for re-resolution. */
   subjectRequested: string;
+  /** Surface capabilities recorded when this contract was built, when declared. */
+  offeredResponseModes?: AccessPlanResponseMode[] | null;
+  /** Verified IEP goal binding when the contract targets `approved_individualized`. */
+  iepGoalBinding?: SessionIepGoalBinding | null;
 }
 
 export type SessionTeachingRefusalCode =
   | "profile_authority_withdrawn"
   | "profile_temporarily_unavailable"
-  | "required_support_unavailable";
+  | "required_support_unavailable"
+  | "individualized_authority_required"
+  | "iep_goal_not_found_or_inactive";
 
 export interface SessionTeachingRefusal {
   status: "refused";
   code: SessionTeachingRefusalCode;
-  httpStatus: 409 | 503;
+  httpStatus: 404 | 409 | 503;
   retryable: boolean;
   /** Closed reason (`consent_withdrawn`, `consent_expired`, …) when known. */
   reason?: string;
@@ -92,6 +111,52 @@ export type SessionTeachingResolution =
    * such on the receipt — and the required floor still applies.
    */
   | { status: "unavailable"; reason: string; requiredAccommodations: string[] };
+
+/** Canonical + client-alias normalizer for `offeredResponseModes` / clientCapabilities. */
+const OFFERED_MODE_ALIASES: Readonly<Record<string, AccessPlanResponseMode>> = {
+  touch: "touch",
+  tap: "touch",
+  selection: "touch",
+  pointing: "touch",
+  typing: "typing",
+  keyboard: "typing",
+  text: "typing",
+  type: "typing",
+  speech: "speech",
+  verbal: "speech",
+  voice: "speech",
+  aac: "aac",
+  aac_symbol: "aac",
+  switch: "switch",
+  switch_scan: "switch",
+  switch_access: "switch",
+  eye_gaze: "eye_gaze",
+  partner_assisted: "partner_assisted",
+};
+
+export function normalizeOfferedResponseModes(raw: unknown): AccessPlanResponseMode[] | null {
+  if (raw === undefined || raw === null) return null;
+  if (!Array.isArray(raw)) return null;
+  const out = new Set<AccessPlanResponseMode>();
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const key = item.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    const mapped = OFFERED_MODE_ALIASES[key];
+    if (mapped) out.add(mapped);
+  }
+  return [...out].sort();
+}
+
+function sameModes(
+  a: readonly AccessPlanResponseMode[] | null | undefined,
+  b: readonly AccessPlanResponseMode[] | null | undefined,
+): boolean {
+  if (a == null && b == null) return true;
+  if (a == null || b == null) return false;
+  const sa = [...new Set(a)].sort();
+  const sb = [...new Set(b)].sort();
+  return sa.length === sb.length && sa.every((v, i) => v === sb[i]);
+}
 
 /** The learner-facing refusal body, matching `governedRefusal`. */
 export function sessionTeachingRefusalBody(refusal: SessionTeachingRefusal): {
@@ -165,6 +230,17 @@ function refusalFor(lookup: Extract<GoverningProfileLookup, { status: "authority
   return { status: "refused", code: "profile_temporarily_unavailable", httpStatus: 503, retryable: true };
 }
 
+export interface ApprovedIepGoalRecord {
+  id: string;
+  learnerId: string;
+  iepProfileId: string | null;
+  goalText: string;
+  domain: string | null;
+  baseline: string | null;
+  targetCriteria: string | null;
+  status: string | null;
+}
+
 export interface ResolveSessionTeachingArgs {
   tenantId: string;
   learnerId: string;
@@ -173,6 +249,21 @@ export interface ResolveSessionTeachingArgs {
   subjectRequested: string;
   /** The bound objective, once a plan exists. Its subject wins. */
   objective?: (TeachingContractObjectiveInput & { subjectId?: string | null }) | null;
+  /**
+   * Optional active IEP goal ID to bind as `kind: "approved_individualized"`.
+   * Refused fail-closed unless `lookup.status === "approved"` and the goal
+   * exists, belongs to `learnerId`, and has `status === "active"`.
+   */
+  iepGoalId?: string | null;
+  /** Optional injectable IEP goal loader for unit tests. */
+  loadIepGoal?: (args: { learnerId: string; iepGoalId: string }) => Promise<ApprovedIepGoalRecord | null>;
+  /**
+   * Response modes offered by the learner's current client surface.
+   * Intersected with the learner's verified modes; if an approved required
+   * support (e.g. AAC or switch) has no deliverable mode left, the contract
+   * refuses with 409 `required_support_unavailable`.
+   */
+  offeredResponseModes?: readonly AccessPlanResponseMode[] | null;
   /** Lesson language named on the session or turn, when not the default. */
   responseLanguage?: string | null;
   /** The shared lookup, when the route already performed it. */
@@ -183,6 +274,102 @@ export interface ResolveSessionTeachingArgs {
   /** The contract the session currently holds, to report what changed. */
   held?: SessionTeaching | null;
   now?: Date;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Resolve an explicitly requested IEP goal into an `approved_individualized`
+ * objective input + binding record. Refuses fail-closed if the learner does
+ * not hold an approved governing profile or if the goal is missing/inactive.
+ */
+export async function resolveApprovedIepGoalObjective(
+  db: any,
+  args: {
+    learnerId: string;
+    iepGoalId: string;
+    lookup: Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>;
+    loadIepGoal?: ResolveSessionTeachingArgs["loadIepGoal"];
+  },
+): Promise<
+  | {
+      status: "ok";
+      objective: TeachingContractObjectiveInput & { subjectId?: string | null };
+      binding: SessionIepGoalBinding;
+    }
+  | SessionTeachingRefusal
+> {
+  if (args.lookup.status !== "approved") {
+    return {
+      status: "refused",
+      code: "individualized_authority_required",
+      httpStatus: 409,
+      retryable: false,
+      reason: "approved_governing_profile_required_for_iep_goal",
+    };
+  }
+  const goalId = args.iepGoalId.trim();
+  if (!goalId) {
+    return {
+      status: "refused",
+      code: "iep_goal_not_found_or_inactive",
+      httpStatus: 404,
+      retryable: false,
+      reason: "empty_iep_goal_id",
+    };
+  }
+  let goal: ApprovedIepGoalRecord | null = null;
+  if (args.loadIepGoal) {
+    goal = await args.loadIepGoal({ learnerId: args.learnerId, iepGoalId: goalId });
+  } else if (UUID_RE.test(goalId)) {
+    const rows = (await db
+      .select({
+        id: iepGoals.id,
+        learnerId: iepGoals.learnerId,
+        iepProfileId: iepGoals.iepProfileId,
+        goalText: iepGoals.goalText,
+        domain: iepGoals.domain,
+        baseline: iepGoals.baseline,
+        targetCriteria: iepGoals.targetCriteria,
+        status: iepGoals.status,
+      })
+      .from(iepGoals)
+      .where(and(eq(iepGoals.id, goalId), eq(iepGoals.learnerId, args.learnerId)))
+      .limit(1)) as ApprovedIepGoalRecord[];
+    goal = rows?.[0] ?? null;
+  }
+  if (!goal || goal.learnerId !== args.learnerId || String(goal.status ?? "").toLowerCase() !== "active") {
+    return {
+      status: "refused",
+      code: "iep_goal_not_found_or_inactive",
+      httpStatus: 404,
+      retryable: false,
+      reason: "iep_goal_missing_or_not_active",
+    };
+  }
+  const domainSubject = goal.domain ? canonicalizeSubject(goal.domain) : null;
+  return {
+    status: "ok",
+    objective: {
+      kind: "approved_individualized",
+      targetObjectiveId: `iep-goal:${goal.id}`,
+      standardCode: null,
+      framework: "IDEA_IEP",
+      jurisdiction: null,
+      individualizedAuthority: "iep",
+      subjectId: domainSubject,
+    },
+    binding: {
+      goalId: String(goal.id),
+      iepProfileId: goal.iepProfileId ? String(goal.iepProfileId) : null,
+      domain: goal.domain ?? null,
+      baseline: goal.baseline ?? null,
+      targetCriteria: goal.targetCriteria ?? null,
+      planRevisionId: String(args.lookup.revision.id),
+      profileVersion: Number(args.lookup.revision.profileVersion),
+      permittedSupports: [...args.lookup.requiredAccommodations],
+    },
+  };
 }
 
 /**
@@ -215,10 +402,33 @@ async function buildFromAuthority(
   required: string[],
   now: Date,
 ): Promise<SessionTeachingResolution> {
+  let effectiveObjective = args.objective ?? null;
+  let iepGoalBinding: SessionIepGoalBinding | null = args.held?.iepGoalBinding ?? null;
+
+  if (args.iepGoalId) {
+    const resolvedIep = await resolveApprovedIepGoalObjective(db, {
+      learnerId: args.learnerId,
+      iepGoalId: args.iepGoalId,
+      lookup,
+      loadIepGoal: args.loadIepGoal,
+    });
+    if (resolvedIep.status === "refused") return resolvedIep;
+    effectiveObjective = resolvedIep.objective;
+    iepGoalBinding = resolvedIep.binding;
+  } else if (effectiveObjective?.kind === "approved_individualized" && lookup.status !== "approved") {
+    return {
+      status: "refused",
+      code: "individualized_authority_required",
+      httpStatus: 409,
+      retryable: false,
+      reason: "approved_governing_profile_required_for_individualized_objective",
+    };
+  }
+
   // The objective's subject decides which per-subject context is resolved:
   // a Sage session bound to a writing objective is taught from the writing
   // placement, not the reading one.
-  const session = resolveSessionSubject(args.tutorKey, args.objective?.subjectId ?? args.subjectRequested);
+  const session = resolveSessionSubject(args.tutorKey, effectiveObjective?.subjectId ?? args.subjectRequested);
   const governed = await resolveGovernedInstructionalContext(db, {
     tenantId: args.tenantId,
     learnerId: args.learnerId,
@@ -248,12 +458,17 @@ async function buildFromAuthority(
     }
   }
 
-  const objectiveSubject = args.objective?.subjectId ?? null;
+  const objectiveSubject = effectiveObjective?.subjectId ?? null;
   let objective: TeachingContractObjectiveInput | null = null;
-  if (args.objective) {
-    const { subjectId: _subject, ...rest } = args.objective;
+  if (effectiveObjective) {
+    const { subjectId: _subject, ...rest } = effectiveObjective;
     objective = rest;
   }
+  const offeredResponseModes =
+    args.offeredResponseModes !== undefined
+      ? (args.offeredResponseModes ? [...args.offeredResponseModes] : null)
+      : (args.held?.offeredResponseModes ?? null);
+
   const built = buildTeachingContract({
     resolvedAt: now.toISOString(),
     context: governed.context,
@@ -278,6 +493,7 @@ async function buildFromAuthority(
           }
         : { status: "none_on_file" },
     objective,
+    offeredResponseModes,
     language: args.responseLanguage ? { requestedResponse: args.responseLanguage, actualResponse: args.responseLanguage } : null,
   });
 
@@ -292,6 +508,10 @@ async function buildFromAuthority(
     authorityKey: teachingAuthorityKey(lookup),
     requiredAccommodations: required,
     subjectRequested: args.subjectRequested || session.requested,
+    ...(offeredResponseModes !== null ? { offeredResponseModes } : {}),
+    ...(iepGoalBinding && built.contract.objective.kind === "approved_individualized"
+      ? { iepGoalBinding }
+      : {}),
   };
   return {
     status: "resolved",
@@ -306,7 +526,8 @@ async function buildFromAuthority(
  *
  * The governed lookup runs every time (two indexed reads). The full
  * re-resolution — which fetches the brain — runs only when the authority
- * changed or the held contract is past its freshness window.
+ * changed, the client's offered response modes changed, or the held contract
+ * is past its freshness window.
  */
 export async function refreshSessionTeaching(
   db: any,
@@ -316,7 +537,15 @@ export async function refreshSessionTeaching(
   const lookup = await lookupGoverningProfile(db, { tenantId: args.tenantId, learnerId: args.learnerId });
   if (lookup.status === "authority_withdrawn" || lookup.status === "temporarily_unavailable") return refusalFor(lookup);
   const held = args.held;
-  if (held && held.authorityKey === teachingAuthorityKey(lookup) && isTeachingContractFresh(held.contract, now)) {
+  const surfaceChanged =
+    args.offeredResponseModes !== undefined &&
+    !sameModes(args.offeredResponseModes, held?.offeredResponseModes ?? null);
+  if (
+    held &&
+    !surfaceChanged &&
+    held.authorityKey === teachingAuthorityKey(lookup) &&
+    isTeachingContractFresh(held.contract, now)
+  ) {
     return { status: "unchanged", teaching: held };
   }
   const heldObjective = held?.contract.objective;
@@ -324,6 +553,10 @@ export async function refreshSessionTeaching(
     ...args,
     now,
     lookup,
+    offeredResponseModes:
+      args.offeredResponseModes !== undefined
+        ? args.offeredResponseModes
+        : (held?.offeredResponseModes ?? null),
     subjectRequested: held?.subjectRequested ?? args.subjectRequested ?? resolveSessionSubject(args.tutorKey, null).requested,
     // The session's bound objective and language survive a re-resolution.
     objective:
@@ -346,6 +579,47 @@ export async function refreshSessionTeaching(
   });
 }
 
+/**
+ * R17: Output alignment & credit verification guard.
+ * Checks that any turn output claiming progress/credit matches the bound
+ * contract objective, used a response mode permitted by the contract, and
+ * respects the contract's scoring mode before credit is entered.
+ */
+export function verifyTurnOutputAlignment(
+  contract: TeachingContract,
+  output: {
+    objectiveId?: string | null;
+    responseModeUsed?: AccessPlanResponseMode | null;
+    creditClaimed?: boolean;
+  },
+): { aligned: boolean; creditAllowed: boolean; reasons: string[] } {
+  const reasons: string[] = [];
+  if (output.objectiveId && contract.objective.kind !== "none") {
+    const allowedIds = new Set(
+      [contract.objective.targetObjectiveId, contract.objective.prerequisiteId].filter(
+        (v): v is string => typeof v === "string" && v.length > 0,
+      ),
+    );
+    if (allowedIds.size > 0 && !allowedIds.has(output.objectiveId)) {
+      reasons.push(`objective_mismatch:expected=${[...allowedIds].join("|")}:got=${output.objectiveId}`);
+    }
+  }
+  if (
+    output.responseModeUsed &&
+    !contract.communication.allowedResponseModes.includes(output.responseModeUsed)
+  ) {
+    reasons.push(`unsupported_response_mode:${output.responseModeUsed}`);
+  }
+  if (output.creditClaimed === true && contract.scoring.mode !== "scored") {
+    reasons.push(`scoring_unavailable:${contract.scoring.reason ?? contract.scoring.mode}`);
+  }
+  return {
+    aligned: reasons.length === 0,
+    creditAllowed: reasons.length === 0 && contract.scoring.mode === "scored",
+    reasons,
+  };
+}
+
 /** Parse a persisted `SessionTeaching`; anything not exactly valid is null. */
 export function parseSessionTeaching(raw: unknown): SessionTeaching | null {
   if (!raw || typeof raw !== "object") return null;
@@ -354,7 +628,22 @@ export function parseSessionTeaching(raw: unknown): SessionTeaching | null {
   if (!Array.isArray(t.requiredAccommodations) || !t.requiredAccommodations.every((a) => typeof a === "string")) return null;
   // A stored contract is re-validated: a tampered or truncated one is never used.
   if (!isTeachingContract(t.contract)) return null;
-  return { contract: t.contract, authorityKey: t.authorityKey, requiredAccommodations: [...t.requiredAccommodations], subjectRequested: t.subjectRequested };
+  const offered = normalizeOfferedResponseModes(t.offeredResponseModes);
+  const iepBinding =
+    t.iepGoalBinding &&
+    typeof t.iepGoalBinding === "object" &&
+    typeof t.iepGoalBinding.goalId === "string" &&
+    typeof t.iepGoalBinding.planRevisionId === "string"
+      ? t.iepGoalBinding
+      : null;
+  return {
+    contract: t.contract,
+    authorityKey: t.authorityKey,
+    requiredAccommodations: [...t.requiredAccommodations],
+    subjectRequested: t.subjectRequested,
+    ...(offered !== null ? { offeredResponseModes: offered } : {}),
+    ...(iepBinding ? { iepGoalBinding: iepBinding } : {}),
+  };
 }
 
 /**

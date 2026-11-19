@@ -1,6 +1,6 @@
 # Grade learner experience coverage
 
-After building the workspace lesson-shell package, run `node scripts/curriculum/grade-learner-coverage.mjs`; add `--check` to verify drift.
+After building the workspace lesson-shell package, run `node scripts/curriculum/grade-learner-coverage.mjs`; add `--check` to verify drift, or `--receipts-dir <dir> [--require-all-clients-certified]` to ingest verified web/iOS/Android journey receipts.
 Audit reference: `f5f38e83f8e7eff35950f8ea088f9ed0c96948f7`; implementation base: `833e4c68a8099f12b5c18ce5d99bec92d808e2ef`.
 
 Static source/registry inventory only; no authenticated live serving comparison, executed journey, or learner evidence recorded.

@@ -10191,7 +10191,7 @@
      {
       "id": "speech-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+      "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "aivo.speech.1.produce-s-z-l",
@@ -10241,13 +10241,14 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
+     "drag_drop",
      "match",
      "multiple_choice",
-     "narration",
-     "tap"
+     "narration"
     ]
    },
    "language": {
@@ -10288,7 +10289,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+        "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -10318,6 +10319,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -13936,7 +13938,7 @@
      {
       "id": "speech-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+      "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "aivo.speech.2.hum-into-words",
@@ -13986,6 +13988,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -14033,7 +14036,7 @@
         "gradeLabel": "1",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+        "contentDigest": "a1dab8d88243ea0861886b18617f559951c919d8e123c34d3fdd17bdd9ce6999",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -14063,6 +14066,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -17423,7 +17427,7 @@
      {
       "id": "speech-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+      "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
       "gradeLabel": "3",
       "exactGrade": true,
       "skillId": "ccss.ela.3.sl.1d",
@@ -17473,6 +17477,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -17520,7 +17525,7 @@
         "gradeLabel": "3",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -17550,6 +17555,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -20253,7 +20259,7 @@
      {
       "id": "speech-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+      "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "ccss.ela.4.sl.3",
@@ -20303,6 +20309,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -20350,7 +20357,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -20380,6 +20387,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -23214,7 +23222,7 @@
      {
       "id": "speech-3-5-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+      "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
       "gradeLabel": "3",
       "exactGrade": false,
       "skillId": "ccss.ela.5.sl.6",
@@ -23264,6 +23272,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -23311,7 +23320,7 @@
         "gradeLabel": "3",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "contentDigest": "9c5d9f2ddc8b52d2bbb5eac00b21fbd412de3e5c5e5c118411739f2aa4633979",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -23341,6 +23350,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -24079,7 +24089,7 @@
      {
       "id": "speech-6-8-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+      "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "aivo.speech.6.resist-time-pressure",
@@ -24129,6 +24139,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -24176,7 +24187,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+        "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -24206,6 +24217,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -29050,7 +29062,7 @@
      {
       "id": "speech-6-8-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+      "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.speech.8.chart-own-sample",
@@ -29100,6 +29112,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -29147,7 +29160,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+        "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -29177,6 +29190,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -31093,7 +31107,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "exactGrade": true,
       "skillId": "aivo.speech.9.organize-own-pages",
@@ -31143,6 +31157,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -31190,7 +31205,7 @@
         "gradeLabel": "9",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -31220,6 +31235,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -34497,7 +34513,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.speech.10.compare-voice-states",
@@ -34547,6 +34563,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -34594,7 +34611,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -34624,6 +34641,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -35361,7 +35379,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.speech.11.self-practice-routine",
@@ -35411,6 +35429,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -35458,7 +35477,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -35488,6 +35507,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -38115,7 +38135,7 @@
      {
       "id": "speech-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+      "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.speech.12.independent-voice-routine",
@@ -38165,6 +38185,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -38212,7 +38233,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "contentDigest": "15e5245045fbb153b560be54f3e7ede764621a9a251ff9b04143aaaa7d023fef",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -38242,6 +38263,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

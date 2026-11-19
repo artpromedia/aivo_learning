@@ -22,7 +22,7 @@
  * model and compares walks under the same rules. Only a device proves the
  * screen model.
  */
-export type Selector = { id?: string; text?: string; enabled?: boolean; below?: Selector };
+export type Selector = { id?: string; text?: string; enabled?: boolean; below?: Selector; above?: Selector };
 export type Element = { id?: string; text?: string; enabled?: boolean; y?: number };
 
 export interface Screen {
@@ -31,7 +31,7 @@ export interface Screen {
   tap(element: Element, now: number): void;
   /** One scroll gesture of the lesson column. */
   scroll(direction: "UP" | "DOWN", now: number): void;
-  swipe(now: number): void;
+  swipe(now: number, direction?: "UP" | "DOWN"): void;
 }
 
 export interface SimOptions {
@@ -110,6 +110,7 @@ export class MaestroSim {
       ...(s.text !== undefined ? { text: this.text(s.text) } : {}),
       ...(s.enabled !== undefined ? { enabled: Boolean(s.enabled) } : {}),
       ...(s.below !== undefined ? { below: this.selector(s.below) } : {}),
+      ...(s.above !== undefined ? { above: this.selector(s.above) } : {}),
     };
   }
 
@@ -120,10 +121,17 @@ export class MaestroSim {
   private matchNow(selector: Selector): Element | null {
     const all = this.opts.screen.elements(this.now);
     const full = (pattern: string, value: string | undefined) => value !== undefined && new RegExp(`^(?:${pattern})$`).test(value);
-    const anchor = selector.below ? all.find((e) => this.matches(e, selector.below!, full)) : null;
-    if (selector.below && !anchor) return null;
+    const belowAnchor = selector.below ? all.find((e) => this.matches(e, selector.below!, full)) : null;
+    if (selector.below && !belowAnchor) return null;
+    const aboveAnchor = selector.above ? all.find((e) => this.matches(e, selector.above!, full)) : null;
+    if (selector.above && !aboveAnchor) return null;
     return (
-      all.find((e) => this.matches(e, selector, full) && (!anchor || (e.y ?? 0) > (anchor.y ?? 0))) ?? null
+      all.find(
+        (e) =>
+          this.matches(e, selector, full) &&
+          (!belowAnchor || (e.y ?? 0) > (belowAnchor.y ?? 0)) &&
+          (!aboveAnchor || (e.y ?? 0) < (aboveAnchor.y ?? 0)),
+      ) ?? null
     );
   }
   private matches(e: Element, s: Selector, full: (p: string, v: string | undefined) => boolean): boolean {
@@ -233,11 +241,15 @@ export class MaestroSim {
           this.now += 1000;
         }
       }
-      case "swipe":
+      case "swipe": {
         this.now += Number(b.duration ?? 400) + 300;
-        this.opts.screen.swipe(this.now);
+        const startY = Number(String(b.start ?? "").split(",")[1]?.replace(/[^0-9.-]/g, "") ?? NaN);
+        const endY = Number(String(b.end ?? "").split(",")[1]?.replace(/[^0-9.-]/g, "") ?? NaN);
+        const dir = Number.isFinite(startY) && Number.isFinite(endY) ? (endY > startY ? "UP" : "DOWN") : "DOWN";
+        this.opts.screen.swipe(this.now, dir);
         this.trail.push("swipe");
         return true;
+      }
       case "extendedWaitUntil": {
         const ok = this.condition({ visible: b.visible, notVisible: b.notVisible }, Number(b.timeout ?? LOOKUP_MS));
         if (!ok && b.optional !== true) throw new FlowFailed(`Assertion is false: ${JSON.stringify(b.visible ?? b.notVisible)}`);

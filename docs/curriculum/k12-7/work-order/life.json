@@ -10151,7 +10151,7 @@
      {
       "id": "life-skills-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+      "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
       "gradeLabel": "1",
       "exactGrade": true,
       "skillId": "aivo.life.1.report-a-problem",
@@ -10201,6 +10201,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -10248,7 +10249,7 @@
         "gradeLabel": "1",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+        "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -10278,6 +10279,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -12202,7 +12204,7 @@
      {
       "id": "life-skills-1-2-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+      "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
       "gradeLabel": "1",
       "exactGrade": false,
       "skillId": "aivo.life.2.count-mixed-coins",
@@ -12252,6 +12254,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -12299,7 +12302,7 @@
         "gradeLabel": "1",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+        "contentDigest": "88190b999b8d8d1c7623d3206c036e209620845b28a155d3908500df3384acb5",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -12329,6 +12332,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -22600,7 +22604,7 @@
      {
       "id": "life-skills-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+      "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "aivo.life.6.email-a-teacher",
@@ -22650,6 +22654,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -22697,7 +22702,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -22727,6 +22732,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -27160,7 +27166,7 @@
      {
       "id": "life-skills-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+      "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.life.7.research-two-jobs",
@@ -27210,6 +27216,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -27257,7 +27264,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -27287,6 +27294,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -27895,7 +27903,7 @@
      {
       "id": "life-skills-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+      "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "aivo.life.8.cook-two-dish-meal",
@@ -27945,6 +27953,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -27992,7 +28001,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -28022,6 +28031,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -32554,7 +32564,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "exactGrade": true,
       "skillId": "aivo.life.9.explain-iep-504",
@@ -32604,6 +32614,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -32651,7 +32662,7 @@
         "gradeLabel": "9",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -32681,6 +32692,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -33812,7 +33824,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.life.10.meals-within-budget",
@@ -33862,6 +33874,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -33909,7 +33922,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -33939,6 +33952,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -38766,7 +38780,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.life.11.link-work-to-goals",
@@ -38816,6 +38830,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -38863,7 +38878,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -38893,6 +38908,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -39633,7 +39649,7 @@
      {
       "id": "life-skills-9-12-depth-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+      "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
       "gradeLabel": "9",
       "exactGrade": false,
       "skillId": "aivo.life.12.use-membership-independently",
@@ -39683,6 +39699,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -39730,7 +39747,7 @@
         "gradeLabel": "9",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "contentDigest": "ce7621eac940637db74d037648d5dd9d0c45afaeb089dd94a37e499064471bbc",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -39760,6 +39777,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

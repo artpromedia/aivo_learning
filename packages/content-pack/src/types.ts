@@ -101,6 +101,7 @@ export type ResponseMode =
   | "pointing"
   | "aac_symbol"
   | "eye_gaze"
+  | "switch_scan"
   | "gesture"
   | "manipulation"
   | "drawing";
@@ -144,8 +145,14 @@ export interface Rubric {
 export interface LevelVariant {
   /** Re-authored learner-facing prompt for this level. */
   prompt: string;
-  /** Response modality the learner uses at this level. */
+  /** Primary response modality the learner uses at this level. */
   responseMode: ResponseMode;
+  /**
+   * Optional full set of equivalent response modalities accepted by this
+   * variant (e.g. selection, pointing, aac_symbol, eye_gaze, switch_scan).
+   * When present, planners and sufficiency checks honor every listed mode.
+   */
+  responseModes?: ResponseMode[];
   /** Concrete supports, e.g. "modeled example", "AAC core board overlay". */
   supports: string[];
   /**
@@ -237,6 +244,12 @@ export interface Activity {
   type: ActivityType;
   /** Learner-facing prompt or narration. */
   prompt: string;
+  /**
+   * Optional full passage, source note, scenario, or data table preserved
+   * across all functioning-level variants so accessible variants simplify
+   * directions/response demands without dropping required reading or evidence.
+   */
+  stimulus?: string;
   /**
    * Choices for `multiple_choice`/`tap`/`match`. The `correct` flag marks
    * the correct answer(s). For `drag_drop`, `value` is the label/zone id.
@@ -406,6 +419,8 @@ export type ContentPackIssueCode =
   | "invalid_version"
   | "duplicate_activity_prompt"
   | "template_distractors"
+  | "answer_revealing_choice_label"
+  | "variant_omits_stimulus"
   | "voice_expected_answer_empty"
   // task-support@v1 evidence-claim rules (validateContentPack)
   | "answer_supplied_in_prompt"

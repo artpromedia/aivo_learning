@@ -37146,7 +37146,7 @@
      {
       "id": "writing-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+      "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
       "exactGrade": true,
       "skillId": "ccss.writing.6.w.3e",
@@ -37196,6 +37196,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -37243,7 +37244,7 @@
         "gradeLabel": "6",
         "exactGrade": true,
         "version": "1.0.0",
-        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -37273,6 +37274,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -42227,7 +42229,7 @@
      {
       "id": "writing-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+      "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "ccss.writing.7.w.4",
@@ -42277,6 +42279,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -42324,7 +42327,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -42354,6 +42357,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }
@@ -44272,7 +44276,7 @@
      {
       "id": "writing-6-8-loops-fall-2026",
       "version": "1.0.0",
-      "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+      "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
       "exactGrade": false,
       "skillId": "ccss.writing.8.l.2b",
@@ -44322,6 +44326,7 @@
      "pointing",
      "selection",
      "single_word",
+     "switch_scan",
      "verbal"
     ],
     "activityTypes": [
@@ -44369,7 +44374,7 @@
         "gradeLabel": "6",
         "exactGrade": false,
         "version": "1.0.0",
-        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
         "reviewOfRecord": {
          "kind": "sealed_code_review",
          "date": "2026-11-16"
@@ -44399,6 +44404,7 @@
        "pointing",
        "selection",
        "single_word",
+       "switch_scan",
        "verbal"
       ]
      }

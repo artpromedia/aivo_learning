@@ -64,7 +64,16 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
-from model_serving_svc import admission, guardrail_hook, kill_switch, observability, serving_ceiling
+from model_serving_svc import (
+    admission,
+    canary,
+    canary_context,
+    config_validator,
+    guardrail_hook,
+    kill_switch,
+    observability,
+    serving_ceiling,
+)
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
@@ -114,6 +123,15 @@ def _kill_switch_block(model_id: str) -> str | None:
 def _runtime_url(model_id: str) -> str | None:
     env_key = "AIVO_MODEL_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
     return os.environ.get(env_key) or None
+
+
+def _runtime_url_for_stage(model_id: str, stage: str | None) -> str | None:
+    if stage == "canary":
+        canary_key = "AIVO_MODEL_CANARY_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
+        canary_url = os.environ.get(canary_key)
+        if canary_url:
+            return canary_url
+    return _runtime_url(model_id)
 
 
 def _runtime_timeout_seconds() -> float:
@@ -262,6 +280,7 @@ def _served_identity_issue(binding: dict[str, Any], output: Any) -> tuple[str | 
 
 @dataclass
 class _Admitted:
+    request_body: dict[str, Any]
     forward_body: dict[str, Any]
     measure: admission.RequestMeasure
     lease: admission.AdmissionLease
@@ -346,6 +365,7 @@ async def _admit(
     observability.record_admission(model_id, "admitted")
     observability.record_queue_wait(model_id, lease.queue_wait_seconds)
     return _Admitted(
+        request_body=body,
         forward_body=admission.bounded_forward_body(body, measure, limits),
         measure=measure,
         lease=lease,
@@ -430,6 +450,98 @@ def _lookup_traffic_binding(model_id: str) -> tuple[str, dict[str, Any] | None]:
     return result
 
 
+BASELINE_LOOKUP_SQL = (
+    TRAFFIC_BINDING_SQL
+    + " WHERE b.model_id = :mid AND b.active = true AND b.stage = 'production'"
+    + TRAFFIC_BINDING_ORDER_SQL
+    + " LIMIT 1"
+)
+
+
+def _lookup_baseline_binding(model_id: str) -> tuple[str, dict[str, Any] | None]:
+    """The active production baseline binding used when a request is not
+    admitted to an active canary binding (unauthenticated, withdrawn, outside
+    cohort, or past the cumulative distinct-student cap)."""
+
+    def query(session: Session) -> tuple[str, dict[str, Any] | None]:
+        try:
+            row = session.execute(text(BASELINE_LOOKUP_SQL), {"mid": model_id}).mappings().first()
+        except ProgrammingError:
+            return "scorecard-ledger-unavailable", None
+        return "ok", dict(row) if row is not None else None
+
+    result = registry_query(query)
+    if result is None:
+        return "registry-database-unconfigured", None
+    return result
+
+
+def _canary_enforcement_required(model_id: str, principal: WorkloadPrincipal) -> bool:
+    """Enforce authenticated student-level canary admission on EVERY production
+    or workload-identity request, whenever a CanaryController is registered for
+    the model, or whenever AIVO_CANARY_ENFORCEMENT=on."""
+    if principal.auth_mode == "identity":
+        return True
+    if config_validator.is_production():
+        return True
+    if canary.active_canary_for(model_id) is not None:
+        return True
+    return os.environ.get("AIVO_CANARY_ENFORCEMENT", "").strip().lower() == "on"
+
+
+def _evaluate_canary_admission(
+    model_id: str,
+    binding: dict[str, Any],
+    request: Request,
+    principal: WorkloadPrincipal,
+    request_body: dict[str, Any],
+) -> tuple[str, dict[str, Any] | None, str | None]:
+    """Return ``(decision, effective_binding, refusal_reason)`` for a traffic
+    request whose newest active binding is at stage ``canary``.
+
+    ``decision`` is:
+      - ``"canary"``   — authenticated roster member admitted under the shared
+                         cumulative student cap; serve ``binding``.
+      - ``"baseline"`` — not admitted to canary (closed enrollment, missing or
+                         invalid signed context, non-roster, withdrawn, or
+                         cumulative cap reached); serve the active production
+                         baseline binding instead.
+      - ``"refused"``  — not admitted to canary AND no verified production
+                         baseline binding exists; fail closed.
+    """
+    ctrl = canary.active_canary_for(model_id)
+    reason: str | None = None
+    if ctrl is None or ctrl.state != "running":
+        reason = "canary-enrollment-closed"
+    elif config_validator.is_production() and not ctrl.roster_store.is_durable_shared:
+        reason = "canary-roster-store-not-shared"
+    elif binding.get("deployment_id") != ctrl.candidate_deployment_id or not digest_matches(
+        str(binding.get("artifact_digest") or ""), ctrl.candidate_artifact_digest
+    ):
+        reason = "canary-binding-mismatch"
+    else:
+        token = request.headers.get(canary_context.HEADER_NAME, "")
+        try:
+            ctx = canary_context.verify_canary_context(token, principal, model_id, request_body)
+        except canary_context.CanaryContextRejected as exc:
+            reason = f"canary-context-refused:{exc}"
+        else:
+            decision = ctrl.admit(
+                ctx.tenant_boundary,
+                student_boundary=ctx.student_boundary,
+                roster_member=ctx.roster_member,
+                synthetic_account=ctx.synthetic_account,
+            )
+            if decision == "canary":
+                return "canary", binding, None
+            reason = "canary-student-not-admitted-or-cap-reached"
+
+    base_outcome, baseline = _lookup_baseline_binding(model_id)
+    if base_outcome == "ok" and baseline is not None:
+        return "baseline", baseline, reason
+    return "refused", None, reason
+
+
 def _active_binding(model_id: str, stages: tuple[str, ...]) -> dict[str, Any] | None:
     def query(session: Session) -> dict[str, Any] | None:
         placeholders = ", ".join(f"'{s}'" for s in stages)
@@ -508,6 +620,35 @@ async def invoke(
             )
             return _unavailable(model_id, [f"{missing}:{model_id}"])
 
+        # R20: enforce authenticated roster membership and the shared, durable
+        # cumulative student cap on the normal traffic path whenever a canary
+        # binding is active. Non-admitted or over-cap students stay on baseline.
+        canary_route_decision: str | None = None
+        if (
+            lane == "traffic"
+            and binding.get("stage") == "canary"
+            and _canary_enforcement_required(model_id, principal)
+        ):
+            decision, effective_binding, canary_reason = await run_in_threadpool(
+                _evaluate_canary_admission,
+                model_id,
+                binding,
+                request,
+                principal,
+                admitted.request_body,
+            )
+            if decision == "refused" or effective_binding is None:
+                return _unavailable(
+                    model_id,
+                    [
+                        "canary-admission-baseline-route",
+                        canary_reason or "canary-not-admitted",
+                        f"deployment:{binding['deployment_id']}",
+                    ],
+                )
+            binding = effective_binding
+            canary_route_decision = decision
+
         # The scorecard authority's serve-time verdict (CC-10): a binding
         # serves only while its scorecard is verified, real, passed and
         # pin-for-pin identical to what was registered.
@@ -519,7 +660,7 @@ async def invoke(
                 + [f"deployment:{binding['deployment_id']}"],
             )
 
-        runtime = _runtime_url(model_id)
+        runtime = _runtime_url_for_stage(model_id, binding.get("stage"))
         if runtime is None:
             return _unavailable(
                 model_id,
@@ -610,7 +751,7 @@ async def invoke(
         # construction. `artifactDigest` is now guaranteed runtime-proven
         # (== the binding's); the explicit pair below keeps requested-vs-
         # served auditable in every downstream store.
-        return {
+        response_payload: dict[str, Any] = {
             "modelId": model_id,
             "deploymentId": binding["deployment_id"],
             "modelVersion": binding["model_version"],
@@ -623,6 +764,9 @@ async def invoke(
             "output": output,
             "guardrail": post.receipt,
         }
+        if canary_route_decision is not None:
+            response_payload["canaryRouteDecision"] = canary_route_decision
+        return response_payload
     finally:
         # Only a RUNTIME failure feeds the breaker; an honest unavailable
         # answer (no binding, no runtime configured) is not a runtime fault.

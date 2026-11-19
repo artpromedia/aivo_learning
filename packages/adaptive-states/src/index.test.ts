@@ -3,6 +3,7 @@ import {
   chipToneClasses,
   dataStateLabelKey,
   dataStateTone,
+  isTodayPlanServable,
   nextReviewLabelKey,
   planProgress,
   skillStateTone,
@@ -38,6 +39,44 @@ describe("planProgress", () => {
   });
   it("handles empty plans without dividing by zero", () => {
     expect(planProgress([])).toEqual({ done: 0, total: 0 });
+  });
+});
+
+describe("isTodayPlanServable", () => {
+  it("accepts live, partial, and degraded envelopes with valid items", () => {
+    for (const state of ["live", "partial", "degraded"] as const) {
+      expect(
+        isTodayPlanServable({
+          state,
+          data: { greetingName: "", ageBand: "older", estMinutesTotal: 3, items: [item("ready")], planId: "p1", sourceState: state },
+        }),
+      ).toBe(true);
+    }
+  });
+
+  it("returns false without throwing on null, undefined, absent items, empty items, or malformed payloads", () => {
+    expect(isTodayPlanServable(null)).toBe(false);
+    expect(isTodayPlanServable(undefined)).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: null })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: {} })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: { items: undefined } })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: { items: null } })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: { items: "not-an-array" } })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: { items: {} } })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: { items: [] } })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: { items: [null] } })).toBe(false);
+    expect(isTodayPlanServable({ state: "live", data: { items: ["bad"] } })).toBe(false);
+  });
+
+  it("rejects non-servable data states even when items are populated", () => {
+    for (const state of ["unavailable", "not-run", "stale", "unsupported", "not-enough-evidence"] as const) {
+      expect(
+        isTodayPlanServable({
+          state,
+          data: { greetingName: "", ageBand: "older", estMinutesTotal: 3, items: [item("ready")], planId: "p1", sourceState: state },
+        }),
+      ).toBe(false);
+    }
   });
 });
 

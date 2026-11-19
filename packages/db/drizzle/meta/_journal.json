@@ -2955,6 +2955,13 @@
       "when": 1795046400001,
       "tag": "0421_learner_experience_occurrences_and_enrichment",
       "breakpoints": true
+    },
+    {
+      "idx": 422,
+      "version": "7",
+      "when": 1795046400002,
+      "tag": "0422_model_serving_canary_roster",
+      "breakpoints": true
     }
   ]
 }

@@ -61,6 +61,7 @@ import contextlib
 import hashlib
 import json
 import math
+import os
 import platform
 import re
 import signal
@@ -1355,67 +1356,244 @@ def load_adapter_safetensors(adapter_dir: Path, expected_digest: str) -> dict[st
 # ── receipts ───────────────────────────────────────────────────────────
 
 
+def _probe_amd_telemetry() -> tuple[float | None, str | None, str | None]:
+    """Return ``(utilization_percent, driver_version, source)`` on an AMD ROCm/HIP host."""
+    import subprocess
+
+    # 1. Preferred modern ROCm tool: amd-smi
+    try:
+        proc = subprocess.run(
+            ["amd-smi", "metric", "--gpu", "0", "--usage", "--json"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            payload = json.loads(proc.stdout)
+            gpu_data = payload[0] if isinstance(payload, list) and payload else payload
+            if isinstance(gpu_data, dict):
+                usage = gpu_data.get("usage") or {}
+                gfx = usage.get("gfx_activity") if isinstance(usage, dict) else None
+                val = gfx.get("value") if isinstance(gfx, dict) else gfx
+                if isinstance(val, (int, float)) and not isinstance(val, bool):
+                    driver = None
+                    try:
+                        dproc = subprocess.run(
+                            ["amd-smi", "version", "--json"],
+                            capture_output=True,
+                            text=True,
+                            timeout=5,
+                            check=False,
+                        )
+                        if dproc.returncode == 0 and dproc.stdout.strip():
+                            ddata = json.loads(dproc.stdout)
+                            if isinstance(ddata, dict):
+                                driver = str(ddata.get("driver_version") or ddata.get("rocm_version") or "") or None
+                    except Exception:
+                        pass
+                    return float(val), driver, "amd-smi"
+    except Exception:
+        pass
+
+    # 2. Classic ROCm CLI: rocm-smi
+    try:
+        proc = subprocess.run(
+            ["rocm-smi", "--showuse", "--showdriverversion", "--json"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            payload = json.loads(proc.stdout)
+            if isinstance(payload, dict):
+                driver = None
+                util = None
+                sys_section = payload.get("system")
+                if isinstance(sys_section, dict) and sys_section.get("Driver version"):
+                    driver = str(sys_section["Driver version"])
+                for key, val in payload.items():
+                    if key.startswith("card") and isinstance(val, dict):
+                        if driver is None and val.get("Driver version"):
+                            driver = str(val["Driver version"])
+                        raw_use = val.get("GPU use (%)")
+                        if raw_use is not None:
+                            try:
+                                util = float(str(raw_use).strip().rstrip("%"))
+                            except ValueError:
+                                pass
+                        break
+                if util is not None or driver is not None:
+                    return util, driver, "rocm-smi"
+    except Exception:
+        pass
+
+    # 3. Linux amdgpu sysfs fallback
+    try:
+        for busy_path in sorted(Path("/sys/class/drm").glob("card*/device/gpu_busy_percent")):
+            raw = busy_path.read_text(encoding="utf-8").strip()
+            if raw:
+                driver_path = Path("/sys/module/amdgpu/version")
+                driver = (
+                    driver_path.read_text(encoding="utf-8").strip()
+                    if driver_path.is_file()
+                    else None
+                )
+                return float(raw), driver or None, "amdgpu-sysfs"
+    except Exception:
+        pass
+    return None, None, None
+
+
+def _probe_nvidia_telemetry() -> tuple[float | None, str | None, str | None]:
+    """Return ``(utilization_percent, driver_version, source)`` on an NVIDIA CUDA host."""
+    import subprocess
+
+    try:
+        import pynvml  # type: ignore[import-not-found]
+
+        pynvml.nvmlInit()
+        handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+        util = float(pynvml.nvmlDeviceGetUtilizationRates(handle).gpu)
+        raw_driver = pynvml.nvmlSystemGetDriverVersion()
+        driver = raw_driver.decode("utf-8") if isinstance(raw_driver, bytes) else str(raw_driver)
+        return util, driver or None, "pynvml"
+    except Exception:
+        pass
+
+    try:
+        proc = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=utilization.gpu,driver_version",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            first = proc.stdout.strip().splitlines()[0]
+            parts = [p.strip() for p in first.split(",")]
+            if len(parts) >= 2:
+                return float(parts[0]), parts[1] or None, "nvidia-smi"
+    except Exception:
+        pass
+    return None, None, None
+
+
 def _environment_record() -> dict[str, Any]:
     record: dict[str, Any] = {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
         "torch": None,
+        "acceleratorVendor": None,
+        "acceleratorRuntime": None,
         "cudaVersion": None,
+        "hipVersion": None,
+        "rocmVersion": None,
     }
     try:
         import torch
 
         record["torch"] = torch.__version__
-        record["cudaVersion"] = torch.version.cuda
+        hip_ver = getattr(torch.version, "hip", None)
+        cuda_ver = getattr(torch.version, "cuda", None)
+        record["cudaVersion"] = cuda_ver
+        record["hipVersion"] = hip_ver
+        if hip_ver:
+            record["acceleratorVendor"] = "amd"
+            record["acceleratorRuntime"] = "rocm_hip"
+            record["rocmVersion"] = os.environ.get("ROCM_VERSION") or str(hip_ver).split("-")[0]
+        elif cuda_ver:
+            record["acceleratorVendor"] = "nvidia"
+            record["acceleratorRuntime"] = "cuda"
     except ImportError:
         pass
     return record
 
 
 def gpu_evidence() -> dict[str, Any]:
-    """Measured GPU facts, or nulls with an honest status. NEVER a number
-    that was not read from a device."""
+    """Measured GPU facts (vendor-aware for both AMD ROCm/HIP and NVIDIA CUDA),
+    or nulls with an honest status. NEVER mislabels an AMD HIP GPU as CUDA and
+    NEVER invents a number that was not read from a device."""
     try:
         import torch
     except ImportError:
         return {
             "status": "BLOCKED_REAL_ENV",
             "note": "torch not installed; no GPU evidence",
+            "vendor": None,
+            "runtime": None,
+            "driverVersion": None,
             "name": None,
             "vramBytes": None,
             "cudaVersion": None,
+            "hipVersion": None,
+            "rocmVersion": None,
             "peakMemoryAllocatedBytes": None,
             "utilizationPercent": None,
+            "utilizationSource": None,
         }
+
+    hip_version = getattr(torch.version, "hip", None)
+    cuda_version = getattr(torch.version, "cuda", None)
+    is_amd = bool(hip_version)
+    vendor = "amd" if is_amd else ("nvidia" if cuda_version else None)
+    runtime = "rocm_hip" if is_amd else ("cuda" if cuda_version else None)
+    rocm_version = (
+        (os.environ.get("ROCM_VERSION") or str(hip_version).split("-")[0]) if is_amd else None
+    )
+
     if not torch.cuda.is_available():
+        missing_label = "AMD ROCm/HIP" if is_amd else "GPU (CUDA or ROCm/HIP)"
         return {
             "status": "BLOCKED_REAL_ENV",
-            "note": "no CUDA device on this host; GPU memory/utilization were not measured",
+            "note": f"no {missing_label} device on this host; GPU memory/utilization were not measured",
+            "vendor": vendor,
+            "runtime": runtime,
+            "driverVersion": None,
             "name": None,
             "vramBytes": None,
-            "cudaVersion": torch.version.cuda,
+            "cudaVersion": cuda_version,
+            "hipVersion": hip_version,
+            "rocmVersion": rocm_version,
             "peakMemoryAllocatedBytes": None,
             "utilizationPercent": None,
+            "utilizationSource": None,
         }
-    props = torch.cuda.get_device_properties(0)
-    utilization: float | None = None
-    note = "measured on the CUDA device; utilization via pynvml when available"
-    try:
-        import pynvml  # type: ignore[import-not-found]
 
-        pynvml.nvmlInit()
-        handle = pynvml.nvmlDeviceGetHandleByIndex(0)
-        utilization = float(pynvml.nvmlDeviceGetUtilizationRates(handle).gpu)
-    except Exception:
-        note = "measured on the CUDA device; utilization not available (pynvml)"
+    props = torch.cuda.get_device_properties(0)
+    if is_amd:
+        utilization, driver_version, util_source = _probe_amd_telemetry()
+        note = (
+            f"measured on the AMD ROCm/HIP device; utilization via {util_source}"
+            if utilization is not None
+            else "measured on the AMD ROCm/HIP device; utilization not available (amd-smi/rocm-smi/sysfs)"
+        )
+    else:
+        utilization, driver_version, util_source = _probe_nvidia_telemetry()
+        note = (
+            f"measured on the NVIDIA CUDA device; utilization via {util_source}"
+            if utilization is not None
+            else "measured on the NVIDIA CUDA device; utilization not available (pynvml/nvidia-smi)"
+        )
     return {
         "status": "measured",
         "note": note,
+        "vendor": vendor,
+        "runtime": runtime,
+        "driverVersion": driver_version,
         "name": props.name,
         "vramBytes": int(props.total_memory),
-        "cudaVersion": torch.version.cuda,
+        "cudaVersion": cuda_version,
+        "hipVersion": hip_version,
+        "rocmVersion": rocm_version,
         "peakMemoryAllocatedBytes": int(torch.cuda.max_memory_allocated()),
         "utilizationPercent": utilization,
+        "utilizationSource": util_source,
     }
 
 

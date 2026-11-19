@@ -77,6 +77,7 @@ import {
 } from "../lib/learnerContext.js";
 import { resolveMemoryConsent } from "../lib/personalizationConsent.js";
 import {
+  normalizeOfferedResponseModes,
   refreshSessionTeaching,
   resolveSessionDeliveryLevel,
   resolveSessionSubject,
@@ -663,6 +664,9 @@ export function registerAgentSessionRoutes(
           tutorKey: args.tutorKey,
           held: args.held,
           responseLanguage: args.responseLanguage ?? null,
+          ...(args.offeredResponseModes !== undefined
+            ? { offeredResponseModes: normalizeOfferedResponseModes(args.offeredResponseModes) }
+            : {}),
           brainFetch: fetchBrainContextDetailed,
         })),
     getCurriculumFocus:
@@ -1008,15 +1012,29 @@ export function registerAgentSessionRoutes(
     const deliveryLevelSource: DeliveryLevelSource = LEGACY_DELIVERY_SOURCE[sessionLevel.source];
 
     // The session's teaching contract, resolved BEFORE anything is written:
-    // a required way of responding that cannot be delivered refuses the open
-    // as a recoverable access barrier — never a session that silently lacks
-    // an approved support.
+    // a required way of responding that cannot be delivered by the client
+    // surface refuses the open as a recoverable access barrier — never a
+    // session that silently lacks an approved support. When an explicit active
+    // IEP goal is requested, bind `approved_individualized` fail-closed.
+    const rawOfferedModes =
+      body.offeredResponseModes ??
+      (body.clientCapabilities && typeof body.clientCapabilities === "object"
+        ? (body.clientCapabilities as Record<string, unknown>).responseModes
+        : undefined);
+    const offeredResponseModes = normalizeOfferedResponseModes(rawOfferedModes);
+    const requestedIepGoalId =
+      typeof body.iepGoalId === "string" && body.iepGoalId.trim().length > 0
+        ? body.iepGoalId.trim()
+        : null;
+
     const openedTeaching = await resolveSessionTeaching(db, {
       tenantId,
       learnerId,
       tutorKey,
       subjectRequested: sessionSubject.requested,
       lookup: governLookup,
+      ...(offeredResponseModes !== null ? { offeredResponseModes } : {}),
+      ...(requestedIepGoalId ? { iepGoalId: requestedIepGoalId } : {}),
       // The brain was already fetched for this open: reuse it.
       brainFetch: async () => brainFetch,
       learnerGradeLevel: (authedLearner as { gradeLevel?: string | null } | null)?.gradeLevel ?? null,
@@ -1122,13 +1140,14 @@ export function registerAgentSessionRoutes(
     }
     const planReadiness = planReadinessOf(planBindingClaim, lessonRunId);
 
-    // Bind the composed plan's objective into the teaching contract. The
-    // objective's own subject decides which per-subject context applies, so
-    // a Sage plan for a writing objective is taught from the writing
-    // placement. Without a bound plan the contract keeps `objective: none`
-    // and its scoring stays unavailable — conversation-only help is not
-    // presented as instruction toward a standard.
-    if (boundPlan && sessionTeaching) {
+    // Bind the composed plan's objective into the teaching contract (unless
+    // the session is already explicitly bound to an approved individualized
+    // IEP goal, which must NEVER be overwritten by a generic curriculum objective).
+    if (
+      boundPlan &&
+      sessionTeaching &&
+      sessionTeaching.contract.objective.kind !== "approved_individualized"
+    ) {
       const objective = boundPlan.objective;
       const standard = objective.standardRefs?.[0];
       const rebound = await resolveSessionTeaching(db, {
@@ -1137,6 +1156,7 @@ export function registerAgentSessionRoutes(
         tutorKey,
         subjectRequested: sessionTeaching.subjectRequested,
         lookup: governLookup,
+        ...(offeredResponseModes !== null ? { offeredResponseModes } : {}),
         brainFetch: async () => brainFetch,
         learnerGradeLevel: (authedLearner as { gradeLevel?: string | null } | null)?.gradeLevel ?? null,
         held: sessionTeaching,
@@ -1432,6 +1452,18 @@ export function registerAgentSessionRoutes(
       correlationId: String(request.id ?? ""),
       // K-T3: the lesson's response language, when the turn names one.
       responseLanguage: namedResponseLanguage(body),
+      // R17: client surface capabilities (offered response modes) checked on every turn.
+      ...(body.offeredResponseModes !== undefined ||
+      (body.clientCapabilities &&
+        typeof body.clientCapabilities === "object" &&
+        "responseModes" in (body.clientCapabilities as Record<string, unknown>))
+        ? {
+            offeredResponseModes: normalizeOfferedResponseModes(
+              body.offeredResponseModes ??
+                (body.clientCapabilities as Record<string, unknown>).responseModes,
+            ),
+          }
+        : {}),
       receipt: { source: "lesson_shell_step", eventId: verdict.eventId },
       // G07: server-resolved capture + the learner's own verified
       // authorization — score_pronunciation accepts nothing else.

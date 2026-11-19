@@ -203,3 +203,14 @@ test("the fast path's scripts are flat and every variable is set before the loop
   assert.equal(loop.times, 80);
   assert.match(String(loop.while.notVisible.id), /^\(\$\{LESSON_STOP_ID\}\|lesson-root-error-recoverable\|lesson-support-sheet\)$/);
 });
+
+test("a multi-hop band retry on a docked iOS phone pulls top-clipped controls back from the status bar before tapping (exact-release 44235859801)", () => {
+  for (const mode of ["loop", "fast+loop"] as const) {
+    for (const [device, platform, extra] of DEVICES) {
+      const run = walk({ steps: [{ kind: "teach" }, { kind: "band", target: 3 }, { kind: "choice", correct: 0 }], ...extra }, platform, mode);
+      assert.equal(run.failure, null, `${mode} on ${device}`);
+      assert.equal(run.screen.completed, true, `${mode} on ${device}: completed`);
+      assert.deepEqual(run.screen.wasted, [], `${mode} on ${device}: no wasted taps`);
+    }
+  }
+});

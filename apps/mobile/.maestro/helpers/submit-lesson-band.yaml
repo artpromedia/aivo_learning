@@ -195,6 +195,35 @@ appId: com.aivo.mobile
       # the docked Support bar while still reported visible.
       - runFlow:
           file: settle-docked-lesson-control.yaml
+      # On a retry, band-feedback + band-stuck render below band-check, so
+      # the settle drag can push band-adjuster / band-check above
+      # lesson-phone-column into the top header / iOS status bar (exact-release
+      # 44235859801, small-iphone: tapping (253, -21) triggered UIKit
+      # scrollsToTop and lost band-check below the fold). Pull them back into
+      # the column before tapping; a single 500 ms notVisible check is a no-op
+      # whenever both already sit inside the column.
+      - runFlow:
+          when:
+            platform: iOS
+            true: '${output.lwDocked != "no"}'
+          commands:
+            - evalScript: '${output.bandClearTop = false}'
+            - runFlow:
+                when:
+                  notVisible:
+                    id: "(band-check|band-adjuster-.*-increment)"
+                    above:
+                      id: "lesson-phone-column"
+                commands:
+                  - evalScript: '${output.bandClearTop = true}'
+            - runFlow:
+                when:
+                  true: '${output.bandClearTop != true}'
+                commands:
+                  - swipe:
+                      start: "97%, 45%"
+                      end: "97%, 75%"
+                      duration: 1500
       - runFlow:
           when:
             visible:

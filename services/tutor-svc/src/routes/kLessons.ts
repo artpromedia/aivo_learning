@@ -100,6 +100,7 @@ const RESPONSE_MODE_METHOD: Record<string, string> = {
   pointing: "pointing",
   aac_symbol: "aac_symbol",
   eye_gaze: "eye_gaze",
+  switch_scan: "switch_scan",
   gesture: "gesture",
   manipulation: "manipulation",
   drawing: "drawing",

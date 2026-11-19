@@ -391,6 +391,7 @@ export interface OrchestratorDeps {
     tutorKey: string;
     held: SessionTeaching | null;
     responseLanguage?: string | null;
+    offeredResponseModes?: readonly string[] | null;
   }): Promise<SessionTeachingResolution>;
   /** Read tools. Failures resolve to an error payload, never throw a turn. */
   fetchBrainContext(learnerId: string): Promise<Record<string, unknown>>;
@@ -958,6 +959,8 @@ export class AgentOrchestrator {
      * the learner-visible reply is checked against it and the verdict logged.
      */
     responseLanguage?: SupportedLocale | null;
+    /** R17: client surface capabilities (offered response modes) for capability enforcement. */
+    offeredResponseModes?: readonly string[] | null;
   }): Promise<TurnResult | TurnError> {
     const now = this.deps.now ?? Date.now;
     const started = now();
@@ -1085,6 +1088,7 @@ export class AgentOrchestrator {
     voiceCapture?: VoiceCaptureContext;
     learnerAuthorization?: string;
     responseLanguage?: SupportedLocale | null;
+    offeredResponseModes?: readonly string[] | null;
     session: AgentSessionRow;
     state: AgentSessionState;
     consumedReceipts: string[];
@@ -1158,6 +1162,9 @@ export class AgentOrchestrator {
           tutorKey: state.tutorKey,
           held: state.teaching ?? null,
           responseLanguage: input.responseLanguage ?? null,
+          ...(input.offeredResponseModes !== undefined
+            ? { offeredResponseModes: input.offeredResponseModes }
+            : {}),
         });
       } catch {
         // An unreadable authority is never read as "no requirements".
