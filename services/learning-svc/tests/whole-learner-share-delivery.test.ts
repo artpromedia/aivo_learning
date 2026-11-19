@@ -27,6 +27,7 @@ import {
 } from "../src/services/whole-learner-share.js";
 import { WHOLE_LEARNER_SAFETY_EVENT_TYPE } from "../src/services/whole-learner-safety.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { leadOutboxDrain } from "./helpers/outbox-drain-lead.js";
 
 test("BH-04: sharing is private by default on every schema that offers it", () => {
   assert.equal(WHOLE_LEARNER_VALUE_SCHEMAS["HAR-CHECK@v1"].parse({ optionId: "calm" }).shareWithAdult, false);
@@ -196,7 +197,9 @@ function stubComms(status: () => number) {
 
 const drain = (key: string) => dbmod.drainAdaptiveOutboxOnce(db, { sourceService: "learning-svc", idempotencyKeys: [key], deliver: learningOutboxDeliverer(db) });
 
-test("BH-04: shareWithAdult=true enqueues ONE delivery to the adults authorized for this learner (resolveLearnerAccess guardian), deduplicated by attempt key, audited, with retrying/delivered states", { skip: SKIP }, async () => {
+test("BH-04: shareWithAdult=true enqueues ONE delivery to the adults authorized for this learner (resolveLearnerAccess guardian), deduplicated by attempt key, audited, with retrying/delivered states", { skip: SKIP }, async (t) => {
+  // No drain worker may claim this learner's row or deliver anyone's through the comms stub.
+  t.after(await leadOutboxDrain(db));
   const fam = await seedFamily();
   const accepted = await coParent(fam, "ACCEPTED");
   await coParent(fam, "PENDING");
@@ -289,7 +292,8 @@ test("BH-04: shareWithAdult=true enqueues ONE delivery to the adults authorized 
   assert.equal(again.length, 0);
 });
 
-test("BH-04: no learner copy or API response claims delivery until the delivery row is `delivered`", { skip: SKIP }, async () => {
+test("BH-04: no learner copy or API response claims delivery until the delivery row is `delivered`", { skip: SKIP }, async (t) => {
+  t.after(await leadOutboxDrain(db));
   const fam = await seedFamily();
   const item = await approvedCritiqueItem();
   const { sessionId, step } = await sessionWithCritiqueStep(fam, item);
