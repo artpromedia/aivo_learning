@@ -1,0 +1,484 @@
+/**
+ * The tutor-svc resolver for a session's `teaching-contract/1`.
+ *
+ * Agent open, every NEW agent turn, resume on another device and a
+ * mid-session plan change all go through here, so the grade, subject,
+ * objective and required supports a turn is composed from are resolved one
+ * way — through the shared governed lookup (@aivo/db lookupGoverningProfile),
+ * the governed instructional context and the @aivo/pedagogy builder.
+ *
+ * What this module guarantees:
+ *
+ *   - Authority first. A withdrawn or expired authority, or a profile that
+ *     cannot be read, is a typed refusal BEFORE any instructional processing
+ *     — the same two outcomes agent open, chat and homework already answer.
+ *     None on file stays a legitimate, plannable outcome.
+ *   - The required floor. Approved required supports are carried with their
+ *     authority and are re-applied to any brain snapshot a turn refreshes,
+ *     so a fresh brain read can never drop them.
+ *   - Honest refusal. A required input support that no allowed response mode
+ *     can deliver refuses the contract (`required_support_unavailable`): a
+ *     recoverable access barrier, never a weakened requirement and never a
+ *     wrong answer.
+ *   - Stable history. `refreshSessionTeaching` compares the authority the
+ *     held contract was built under with the current one. An identical
+ *     authority inside the freshness window changes nothing; a corrected
+ *     revision or a changed support produces a new contract for the next
+ *     new turn. A settled turn is replayed by the orchestrator before this
+ *     is ever consulted, so its receipt never changes.
+ */
+import { eq } from "drizzle-orm";
+import { learners, lookupGoverningProfile, type GoverningProfileLookup } from "@aivo/db";
+import {
+  TUTOR_SUBJECTS,
+  canonicalizeSubject,
+  computeTeachingContractDigest,
+  isTeachingContract,
+  isTeachingContractFresh,
+  sha256Hex,
+  stableStringify,
+  teachingContractChanges,
+  type PriorResponseClass,
+  type SubjectId,
+  type TeachingContract,
+  type TeachingContractChange,
+} from "@aivo/aivo-intelligence-contracts";
+import { buildTeachingContract, type TeachingContractObjectiveInput } from "@aivo/pedagogy";
+import type { BrainContextFetch } from "./brain.js";
+import { resolveGovernedInstructionalContext } from "./instructional-context.js";
+
+/** What an agent session holds about its teaching scope (in `agent_state`). */
+export interface SessionTeaching {
+  contract: TeachingContract;
+  /**
+   * Digest of the AUTHORITY the contract was built under (profile status,
+   * revision, version and required accommodations with their sources). A
+   * cheap per-turn comparison: equal key + fresh contract = nothing changed.
+   */
+  authorityKey: string;
+  /**
+   * The approved required accommodation tokens, verbatim. They never fade
+   * and are re-applied to every brain snapshot a turn refreshes.
+   */
+  requiredAccommodations: string[];
+  /** The subject the session asked for (any spelling), for re-resolution. */
+  subjectRequested: string;
+}
+
+export type SessionTeachingRefusalCode =
+  | "profile_authority_withdrawn"
+  | "profile_temporarily_unavailable"
+  | "required_support_unavailable";
+
+export interface SessionTeachingRefusal {
+  status: "refused";
+  code: SessionTeachingRefusalCode;
+  httpStatus: 409 | 503;
+  retryable: boolean;
+  /** Closed reason (`consent_withdrawn`, `consent_expired`, …) when known. */
+  reason?: string;
+  /** Required supports that could not be delivered, when that is the cause. */
+  undeliverable?: string[];
+}
+
+export type SessionTeachingResolution =
+  | { status: "resolved"; teaching: SessionTeaching; changes: TeachingContractChange[] }
+  /** The held contract still stands: same authority, still fresh. */
+  | { status: "unchanged"; teaching: SessionTeaching }
+  | SessionTeachingRefusal
+  /**
+   * No contract could be built (no canonical subject, or the builder's own
+   * validation refused it). The turn runs on its legacy fields, labelled as
+   * such on the receipt — and the required floor still applies.
+   */
+  | { status: "unavailable"; reason: string; requiredAccommodations: string[] };
+
+/** The learner-facing refusal body, matching `governedRefusal`. */
+export function sessionTeachingRefusalBody(refusal: SessionTeachingRefusal): {
+  error: string;
+  code: SessionTeachingRefusalCode;
+  retryable: boolean;
+  workPreserved: true;
+  reason?: string;
+  undeliverableSupports?: string[];
+  recovery?: { action: string; message: string };
+} {
+  return {
+    error: refusal.code,
+    code: refusal.code,
+    retryable: refusal.retryable,
+    // The learner's answer is already recorded by the lesson shell; refusing
+    // the tutor's next move discards nothing.
+    workPreserved: true,
+    ...(refusal.reason ? { reason: refusal.reason } : {}),
+    ...(refusal.undeliverable?.length ? { undeliverableSupports: [...refusal.undeliverable] } : {}),
+    ...(refusal.code === "required_support_unavailable"
+      ? {
+          recovery: {
+            action: "use_approved_equivalent",
+            message:
+              "A required way of responding is not available here. Continue in a lesson that supports it, or with an adult providing the approved equivalent. No answer was marked wrong.",
+          },
+        }
+      : {}),
+  };
+}
+
+/**
+ * The subject a session is FOR. A tutor that owns more than one subject
+ * (Sage: reading and writing; Compass: executive function and life skills)
+ * no longer always means its first: a requested subject the tutor owns is
+ * honoured. Choosing among a tutor's own subjects is a selection, not a
+ * privilege — unlike a grade, it cannot raise or lower anything — so it is
+ * accepted from any caller. Anything else falls to the tutor's first
+ * subject, and the contract records `tutor_default`.
+ */
+export function resolveSessionSubject(tutorKey: string, requested: unknown): { requested: string; canonical: SubjectId | null } {
+  const owned = (TUTOR_SUBJECTS as Record<string, readonly SubjectId[]>)[tutorKey] ?? [];
+  const asked = typeof requested === "string" ? requested.trim() : "";
+  const canonical = asked ? canonicalizeSubject(asked) : null;
+  if (canonical && owned.includes(canonical)) return { requested: asked, canonical };
+  const fallback = owned[0] ?? null;
+  return { requested: fallback ?? (asked || "math"), canonical: fallback };
+}
+
+/** Digest of the authority a contract is built under. No learner identity. */
+export function teachingAuthorityKey(lookup: Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>): string {
+  const body =
+    lookup.status === "approved"
+      ? {
+          status: "approved",
+          revisionId: String(lookup.revision.id),
+          profileVersion: Number(lookup.revision.profileVersion),
+          required: [...lookup.requiredAccommodationSources]
+            .map((s) => ({ token: String(s.accommodation), authority: String(s.authority) }))
+            .sort((a, b) => (a.token + a.authority).localeCompare(b.token + b.authority)),
+        }
+      : { status: "none_on_file" };
+  return `sha256:${sha256Hex(stableStringify(body))}`;
+}
+
+function refusalFor(lookup: Extract<GoverningProfileLookup, { status: "authority_withdrawn" | "temporarily_unavailable" }>): SessionTeachingRefusal {
+  if (lookup.status === "authority_withdrawn") {
+    return { status: "refused", code: "profile_authority_withdrawn", httpStatus: 409, retryable: false, reason: lookup.reason };
+  }
+  return { status: "refused", code: "profile_temporarily_unavailable", httpStatus: 503, retryable: true };
+}
+
+export interface ResolveSessionTeachingArgs {
+  tenantId: string;
+  learnerId: string;
+  tutorKey: string;
+  /** The subject the session asked for (any spelling). */
+  subjectRequested: string;
+  /** The bound objective, once a plan exists. Its subject wins. */
+  objective?: (TeachingContractObjectiveInput & { subjectId?: string | null }) | null;
+  /** Lesson language named on the session or turn, when not the default. */
+  responseLanguage?: string | null;
+  /** The shared lookup, when the route already performed it. */
+  lookup?: GoverningProfileLookup;
+  brainFetch?: (learnerId: string) => Promise<BrainContextFetch>;
+  /** The learner row's stored grade, when the route already loaded it. */
+  learnerGradeLevel?: string | null;
+  /** The contract the session currently holds, to report what changed. */
+  held?: SessionTeaching | null;
+  now?: Date;
+}
+
+/**
+ * Resolve the teaching contract for a session scope. Performs the governed
+ * lookup (unless one is supplied), resolves the instructional context for
+ * the subject, and builds the contract.
+ */
+export async function resolveSessionTeaching(db: any, args: ResolveSessionTeachingArgs): Promise<SessionTeachingResolution> {
+  const now = args.now ?? new Date();
+  const lookup = args.lookup ?? (await lookupGoverningProfile(db, { tenantId: args.tenantId, learnerId: args.learnerId }));
+  if (lookup.status === "authority_withdrawn" || lookup.status === "temporarily_unavailable") return refusalFor(lookup);
+
+  const required = lookup.status === "approved" ? [...lookup.requiredAccommodations] : [];
+  // From here the AUTHORITY is known: the profile outcome and its required
+  // supports were read. A failure below (the brain, the learner row, the
+  // builder) is not an unreadable authority and does not refuse the turn —
+  // it yields `unavailable`, which keeps the required floor and labels the
+  // turn as running on legacy fields.
+  try {
+    return await buildFromAuthority(db, args, lookup, required, now);
+  } catch {
+    return { status: "unavailable", reason: "resolution_error", requiredAccommodations: required };
+  }
+}
+
+async function buildFromAuthority(
+  db: any,
+  args: ResolveSessionTeachingArgs,
+  lookup: Extract<GoverningProfileLookup, { status: "approved" | "none_on_file" }>,
+  required: string[],
+  now: Date,
+): Promise<SessionTeachingResolution> {
+  // The objective's subject decides which per-subject context is resolved:
+  // a Sage session bound to a writing objective is taught from the writing
+  // placement, not the reading one.
+  const session = resolveSessionSubject(args.tutorKey, args.objective?.subjectId ?? args.subjectRequested);
+  const governed = await resolveGovernedInstructionalContext(db, {
+    tenantId: args.tenantId,
+    learnerId: args.learnerId,
+    subject: session.requested,
+    brainFetch: args.brainFetch,
+    lookup,
+  });
+  if (governed.status === "authority_withdrawn") {
+    return { status: "refused", code: "profile_authority_withdrawn", httpStatus: 409, retryable: false, reason: governed.reason };
+  }
+  if (governed.status === "temporarily_unavailable") {
+    return { status: "refused", code: "profile_temporarily_unavailable", httpStatus: 503, retryable: true };
+  }
+
+  let learnerGrade = args.learnerGradeLevel ?? null;
+  if (learnerGrade === null) {
+    try {
+      const rows = (await db
+        .select({ gradeLevel: learners.gradeLevel })
+        .from(learners)
+        .where(eq(learners.id, args.learnerId))
+        .limit(1)) as Array<{ gradeLevel: string | null }>;
+      learnerGrade = rows?.[0]?.gradeLevel ?? null;
+    } catch {
+      // An unreadable learner row leaves the grade unknown — never guessed.
+      learnerGrade = null;
+    }
+  }
+
+  const objectiveSubject = args.objective?.subjectId ?? null;
+  let objective: TeachingContractObjectiveInput | null = null;
+  if (args.objective) {
+    const { subjectId: _subject, ...rest } = args.objective;
+    objective = rest;
+  }
+  const built = buildTeachingContract({
+    resolvedAt: now.toISOString(),
+    context: governed.context,
+    subject: {
+      requested: args.subjectRequested || session.requested,
+      objectiveSubject,
+      tutorKey: args.tutorKey,
+    },
+    // Raw stored spellings: the governed context has already floored Pre-K
+    // to K, so the exact grade is read from the sources themselves.
+    enrolledGradeCandidates: [
+      { value: lookup.status === "approved" ? lookup.revision.enrolledGrade : null, source: "governed_revision" },
+      { value: learnerGrade, source: "learner_record" },
+    ],
+    plan:
+      lookup.status === "approved"
+        ? {
+            status: "approved",
+            revisionId: String(lookup.revision.id),
+            profileVersion: Number(lookup.revision.profileVersion),
+            required: lookup.requiredAccommodationSources.map((s) => ({ token: String(s.accommodation), authority: String(s.authority) })),
+          }
+        : { status: "none_on_file" },
+    objective,
+    language: args.responseLanguage ? { requestedResponse: args.responseLanguage, actualResponse: args.responseLanguage } : null,
+  });
+
+  if (!built.ok) {
+    if (built.code === "required_mode_unsupported") {
+      return { status: "refused", code: "required_support_unavailable", httpStatus: 409, retryable: false, undeliverable: built.undeliverable ?? [] };
+    }
+    return { status: "unavailable", reason: built.code, requiredAccommodations: required };
+  }
+  const teaching: SessionTeaching = {
+    contract: built.contract,
+    authorityKey: teachingAuthorityKey(lookup),
+    requiredAccommodations: required,
+    subjectRequested: args.subjectRequested || session.requested,
+  };
+  return {
+    status: "resolved",
+    teaching,
+    changes: args.held ? teachingContractChanges(args.held.contract, built.contract) : ["none"],
+  };
+}
+
+/**
+ * Re-resolve authority and the required-support version before a NEW turn,
+ * on resume, on another device, or after a mid-session change.
+ *
+ * The governed lookup runs every time (two indexed reads). The full
+ * re-resolution — which fetches the brain — runs only when the authority
+ * changed or the held contract is past its freshness window.
+ */
+export async function refreshSessionTeaching(
+  db: any,
+  args: Omit<ResolveSessionTeachingArgs, "lookup" | "subjectRequested" | "objective"> & { held: SessionTeaching | null; subjectRequested?: string },
+): Promise<SessionTeachingResolution> {
+  const now = args.now ?? new Date();
+  const lookup = await lookupGoverningProfile(db, { tenantId: args.tenantId, learnerId: args.learnerId });
+  if (lookup.status === "authority_withdrawn" || lookup.status === "temporarily_unavailable") return refusalFor(lookup);
+  const held = args.held;
+  if (held && held.authorityKey === teachingAuthorityKey(lookup) && isTeachingContractFresh(held.contract, now)) {
+    return { status: "unchanged", teaching: held };
+  }
+  const heldObjective = held?.contract.objective;
+  return resolveSessionTeaching(db, {
+    ...args,
+    now,
+    lookup,
+    subjectRequested: held?.subjectRequested ?? args.subjectRequested ?? resolveSessionSubject(args.tutorKey, null).requested,
+    // The session's bound objective and language survive a re-resolution.
+    objective:
+      heldObjective && heldObjective.kind !== "none"
+        ? {
+            kind: heldObjective.kind,
+            targetObjectiveId: heldObjective.targetObjectiveId,
+            standardCode: heldObjective.standardCode,
+            framework: heldObjective.framework,
+            jurisdiction: heldObjective.jurisdiction,
+            packId: heldObjective.packId,
+            packVersion: heldObjective.packVersion,
+            sourceDigest: heldObjective.sourceDigest,
+            prerequisiteId: heldObjective.prerequisiteId,
+            individualizedAuthority: heldObjective.individualizedAuthority,
+            subjectId: held.contract.subject.id,
+          }
+        : null,
+    responseLanguage: args.responseLanguage ?? (held && held.contract.language.actualResponse !== "en" ? held.contract.language.actualResponse : null),
+  });
+}
+
+/** Parse a persisted `SessionTeaching`; anything not exactly valid is null. */
+export function parseSessionTeaching(raw: unknown): SessionTeaching | null {
+  if (!raw || typeof raw !== "object") return null;
+  const t = raw as Partial<SessionTeaching>;
+  if (typeof t.authorityKey !== "string" || typeof t.subjectRequested !== "string") return null;
+  if (!Array.isArray(t.requiredAccommodations) || !t.requiredAccommodations.every((a) => typeof a === "string")) return null;
+  // A stored contract is re-validated: a tampered or truncated one is never used.
+  if (!isTeachingContract(t.contract)) return null;
+  return { contract: t.contract, authorityKey: t.authorityKey, requiredAccommodations: [...t.requiredAccommodations], subjectRequested: t.subjectRequested };
+}
+
+/**
+ * Re-apply the required floor to a brain snapshot. Every place a turn reads
+ * or refreshes the brain passes through here, so a raw brain-svc read that
+ * lacks the approved supports can never displace them.
+ */
+export function applyRequiredFloorToBrain<T extends Record<string, unknown>>(brain: T, requiredAccommodations: readonly string[] | null | undefined): T {
+  if (!requiredAccommodations || requiredAccommodations.length === 0) return brain;
+  const active = Array.isArray(brain.active_accommodations) ? (brain.active_accommodations as unknown[]).filter((a): a is string => typeof a === "string") : [];
+  return {
+    ...brain,
+    active_accommodations: [...new Set([...active, ...requiredAccommodations])],
+    required_accommodations: [...new Set(requiredAccommodations)],
+  };
+}
+
+/**
+ * The contract for ONE turn: the session's contract with the class of the
+ * learner's verified previous response. The response class comes from the
+ * lesson shell's server verdict, never from the request body or from model
+ * text. Re-sealed, so the turn's digest is exact; the cache scope ignores
+ * the prior response and is unchanged.
+ */
+export function contractForTurn(
+  contract: TeachingContract,
+  verdict: { isCorrect: boolean; hintsUsed?: number; scaffoldsUsed?: number; misconceptionId?: string | null; inaccessible?: boolean } | null,
+): TeachingContract {
+  if (!verdict) return contract;
+  const supported = (verdict.hintsUsed ?? 0) > 0 || (verdict.scaffoldsUsed ?? 0) > 0;
+  const responseClass: PriorResponseClass = verdict.inaccessible
+    ? "inaccessible"
+    : verdict.isCorrect
+      ? supported
+        ? "correct_supported"
+        : "correct_independent"
+      : verdict.misconceptionId
+        ? "misconception"
+        : "incorrect";
+  const next: TeachingContract = {
+    ...contract,
+    priorResponse: { class: responseClass, misconceptionId: responseClass === "misconception" ? (verdict.misconceptionId ?? null) : null },
+  };
+  return { ...next, digest: computeTeachingContractDigest(next) };
+}
+
+/* ------------------------- Session delivery level ------------------------ */
+
+export type SessionDeliveryLevelSource =
+  | "trusted_service_override"
+  | "governed_subject_context"
+  | "brain_subject_level"
+  | "brain_alignment_subject_level"
+  | "brain_aggregate_level"
+  | "grade_band"
+  | "default";
+
+function nonEmpty(value: unknown): string | null {
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : null;
+}
+
+function inner(obj: unknown, camel: string, snake: string): unknown {
+  if (!obj || typeof obj !== "object") return undefined;
+  const record = obj as Record<string, unknown>;
+  return record[camel] !== undefined ? record[camel] : record[snake];
+}
+
+/**
+ * The delivery level an agent session runs at.
+ *
+ * It replaces the second resolver's precedence for agent open, which tried
+ * the learner's AGGREGATE level before the subject's own alignment entry,
+ * forwarded whatever spelling was stored, and ended in a literal "3".
+ *
+ *   1. a validated trusted-service override;
+ *   2. the governed per-subject context (the same band the plan is selected
+ *      at, so planning and delivery cannot disagree);
+ *   3. the brain's per-subject level, then the alignment's per-subject level
+ *      — a subject's own level always precedes an aggregate;
+ *   4. the brain's aggregate level;
+ *   5. the stored grade band;
+ *   6. unresolved.
+ *
+ * Every value is normalized: an unparseable stored spelling is skipped,
+ * never forwarded. `normalize` is the service's grade normalizer, which
+ * keeps Pre-K as its own level.
+ *
+ * When nothing resolves the result is `resolved: false`. The readability
+ * guardrail still needs a level, so `level` carries the legacy "3" labelled
+ * `default` — but the session's teaching contract records the grade as
+ * unresolved and its scoring as unavailable, so that default is never
+ * instructional proof.
+ */
+export function resolveSessionDeliveryLevel(input: {
+  trustedOverride?: string | null;
+  governedBand?: string | null;
+  governed: boolean;
+  brainContext: Record<string, unknown>;
+  /** Subject keys to look up, most specific first (canonical id, tutor's own spelling). */
+  subjectKeys: readonly string[];
+  normalize: (raw: string | null | undefined) => string | undefined;
+}): { level: string; source: SessionDeliveryLevelSource; resolved: boolean } {
+  const norm = (raw: unknown): string | null => input.normalize(nonEmpty(raw)) ?? null;
+  const override = norm(input.trustedOverride);
+  if (override) return { level: override, source: "trusted_service_override", resolved: true };
+  if (input.governed) {
+    const governed = norm(input.governedBand);
+    if (governed) return { level: governed, source: "governed_subject_context", resolved: true };
+  }
+  const flp = input.brainContext.functioning_level_profile;
+  const alignment = input.brainContext.curriculum_alignment;
+  for (const key of input.subjectKeys) {
+    const level = norm(inner(inner(flp, "deliveryLevels", "delivery_levels"), key, key));
+    if (level) return { level, source: "brain_subject_level", resolved: true };
+  }
+  for (const key of input.subjectKeys) {
+    const level =
+      norm(inner(inner(alignment, "deliveryLevels", "delivery_levels"), key, key)) ??
+      norm(inner(inner(alignment, key, key), "deliveryLevel", "delivery_level"));
+    if (level) return { level, source: "brain_alignment_subject_level", resolved: true };
+  }
+  const aggregate = norm(inner(flp, "deliveryLevel", "delivery_level"));
+  if (aggregate) return { level: aggregate, source: "brain_aggregate_level", resolved: true };
+  const gradeBand = norm(input.brainContext.grade_band);
+  if (gradeBand) return { level: gradeBand, source: "grade_band", resolved: true };
+  return { level: "3", source: "default", resolved: false };
+}

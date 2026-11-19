@@ -44,6 +44,7 @@
  * come from the unique index, the lease columns and the row lock, which
  * hold across replicas.
  */
+import { TEACHING_ACT_VERSION } from "@aivo/aivo-intelligence-contracts";
 import { and, asc, eq, sql } from "drizzle-orm";
 import { createHash, randomUUID } from "node:crypto";
 import { tutorAgentDecisions, tutorAgentEffects, tutorDecisionTraces, tutorSessions } from "@aivo/db";
@@ -686,6 +687,12 @@ function toStoredDecision(raw: unknown): StoredTurnDecision | null {
             version: d.answerWithholding.version as NonNullable<StoredTurnDecision["answerWithholding"]>["version"],
           },
         }
+      : {}),
+    // `teaching-act/1` rides with the decision so a replay serves the SAME
+    // record the first delivery did: one receipt per decision. A record
+    // whose version this build does not know is dropped, never reshaped.
+    ...(d.teachingAct && typeof d.teachingAct === "object" && d.teachingAct.version === TEACHING_ACT_VERSION
+      ? { teachingAct: d.teachingAct }
       : {}),
   };
 }

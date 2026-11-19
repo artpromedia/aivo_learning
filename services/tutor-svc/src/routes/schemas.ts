@@ -703,6 +703,10 @@ export const agentSessionOpenSchema = {
       functioningLevel: { type: "string" },
       gradeBand: { type: "string" },
       deliveryLevel: { type: "string" },
+      // Which of the tutor's OWN subjects the session is for (Sage: reading
+      // or writing; Compass: executive-function or life). Ignored unless the
+      // tutor owns it; absent means the tutor's first subject.
+      subject: { type: "string" },
     },
   },
   response: {
@@ -742,8 +746,12 @@ export const agentSessionTurnSchema = {
     400: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    // Also: the governing authority was withdrawn mid-session, or a required
+    // support cannot be delivered (typed body, work preserved).
     409: errorResponse,
     422: errorResponse,
+    // The governing profile could not be read (retryable, work preserved).
+    503: errorResponse,
   },
 } as const;
 
