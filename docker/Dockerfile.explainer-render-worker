@@ -19,11 +19,29 @@
 # Self-check (no database, no storage):
 #   docker run --rm aivo-explainer-render-worker node dist/workers/explainer-render-worker.js --self-check
 
+# Package index refresh (both stages use the same loop).
+#
+# `apt-get update` exits 0 when an index cannot be downloaded: it warns and
+# carries on with whatever lists it has, which in a fresh image is none. The
+# install that follows then fails with "Unable to locate package ffmpeg",
+# which reads as a packaging error. CI run 44518014390 failed exactly so:
+# archive.ubuntu.com and security.ubuntu.com timed out from the runner.
+#
+# `--error-on=any` makes a missing index an error, and the loop tries again
+# after a growing pause (20 s, 40 s, 60 s, 80 s). A short mirror outage costs
+# a wait; a long one fails here, naming the real cause.
+
 # ---- Stage 1: build learning-svc and its workspace dependencies --------------
 FROM node:22-bookworm-slim AS builder
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends g++ make python3 ca-certificates \
+RUN n=0; \
+    until apt-get -o Acquire::Retries=3 update --error-on=any; do \
+        n=$((n + 1)); \
+        [ "$n" -lt 5 ] || { echo "apt-get update: package index still unreachable after $n attempts" >&2; exit 1; }; \
+        rm -rf /var/lib/apt/lists/*; \
+        sleep $((n * 20)); \
+    done \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends g++ make python3 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -45,8 +63,14 @@ RUN pnpm deploy --filter="@aivo/learning-svc" --prod --legacy /deploy
 # ---- Stage 2: runtime ----------------------------------------------------------
 FROM ubuntu:24.04 AS runner
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core fontconfig dumb-init ca-certificates \
+RUN n=0; \
+    until apt-get -o Acquire::Retries=3 update --error-on=any; do \
+        n=$((n + 1)); \
+        [ "$n" -lt 5 ] || { echo "apt-get update: package index still unreachable after $n attempts" >&2; exit 1; }; \
+        rm -rf /var/lib/apt/lists/*; \
+        sleep $((n * 20)); \
+    done \
+    && apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg fonts-dejavu-core fontconfig dumb-init ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && ffmpeg -hide_banner -filters 2>/dev/null | grep -qw flite \
     && ffmpeg -hide_banner -decoders 2>/dev/null | grep -qw librsvg \
