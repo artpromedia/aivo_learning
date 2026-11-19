@@ -2,9 +2,9 @@
   "schema": "aivo.teaching-scope-registry/1",
   "note": "Generated JOIN of committed artifacts (scripts/release/teaching-scope-registry.mjs). It measures nothing and qualifies nothing: every state is derived from ml/evals/coverage/supported-matrix.json, whose evidence is recorded per pooled grade band. An `evaluated_limited` row is band-pooled evidence, not a per-grade qualification; no row carries a per-grade sample count because none has been recorded.",
   "inputs": {
-    "workOrderSha256": "36fc30ee5adeabd3ce658a6f03be3aff83551bbcfd4613b4489161171a678780",
+    "workOrderSha256": "28cb00f9dbc1b8c5a5369162311444a8f3d8b4b935f5e7918bcff9994b822eb4",
     "workOrderScopeVersion": "2026-11-18.1",
-    "unservedCoverageCellsSha256": "dce523f94c91f93ba704f72853e6bd78edceae965cc613484e5cfc0317e0c0a0",
+    "unservedCoverageCellsSha256": "2ef663e75d15ce0200ebec4f592b1f39f30674a46c80b2659f656b1a194c3a2e",
     "supportedMatrixSha256": "b7ce1d1741349067a45c48041f67e978f0836607a62b43bda0a61792e0152ca1",
     "supportedMatrixVersion": "2026-10-25.1",
     "servingCeilingSha256": "f7bc730f1dc6b0161f752fdde96bebbe8bc2cef2675176d5e1701c40971fa2db"

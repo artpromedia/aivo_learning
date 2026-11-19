@@ -18783,6 +18783,11 @@
      "executedJourney": "none",
      "localRouteReceipts": [
       {
+       "path": "docs/adaptive-learning/fixtures/k12-7/g4-grade1-reading-teach-respond-reteach-recheck.receipt.json",
+       "route": "lesson_shell_prepare",
+       "evidenceClass": "ci-local-synthetic"
+      },
+      {
        "path": "docs/adaptive-learning/fixtures/scored-lessons/approved-binds-sage.receipt.json",
        "route": "lesson_shell_prepare",
        "evidenceClass": "ci-local-synthetic"

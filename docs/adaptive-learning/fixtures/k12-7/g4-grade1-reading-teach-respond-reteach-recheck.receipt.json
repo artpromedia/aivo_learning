@@ -1,0 +1,172 @@
+{
+  "receipt": "g4-grade1-reading-teach-respond-reteach-recheck",
+  "evidenceClass": "ci-local-synthetic",
+  "statement": "Functional assertions observed by an automated test over synthetic rows. Not a learner outcome, not a measurement of learning, not an educator review.",
+  "service": "learning-svc",
+  "producedBy": "services/learning-svc/tests/g4-objective-packs-and-isolation.integration.test.ts",
+  "gitSha": "437bd9da05a49455998b436e02792412108156f3",
+  "workingTree": "clean",
+  "database": "PostgreSQL at 127.0.0.1:5432/aivo_learning_cert — local, migrated from the repository journal, synthetic rows only",
+  "flags": {
+    "NODE_ENV": null,
+    "AIVO_LESSON_SCRIPT_MODE": null,
+    "AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT": null,
+    "AIVO_DRAFT_CONCEPT_CONTENT": null,
+    "AIVO_DRAFT_TUTOR_CONTENT": null
+  },
+  "observed": {
+    "scope": {
+      "enrolledGrade": "1",
+      "subject": "reading",
+      "tutor": "sage",
+      "objective": "ccss-ela.1.RF.4c",
+      "standardCode": "1.RF.4c"
+    },
+    "source": {
+      "kind": "objective_teaching_pack",
+      "packId": "pack.sage.ccss-ela.1.RF.4c",
+      "packVersion": 1,
+      "packDigest": "322330846b105b76c79c57af0fd2baf0b69ba330a53c98276db567415d5ff506",
+      "review": "current-digest approvals by a subject teacher and an access specialist (synthetic reviewer rows)"
+    },
+    "served": {
+      "contentSource": "authored (deterministic, reviewed) — no model generated or selected this lesson",
+      "servedRole": "target",
+      "graphSkillIds": [
+        "ccss-ela.1.RF.4c"
+      ],
+      "studio": "phrase_reader"
+    },
+    "gateBeforeReview": {
+      "unreviewedPackServedAsTarget": false,
+      "staleDigestApprovalServedAsTarget": false
+    },
+    "sessionA_teachAndIndependentCheck": {
+      "steps": [
+        {
+          "stepId": "sc1",
+          "stage": "ready",
+          "kind": "welcome",
+          "isCheck": false,
+          "objectiveRole": null,
+          "result": "accepted",
+          "scoredAsPractice": false
+        },
+        {
+          "stepId": "sc2",
+          "stage": "learn",
+          "kind": "teach",
+          "isCheck": false,
+          "objectiveRole": "target",
+          "result": "accepted",
+          "scoredAsPractice": false
+        },
+        {
+          "stepId": "sc3",
+          "stage": "guided",
+          "kind": "guided",
+          "isCheck": false,
+          "objectiveRole": "target",
+          "result": "correct",
+          "scoredAsPractice": false
+        },
+        {
+          "stepId": "sc4",
+          "stage": "show",
+          "kind": "mcq",
+          "isCheck": true,
+          "objectiveRole": "target",
+          "result": "correct",
+          "scoredAsPractice": false
+        },
+        {
+          "stepId": "sc5",
+          "stage": "reflect",
+          "kind": "reflect",
+          "isCheck": false,
+          "objectiveRole": null,
+          "result": "accepted",
+          "scoredAsPractice": false
+        }
+      ],
+      "completion": "COMPLETED",
+      "masteryRecordedFor": [
+        "ccss-ela.1.RF.4c"
+      ]
+    },
+    "sessionB_missReteachRecheck": {
+      "answers": [
+        {
+          "stepId": "sc1",
+          "kind": "welcome",
+          "isCheck": false,
+          "response": "acknowledged",
+          "result": "accepted",
+          "advance": true
+        },
+        {
+          "stepId": "sc2",
+          "kind": "teach",
+          "isCheck": false,
+          "response": "acknowledged",
+          "result": "accepted",
+          "advance": true
+        },
+        {
+          "stepId": "sc3",
+          "kind": "guided",
+          "isCheck": false,
+          "response": "correct_choice",
+          "result": "correct",
+          "advance": true
+        },
+        {
+          "stepId": "sc4",
+          "kind": "mcq",
+          "isCheck": true,
+          "response": "incorrect_choice_with_hint",
+          "result": "incorrect",
+          "advance": false
+        },
+        {
+          "stepId": "sc4",
+          "kind": "mcq",
+          "isCheck": true,
+          "response": "incorrect_choice_with_hint",
+          "result": "support",
+          "advance": true
+        }
+      ],
+      "continuationAfterMiss": [
+        {
+          "stepId": "sc4~reteach-teach",
+          "stage": "learn",
+          "kind": "teach",
+          "isCheck": false,
+          "purpose": null
+        },
+        {
+          "stepId": "sc4~reteach-guided",
+          "stage": "guided",
+          "kind": "guided",
+          "isCheck": false,
+          "purpose": null
+        },
+        {
+          "stepId": "sc-fresh-post-help-1~recheck",
+          "stage": "show",
+          "kind": "mcq",
+          "isCheck": true,
+          "purpose": "independent_check"
+        }
+      ],
+      "freshRecheckInserted": true,
+      "freshRecheckDiffersFromIndependentCheck": true
+    },
+    "notShown": [
+      "The fresh recheck is inserted and asserted, but this test does not go on to answer it.",
+      "The delayed review form exists on the pack; no route schedules or serves it.",
+      "No device rendered this lesson: these are service responses over synthetic rows."
+    ]
+  }
+}
