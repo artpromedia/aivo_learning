@@ -618,6 +618,21 @@ jobs:
       - name: Learning loop — real services (blocking)
         run: pnpm e2e:learning-loop
 
+      # What a failed browser assertion leaves behind: the page snapshot
+      # Playwright writes (error-context.md) and each test's web-startup log.
+      # Run 44458464830 failed on `today-tasks` never appearing and kept
+      # neither, so what the page was showing could not be read afterwards.
+      - name: Upload the lane's Playwright output (evidence, always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-learning-loop
+          path: |
+            e2e/test-results/learning-loop
+            e2e/learning-loop/output
+          retention-days: 14
+          if-no-files-found: ignore
+
   # Phase 13 — CARE-TEAM BASELINE READINESS (ADR 0014): scratch PostgreSQL
   # 16 + the REAL assessment-svc, family-svc, data-governance-svc, comms-svc
   # and brain-svc (python), driven over real HTTP through readiness, policy,
