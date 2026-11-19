@@ -170,7 +170,13 @@ def scan_local_snapshot_dir(
         e
         for e in manifest
         if e["path"]
-        in ("tokenizer.json", "tokenizer_config.json", "tokenizer.model", "vocab.json", "merges.txt")
+        in (
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "tokenizer.model",
+            "vocab.json",
+            "merges.txt",
+        )
     ]
     tokenizer_digest = (
         _canonical_sha256([{"path": e["path"], "sha256": e["sha256"]} for e in tokenizer_entries])
@@ -215,7 +221,10 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
     if slug not in _SAFE_CANDIDATES:
         print(
             json.dumps(
-                {"outcome": "refused", "issues": [f"unsupported-candidate:{slug!r}:allowed={list(_SAFE_CANDIDATES)}"]},
+                {
+                    "outcome": "refused",
+                    "issues": [f"unsupported-candidate:{slug!r}:allowed={list(_SAFE_CANDIDATES)}"],
+                },
                 indent=2,
             )
         )
@@ -340,7 +349,9 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
             plan_report["outcome"] = "REFUSED_POLICY_VIOLATION"
             plan_report["issues"] = scan["issues"]
             if args.out:
-                Path(args.out).write_text(json.dumps(plan_report, indent=2) + "\n", encoding="utf-8")
+                Path(args.out).write_text(
+                    json.dumps(plan_report, indent=2) + "\n", encoding="utf-8"
+                )
             print(json.dumps(plan_report, indent=2))
             return 2
 
@@ -388,7 +399,9 @@ def cmd_pod_lifecycle(args: argparse.Namespace) -> int:
             json.dumps(
                 {
                     "outcome": "refused",
-                    "issues": [f"unknown-pod-manifest:{manifest_name!r}:allowed={list(_ALLOWED_POD_MANIFESTS)}"],
+                    "issues": [
+                        f"unknown-pod-manifest:{manifest_name!r}:allowed={list(_ALLOWED_POD_MANIFESTS)}"
+                    ],
                 },
                 indent=2,
             )
@@ -532,7 +545,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_acq.add_argument("--out", default="")
 
     p_pod = sub.add_parser("pod-lifecycle")
-    p_pod.add_argument("--action", required=True, choices=("plan", "inspect", "create", "drain", "terminate"))
+    p_pod.add_argument(
+        "--action", required=True, choices=("plan", "inspect", "create", "drain", "terminate")
+    )
     p_pod.add_argument("--manifest", required=True, choices=_ALLOWED_POD_MANIFESTS)
     p_pod.add_argument("--budget-cap-usd", type=float, default=50.0)
     p_pod.add_argument("--confirm-paid-compute", default="")
