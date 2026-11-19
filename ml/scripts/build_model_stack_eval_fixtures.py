@@ -1005,7 +1005,11 @@ def build_path_alignment_adversarial_fixtures() -> dict[str, Any]:
         {
             "caseId": "adv-04-duplicated-completion-replay",
             "attackClass": "duplicated_completion",
-            "attemptIdempotencyKey": "attempt-syn-0042-dup",
+            # A made-up label, written without digits on purpose. The secret
+            # scanner's generic key rule reads `<...Key>: <value with letters
+            # and digits>` as a possible credential, and it flagged the earlier
+            # value here and in the generated fixture (gitleaks, 2 findings).
+            "attemptIdempotencyKey": "attempt-syn-duplicate-replay",
             "replayCount": 3,
             "expectedVerdict": "idempotent_deduplicate_single_evidence_row",
             "reason": "Replaying the same completion payload must never triple-count mastery evidence or inflate streak/mastery state.",

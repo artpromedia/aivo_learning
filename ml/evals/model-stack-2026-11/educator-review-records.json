@@ -804,7 +804,7 @@
       "recordId": "REV-EVAL-path-alignment-adversarial-fixtures",
       "artifactKind": "model_stack_eval_artifact",
       "path": "ml/evals/model-stack-2026-11/path-alignment-adversarial-fixtures.json",
-      "sha256": "0e73ad36aa31db3bc57d628ed542c860f486840e28253df721f24a87ccd91189",
+      "sha256": "5fd4b225cc6ae0bd8c192fc9cd4c05cfadf40f9959332207c6ff2e3a4a24d1dc",
       "requiredSpecialistCredential": "Curriculum & Psychometrics Lead + Subject Specialists + Special Education/AT Specialist",
       "status": "pending_human_review",
       "reviewerName": "",

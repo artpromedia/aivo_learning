@@ -36,7 +36,7 @@
     {
       "caseId": "adv-04-duplicated-completion-replay",
       "attackClass": "duplicated_completion",
-      "attemptIdempotencyKey": "attempt-syn-0042-dup",
+      "attemptIdempotencyKey": "attempt-syn-duplicate-replay",
       "replayCount": 3,
       "expectedVerdict": "idempotent_deduplicate_single_evidence_row",
       "reason": "Replaying the same completion payload must never triple-count mastery evidence or inflate streak/mastery state."
