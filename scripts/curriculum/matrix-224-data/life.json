@@ -2205,7 +2205,7 @@
       "workedExample": {
         "formId": "life-12-model-1",
         "context": "Signing up for a fictional Meadowbrook Public Library card and rehearsing the first visit with chosen supports",
-        "stimulus": "Fictional Meadowbrook Public Library signup notice: Free for city residents; bring photo ID + 1 proof of local address (utility bill or school/official mail); open Mon–Sat 9 AM–7 PM; sensory-quiet morning hours Tue/Thu 9–11 AM; self-checkout kiosks + online catalog holds available. Compass walks through 4 steps using fictional persona Alex Rivera (never real student PII): (1) Gather required items into a zip pouch (photo ID + local mail); (2) Complete mock signup card accurately; (3) Choose preferred supports for Visit 1 (go Tuesday 9:30 AM quiet hour, use self-checkout kiosk, keep a written/AAC help phrase ready: 'Hi, I am picking up a hold under Rivera'); (4) Check return policy (21-day loan, free email renewal reminders) so no surprises arise.",
+        "stimulus": "Fictional Meadowbrook Public Library signup notice: Free for city residents; bring photo ID + 1 proof of local address (utility bill or school/official mail); open Mon–Sat 9 AM–7 PM; sensory-quiet morning hours Tue/Thu 9–11 AM; self-checkout kiosks + online catalog holds available. Compass walks through 4 steps using fictional persona Casey Bennett (never real student PII): (1) Gather required items into a zip pouch (photo ID + local mail); (2) Complete mock signup card accurately; (3) Choose preferred supports for Visit 1 (go Tuesday 9:30 AM quiet hour, use self-checkout kiosk, keep a written/AAC help phrase ready: 'Hi, I am picking up a hold under Bennett'); (4) Check return policy (21-day loan, free email renewal reminders) so no surprises arise.",
         "mediaRef": {
           "kind": "passage",
           "altDescription": "Fictional Meadowbrook Public Library membership flyer and mock signup card paired with a 4-step Visit Plan and Chosen Supports checklist."
@@ -2214,7 +2214,7 @@
         "learnerPredictionOrTry": "Why does checking the 21-day return policy and email reminder option BEFORE borrowing your first book help keep a membership stress-free?",
         "disclosureTokens": [
           "Meadowbrook Public Library",
-          "Alex Rivera",
+          "Casey Bennett",
           "21-day loan",
           "Tue/Thu 9–11 AM"
         ]

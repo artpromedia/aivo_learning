@@ -934,7 +934,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
         "skillId": "aivo.life.10.meals-within-budget",
         "skillGraphRefs": [
           "k12w2-life-9-12"
@@ -992,7 +992,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
         "skillId": "aivo.life.11.link-work-to-goals",
         "skillGraphRefs": [
           "k12w2-life-9-12"
@@ -1050,7 +1050,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
         "skillId": "aivo.life.12.use-membership-independently",
         "skillGraphRefs": [
           "k12w2-life-9-12"
@@ -1340,7 +1340,7 @@
       "remediation": {
         "packId": "life-skills-9-12-depth-fall-2026",
         "packVersion": "1.0.0",
-        "contentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
         "skillId": "aivo.life.9.explain-iep-504",
         "skillGraphRefs": [
           "k12w2-life-9-12"

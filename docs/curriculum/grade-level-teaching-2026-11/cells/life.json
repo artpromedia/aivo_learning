@@ -7522,7 +7522,7 @@
           "scoredLesson": null,
           "packId": "life-skills-9-12-depth-fall-2026",
           "packVersion": "1.0.0",
-          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+          "packContentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
           "templateId": null,
           "templateVersion": null,
           "publishingMechanism": "objective_teaching_pack"
@@ -8233,7 +8233,7 @@
           "scoredLesson": null,
           "packId": "life-skills-9-12-depth-fall-2026",
           "packVersion": "1.0.0",
-          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+          "packContentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
           "templateId": null,
           "templateVersion": null,
           "publishingMechanism": "objective_teaching_pack"
@@ -8945,7 +8945,7 @@
           "scoredLesson": null,
           "packId": "life-skills-9-12-depth-fall-2026",
           "packVersion": "1.0.0",
-          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+          "packContentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
           "templateId": null,
           "templateVersion": null,
           "publishingMechanism": "objective_teaching_pack"
@@ -9238,7 +9238,7 @@
       "workedExample": {
         "formId": "life-12-model-1",
         "context": "Signing up for a fictional Meadowbrook Public Library card and rehearsing the first visit with chosen supports",
-        "stimulus": "Fictional Meadowbrook Public Library signup notice: Free for city residents; bring photo ID + 1 proof of local address (utility bill or school/official mail); open Mon–Sat 9 AM–7 PM; sensory-quiet morning hours Tue/Thu 9–11 AM; self-checkout kiosks + online catalog holds available. Compass walks through 4 steps using fictional persona Alex Rivera (never real student PII): (1) Gather required items into a zip pouch (photo ID + local mail); (2) Complete mock signup card accurately; (3) Choose preferred supports for Visit 1 (go Tuesday 9:30 AM quiet hour, use self-checkout kiosk, keep a written/AAC help phrase ready: 'Hi, I am picking up a hold under Rivera'); (4) Check return policy (21-day loan, free email renewal reminders) so no surprises arise.",
+        "stimulus": "Fictional Meadowbrook Public Library signup notice: Free for city residents; bring photo ID + 1 proof of local address (utility bill or school/official mail); open Mon–Sat 9 AM–7 PM; sensory-quiet morning hours Tue/Thu 9–11 AM; self-checkout kiosks + online catalog holds available. Compass walks through 4 steps using fictional persona Casey Bennett (never real student PII): (1) Gather required items into a zip pouch (photo ID + local mail); (2) Complete mock signup card accurately; (3) Choose preferred supports for Visit 1 (go Tuesday 9:30 AM quiet hour, use self-checkout kiosk, keep a written/AAC help phrase ready: 'Hi, I am picking up a hold under Bennett'); (4) Check return policy (21-day loan, free email renewal reminders) so no surprises arise.",
         "mediaRef": {
           "kind": "passage",
           "altDescription": "Fictional Meadowbrook Public Library membership flyer and mock signup card paired with a 4-step Visit Plan and Chosen Supports checklist."
@@ -9247,7 +9247,7 @@
         "learnerPredictionOrTry": "Why does checking the 21-day return policy and email reminder option BEFORE borrowing your first book help keep a membership stress-free?",
         "disclosureTokens": [
           "Meadowbrook Public Library",
-          "Alex Rivera",
+          "Casey Bennett",
           "21-day loan",
           "Tue/Thu 9–11 AM"
         ]
@@ -9353,7 +9353,7 @@
           "immutableRootId": "aivo.form.life.12.worked_example.root",
           "variantId": "life-12-model-1.v1",
           "context": "Signing up for a fictional Meadowbrook Public Library card and rehearsing the first visit with chosen supports",
-          "stimulus": "Fictional Meadowbrook Public Library signup notice: Free for city residents; bring photo ID + 1 proof of local address (utility bill or school/official mail); open Mon–Sat 9 AM–7 PM; sensory-quiet morning hours Tue/Thu 9–11 AM; self-checkout kiosks + online catalog holds available. Compass walks through 4 steps using fictional persona Alex Rivera (never real student PII): (1) Gather required items into a zip pouch (photo ID + local mail); (2) Complete mock signup card accurately; (3) Choose preferred supports for Visit 1 (go Tuesday 9:30 AM quiet hour, use self-checkout kiosk, keep a written/AAC help phrase ready: 'Hi, I am picking up a hold under Rivera'); (4) Check return policy (21-day loan, free email renewal reminders) so no surprises arise.",
+          "stimulus": "Fictional Meadowbrook Public Library signup notice: Free for city residents; bring photo ID + 1 proof of local address (utility bill or school/official mail); open Mon–Sat 9 AM–7 PM; sensory-quiet morning hours Tue/Thu 9–11 AM; self-checkout kiosks + online catalog holds available. Compass walks through 4 steps using fictional persona Casey Bennett (never real student PII): (1) Gather required items into a zip pouch (photo ID + local mail); (2) Complete mock signup card accurately; (3) Choose preferred supports for Visit 1 (go Tuesday 9:30 AM quiet hour, use self-checkout kiosk, keep a written/AAC help phrase ready: 'Hi, I am picking up a hold under Bennett'); (4) Check return policy (21-day loan, free email renewal reminders) so no surprises arise.",
           "mediaRef": {
             "kind": "passage",
             "altDescription": "Fictional Meadowbrook Public Library membership flyer and mock signup card paired with a 4-step Visit Plan and Chosen Supports checklist."
@@ -9379,7 +9379,7 @@
           "exposureExclusions": {
             "disclosesTokens": [
               "Meadowbrook Public Library",
-              "Alex Rivera",
+              "Casey Bennett",
               "21-day loan",
               "Tue/Thu 9–11 AM"
             ],
@@ -9506,7 +9506,7 @@
             ],
             "blockedIfDisclosureSeen": [
               "Meadowbrook Public Library",
-              "Alex Rivera",
+              "Casey Bennett",
               "21-day loan",
               "Tue/Thu 9–11 AM"
             ]
@@ -9560,7 +9560,7 @@
             ],
             "blockedIfDisclosureSeen": [
               "Meadowbrook Public Library",
-              "Alex Rivera",
+              "Casey Bennett",
               "21-day loan",
               "Tue/Thu 9–11 AM"
             ]
@@ -9615,7 +9615,7 @@
             ],
             "blockedIfDisclosureSeen": [
               "Meadowbrook Public Library",
-              "Alex Rivera",
+              "Casey Bennett",
               "21-day loan",
               "Tue/Thu 9–11 AM"
             ]
@@ -9657,7 +9657,7 @@
           "scoredLesson": null,
           "packId": "life-skills-9-12-depth-fall-2026",
           "packVersion": "1.0.0",
-          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+          "packContentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
           "templateId": null,
           "templateVersion": null,
           "publishingMechanism": "objective_teaching_pack"
@@ -9736,7 +9736,7 @@
           "sourceAuthoringFile": "scripts/curriculum/matrix-224-data/life.json",
           "changeDecisionLog": "Initial 224-cell authored proposal grounded in work-order and audit matrix; reversible by git commit and contentSha256 digest."
         },
-        "contentSha256": "55a3668fca8da7ce4a516d6e472d6fb99a9b8f1420e20cbf6680b3a260739c9e"
+        "contentSha256": "f1162f01313d2bbbb678c6871317592b563db0cc6b2bfce7647e16b0ea444efc"
       },
       "backlogDisposition": {
         "cellKey": "life:12",
@@ -9779,7 +9779,7 @@
           "placementResolution": "local_progression_proposed",
           "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.community-access.12.use-membership-independently). Requires district transition progression or individualized plan; uses strictly fictional community enrollment forms (zero real PII) and keeps rehearsal distinct from verified real community visits."
         },
-        "contentDigestSha256": "55a3668fca8da7ce4a516d6e472d6fb99a9b8f1420e20cbf6680b3a260739c9e",
+        "contentDigestSha256": "f1162f01313d2bbbb678c6871317592b563db0cc6b2bfce7647e16b0ea444efc",
         "reviewerState": "draft_pending_review",
         "reviewedBy": null,
         "decisionDate": null,
@@ -9914,7 +9914,7 @@
             }
           ]
         },
-        "packetDigestSha256": "24366ba1c0703fe39f29df525cb0eefd721dc9391a84e07a0e7a093ebb50b3ab"
+        "packetDigestSha256": "9dcab8bceee4b8eb9417d4d7c001524a477912dc0e10aceb209518d8156c8e9e"
       },
       "authoritativeCitations": [
         "Aivo K-12 Universe 0.1.0-proposed: u.life.aivo.community-access.12.use-membership-independently (fictional enrollment records; separates rehearsal from live community visits).",

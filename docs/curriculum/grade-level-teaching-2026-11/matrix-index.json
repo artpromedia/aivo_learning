@@ -1746,8 +1746,8 @@
       "remainingBacklog": 24,
       "publishingMechanism": "objective_teaching_pack",
       "reviewerState": "draft_pending_review",
-      "contentSha256": "55a3668fca8da7ce4a516d6e472d6fb99a9b8f1420e20cbf6680b3a260739c9e",
-      "packetDigestSha256": "24366ba1c0703fe39f29df525cb0eefd721dc9391a84e07a0e7a093ebb50b3ab"
+      "contentSha256": "f1162f01313d2bbbb678c6871317592b563db0cc6b2bfce7647e16b0ea444efc",
+      "packetDigestSha256": "9dcab8bceee4b8eb9417d4d7c001524a477912dc0e10aceb209518d8156c8e9e"
     },
     {
       "cellKey": "math:PreK",

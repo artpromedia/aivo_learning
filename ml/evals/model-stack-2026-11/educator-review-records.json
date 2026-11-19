@@ -213,8 +213,8 @@
       "tutorKey": "compass",
       "band": "9-12",
       "sourcePath": "packages/content-pack/src/seeds/life-skills-9-12-depth-fall-2026.ts",
-      "sourceFileSha256": "d1e24c6808be01bd01f4f794a97a34e9cb83eae5ba2e00a5cf89db8a4ced2cd1",
-      "sealedContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+      "sourceFileSha256": "9c4b64b9a847090a03eeabf696c709034b0ed5a2dcd13a9b929f96875749cf0f",
+      "sealedContentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
       "remediatedCellIds": [
         "life:10",
         "life:11",

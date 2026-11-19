@@ -245,7 +245,7 @@ For every **`revise`**, record `itemId`, `exactMismatch`, and `desiredTeachingMo
 
 ---
 ## Grade 12 — Start a membership and use it with my chosen supports (`aivo.life.12.use-membership-independently`)
-- **Packet ID**: `review-packet.life.12` · **Packet Digest**: `24366ba1c0703fe3…` · **Content Digest**: `55a3668fca8da7ce…`
+- **Packet ID**: `review-packet.life.12` · **Packet Digest**: `9dcab8bceee4b8eb…` · **Content Digest**: `f1162f01313d2bbb…`
 - **Objective ID**: `u.life.aivo.community-access.12.use-membership-independently` · **Descriptor**: Sign up for and use a gym, library, or recreation membership independently
 - **Course / Offering**: `service_plan` (Compass Postsecondary Transition & Community Access) · **Placement**: `local_progression_proposed`
 - **Synthetic Learner**: Harper (synthetic learner) — 17-year-old graduating senior who uses noise-dampening earbuds and prefers written or AAC check-in scripts in new public buildings.

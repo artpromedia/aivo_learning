@@ -36384,7 +36384,7 @@
    "reviewer": "curriculum-review@aivolearning.com",
    "reviewedAt": "2026-11-16T00:00:00Z",
    "publishedAt": "2026-11-16T00:00:00Z",
-   "contentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+   "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
    "reviewOfRecord": {
     "kind": "sealed_code_review",
     "date": "2026-11-16"
@@ -38991,7 +38991,7 @@
    "packages/content-pack/src/seeds/life-skills-3-5-fall-2026.ts": "6b079091747288c3e012f5e2e6561798dec15e35f4b3026093b70af2ec17161e",
    "packages/content-pack/src/seeds/life-skills-6-8-loops-fall-2026.ts": "947d22d136188f836a214a212a7a616a1135131dc91aa4a5e23eda6f6d9f5e5d",
    "packages/content-pack/src/seeds/life-skills-6-plus-fall-2026.ts": "cb48384923cf4ba771af57f31c4247563acec2f50607674094beb2954db12960",
-   "packages/content-pack/src/seeds/life-skills-9-12-depth-fall-2026.ts": "d1e24c6808be01bd01f4f794a97a34e9cb83eae5ba2e00a5cf89db8a4ced2cd1",
+   "packages/content-pack/src/seeds/life-skills-9-12-depth-fall-2026.ts": "9c4b64b9a847090a03eeabf696c709034b0ed5a2dcd13a9b929f96875749cf0f",
    "packages/content-pack/src/seeds/life-skills-9-12-fall-2026.ts": "93cf4adcb715bed4191c7915fcec6fc3097bf7ed0757c6760e47568568320d6f",
    "packages/content-pack/src/seeds/life-skills-k-fall-2026.ts": "76338600c8e0f7afcc4a720d57b69e71817dbeb3d3bc3f57598fa41f0931b4d9",
    "packages/content-pack/src/seeds/life-skills-k-lessons-fall-2026.ts": "39cc7ae9e35fb1cbdd92084e79221739b06052800c4a796c72797b95368654a8",
