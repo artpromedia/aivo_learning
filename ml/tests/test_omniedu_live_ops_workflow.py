@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import re
 import sys
+import types
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +48,28 @@ def test_workflow_enforces_dispatch_only_minimal_permissions_and_pinned_actions(
                 if uses.startswith("actions/checkout@"):
                     assert step.get("with", {}).get("persist-credentials") is False
 
+    acquire_steps = doc["jobs"]["acquire-snapshot"]["steps"]
+    disk_guard_index = next(
+        i
+        for i, step in enumerate(acquire_steps)
+        if step.get("name") == "Make room and guard disk space for snapshot download"
+    )
+    install_index = next(
+        i
+        for i, step in enumerate(acquire_steps)
+        if step.get("name") == "Install pinned acquisition clients (apply only)"
+    )
+    download_index = next(
+        i
+        for i, step in enumerate(acquire_steps)
+        if step.get("name") == "Execute acquire-and-pin (dry-run plan unless apply=true)"
+    )
+    disk_guard = acquire_steps[disk_guard_index]
+    assert disk_guard.get("if") == "inputs.apply"
+    assert "sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc" in disk_guard["run"]
+    assert "available_bytes < required_bytes" in disk_guard["run"]
+    assert disk_guard_index < install_index < download_index
+
 
 def test_acquire_and_pin_dry_run_and_local_policy_scanner(tmp_path):
     # Non-40-hex revision (e.g. mutable branch 'main') is refused.
@@ -78,7 +102,9 @@ def test_acquire_and_pin_dry_run_and_local_policy_scanner(tmp_path):
     snap.mkdir()
     (snap / "config.json").write_text('{"model_type":"qwen3_5"}', encoding="utf-8")
     (snap / "tokenizer_config.json").write_text('{"chat_template":"..."}', encoding="utf-8")
-    (snap / "preprocessor_config.json").write_text('{"image_processor_type":"qwen"}', encoding="utf-8")
+    (snap / "preprocessor_config.json").write_text(
+        '{"image_processor_type":"qwen"}', encoding="utf-8"
+    )
     (snap / "LICENSE").write_text("Apache-2.0\n", encoding="utf-8")
     (snap / "model-00001-of-00001.safetensors").write_bytes(b"fake-safetensors-bytes")
 
@@ -93,7 +119,9 @@ def test_acquire_and_pin_dry_run_and_local_policy_scanner(tmp_path):
     # Forbidden pickle / python / auto_map files fail closed!
     bad = tmp_path / "bad_snap"
     bad.mkdir()
-    (bad / "config.json").write_text('{"model_type":"qwen3_5","auto_map":{"x":"y"}}', encoding="utf-8")
+    (bad / "config.json").write_text(
+        '{"model_type":"qwen3_5","auto_map":{"x":"y"}}', encoding="utf-8"
+    )
     (bad / "weights.pt").write_bytes(b"pickle")
     (bad / "helper.py").write_text("print(1)\n", encoding="utf-8")
     bad_scan = omniedu_live_ops.scan_local_snapshot_dir(bad, artifact_format="safetensors")
@@ -101,6 +129,196 @@ def test_acquire_and_pin_dry_run_and_local_policy_scanner(tmp_path):
     assert any("forbidden-file-detected:weights.pt" in i for i in bad_scan["issues"])
     assert any("forbidden-file-detected:helper.py" in i for i in bad_scan["issues"])
     assert any("remote-code-key-forbidden-in-config.json" in i for i in bad_scan["issues"])
+
+
+def test_snapshot_object_key_uses_an_existing_weight_or_shard_index(tmp_path):
+    prefix = "snapshots/omni-edu-9b/" + "a" * 40
+
+    assert (
+        omniedu_live_ops._snapshot_object_key(
+            prefix,
+            tmp_path,
+            [{"path": "model.safetensors"}],
+            "safetensors",
+        )
+        == f"{prefix}/model.safetensors"
+    )
+
+    index_path = tmp_path / "model.safetensors.index.json"
+    index_path.write_text(
+        json.dumps(
+            {
+                "weight_map": {
+                    "tensor.one": "model-00001-of-00002.safetensors",
+                    "tensor.two": "model-00002-of-00002.safetensors",
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    try:
+        assert (
+            omniedu_live_ops._snapshot_object_key(
+                prefix,
+                tmp_path,
+                [
+                    {"path": "model-00001-of-00002.safetensors"},
+                    {"path": "model-00002-of-00002.safetensors"},
+                    {"path": "model.safetensors.index.json"},
+                ],
+                "safetensors",
+            )
+            == f"{prefix}/model.safetensors.index.json"
+        )
+    finally:
+        index_path.unlink()
+
+    assert (
+        omniedu_live_ops._snapshot_object_key(
+            prefix,
+            tmp_path,
+            [{"path": "model-Q8_0.gguf"}, {"path": "mmproj-model-f16.gguf"}],
+            "gguf",
+        )
+        == f"{prefix}/model-Q8_0.gguf"
+    )
+
+
+def test_apply_report_key_is_an_uploaded_object_for_single_file_snapshot(
+    tmp_path, monkeypatch, capsys
+):
+    revision = "a" * 40
+    fixture_files = {
+        "config.json": b'{"model_type":"qwen3_5"}',
+        "model.safetensors": b"synthetic safetensors fixture",
+    }
+    fake_s3 = _FakeS3()
+    seen_s3_kwargs: dict[str, object] = {}
+
+    class _FakeRepoFile:
+        def __init__(self, path: str, size: int) -> None:
+            self.path = path
+            self.size = size
+
+    class _FakeHfApi:
+        def __init__(self, *, token=None) -> None:
+            assert token is None
+
+        def list_repo_tree(self, *, repo_id: str, revision: str, recursive: bool):
+            assert repo_id == "lhpku20010120/Omni-Edu-9B"
+            assert revision == "a" * 40
+            assert recursive is True
+            return [_FakeRepoFile(p, len(b)) for p, b in fixture_files.items()]
+
+    class _FakeResp:
+        def __init__(self, data: bytes) -> None:
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def iter_content(self, chunk_size: int):
+            yield self._data
+
+    def fake_get(url: str, *, headers, stream, allow_redirects, timeout):
+        assert headers.get("Accept-Encoding") == "identity"
+        assert stream is True
+        assert allow_redirects is True
+        rel = url.rsplit("/", 1)[-1]
+        return _FakeResp(fixture_files[rel])
+
+    class _FakeConfig:
+        def __init__(self, **kwargs) -> None:
+            self.kwargs = kwargs
+
+    def fake_boto3_client(service: str, **kwargs):
+        assert service == "s3"
+        seen_s3_kwargs.update(kwargs)
+        return fake_s3
+
+    fake_hub = types.ModuleType("huggingface_hub")
+    fake_hub.HfApi = _FakeHfApi
+    fake_hub.hf_hub_url = lambda *, repo_id, filename, revision: f"https://hf.test/{filename}"
+    fake_hf_api = types.ModuleType("huggingface_hub.hf_api")
+    fake_hf_api.RepoFile = _FakeRepoFile
+    fake_requests = types.ModuleType("requests")
+    fake_requests.get = fake_get
+    fake_boto3 = types.ModuleType("boto3")
+    fake_boto3.client = fake_boto3_client
+    fake_botocore = types.ModuleType("botocore")
+    fake_botocore_cfg = types.ModuleType("botocore.config")
+    fake_botocore_cfg.Config = _FakeConfig
+
+    monkeypatch.setitem(sys.modules, "huggingface_hub", fake_hub)
+    monkeypatch.setitem(sys.modules, "huggingface_hub.hf_api", fake_hf_api)
+    monkeypatch.setitem(sys.modules, "requests", fake_requests)
+    monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
+    monkeypatch.setitem(sys.modules, "botocore", fake_botocore)
+    monkeypatch.setitem(sys.modules, "botocore.config", fake_botocore_cfg)
+    monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "test-access-key")
+    monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_SECRET_KEY", "test-secret-key")
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+
+    report_path = tmp_path / "acquire-report.json"
+    rc = omniedu_live_ops.main(
+        [
+            "acquire-and-pin",
+            "--candidate",
+            "omni-edu-9b",
+            "--revision",
+            revision,
+            "--apply",
+            "--out",
+            str(report_path),
+        ]
+    )
+
+    assert rc == 0, capsys.readouterr().out
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    expected_key = f"snapshots/omni-edu-9b/{revision}/model.safetensors"
+    uploaded = {key for _bucket, key in fake_s3.objects}
+    assert report["snapshotObjectKey"] == expected_key
+    assert report["pinningPatch"]["snapshotObjectKey"] == expected_key
+    assert expected_key in uploaded
+    assert report["uploadedObjects"] == len(uploaded)
+    cfg_kwargs = seen_s3_kwargs["config"].kwargs
+    assert cfg_kwargs["signature_version"] == "s3v4"
+    assert cfg_kwargs["s3"]["addressing_style"] == "path"
+    assert cfg_kwargs["s3"]["payload_signing_enabled"] is True
+
+
+def test_snapshot_object_key_refuses_shards_without_an_uploaded_index(tmp_path):
+    with pytest.raises(ValueError, match="snapshot-weight-index-missing-or-ambiguous"):
+        omniedu_live_ops._snapshot_object_key(
+            "snapshots/omni-edu-9b/" + "a" * 40,
+            tmp_path,
+            [{"path": "model-00001-of-00002.safetensors"}],
+            "safetensors",
+        )
+
+    # Streaming path also refuses sharded weights without index BEFORE any S3 write.
+    s3_bad_layout = _FakeS3()
+    bad_layout = omniedu_live_ops.acquire_and_stream_to_s3(
+        listed_files=[
+            {"path": "config.json", "size": 24},
+            {"path": "model-00001-of-00002.safetensors", "size": 10},
+        ],
+        open_stream=lambda p: [b'{"model_type":"qwen3_5"}'] if p == "config.json" else [b"0" * 10],
+        s3=s3_bad_layout,
+        bucket="zwm555gmyp",
+        s3_prefix="snapshots/omni-edu-9b/" + "e" * 40,
+        max_retries=0,
+    )
+    assert bad_layout["valid"] is False
+    assert bad_layout["outcomeOverride"] == "REFUSED_SNAPSHOT_LAYOUT"
+    assert any("snapshot-weight-index-missing-or-ambiguous" in i for i in bad_layout["issues"])
+    assert s3_bad_layout.objects == {}
 
 
 def test_pod_lifecycle_plan_succeeds_and_create_refuses_unconfirmed_or_unpinned(tmp_path):
