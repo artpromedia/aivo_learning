@@ -469,6 +469,21 @@ test("G3 learner-register Path read: active learner ('me', users.id, learners.id
   assert.equal(writing.body.subject, "writing");
   assert.equal(writing.body.skills.find((tile: any) => tile.skillId === skillId)?.learnerProgress, "emerging");
 
+  const lifeSkill = "fixture.compass.life";
+  await db.insert(adaptiveMasteryEvidence).values([
+    { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: randomUUID(), subjectKey: "life-skills", skillId: lifeSkill,
+      supportLevel: 0, attempted: 3, correct: 3, outcome: "mastered_independent", createdAt: at(9) },
+    { tenantId: fam.tenantId, learnerId: fam.learnerId, lessonSessionId: randomUUID(), subjectKey: "executive-function", skillId: lifeSkill,
+      supportLevel: 1, attempted: 4, correct: 1, outcome: "emerging", createdAt: at(10) },
+  ]);
+  const life = await get(app, "/api/learning/learners/me/adaptive/domains/compass/skills?subject=life", learnerToken);
+  assert.equal(life.status, 200, JSON.stringify(life.body));
+  assert.equal(life.body.subject, "life");
+  assert.equal(life.body.skills.find((tile: any) => tile.skillId === lifeSkill)?.learnerProgress, "demonstrated");
+  const executive = await get(app, "/api/learning/learners/me/adaptive/domains/compass/skills?subject=executive-function", learnerToken);
+  assert.equal(executive.status, 200, JSON.stringify(executive.body));
+  assert.equal(executive.body.skills.find((tile: any) => tile.skillId === lifeSkill)?.learnerProgress, "emerging");
+
   // Learner-register state filter aliases work directly
   const filtered = await get(app, `/api/learning/learners/me/adaptive/domains/nova/skills?state=building_foundation,needs_different_tool`, learnerToken);
   assert.equal(filtered.status, 200);

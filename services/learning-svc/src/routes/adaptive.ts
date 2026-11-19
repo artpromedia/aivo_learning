@@ -930,6 +930,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       inputs = await loadDomainInputs(access, learnerId, tutorSlug, new Date(), {
         learnerGradeLevel: await learnerGradeLevelOf(learnerId),
         scopedSubject,
+        scopedSubjectRowKeys: scopedSubject ? query.subjectRowKeys ?? undefined : undefined,
       });
     } catch (err) {
       learningRouteLog.logger.warn({ err, learnerId, tutorSlug }, "domain skills read failed");
@@ -1541,7 +1542,7 @@ export function createDomainInputLoaders(db: any) {
     learnerId: string,
     tutorKey: TutorKey,
     now: Date,
-    opts: { revision?: any; learnerGradeLevel?: string | null; scopedSubject?: string } = {},
+    opts: { revision?: any; learnerGradeLevel?: string | null; scopedSubject?: string; scopedSubjectRowKeys?: string[] } = {},
   ): Promise<DomainInputs> {
     const shell = getTutorShell(tutorKey)!;
     const sku = TUTOR_KEY_TO_SKU[tutorKey];
@@ -1591,7 +1592,9 @@ export function createDomainInputLoaders(db: any) {
         .where(and(
           eq(adaptiveMasteryEvidence.learnerId, learnerId),
           eq(adaptiveMasteryEvidence.tenantId, access.tenantId),
-          eq(adaptiveMasteryEvidence.subjectKey, subjectKey),
+          opts.scopedSubjectRowKeys
+            ? inArray(adaptiveMasteryEvidence.subjectKey, opts.scopedSubjectRowKeys)
+            : eq(adaptiveMasteryEvidence.subjectKey, subjectKey),
         ))
         .orderBy(desc(adaptiveMasteryEvidence.createdAt))
         .limit(DOMAIN_EVIDENCE_ROW_LIMIT),
