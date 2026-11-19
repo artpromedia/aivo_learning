@@ -80,13 +80,15 @@ export const TUTOR_SUBJECTS: Readonly<Record<TutorKey, readonly SubjectId[]>> = 
  * (free text, currently `ela`/`math`). Converters at every boundary go
  * through this map; new code writes canonical ids only.
  *
- * `ela` spans two canonical subjects; this 1:1 map resolves it to `reading`
+ * `ela` and the Sage umbrella label span two canonical subjects; this 1:1 map resolves them to `reading`
  * (matching @aivo/scoring's shipped behavior) and `SUBJECTS_SPANNED_BY_ELA`
  * records the full span for consumers that need both.
  */
 export const LEGACY_SUBJECT_ALIASES: Readonly<Record<string, SubjectId>> = {
   ela: "reading",
   english: "reading",
+  "reading & writing": "reading",
+  "reading and writing": "reading",
   sel: "social",
   social_studies: "social-studies",
   "life-skills": "life",

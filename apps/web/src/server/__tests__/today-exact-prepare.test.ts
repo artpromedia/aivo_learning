@@ -150,6 +150,36 @@ describe("Today exact destinations through the authenticated prepare seam", () =
     expect((await skills(new Request("http://localhost/skills?tutor=nova&learnerId=someone-else"))).status).toBe(404);
   });
 
+  it("shows Sage's stored umbrella subject without merging explicitly scoped writing", async () => {
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const { GET: summary } = await import("../../app/api/lesson-shell/[sessionId]/summary/route");
+    const { GET: skills } = await import("../../app/api/learn/retention/skills/route");
+    const db = await getDb();
+    const sessionId = randomUUID();
+    const scope = { tenantId: actor.tenantId, learnerId, sessionId, tutorSlug: "sage", subject: "Reading & Writing" };
+    await db.insert(s.webLessonShellSummaries).values({
+      ...scope, skillCode: "sage-completion", summary: { learnerId, governedEvidenceOutcome: "mastered" },
+    });
+    const review = { ...scope, stepJson: {}, scheduledFor: new Date(), policyVersion: "fixture", outcome: "almost", respondedAt: new Date(), skillCode: "sage-review" };
+    await db.insert(s.webRetentionChecks).values([
+      { ...review, stepId: "legacy-review" },
+      { ...review, stepId: "explicit-writing", subject: "writing" },
+    ]);
+    const result = await summary(new Request("http://localhost/summary"), { params: Promise.resolve({ sessionId }) });
+    expect(result.status).toBe(200);
+    expect((await result.json()).data.skillProgress).toEqual([
+      { subject: "reading", skillId: "sage-review", label: null, state: "reviewed" },
+      { subject: "reading", skillId: "sage-completion", label: null, state: "demonstrated" },
+    ]);
+    const path = await skills(new Request(`http://localhost/skills?tutor=sage&learnerId=${learnerId}`));
+    expect(path.status).toBe(200);
+    expect((await path.json()).data).toEqual([
+      { subject: "reading", skillId: "sage-review", label: null, state: "reviewed" },
+      { subject: "writing", skillId: "sage-review", label: null, state: "reviewed" },
+    ]);
+  });
+
   it("does not turn calm launch bookkeeping into completion", async () => {
     const { getDb } = await import("../db/client");
     const { readTodayPlan } = await import("../services/adaptive-plan/composer");
