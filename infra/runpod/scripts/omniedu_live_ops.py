@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
 import hashlib
 import json
 import os
@@ -32,7 +33,7 @@ import time
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RUNPOD_ROOT = REPO_ROOT / "infra" / "runpod"
@@ -452,6 +453,33 @@ def stream_to_s3_with_sha256(
     }
 
 
+_TransferResult = TypeVar("_TransferResult")
+
+
+def _call_with_retries(
+    label: str,
+    operation: Callable[[], _TransferResult],
+    *,
+    retries: int,
+    base_delay_seconds: float,
+) -> _TransferResult:
+    attempt = 0
+    while True:
+        try:
+            return operation()
+        except Exception as exc:
+            if attempt >= retries:
+                raise
+            attempt += 1
+            delay = min(base_delay_seconds * (2 ** (attempt - 1)), 15.0)
+            print(
+                f"[acquire] retry {attempt}/{retries} for {label} after {type(exc).__name__}: {exc}",
+                file=sys.stderr,
+                flush=True,
+            )
+            time.sleep(delay)
+
+
 def acquire_and_stream_to_s3(
     *,
     listed_files: list[dict[str, Any]],
@@ -519,10 +547,18 @@ def acquire_and_stream_to_s3(
             "fileManifest": [],
         }
 
+    def _prefetch(rel_name: str) -> bytes:
+        return _call_with_retries(
+            rel_name,
+            lambda: b"".join(open_stream(rel_name)),
+            retries=retries,
+            base_delay_seconds=policy.retry_base_delay_seconds,
+        )
+
     # Gate config.json and snapshot entrypoint/index layout BEFORE uploading any file to S3.
     buffered_small: dict[str, bytes] = {}
     if any(a["path"] == "config.json" for a in allowed):
-        cfg_raw = b"".join(open_stream("config.json"))
+        cfg_raw = _prefetch("config.json")
         cfg_issues = _validate_config_json_bytes(cfg_raw, policy.max_json_bytes)
         if cfg_issues:
             return {
@@ -540,7 +576,7 @@ def acquire_and_stream_to_s3(
     for item in allowed:
         rel_name = str(item["path"])
         if rel_name.endswith(WEIGHT_INDEX_SUFFIX):
-            buffered_small[rel_name] = b"".join(open_stream(rel_name))
+            buffered_small[rel_name] = _prefetch(rel_name)
 
     try:
         snapshot_object_key = _snapshot_object_key(
@@ -569,6 +605,21 @@ def acquire_and_stream_to_s3(
         key=lambda a: (1 if _is_weight_path(a["path"], artifact_format) else 0, a["path"]),
     )
 
+    def _upload(entry: dict[str, Any]) -> dict[str, Any]:
+        rel = entry["path"]
+        # Reopen on each attempt; never reuse a partially consumed stream.
+        source_chunks: Iterable[bytes] = (
+            (buffered_small[rel],) if rel in buffered_small else open_stream(rel)
+        )
+        return stream_to_s3_with_sha256(
+            source_chunks,
+            s3,
+            bucket,
+            f"{s3_prefix}/{rel}",
+            part_size_bytes=part_size_bytes,
+            expected_bytes=entry["size"],
+        )
+
     manifest: list[dict[str, Any]] = []
     uploaded = 0
     for idx, entry in enumerate(ordered, start=1):
@@ -581,35 +632,12 @@ def acquire_and_stream_to_s3(
             file=sys.stderr,
             flush=True,
         )
-        last_exc: Exception | None = None
-        result: dict[str, Any] | None = None
-        for attempt in range(1, retries + 2):
-            try:
-                source_chunks: Iterable[bytes] = (
-                    (buffered_small[rel],) if rel in buffered_small else open_stream(rel)
-                )
-                result = stream_to_s3_with_sha256(
-                    source_chunks,
-                    s3,
-                    bucket,
-                    key,
-                    part_size_bytes=part_size_bytes,
-                    expected_bytes=expected,
-                )
-                break
-            except Exception as exc:
-                last_exc = exc
-                if attempt <= retries:
-                    delay = min(policy.retry_base_delay_seconds * (2 ** (attempt - 1)), 15.0)
-                    print(
-                        f"[acquire] retry {attempt}/{retries} for {rel} after {type(exc).__name__}: {exc}",
-                        file=sys.stderr,
-                        flush=True,
-                    )
-                    time.sleep(delay)
-        if result is None:
-            assert last_exc is not None
-            raise last_exc
+        result: dict[str, Any] = _call_with_retries(
+            rel,
+            functools.partial(_upload, entry),
+            retries=retries,
+            base_delay_seconds=policy.retry_base_delay_seconds,
+        )
 
         head = s3.head_object(Bucket=bucket, Key=key)
         remote_len = int(head.get("ContentLength", -1))
@@ -758,6 +786,7 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
         import requests  # type: ignore[import-untyped]
         from huggingface_hub import HfApi, hf_hub_url  # type: ignore[import-untyped]
         from huggingface_hub.hf_api import RepoFile  # type: ignore[import-untyped]
+        from huggingface_hub.utils import build_hf_headers  # type: ignore[import-untyped]
 
         s3 = _build_runpod_s3_client(args.endpoint_host, access_key, secret_key)
     except ImportError as exc:
@@ -782,9 +811,8 @@ def cmd_acquire_and_pin(args: argparse.Namespace) -> int:
         if isinstance(node, RepoFile):
             listed_files.append({"path": node.path, "size": node.size})
 
-    headers: dict[str, str] = {"Accept-Encoding": "identity"}
-    if hf_token:
-        headers["Authorization"] = f"Bearer {hf_token}"
+    headers = build_hf_headers(token=hf_token)
+    headers["Accept-Encoding"] = "identity"
 
     def _open_hf_stream(rel_path: str) -> Iterable[bytes]:
         url = hf_hub_url(repo_id=repo_id, filename=rel_path, revision=revision)

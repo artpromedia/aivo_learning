@@ -89,6 +89,9 @@ gh workflow run runpod-omniedu-operations.yml --ref main \
 # On apply, weights stream directly from HF HTTPS into RunPod S3 (64 MiB multipart,
 # SigV4 path addressing, zero local disk), and the workflow also frees unused runner
 # SDKs and guards >= 24 GiB available runner disk space before installing clients.
+# Downloads use the same Hugging Face credentials as repository listing (HF_TOKEN
+# or the SDK's cached CLI login). Config/index prefetches and uploads share the
+# policy's retry count and backoff; each retry restarts from byte zero.
 
 # [READ-ONLY] Preview RunPod pod lifecycle plan or bakeoff readiness blockers
 gh workflow run runpod-omniedu-operations.yml --ref main \

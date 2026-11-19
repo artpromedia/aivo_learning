@@ -184,8 +184,9 @@ def test_snapshot_object_key_uses_an_existing_weight_or_shard_index(tmp_path):
     )
 
 
+@pytest.mark.parametrize("hf_token", [None, "hf_explicit_test_token"])
 def test_apply_report_key_is_an_uploaded_object_for_single_file_snapshot(
-    tmp_path, monkeypatch, capsys
+    tmp_path, monkeypatch, capsys, hf_token
 ):
     revision = "a" * 40
     fixture_files = {
@@ -202,7 +203,7 @@ def test_apply_report_key_is_an_uploaded_object_for_single_file_snapshot(
 
     class _FakeHfApi:
         def __init__(self, *, token=None) -> None:
-            assert token is None
+            assert token == hf_token
 
         def list_repo_tree(self, *, repo_id: str, revision: str, recursive: bool):
             assert repo_id == "lhpku20010120/Omni-Edu-9B"
@@ -228,6 +229,7 @@ def test_apply_report_key_is_an_uploaded_object_for_single_file_snapshot(
 
     def fake_get(url: str, *, headers, stream, allow_redirects, timeout):
         assert headers.get("Accept-Encoding") == "identity"
+        assert headers.get("authorization") == f"Bearer {hf_token or 'hf_cached_login'}"
         assert stream is True
         assert allow_redirects is True
         rel = url.rsplit("/", 1)[-1]
@@ -247,6 +249,17 @@ def test_apply_report_key_is_an_uploaded_object_for_single_file_snapshot(
     fake_hub.hf_hub_url = lambda *, repo_id, filename, revision: f"https://hf.test/{filename}"
     fake_hf_api = types.ModuleType("huggingface_hub.hf_api")
     fake_hf_api.RepoFile = _FakeRepoFile
+
+    def fake_build_hf_headers(*, token=None):
+        # The real SDK resolves a cached CLI login when HF_TOKEN is unset and token is None.
+        assert token == hf_token
+        return {
+            "user-agent": "huggingface_hub/test",
+            "authorization": f"Bearer {token or 'hf_cached_login'}",
+        }
+
+    fake_hub_utils = types.ModuleType("huggingface_hub.utils")
+    fake_hub_utils.build_hf_headers = fake_build_hf_headers
     fake_requests = types.ModuleType("requests")
     fake_requests.get = fake_get
     fake_boto3 = types.ModuleType("boto3")
@@ -257,13 +270,17 @@ def test_apply_report_key_is_an_uploaded_object_for_single_file_snapshot(
 
     monkeypatch.setitem(sys.modules, "huggingface_hub", fake_hub)
     monkeypatch.setitem(sys.modules, "huggingface_hub.hf_api", fake_hf_api)
+    monkeypatch.setitem(sys.modules, "huggingface_hub.utils", fake_hub_utils)
     monkeypatch.setitem(sys.modules, "requests", fake_requests)
     monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
     monkeypatch.setitem(sys.modules, "botocore", fake_botocore)
     monkeypatch.setitem(sys.modules, "botocore.config", fake_botocore_cfg)
     monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "test-access-key")
     monkeypatch.setenv("AIVO_TRAINING_OBJECT_STORE_SECRET_KEY", "test-secret-key")
-    monkeypatch.delenv("HF_TOKEN", raising=False)
+    if hf_token is None:
+        monkeypatch.delenv("HF_TOKEN", raising=False)
+    else:
+        monkeypatch.setenv("HF_TOKEN", hf_token)
 
     report_path = tmp_path / "acquire-report.json"
     rc = omniedu_live_ops.main(
@@ -530,7 +547,9 @@ def test_acquire_and_stream_to_s3_parity_and_preupload_fail_closed(tmp_path):
             {"path": "config.json", "size": 34},
             {"path": "model.safetensors", "size": 10},
         ],
-        open_stream=lambda p: [b'{"auto_map":{"AutoModel":"x.Y"}}'] if p == "config.json" else [b"0" * 10],
+        open_stream=lambda p: (
+            [b'{"auto_map":{"AutoModel":"x.Y"}}'] if p == "config.json" else [b"0" * 10]
+        ),
         s3=s3_bad_cfg,
         bucket="zwm555gmyp",
         s3_prefix="snapshots/omni-edu-9b/" + "d" * 40,
@@ -540,3 +559,88 @@ def test_acquire_and_stream_to_s3_parity_and_preupload_fail_closed(tmp_path):
     assert any("remote-code-key-forbidden-in-config.json" in i for i in bad_cfg["issues"])
     assert s3_bad_cfg.objects == {}
 
+
+def test_prefetch_and_upload_retry_transient_stream_failures(monkeypatch):
+    delays = []
+    monkeypatch.setattr(omniedu_live_ops.time, "sleep", delays.append)
+    index_raw = json.dumps(
+        {
+            "weight_map": {
+                "tensor.one": "model-00001-of-00002.safetensors",
+                "tensor.two": "model-00002-of-00002.safetensors",
+            }
+        }
+    ).encode()
+    files = {
+        "config.json": b'{"model_type":"qwen3_5"}',
+        "model.safetensors.index.json": index_raw,
+        "model-00001-of-00002.safetensors": b"1" * 10,
+        "model-00002-of-00002.safetensors": b"2" * 10,
+    }
+    listed = [{"path": k, "size": len(v)} for k, v in files.items()]
+    prefix = "snapshots/omni-edu-9b/" + "f" * 40
+
+    def flaky_open_stream(failures: dict[str, int], opened: list[str]):
+        def _open(rel: str):
+            opened.append(rel)
+            data = files[rel]
+            if failures.get(rel, 0) > 0:
+                failures[rel] -= 1
+
+                def _reset_mid_stream():
+                    yield data[:5]
+                    raise ConnectionResetError(f"reset:{rel}")
+
+                return _reset_mid_stream()
+            return [data]
+
+        return _open
+
+    opened: list[str] = []
+    s3 = _FakeS3()
+    scan = omniedu_live_ops.acquire_and_stream_to_s3(
+        listed_files=listed,
+        open_stream=flaky_open_stream(
+            {
+                "config.json": 1,
+                "model.safetensors.index.json": 1,
+                "model-00002-of-00002.safetensors": 1,
+            },
+            opened,
+        ),
+        s3=s3,
+        bucket="zwm555gmyp",
+        s3_prefix=prefix,
+        max_retries=1,
+    )
+    assert scan["valid"] is True
+    assert scan["snapshotObjectKey"] == f"{prefix}/model.safetensors.index.json"
+    assert opened.count("config.json") == 2
+    assert opened.count("model.safetensors.index.json") == 2
+    assert opened.count("model-00002-of-00002.safetensors") == 2
+    assert (
+        delays == [omniedu_live_ops._policy_for_format("safetensors").retry_base_delay_seconds] * 3
+    )
+    # Partial bytes from the failed attempts are discarded, never uploaded.
+    for rel, raw in files.items():
+        assert s3.objects[("zwm555gmyp", f"{prefix}/{rel}")] == raw
+
+    # Exhausted index retries refuse before any S3 write.
+    for retries in (0, 1):
+        opened_exhausted = []
+        s3_exhausted = _FakeS3()
+        with pytest.raises(
+            ConnectionResetError, match=re.escape("reset:model.safetensors.index.json")
+        ):
+            omniedu_live_ops.acquire_and_stream_to_s3(
+                listed_files=listed,
+                open_stream=flaky_open_stream(
+                    {"model.safetensors.index.json": retries + 1}, opened_exhausted
+                ),
+                s3=s3_exhausted,
+                bucket="zwm555gmyp",
+                s3_prefix=prefix,
+                max_retries=retries,
+            )
+        assert opened_exhausted.count("model.safetensors.index.json") == retries + 1
+        assert s3_exhausted.objects == {}
