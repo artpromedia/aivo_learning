@@ -30,6 +30,7 @@ import type { AddressInfo } from "node:net";
 import { signJWT } from "@aivo/security";
 import { correctAnswerFor, isScoredKind, type Step } from "@aivo/lesson-shell";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
+import { acquireContentReviewLock, type ContentReviewLockHandle } from "./helpers/content-review-lock.js";
 
 const SKIP = dbSuiteSkip();
 process.env.AIVO_FEATURE_CO_LEARNING_COACH = "true";
@@ -196,15 +197,26 @@ async function mathLesson(fam: Family): Promise<string> {
 const childAsks = (fam: Family, lessonSessionId: string, key = `ask-${Math.random()}`, mode = "paired_device") =>
   call(fam.learnerToken, "POST", "/api/learning/co-learning/sessions", { clientRequestId: key, lessonSessionId, mode });
 
+// This suite asserts that the concept bundle and follow-up templates are still
+// drafts, which is platform-wide state: lx-content-reviews approves
+// `science.observe-and-sort` under this lock. CI run 44429920127 (attempt 2)
+// read `reviewed` here while that suite held it.
+let reviewLock: ContentReviewLockHandle | undefined;
+
 before(async () => {
   if (SKIP) return;
+  reviewLock = await acquireContentReviewLock();
   await boot();
 });
 after(async () => {
   if (SKIP) return;
-  await app?.close?.();
-  supportStub?.close();
-  if (db && closeDb) await closeDb(db);
+  try {
+    await app?.close?.();
+    supportStub?.close();
+    if (db && closeDb) await closeDb(db);
+  } finally {
+    await reviewLock?.release();
+  }
 });
 
 test("A03 pairing: intended child only, single-use, bounded, expiring, no takeover", { skip: SKIP }, async () => {
