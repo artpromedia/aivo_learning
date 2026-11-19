@@ -65,6 +65,8 @@ CHECK_STATUSES: tuple[str, ...] = ("PASS", "FAIL", "HOLD", "BLOCKED_REAL_ENV")
 SFT_RELEASE_FAMILY = "aivo_educore_sft"
 RELEASE_RECEIPT_KIND = "aivo.release-receipt/1"
 POD_QUALIFICATION_KIND = "runpod-pod-qualification-summary"
+AMD_HOST_QUALIFICATION_KIND = "amd-host-qualification-summary"
+ACCELERATOR_VENDORS: tuple[str, ...] = ("nvidia", "amd")
 RELEASE_AUTHORITY_KIND = "adapter-release-authority/1"
 
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -137,9 +139,20 @@ class RunPins:
     release_authority_principal: str | None = None
     eval_suite_version: str | None = None
     eval_suite_digest: str | None = None
+    #: Optional vendor selector (None defaults to NVIDIA/CUDA for backward compatibility).
+    accelerator_vendor: str | None = None
+    #: Optional ROCm/HIP runtime version pin used when accelerator_vendor == "amd".
+    hip_version: str | None = None
+
+    def target_vendor(self) -> str:
+        if self.accelerator_vendor is not None:
+            return self.accelerator_vendor.strip().lower()
+        if self.hip_version is not None and self.cuda_version is None:
+            return "amd"
+        return "nvidia"
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "baseSnapshotDigest": self.base_snapshot_digest,
             "baseModelRef": self.base_model_ref,
             "datasetReleaseId": self.dataset_release_id,
@@ -158,6 +171,10 @@ class RunPins:
             "evalSuiteVersion": self.eval_suite_version,
             "evalSuiteDigest": self.eval_suite_digest,
         }
+        if self.accelerator_vendor is not None or self.hip_version is not None:
+            payload["acceleratorVendor"] = self.target_vendor()
+            payload["hipVersion"] = self.hip_version
+        return payload
 
     @classmethod
     def from_dict(cls, raw: Mapping[str, Any]) -> RunPins:
@@ -183,13 +200,26 @@ class RunPins:
             release_authority_principal=raw.get("releaseAuthorityPrincipal"),
             eval_suite_version=raw.get("evalSuiteVersion"),
             eval_suite_digest=raw.get("evalSuiteDigest"),
+            accelerator_vendor=raw.get("acceleratorVendor"),
+            hip_version=raw.get("hipVersion"),
         )
 
     def digest(self) -> str:
         return digest_of(self.to_dict())
 
     def unresolved(self) -> list[str]:
-        return [name for name, value in self.to_dict().items() if value in (None, "", {})]
+        data = self.to_dict()
+        vendor = self.target_vendor()
+        missing: list[str] = []
+        for name, value in data.items():
+            # On AMD ROCm/HIP hosts, hipVersion replaces cudaVersion as the runtime pin.
+            if vendor == "amd" and name == "cudaVersion":
+                continue
+            if vendor == "nvidia" and name == "hipVersion":
+                continue
+            if value in (None, "", {}):
+                missing.append(name)
+        return missing
 
     def shape_issues(self) -> list[str]:
         """Pins that ARE present but malformed."""
@@ -212,6 +242,11 @@ class RunPins:
             issues.append("pin-malformed:seed")
         if self.dependencies is not None and not self.dependencies:
             issues.append("pin-malformed:dependencies")
+        if (
+            self.accelerator_vendor is not None
+            and self.accelerator_vendor.strip().lower() not in ACCELERATOR_VENDORS
+        ):
+            issues.append(f"pin-malformed:acceleratorVendor:{self.accelerator_vendor!r}")
         return issues
 
 
@@ -227,21 +262,59 @@ class EnvironmentProbe:
     git_sha: str
     container_digest: str
     installed: dict[str, str | None]
+    hip_version: str | None = None
+    rocm_version: str | None = None
+    accelerator_vendor: str | None = None
+    hip_kernel_self_test_passed: bool | None = None
+    usable_gpu_memory_mib: int | None = None
+
+    def resolved_vendor(self) -> str | None:
+        if self.accelerator_vendor is not None:
+            return self.accelerator_vendor.strip().lower()
+        if self.hip_version is not None:
+            return "amd"
+        if self.cuda_version is not None:
+            return "nvidia"
+        return None
 
     @classmethod
     def read(cls, dependency_names: tuple[str, ...] = ()) -> EnvironmentProbe:
         torch_version: str | None = None
         cuda_version: str | None = None
+        hip_version: str | None = None
+        rocm_version: str | None = None
+        accelerator_vendor: str | None = None
         cuda_available = False
         gpu_name: str | None = None
+        hip_kernel_ok: bool | None = None
+        usable_mem_mib: int | None = None
         try:
             import torch
 
             torch_version = torch.__version__
             cuda_version = torch.version.cuda
+            hip_version = getattr(torch.version, "hip", None)
+            if hip_version:
+                accelerator_vendor = "amd"
+                rocm_version = os.environ.get("ROCM_VERSION") or hip_version.split("-")[0]
+            elif cuda_version:
+                accelerator_vendor = "nvidia"
             cuda_available = bool(torch.cuda.is_available())
             if cuda_available:
-                gpu_name = torch.cuda.get_device_properties(0).name
+                props = torch.cuda.get_device_properties(0)
+                gpu_name = props.name
+                usable_mem_mib = int(getattr(props, "total_memory", 0)) // (1024 * 1024) or None
+                if accelerator_vendor == "amd":
+                    # Execute a minimal real HIP kernel matmul on device 0 to prove
+                    # ROCm/HIP kernels actually compile and execute on this host.
+                    try:
+                        lhs = torch.ones((4, 4), device="cuda:0", dtype=torch.float32)
+                        rhs = torch.ones((4, 4), device="cuda:0", dtype=torch.float32)
+                        out = torch.matmul(lhs, rhs)
+                        torch.cuda.synchronize()
+                        hip_kernel_ok = bool(float(out[0, 0].item()) == 4.0)
+                    except Exception:
+                        hip_kernel_ok = False
         except ImportError:
             pass
         installed: dict[str, str | None] = {}
@@ -258,10 +331,15 @@ class EnvironmentProbe:
             git_sha=acquiring_build_sha(),
             container_digest=acquiring_container_digest(),
             installed=installed,
+            hip_version=hip_version,
+            rocm_version=rocm_version,
+            accelerator_vendor=accelerator_vendor,
+            hip_kernel_self_test_passed=hip_kernel_ok,
+            usable_gpu_memory_mib=usable_mem_mib,
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "torchVersion": self.torch_version,
             "cudaVersion": self.cuda_version,
             "cudaAvailable": self.cuda_available,
@@ -270,6 +348,19 @@ class EnvironmentProbe:
             "containerDigest": self.container_digest,
             "installed": dict(self.installed),
         }
+        if (
+            self.hip_version is not None
+            or self.rocm_version is not None
+            or self.accelerator_vendor is not None
+            or self.hip_kernel_self_test_passed is not None
+            or self.usable_gpu_memory_mib is not None
+        ):
+            payload["acceleratorVendor"] = self.resolved_vendor()
+            payload["hipVersion"] = self.hip_version
+            payload["rocmVersion"] = self.rocm_version
+            payload["hipKernelSelfTestPassed"] = self.hip_kernel_self_test_passed
+            payload["usableGpuMemoryMiB"] = self.usable_gpu_memory_mib
+        return payload
 
 
 @dataclass(frozen=True)
@@ -494,17 +585,18 @@ def _check_pins_present(inputs: PreflightInputs) -> PreflightCheck:
     unresolved = pins.unresolved()
     if not unresolved:
         return PreflightCheck("pins", "PASS")
-    env_blocked = [n for n in unresolved if PIN_RESOLUTION[n] == "environment"]
+    env_blocked = [n for n in unresolved if PIN_RESOLUTION.get(n, "environment") == "environment"]
     status = "BLOCKED_REAL_ENV" if env_blocked and len(env_blocked) == len(unresolved) else "HOLD"
     return PreflightCheck(
         "pins",
         status,
-        tuple(f"pin-unresolved:{n}:{PIN_RESOLUTION[n]}" for n in unresolved),
+        tuple(f"pin-unresolved:{n}:{PIN_RESOLUTION.get(n, 'environment')}" for n in unresolved),
     )
 
 
 def _check_pod_qualification(inputs: PreflightInputs) -> PreflightCheck:
     doc = inputs.pod_qualification
+    target_vendor = inputs.pins.target_vendor()
     if doc is None:
         return PreflightCheck(
             "pod-qualification",
@@ -515,14 +607,17 @@ def _check_pod_qualification(inputs: PreflightInputs) -> PreflightCheck:
             ),
         )
     reasons: list[str] = []
-    if doc.get("kind") != POD_QUALIFICATION_KIND:
+    expected_kind = AMD_HOST_QUALIFICATION_KIND if target_vendor == "amd" else POD_QUALIFICATION_KIND
+    expected_role = "amd-host" if target_vendor == "amd" else "pod"
+    expected_label = "AMD host" if target_vendor == "amd" else "Pod"
+    if doc.get("kind") != expected_kind:
         reasons.append(f"pod-qualification-kind:{doc.get('kind')!r}")
     decision = str(doc.get("decision") or "")
     if decision != "PASS":
         reasons.append(f"pod-qualification-decision:{decision or 'missing'}")
-    if doc.get("hostRole") != "pod":
+    if doc.get("hostRole") != expected_role:
         reasons.append(
-            f"pod-qualification-host-role:{doc.get('hostRole')!r}: only a real Pod counts"
+            f"pod-qualification-host-role:{doc.get('hostRole')!r}: only a real {expected_label} counts"
         )
     signature = doc.get("signature")
     if not isinstance(signature, Mapping):
@@ -763,6 +858,8 @@ def parse_requirement_pins(text: str) -> dict[str, str]:
 
 def _check_runtime_stack(inputs: PreflightInputs, env: EnvironmentProbe) -> PreflightCheck:
     pins = inputs.pins
+    target_vendor = pins.target_vendor()
+    observed_vendor = env.resolved_vendor()
     reasons: list[str] = []
     blocked = False
     if pins.torch_version is None:
@@ -772,7 +869,21 @@ def _check_runtime_stack(inputs: PreflightInputs, env: EnvironmentProbe) -> Pref
         reasons.append("torch-not-installed")
     elif env.torch_version != pins.torch_version:
         reasons.append(f"torch-version-drift:{env.torch_version}!={pins.torch_version}")
-    if pins.cuda_version is None:
+    if observed_vendor is not None and observed_vendor != target_vendor:
+        reasons.append(
+            f"accelerator-vendor-mismatch:expected={target_vendor}:observed={observed_vendor}"
+        )
+    if target_vendor == "amd":
+        if pins.hip_version is None:
+            reasons.append("hip-version-pin-missing")
+        elif env.hip_version is None:
+            blocked = True
+            reasons.append(
+                "rocm-hip-unavailable-on-host: torch build has no ROCm/HIP runtime version"
+            )
+        elif env.hip_version != pins.hip_version:
+            reasons.append(f"hip-version-drift:{env.hip_version}!={pins.hip_version}")
+    elif pins.cuda_version is None:
         reasons.append("cuda-version-pin-missing")
     elif env.cuda_version is None:
         blocked = True
@@ -802,7 +913,13 @@ def _check_runtime_stack(inputs: PreflightInputs, env: EnvironmentProbe) -> Pref
                 reasons.append(f"dependency-version-drift:{name}:{installed}!={version}")
     if not reasons:
         return PreflightCheck("runtime-stack", "PASS")
-    if any("drift" in r or "disagrees" in r or "not-in-requirements" in r for r in reasons):
+    if any(
+        "drift" in r
+        or "disagrees" in r
+        or "not-in-requirements" in r
+        or "vendor-mismatch" in r
+        for r in reasons
+    ):
         status = "FAIL"
     elif blocked:
         status = "BLOCKED_REAL_ENV"
@@ -811,7 +928,41 @@ def _check_runtime_stack(inputs: PreflightInputs, env: EnvironmentProbe) -> Pref
     return PreflightCheck("runtime-stack", status, tuple(reasons))
 
 
-def _check_gpu(env: EnvironmentProbe) -> PreflightCheck:
+def _check_gpu(env: EnvironmentProbe, pins: RunPins | None = None) -> PreflightCheck:
+    target_vendor = pins.target_vendor() if pins is not None else "nvidia"
+    observed_vendor = env.resolved_vendor()
+    if target_vendor == "amd":
+        if observed_vendor == "nvidia":
+            return PreflightCheck(
+                "gpu",
+                "FAIL",
+                ("accelerator-vendor-mismatch:expected=amd:observed=nvidia",),
+            )
+        if not env.cuda_available or env.hip_version is None:
+            return PreflightCheck(
+                "gpu",
+                "BLOCKED_REAL_ENV",
+                ("no-rocm-hip-device: real AMD adapter training requires a ROCm/HIP GPU",),
+            )
+        if env.hip_kernel_self_test_passed is False:
+            return PreflightCheck(
+                "gpu",
+                "FAIL",
+                ("rocm-hip-kernel-self-test-failed: HIP tensor kernel execution failed",),
+            )
+        if env.hip_kernel_self_test_passed is not True:
+            return PreflightCheck(
+                "gpu",
+                "BLOCKED_REAL_ENV",
+                ("rocm-hip-kernel-self-test-unverified: run real ROCm/HIP kernel probe",),
+            )
+        return PreflightCheck("gpu", "PASS")
+    if observed_vendor == "amd":
+        return PreflightCheck(
+            "gpu",
+            "FAIL",
+            ("accelerator-vendor-mismatch:expected=nvidia:observed=amd",),
+        )
     if env.cuda_available:
         return PreflightCheck("gpu", "PASS")
     return PreflightCheck(
@@ -1079,7 +1230,7 @@ def run_preflight(inputs: PreflightInputs) -> PreflightReport:
         _check_materialized_inputs(inputs),
         _check_recipe(inputs),
         _check_release_authority(inputs),
-        _check_gpu(env),
+        _check_gpu(env, inputs.pins),
     ]
     return PreflightReport(checks=checks, pins=inputs.pins, environment=env)
 
@@ -1096,6 +1247,8 @@ def default_keyring() -> SigningKeyring | None:
 
 
 __all__ = [
+    "ACCELERATOR_VENDORS",
+    "AMD_HOST_QUALIFICATION_KIND",
     "CHECK_STATUSES",
     "PIN_FIELDS",
     "PIN_RESOLUTION",

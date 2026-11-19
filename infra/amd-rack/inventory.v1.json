@@ -1,0 +1,39 @@
+{
+  "schema": "aivo.amd-rack-inventory/1",
+  "inventoryVersion": 1,
+  "rackPlanRef": "infra/amd-rack/rack-provision-plan.v1.json",
+  "siteId": "site-primary-rack-01",
+  "stage": "runpod_50_student_trial_zero_owned_units",
+  "autoProvisionOrPurchaseAllowed": false,
+  "provisionalServingHeadroomFraction": 0.25,
+  "alternativeHeadroomMarginsToTest": [0.15, 0.25, 0.35],
+  "paidCostsLedger": {
+    "currency": "USD",
+    "actualHardwareSpendUsd": 0.0,
+    "actualMonthlyEnergySpendUsd": 0.0,
+    "note": "Actual paid hardware and energy costs are recorded here strictly separately from future modeled forecasts."
+  },
+  "forecastEstimates": {
+    "classification": "forecast_unmeasured",
+    "estimatedSingleUnitCapexUsd": null,
+    "estimatedSingleUnitMonthlyEnergyUsd": null,
+    "note": "Unmeasured until vendor quote and first physical unit wattage measurements are recorded."
+  },
+  "resourceReservations": {
+    "servingHeadroomFractionTarget": 0.25,
+    "warmRecoverySlotsReserved": 0,
+    "dedicatedTrainingSlotsReserved": 0,
+    "evaluationSlotsReserved": 0,
+    "trainingOverlapsLiveInferenceGpu": false
+  },
+  "slots": [
+    {"slotId": "slot-01", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0},
+    {"slotId": "slot-02", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0},
+    {"slotId": "slot-03", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0},
+    {"slotId": "slot-04", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0},
+    {"slotId": "slot-05", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0},
+    {"slotId": "slot-06", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0},
+    {"slotId": "slot-07", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0},
+    {"slotId": "slot-08", "state": "reserved", "role": "unassigned", "healthy": false, "hardware": null, "qualificationReceipt": null, "measuredSuccessfulRps": null, "paidHardwareUsd": 0.0}
+  ]
+}

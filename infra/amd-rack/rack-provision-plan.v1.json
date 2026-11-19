@@ -1,0 +1,91 @@
+{
+  "schema": "aivo.amd-rack-provision-plan/1",
+  "planVersion": 1,
+  "title": "Aivo Incremental 0-to-8 Unit AMD AI GPU Server Rack Provision Plan",
+  "policyNote": "Planning and inventory specification only. A rack-size setting NEVER triggers a hardware purchase or deploys paid cloud compute. RunPod 50-student trial executes with 0 physically installed AMD units.",
+  "maxSlots": 8,
+  "configurableHardwareSelection": true,
+  "referenceHardwareOption": {
+    "label": "Ryzen AI Max+ 395 / 128 GB Unified Memory (Reference Option)",
+    "vendor": "amd",
+    "referenceCpuGpu": "AMD Ryzen AI Max+ 395 (Radeon 8060S / Strix Halo)",
+    "referenceSystemRamGb": 128,
+    "referenceUsableGpuMemoryGb": 96,
+    "referenceStorageGb": 4000,
+    "referenceNetworkGbps": 10,
+    "referencePeakPowerWatts": 180,
+    "supportedRuntimeProfiles": [
+      "amd-ryzen-ai-max-395-128gb-vllm-rocm",
+      "amd-ryzen-ai-max-395-128gb-llamacpp-hip"
+    ],
+    "note": "Reference option only; exact SKU, RAM, usable GPU memory, storage, and network must be captured from each physically installed host."
+  },
+  "physicalSiteDomain": {
+    "siteId": "site-primary-rack-01",
+    "failureDomainsProvidedBySingleRack": 1,
+    "sharedDependencies": ["utility_power_feed", "rack_ups", "top_of_rack_switch", "wan_uplink"],
+    "twoFailureDomainRule": "Several units in one rack share site power and networking. Production 2-failure-domain redundancy requires an independently powered/networked second failure domain or a policy-permitted, proven warm cloud replica. Cold overflow and empty rack slots supply 0 warm capacity."
+  },
+  "facilitiesEnvelopeForEightUnits": {
+    "rackSpaceU": 24,
+    "powerDistribution": {
+      "circuits": "2x dedicated 20A / 120V (or 1x 30A / 208V) A+B metered PDUs",
+      "maxEightUnitLoadWatts": 2000,
+      "upsTargetVa": 3000,
+      "upsMinimumHoldMinutesAtFullLoad": 15
+    },
+    "cooling": {
+      "maxHeatRejectionBtuPerHour": 6850,
+      "intakeTempTargetCelsius": "18-24",
+      "exhaustClearanceRequired": true
+    },
+    "networking": {
+      "dataSwitch": "Managed 16-port 10GbE/25GbE SFP+/RJ45 switch (8 host ports + 2 NAS + 2 uplink + 4 spare)",
+      "managementSwitch": "Dedicated 1GbE out-of-band management VLAN (isolated from learner network)",
+      "wanUplinkMinimumGbps": 1,
+      "privateAuthenticatedGatewayOnly": true,
+      "publicInboundPortsAllowed": false
+    },
+    "storageAndBackups": {
+      "localPerHostNvmeMinTb": 2,
+      "sharedRackNasForPinnedWeightsAndCheckpointsTb": 32,
+      "offSiteEncryptedBackupRequired": true,
+      "learnerPiiInTrainingWeightsVolume": false
+    },
+    "cabling": {
+      "powerCables": "16x color-coded A/B IEC cords (2 per slot / PDU redundancy)",
+      "dataCables": "8x Cat6A or DAC 10GbE/25GbE labeled per slot-01..slot-08",
+      "managementCables": "8x Cat6 labeled OOB management per slot-01..slot-08"
+    }
+  },
+  "slots": [
+    {"slotId": "slot-01", "rackU": "U01-U02", "mgmtIpPlaceholder": "10.240.10.11", "dataPort": "sw1:port01", "pduOutlet": "pdu-a:01"},
+    {"slotId": "slot-02", "rackU": "U03-U04", "mgmtIpPlaceholder": "10.240.10.12", "dataPort": "sw1:port02", "pduOutlet": "pdu-b:01"},
+    {"slotId": "slot-03", "rackU": "U05-U06", "mgmtIpPlaceholder": "10.240.10.13", "dataPort": "sw1:port03", "pduOutlet": "pdu-a:02"},
+    {"slotId": "slot-04", "rackU": "U07-U08", "mgmtIpPlaceholder": "10.240.10.14", "dataPort": "sw1:port04", "pduOutlet": "pdu-b:02"},
+    {"slotId": "slot-05", "rackU": "U09-U10", "mgmtIpPlaceholder": "10.240.10.15", "dataPort": "sw1:port05", "pduOutlet": "pdu-a:03"},
+    {"slotId": "slot-06", "rackU": "U11-U12", "mgmtIpPlaceholder": "10.240.10.16", "dataPort": "sw1:port06", "pduOutlet": "pdu-b:03"},
+    {"slotId": "slot-07", "rackU": "U13-U14", "mgmtIpPlaceholder": "10.240.10.17", "dataPort": "sw1:port07", "pduOutlet": "pdu-a:04"},
+    {"slotId": "slot-08", "rackU": "U15-U16", "mgmtIpPlaceholder": "10.240.10.18", "dataPort": "sw1:port08", "pduOutlet": "pdu-b:04"}
+  ],
+  "rolloutStages": [
+    {
+      "installedUnits": 0,
+      "stage": "runpod_50_student_trial",
+      "operatingStep": "Run 50-student Pre-K–12 trial on authorized RunPod deployments with 0 owned AMD units; reserve separate budgeted RunPod training window.",
+      "acceptanceEvidence": "Completed 672/672 full-band learning-path gate, RunPod latency/cost measurements, trial exit decision, bounded spend, retained last-known-good champion."
+    },
+    {
+      "installedUnits": 1,
+      "stage": "first_amd_unit_qualification",
+      "operatingStep": "Qualify vLLM/ROCm and llama.cpp/HIP runtimes, path-alignment replays, sustained throughput, power, thermals, restart/recovery, and AMD QLoRA training preflight on the first physical unit.",
+      "acceptanceEvidence": "Signed AMD-specific hardware + eval + load receipts. One unit alone cannot cover its own failure; enters wider pilot only with proven redundancy and rollback."
+    },
+    {
+      "installedUnits": "2-8",
+      "stage": "incremental_wider_pilot_expansion",
+      "operatingStep": "Add one unit at a time targeting the measured bottleneck (routine tutor, deeper teaching, warm recovery, evaluation, or dedicated training). Size cohort strictly from N-1 capacity after loss of busiest serving unit.",
+      "acceptanceEvidence": "Per-role measured results, supported cohort under N-1 and site-outage failover, actual paid cost vs forecast, and training backlog impact before each expansion."
+    }
+  ]
+}

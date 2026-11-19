@@ -1,0 +1,83 @@
+{
+  "$comment": "Optional inference-only visual/latency evaluation Pod for google/gemma-4-26B-A4B-it. Strictly eval-only (AIVO_EVAL_ONLY=1, maxReplicas=1, bounded spendControls), text+image input to text output, separate owned ASR/TTS speech route. Never admits learner traffic and never binds a training workload.",
+  "name": "aivo-gemma-4-26b-eval-only-a100",
+  "workload": "inference",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "a100-pcie-80gb",
+  "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-ali-inference",
+  "imageDigest": "sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd",
+  "modelSnapshotDigest": null,
+  "snapshotObjectKey": null,
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": [
+    "US-KS-2"
+  ],
+  "costCeilingUsdPerHour": 2.5,
+  "maxReplicas": 1,
+  "replicaIndex": 0,
+  "containerDiskGb": 80,
+  "volumeGb": 300,
+  "volumeMountPath": "/models",
+  "volumeReadOnly": true,
+  "volumeKind": "network-volume",
+  "interruptible": false,
+  "ports": [],
+  "portPolicies": [],
+  "spendControls": {
+    "maxRunHours": 4,
+    "idleShutdownMinutes": 20,
+    "hardStopAtCeiling": true,
+    "maxTotalSpendUsd": 12
+  },
+  "principal": "aivo-model-inference-ro",
+  "secretRefs": [
+    {
+      "envVar": "AIVO_RUNTIME_PROXY_TOKEN",
+      "secretName": "AIVO_RUNTIME_PROXY_TOKEN"
+    },
+    {
+      "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1",
+      "secretName": "AIVO_SERVING_RECEIPT_KEY_V1"
+    }
+  ],
+  "env": {
+    "AIVO_REPLICA_NAME": "aivo-gemma-4-26b-eval-only-a100",
+    "AIVO_POOL": "default-tutoring",
+    "AIVO_EVAL_ONLY": "1",
+    "AIVO_MODEL_ROLE_ALIAS": "gemma-4-26b-a4b-optional",
+    "AIVO_CANDIDATE_SLUG": "gemma-4-26b-a4b-it",
+    "AIVO_HARDWARE_PROFILE": "runpod-a100-pcie-80gb-vllm-cuda",
+    "AIVO_SPEECH_ROUTE": "separate_owned_asr_tts",
+    "AIVO_MAX_MODEL_LEN": "32768",
+    "AIVO_MAX_NUM_BATCHED_TOKENS": "16384",
+    "AIVO_MAX_NUM_SEQS": "16",
+    "AIVO_MAX_OUTPUT_TOKENS": "2048",
+    "AIVO_MAX_PROMPT_CHARS": "98304",
+    "AIVO_MAX_IMAGES": "4",
+    "AIVO_MAX_IMAGE_BYTES": "4194304",
+    "AIVO_THINKING_MODES": "non_thinking",
+    "AIVO_DEFAULT_THINKING_MODE": "non_thinking",
+    "AIVO_REASONING_PARSER": "",
+    "AIVO_QUANTIZATION": "",
+    "AIVO_GPU_MEMORY_UTILIZATION": "0.9",
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
+    "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1"
+  },
+  "storageBindings": [
+    {
+      "purpose": "weights-cache",
+      "kind": "runpod-network-volume",
+      "resourceId": null,
+      "dataCenterId": "US-KS-2",
+      "capacityGb": 300,
+      "mountPath": "/models",
+      "accessMode": "ro",
+      "principal": "aivo-model-inference-ro"
+    }
+  ],
+  "idempotencyKey": "aivo-gemma-4-26b-eval-only-a100-v1"
+}
