@@ -1581,10 +1581,10 @@
             "executive-function-1-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.1.try-second-way"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -1636,10 +1636,10 @@
             "executive-function-1-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.1.try-second-way"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -1703,10 +1703,10 @@
             "executive-function-1-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.1.try-second-way"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -1757,10 +1757,10 @@
             "executive-function-1-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.1.try-second-way"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -1812,10 +1812,10 @@
             "executive-function-1-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.1.try-second-way"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         }
       ],
@@ -1843,12 +1843,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "executive-function-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -1878,12 +1878,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -1931,19 +1933,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed executive function progression (u.executive-function.aivo.flexible-thinking.1.try-second-way). Requires district progression or individualized educator approval.",
         "counts": {
           "anchoredObjectivesInCell": 14,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 14,
-          "remainingBacklog": 14,
+          "mappingOnly": 13,
+          "remainingBacklog": 13,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.executive-function.1.try-second-way) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 14 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.executive-function.1.try-second-way) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 13 of 14 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 14 open objective(s) in executive-function Grade 1"
+          "Author and qualify remaining 13 open objective(s) in executive-function Grade 1"
         ]
       },
       "teacherReviewPacket": {
@@ -2290,10 +2292,10 @@
             "executive-function-2-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.2.first-small-step"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -2345,10 +2347,10 @@
             "executive-function-2-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.2.first-small-step"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -2412,10 +2414,10 @@
             "executive-function-2-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.2.first-small-step"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -2466,10 +2468,10 @@
             "executive-function-2-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.2.first-small-step"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         },
         {
@@ -2521,10 +2523,10 @@
             "executive-function-2-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.executive-function.2.first-small-step"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "executive-function-1-2-fall-2026"
           }
         }
       ],
@@ -2552,12 +2554,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "executive-function-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -2587,12 +2589,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -2641,19 +2645,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed executive function progression (u.executive-function.aivo.task-initiation.2.first-small-step). Requires district progression or individualized goal approval.",
         "counts": {
           "anchoredObjectivesInCell": 14,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 14,
-          "remainingBacklog": 14,
+          "mappingOnly": 13,
+          "remainingBacklog": 13,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.executive-function.2.first-small-step) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 14 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.executive-function.2.first-small-step) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 13 of 14 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 14 open objective(s) in executive-function Grade 2"
+          "Author and qualify remaining 13 open objective(s) in executive-function Grade 2"
         ]
       },
       "teacherReviewPacket": {

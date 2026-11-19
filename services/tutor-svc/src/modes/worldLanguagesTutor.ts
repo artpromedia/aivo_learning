@@ -36,6 +36,7 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     "actfl-world-languages-novice-low",
     "actfl-world-languages-7-12",
     "k12w2-world-languages-k-8",
+    "k12w2-world-languages-9-12",
   ],
   defaultContentPackRefs: [
     // K12-5: PRE_K-labelled pack(s) lead for PreK learners; the K-2 packs stay as
@@ -46,7 +47,9 @@ export const worldLanguagesTutor: TutorDefinition = defineTutor({
     "world-languages-k-lessons-fall-2026",
     "world-languages-novice-low-fall-2026",
     "world-languages-3-5-fall-2026",
+    "world-languages-6-8-fall-2026",
     "world-languages-9-12-fall-2026",
+    "world-languages-9-12-depth-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

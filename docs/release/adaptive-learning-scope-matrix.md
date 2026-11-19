@@ -18,12 +18,12 @@ report a qualified row, because an executed candidate journey exists only inside
 | Count | Value | Source |
 |---|---|---|
 | Pre-K–12 objectives (denominator) | 4428 | K12 universe; ADULT entries counted separately: 24 |
-| Structural curriculum coverage | 698 / 4428 | `docs/curriculum/k12-coverage-report.json` |
-| Reviewed planner coverage | 683 / 4428 | `docs/curriculum/k12-5/objective-depth-ledger.json` |
+| Structural curriculum coverage | 769 / 4428 | `docs/curriculum/k12-coverage-report.json` |
+| Reviewed planner coverage | 754 / 4428 | `docs/curriculum/k12-5/objective-depth-ledger.json` |
 | Eligible assessment inventory (v3 items accepted for import) | 0 / 18810 | `packages/item-bank/data/assessment-bank-v3-review/handoff.json` |
 | Executed qualifying journeys | 0 | static evaluation (no candidate) |
 
-Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 683, structural coverage 664 → 698, denominator 4428 → 4428; 34 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
+Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 754, structural coverage 664 → 769, denominator 4428 → 4428; 105 objective(s) newly complete, 0 regressed. The objective ids are in `docs/curriculum/k12-7/work-order.md`.
 
 ## Declared sequence rows
 
@@ -40,7 +40,7 @@ Against the integration base `d4c36e9e9405`: reviewed planner coverage 649 → 6
 | `seq.g1-2.reading.foundations`<br>Grades 1-2 reading foundations: blend sounds into words (RF.1.2b) → decode regular one-syllable words (RF.1.3b) → final-e and vowel teams (RF.1.3c) → read connected text with understanding (RF.1.4, RF.1.4a) → long and short vowels (RF.2.3a) → more vowel teams (RF.2.3b) | **authored** | 7 | 7/7 | tutor_agent_plan | standard, supported, low-verbal, non-verbal | curriculum-reading (subject specialist) with sage renderer owner | declare a practice or entry-check mode with repository evidence on this route |
 | `seq.g1-2.writing.first-units`<br>Grades 1-2 writing first units: capitals for dates and names (L.1.2a), end punctuation (L.1.2b), opinion pieces (W.1.1), staying on topic when revising (W.1.5), opinion pieces with reasons and a conclusion (W.2.1), capitals for holidays, products and places (L.2.2a) | **authored** | 6 | 6/6 | tutor_agent_plan | standard, supported, low-verbal | curriculum-writing (subject specialist) with sage renderer owner | declare a practice or entry-check mode with repository evidence on this route |
 | `seq.g3-5.math.ccss`<br>Grades 3-5 mathematics, every catalogued objective | **mapped** | 114 | 15/114 | tutor_agent_plan, lesson_shell_prepare | standard | curriculum-math (subject specialist) with nova renderer owner | author and review the missing objective loops |
-| `seq.g6-8.science.grade7-with-grade5-prerequisite`<br>Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach the prerequisite, check it independently, return and transfer | **blocked** | 71 | 0/71 | lesson_shell_prepare, tutor_agent_plan | standard | curriculum-science (subject specialist) with spark renderer owner | no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate |
+| `seq.g6-8.science.grade7-with-grade5-prerequisite`<br>Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach the prerequisite, check it independently, return and transfer | **blocked** | 71 | 3/71 | lesson_shell_prepare, tutor_agent_plan | standard | curriculum-science (subject specialist) with spark renderer owner | no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate |
 | `seq.hs.math.course-spine`<br>High-school mathematics by course: Algebra I, Geometry, Algebra II and declared electives (precalculus, calculus, probability and statistics) | **blocked** | 216 | 6/216 | tutor_agent_plan | standard | curriculum-math (high-school course owner) | an approved Grade 9-12 course inventory (units, objectives, entry and exit evidence, prerequisite routes) and crosswalks to local course order; then unit authoring |
 
 ### `seq.prek.observation.adult-recorded` — authored
@@ -196,12 +196,12 @@ Grade 7 science with a Grade 5 prerequisite gap: keep the Grade 7 goal, teach th
 - Enrolled: grade(s) 7 · platforms: web · connectivity: online · language: en (content), en (assessment)
 - Entrypoints: school / learner on a teacher-assigned goal → lesson_shell_prepare; family / learner on a family goal → tutor_agent_plan
 - Authorities: AIVO — AIVO K-12 universe 0.1.0-proposed; NGSS — NGSS Performance Expectations (K-12) (US)
-- Working-level reach (objectives bound per level): none
+- Working-level reach (objectives bound per level): LOW_VERBAL 3/71, NON_VERBAL 3/71, PRE_SYMBOLIC 3/71, STANDARD 3/71, SUPPORTED 3/71
 - Measurement: entry_check (`services/learning-svc/src/services/entry-check/policy.ts`); assessment items accepted for import: 0
-- Packs: none
+- Packs: `science-6-8-loops-fall-2026@1.0.0` (sealed_code_review 2026-11-16)
 - Blocked: owner curriculum-science (unit and bridge authoring) with the assessment owner (science entry probe review); missing no grade 6-8 science objective has a reviewed, planner-bound loop; the only science entry check (EC-SCI-CELLS@v1) is draft_pending_review; no reviewed Grade 5 → Grade 7 prerequisite edge with reviewed prerequisite content exists; Discovery v1 produces no science estimate; learner-facing response: a typed 'not available yet' state for the Grade 7 science goal with the enrolled grade unchanged and no estimate borrowed from another subject; no generic or off-objective lesson is served in its place
-- To authored: 71 of 71 objective(s) have no reviewed loop the planner binds (9 partial, 62 mapping only; first: u.science.aivo.science-practices.6.compute-from-data) _[curriculum-science (subject specialist) with spark renderer owner]_
-- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-science (subject specialist) with spark renderer owner]_; lesson_shell_prepare: measured enforce-mode prepare for spark at grade 7 is E (needs S, objective-bound serve) _[runtime owner (learning-svc lesson shell)]_; tutor_agent_plan: 71 objective(s) do not bind a loop at STANDARD (first: u.science.aivo.science-practices.6.compute-from-data) _[curriculum-science (subject specialist) with spark renderer owner]_
+- To authored: 68 of 71 objective(s) have no reviewed loop the planner binds (7 partial, 61 mapping only; first: u.science.aivo.science-practices.6.compute-from-data) _[curriculum-science (subject specialist) with spark renderer owner]_
+- To provisionally usable: no practice or entry-check mode is declared for this row _[curriculum-science (subject specialist) with spark renderer owner]_; lesson_shell_prepare: measured enforce-mode prepare for spark at grade 7 is E (needs S, objective-bound serve) _[runtime owner (learning-svc lesson shell)]_; tutor_agent_plan: 68 objective(s) do not bind a loop at STANDARD (first: u.science.aivo.science-practices.6.compute-from-data) _[curriculum-science (subject specialist) with spark renderer owner]_
 - To qualified: rights:aivo-packs-other-subjects is partial _[release owner]_; the entry_check is draft_pending_review; a provisional entry check can guide a lesson but keeps its provisional label _[assessment owner]_; no executed candidate journey is recorded for this row (a static evaluation never satisfies one) _[QA and runtime owners]_
 
 ### `seq.hs.math.course-spine` — blocked
@@ -237,22 +237,22 @@ rows are the denominator; a subject × grade cell is not a route and is never mo
 
 | Subject | PreK | K | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| art | A 12/12 | A 14/14 | M 0/16 | M 0/17 | M 0/18 | M 0/18 | M 0/17 | M 0/18 | M 0/18 | M 0/18 | M 0/18 | M 0/18 | M 0/17 | M 0/16 |
+| art | A 12/12 | A 14/14 | M 0/16 | M 0/17 | M 0/18 | M 1/18 | M 1/17 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/17 | M 1/16 |
 | coding | A 12/12 | A 18/18 | — | — | M 3/21 | — | — | M 0/23 | — | — | M 1/30 | — | M 1/28 | — |
 | engineering | A 9/9 | M 5/6 | M 0/6 | M 0/6 | M 0/12 | M 0/9 | M 0/9 | M 1/13 | M 0/9 | M 0/9 | M 3/10 | M 0/6 | M 0/6 | M 0/6 |
-| executive-function | A 14/14 | A 14/14 | M 0/14 | M 0/14 | M 1/14 | M 1/14 | M 1/14 | M 2/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
-| geography | A 18/18 | A 18/18 | M 0/18 | M 0/18 | M 0/18 | M 0/18 | M 1/18 | M 0/18 | M 0/18 | M 0/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 |
-| life | A 13/13 | A 19/19 | M 0/21 | M 0/21 | M 1/21 | M 1/21 | M 1/21 | M 0/21 | M 0/21 | M 0/21 | M 0/21 | M 0/21 | M 0/25 | M 0/25 |
+| executive-function | A 14/14 | A 14/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 2/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
+| geography | A 18/18 | A 18/18 | M 0/18 | M 0/18 | M 1/18 | M 1/18 | M 1/18 | M 0/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 | M 1/18 |
+| life | A 13/13 | A 19/19 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/21 | M 1/25 | M 1/25 |
 | math | A 16/16 | M 24/25 | M 6/24 | M 5/28 | M 6/37 | M 5/37 | M 4/40 | M 0/47 | M 0/43 | M 0/36 | M 6/192 | — | M 0/12 | M 0/12 |
-| music | A 12/12 | A 16/16 | M 0/17 | M 0/18 | M 1/21 | M 1/21 | M 1/21 | M 0/19 | M 0/18 | M 0/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
-| physical-education | A 9/9 | A 16/16 | M 0/16 | M 0/15 | M 1/17 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
-| reading | A 15/15 | A 45/45 | M 7/48 | M 7/40 | M 1/38 | M 1/34 | M 2/34 | M 1/29 | M 0/29 | M 0/29 | M 2/28 | — | M 2/28 | — |
-| science | A 13/13 | A 17/17 | M 0/13 | M 0/15 | M 2/22 | M 1/18 | M 2/17 | M 0/63 | M 0/4 | M 0/4 | M 4/71 | — | — | — |
-| social | A 15/15 | M 14/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 | M 0/15 |
-| social-studies | A 13/13 | A 80/80 | M 0/14 | M 0/14 | M 0/87 | M 0/15 | M 0/14 | M 0/87 | M 0/14 | M 0/14 | M 2/89 | M 0/14 | M 0/14 | M 0/14 |
-| speech | A 21/21 | A 20/20 | M 0/21 | M 0/21 | M 0/21 | M 0/19 | M 0/19 | M 0/19 | M 0/19 | M 0/18 | M 0/18 | M 0/8 | M 0/18 | M 0/8 |
-| world-languages | A 7/7 | A 10/10 | M 0/16 | M 0/16 | M 1/16 | M 1/16 | M 1/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 | M 0/16 |
-| writing | A 7/7 | A 23/23 | M 4/28 | M 2/25 | M 1/46 | M 2/46 | M 2/44 | M 0/40 | M 0/37 | M 0/39 | M 2/37 | — | M 2/36 | — |
+| music | A 12/12 | A 16/16 | M 0/17 | M 0/18 | M 1/21 | M 1/21 | M 1/21 | M 1/19 | M 1/18 | M 0/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
+| physical-education | A 9/9 | A 16/16 | M 1/16 | M 1/15 | M 1/17 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/15 | M 1/14 | M 1/14 | M 1/14 | M 1/14 |
+| reading | A 15/15 | A 45/45 | M 7/48 | M 7/40 | M 1/38 | M 1/34 | M 2/34 | M 1/29 | M 1/29 | M 1/29 | M 2/28 | — | M 2/28 | — |
+| science | A 13/13 | A 17/17 | M 0/13 | M 0/15 | M 2/22 | M 1/18 | M 2/17 | M 1/63 | M 1/4 | M 1/4 | M 4/71 | — | — | — |
+| social | A 15/15 | M 14/15 | M 0/15 | M 0/15 | M 1/15 | M 0/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 | M 1/15 |
+| social-studies | A 13/13 | A 80/80 | M 0/14 | M 0/14 | M 0/87 | M 0/15 | M 0/14 | M 1/87 | M 1/14 | M 1/14 | M 2/89 | M 0/14 | M 0/14 | M 0/14 |
+| speech | A 21/21 | A 20/20 | M 1/21 | M 1/21 | M 1/21 | M 1/19 | M 1/19 | M 1/19 | M 0/19 | M 1/18 | M 1/18 | M 1/8 | M 1/18 | M 1/8 |
+| world-languages | A 7/7 | A 10/10 | M 0/16 | M 0/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 | M 1/16 |
+| writing | A 7/7 | A 23/23 | M 4/28 | M 2/25 | M 1/46 | M 2/46 | M 2/44 | M 1/40 | M 1/37 | M 1/39 | M 2/37 | — | M 2/36 | — |
 
 Inventory rows by status: out_of_scope 0 · blocked 0 · mapped 179 · authored 29 · provisionally_usable 0 · qualified 0. Sequence rows by status: out_of_scope 0 · blocked 2 · mapped 1 · authored 9 · provisionally_usable 1 · qualified 0.
 

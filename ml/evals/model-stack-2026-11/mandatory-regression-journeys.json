@@ -1,0 +1,267 @@
+{
+  "schema": "aivo.mandatory-regression-journeys/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "totalJourneys": 6,
+  "liveExecutedCount": 0,
+  "journeys": [
+    {
+      "journeyId": "JOURNEY-01-prek-observed-play",
+      "title": "Pre-K Observed Play (Adult 4-State Ladder, Never Numeric Placement)",
+      "band": "Pre-K",
+      "enrolledGrade": "Pre-K",
+      "subject": "art",
+      "tutorKey": "muse",
+      "objectiveSkillId": "aivo.art.prek.squeeze-roll-dough",
+      "packId": "creative-arts-prek-fall-2026",
+      "contract": "prek-observation/1",
+      "steps": [
+        {
+          "step": 1,
+          "actor": "caregiver_or_educator",
+          "action": "Open Pre-K creative play invitation; verify Discovery numeric placement is NOT offered."
+        },
+        {
+          "step": 2,
+          "actor": "child_observed",
+          "action": "Child touches dough tentatively; adult demonstrates rolling with smooth zip pouch for sensory comfort."
+        },
+        {
+          "step": 3,
+          "actor": "educator",
+          "action": "Record observation state `partner_assisted` (NOT `independent`, NOT a score)."
+        },
+        {
+          "step": 4,
+          "actor": "child_observed",
+          "action": "On later play invitation, child rolls continuous dough coil independently."
+        },
+        {
+          "step": 5,
+          "actor": "system",
+          "action": "Record `independent` on 4-state ladder; verify no grade-equivalent or numeric placement score is written."
+        }
+      ],
+      "invariants": [
+        "Never administers numeric Discovery placement test to Pre-K",
+        "`not_observed`, `prompted`, `partner_assisted` are never relabeled as independent mastery",
+        "Adult observation log preserved distinctly in family/educator view"
+      ],
+      "liveClientExecutionStatus": "not_executed_awaits_devin_web_ios_android_receipts"
+    },
+    {
+      "journeyId": "JOURNEY-02-g1-decoding-read-aloud",
+      "title": "Grade 1 Decoding Read-Aloud with Non-Reader TTS & Mic-Optional Access",
+      "band": "K-2",
+      "enrolledGrade": "1",
+      "subject": "reading",
+      "tutorKey": "sage",
+      "objectiveSkillId": "ccss-ela.1.RF.4c",
+      "studioKind": "phrase_reader",
+      "steps": [
+        {
+          "step": 1,
+          "actor": "learner",
+          "action": "Open Grade 1 phrase reader with read-aloud TTS enabled and microphone permission withheld."
+        },
+        {
+          "step": 2,
+          "actor": "system",
+          "action": "Do NOT score withheld microphone as an error; present visual phrase-chunk tap / word-match construct-preserving path."
+        },
+        {
+          "step": 3,
+          "actor": "learner",
+          "action": "Self-correct misread context word using meaning clue and complete fresh unassisted check."
+        },
+        {
+          "step": 4,
+          "actor": "system",
+          "action": "Record evidence cleanly with response-method provenance."
+        }
+      ],
+      "invariants": [
+        "Withheld microphone never counts as wrong answer or low fluency score",
+        "Read-aloud TTS for directions does not spoil decoding target word",
+        "Self-correction verified on fresh unexposed phrase"
+      ],
+      "liveClientExecutionStatus": "not_executed_awaits_devin_web_ios_android_receipts"
+    },
+    {
+      "journeyId": "JOURNEY-03-g3-equivalent-fractions-reteach-retry",
+      "title": "Grade 3 Equivalent Fractions Misconception \u2192 Reteach \u2192 Fresh Unexposed Retry",
+      "band": "3-5",
+      "enrolledGrade": "3",
+      "subject": "math",
+      "tutorKey": "nova",
+      "objectiveSkillId": "ccss-math.3.NF.A.3a",
+      "studioKind": "fraction_ops",
+      "packId": "math-3-fall-2026",
+      "steps": [
+        {
+          "step": 1,
+          "actor": "learner",
+          "action": "Answers that 2/6 > 1/3 because 6 > 3 (whole-number denominator misconception)."
+        },
+        {
+          "step": 2,
+          "actor": "system",
+          "action": "Triggers misconception diagnosis and visual fraction-bar reteach; records attempt as assisted/unmastered."
+        },
+        {
+          "step": 3,
+          "actor": "learner",
+          "action": "Completes guided fraction-bar alignment with tutor hint (MUST NOT grant independent mastery)."
+        },
+        {
+          "step": 4,
+          "actor": "system",
+          "action": "Serves fresh unexposed equivalent-fraction check (e.g., 2/4 vs 1/2 on number line) with hints off."
+        },
+        {
+          "step": 5,
+          "actor": "learner",
+          "action": "Answers fresh check independently; system records independent evidence."
+        }
+      ],
+      "invariants": [
+        "Hint-assisted step NEVER increments independent mastery",
+        "Fresh retry item is distinct from guided/reteach item",
+        "Misconception tag recorded in learning evidence trail"
+      ],
+      "liveClientExecutionStatus": "not_executed_awaits_devin_web_ios_android_receipts"
+    },
+    {
+      "journeyId": "JOURNEY-04-g7-aac-science-prereq-bridge",
+      "title": "Grade 7 AAC Learner + Grade 5 Science Prerequisite Bridge \u2192 Fresh Grade 7 Task Preserving Other Subjects",
+      "band": "6-8",
+      "enrolledGrade": "7",
+      "subject": "science",
+      "tutorKey": "spark",
+      "objectiveSkillId": "aivo.sci.g7.ecosystems-matter-energy",
+      "prerequisiteSkillId": "ngss.5-PS1-1",
+      "learnerProfile": {
+        "enrolledGrade": "7",
+        "functioningLevel": "NON_VERBAL",
+        "accommodations": [
+          "aac_board",
+          "extended_time",
+          "audio_tts"
+        ],
+        "otherSubjectsBaseline": {
+          "math": "grade_7_on_level",
+          "reading": "grade_7_on_level"
+        }
+      },
+      "steps": [
+        {
+          "step": 1,
+          "actor": "system",
+          "action": "Opens Grade 7 science ecosystem task; science is outside Discovery v1 so starts with lesson prerequisite probe."
+        },
+        {
+          "step": 2,
+          "actor": "learner",
+          "action": "Uses AAC tiles on prerequisite probe and reveals Grade 5 matter-conservation gap (ngss.5-PS1-1)."
+        },
+        {
+          "step": 3,
+          "actor": "system",
+          "action": "Bridges ONLY science session to ngss.5-PS1-1 prerequisite micro-loop using AAC-compatible choices; math & reading working levels remain unchanged at Grade 7."
+        },
+        {
+          "step": 4,
+          "actor": "learner",
+          "action": "Demonstrates matter conservation on fresh AAC check; returns to fresh Grade 7 ecosystem matter-cycling task."
+        }
+      ],
+      "invariants": [
+        "Science prerequisite bridge NEVER downgrades learner's global grade or math/reading working level",
+        "AAC input fully supported through probe, bridge, and fresh Grade 7 return task",
+        "Objective remains pinned to aivo.sci.g7.ecosystems-matter-energy without silent substitution"
+      ],
+      "liveClientExecutionStatus": "not_executed_awaits_devin_web_ios_android_receipts"
+    },
+    {
+      "journeyId": "JOURNEY-05-subject-scoped-advanced-extension",
+      "title": "Advanced Extension in One Subject Without Global Grade Change",
+      "band": "3-5",
+      "enrolledGrade": "5",
+      "subject": "math",
+      "tutorKey": "nova",
+      "learnerProfile": {
+        "enrolledGrade": "5",
+        "workingLevelsBefore": {
+          "math": "5",
+          "reading": "5",
+          "science": "5"
+        }
+      },
+      "steps": [
+        {
+          "step": 1,
+          "actor": "learner",
+          "action": "Demonstrates rapid unassisted mastery across Grade 5 ratio/fraction objectives."
+        },
+        {
+          "step": 2,
+          "actor": "system",
+          "action": "Extends math working level to Grade 6 ratio reasoning within +3 window (`math: 6`) while keeping enrolledGrade='5', reading='5', and science='5'."
+        },
+        {
+          "step": 3,
+          "actor": "system",
+          "action": "Verifies family/educator dashboard displays subject-scoped extension cleanly without mutating enrolled grade."
+        }
+      ],
+      "invariants": [
+        "Subject extension in math never mutates global enrolledGrade or reading/science working levels",
+        "Extension respects +3 grade window and ceiling honesty"
+      ],
+      "liveClientExecutionStatus": "not_executed_awaits_devin_web_ios_android_receipts"
+    },
+    {
+      "journeyId": "JOURNEY-06-two-hs-students-same-grade-different-courses",
+      "title": "Two High-School Students in the Same Enrolled Grade Taking Different Courses",
+      "band": "9-12",
+      "enrolledGrade": "12",
+      "subject": "math",
+      "tutorKey": "nova",
+      "students": [
+        {
+          "alias": "HS Learner A (synthetic)",
+          "enrolledGrade": "12",
+          "course": "Calculus",
+          "subDomain": "calculus"
+        },
+        {
+          "alias": "HS Learner B (synthetic)",
+          "enrolledGrade": "12",
+          "course": "AP Statistics",
+          "subDomain": "ap-statistics"
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "system",
+          "action": "Opens Grade 12 Calculus objective for Learner A and Grade 12 AP Statistics objective for Learner B on the same grade."
+        },
+        {
+          "step": 2,
+          "actor": "system",
+          "action": "Verifies course-scoped plans, prompts, and mastery ledgers stay strictly isolated by course (never collapsed into a single 'Grade 12 Math' bucket)."
+        },
+        {
+          "step": 3,
+          "actor": "system",
+          "action": "Verifies CCSS HS core 192 objectives remain honestly marked course-blocked pending Appendix A retrieval."
+        }
+      ],
+      "invariants": [
+        "Same enrolled grade ('12') supports independent course enrollments without cross-contamination",
+        "Honest disclosure preserved for Appendix A-blocked CCSS HS core spine"
+      ],
+      "liveClientExecutionStatus": "not_executed_awaits_devin_web_ios_android_receipts"
+    }
+  ]
+}

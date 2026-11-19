@@ -7440,7 +7440,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7482,7 +7483,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7572,7 +7574,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7614,7 +7617,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7656,7 +7660,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7697,7 +7702,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7739,7 +7745,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7781,7 +7788,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7823,7 +7831,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7865,7 +7874,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7907,7 +7917,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7949,7 +7960,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7991,7 +8003,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -8033,7 +8046,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -8074,7 +8088,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -8083,16 +8098,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-6-8-loops-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-6-8-loops-fall-2026",
+      "source": "default:music-6-8-loops-fall-2026",
+      "skillId": "aivo.music.6.hear-basic-intervals",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 8,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 11
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.pitch-melody.6.natural-minor-scales",
@@ -8116,7 +8192,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -8158,7 +8235,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -8248,7 +8326,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -8290,7 +8369,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -8382,7 +8462,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8424,7 +8505,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8466,7 +8548,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8508,7 +8591,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8597,7 +8681,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8606,16 +8691,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "music-6-8-loops-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "music-6-8-loops-fall-2026",
+      "source": "default:music-6-8-loops-fall-2026",
+      "skillId": "aivo.music.7.add-harmony-line",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 8,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 11
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.music.aivo.harmony.7.hear-i-iv-v",
@@ -8639,7 +8785,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8681,7 +8828,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8723,7 +8871,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8765,7 +8914,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8807,7 +8957,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8849,7 +9000,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8891,7 +9043,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8933,7 +9086,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8975,7 +9129,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9017,7 +9172,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9059,7 +9215,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9148,7 +9305,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9189,7 +9347,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9232,7 +9391,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9329,7 +9489,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9372,7 +9533,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9457,7 +9619,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9499,7 +9662,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9541,7 +9705,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9583,7 +9748,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9625,7 +9791,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9667,7 +9834,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9710,7 +9878,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9752,7 +9921,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9794,7 +9964,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9880,7 +10051,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9922,7 +10094,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9964,7 +10137,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "music-6-8-fall-2026"
+    "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {

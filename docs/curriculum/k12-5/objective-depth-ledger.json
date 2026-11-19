@@ -7,27 +7,27 @@
   "catalogueSkills": 4691,
   "catalogueSkillsWithUniverseRefs": 4441,
   "evidenceStatements": 6479,
-  "reviewedPacks": 149,
-  "seededPacks": 135,
+  "reviewedPacks": 175,
+  "seededPacks": 161,
   "starterPacks": 14,
-  "reviewedActivities": 6961,
-  "distinctSkillsTaughtInSeededPacks": 895,
-  "seededSkillsWithInstruction": 805,
-  "seededSkillsWithSevenPhases": 710,
+  "reviewedActivities": 7703,
+  "distinctSkillsTaughtInSeededPacks": 963,
+  "seededSkillsWithInstruction": 876,
+  "seededSkillsWithSevenPhases": 781,
   "draftSupplements": 20,
   "draftActivities": 102,
   "lessonTemplates": 62
  },
  "totals": {
   "full_gap": 0,
-  "mapping_only": 3612,
-  "partial_loop": 133,
+  "mapping_only": 3544,
+  "partial_loop": 130,
   "loop_bound": 0,
-  "complete": 683,
+  "complete": 754,
   "entries": 4428,
   "skillMapped": 4428,
   "itemsComplete": 4428,
-  "taughtAnywhere": 816,
+  "taughtAnywhere": 884,
   "templateBound": 24,
   "prekExactBound": 206
  },
@@ -47,66 +47,66 @@
   },
   "reading": {
    "full_gap": 0,
-   "mapping_only": 305,
+   "mapping_only": 303,
    "partial_loop": 9,
    "loop_bound": 0,
-   "complete": 83,
+   "complete": 85,
    "entries": 397,
    "skillMapped": 397,
    "itemsComplete": 397,
-   "taughtAnywhere": 92,
+   "taughtAnywhere": 94,
    "templateBound": 2,
    "prekExactBound": 15
   },
   "writing": {
    "full_gap": 0,
-   "mapping_only": 351,
+   "mapping_only": 348,
    "partial_loop": 12,
    "loop_bound": 0,
-   "complete": 45,
+   "complete": 48,
    "entries": 408,
    "skillMapped": 408,
    "itemsComplete": 408,
-   "taughtAnywhere": 57,
+   "taughtAnywhere": 60,
    "templateBound": 0,
    "prekExactBound": 7
   },
   "science": {
    "full_gap": 0,
-   "mapping_only": 200,
-   "partial_loop": 18,
+   "mapping_only": 199,
+   "partial_loop": 16,
    "loop_bound": 0,
-   "complete": 39,
+   "complete": 42,
    "entries": 257,
    "skillMapped": 257,
    "itemsComplete": 257,
-   "taughtAnywhere": 57,
+   "taughtAnywhere": 58,
    "templateBound": 4,
    "prekExactBound": 13
   },
   "social-studies": {
    "full_gap": 0,
-   "mapping_only": 372,
+   "mapping_only": 369,
    "partial_loop": 16,
    "loop_bound": 0,
-   "complete": 95,
+   "complete": 98,
    "entries": 483,
    "skillMapped": 483,
    "itemsComplete": 483,
-   "taughtAnywhere": 111,
+   "taughtAnywhere": 114,
    "templateBound": 1,
    "prekExactBound": 13
   },
   "social": {
    "full_gap": 0,
-   "mapping_only": 171,
-   "partial_loop": 10,
+   "mapping_only": 163,
+   "partial_loop": 9,
    "loop_bound": 0,
-   "complete": 29,
+   "complete": 38,
    "entries": 210,
    "skillMapped": 210,
    "itemsComplete": 210,
-   "taughtAnywhere": 39,
+   "taughtAnywhere": 47,
    "templateBound": 3,
    "prekExactBound": 15
   },
@@ -125,66 +125,66 @@
   },
   "speech": {
    "full_gap": 0,
-   "mapping_only": 209,
+   "mapping_only": 198,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 41,
+   "complete": 52,
    "entries": 250,
    "skillMapped": 250,
    "itemsComplete": 250,
-   "taughtAnywhere": 41,
+   "taughtAnywhere": 52,
    "templateBound": 0,
    "prekExactBound": 21
   },
   "geography": {
    "full_gap": 0,
-   "mapping_only": 204,
+   "mapping_only": 200,
    "partial_loop": 7,
    "loop_bound": 0,
-   "complete": 41,
+   "complete": 45,
    "entries": 252,
    "skillMapped": 252,
    "itemsComplete": 252,
-   "taughtAnywhere": 48,
+   "taughtAnywhere": 52,
    "templateBound": 0,
    "prekExactBound": 18
   },
   "music": {
    "full_gap": 0,
-   "mapping_only": 191,
+   "mapping_only": 189,
    "partial_loop": 8,
    "loop_bound": 0,
-   "complete": 35,
+   "complete": 37,
    "entries": 234,
    "skillMapped": 234,
    "itemsComplete": 234,
-   "taughtAnywhere": 43,
+   "taughtAnywhere": 45,
    "templateBound": 0,
    "prekExactBound": 12
   },
   "physical-education": {
    "full_gap": 0,
-   "mapping_only": 171,
+   "mapping_only": 164,
    "partial_loop": 7,
    "loop_bound": 0,
-   "complete": 30,
+   "complete": 37,
    "entries": 208,
    "skillMapped": 208,
    "itemsComplete": 208,
-   "taughtAnywhere": 37,
+   "taughtAnywhere": 44,
    "templateBound": 0,
    "prekExactBound": 9
   },
   "world-languages": {
    "full_gap": 0,
-   "mapping_only": 189,
+   "mapping_only": 182,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 20,
+   "complete": 27,
    "entries": 209,
    "skillMapped": 209,
    "itemsComplete": 209,
-   "taughtAnywhere": 20,
+   "taughtAnywhere": 27,
    "templateBound": 0,
    "prekExactBound": 7
   },
@@ -203,40 +203,40 @@
   },
   "executive-function": {
    "full_gap": 0,
-   "mapping_only": 157,
+   "mapping_only": 155,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 39,
+   "complete": 41,
    "entries": 196,
    "skillMapped": 196,
    "itemsComplete": 196,
-   "taughtAnywhere": 39,
+   "taughtAnywhere": 41,
    "templateBound": 0,
    "prekExactBound": 14
   },
   "life": {
    "full_gap": 0,
-   "mapping_only": 257,
+   "mapping_only": 248,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 35,
+   "complete": 44,
    "entries": 292,
    "skillMapped": 292,
    "itemsComplete": 292,
-   "taughtAnywhere": 35,
+   "taughtAnywhere": 44,
    "templateBound": 0,
    "prekExactBound": 13
   },
   "art": {
    "full_gap": 0,
-   "mapping_only": 200,
+   "mapping_only": 191,
    "partial_loop": 9,
    "loop_bound": 0,
-   "complete": 26,
+   "complete": 35,
    "entries": 235,
    "skillMapped": 235,
    "itemsComplete": 235,
-   "taughtAnywhere": 35,
+   "taughtAnywhere": 44,
    "templateBound": 0,
    "prekExactBound": 12
   }
@@ -517,27 +517,27 @@
   },
   "reading|7": {
    "full_gap": 0,
-   "mapping_only": 27,
+   "mapping_only": 26,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 29,
    "skillMapped": 29,
    "itemsComplete": 29,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "reading|8": {
    "full_gap": 0,
-   "mapping_only": 26,
+   "mapping_only": 25,
    "partial_loop": 3,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 29,
    "skillMapped": 29,
    "itemsComplete": 29,
-   "taughtAnywhere": 3,
+   "taughtAnywhere": 4,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -660,40 +660,40 @@
   },
   "writing|6": {
    "full_gap": 0,
-   "mapping_only": 36,
+   "mapping_only": 35,
    "partial_loop": 4,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 40,
    "skillMapped": 40,
    "itemsComplete": 40,
-   "taughtAnywhere": 4,
+   "taughtAnywhere": 5,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "writing|7": {
    "full_gap": 0,
-   "mapping_only": 33,
+   "mapping_only": 32,
    "partial_loop": 4,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 37,
    "skillMapped": 37,
    "itemsComplete": 37,
-   "taughtAnywhere": 4,
+   "taughtAnywhere": 5,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "writing|8": {
    "full_gap": 0,
-   "mapping_only": 36,
+   "mapping_only": 35,
    "partial_loop": 3,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 39,
    "skillMapped": 39,
    "itemsComplete": 39,
-   "taughtAnywhere": 3,
+   "taughtAnywhere": 4,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -816,23 +816,23 @@
   },
   "science|6": {
    "full_gap": 0,
-   "mapping_only": 59,
+   "mapping_only": 58,
    "partial_loop": 4,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 63,
    "skillMapped": 63,
    "itemsComplete": 63,
-   "taughtAnywhere": 4,
+   "taughtAnywhere": 5,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "science|7": {
    "full_gap": 0,
    "mapping_only": 1,
-   "partial_loop": 3,
+   "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 4,
    "skillMapped": 4,
    "itemsComplete": 4,
@@ -843,9 +843,9 @@
   "science|8": {
    "full_gap": 0,
    "mapping_only": 2,
-   "partial_loop": 2,
+   "partial_loop": 1,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 4,
    "skillMapped": 4,
    "itemsComplete": 4,
@@ -959,40 +959,40 @@
   },
   "social-studies|6": {
    "full_gap": 0,
-   "mapping_only": 80,
+   "mapping_only": 79,
    "partial_loop": 7,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 87,
    "skillMapped": 87,
    "itemsComplete": 87,
-   "taughtAnywhere": 7,
+   "taughtAnywhere": 8,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social-studies|7": {
    "full_gap": 0,
-   "mapping_only": 13,
+   "mapping_only": 12,
    "partial_loop": 1,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 14,
    "skillMapped": 14,
    "itemsComplete": 14,
-   "taughtAnywhere": 1,
+   "taughtAnywhere": 2,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social-studies|8": {
    "full_gap": 0,
-   "mapping_only": 13,
+   "mapping_only": 12,
    "partial_loop": 1,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 14,
    "skillMapped": 14,
    "itemsComplete": 14,
-   "taughtAnywhere": 1,
+   "taughtAnywhere": 2,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1102,14 +1102,14 @@
   },
   "social|3": {
    "full_gap": 0,
-   "mapping_only": 15,
+   "mapping_only": 14,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1128,36 +1128,36 @@
   },
   "social|5": {
    "full_gap": 0,
-   "mapping_only": 15,
+   "mapping_only": 14,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social|6": {
    "full_gap": 0,
-   "mapping_only": 10,
+   "mapping_only": 9,
    "partial_loop": 5,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 5,
+   "taughtAnywhere": 6,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social|7": {
    "full_gap": 0,
    "mapping_only": 14,
-   "partial_loop": 1,
+   "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
@@ -1167,66 +1167,66 @@
   },
   "social|8": {
    "full_gap": 0,
-   "mapping_only": 13,
+   "mapping_only": 12,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social|9": {
    "full_gap": 0,
-   "mapping_only": 15,
+   "mapping_only": 14,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social|10": {
    "full_gap": 0,
-   "mapping_only": 15,
+   "mapping_only": 14,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social|11": {
    "full_gap": 0,
-   "mapping_only": 15,
+   "mapping_only": 14,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "social|12": {
    "full_gap": 0,
-   "mapping_only": 15,
+   "mapping_only": 14,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1336,79 +1336,79 @@
   },
   "speech|1": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|2": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|3": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|4": {
    "full_gap": 0,
-   "mapping_only": 19,
+   "mapping_only": 18,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 19,
    "skillMapped": 19,
    "itemsComplete": 19,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|5": {
    "full_gap": 0,
-   "mapping_only": 19,
+   "mapping_only": 18,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 19,
    "skillMapped": 19,
    "itemsComplete": 19,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|6": {
    "full_gap": 0,
-   "mapping_only": 19,
+   "mapping_only": 18,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 19,
    "skillMapped": 19,
    "itemsComplete": 19,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1427,66 +1427,66 @@
   },
   "speech|8": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|9": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|10": {
    "full_gap": 0,
-   "mapping_only": 8,
+   "mapping_only": 7,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 8,
    "skillMapped": 8,
    "itemsComplete": 8,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|11": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "speech|12": {
    "full_gap": 0,
-   "mapping_only": 8,
+   "mapping_only": 7,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 8,
    "skillMapped": 8,
    "itemsComplete": 8,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1544,27 +1544,27 @@
   },
   "geography|3": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "geography|4": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1596,27 +1596,27 @@
   },
   "geography|7": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "geography|8": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1765,27 +1765,27 @@
   },
   "music|6": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 3,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 19,
    "skillMapped": 19,
    "itemsComplete": 19,
-   "taughtAnywhere": 3,
+   "taughtAnywhere": 4,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "music|7": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1882,27 +1882,27 @@
   },
   "physical-education|1": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "physical-education|2": {
    "full_gap": 0,
-   "mapping_only": 15,
+   "mapping_only": 14,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -1921,36 +1921,49 @@
   },
   "physical-education|4": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "physical-education|5": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "physical-education|6": {
    "full_gap": 0,
-   "mapping_only": 13,
+   "mapping_only": 12,
    "partial_loop": 3,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
+   "entries": 16,
+   "skillMapped": 16,
+   "itemsComplete": 16,
+   "taughtAnywhere": 4,
+   "templateBound": 0,
+   "prekExactBound": 0
+  },
+  "physical-education|7": {
+   "full_gap": 0,
+   "mapping_only": 13,
+   "partial_loop": 2,
+   "loop_bound": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
@@ -1958,29 +1971,16 @@
    "templateBound": 0,
    "prekExactBound": 0
   },
-  "physical-education|7": {
-   "full_gap": 0,
-   "mapping_only": 14,
-   "partial_loop": 2,
-   "loop_bound": 0,
-   "complete": 0,
-   "entries": 16,
-   "skillMapped": 16,
-   "itemsComplete": 16,
-   "taughtAnywhere": 2,
-   "templateBound": 0,
-   "prekExactBound": 0
-  },
   "physical-education|8": {
    "full_gap": 0,
-   "mapping_only": 13,
+   "mapping_only": 12,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 15,
    "skillMapped": 15,
    "itemsComplete": 15,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -2129,92 +2129,92 @@
   },
   "world-languages|6": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "world-languages|7": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "world-languages|8": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "world-languages|9": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "world-languages|10": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "world-languages|11": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "world-languages|12": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -2428,27 +2428,27 @@
   },
   "executive-function|1": {
    "full_gap": 0,
-   "mapping_only": 14,
+   "mapping_only": 13,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 14,
    "skillMapped": 14,
    "itemsComplete": 14,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "executive-function|2": {
    "full_gap": 0,
-   "mapping_only": 14,
+   "mapping_only": 13,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 14,
    "skillMapped": 14,
    "itemsComplete": 14,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -2610,27 +2610,27 @@
   },
   "life|1": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "life|2": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -2675,92 +2675,92 @@
   },
   "life|6": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "life|7": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "life|8": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "life|9": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "life|10": {
    "full_gap": 0,
-   "mapping_only": 21,
+   "mapping_only": 20,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 21,
    "skillMapped": 21,
    "itemsComplete": 21,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "life|11": {
    "full_gap": 0,
-   "mapping_only": 25,
+   "mapping_only": 24,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 25,
    "skillMapped": 25,
    "itemsComplete": 25,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "life|12": {
    "full_gap": 0,
-   "mapping_only": 25,
+   "mapping_only": 24,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 25,
    "skillMapped": 25,
    "itemsComplete": 25,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
@@ -2831,118 +2831,118 @@
   },
   "art|4": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|5": {
    "full_gap": 0,
-   "mapping_only": 17,
+   "mapping_only": 16,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 17,
    "skillMapped": 17,
    "itemsComplete": 17,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|6": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|7": {
    "full_gap": 0,
-   "mapping_only": 13,
+   "mapping_only": 12,
    "partial_loop": 5,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 5,
+   "taughtAnywhere": 6,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|8": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 2,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 2,
+   "taughtAnywhere": 3,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|9": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|10": {
    "full_gap": 0,
-   "mapping_only": 18,
+   "mapping_only": 17,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 18,
    "skillMapped": 18,
    "itemsComplete": 18,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|11": {
    "full_gap": 0,
-   "mapping_only": 17,
+   "mapping_only": 16,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 17,
    "skillMapped": 17,
    "itemsComplete": 17,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   },
   "art|12": {
    "full_gap": 0,
-   "mapping_only": 16,
+   "mapping_only": 15,
    "partial_loop": 0,
    "loop_bound": 0,
-   "complete": 0,
+   "complete": 1,
    "entries": 16,
    "skillMapped": 16,
    "itemsComplete": 16,
-   "taughtAnywhere": 0,
+   "taughtAnywhere": 1,
    "templateBound": 0,
    "prekExactBound": 0
   }
@@ -3513,8 +3513,20 @@
      "exact": true
     },
     {
+     "id": "ela-6-8-loops-fall-2026",
+     "source": "default:ela-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
      "id": "writing-6-8-fall-2026",
      "source": "default:writing-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
+     "id": "writing-6-8-loops-fall-2026",
+     "source": "default:writing-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": true
     }
@@ -3527,8 +3539,20 @@
      "exact": false
     },
     {
+     "id": "ela-6-8-loops-fall-2026",
+     "source": "default:ela-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
      "id": "writing-6-8-fall-2026",
      "source": "default:writing-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "writing-6-8-loops-fall-2026",
+     "source": "default:writing-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -3541,8 +3565,20 @@
      "exact": false
     },
     {
+     "id": "ela-6-8-loops-fall-2026",
+     "source": "default:ela-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
      "id": "writing-6-8-fall-2026",
      "source": "default:writing-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "writing-6-8-loops-fall-2026",
+     "source": "default:writing-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -3895,6 +3931,12 @@
      "source": "default:science-6-8-fall-2026",
      "gradeBand": "6",
      "exact": true
+    },
+    {
+     "id": "science-6-8-loops-fall-2026",
+     "source": "default:science-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": true
     }
    ],
    "7": [
@@ -3903,12 +3945,24 @@
      "source": "default:science-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "science-6-8-loops-fall-2026",
+     "source": "default:science-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "science-6-8-fall-2026",
      "source": "default:science-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "science-6-8-loops-fall-2026",
+     "source": "default:science-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -4141,6 +4195,12 @@
      "source": "default:social-studies-6-8-fall-2026",
      "gradeBand": "6",
      "exact": true
+    },
+    {
+     "id": "social-studies-6-8-loops-fall-2026",
+     "source": "default:social-studies-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": true
     }
    ],
    "7": [
@@ -4149,12 +4209,24 @@
      "source": "default:social-studies-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "social-studies-6-8-loops-fall-2026",
+     "source": "default:social-studies-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "social-studies-6-8-fall-2026",
      "source": "default:social-studies-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "social-studies-6-8-loops-fall-2026",
+     "source": "default:social-studies-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -4589,6 +4661,12 @@
   "echo": {
    "1": [
     {
+     "id": "speech-1-2-fall-2026",
+     "source": "default:speech-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
      "id": "speech-prek-fall-2026",
      "source": "default:speech-prek-fall-2026",
      "gradeBand": "PRE_K",
@@ -4651,6 +4729,12 @@
      "exact": false
     },
     {
+     "id": "speech-1-2-fall-2026",
+     "source": "default:speech-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "speech-early-fall-2026",
      "source": "default:speech-early-fall-2026",
      "gradeBand": "PRE_K",
@@ -4669,12 +4753,24 @@
      "source": "default:speech-3-fall-2026",
      "gradeBand": "3",
      "exact": true
+    },
+    {
+     "id": "speech-3-5-depth-fall-2026",
+     "source": "default:speech-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": true
     }
    ],
    "4": [
     {
      "id": "speech-3-fall-2026",
      "source": "default:speech-3-fall-2026",
+     "gradeBand": "3",
+     "exact": false
+    },
+    {
+     "id": "speech-3-5-depth-fall-2026",
+     "source": "default:speech-3-5-depth-fall-2026",
      "gradeBand": "3",
      "exact": false
     }
@@ -4685,12 +4781,24 @@
      "source": "default:speech-3-fall-2026",
      "gradeBand": "3",
      "exact": false
+    },
+    {
+     "id": "speech-3-5-depth-fall-2026",
+     "source": "default:speech-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": false
     }
    ],
    "6": [
     {
      "id": "speech-6-fall-2026",
      "source": "default:speech-6-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
+     "id": "speech-6-8-depth-fall-2026",
+     "source": "default:speech-6-8-depth-fall-2026",
      "gradeBand": "6",
      "exact": true
     }
@@ -4701,12 +4809,24 @@
      "source": "default:speech-6-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "speech-6-8-depth-fall-2026",
+     "source": "default:speech-6-8-depth-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "speech-6-fall-2026",
      "source": "default:speech-6-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "speech-6-8-depth-fall-2026",
+     "source": "default:speech-6-8-depth-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -4717,12 +4837,24 @@
      "source": "default:speech-9-fall-2026",
      "gradeBand": "9",
      "exact": true
+    },
+    {
+     "id": "speech-9-12-depth-fall-2026",
+     "source": "default:speech-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": true
     }
    ],
    "10": [
     {
      "id": "speech-9-fall-2026",
      "source": "default:speech-9-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "speech-9-12-depth-fall-2026",
+     "source": "default:speech-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -4733,12 +4865,24 @@
      "source": "default:speech-9-fall-2026",
      "gradeBand": "9",
      "exact": false
+    },
+    {
+     "id": "speech-9-12-depth-fall-2026",
+     "source": "default:speech-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": false
     }
    ],
    "12": [
     {
      "id": "speech-9-fall-2026",
      "source": "default:speech-9-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "speech-9-12-depth-fall-2026",
+     "source": "default:speech-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -4775,6 +4919,12 @@
      "exact": false
     },
     {
+     "id": "speech-1-2-fall-2026",
+     "source": "default:speech-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "echo-speech-early-starter",
      "source": "starter",
      "gradeBand": "PRE_K",
@@ -4804,6 +4954,12 @@
      "id": "speech-prek-protocols-fall-2026",
      "source": "default:speech-prek-protocols-fall-2026",
      "gradeBand": "PRE_K",
+     "exact": false
+    },
+    {
+     "id": "speech-1-2-fall-2026",
+     "source": "default:speech-1-2-fall-2026",
+     "gradeBand": "1",
      "exact": false
     },
     {
@@ -4903,12 +5059,24 @@
      "source": "default:sel-3-5-fall-2026",
      "gradeBand": "3",
      "exact": true
+    },
+    {
+     "id": "sel-3-5-depth-fall-2026",
+     "source": "default:sel-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": true
     }
    ],
    "4": [
     {
      "id": "sel-3-5-fall-2026",
      "source": "default:sel-3-5-fall-2026",
+     "gradeBand": "3",
+     "exact": false
+    },
+    {
+     "id": "sel-3-5-depth-fall-2026",
+     "source": "default:sel-3-5-depth-fall-2026",
      "gradeBand": "3",
      "exact": false
     }
@@ -4919,12 +5087,24 @@
      "source": "default:sel-3-5-fall-2026",
      "gradeBand": "3",
      "exact": false
+    },
+    {
+     "id": "sel-3-5-depth-fall-2026",
+     "source": "default:sel-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": false
     }
    ],
    "6": [
     {
      "id": "sel-6-8-fall-2026",
      "source": "default:sel-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
+     "id": "sel-6-8-loops-fall-2026",
+     "source": "default:sel-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": true
     }
@@ -4935,12 +5115,24 @@
      "source": "default:sel-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "sel-6-8-loops-fall-2026",
+     "source": "default:sel-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "sel-6-8-fall-2026",
      "source": "default:sel-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "sel-6-8-loops-fall-2026",
+     "source": "default:sel-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -4951,12 +5143,24 @@
      "source": "default:sel-9-12-fall-2026",
      "gradeBand": "9",
      "exact": true
+    },
+    {
+     "id": "sel-9-12-depth-fall-2026",
+     "source": "default:sel-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": true
     }
    ],
    "10": [
     {
      "id": "sel-9-12-fall-2026",
      "source": "default:sel-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "sel-9-12-depth-fall-2026",
+     "source": "default:sel-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -4967,12 +5171,24 @@
      "source": "default:sel-9-12-fall-2026",
      "gradeBand": "9",
      "exact": false
+    },
+    {
+     "id": "sel-9-12-depth-fall-2026",
+     "source": "default:sel-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": false
     }
    ],
    "12": [
     {
      "id": "sel-9-12-fall-2026",
      "source": "default:sel-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "sel-9-12-depth-fall-2026",
+     "source": "default:sel-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -5137,12 +5353,24 @@
      "source": "default:geography-3-5-fall-2026",
      "gradeBand": "3",
      "exact": true
+    },
+    {
+     "id": "geography-3-5-depth-fall-2026",
+     "source": "default:geography-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": true
     }
    ],
    "4": [
     {
      "id": "geography-3-5-fall-2026",
      "source": "default:geography-3-5-fall-2026",
+     "gradeBand": "3",
+     "exact": false
+    },
+    {
+     "id": "geography-3-5-depth-fall-2026",
+     "source": "default:geography-3-5-depth-fall-2026",
      "gradeBand": "3",
      "exact": false
     }
@@ -5153,12 +5381,24 @@
      "source": "default:geography-3-5-fall-2026",
      "gradeBand": "3",
      "exact": false
+    },
+    {
+     "id": "geography-3-5-depth-fall-2026",
+     "source": "default:geography-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": false
     }
    ],
    "6": [
     {
      "id": "geography-6-8-fall-2026",
      "source": "default:geography-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
+     "id": "geography-6-8-loops-fall-2026",
+     "source": "default:geography-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": true
     }
@@ -5169,12 +5409,24 @@
      "source": "default:geography-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "geography-6-8-loops-fall-2026",
+     "source": "default:geography-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "geography-6-8-fall-2026",
      "source": "default:geography-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "geography-6-8-loops-fall-2026",
+     "source": "default:geography-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -5395,6 +5647,12 @@
      "source": "default:music-6-8-fall-2026",
      "gradeBand": "6",
      "exact": true
+    },
+    {
+     "id": "music-6-8-loops-fall-2026",
+     "source": "default:music-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": true
     }
    ],
    "7": [
@@ -5403,12 +5661,24 @@
      "source": "default:music-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "music-6-8-loops-fall-2026",
+     "source": "default:music-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "music-6-8-fall-2026",
      "source": "default:music-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "music-6-8-loops-fall-2026",
+     "source": "default:music-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -5525,6 +5795,12 @@
   "vigor": {
    "1": [
     {
+     "id": "pe-health-1-2-fall-2026",
+     "source": "default:pe-health-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
      "id": "pe-health-prek-fall-2026",
      "source": "default:pe-health-prek-fall-2026",
      "gradeBand": "PRE_K",
@@ -5593,6 +5869,12 @@
      "exact": false
     },
     {
+     "id": "pe-health-1-2-fall-2026",
+     "source": "default:pe-health-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "vigor-pe-health-k2-starter",
      "source": "starter",
      "gradeBand": "K",
@@ -5605,12 +5887,24 @@
      "source": "default:pe-health-3-5-fall-2026",
      "gradeBand": "3",
      "exact": true
+    },
+    {
+     "id": "pe-health-3-5-depth-fall-2026",
+     "source": "default:pe-health-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": true
     }
    ],
    "4": [
     {
      "id": "pe-health-3-5-fall-2026",
      "source": "default:pe-health-3-5-fall-2026",
+     "gradeBand": "3",
+     "exact": false
+    },
+    {
+     "id": "pe-health-3-5-depth-fall-2026",
+     "source": "default:pe-health-3-5-depth-fall-2026",
      "gradeBand": "3",
      "exact": false
     }
@@ -5621,12 +5915,24 @@
      "source": "default:pe-health-3-5-fall-2026",
      "gradeBand": "3",
      "exact": false
+    },
+    {
+     "id": "pe-health-3-5-depth-fall-2026",
+     "source": "default:pe-health-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": false
     }
    ],
    "6": [
     {
      "id": "pe-health-6-8-fall-2026",
      "source": "default:pe-health-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
+     "id": "pe-health-6-8-loops-fall-2026",
+     "source": "default:pe-health-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": true
     }
@@ -5637,12 +5943,24 @@
      "source": "default:pe-health-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "pe-health-6-8-loops-fall-2026",
+     "source": "default:pe-health-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "pe-health-6-8-fall-2026",
      "source": "default:pe-health-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "pe-health-6-8-loops-fall-2026",
+     "source": "default:pe-health-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -5711,6 +6029,12 @@
      "exact": false
     },
     {
+     "id": "pe-health-1-2-fall-2026",
+     "source": "default:pe-health-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
      "id": "vigor-pe-health-k2-starter",
      "source": "starter",
      "gradeBand": "K",
@@ -5746,6 +6070,12 @@
      "id": "pe-health-prek-protocols-fall-2026",
      "source": "default:pe-health-prek-protocols-fall-2026",
      "gradeBand": "PRE_K",
+     "exact": false
+    },
+    {
+     "id": "pe-health-1-2-fall-2026",
+     "source": "default:pe-health-1-2-fall-2026",
+     "gradeBand": "1",
      "exact": false
     },
     {
@@ -5841,6 +6171,12 @@
      "exact": true
     },
     {
+     "id": "world-languages-6-8-fall-2026",
+     "source": "default:world-languages-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
      "id": "lingua-world-languages-nl-starter",
      "source": "starter",
      "gradeBand": "6",
@@ -5851,6 +6187,12 @@
     {
      "id": "world-languages-novice-low-fall-2026",
      "source": "default:world-languages-novice-low-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "world-languages-6-8-fall-2026",
+     "source": "default:world-languages-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
     },
@@ -5869,6 +6211,12 @@
      "exact": false
     },
     {
+     "id": "world-languages-6-8-fall-2026",
+     "source": "default:world-languages-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
      "id": "lingua-world-languages-nl-starter",
      "source": "starter",
      "gradeBand": "6",
@@ -5881,12 +6229,24 @@
      "source": "default:world-languages-9-12-fall-2026",
      "gradeBand": "9",
      "exact": true
+    },
+    {
+     "id": "world-languages-9-12-depth-fall-2026",
+     "source": "default:world-languages-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": true
     }
    ],
    "10": [
     {
      "id": "world-languages-9-12-fall-2026",
      "source": "default:world-languages-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "world-languages-9-12-depth-fall-2026",
+     "source": "default:world-languages-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -5897,12 +6257,24 @@
      "source": "default:world-languages-9-12-fall-2026",
      "gradeBand": "9",
      "exact": false
+    },
+    {
+     "id": "world-languages-9-12-depth-fall-2026",
+     "source": "default:world-languages-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": false
     }
    ],
    "12": [
     {
      "id": "world-languages-9-12-fall-2026",
      "source": "default:world-languages-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "world-languages-9-12-depth-fall-2026",
+     "source": "default:world-languages-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -6167,6 +6539,18 @@
   "compass": {
    "1": [
     {
+     "id": "life-skills-1-2-fall-2026",
+     "source": "default:life-skills-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
+     "id": "executive-function-1-2-fall-2026",
+     "source": "default:executive-function-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": true
+    },
+    {
      "id": "life-skills-prek-fall-2026",
      "source": "default:life-skills-prek-fall-2026",
      "gradeBand": "PRE_K",
@@ -6263,6 +6647,18 @@
      "source": "default:executive-function-k-lessons-fall-2026",
      "gradeBand": "K",
      "exact": false
+    },
+    {
+     "id": "life-skills-1-2-fall-2026",
+     "source": "default:life-skills-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "executive-function-1-2-fall-2026",
+     "source": "default:executive-function-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
     }
    ],
    "3": [
@@ -6315,6 +6711,12 @@
      "exact": true
     },
     {
+     "id": "life-skills-6-8-loops-fall-2026",
+     "source": "default:life-skills-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
      "id": "executive-function-6-8-fall-2026",
      "source": "default:executive-function-6-8-fall-2026",
      "gradeBand": "6",
@@ -6331,6 +6733,12 @@
     {
      "id": "life-skills-6-plus-fall-2026",
      "source": "default:life-skills-6-plus-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "life-skills-6-8-loops-fall-2026",
+     "source": "default:life-skills-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     },
@@ -6355,6 +6763,12 @@
      "exact": false
     },
     {
+     "id": "life-skills-6-8-loops-fall-2026",
+     "source": "default:life-skills-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
      "id": "executive-function-6-8-fall-2026",
      "source": "default:executive-function-6-8-fall-2026",
      "gradeBand": "6",
@@ -6375,6 +6789,12 @@
      "exact": true
     },
     {
+     "id": "life-skills-9-12-depth-fall-2026",
+     "source": "default:life-skills-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": true
+    },
+    {
      "id": "executive-function-9-12-fall-2026",
      "source": "default:executive-function-9-12-fall-2026",
      "gradeBand": "9",
@@ -6385,6 +6805,12 @@
     {
      "id": "life-skills-9-12-fall-2026",
      "source": "default:life-skills-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "life-skills-9-12-depth-fall-2026",
+     "source": "default:life-skills-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     },
@@ -6403,6 +6829,12 @@
      "exact": false
     },
     {
+     "id": "life-skills-9-12-depth-fall-2026",
+     "source": "default:life-skills-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
      "id": "executive-function-9-12-fall-2026",
      "source": "default:executive-function-9-12-fall-2026",
      "gradeBand": "9",
@@ -6413,6 +6845,12 @@
     {
      "id": "life-skills-9-12-fall-2026",
      "source": "default:life-skills-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "life-skills-9-12-depth-fall-2026",
+     "source": "default:life-skills-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     },
@@ -6471,6 +6909,18 @@
      "source": "default:executive-function-k-lessons-fall-2026",
      "gradeBand": "K",
      "exact": false
+    },
+    {
+     "id": "life-skills-1-2-fall-2026",
+     "source": "default:life-skills-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "executive-function-1-2-fall-2026",
+     "source": "default:executive-function-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
     }
    ],
    "K": [
@@ -6521,12 +6971,30 @@
      "source": "default:executive-function-prek-protocols-fall-2026",
      "gradeBand": "PRE_K",
      "exact": false
+    },
+    {
+     "id": "life-skills-1-2-fall-2026",
+     "source": "default:life-skills-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
+    },
+    {
+     "id": "executive-function-1-2-fall-2026",
+     "source": "default:executive-function-1-2-fall-2026",
+     "gradeBand": "1",
+     "exact": false
     }
    ],
    "ADULT": [
     {
      "id": "life-skills-9-12-fall-2026",
      "source": "default:life-skills-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "life-skills-9-12-depth-fall-2026",
+     "source": "default:life-skills-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     },
@@ -6621,12 +7089,24 @@
      "source": "default:creative-arts-3-5-fall-2026",
      "gradeBand": "3",
      "exact": true
+    },
+    {
+     "id": "creative-arts-3-5-depth-fall-2026",
+     "source": "default:creative-arts-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": true
     }
    ],
    "4": [
     {
      "id": "creative-arts-3-5-fall-2026",
      "source": "default:creative-arts-3-5-fall-2026",
+     "gradeBand": "3",
+     "exact": false
+    },
+    {
+     "id": "creative-arts-3-5-depth-fall-2026",
+     "source": "default:creative-arts-3-5-depth-fall-2026",
      "gradeBand": "3",
      "exact": false
     }
@@ -6637,12 +7117,24 @@
      "source": "default:creative-arts-3-5-fall-2026",
      "gradeBand": "3",
      "exact": false
+    },
+    {
+     "id": "creative-arts-3-5-depth-fall-2026",
+     "source": "default:creative-arts-3-5-depth-fall-2026",
+     "gradeBand": "3",
+     "exact": false
     }
    ],
    "6": [
     {
      "id": "creative-arts-6-8-fall-2026",
      "source": "default:creative-arts-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": true
+    },
+    {
+     "id": "creative-arts-6-8-loops-fall-2026",
+     "source": "default:creative-arts-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": true
     }
@@ -6653,12 +7145,24 @@
      "source": "default:creative-arts-6-8-fall-2026",
      "gradeBand": "6",
      "exact": false
+    },
+    {
+     "id": "creative-arts-6-8-loops-fall-2026",
+     "source": "default:creative-arts-6-8-loops-fall-2026",
+     "gradeBand": "6",
+     "exact": false
     }
    ],
    "8": [
     {
      "id": "creative-arts-6-8-fall-2026",
      "source": "default:creative-arts-6-8-fall-2026",
+     "gradeBand": "6",
+     "exact": false
+    },
+    {
+     "id": "creative-arts-6-8-loops-fall-2026",
+     "source": "default:creative-arts-6-8-loops-fall-2026",
      "gradeBand": "6",
      "exact": false
     }
@@ -6669,12 +7173,24 @@
      "source": "default:creative-arts-9-12-fall-2026",
      "gradeBand": "9",
      "exact": true
+    },
+    {
+     "id": "creative-arts-9-12-depth-fall-2026",
+     "source": "default:creative-arts-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": true
     }
    ],
    "10": [
     {
      "id": "creative-arts-9-12-fall-2026",
      "source": "default:creative-arts-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "creative-arts-9-12-depth-fall-2026",
+     "source": "default:creative-arts-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -6685,12 +7201,24 @@
      "source": "default:creative-arts-9-12-fall-2026",
      "gradeBand": "9",
      "exact": false
+    },
+    {
+     "id": "creative-arts-9-12-depth-fall-2026",
+     "source": "default:creative-arts-9-12-depth-fall-2026",
+     "gradeBand": "9",
+     "exact": false
     }
    ],
    "12": [
     {
      "id": "creative-arts-9-12-fall-2026",
      "source": "default:creative-arts-9-12-fall-2026",
+     "gradeBand": "9",
+     "exact": false
+    },
+    {
+     "id": "creative-arts-9-12-depth-fall-2026",
+     "source": "default:creative-arts-9-12-depth-fall-2026",
      "gradeBand": "9",
      "exact": false
     }
@@ -7387,7 +7915,9 @@
    "gradeBand": "6",
    "boundPacks": [
     "default:ela-6-8-fall-2026",
-    "default:writing-6-8-fall-2026"
+    "default:ela-6-8-loops-fall-2026",
+    "default:writing-6-8-fall-2026",
+    "default:writing-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 29,
@@ -7401,13 +7931,15 @@
    "gradeBand": "6",
    "boundPacks": [
     "default:ela-6-8-fall-2026",
-    "default:writing-6-8-fall-2026"
+    "default:ela-6-8-loops-fall-2026",
+    "default:writing-6-8-fall-2026",
+    "default:writing-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 40,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 36
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 35
   },
   {
    "tutor": "sage",
@@ -7415,55 +7947,63 @@
    "gradeBand": "7",
    "boundPacks": [
     "default:ela-6-8-fall-2026 (pack grade 6, group fallback)",
-    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:ela-6-8-loops-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 29,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 27
-  },
-  {
-   "tutor": "sage",
-   "subject": "writing",
-   "gradeBand": "7",
-   "boundPacks": [
-    "default:ela-6-8-fall-2026 (pack grade 6, group fallback)",
-    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)"
-   ],
-   "exactGradePack": false,
-   "universeEntries": 37,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 33
-  },
-  {
-   "tutor": "sage",
-   "subject": "reading",
-   "gradeBand": "8",
-   "boundPacks": [
-    "default:ela-6-8-fall-2026 (pack grade 6, group fallback)",
-    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)"
-   ],
-   "exactGradePack": false,
-   "universeEntries": 29,
-   "complete": 0,
-   "loopBound": 0,
+   "complete": 1,
+   "loopBound": 1,
    "mappingOnlyOrGap": 26
   },
   {
    "tutor": "sage",
    "subject": "writing",
+   "gradeBand": "7",
+   "boundPacks": [
+    "default:ela-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:ela-6-8-loops-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-loops-fall-2026 (pack grade 6, group fallback)"
+   ],
+   "exactGradePack": false,
+   "universeEntries": 37,
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 32
+  },
+  {
+   "tutor": "sage",
+   "subject": "reading",
    "gradeBand": "8",
    "boundPacks": [
     "default:ela-6-8-fall-2026 (pack grade 6, group fallback)",
-    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:ela-6-8-loops-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-loops-fall-2026 (pack grade 6, group fallback)"
+   ],
+   "exactGradePack": false,
+   "universeEntries": 29,
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 25
+  },
+  {
+   "tutor": "sage",
+   "subject": "writing",
+   "gradeBand": "8",
+   "boundPacks": [
+    "default:ela-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:ela-6-8-loops-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:writing-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 39,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 36
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 35
   },
   {
    "tutor": "sage",
@@ -7693,25 +8233,27 @@
    "subject": "science",
    "gradeBand": "6",
    "boundPacks": [
-    "default:science-6-8-fall-2026"
+    "default:science-6-8-fall-2026",
+    "default:science-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 63,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 59
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 58
   },
   {
    "tutor": "spark",
    "subject": "science",
    "gradeBand": "7",
    "boundPacks": [
-    "default:science-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:science-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:science-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 4,
-   "complete": 0,
-   "loopBound": 0,
+   "complete": 1,
+   "loopBound": 1,
    "mappingOnlyOrGap": 1
   },
   {
@@ -7719,12 +8261,13 @@
    "subject": "science",
    "gradeBand": "8",
    "boundPacks": [
-    "default:science-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:science-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:science-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 4,
-   "complete": 0,
-   "loopBound": 0,
+   "complete": 1,
+   "loopBound": 1,
    "mappingOnlyOrGap": 2
   },
   {
@@ -7899,39 +8442,42 @@
    "subject": "social-studies",
    "gradeBand": "6",
    "boundPacks": [
-    "default:social-studies-6-8-fall-2026"
+    "default:social-studies-6-8-fall-2026",
+    "default:social-studies-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 87,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 80
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 79
   },
   {
    "tutor": "chrono",
    "subject": "social-studies",
    "gradeBand": "7",
    "boundPacks": [
-    "default:social-studies-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:social-studies-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:social-studies-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 14,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 13
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 12
   },
   {
    "tutor": "chrono",
    "subject": "social-studies",
    "gradeBand": "8",
    "boundPacks": [
-    "default:social-studies-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:social-studies-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:social-studies-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 14,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 13
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 12
   },
   {
    "tutor": "chrono",
@@ -8209,6 +8755,7 @@
     "default:speech-early-fall-2026",
     "default:speech-k-fall-2026 (pack grade K, group fallback)",
     "default:speech-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:speech-1-2-fall-2026 (pack grade 1, group fallback)",
     "starter"
    ],
    "exactGradePack": true,
@@ -8226,6 +8773,7 @@
     "default:speech-k-lessons-fall-2026",
     "default:speech-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:speech-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
+    "default:speech-1-2-fall-2026 (pack grade 1, group fallback)",
     "default:speech-early-fall-2026 (pack grade PRE_K, group fallback)",
     "starter (pack grade PRE_K, group fallback)"
    ],
@@ -8240,6 +8788,7 @@
    "subject": "speech",
    "gradeBand": "1",
    "boundPacks": [
+    "default:speech-1-2-fall-2026",
     "default:speech-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:speech-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:speech-k-fall-2026 (pack grade K, group fallback)",
@@ -8247,11 +8796,11 @@
     "default:speech-early-fall-2026 (pack grade PRE_K, group fallback)",
     "starter (pack grade PRE_K, group fallback)"
    ],
-   "exactGradePack": false,
+   "exactGradePack": true,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "echo",
@@ -8262,73 +8811,79 @@
     "default:speech-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:speech-k-fall-2026 (pack grade K, group fallback)",
     "default:speech-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:speech-1-2-fall-2026 (pack grade 1, group fallback)",
     "default:speech-early-fall-2026 (pack grade PRE_K, group fallback)",
     "starter (pack grade PRE_K, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "3",
    "boundPacks": [
-    "default:speech-3-fall-2026"
+    "default:speech-3-fall-2026",
+    "default:speech-3-5-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "4",
    "boundPacks": [
-    "default:speech-3-fall-2026 (pack grade 3, group fallback)"
+    "default:speech-3-fall-2026 (pack grade 3, group fallback)",
+    "default:speech-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 19,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 19
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 18
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "5",
    "boundPacks": [
-    "default:speech-3-fall-2026 (pack grade 3, group fallback)"
+    "default:speech-3-fall-2026 (pack grade 3, group fallback)",
+    "default:speech-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 19,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 19
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 18
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "6",
    "boundPacks": [
-    "default:speech-6-fall-2026"
+    "default:speech-6-fall-2026",
+    "default:speech-6-8-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 19,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 19
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 18
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "7",
    "boundPacks": [
-    "default:speech-6-fall-2026 (pack grade 6, group fallback)"
+    "default:speech-6-fall-2026 (pack grade 6, group fallback)",
+    "default:speech-6-8-depth-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 19,
@@ -8341,65 +8896,70 @@
    "subject": "speech",
    "gradeBand": "8",
    "boundPacks": [
-    "default:speech-6-fall-2026 (pack grade 6, group fallback)"
+    "default:speech-6-fall-2026 (pack grade 6, group fallback)",
+    "default:speech-6-8-depth-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "9",
    "boundPacks": [
-    "default:speech-9-fall-2026"
+    "default:speech-9-fall-2026",
+    "default:speech-9-12-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "10",
    "boundPacks": [
-    "default:speech-9-fall-2026 (pack grade 9, group fallback)"
+    "default:speech-9-fall-2026 (pack grade 9, group fallback)",
+    "default:speech-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 8,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 8
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 7
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "11",
    "boundPacks": [
-    "default:speech-9-fall-2026 (pack grade 9, group fallback)"
+    "default:speech-9-fall-2026 (pack grade 9, group fallback)",
+    "default:speech-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "echo",
    "subject": "speech",
    "gradeBand": "12",
    "boundPacks": [
-    "default:speech-9-fall-2026 (pack grade 9, group fallback)"
+    "default:speech-9-fall-2026 (pack grade 9, group fallback)",
+    "default:speech-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 8,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 8
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 7
   },
   {
    "tutor": "harmony",
@@ -8478,20 +9038,22 @@
    "subject": "social",
    "gradeBand": "3",
    "boundPacks": [
-    "default:sel-3-5-fall-2026"
+    "default:sel-3-5-fall-2026",
+    "default:sel-3-5-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 15
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 14
   },
   {
    "tutor": "harmony",
    "subject": "social",
    "gradeBand": "4",
    "boundPacks": [
-    "default:sel-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:sel-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:sel-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
@@ -8504,38 +9066,41 @@
    "subject": "social",
    "gradeBand": "5",
    "boundPacks": [
-    "default:sel-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:sel-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:sel-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 15
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 14
   },
   {
    "tutor": "harmony",
    "subject": "social",
    "gradeBand": "6",
    "boundPacks": [
-    "default:sel-6-8-fall-2026"
+    "default:sel-6-8-fall-2026",
+    "default:sel-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 10
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 9
   },
   {
    "tutor": "harmony",
    "subject": "social",
    "gradeBand": "7",
    "boundPacks": [
-    "default:sel-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:sel-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:sel-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
+   "complete": 1,
+   "loopBound": 1,
    "mappingOnlyOrGap": 14
   },
   {
@@ -8543,65 +9108,70 @@
    "subject": "social",
    "gradeBand": "8",
    "boundPacks": [
-    "default:sel-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:sel-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:sel-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 13
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 12
   },
   {
    "tutor": "harmony",
    "subject": "social",
    "gradeBand": "9",
    "boundPacks": [
-    "default:sel-9-12-fall-2026"
+    "default:sel-9-12-fall-2026",
+    "default:sel-9-12-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 15
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 14
   },
   {
    "tutor": "harmony",
    "subject": "social",
    "gradeBand": "10",
    "boundPacks": [
-    "default:sel-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:sel-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:sel-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 15
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 14
   },
   {
    "tutor": "harmony",
    "subject": "social",
    "gradeBand": "11",
    "boundPacks": [
-    "default:sel-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:sel-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:sel-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 15
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 14
   },
   {
    "tutor": "harmony",
    "subject": "social",
    "gradeBand": "12",
    "boundPacks": [
-    "default:sel-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:sel-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:sel-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 15
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 14
   },
   {
    "tutor": "atlas",
@@ -8680,33 +9250,36 @@
    "subject": "geography",
    "gradeBand": "3",
    "boundPacks": [
-    "default:geography-3-5-fall-2026"
+    "default:geography-3-5-fall-2026",
+    "default:geography-3-5-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "atlas",
    "subject": "geography",
    "gradeBand": "4",
    "boundPacks": [
-    "default:geography-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:geography-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:geography-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "atlas",
    "subject": "geography",
    "gradeBand": "5",
    "boundPacks": [
-    "default:geography-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:geography-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:geography-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
@@ -8719,7 +9292,8 @@
    "subject": "geography",
    "gradeBand": "6",
    "boundPacks": [
-    "default:geography-6-8-fall-2026"
+    "default:geography-6-8-fall-2026",
+    "default:geography-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 18,
@@ -8732,26 +9306,28 @@
    "subject": "geography",
    "gradeBand": "7",
    "boundPacks": [
-    "default:geography-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:geography-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:geography-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "atlas",
    "subject": "geography",
    "gradeBand": "8",
    "boundPacks": [
-    "default:geography-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:geography-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:geography-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "atlas",
@@ -8921,33 +9497,36 @@
    "subject": "music",
    "gradeBand": "6",
    "boundPacks": [
-    "default:music-6-8-fall-2026"
+    "default:music-6-8-fall-2026",
+    "default:music-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 19,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "cadence",
    "subject": "music",
    "gradeBand": "7",
    "boundPacks": [
-    "default:music-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:music-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:music-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "cadence",
    "subject": "music",
    "gradeBand": "8",
    "boundPacks": [
-    "default:music-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:music-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:music-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
@@ -9017,6 +9596,7 @@
     "default:pe-health-k-fall-2026 (pack grade K, group fallback)",
     "default:pe-health-k2-fall-2026 (pack grade K, group fallback)",
     "default:pe-health-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:pe-health-1-2-fall-2026 (pack grade 1, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": true,
@@ -9035,6 +9615,7 @@
     "default:pe-health-k-lessons-fall-2026",
     "default:pe-health-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:pe-health-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
+    "default:pe-health-1-2-fall-2026 (pack grade 1, group fallback)",
     "starter"
    ],
    "exactGradePack": true,
@@ -9048,6 +9629,7 @@
    "subject": "physical-education",
    "gradeBand": "1",
    "boundPacks": [
+    "default:pe-health-1-2-fall-2026",
     "default:pe-health-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:pe-health-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:pe-health-k-fall-2026 (pack grade K, group fallback)",
@@ -9055,11 +9637,11 @@
     "default:pe-health-k-lessons-fall-2026 (pack grade K, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
-   "exactGradePack": false,
+   "exactGradePack": true,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "vigor",
@@ -9071,20 +9653,22 @@
     "default:pe-health-k-fall-2026 (pack grade K, group fallback)",
     "default:pe-health-k2-fall-2026 (pack grade K, group fallback)",
     "default:pe-health-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:pe-health-1-2-fall-2026 (pack grade 1, group fallback)",
     "starter (pack grade K, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 15
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 14
   },
   {
    "tutor": "vigor",
    "subject": "physical-education",
    "gradeBand": "3",
    "boundPacks": [
-    "default:pe-health-3-5-fall-2026"
+    "default:pe-health-3-5-fall-2026",
+    "default:pe-health-3-5-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 17,
@@ -9097,65 +9681,70 @@
    "subject": "physical-education",
    "gradeBand": "4",
    "boundPacks": [
-    "default:pe-health-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:pe-health-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:pe-health-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "vigor",
    "subject": "physical-education",
    "gradeBand": "5",
    "boundPacks": [
-    "default:pe-health-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:pe-health-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:pe-health-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "vigor",
    "subject": "physical-education",
    "gradeBand": "6",
    "boundPacks": [
-    "default:pe-health-6-8-fall-2026"
+    "default:pe-health-6-8-fall-2026",
+    "default:pe-health-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 13
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 12
   },
   {
    "tutor": "vigor",
    "subject": "physical-education",
    "gradeBand": "7",
    "boundPacks": [
-    "default:pe-health-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:pe-health-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:pe-health-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 14
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 13
   },
   {
    "tutor": "vigor",
    "subject": "physical-education",
    "gradeBand": "8",
    "boundPacks": [
-    "default:pe-health-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:pe-health-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:pe-health-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 15,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 13
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 12
   },
   {
    "tutor": "vigor",
@@ -9318,13 +9907,14 @@
    "gradeBand": "6",
    "boundPacks": [
     "default:world-languages-novice-low-fall-2026",
+    "default:world-languages-6-8-fall-2026",
     "starter"
    ],
    "exactGradePack": true,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "lingua",
@@ -9332,13 +9922,14 @@
    "gradeBand": "7",
    "boundPacks": [
     "default:world-languages-novice-low-fall-2026 (pack grade 6, group fallback)",
+    "default:world-languages-6-8-fall-2026 (pack grade 6, group fallback)",
     "starter (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "lingua",
@@ -9346,65 +9937,70 @@
    "gradeBand": "8",
    "boundPacks": [
     "default:world-languages-novice-low-fall-2026 (pack grade 6, group fallback)",
+    "default:world-languages-6-8-fall-2026 (pack grade 6, group fallback)",
     "starter (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "lingua",
    "subject": "world-languages",
    "gradeBand": "9",
    "boundPacks": [
-    "default:world-languages-9-12-fall-2026"
+    "default:world-languages-9-12-fall-2026",
+    "default:world-languages-9-12-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "lingua",
    "subject": "world-languages",
    "gradeBand": "10",
    "boundPacks": [
-    "default:world-languages-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:world-languages-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:world-languages-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "lingua",
    "subject": "world-languages",
    "gradeBand": "11",
    "boundPacks": [
-    "default:world-languages-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:world-languages-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:world-languages-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "lingua",
    "subject": "world-languages",
    "gradeBand": "12",
    "boundPacks": [
-    "default:world-languages-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:world-languages-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:world-languages-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "forge",
@@ -9615,7 +10211,9 @@
     "default:life-skills-k-fall-2026 (pack grade K, group fallback)",
     "default:life-skills-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:executive-function-k-fall-2026 (pack grade K, group fallback)",
-    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)"
+    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:life-skills-1-2-fall-2026 (pack grade 1, group fallback)",
+    "default:executive-function-1-2-fall-2026 (pack grade 1, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 14,
@@ -9635,7 +10233,9 @@
     "default:life-skills-k-fall-2026 (pack grade K, group fallback)",
     "default:life-skills-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:executive-function-k-fall-2026 (pack grade K, group fallback)",
-    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)"
+    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:life-skills-1-2-fall-2026 (pack grade 1, group fallback)",
+    "default:executive-function-1-2-fall-2026 (pack grade 1, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 13,
@@ -9655,7 +10255,9 @@
     "default:life-skills-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:life-skills-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:executive-function-prek-fall-2026 (pack grade PRE_K, group fallback)",
-    "default:executive-function-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)"
+    "default:executive-function-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
+    "default:life-skills-1-2-fall-2026 (pack grade 1, group fallback)",
+    "default:executive-function-1-2-fall-2026 (pack grade 1, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 14,
@@ -9675,7 +10277,9 @@
     "default:life-skills-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:life-skills-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:executive-function-prek-fall-2026 (pack grade PRE_K, group fallback)",
-    "default:executive-function-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)"
+    "default:executive-function-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
+    "default:life-skills-1-2-fall-2026 (pack grade 1, group fallback)",
+    "default:executive-function-1-2-fall-2026 (pack grade 1, group fallback)"
    ],
    "exactGradePack": true,
    "universeEntries": 19,
@@ -9688,6 +10292,8 @@
    "subject": "executive-function",
    "gradeBand": "1",
    "boundPacks": [
+    "default:life-skills-1-2-fall-2026",
+    "default:executive-function-1-2-fall-2026",
     "default:life-skills-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:life-skills-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:executive-function-prek-fall-2026 (pack grade PRE_K, group fallback)",
@@ -9697,17 +10303,19 @@
     "default:executive-function-k-fall-2026 (pack grade K, group fallback)",
     "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)"
    ],
-   "exactGradePack": false,
+   "exactGradePack": true,
    "universeEntries": 14,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 14
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 13
   },
   {
    "tutor": "compass",
    "subject": "life",
    "gradeBand": "1",
    "boundPacks": [
+    "default:life-skills-1-2-fall-2026",
+    "default:executive-function-1-2-fall-2026",
     "default:life-skills-prek-fall-2026 (pack grade PRE_K, group fallback)",
     "default:life-skills-prek-protocols-fall-2026 (pack grade PRE_K, group fallback)",
     "default:executive-function-prek-fall-2026 (pack grade PRE_K, group fallback)",
@@ -9717,11 +10325,11 @@
     "default:executive-function-k-fall-2026 (pack grade K, group fallback)",
     "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)"
    ],
-   "exactGradePack": false,
+   "exactGradePack": true,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "compass",
@@ -9735,13 +10343,15 @@
     "default:life-skills-k-fall-2026 (pack grade K, group fallback)",
     "default:life-skills-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:executive-function-k-fall-2026 (pack grade K, group fallback)",
-    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)"
+    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:life-skills-1-2-fall-2026 (pack grade 1, group fallback)",
+    "default:executive-function-1-2-fall-2026 (pack grade 1, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 14,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 14
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 13
   },
   {
    "tutor": "compass",
@@ -9755,13 +10365,15 @@
     "default:life-skills-k-fall-2026 (pack grade K, group fallback)",
     "default:life-skills-k-lessons-fall-2026 (pack grade K, group fallback)",
     "default:executive-function-k-fall-2026 (pack grade K, group fallback)",
-    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)"
+    "default:executive-function-k-lessons-fall-2026 (pack grade K, group fallback)",
+    "default:life-skills-1-2-fall-2026 (pack grade 1, group fallback)",
+    "default:executive-function-1-2-fall-2026 (pack grade 1, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "compass",
@@ -9853,6 +10465,7 @@
    "gradeBand": "6",
    "boundPacks": [
     "default:life-skills-6-plus-fall-2026",
+    "default:life-skills-6-8-loops-fall-2026",
     "default:executive-function-6-8-fall-2026",
     "starter"
    ],
@@ -9868,14 +10481,15 @@
    "gradeBand": "6",
    "boundPacks": [
     "default:life-skills-6-plus-fall-2026",
+    "default:life-skills-6-8-loops-fall-2026",
     "default:executive-function-6-8-fall-2026",
     "starter"
    ],
    "exactGradePack": true,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "compass",
@@ -9883,6 +10497,7 @@
    "gradeBand": "7",
    "boundPacks": [
     "default:life-skills-6-plus-fall-2026 (pack grade 6, group fallback)",
+    "default:life-skills-6-8-loops-fall-2026 (pack grade 6, group fallback)",
     "default:executive-function-6-8-fall-2026 (pack grade 6, group fallback)",
     "starter (pack grade 6, group fallback)"
    ],
@@ -9898,14 +10513,15 @@
    "gradeBand": "7",
    "boundPacks": [
     "default:life-skills-6-plus-fall-2026 (pack grade 6, group fallback)",
+    "default:life-skills-6-8-loops-fall-2026 (pack grade 6, group fallback)",
     "default:executive-function-6-8-fall-2026 (pack grade 6, group fallback)",
     "starter (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "compass",
@@ -9913,6 +10529,7 @@
    "gradeBand": "8",
    "boundPacks": [
     "default:life-skills-6-plus-fall-2026 (pack grade 6, group fallback)",
+    "default:life-skills-6-8-loops-fall-2026 (pack grade 6, group fallback)",
     "default:executive-function-6-8-fall-2026 (pack grade 6, group fallback)",
     "starter (pack grade 6, group fallback)"
    ],
@@ -9928,14 +10545,15 @@
    "gradeBand": "8",
    "boundPacks": [
     "default:life-skills-6-plus-fall-2026 (pack grade 6, group fallback)",
+    "default:life-skills-6-8-loops-fall-2026 (pack grade 6, group fallback)",
     "default:executive-function-6-8-fall-2026 (pack grade 6, group fallback)",
     "starter (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "compass",
@@ -9943,6 +10561,7 @@
    "gradeBand": "9",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026",
+    "default:life-skills-9-12-depth-fall-2026",
     "default:executive-function-9-12-fall-2026"
    ],
    "exactGradePack": true,
@@ -9957,13 +10576,14 @@
    "gradeBand": "9",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026",
+    "default:life-skills-9-12-depth-fall-2026",
     "default:executive-function-9-12-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "compass",
@@ -9971,6 +10591,7 @@
    "gradeBand": "10",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
@@ -9985,13 +10606,14 @@
    "gradeBand": "10",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 21,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 21
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 20
   },
   {
    "tutor": "compass",
@@ -9999,6 +10621,7 @@
    "gradeBand": "11",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
@@ -10013,13 +10636,14 @@
    "gradeBand": "11",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 25,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 25
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 24
   },
   {
    "tutor": "compass",
@@ -10027,6 +10651,7 @@
    "gradeBand": "12",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
@@ -10041,13 +10666,14 @@
    "gradeBand": "12",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 25,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 25
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 24
   },
   {
    "tutor": "compass",
@@ -10055,6 +10681,7 @@
    "gradeBand": "ADULT",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
@@ -10069,6 +10696,7 @@
    "gradeBand": "ADULT",
    "boundPacks": [
     "default:life-skills-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:life-skills-9-12-depth-fall-2026 (pack grade 9, group fallback)",
     "default:executive-function-9-12-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
@@ -10154,7 +10782,8 @@
    "subject": "art",
    "gradeBand": "3",
    "boundPacks": [
-    "default:creative-arts-3-5-fall-2026"
+    "default:creative-arts-3-5-fall-2026",
+    "default:creative-arts-3-5-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 18,
@@ -10167,117 +10796,126 @@
    "subject": "art",
    "gradeBand": "4",
    "boundPacks": [
-    "default:creative-arts-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:creative-arts-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:creative-arts-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "5",
    "boundPacks": [
-    "default:creative-arts-3-5-fall-2026 (pack grade 3, group fallback)"
+    "default:creative-arts-3-5-fall-2026 (pack grade 3, group fallback)",
+    "default:creative-arts-3-5-depth-fall-2026 (pack grade 3, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 17,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 17
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 16
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "6",
    "boundPacks": [
-    "default:creative-arts-6-8-fall-2026"
+    "default:creative-arts-6-8-fall-2026",
+    "default:creative-arts-6-8-loops-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "7",
    "boundPacks": [
-    "default:creative-arts-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:creative-arts-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:creative-arts-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 13
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 12
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "8",
    "boundPacks": [
-    "default:creative-arts-6-8-fall-2026 (pack grade 6, group fallback)"
+    "default:creative-arts-6-8-fall-2026 (pack grade 6, group fallback)",
+    "default:creative-arts-6-8-loops-fall-2026 (pack grade 6, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "9",
    "boundPacks": [
-    "default:creative-arts-9-12-fall-2026"
+    "default:creative-arts-9-12-fall-2026",
+    "default:creative-arts-9-12-depth-fall-2026"
    ],
    "exactGradePack": true,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "10",
    "boundPacks": [
-    "default:creative-arts-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:creative-arts-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:creative-arts-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 18,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 18
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 17
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "11",
    "boundPacks": [
-    "default:creative-arts-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:creative-arts-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:creative-arts-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 17,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 17
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 16
   },
   {
    "tutor": "muse",
    "subject": "art",
    "gradeBand": "12",
    "boundPacks": [
-    "default:creative-arts-9-12-fall-2026 (pack grade 9, group fallback)"
+    "default:creative-arts-9-12-fall-2026 (pack grade 9, group fallback)",
+    "default:creative-arts-9-12-depth-fall-2026 (pack grade 9, group fallback)"
    ],
    "exactGradePack": false,
    "universeEntries": 16,
-   "complete": 0,
-   "loopBound": 0,
-   "mappingOnlyOrGap": 16
+   "complete": 1,
+   "loopBound": 1,
+   "mappingOnlyOrGap": 15
   }
  ],
  "packInventory": [
@@ -33265,6 +33903,3010 @@
    "skillsWithSevenPhases": 20
   },
   {
+   "id": "executive-function-1-2-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "executive_function",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "k12w2-executive-function-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.executive-function.1.try-second-way",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.executive-function.2.first-small-step",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "life-skills-1-2-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "life_skills",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "k12w2-life-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.life.1.report-a-problem",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.life.2.count-mixed-coins",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "pe-health-1-2-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "pe_health",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "k12w2-physical-education-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.physical-education.1.chart-feelings-movement",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.physical-education.2.sort-fitness-helpers",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "speech-1-2-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "speech",
+   "gradeBand": "1",
+   "skillGraphRefs": [
+    "k12w2-speech-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.speech.1.produce-s-z-l",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.speech.2.hum-into-words",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "creative-arts-3-5-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "creative_arts",
+   "gradeBand": "3",
+   "skillGraphRefs": [
+    "k12w2-art-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.art.4.match-target-color",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.art.5.trace-exchange-styles",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "geography-3-5-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "geography",
+   "gradeBand": "3",
+   "skillGraphRefs": [
+    "k12w2-geography-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.geography.3.compare-two-biomes",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.geography.4.link-trees-erosion",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.geography.5.map-school-issue",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "pe-health-3-5-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "pe_health",
+   "gradeBand": "3",
+   "skillGraphRefs": [
+    "k12w2-physical-education-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.physical-education.4.plan-recovery-snack",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.physical-education.5.report-head-bumps",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "sel-3-5-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "sel",
+   "gradeBand": "3",
+   "skillGraphRefs": [
+    "k12w1-sel-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.sel.3.split-assignment-dates",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.sel.5.measurable-goal-track",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "speech-3-5-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "speech",
+   "gradeBand": "3",
+   "skillGraphRefs": [
+    "k12w2-speech-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "ccss.ela.3.sl.1d",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.4.sl.3",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.5.sl.6",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "creative-arts-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "creative_arts",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w2-art-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.art.6.restate-received-critique",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.art.7.caption-each-piece",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.art.8.push-material-limits",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "ela-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "ela",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w1-reading-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "ccss.ela.7.l.5a",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.ela.8.l.5a",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "geography-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "geography",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w2-geography-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.geography.7.match-map-purpose",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.geography.8.model-monsoon-cycle",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "life-skills-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "life_skills",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w2-life-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.life.6.email-a-teacher",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.life.7.research-two-jobs",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.life.8.cook-two-dish-meal",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "music-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "music",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w2-music-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.music.6.hear-basic-intervals",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.music.7.add-harmony-line",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "pe-health-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "pe_health",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w2-physical-education-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.physical-education.6.sustain-cooperative-rally",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.physical-education.7.skills-under-pressure",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.physical-education.8.walk-through-aed",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "science-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "science",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w1-science-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.science.6.sort-evidence-from-opinion",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.science.7.find-patterns-and-error",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.science.8.compare-competing-models",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "sel-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "sel",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w1-sel-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.sel.6.check-before-sharing",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.sel.7.spot-skew-and-delay",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.sel.8.digital-footprint-audit",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "social-studies-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "social_studies",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w1-social-studies-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.social-studies.7.read-pay-stub",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.social-studies.8.scam-red-flags",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "c3.6.d4.com.4",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "speech-6-8-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "speech",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w2-speech-k-8"
+   ],
+   "activities": 22,
+   "assets": 5,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 22,
+    "SUPPORTED": 22,
+    "LOW_VERBAL": 22,
+    "NON_VERBAL": 22,
+    "PRE_SYMBOLIC": 22
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 16,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.speech.6.resist-time-pressure",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.speech.8.chart-own-sample",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 2
+  },
+  {
+   "id": "world-languages-6-8-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "world_languages",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w2-world-languages-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.world-languages.6.narrate-picture-sequence",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.world-languages.7.photo-essay-captions",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.world-languages.8.exchange-opinions-reasons",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "writing-6-8-loops-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "writing",
+   "gradeBand": "6",
+   "skillGraphRefs": [
+    "k12w1-writing-k-8"
+   ],
+   "activities": 30,
+   "assets": 6,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 30,
+    "SUPPORTED": 30,
+    "LOW_VERBAL": 30,
+    "NON_VERBAL": 30,
+    "PRE_SYMBOLIC": 30
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 21,
+    "voiceKeyed": 0,
+    "rubrics": 3,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "ccss.writing.6.w.3e",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.7.w.4",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "ccss.writing.8.l.2b",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 3
+  },
+  {
+   "id": "creative-arts-9-12-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "creative_arts",
+   "gradeBand": "9",
+   "skillGraphRefs": [
+    "k12w2-art-9-12"
+   ],
+   "activities": 40,
+   "assets": 7,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 40,
+    "SUPPORTED": 40,
+    "LOW_VERBAL": 40,
+    "NON_VERBAL": 40,
+    "PRE_SYMBOLIC": 40
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 28,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.art.10.revise-after-critique",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.art.11.sustain-inquiry-body",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.art.12.annotate-rejected-layouts",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.art.9.observe-in-two-media",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 4
+  },
+  {
+   "id": "life-skills-9-12-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "life_skills",
+   "gradeBand": "9",
+   "skillGraphRefs": [
+    "k12w2-life-9-12"
+   ],
+   "activities": 40,
+   "assets": 7,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 40,
+    "SUPPORTED": 40,
+    "LOW_VERBAL": 40,
+    "NON_VERBAL": 40,
+    "PRE_SYMBOLIC": 40
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 28,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.life.10.meals-within-budget",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.life.11.link-work-to-goals",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.life.12.use-membership-independently",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.life.9.explain-iep-504",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 4
+  },
+  {
+   "id": "sel-9-12-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "sel",
+   "gradeBand": "9",
+   "skillGraphRefs": [
+    "k12w2-sel-9-12"
+   ],
+   "activities": 40,
+   "assets": 7,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 40,
+    "SUPPORTED": 40,
+    "LOW_VERBAL": 40,
+    "NON_VERBAL": 40,
+    "PRE_SYMBOLIC": 40
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 28,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.social.10.situation-behavior-impact",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.social.11.repair-after-error",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.social.12.mentor-younger-student",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.social.9.semester-milestones",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 4
+  },
+  {
+   "id": "speech-9-12-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "speech",
+   "gradeBand": "9",
+   "skillGraphRefs": [
+    "k12w2-speech-9-12"
+   ],
+   "activities": 40,
+   "assets": 7,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 40,
+    "SUPPORTED": 40,
+    "LOW_VERBAL": 40,
+    "NON_VERBAL": 40,
+    "PRE_SYMBOLIC": 40
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 28,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.speech.10.compare-voice-states",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.speech.11.self-practice-routine",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.speech.12.independent-voice-routine",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.speech.9.organize-own-pages",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 4
+  },
+  {
+   "id": "world-languages-9-12-depth-fall-2026",
+   "kind": "seeded",
+   "version": "1.0.0",
+   "subject": "world_languages",
+   "gradeBand": "9",
+   "skillGraphRefs": [
+    "k12w2-world-languages-9-12"
+   ],
+   "activities": 40,
+   "assets": 7,
+   "reviewer": "curriculum-review@aivolearning.com",
+   "reviewedAt": "2026-11-16T00:00:00Z",
+   "publishedAt": "2026-11-16T00:00:00Z",
+   "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+   "reviewOfRecord": {
+    "kind": "sealed_code_review",
+    "date": "2026-11-16"
+   },
+   "activityTypes": [
+    "match",
+    "multiple_choice",
+    "narration",
+    "tap"
+   ],
+   "levelActivityCounts": {
+    "STANDARD": 40,
+    "SUPPORTED": 40,
+    "LOW_VERBAL": 40,
+    "NON_VERBAL": 40,
+    "PRE_SYMBOLIC": 40
+   },
+   "responseModesByLevel": {
+    "STANDARD": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "SUPPORTED": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "verbal"
+    ],
+    "LOW_VERBAL": [
+     "manipulation",
+     "pointing",
+     "selection",
+     "single_word"
+    ],
+    "NON_VERBAL": [
+     "aac_symbol",
+     "eye_gaze",
+     "manipulation",
+     "pointing",
+     "selection"
+    ],
+    "PRE_SYMBOLIC": [
+     "eye_gaze",
+     "gesture",
+     "manipulation"
+    ]
+   },
+   "scorers": {
+    "choiceKeyed": 28,
+    "voiceKeyed": 0,
+    "rubrics": 4,
+    "freeForm": 0
+   },
+   "skills": [
+    {
+     "skillId": "aivo.world-languages.10.extended-anecdote",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.world-languages.11.transcribe-spoken-passages",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.world-languages.12.persuasive-essay-rebuttal",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    },
+    {
+     "skillId": "aivo.world-languages.9.compare-time-expression",
+     "phases": [
+      "instruction",
+      "guided_practice",
+      "independent_practice",
+      "formative_check",
+      "reteach",
+      "transfer",
+      "summative"
+     ],
+     "sevenPhases": true,
+     "inCatalogue": true,
+     "graphStatus": "reviewed"
+    }
+   ],
+   "skillsWithSevenPhases": 4
+  },
+  {
    "id": "nova-math-k-starter",
    "kind": "starter",
    "version": "2.0.0",
@@ -35301,8 +38943,11 @@
    "packages/content-pack/src/seeds/coding-k2-fall-2026.ts": "2021101875baa4276f51a27970e9a5c07928c711dff95190b24ac801f0e12498",
    "packages/content-pack/src/seeds/coding-prek-fall-2026.ts": "6051e493f3c365cfb59d70d2a1ea423be81cb0a8ac96b66d89b2ca7be1889f19",
    "packages/content-pack/src/seeds/coding-prek-protocols-fall-2026.ts": "dcace38b379e0ac6b7d241e93ed1bbc23135ee463119e52681939b53b6c4d2ae",
+   "packages/content-pack/src/seeds/creative-arts-3-5-depth-fall-2026.ts": "5bd8b5a14a3f05ab1c1c9045f86a1677018908f61a21c5bdd970cf221468b9ee",
    "packages/content-pack/src/seeds/creative-arts-3-5-fall-2026.ts": "13c803044969c6e552e14fe88f381f0dbaa18247ece0454d36da9df72b112af2",
    "packages/content-pack/src/seeds/creative-arts-6-8-fall-2026.ts": "a57bfb3a98ac6e6fcb3b55b32e96dd00fbfbb34d4a6a4261c10f9976975d84d4",
+   "packages/content-pack/src/seeds/creative-arts-6-8-loops-fall-2026.ts": "317d12b347a2b58416199e89a2aa29fb98601c8c6f68bdefc0f12127095e6afa",
+   "packages/content-pack/src/seeds/creative-arts-9-12-depth-fall-2026.ts": "c8a03684f05aa3611116644fe9c6055e205db34d823600221f66b0efd58ad96b",
    "packages/content-pack/src/seeds/creative-arts-9-12-fall-2026.ts": "7e762971d79eb87914a55b2978571f525fd2ecd58fa719388794df9204a40374",
    "packages/content-pack/src/seeds/creative-arts-k-fall-2026.ts": "1b25fdc3205903ecc6441406908514fe82da78b99fc8f9650fcc8747757f1323",
    "packages/content-pack/src/seeds/creative-arts-k-lessons-fall-2026.ts": "f738b9a055864475aaba8b9a1e5f61c5e1553bd72ad50f8f367d217ad5a73845",
@@ -35315,11 +38960,13 @@
    "packages/content-pack/src/seeds/ela-2-foundations-fall-2026.ts": "788819ca161d4e65a69edae9509b3e5c3de04c97e7924f5c78ff9f4830867bd9",
    "packages/content-pack/src/seeds/ela-3-5-fall-2026.ts": "44ba9fda01c3c1c013917a6b256fb0c7ecdfcaf649e6bd1a33b351daf14779ef",
    "packages/content-pack/src/seeds/ela-6-8-fall-2026.ts": "f819b521edde2d0a96722605cc631ed4eb9494122efa660da17ef1f0100e63d7",
+   "packages/content-pack/src/seeds/ela-6-8-loops-fall-2026.ts": "5238663efeea80dba75fee80cfcdd889432437a4f7d63d18e94a82a9209ae56a",
    "packages/content-pack/src/seeds/ela-9-12-fall-2026.ts": "5de4c1848f43231974c36c30141c6206bfad5861ed0bb339852581a5b1cf5902",
    "packages/content-pack/src/seeds/ela-k-fall-2026.ts": "48546ff9c134ef8f9fe2b08686f1e6be913cae941132d41ebdf07e22b39e67ca",
    "packages/content-pack/src/seeds/ela-k-lessons-fall-2026.ts": "66cf790bd16ce00069c45a94671d35f97edfa42ac3e853af27ddaf932ff40bf5",
    "packages/content-pack/src/seeds/ela-prek-fall-2026.ts": "28d5b00758ffae4288fe378d124f74ba4c2e600863e9a6a8336be51581fd0ce5",
    "packages/content-pack/src/seeds/ela-prek-protocols-fall-2026.ts": "115c22468931cc4d6e0dd2182fe125c1871163af837140447a3801e895c60d0e",
+   "packages/content-pack/src/seeds/executive-function-1-2-fall-2026.ts": "c9ce8dfbd784e025d446de9c50e5a791aeb2e42da0f8f13a9d98a0f48bc0e5d5",
    "packages/content-pack/src/seeds/executive-function-3-5-fall-2026.ts": "6a44b472bbfde0d784a23ebcd1ca5f3465f8e9a2299d5fc5104d98e285765fe8",
    "packages/content-pack/src/seeds/executive-function-6-8-fall-2026.ts": "64affd07ecc9255d86c98a66d05980b771eb8f1246f54a5bff9dfae8ac0e61cd",
    "packages/content-pack/src/seeds/executive-function-9-12-fall-2026.ts": "60327911aa29571f8c1a397de70acc3c14a408a81ce678cb279b0ea917edf9ed",
@@ -35327,8 +38974,10 @@
    "packages/content-pack/src/seeds/executive-function-k-lessons-fall-2026.ts": "0d2e5ea64a69738321f4691104e867c943bdc7e2085881abfdfe8b68cdc58284",
    "packages/content-pack/src/seeds/executive-function-prek-fall-2026.ts": "53ef73a13ace7f0c214e7dddc11adad8bd1c392a5939595d05d60017f30e55e2",
    "packages/content-pack/src/seeds/executive-function-prek-protocols-fall-2026.ts": "7b0f77de3f4aa525518fbcc2fa226137e11214bc505334b33ea6c505945b295e",
+   "packages/content-pack/src/seeds/geography-3-5-depth-fall-2026.ts": "0cd3a98b418e254f4a10a3a12d96b09bf7b34e2f54c473ba2e1b3572357b7a1a",
    "packages/content-pack/src/seeds/geography-3-5-fall-2026.ts": "42bb54ddaa4a07386323d749fd170978fd80844f0521f96408d4495ed73f38a5",
    "packages/content-pack/src/seeds/geography-6-8-fall-2026.ts": "d5536a6339be59424f4bb24120dedaf9ae722209f9f370f464a90b1f3131d39a",
+   "packages/content-pack/src/seeds/geography-6-8-loops-fall-2026.ts": "bb35844adb953aa70c9b555a656242daf1d6946fe6d10ffdad261ebbbd9c2bbb",
    "packages/content-pack/src/seeds/geography-9-12-fall-2026.ts": "e4d893e0836395fcb71803bbfd38199758f9d1298afbe19617ab9487c05bfecd",
    "packages/content-pack/src/seeds/geography-k-fall-2026.ts": "25d7188ad0cd0220f7f0f489dc25120c7444e285d5c785184b3040fdf9c062cb",
    "packages/content-pack/src/seeds/geography-k-lessons-fall-2026.ts": "b9d743af715f2dff92dcdc7ed5d0d52ad5c48133a60bae0d675aa48de0a9d340",
@@ -35336,10 +38985,13 @@
    "packages/content-pack/src/seeds/geography-prek-fall-2026.ts": "519b117dcda47945209cf3c54ebdaa11348e4aa4c58b1a9177b98b67826d62df",
    "packages/content-pack/src/seeds/geography-prek-protocols-fall-2026.ts": "bcd91e7f6a4c5535ca71d3eaf3b202e392221850307cfa8a386edc6479c28cf4",
    "packages/content-pack/src/seeds/history-3-5-fall-2026.ts": "b54e9a71dd40e48d7975ccf5de9b989fd6a5bd108ac580b778dd418aec8078bc",
-   "packages/content-pack/src/seeds/index.ts": "63b92e3de78b6a1d3dd1d320a3b65b56d32bbaabdd613068484381892e9667d4",
+   "packages/content-pack/src/seeds/index.ts": "ae7ec14eaa9678512b9186721f0153f96dd92a0fe2c43225e6b2f9da015459ed",
    "packages/content-pack/src/seeds/k-shared.ts": "e52d1efa4fbb416075660f96fbd073faa31342f823bd31a66c349ef3a8981d82",
+   "packages/content-pack/src/seeds/life-skills-1-2-fall-2026.ts": "b64b544a89784b27717707c4dbdb945549c3a5ae8cba4664ff431d58d6a7177a",
    "packages/content-pack/src/seeds/life-skills-3-5-fall-2026.ts": "6b079091747288c3e012f5e2e6561798dec15e35f4b3026093b70af2ec17161e",
+   "packages/content-pack/src/seeds/life-skills-6-8-loops-fall-2026.ts": "947d22d136188f836a214a212a7a616a1135131dc91aa4a5e23eda6f6d9f5e5d",
    "packages/content-pack/src/seeds/life-skills-6-plus-fall-2026.ts": "cb48384923cf4ba771af57f31c4247563acec2f50607674094beb2954db12960",
+   "packages/content-pack/src/seeds/life-skills-9-12-depth-fall-2026.ts": "d1e24c6808be01bd01f4f794a97a34e9cb83eae5ba2e00a5cf89db8a4ced2cd1",
    "packages/content-pack/src/seeds/life-skills-9-12-fall-2026.ts": "93cf4adcb715bed4191c7915fcec6fc3097bf7ed0757c6760e47568568320d6f",
    "packages/content-pack/src/seeds/life-skills-k-fall-2026.ts": "76338600c8e0f7afcc4a720d57b69e71817dbeb3d3bc3f57598fa41f0931b4d9",
    "packages/content-pack/src/seeds/life-skills-k-lessons-fall-2026.ts": "39cc7ae9e35fb1cbdd92084e79221739b06052800c4a796c72797b95368654a8",
@@ -35358,14 +39010,18 @@
    "packages/content-pack/src/seeds/math-prek-protocols-fall-2026.ts": "dc3616530e1d7a0338faacdfeef2bd57a1534d17f1ececd60b567a265a0d7be5",
    "packages/content-pack/src/seeds/music-3-5-fall-2026.ts": "f4c4ad4b3f0cf4b244ed235e1fa63b6f415021bdb4c1520193fa30858a85d7bf",
    "packages/content-pack/src/seeds/music-6-8-fall-2026.ts": "f03b4249dcbd8f209eb110151f4c4cb2e57a7f17dfcd21b403e0dd3ed34e0d98",
+   "packages/content-pack/src/seeds/music-6-8-loops-fall-2026.ts": "d3c65ce81d7e48136156be46edfb5e83c6bcc74ea939140bdfda159908b9cef5",
    "packages/content-pack/src/seeds/music-9-12-fall-2026.ts": "8fe9f0ba539f272d7d07d4504b1f7bfca15cde8c9d837047fb692f2ab58c6734",
    "packages/content-pack/src/seeds/music-k-fall-2026.ts": "271714d367b44e04a372dea809e7add0cdc96d347ef722260f3e2460e1040be1",
    "packages/content-pack/src/seeds/music-k-lessons-fall-2026.ts": "5cfaf234855d81bebee10e6f879b9d8425fab23583b9e022ed1ead729276a381",
    "packages/content-pack/src/seeds/music-k2-fall-2026.ts": "a61386672970fc2717f3f716baea15402b4ac8c27da9a5cdbe12fae4c372220b",
    "packages/content-pack/src/seeds/music-prek-fall-2026.ts": "3eb9f109a3211dc5ceea62dd5c1c4f0960264d1c597770a8985b4cbfdb6caa4f",
    "packages/content-pack/src/seeds/music-prek-protocols-fall-2026.ts": "db2f5bb67471b32fe2c32e9a10dd14ea118d78bdac4cc97626e88c4e6057caa7",
+   "packages/content-pack/src/seeds/pe-health-1-2-fall-2026.ts": "963f8a48c132edd37ea0364d9e71fed388c7fdfa6b0d24d58823c2f0026d70e8",
+   "packages/content-pack/src/seeds/pe-health-3-5-depth-fall-2026.ts": "72b13fd39c3b822fc853d6137d78e1c17ef4daecc9ed5417a803e1b0bfc0f5a3",
    "packages/content-pack/src/seeds/pe-health-3-5-fall-2026.ts": "d650f697ddd5f7708d1e36efae7f5bcec83179f9e109923f0d1889e9d372f479",
    "packages/content-pack/src/seeds/pe-health-6-8-fall-2026.ts": "558cfed17d568d8b9e32e20d067d7c35e5e84d60960618bd3b34808b959f4021",
+   "packages/content-pack/src/seeds/pe-health-6-8-loops-fall-2026.ts": "ef483d683b0a4b49f5761f8b25c39a033fd7a5e273d80b035ceddf4de0319c72",
    "packages/content-pack/src/seeds/pe-health-9-12-fall-2026.ts": "37206340a58d3e3e1a33b7f69b0c7e1b401945b6a6604746bb96f41266249d3d",
    "packages/content-pack/src/seeds/pe-health-k-fall-2026.ts": "6825666105bf551137338cd4f4ca41cf91d1389cb2c54e2099e356a22f95a2c5",
    "packages/content-pack/src/seeds/pe-health-k-lessons-fall-2026.ts": "34adecaf5af5298678060291bd27094407c4890c3109de157770a56c4b716e1f",
@@ -35373,16 +39029,21 @@
    "packages/content-pack/src/seeds/pe-health-prek-fall-2026.ts": "9bdc2b21e5e932c4db99bd18c546b2ef5d2780264d3ce51ea4d93ba833e73fe4",
    "packages/content-pack/src/seeds/pe-health-prek-protocols-fall-2026.ts": "0e3e7a2644300f69f4da2ee3d93c3c9f3c3199e8d3196fef55e553996f296434",
    "packages/content-pack/src/seeds/prek-shared.ts": "569a3b55e2fabee7340f1b8bf3151b5eaee352174233d5ae03239ff044d6708f",
+   "packages/content-pack/src/seeds/remediation-shared.ts": "ae3e1db27b6de7d5321bc2b8a687d23e6bc71b73c199aad0338eaea85e6887d1",
    "packages/content-pack/src/seeds/science-3-5-fall-2026.ts": "ff0d98630eaf38cd8287c67b83f33d1600b37897d3bd7d7dbd06d0b1426723ca",
    "packages/content-pack/src/seeds/science-6-8-fall-2026.ts": "adee0f59e43ded80c504ac2689aa0777af132a1940b03c2441538ba5d33bae33",
+   "packages/content-pack/src/seeds/science-6-8-loops-fall-2026.ts": "dc031b96e9a253c22d10ee5584e3a0b093580bc2fdc0dbc85e90ec1567174311",
    "packages/content-pack/src/seeds/science-9-12-fall-2026.ts": "488b782eca4e1e07435941c139e80147b3ca94fe9568861d6e93790224fe2fce",
    "packages/content-pack/src/seeds/science-k-fall-2026.ts": "0c5f2ddc7c98983d4ea49e0c84b6ab6624581f645d49d9c29ba0cc4916915f27",
    "packages/content-pack/src/seeds/science-k-lessons-fall-2026.ts": "2116dd64f58f94547fbfc9973c952d184e615d3194f15aa530ef536b9878bd33",
    "packages/content-pack/src/seeds/science-k2-fall-2026.ts": "b4324b70f9ac5136f90b99da255c7473459752fb280d4017453e4c6216162b8e",
    "packages/content-pack/src/seeds/science-prek-fall-2026.ts": "917bc84b9c7777523509090e7fc5921599a01990aaa9ee41754e37f437e60739",
    "packages/content-pack/src/seeds/science-prek-protocols-fall-2026.ts": "4e7f19509a031947869a7748341b3c23a1fc8c11673743a49f5b5d34a7f03c3c",
+   "packages/content-pack/src/seeds/sel-3-5-depth-fall-2026.ts": "04dfdf7b5aef0074205c2f86bb1fde3ecf34f709840dfa3c07f8333d9fecb343",
    "packages/content-pack/src/seeds/sel-3-5-fall-2026.ts": "54ba6adfd96cd4aa2efe709a330534522c2b3ab3ceee103a7040a4d1f85a390d",
    "packages/content-pack/src/seeds/sel-6-8-fall-2026.ts": "5d8306905d80488645a1a5fb15a1518469877f8085ecd51d0655d0f44ab18c5f",
+   "packages/content-pack/src/seeds/sel-6-8-loops-fall-2026.ts": "e8c11cc55297ce6adc89065aaf536819f97869ffd0fff9a3e3ef0609564644e7",
+   "packages/content-pack/src/seeds/sel-9-12-depth-fall-2026.ts": "b3f3dcf50ca8ca494befbae9f172f925daeff44bd7df62cf1e1f66f45fa29d95",
    "packages/content-pack/src/seeds/sel-9-12-fall-2026.ts": "60dd2cea3c3a47f9873dc64b2abc9f93bfc8fd70c3649e67a00ed88479e79d61",
    "packages/content-pack/src/seeds/sel-k-fall-2026.ts": "750fdfc5d73633d5825078fa177cdc799fb843d96c6ba9d8666c27c81abbb7c3",
    "packages/content-pack/src/seeds/sel-k-lessons-fall-2026.ts": "73dceb0fd9a1cf8c31045459b751778cb42b3dbc8d72307b66aa9f764205bec0",
@@ -35392,13 +39053,18 @@
    "packages/content-pack/src/seeds/social-studies-1-fall-2026.ts": "47284105ced0bf6ca87aa1f9100d4157227315cfa5b0caf50aa1aeafb3dc2eb0",
    "packages/content-pack/src/seeds/social-studies-2-fall-2026.ts": "74919ba9c8dfce83e27f44a48b835c0f967ebf4a27682a7be2c517cff0cd9f11",
    "packages/content-pack/src/seeds/social-studies-6-8-fall-2026.ts": "e2ed86f6e7a2f104c66c1e0e21cf0893b024b35d77b4a9151e94673f07d7ca7b",
+   "packages/content-pack/src/seeds/social-studies-6-8-loops-fall-2026.ts": "313f7105bc97b3e09ac865e28a65842647d9aeebaec362504660027f85e191f0",
    "packages/content-pack/src/seeds/social-studies-9-12-fall-2026.ts": "d96cddf75a5270fde285d45dd2b175c0b17c6372650a4dc730ba7ff6d4b6c47d",
    "packages/content-pack/src/seeds/social-studies-k-fall-2026.ts": "d857ac9fc3787888f6ecf5346de2ec646a130aec5ec5ba1d2d0c73cb9122ddb1",
    "packages/content-pack/src/seeds/social-studies-k-lessons-fall-2026.ts": "be4ab358168a620d4e368ae81a676d4f4f589ffca9f6ca8a3854ed780924ee0d",
    "packages/content-pack/src/seeds/social-studies-prek-fall-2026.ts": "3de9be0d9ab8f1dc6a3b5cf5337f7f9bce63e1b6c8b0bf8b0031982b8ee1aa11",
    "packages/content-pack/src/seeds/social-studies-prek-protocols-fall-2026.ts": "87eb7105b6eb7ce14266593756da37ebff307fcb4e032cf06f72814a971633d4",
+   "packages/content-pack/src/seeds/speech-1-2-fall-2026.ts": "0525af78c116fcda3e429bdabf699277bbf7b1d2b788c3ca0a1408b0b13ead4e",
+   "packages/content-pack/src/seeds/speech-3-5-depth-fall-2026.ts": "cf918fe1ece67fe477ad4ffa0d0a2c76f7cbe44d798f2389a1dd5d7fc10bb88f",
    "packages/content-pack/src/seeds/speech-3-fall-2026.ts": "603fd00a8ee89bdf27af014085510c6e2b03cbc9bb93723412fff074b8df4171",
+   "packages/content-pack/src/seeds/speech-6-8-depth-fall-2026.ts": "beb9aec8629b1178bc7d71228b4500088c17ba85073f3cb1b95887775190184a",
    "packages/content-pack/src/seeds/speech-6-fall-2026.ts": "c59c2eee17bdea535bf1482f5fcb1191c29c86e682d60697fec4ec20ed42c3f8",
+   "packages/content-pack/src/seeds/speech-9-12-depth-fall-2026.ts": "6434082eb0cfdf16916da91ed31276a81d3af4051df6f270d11c922c0cee36d8",
    "packages/content-pack/src/seeds/speech-9-fall-2026.ts": "fa4c715d1509570779a697d0b1e5b22c0ca3337729647a4711b3ab8d9aeba9ed",
    "packages/content-pack/src/seeds/speech-early-fall-2026.ts": "705a19c7b8f15f97848950934662154537faae50bf860ffb226f3a02e30a64a0",
    "packages/content-pack/src/seeds/speech-k-fall-2026.ts": "c02bc5439e946fd2de725be8913cffd54ef9076315fc8527d8be5cd406817afb",
@@ -35416,6 +39082,8 @@
    "packages/content-pack/src/seeds/superseded/math-1-fall-2026.v2.0.0.ts": "1c6f02aeac59dca3a68d8185ca5b9a849c4b18a6caf7705cd9310c02ea53f548",
    "packages/content-pack/src/seeds/superseded/math-2-fall-2026.v2.0.0.ts": "4c50ef1843d1300bf2fad46c0a8e3ebc083bcef4dcbc016a68ae1063797977e5",
    "packages/content-pack/src/seeds/world-languages-3-5-fall-2026.ts": "42f774a2f92c597880be146dfbba6d94e72878a5fa82f662fcb57191de7cd448",
+   "packages/content-pack/src/seeds/world-languages-6-8-fall-2026.ts": "91ffaf76a77ea6d9d9cf791fbd2127c0e26415de6db58223c9eb1beee8ca3fec",
+   "packages/content-pack/src/seeds/world-languages-9-12-depth-fall-2026.ts": "b52ebb6a3f365b4a2f44ae1d220155b536664f59b4b7a3f6eabce2827fccdc60",
    "packages/content-pack/src/seeds/world-languages-9-12-fall-2026.ts": "0a220b768373925d5f0a08cbdb31e83d182313f14bbe7ebf4e29e14ef716885f",
    "packages/content-pack/src/seeds/world-languages-k-fall-2026.ts": "0ce198ede84d4ae332b69d5a8793f7618fe5c62939695e5a3ffb3e95d99433d8",
    "packages/content-pack/src/seeds/world-languages-k-lessons-fall-2026.ts": "a548f63fa2c0691fa49869db1ef9d2beefff6743cb349e30dba91cf212c4a220",
@@ -35426,6 +39094,7 @@
    "packages/content-pack/src/seeds/writing-2-fall-2026.ts": "597cbd70057388fe26871a650e3390ffc46a3ebf05db9b3462c8c2fbaa51d98f",
    "packages/content-pack/src/seeds/writing-3-5-fall-2026.ts": "86b356455fb1005ffec3dcd97f59eaf09dbcef32b889f336f1d368434bd3ef8e",
    "packages/content-pack/src/seeds/writing-6-8-fall-2026.ts": "242a50dc5b76a77019f08a4626352df00bb0436bcf610f78f21a534197ed1df8",
+   "packages/content-pack/src/seeds/writing-6-8-loops-fall-2026.ts": "248ce3ab4b5ca56727b1aedcd82cf6a4e31195beef5e0f98794be46fb5675da6",
    "packages/content-pack/src/seeds/writing-9-12-fall-2026.ts": "f40fe856903dd21e429cda715b6bd903e4d7ffee45fd5365a6b6a5f467347d94",
    "packages/content-pack/src/seeds/writing-k-fall-2026.ts": "0cad87a88d51756da6a84b7d19de529a6b1d8121e932b42e7a3c243d0cb902d1",
    "packages/content-pack/src/seeds/writing-k-lessons-fall-2026.ts": "7ab50e0235157cc352b8db81ae26d66c1edc07ff4be8baa59936560f6e0f1917",

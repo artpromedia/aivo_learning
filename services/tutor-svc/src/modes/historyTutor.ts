@@ -52,6 +52,7 @@ export const historyTutor: TutorDefinition = defineTutor({
     "social-studies-2-fall-2026",
     "history-3-5-fall-2026",
     "social-studies-6-8-fall-2026",
+    "social-studies-6-8-loops-fall-2026",
     "social-studies-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

@@ -5040,10 +5040,10 @@
             "music-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.6.hear-basic-intervals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5094,10 +5094,10 @@
             "music-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.6.hear-basic-intervals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5159,10 +5159,10 @@
             "music-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.6.hear-basic-intervals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5211,10 +5211,10 @@
             "music-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.6.hear-basic-intervals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5264,10 +5264,10 @@
             "music-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.6.hear-basic-intervals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5295,12 +5295,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "music-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5330,12 +5330,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -5383,19 +5385,19 @@
         "placementNote": "Middle-school aural-skills ear-training anchor aligned to NCAS MU:Pr4.2.6b and MU:Re7.2.6a; explicitly protects pure auditory interval discrimination from visual staff-answer leakage.",
         "counts": {
           "anchoredObjectivesInCell": 19,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 19,
+          "mappingOnly": 15,
+          "remainingBacklog": 18,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.music.6.hear-basic-intervals) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 19 of 19 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.music.6.hear-basic-intervals) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 19 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 19 open objective(s) in music Grade 6"
+          "Author and qualify remaining 18 open objective(s) in music Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5738,10 +5740,10 @@
             "music-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.7.add-harmony-line"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5792,10 +5794,10 @@
             "music-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.7.add-harmony-line"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5857,10 +5859,10 @@
             "music-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.7.add-harmony-line"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5909,10 +5911,10 @@
             "music-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.7.add-harmony-line"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         },
         {
@@ -5962,10 +5964,10 @@
             "music-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.music.7.add-harmony-line"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "music-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5993,12 +5995,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "music-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6028,12 +6030,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6082,19 +6086,19 @@
         "placementNote": "Middle-school two-part harmony anchor aligned to NCAS MU:Cr1.1.7a, MU:Cr2.1.7b, and MU:Pr4.2.7a.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 18,
+          "mappingOnly": 15,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.music.7.add-harmony-line) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.music.7.add-harmony-line) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in music Grade 7"
+          "Author and qualify remaining 17 open objective(s) in music Grade 7"
         ]
       },
       "teacherReviewPacket": {

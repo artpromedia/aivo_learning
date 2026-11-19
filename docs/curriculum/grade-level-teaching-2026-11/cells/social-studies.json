@@ -5093,10 +5093,10 @@
             "social-studies-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.c3.6.d4.com.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -5148,10 +5148,10 @@
             "social-studies-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.c3.6.d4.com.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -5214,10 +5214,10 @@
             "social-studies-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.c3.6.d4.com.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -5267,10 +5267,10 @@
             "social-studies-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.c3.6.d4.com.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -5321,10 +5321,10 @@
             "social-studies-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.c3.6.d4.com.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5352,12 +5352,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "social-studies-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5387,12 +5387,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -5440,19 +5442,19 @@
         "placementNote": "NCSS C3 Framework D4.4.6-8 (Critique arguments for credibility) anchored to 6-8 band and sequenced to Grade 6 in AIVO graph (`workOrderCourse.assignment: band_sequence`).",
         "counts": {
           "anchoredObjectivesInCell": 87,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 80,
-          "remainingBacklog": 87,
+          "mappingOnly": 79,
+          "remainingBacklog": 86,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (c3.6.d4.com.4) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 87 of 87 anchored objectives (0 partial, 80 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (c3.6.d4.com.4) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 86 of 87 anchored objectives (0 partial, 79 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 87 open objective(s) in social-studies Grade 6"
+          "Author and qualify remaining 86 open objective(s) in social-studies Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5797,10 +5799,10 @@
             "social-studies-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.7.read-pay-stub"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -5852,10 +5854,10 @@
             "social-studies-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.7.read-pay-stub"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -5918,10 +5920,10 @@
             "social-studies-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.7.read-pay-stub"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -5971,10 +5973,10 @@
             "social-studies-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.7.read-pay-stub"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -6025,10 +6027,10 @@
             "social-studies-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.7.read-pay-stub"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6056,12 +6058,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "social-studies-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6091,12 +6093,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6145,19 +6149,19 @@
         "placementNote": "Exact grade anchor for AIVO Grade 7 personal-finance & civic-economics objective (`aivo.social-studies.7.read-pay-stub`), calibrated to NCSS C3 D2.Eco.1.6-8 and Jump$tart / Council for Economic Education National Standards for Personal Financial Education (Earning Income).",
         "counts": {
           "anchoredObjectivesInCell": 14,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 13,
-          "remainingBacklog": 14,
+          "mappingOnly": 12,
+          "remainingBacklog": 13,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.social-studies.7.read-pay-stub) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 14 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.social-studies.7.read-pay-stub) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 13 of 14 anchored objectives (0 partial, 12 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 14 open objective(s) in social-studies Grade 7"
+          "Author and qualify remaining 13 open objective(s) in social-studies Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6503,10 +6507,10 @@
             "social-studies-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.8.scam-red-flags"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -6558,10 +6562,10 @@
             "social-studies-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.8.scam-red-flags"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -6624,10 +6628,10 @@
             "social-studies-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.8.scam-red-flags"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -6677,10 +6681,10 @@
             "social-studies-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.8.scam-red-flags"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         },
         {
@@ -6731,10 +6735,10 @@
             "social-studies-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social-studies.8.scam-red-flags"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "social-studies-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6762,12 +6766,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "social-studies-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6797,12 +6801,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6851,19 +6857,19 @@
         "placementNote": "Exact grade anchor for AIVO Grade 8 consumer protection & digital-economic literacy objective (`aivo.social-studies.8.scam-red-flags`), calibrated to NCSS C3 D3.2.6-8 (Evaluate credibility of sources by determining origin, structure, and context) and FTC / Jump$tart consumer fraud-prevention standards.",
         "counts": {
           "anchoredObjectivesInCell": 14,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 13,
-          "remainingBacklog": 14,
+          "mappingOnly": 12,
+          "remainingBacklog": 13,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.social-studies.8.scam-red-flags) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 14 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.social-studies.8.scam-red-flags) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 13 of 14 anchored objectives (0 partial, 12 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 14 open objective(s) in social-studies Grade 8"
+          "Author and qualify remaining 13 open objective(s) in social-studies Grade 8"
         ]
       },
       "teacherReviewPacket": {

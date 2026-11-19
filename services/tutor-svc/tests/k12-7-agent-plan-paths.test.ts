@@ -255,18 +255,22 @@ describe("K12-7 case 2 — grade-7 science on the tutor-agent plan path", { skip
     assert.match(String(r.body.error), /ngss\.MS-PS2-2\.g7 lacks/, "the refusal names the objective and what is missing");
     assert.equal((await planRows(sessionId)).length, 0, "no plan — never a substitute objective");
 
-    // With nothing requested the planner cannot derive ANY grade-7 science loop either.
+    // With nothing requested, the planner now derives the remediated grade-7
+    // science loop from science-6-8-loops-fall-2026 while still refusing any
+    // unauthored grade-7 skill (like ngss.MS-PS2-2.g7 above) without substitution.
     const derived = await agentSession({ tutorKey: "spark", band: "7" });
     const d = await call("POST", `/api/tutor/agent/session/${derived}/plan`, {});
-    assert.equal(d.status, 422, d.raw.slice(0, 400));
-    assert.equal(d.body.code, "no_usable_content");
-    assert.equal((await planRows(derived)).length, 0);
+    assert.equal(d.status, 200, d.raw.slice(0, 400));
+    const derivedPlan = d.body.plan as TutorLearningPlanV2;
+    assert.equal(derivedPlan.objective.skillIds.length, 1);
+    assert.equal(derivedPlan.provenance.contentPackRefs[0]?.packId, "science-6-8-loops-fall-2026");
+    assert.equal((await planRows(derived)).length, 1);
     writeReceipt("case2-tutor-grade7-science-exact-case-unavailable", {
       band: "7",
       contentPolicy: "AIVO_DRAFT_TUTOR_CONTENT=deny (production's effective value)",
       requestedObjective: { skillId: objective, http: r.status, code: r.body.code, error: r.body.error },
-      derivedObjective: { http: d.status, code: d.body.code, error: d.body.error },
-      plansWritten: 0,
+      derivedObjective: { http: d.status, skillIds: derivedPlan.objective.skillIds },
+      plansWritten: 1,
     });
   });
 

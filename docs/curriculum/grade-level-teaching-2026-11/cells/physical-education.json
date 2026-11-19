@@ -1571,10 +1571,10 @@
             "physical-education-1-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.1.chart-feelings-movement"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -1625,10 +1625,10 @@
             "physical-education-1-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.1.chart-feelings-movement"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -1690,10 +1690,10 @@
             "physical-education-1-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.1.chart-feelings-movement"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -1742,10 +1742,10 @@
             "physical-education-1-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.1.chart-feelings-movement"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -1795,10 +1795,10 @@
             "physical-education-1-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.1.chart-feelings-movement"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         }
       ],
@@ -1826,12 +1826,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "pe-health-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -1861,12 +1861,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -1914,19 +1916,19 @@
         "placementNote": "Universal K–2 affective movement literacy aligned to SHAPE America Standard 3 & Standard 4 (connecting physical activity to emotional states). Uses fictional play scenes for scored charting checks (knowledge_plan_check) while keeping any optional personal feeling check-ins strictly private and ungraded; feeling self-reports NEVER attest to motor performance. Requires adapted_pe_specialist review of AAC/sensory-friendly feeling symbols.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.1.chart-feelings-movement) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.1.chart-feelings-movement) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in physical-education Grade 1"
+          "Author and qualify remaining 15 open objective(s) in physical-education Grade 1"
         ]
       },
       "teacherReviewPacket": {
@@ -2273,10 +2275,10 @@
             "physical-education-2-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.2.sort-fitness-helpers"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -2327,10 +2329,10 @@
             "physical-education-2-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.2.sort-fitness-helpers"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -2392,10 +2394,10 @@
             "physical-education-2-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.2.sort-fitness-helpers"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -2444,10 +2446,10 @@
             "physical-education-2-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.2.sort-fitness-helpers"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         },
         {
@@ -2497,10 +2499,10 @@
             "physical-education-2-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.2.sort-fitness-helpers"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-1-2-fall-2026"
           }
         }
       ],
@@ -2528,12 +2530,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "pe-health-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -2563,12 +2565,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -2616,19 +2620,19 @@
         "placementNote": "Universal K–2 health-related fitness literacy aligned to SHAPE America Standard 4 (cardiorespiratory endurance = heart helpers, muscular strength = muscle builders, flexibility/mobility = stretchers). Integrates wheelchair, seated, low-impact, and standing activity cards natively; requires adapted_pe_specialist review. Explicitly logged as knowledge_plan_check—sorting cards NEVER attests to measured motor or fitness execution.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 15,
-          "remainingBacklog": 15,
+          "mappingOnly": 14,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.2.sort-fitness-helpers) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.2.sort-fitness-helpers) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in physical-education Grade 2"
+          "Author and qualify remaining 14 open objective(s) in physical-education Grade 2"
         ]
       },
       "teacherReviewPacket": {
@@ -3687,10 +3691,10 @@
             "physical-education-4-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.4.plan-recovery-snack"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -3741,10 +3745,10 @@
             "physical-education-4-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.4.plan-recovery-snack"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -3811,10 +3815,10 @@
             "physical-education-4-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.4.plan-recovery-snack"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -3863,10 +3867,10 @@
             "physical-education-4-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.4.plan-recovery-snack"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -3916,10 +3920,10 @@
             "physical-education-4-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.4.plan-recovery-snack"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         }
       ],
@@ -3947,12 +3951,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "pe-health-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -3982,12 +3986,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -4035,19 +4041,19 @@
         "placementNote": "Universal Grades 3–5 nutrition and movement-recovery literacy aligned to SHAPE America Standard 4 and National Health Education Standards (NHES). Culturally inclusive, allergen-aware, texture-respecting, and completely free of weight/diet stigma. Strictly knowledge_plan_check—planning a snack NEVER attests to motor performance or tracks learner dietary intake.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.4.plan-recovery-snack) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.4.plan-recovery-snack) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in physical-education Grade 4"
+          "Author and qualify remaining 15 open objective(s) in physical-education Grade 4"
         ]
       },
       "teacherReviewPacket": {
@@ -4399,10 +4405,10 @@
             "physical-education-5-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.5.report-head-bumps"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -4453,10 +4459,10 @@
             "physical-education-5-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.5.report-head-bumps"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -4523,10 +4529,10 @@
             "physical-education-5-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.5.report-head-bumps"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -4575,10 +4581,10 @@
             "physical-education-5-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.5.report-head-bumps"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         },
         {
@@ -4628,10 +4634,10 @@
             "physical-education-5-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.5.report-head-bumps"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-3-5-depth-fall-2026"
           }
         }
       ],
@@ -4659,12 +4665,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "pe-health-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -4694,12 +4700,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -4747,19 +4755,19 @@
         "placementNote": "Universal Grades 3–5 athletic safety literacy aligned to SHAPE America Standard 4 and CDC HEADS UP Youth Sports Concussion Safety ('When in doubt, sit them out — tell a trusted adult right away'). Strictly knowledge_plan_check (safety recognition & reporting decision); requires adapted_pe_specialist and school health review to cover seated/wheelchair and sensory-friendly reporting modes.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.5.report-head-bumps) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.5.report-head-bumps) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in physical-education Grade 5"
+          "Author and qualify remaining 15 open objective(s) in physical-education Grade 5"
         ]
       },
       "teacherReviewPacket": {
@@ -5108,10 +5116,10 @@
             "physical-education-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.6.sustain-cooperative-rally"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -5163,10 +5171,10 @@
             "physical-education-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.6.sustain-cooperative-rally"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -5229,10 +5237,10 @@
             "physical-education-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.6.sustain-cooperative-rally"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -5282,10 +5290,10 @@
             "physical-education-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.6.sustain-cooperative-rally"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -5336,10 +5344,10 @@
             "physical-education-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.6.sustain-cooperative-rally"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5367,12 +5375,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "pe-health-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5402,12 +5410,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -5456,19 +5466,19 @@
         "placementNote": "Universal middle-school net/wall motor-and-tactical benchmark aligned to SHAPE America Grades 6–8 Standard 1 & Standard 2 (sustaining a cooperative rally of 4+ hits). Integrates standing, seated volleyball, wheelchair low-net, tabletop paddle rebound, and slow-foam-ball equivalents natively; requires adapted_pe_specialist review and authorized live observer verification (digital placement diagrams and self-report NEVER attest to motor execution).",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 13,
-          "remainingBacklog": 16,
+          "mappingOnly": 12,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.6.sustain-cooperative-rally) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.6.sustain-cooperative-rally) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 12 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in physical-education Grade 6"
+          "Author and qualify remaining 15 open objective(s) in physical-education Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5822,10 +5832,10 @@
             "physical-education-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.7.skills-under-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -5877,10 +5887,10 @@
             "physical-education-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.7.skills-under-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -5948,10 +5958,10 @@
             "physical-education-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.7.skills-under-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -6001,10 +6011,10 @@
             "physical-education-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.7.skills-under-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -6055,10 +6065,10 @@
             "physical-education-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.7.skills-under-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6086,12 +6096,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "pe-health-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6121,12 +6131,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6175,19 +6187,19 @@
         "placementNote": "Universal middle-school invasion-game execution benchmark aligned to SHAPE America Grades 6–8 Standard 1 & Standard 2 (executing passing and receiving combinations against light defensive pressure). Natively incorporates standing, walking-pace, seated bounce-pass, wheelchair 3v1 keep-away, and boccia-ramp/pusher-stick equivalents; requires adapted_pe_specialist review and authorized live observer verification (tactical board clicks and self-report NEVER attest to motor execution).",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 14,
-          "remainingBacklog": 16,
+          "mappingOnly": 13,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.7.skills-under-pressure) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.7.skills-under-pressure) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in physical-education Grade 7"
+          "Author and qualify remaining 15 open objective(s) in physical-education Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6539,10 +6551,10 @@
             "physical-education-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.8.walk-through-aed"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -6593,10 +6605,10 @@
             "physical-education-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.8.walk-through-aed"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -6663,10 +6675,10 @@
             "physical-education-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.8.walk-through-aed"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -6715,10 +6727,10 @@
             "physical-education-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.8.walk-through-aed"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         },
         {
@@ -6768,10 +6780,10 @@
             "physical-education-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.physical-education.8.walk-through-aed"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "pe-health-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6799,12 +6811,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "pe-health-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6834,12 +6846,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6887,19 +6901,19 @@
         "placementNote": "Universal Grade 8 emergency-readiness awareness aligned to SHAPE America Standard 4 and school emergency-response awareness protocols (AHA / Red Cross youth orientation). Strictly instructional orientation on a non-live AED trainer under qualified adult supervision—NEVER grants clinical CPR/AED certification. Requires adapted_pe_specialist and school-health review covering wheelchair step-free routing, visual/LED captioned AED trainers, and verbal/AAC role delegation; self-report never substitutes for supervised trainer walkthrough observation.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 13,
-          "remainingBacklog": 15,
+          "mappingOnly": 12,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.8.walk-through-aed) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.physical-education.8.walk-through-aed) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 12 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in physical-education Grade 8"
+          "Author and qualify remaining 14 open objective(s) in physical-education Grade 8"
         ]
       },
       "teacherReviewPacket": {

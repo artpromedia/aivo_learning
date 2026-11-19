@@ -31,6 +31,8 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
   skillGraphRefs: [
     // K12-6: the reviewed K-8 graph the kindergarten skill lessons teach.
     "k12w2-art-k-8",
+    // K12-8: the reviewed 9-12 graph the high-school depth loops teach.
+    "k12w2-art-9-12",
     // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
     "k12w5-prek-art",
     "prek-creative-arts-foundations",
@@ -47,8 +49,11 @@ export const creativeArtsTutor: TutorDefinition = defineTutor({
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "creative-arts-k-lessons-fall-2026",
     "creative-arts-3-5-fall-2026",
+    "creative-arts-3-5-depth-fall-2026",
     "creative-arts-6-8-fall-2026",
+    "creative-arts-6-8-loops-fall-2026",
     "creative-arts-9-12-fall-2026",
+    "creative-arts-9-12-depth-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph

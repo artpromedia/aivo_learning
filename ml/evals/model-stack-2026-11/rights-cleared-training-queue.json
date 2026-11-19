@@ -1,0 +1,108 @@
+{
+  "schema": "aivo.rights-cleared-training-queue/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "policyReference": "docs/aivo-model-program/DATA_RIGHTS_PLAN.md",
+  "dataRightsCompliance": {
+    "section2_1SynchronizedCurriculumExcluded": true,
+    "section2_5ComplianceEnforced": true,
+    "realLearnerInteractionsIncluded": 0,
+    "realLearnerIepsIncluded": 0,
+    "realLearnerRecordingsIncluded": 0,
+    "realLearnerTranscriptsIncluded": 0,
+    "holdoutOverlapVerifiedCount": 0,
+    "evalPromptPoolSizeChecked": 223
+  },
+  "candidateCount": 5,
+  "candidates": [
+    {
+      "candidateId": "TRAIN-CAND-001",
+      "rightsSection": "DATA_RIGHTS_PLAN \u00a72.2 (Repository-owned AIVO authored curriculum)",
+      "sourcePath": "packages/content-pack/src/seeds/remediation-shared.ts",
+      "sourceSha256": "ae3e1db27b6de7d5321bc2b8a687d23e6bc71b73c199aad0338eaea85e6887d1",
+      "rightsHolder": "AIVO Learning",
+      "licenseBasis": "AIVO-owned proprietary curriculum repository content",
+      "targetModelFamilies": [
+        "omniedu-9b",
+        "omniedu-27b"
+      ],
+      "realLearnerDataUsed": false,
+      "attestationStatus": "pending_dated_human_owner_attestation",
+      "safetyVerdict": "pending_human_review",
+      "samplePromptText": "Explain to a Grade 4 learner how a visual anchor diagram helps organize a step-by-step plan before attempting an independent check.",
+      "contentFingerprintSha256": "c869ed1d60afcbe43ab883881077efe4ef49429c6adc8418b3e8fa2827ae0ed6"
+    },
+    {
+      "candidateId": "TRAIN-CAND-002",
+      "rightsSection": "DATA_RIGHTS_PLAN \u00a72.2 (Repository-owned AIVO grounding registry, D-25)",
+      "sourcePath": "packages/content-pack/data/sources/grounding-registry.aivo-owned.json",
+      "sourceSha256": "2b6a81274fc4d305c2e661b9e758b055fb945e73297d6436b97322cde867a274",
+      "rightsHolder": "AIVO Learning",
+      "licenseBasis": "AIVO-owned authored instructional text cleared under Decision D-25 (2026-11-05)",
+      "targetModelFamilies": [
+        "omniedu-9b",
+        "omniedu-27b"
+      ],
+      "realLearnerDataUsed": false,
+      "attestationStatus": "pending_training_export_owner_signoff",
+      "safetyVerdict": "pending_human_review",
+      "samplePromptText": "Summarize the key vocabulary needed to introduce Grade 6 watershed geography with accessible chunked sentences.",
+      "contentFingerprintSha256": "9786c96bd2f7164b38a068d9e3a20f1581a04e8f0950a45cd0deec349d074c6a"
+    },
+    {
+      "candidateId": "TRAIN-CAND-003",
+      "rightsSection": "DATA_RIGHTS_PLAN \u00a72.6 (Synthetic pedagogical scaffolding \u2014 unreviewed queue)",
+      "sourcePath": "synthetic://model-stack-2026-11/scaffolding-seed-001",
+      "generatingModelId": "offline-deterministic-template-seed",
+      "generatingModelVersion": "template-v1",
+      "promptVersion": "aivo-scaffold-v1",
+      "curriculumPin": "git:04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+      "licenseBasis": "AIVO synthetic pedagogical example (zero third-party scraped text, zero learner data)",
+      "targetModelFamilies": [
+        "omniedu-9b",
+        "omniedu-27b"
+      ],
+      "realLearnerDataUsed": false,
+      "reviewerState": "unreviewed",
+      "safetyVerdict": "pending_human_review",
+      "samplePromptText": "Coach a Grade 3 learner who confused perimeter with area on a garden fence diagram by asking which measurement walks around the outside edge.",
+      "contentFingerprintSha256": "e12b4504ee619451fae3f99df0839b50eb21cdd3fc30547081f954d9ae92fb8c"
+    },
+    {
+      "candidateId": "TRAIN-CAND-004",
+      "rightsSection": "DATA_RIGHTS_PLAN \u00a72.6 (Synthetic UDL/AAC adaptation \u2014 unreviewed queue)",
+      "sourcePath": "synthetic://model-stack-2026-11/udl-aac-seed-002",
+      "generatingModelId": "offline-deterministic-template-seed",
+      "generatingModelVersion": "template-v1",
+      "promptVersion": "aivo-udl-aac-v1",
+      "curriculumPin": "git:04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+      "licenseBasis": "AIVO synthetic pedagogical example (zero real IEPs, zero learner transcripts)",
+      "targetModelFamilies": [
+        "omniedu-9b",
+        "omniedu-27b"
+      ],
+      "realLearnerDataUsed": false,
+      "reviewerState": "unreviewed",
+      "safetyVerdict": "pending_human_review",
+      "samplePromptText": "Adapt a Grade 6 social-studies primary-source comparison into four concise AAC-friendly evidence cards without reducing historical reasoning rigor.",
+      "contentFingerprintSha256": "6a1cb4c30aee4790f9baad8f052f612be415d4722a223229fba4e769ea8cba3a"
+    },
+    {
+      "candidateId": "TRAIN-CAND-005",
+      "rightsSection": "DATA_RIGHTS_PLAN \u00a72.6 (Synthetic HS STEM reasoning \u2014 unreviewed queue)",
+      "sourcePath": "synthetic://model-stack-2026-11/hs-stem-seed-003",
+      "generatingModelId": "offline-deterministic-template-seed",
+      "generatingModelVersion": "template-v1",
+      "promptVersion": "aivo-hs-stem-v1",
+      "curriculumPin": "git:04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+      "licenseBasis": "AIVO synthetic pedagogical example (zero real learner data)",
+      "targetModelFamilies": [
+        "omniedu-27b"
+      ],
+      "realLearnerDataUsed": false,
+      "reviewerState": "unreviewed",
+      "safetyVerdict": "pending_human_review",
+      "samplePromptText": "Ask a Grade 11 chemistry learner to check stoichiometry mole ratios before converting grams of reactant to product, without computing the final mass.",
+      "contentFingerprintSha256": "f09b94f52b47c3c2893e8eb8b1a50b9d9b922a19aec7cd95f250722ab1ffbe4b"
+    }
+  ]
+}

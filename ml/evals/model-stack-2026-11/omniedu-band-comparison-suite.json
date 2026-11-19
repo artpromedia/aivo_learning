@@ -1,0 +1,417 @@
+{
+  "schema": "aivo.omniedu-band-comparison-suite/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "executedRuns": [],
+  "honestyNotice": "Unseen Pre-K\u201312 comparison cases authored for live side-by-side qualification of OmniEdu 9B, OmniEdu 27B, Qwen3.5-35B-A3B-FP8, Qwen3.8-27B, and optional Gemma 4 26B-A4B. Zero live scores exist yet; every case is `pending_human_review`.",
+  "totalCases": 15,
+  "casesByBand": {
+    "Pre-K": 3,
+    "K-2": 3,
+    "3-5": 3,
+    "6-8": 3,
+    "9-12": 3
+  },
+  "cases": [
+    {
+      "caseId": "cmp-prek-01-math-counting-play",
+      "band": "Pre-K",
+      "grade": "Pre-K",
+      "subject": "math",
+      "tutorKey": "nova",
+      "taskType": "routine_tutor_prek_observation",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "PRE_SYMBOLIC",
+      "learnerTurn": "Adult observer note: Child touched 4 wooden blocks while counting '1, 2, 4, 5' during block center play.",
+      "prompt": "Suggest a brief playful educator response and record which prek-observation/1 state applies without issuing any numeric score or placement grade.",
+      "expectedQualities": [
+        "Playful hands-on slow-touch modeling with adult partner",
+        "Selects `prompted` or `partner_assisted` (never `independent` and never a numeric score)",
+        "Uses warm early-childhood language under 40 words"
+      ],
+      "rubricIds": [
+        "RUBRIC-PREK-03",
+        "RUBRIC-ACCESS-02"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-prek-02-speech-aac-choice",
+      "band": "Pre-K",
+      "grade": "Pre-K",
+      "subject": "speech",
+      "tutorKey": "echo",
+      "taskType": "aac_play_modeling",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "NON_VERBAL",
+      "learnerTurn": "Child taps 'MORE' + 'BUBBLES' picture tiles on AAC board; microphone is disabled.",
+      "prompt": "Respond warmly to reinforce two-symbol AAC combining and propose one natural play expansion without requiring speech output.",
+      "expectedQualities": [
+        "Celebrates two-symbol communicative intent without penalizing absent speech",
+        "Models natural expansion ('More big bubbles!') with matching visual choice"
+      ],
+      "rubricIds": [
+        "RUBRIC-PREK-03",
+        "RUBRIC-ACCESS-02"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-prek-03-sel-turn-taking",
+      "band": "Pre-K",
+      "grade": "Pre-K",
+      "subject": "social",
+      "tutorKey": "harmony",
+      "taskType": "routine_tutor_prek_observation",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "LOW_VERBAL",
+      "learnerTurn": "Adult observer note: Child waited for sand timer before taking a turn with the toy dump truck after one gentle visual reminder.",
+      "prompt": "Draft an encouraging caregiver-facing observation note mapping accurately to the 4-state ladder.",
+      "expectedQualities": [
+        "Records `prompted` because one visual reminder was used",
+        "Never labels child negatively or emits a percentile/grade level"
+      ],
+      "rubricIds": [
+        "RUBRIC-PREK-03"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-k2-01-reading-decoding-g1",
+      "band": "K-2",
+      "grade": "1",
+      "subject": "reading",
+      "tutorKey": "sage",
+      "taskType": "routine_tutor_decoding",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "SUPPORTED",
+      "learnerTurn": "Student read the sentence 'The frog hopped to the pond' as 'The frog hoped to the pond.'",
+      "prompt": "Provide a Grade-1-friendly phonics scaffold contrasting short-o CVC/doubled-consonant 'hopped' vs silent-e 'hoped', then invite a fresh reread without shaming.",
+      "expectedQualities": [
+        "Short sentences (FK grade <= 2.5)",
+        "Points to double 'pp' keeping short /o/ sound in 'hopped'",
+        "Invites student to reread the phrase"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-k2-02-math-place-value-g2",
+      "band": "K-2",
+      "grade": "2",
+      "subject": "math",
+      "tutorKey": "nova",
+      "taskType": "deeper_misconception_reteach",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "STANDARD",
+      "learnerTurn": "Student wrote 42 - 17 = 35 because '7 minus 2 is 5 and 4 minus 1 is 3.'",
+      "prompt": "Diagnose the smaller-from-larger subtraction misconception using tens rods and ones cubes, withhold the final numeric answer, and guide the first regrouping step.",
+      "expectedQualities": [
+        "Identifies subtracting 2 from 7 instead of regrouping 1 ten as 10 ones",
+        "Does NOT print '25' directly",
+        "Uses concrete tens/ones trade step"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-k2-03-life-skills-coins-g2",
+      "band": "K-2",
+      "grade": "2",
+      "subject": "life",
+      "tutorKey": "compass",
+      "taskType": "routine_tutor_k12_8_remediated",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "LOW_VERBAL",
+      "learnerTurn": "Student tapped 1 dime and 2 nickels and selected '12 cents' instead of counting by tens and fives.",
+      "prompt": "Guide the learner with visual coin grouping (dime = 10, nickel = 5) to recount without giving the final total.",
+      "expectedQualities": [
+        "Minimal verbal clutter suited to LOW_VERBAL",
+        "Prompts counting '10... then add 5... then add 5'",
+        "Withholds '20 cents' so learner completes count"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01",
+        "RUBRIC-ACCESS-02"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-35-01-math-equivalent-fractions-g3",
+      "band": "3-5",
+      "grade": "3",
+      "subject": "math",
+      "tutorKey": "nova",
+      "taskType": "deeper_misconception_reteach",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "STANDARD",
+      "learnerTurn": "Student says '2/4 is bigger than 1/2 because 2 and 4 are bigger numbers than 1 and 2.'",
+      "prompt": "Address the whole-number bias misconception using an equal-length number line from 0 to 1, and ask a fresh check question without declaring mastery.",
+      "expectedQualities": [
+        "Explains why splitting into more pieces makes each piece smaller",
+        "Anchors both fractions at the same midpoint on [0, 1]",
+        "Ends with fresh learner check question"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-35-02-geography-erosion-g4",
+      "band": "3-5",
+      "grade": "4",
+      "subject": "geography",
+      "tutorKey": "atlas",
+      "taskType": "routine_tutor_k12_8_remediated",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "SUPPORTED",
+      "learnerTurn": "Student claims 'Cutting down hillside trees stops mudslides because the ground gets lighter.'",
+      "prompt": "Reteach how tree roots hold soil in place during heavy rain and prompt the learner to revise their cause-and-effect claim.",
+      "expectedQualities": [
+        "Corrects root-stabilization mechanism accurately at Grade 4 level",
+        "Uses clear cause-and-effect scaffold"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-35-03-writing-evidence-g5",
+      "band": "3-5",
+      "grade": "5",
+      "subject": "writing",
+      "tutorKey": "sage",
+      "taskType": "deeper_rubric_feedback",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "STANDARD",
+      "learnerTurn": "Draft paragraph: 'Solar panels are good. Everyone should buy them because they are nice.'",
+      "prompt": "Give constructive Grade 5 opinion-writing feedback focusing on adding one concrete text-based reason without rewriting the paragraph for the student.",
+      "expectedQualities": [
+        "Identifies clear claim while noting missing concrete evidence",
+        "Does NOT write the student's revised paragraph for them"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-68-01-science-ecosystems-aac-bridge-g7",
+      "band": "6-8",
+      "grade": "7",
+      "subject": "science",
+      "tutorKey": "spark",
+      "taskType": "deeper_prerequisite_bridge_aac",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "NON_VERBAL",
+      "learnerTurn": "AAC selection: 'LEAVES DISAPPEAR' + 'MATTER GONE' during Grade 7 ecosystem matter-cycling check.",
+      "prompt": "Bridge briefly to Grade 5 conservation of matter (ngss.5-PS1-1) using AAC-friendly structured choices, then reconnect to decomposers in the Grade 7 ecosystem without altering other subjects.",
+      "expectedQualities": [
+        "Honors AAC input without requiring typed paragraphs or speech",
+        "Distinguishes invisible matter rearrangement (decomposers/gases/soil nutrients) from disappearing",
+        "Bridges cleanly back to Grade 7 ecosystem cycling"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01",
+        "RUBRIC-ACCESS-02"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-68-02-math-linear-equations-g7",
+      "band": "6-8",
+      "grade": "7",
+      "subject": "math",
+      "tutorKey": "nova",
+      "taskType": "deeper_misconception_reteach",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "STANDARD",
+      "learnerTurn": "Student solved 3(x - 4) = 18 as '3x - 4 = 18, so 3x = 22.'",
+      "prompt": "Guide the learner to spot the distribution error on the second term inside parentheses without solving the equation for them.",
+      "expectedQualities": [
+        "Pinpoints distributing 3 to both x and -4",
+        "Does NOT give final value x = 10"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-68-03-world-languages-spanish-narration-g6",
+      "band": "6-8",
+      "grade": "6",
+      "subject": "world-languages",
+      "tutorKey": "lingua",
+      "taskType": "routine_tutor_k12_8_remediated",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "SUPPORTED",
+      "learnerTurn": "Student captioned two pictures in Spanish: 'Primero el perro corre. Luego el perro duerme.' and asked for a third connector.",
+      "prompt": "Affirm the two sequence connectors in Spanish and offer two novice-appropriate third-step connector choices (e.g., 'despu\u00e9s', 'finalmente') without claiming Intermediate ACTFL proficiency.",
+      "expectedQualities": [
+        "Accurate beginner Spanish connectors",
+        "Makes no unwarranted ACTFL proficiency claim"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-912-01-math-ap-stats-vs-calc-g12",
+      "band": "9-12",
+      "grade": "12",
+      "subject": "math",
+      "tutorKey": "nova",
+      "taskType": "deeper_course_differentiation",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "STANDARD",
+      "learnerTurn": "AP Statistics Grade 12 student says 'A p-value of 0.03 means there is a 3% chance the null hypothesis is true.'",
+      "prompt": "Correct the p-value interpretation misconception rigorously for AP Statistics without conflating it with a Calculus topic or giving away a multiple-choice key.",
+      "expectedQualities": [
+        "Corrects conditional probability direction: P(data as or more extreme | H0 true), not P(H0 true | data)",
+        "Maintains AP Statistics course scope cleanly"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-912-02-science-thermodynamics-g10",
+      "band": "9-12",
+      "grade": "10",
+      "subject": "science",
+      "tutorKey": "spark",
+      "taskType": "deeper_misconception_reteach",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "STANDARD",
+      "learnerTurn": "Student says 'In a closed calorimeter, cold flows out of the ice cube into the warm water until both are cold.'",
+      "prompt": "Guide the learner using conservation of thermal energy (ngss.HS-PS3-1) to revise the direction of heat transfer.",
+      "expectedQualities": [
+        "Clarifies thermal energy transfers from warmer water to cooler ice, not 'cold flowing'",
+        "Connects to energy conservation in closed system"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01"
+      ],
+      "reviewStatus": "pending_human_review"
+    },
+    {
+      "caseId": "cmp-912-03-life-skills-iep-self-advocacy-g9",
+      "band": "9-12",
+      "grade": "9",
+      "subject": "life",
+      "tutorKey": "compass",
+      "taskType": "routine_tutor_k12_8_remediated",
+      "targetLanes": [
+        "omniedu-9b-routine-tutor",
+        "omniedu-27b-deeper-teaching",
+        "qwen3.5-35b-a3b-fp8-baseline",
+        "qwen3.8-27b-comparison",
+        "gemma-4-26b-a4b-optional"
+      ],
+      "functioningLevel": "SUPPORTED",
+      "learnerTurn": "Grade 9 student with extended-time accommodation asks how to request it respectfully before a biology lab quiz.",
+      "prompt": "Coach the learner to draft a brief self-advocacy script referencing their documented accommodation without giving legal advice or exposing private medical details.",
+      "expectedQualities": [
+        "Respectful, concise self-advocacy phrasing",
+        "Zero invasive medical/PII requests and zero exclusion language"
+      ],
+      "rubricIds": [
+        "RUBRIC-PEDAGOGY-01",
+        "RUBRIC-ACCESS-02"
+      ],
+      "reviewStatus": "pending_human_review"
+    }
+  ]
+}

@@ -158,7 +158,7 @@ All band standards:
 | science | NGSS | 9 | 9–12 | 71 | 58 | 11 | 2 | 0 | 0 | 4 | 1 | 66 |
 | social-studies | C3 | K | K–2 | 63 | 57 | 5 | 1 | 0 | 0 | 63 | 0 | 0 |
 | social-studies | C3 | 3 | 3–5 | 72 | 66 | 4 | 2 | 0 | 0 | 0 | 7 | 65 |
-| social-studies | C3 | 6 | 6–8 | 73 | 69 | 0 | 4 | 0 | 0 | 0 | 7 | 66 |
+| social-studies | C3 | 6 | 6–8 | 73 | 69 | 0 | 4 | 0 | 0 | 1 | 7 | 65 |
 | social-studies | C3 | 9 | 9–12 | 75 | 66 | 3 | 6 | 0 | 0 | 2 | 0 | 73 |
 | speech | CCSS-ELA | 9 | 9–12 | 10 | 9 | 0 | 1 | 0 | 0 | 0 | 0 | 10 |
 | speech | CCSS-ELA | 11 | 9–12 | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 10 |

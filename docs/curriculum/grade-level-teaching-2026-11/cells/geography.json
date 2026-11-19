@@ -2983,10 +2983,10 @@
             "geography-3-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.3.compare-two-biomes"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3038,10 +3038,10 @@
             "geography-3-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.3.compare-two-biomes"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3103,10 +3103,10 @@
             "geography-3-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.3.compare-two-biomes"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3156,10 +3156,10 @@
             "geography-3-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.3.compare-two-biomes"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3210,10 +3210,10 @@
             "geography-3-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.3.compare-two-biomes"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         }
       ],
@@ -3241,12 +3241,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "geography-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -3276,12 +3276,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -3331,19 +3333,19 @@
         "placementNote": "Exact grade anchor for AIVO Grade 3 physical-systems geography objective (`aivo.geography.3.compare-two-biomes`), calibrated to NCSS C3 D2.Geo.2.3-5 (Use maps, satellite images, photographs, and other representations to explain relationships between the locations of places and regions and their environmental characteristics) and D2.Geo.3.3-5 (Use maps of different scales to describe the locations of cultural and environmental characteristics).",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.geography.3.compare-two-biomes) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.geography.3.compare-two-biomes) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in geography Grade 3"
+          "Author and qualify remaining 17 open objective(s) in geography Grade 3"
         ]
       },
       "teacherReviewPacket": {
@@ -3689,10 +3691,10 @@
             "geography-4-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.4.link-trees-erosion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3744,10 +3746,10 @@
             "geography-4-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.4.link-trees-erosion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3810,10 +3812,10 @@
             "geography-4-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.4.link-trees-erosion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3863,10 +3865,10 @@
             "geography-4-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.4.link-trees-erosion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         },
         {
@@ -3917,10 +3919,10 @@
             "geography-4-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.4.link-trees-erosion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-3-5-depth-fall-2026"
           }
         }
       ],
@@ -3948,12 +3950,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "geography-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -3983,12 +3985,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -4037,19 +4041,19 @@
         "placementNote": "Exact grade anchor for AIVO Grade 4 environment-and-society objective (`aivo.geography.4.link-trees-erosion`), calibrated to NCSS C3 D2.Geo.4.3-5 (Explain how culture influences the way people modify and adapt to their environments) and D2.Geo.5.3-5 (Explain how the cultural and environmental characteristics of places change over time).",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.geography.4.link-trees-erosion) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.geography.4.link-trees-erosion) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in geography Grade 4"
+          "Author and qualify remaining 17 open objective(s) in geography Grade 4"
         ]
       },
       "teacherReviewPacket": {
@@ -4689,10 +4693,15 @@
           }
         ],
         "permittedResponseMethods": [
+          "aac_symbol",
           "drawing",
           "eye_gaze",
+          "gesture",
+          "manipulation",
           "pointing",
-          "selection"
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -5805,10 +5814,10 @@
             "geography-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.7.match-map-purpose"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -5860,10 +5869,10 @@
             "geography-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.7.match-map-purpose"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -5925,10 +5934,10 @@
             "geography-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.7.match-map-purpose"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -5978,10 +5987,10 @@
             "geography-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.7.match-map-purpose"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -6032,10 +6041,10 @@
             "geography-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.7.match-map-purpose"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6063,12 +6072,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "geography-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6098,12 +6107,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6152,19 +6163,19 @@
         "placementNote": "Exact grade anchor for AIVO Grade 7 world-in-spatial-terms objective (`aivo.geography.7.match-map-purpose`), calibrated to NCSS C3 D2.Geo.1.6-8 (Construct maps to represent and explain spatial patterns) and D2.Geo.2.6-8 (Use maps, satellite images, photographs, and other representations to explain relationships between the locations of places and regions, and changes in their environmental characteristics).",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 18,
+          "mappingOnly": 15,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.geography.7.match-map-purpose) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.geography.7.match-map-purpose) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in geography Grade 7"
+          "Author and qualify remaining 17 open objective(s) in geography Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6510,10 +6521,10 @@
             "geography-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.8.model-monsoon-cycle"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -6565,10 +6576,10 @@
             "geography-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.8.model-monsoon-cycle"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -6631,10 +6642,10 @@
             "geography-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.8.model-monsoon-cycle"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -6684,10 +6695,10 @@
             "geography-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.8.model-monsoon-cycle"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         },
         {
@@ -6738,10 +6749,10 @@
             "geography-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.geography.8.model-monsoon-cycle"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "geography-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6769,12 +6780,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "geography-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6804,12 +6815,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6859,19 +6872,19 @@
         "placementNote": "Exact grade anchor for AIVO Grade 8 physical-systems geography objective (`aivo.geography.8.model-monsoon-cycle`), calibrated to NCSS C3 D2.Geo.2.6-8 (Use maps, satellite images, photographs, and other representations to explain relationships between the locations of places and regions and their environmental characteristics) and D2.Geo.3.6-8 (Use paper-based and electronic mapping and graphing techniques to represent and analyze spatial patterns of different environmental and cultural characteristics).",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 18,
+          "mappingOnly": 15,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.geography.8.model-monsoon-cycle) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.geography.8.model-monsoon-cycle) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in geography Grade 8"
+          "Author and qualify remaining 17 open objective(s) in geography Grade 8"
         ]
       },
       "teacherReviewPacket": {

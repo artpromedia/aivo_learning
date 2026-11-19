@@ -1581,10 +1581,10 @@
             "life-1-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.1.report-a-problem"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -1636,10 +1636,10 @@
             "life-1-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.1.report-a-problem"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -1703,10 +1703,10 @@
             "life-1-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.1.report-a-problem"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -1757,10 +1757,10 @@
             "life-1-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.1.report-a-problem"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -1812,10 +1812,10 @@
             "life-1-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.1.report-a-problem"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         }
       ],
@@ -1843,12 +1843,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -1878,12 +1878,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -1932,19 +1934,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.self-advocacy.1.report-a-problem). Requires district progression or individualized educator plan; affirms spoken, signed, written, or AAC reporting equally.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.1.report-a-problem) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.1.report-a-problem) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in life Grade 1"
+          "Author and qualify remaining 20 open objective(s) in life Grade 1"
         ]
       },
       "teacherReviewPacket": {
@@ -2291,10 +2293,10 @@
             "life-2-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.2.count-mixed-coins"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -2346,10 +2348,10 @@
             "life-2-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.2.count-mixed-coins"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -2413,10 +2415,10 @@
             "life-2-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.2.count-mixed-coins"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -2467,10 +2469,10 @@
             "life-2-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.2.count-mixed-coins"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         },
         {
@@ -2522,10 +2524,10 @@
             "life-2-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.2.count-mixed-coins"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-1-2-fall-2026"
           }
         }
       ],
@@ -2553,12 +2555,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -2588,12 +2590,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -2642,19 +2646,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.money.2.count-mixed-coins), reinforcing practical coin-handling routines alongside universal elementary consumer literacy. Requires district alignment and keeps simulated coin counting distinct from live retail cash handling.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.2.count-mixed-coins) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.2.count-mixed-coins) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in life Grade 2"
+          "Author and qualify remaining 20 open objective(s) in life Grade 2"
         ]
       },
       "teacherReviewPacket": {
@@ -5118,10 +5122,10 @@
             "life-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.6.email-a-teacher"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -5173,10 +5177,10 @@
             "life-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.6.email-a-teacher"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -5240,10 +5244,10 @@
             "life-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.6.email-a-teacher"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -5294,10 +5298,10 @@
             "life-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.6.email-a-teacher"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -5349,10 +5353,10 @@
             "life-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.6.email-a-teacher"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5380,12 +5384,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5415,12 +5419,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -5469,19 +5475,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.digital-life.6.email-a-teacher), building clear digital self-advocacy across middle school under district alignment or individualized goals. Uses fictional teacher addresses and school accounts only.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.6.email-a-teacher) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.6.email-a-teacher) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in life Grade 6"
+          "Author and qualify remaining 20 open objective(s) in life Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5828,10 +5834,10 @@
             "life-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.7.research-two-jobs"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -5883,10 +5889,10 @@
             "life-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.7.research-two-jobs"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -5950,10 +5956,10 @@
             "life-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.7.research-two-jobs"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -6004,10 +6010,10 @@
             "life-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.7.research-two-jobs"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -6059,10 +6065,10 @@
             "life-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.7.research-two-jobs"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6090,12 +6096,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6125,12 +6131,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6179,19 +6187,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.vocational-skills.7.research-two-jobs), supporting middle-school career exploration and individualized transition foundations alike. Uses fictional public career cards grounded in U.S. Bureau of Labor Statistics (BLS) Occupational Outlook Handbook realities.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.7.research-two-jobs) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.7.research-two-jobs) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in life Grade 7"
+          "Author and qualify remaining 20 open objective(s) in life Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6538,10 +6546,10 @@
             "life-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.8.cook-two-dish-meal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -6593,10 +6601,10 @@
             "life-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.8.cook-two-dish-meal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -6660,10 +6668,10 @@
             "life-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.8.cook-two-dish-meal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -6714,10 +6722,10 @@
             "life-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.8.cook-two-dish-meal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         },
         {
@@ -6769,10 +6777,10 @@
             "life-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.8.cook-two-dish-meal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6800,12 +6808,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6835,12 +6843,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6889,19 +6899,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.daily-living.8.cook-two-dish-meal). Digital meal-timeline coordination is universal household literacy; independent real-world stovetop/oven execution MUST be verified separately under safe adult supervision and never inferred from digital scheduling alone.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.8.cook-two-dish-meal) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.8.cook-two-dish-meal) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in life Grade 8"
+          "Author and qualify remaining 20 open objective(s) in life Grade 8"
         ]
       },
       "teacherReviewPacket": {
@@ -7248,10 +7258,10 @@
             "life-9-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.9.explain-iep-504"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -7303,10 +7313,10 @@
             "life-9-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.9.explain-iep-504"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -7370,10 +7380,10 @@
             "life-9-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.9.explain-iep-504"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -7424,10 +7434,10 @@
             "life-9-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.9.explain-iep-504"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -7479,10 +7489,10 @@
             "life-9-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.9.explain-iep-504"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         }
       ],
@@ -7510,12 +7520,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -7545,12 +7555,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -7598,19 +7610,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.self-advocacy.9.explain-iep-504). Teaches plain-language distinction between an IEP and a 504 plan using fictional school scenarios without ever asking learners to disclose personal medical details or surfacing stigmatizing labels.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.9.explain-iep-504) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.9.explain-iep-504) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in life Grade 9"
+          "Author and qualify remaining 20 open objective(s) in life Grade 9"
         ]
       },
       "teacherReviewPacket": {
@@ -7957,10 +7969,10 @@
             "life-10-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.10.meals-within-budget"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8012,10 +8024,10 @@
             "life-10-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.10.meals-within-budget"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8079,10 +8091,10 @@
             "life-10-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.10.meals-within-budget"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8133,10 +8145,10 @@
             "life-10-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.10.meals-within-budget"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8188,10 +8200,10 @@
             "life-10-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.10.meals-within-budget"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8219,12 +8231,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8254,12 +8266,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -8308,19 +8322,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.daily-living.10.meals-within-budget), serving universal high-school financial/daily-living literacy and transition goals. Uses fictional grocery circulars and budgets; separates simulated list balancing from independent live grocery shopping.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.10.meals-within-budget) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.10.meals-within-budget) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in life Grade 10"
+          "Author and qualify remaining 20 open objective(s) in life Grade 10"
         ]
       },
       "teacherReviewPacket": {
@@ -8667,10 +8681,10 @@
             "life-11-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.11.link-work-to-goals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8722,10 +8736,10 @@
             "life-11-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.11.link-work-to-goals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8789,10 +8803,10 @@
             "life-11-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.11.link-work-to-goals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8843,10 +8857,10 @@
             "life-11-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.11.link-work-to-goals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -8898,10 +8912,10 @@
             "life-11-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.11.link-work-to-goals"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8929,12 +8943,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8964,12 +8978,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -9018,19 +9034,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.transition.11.link-work-to-goals). Requires district transition progression or individualized post-school plan; uses fictional transition profiles so no personal private records are exposed.",
         "counts": {
           "anchoredObjectivesInCell": 25,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 25,
-          "remainingBacklog": 25,
+          "mappingOnly": 24,
+          "remainingBacklog": 24,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.11.link-work-to-goals) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 25 of 25 anchored objectives (0 partial, 25 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.11.link-work-to-goals) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 24 of 25 anchored objectives (0 partial, 24 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 25 open objective(s) in life Grade 11"
+          "Author and qualify remaining 24 open objective(s) in life Grade 11"
         ]
       },
       "teacherReviewPacket": {
@@ -9377,10 +9393,10 @@
             "life-12-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.12.use-membership-independently"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -9432,10 +9448,10 @@
             "life-12-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.12.use-membership-independently"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -9499,10 +9515,10 @@
             "life-12-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.12.use-membership-independently"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -9553,10 +9569,10 @@
             "life-12-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.12.use-membership-independently"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         },
         {
@@ -9608,10 +9624,10 @@
             "life-12-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.life.12.use-membership-independently"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "life-skills-9-12-depth-fall-2026"
           }
         }
       ],
@@ -9639,12 +9655,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "life-skills-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "0ffe44eb0eb84bc192573d8e6f048d7b07e4178327e58e9b762f58198515870a",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -9674,12 +9690,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -9728,19 +9746,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed life skills progression (u.life.aivo.community-access.12.use-membership-independently). Requires district transition progression or individualized plan; uses strictly fictional community enrollment forms (zero real PII) and keeps rehearsal distinct from verified real community visits.",
         "counts": {
           "anchoredObjectivesInCell": 25,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 25,
-          "remainingBacklog": 25,
+          "mappingOnly": 24,
+          "remainingBacklog": 24,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.life.12.use-membership-independently) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 25 of 25 anchored objectives (0 partial, 25 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.life.12.use-membership-independently) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 24 of 25 anchored objectives (0 partial, 24 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 25 open objective(s) in life Grade 12"
+          "Author and qualify remaining 24 open objective(s) in life Grade 12"
         ]
       },
       "teacherReviewPacket": {

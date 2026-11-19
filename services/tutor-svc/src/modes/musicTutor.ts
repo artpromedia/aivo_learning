@@ -48,6 +48,7 @@ export const musicTutor: TutorDefinition = defineTutor({
     "music-k-lessons-fall-2026",
     "music-3-5-fall-2026",
     "music-6-8-fall-2026",
+    "music-6-8-loops-fall-2026",
     "music-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

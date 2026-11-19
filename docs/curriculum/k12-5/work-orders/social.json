@@ -34,7 +34,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -63,7 +64,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -92,7 +94,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -121,7 +124,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -150,7 +154,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -179,7 +184,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -208,7 +214,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -237,7 +244,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -266,7 +274,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -295,36 +304,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "3",
-     "subDomain": "self-management",
-     "universeEntry": "u.social.aivo.self-management.3.split-assignment-dates",
-     "skillId": "aivo.sel.3.split-assignment-dates",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Splits a multi-day assignment into at least three steps and writes or places a date beside each one",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Checks steps off on their dates, or moves a missed step to a new date",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -353,7 +334,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -382,7 +364,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -411,7 +394,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -440,7 +424,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -469,7 +454,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -498,7 +484,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -527,7 +514,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -556,7 +544,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -585,7 +574,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -614,7 +604,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -643,7 +634,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -672,7 +664,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -701,7 +694,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -730,7 +724,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -759,7 +754,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -788,7 +784,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -817,7 +814,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -846,7 +844,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -875,7 +874,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -904,7 +904,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -933,7 +934,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -962,7 +964,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -991,7 +994,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1020,7 +1024,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1049,7 +1054,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1078,7 +1084,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1107,7 +1114,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1136,7 +1144,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1165,36 +1174,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "5",
-     "subDomain": "self-management",
-     "universeEntry": "u.social.aivo.self-management.5.measurable-goal-track",
-     "skillId": "aivo.sel.5.measurable-goal-track",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "States a goal with a measurable finish line (read three chapters, learn eight signs) and a way to count progress",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Updates a simple tracker for two weeks and shows where progress stands at the end",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1223,7 +1204,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1252,7 +1234,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1281,7 +1264,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1310,7 +1294,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-3-5-fall-2026"
+      "sel-3-5-fall-2026",
+      "sel-3-5-depth-fall-2026"
      ],
      "templates": []
     }
@@ -1350,7 +1335,8 @@
       "sel-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1379,7 +1365,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1408,36 +1395,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "6",
-     "subDomain": "responsible-decision-making",
-     "universeEntry": "u.social.aivo.responsible-decision-making.6.check-before-sharing",
-     "skillId": "aivo.sel.6.check-before-sharing",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Applies a two-question source test (who says it? how do they know?) to a synthetic claim before sharing it",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Sorts claims into share, check more, and don't share groups, with the test's answers as reasons",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1466,7 +1425,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1495,7 +1455,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1524,7 +1485,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1555,7 +1517,8 @@
       "sel-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1584,7 +1547,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1613,7 +1577,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1644,7 +1609,8 @@
       "sel-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1673,7 +1639,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1702,7 +1669,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1733,7 +1701,8 @@
       "sel-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1764,7 +1733,8 @@
       "sel-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1793,7 +1763,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1822,7 +1793,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1851,7 +1823,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1880,7 +1853,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1909,38 +1883,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "7",
-     "subDomain": "responsible-decision-making",
-     "universeEntry": "u.social.aivo.responsible-decision-making.7.spot-skew-and-delay",
-     "skillId": "aivo.sel.7.spot-skew-and-delay",
-     "graphStatus": "reviewed",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In scenarios, names the skewing force (urgency, strong mood, group pressure) acting on the decider",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Applies a delay tactic (sleep on it, step away, set a check-back time) and shows the revised decision point",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: sel-6-8-fall-2026:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "sel-6-8-fall-2026"
-     ],
-     "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1969,7 +1913,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1998,7 +1943,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2027,7 +1973,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2056,7 +2003,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2085,7 +2033,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2114,7 +2063,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2143,7 +2093,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2172,7 +2123,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2201,7 +2153,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2232,7 +2185,8 @@
       "sel-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2261,7 +2215,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2290,7 +2245,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2319,7 +2275,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2348,36 +2305,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "8",
-     "subDomain": "responsible-decision-making",
-     "universeEntry": "u.social.aivo.responsible-decision-making.8.digital-footprint-audit",
-     "skillId": "aivo.sel.8.digital-footprint-audit",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Runs an audit of own accounts or a synthetic profile set against a who-could-read-this checklist",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Marks posts to keep, adjust, or remove, and names the future reader each removal protects against",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2406,7 +2335,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2435,7 +2365,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2464,7 +2395,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2493,7 +2425,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2522,7 +2455,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2553,7 +2487,8 @@
       "sel-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2582,7 +2517,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2611,7 +2547,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2640,7 +2577,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-6-8-fall-2026"
+      "sel-6-8-fall-2026",
+      "sel-6-8-loops-fall-2026"
      ],
      "templates": []
     }
@@ -2673,7 +2611,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2697,7 +2636,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2721,7 +2661,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2745,7 +2686,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2769,7 +2711,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2793,7 +2736,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2817,7 +2761,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2841,7 +2786,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2865,7 +2811,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2889,31 +2836,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "9",
-     "subDomain": "self-management",
-     "universeEntry": "u.social.aivo.self-management.9.semester-milestones",
-     "skillId": "aivo.social.9.semester-milestones",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Choose a semester goal, create monthly milestones that are observable, and schedule two self-review points; use a calendar, visual plan, AAC, or text to explain what evidence would justify adjusting the next step.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2937,7 +2861,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2961,7 +2886,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2985,7 +2911,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3009,7 +2936,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3033,7 +2961,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3057,31 +2986,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "10",
-     "subDomain": "relationship-skills",
-     "universeEntry": "u.social.aivo.relationship-skills.10.situation-behavior-impact",
-     "skillId": "aivo.social.10.situation-behavior-impact",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Compose feedback for a peer or leader that identifies a particular situation, describes observable behavior, and states its effect from the learner’s perspective; check an interpretation with the recipient through a chosen accessible mode.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3105,7 +3011,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3129,7 +3036,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3153,7 +3061,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3177,7 +3086,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3201,7 +3111,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3225,7 +3136,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3249,7 +3161,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3273,7 +3186,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3297,7 +3211,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3321,7 +3236,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3345,7 +3261,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3369,7 +3286,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3393,7 +3311,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3417,31 +3336,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "11",
-     "subDomain": "relationship-skills",
-     "universeEntry": "u.social.aivo.relationship-skills.11.repair-after-error",
-     "skillId": "aivo.social.11.repair-after-error",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a voluntary or role-played working-relationship error, acknowledge the specific action and effect, propose a proportionate repair, and record a later follow-up; allow the other person to decline reconciliation and avoid promising control over their response.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3465,7 +3361,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3489,7 +3386,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3513,7 +3411,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3537,7 +3436,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3561,7 +3461,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3585,7 +3486,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3609,7 +3511,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3633,7 +3536,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3657,7 +3561,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3681,7 +3586,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3705,7 +3611,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3729,7 +3636,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3753,31 +3661,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "12",
-     "subDomain": "relationship-skills",
-     "universeEntry": "u.social.aivo.relationship-skills.12.mentor-younger-student",
-     "skillId": "aivo.social.12.mentor-younger-student",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Within an approved supervised mentoring activity or multi-session simulation, agree on achievable goals with a younger learner, prepare accessible session activities, record progress and questions, and make a final handoff to the named responsible adult or program contact.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3801,7 +3686,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3825,7 +3711,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3849,7 +3736,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3873,7 +3761,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3897,7 +3786,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3921,7 +3811,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3945,7 +3836,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3969,7 +3861,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3993,7 +3886,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -4017,7 +3911,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -4041,7 +3936,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -4065,7 +3961,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -4089,7 +3986,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "sel-9-12-fall-2026"
+      "sel-9-12-fall-2026",
+      "sel-9-12-depth-fall-2026"
      ],
      "templates": []
     }

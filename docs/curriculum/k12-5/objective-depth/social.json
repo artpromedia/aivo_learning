@@ -4904,7 +4904,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -4945,7 +4946,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -4986,7 +4988,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5027,7 +5030,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5068,7 +5072,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5109,7 +5114,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5150,7 +5156,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5191,7 +5198,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5232,7 +5240,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5273,7 +5282,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5314,7 +5324,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5323,16 +5334,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-3-5-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-3-5-depth-fall-2026",
+      "source": "default:sel-3-5-depth-fall-2026",
+      "skillId": "aivo.sel.3.split-assignment-dates",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 8,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 11
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.3.try-strategy-first",
@@ -5355,7 +5427,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5396,7 +5469,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5437,7 +5511,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5478,7 +5553,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -5519,7 +5595,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5560,7 +5637,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5602,7 +5680,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5643,7 +5722,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5684,7 +5764,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5725,7 +5806,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5766,7 +5848,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5807,7 +5890,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5848,7 +5932,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5889,7 +5974,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5930,7 +6016,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -5971,7 +6058,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6012,7 +6100,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6053,7 +6142,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6094,7 +6184,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6136,7 +6227,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6178,7 +6270,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6219,7 +6312,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6260,7 +6354,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6301,7 +6396,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6342,7 +6438,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6383,7 +6480,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6425,7 +6523,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6466,7 +6565,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6508,7 +6608,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6549,7 +6650,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6558,16 +6660,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-3-5-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-3-5-depth-fall-2026",
+      "source": "default:sel-3-5-depth-fall-2026",
+      "skillId": "aivo.sel.5.measurable-goal-track",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 8,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 11
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.5.pre-test-routine",
@@ -6590,7 +6753,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6631,7 +6795,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6672,7 +6837,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6713,7 +6879,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-3-5-fall-2026"
+    "sel-3-5-fall-2026",
+    "sel-3-5-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -6754,7 +6921,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -6841,7 +7009,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -6882,7 +7051,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -6923,7 +7093,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -6932,16 +7103,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-6-8-loops-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-6-8-loops-fall-2026",
+      "source": "default:sel-6-8-loops-fall-2026",
+      "skillId": "aivo.sel.6.check-before-sharing",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 7,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.responsible-decision-making.6.group-decision-method",
@@ -6964,7 +7196,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7005,7 +7238,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7046,7 +7280,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7087,7 +7322,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7182,7 +7418,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7223,7 +7460,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7264,7 +7502,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7353,7 +7592,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7394,7 +7634,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7435,7 +7676,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7524,7 +7766,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -7612,7 +7855,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7653,7 +7897,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7694,7 +7939,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7735,7 +7981,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7776,7 +8023,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7817,7 +8065,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7827,12 +8076,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
      "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
-     "sel-6-8-fall-2026"
+     "sel-6-8-fall-2026",
+     "sel-6-8-loops-fall-2026"
     ],
     "draftPhases": [],
     "boundPackLoops": [
@@ -7874,14 +8128,64 @@
        "freeForm": 1,
        "activities": 3
       }
+     },
+     {
+      "packId": "sel-6-8-loops-fall-2026",
+      "source": "default:sel-6-8-loops-fall-2026",
+      "skillId": "aivo.sel.7.spot-skew-and-delay",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 7,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: sel-6-8-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-awareness.7.feeling-shaped-decision",
@@ -7904,7 +8208,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7945,7 +8250,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -7986,7 +8292,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8027,7 +8334,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8068,7 +8376,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8109,7 +8418,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8150,7 +8460,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8191,7 +8502,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8232,7 +8544,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8274,7 +8587,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8366,7 +8680,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8407,7 +8722,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8448,7 +8764,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8490,7 +8807,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8531,7 +8849,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8540,16 +8859,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-6-8-loops-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-6-8-loops-fall-2026",
+      "source": "default:sel-6-8-loops-fall-2026",
+      "skillId": "aivo.sel.8.digital-footprint-audit",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 7,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-awareness.8.compare-feedback-selfview",
@@ -8573,7 +8953,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8615,7 +8996,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8656,7 +9038,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8697,7 +9080,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8738,7 +9122,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8779,7 +9164,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8864,7 +9250,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8905,7 +9292,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8947,7 +9335,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-6-8-fall-2026"
+    "sel-6-8-fall-2026",
+    "sel-6-8-loops-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -8988,7 +9377,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9027,7 +9417,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9069,7 +9460,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9108,7 +9500,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9150,7 +9543,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9189,7 +9583,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9228,7 +9623,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9267,7 +9663,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9306,7 +9703,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9345,7 +9743,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9387,7 +9786,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9396,16 +9796,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-9-12-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-9-12-depth-fall-2026",
+      "source": "default:sel-9-12-depth-fall-2026",
+      "skillId": "aivo.social.9.semester-milestones",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 7,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.9.setback-debrief",
@@ -9428,7 +9889,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9467,7 +9929,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9506,7 +9969,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9545,7 +10009,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -9587,7 +10052,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9629,7 +10095,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9671,7 +10138,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9680,16 +10148,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-9-12-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-9-12-depth-fall-2026",
+      "source": "default:sel-9-12-depth-fall-2026",
+      "skillId": "aivo.social.10.situation-behavior-impact",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 7,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.responsible-decision-making.10.decide-under-uncertainty",
@@ -9712,7 +10241,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9753,7 +10283,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9795,7 +10326,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9837,7 +10369,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9879,7 +10412,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9920,7 +10454,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -9962,7 +10497,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10004,7 +10540,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10046,7 +10583,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10088,7 +10626,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10130,7 +10669,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10172,7 +10712,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10214,7 +10755,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10256,7 +10798,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10298,7 +10841,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10307,16 +10851,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-9-12-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-9-12-depth-fall-2026",
+      "source": "default:sel-9-12-depth-fall-2026",
+      "skillId": "aivo.social.11.repair-after-error",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 7,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.responsible-decision-making.11.plan-disclosure-choice",
@@ -10340,7 +10945,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10382,7 +10988,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10424,7 +11031,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10466,7 +11074,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10508,7 +11117,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10550,7 +11160,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10592,7 +11203,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10634,7 +11246,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10676,7 +11289,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10718,7 +11332,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10760,7 +11375,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10802,7 +11418,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10844,7 +11461,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10886,7 +11504,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10895,16 +11514,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-9-12-depth-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-9-12-depth-fall-2026",
+      "source": "default:sel-9-12-depth-fall-2026",
+      "skillId": "aivo.social.12.mentor-younger-student",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-16T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 7,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 10
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.relationship-skills.12.negotiate-real-agreement",
@@ -10928,7 +11608,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -10970,7 +11651,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11012,7 +11694,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11054,7 +11737,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11095,7 +11779,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11137,7 +11822,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11179,7 +11865,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11222,7 +11909,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11264,7 +11952,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11306,7 +11995,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11348,7 +12038,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11390,7 +12081,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -11432,7 +12124,8 @@
    ],
    "templates": [],
    "boundPackIds": [
-    "sel-9-12-fall-2026"
+    "sel-9-12-fall-2026",
+    "sel-9-12-depth-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
