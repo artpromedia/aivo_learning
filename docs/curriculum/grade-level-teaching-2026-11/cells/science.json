@@ -5061,10 +5061,10 @@
             "science-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.6.sort-evidence-from-opinion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5116,10 +5116,10 @@
             "science-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.6.sort-evidence-from-opinion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5182,10 +5182,10 @@
             "science-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.6.sort-evidence-from-opinion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5235,10 +5235,10 @@
             "science-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.6.sort-evidence-from-opinion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5289,10 +5289,10 @@
             "science-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.6.sort-evidence-from-opinion"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5320,12 +5320,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "science-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5355,12 +5355,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -5408,19 +5410,19 @@
         "placementNote": "Exact Grade 6 AIVO science-practices anchor distinguishing empirical evidence (verifiable measurements/observations), scientific inference (logical conclusion from data), and opinion (value judgment or preference).",
         "counts": {
           "anchoredObjectivesInCell": 63,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 59,
-          "remainingBacklog": 63,
+          "mappingOnly": 58,
+          "remainingBacklog": 62,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.science.6.sort-evidence-from-opinion) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 63 of 63 anchored objectives (0 partial, 59 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.science.6.sort-evidence-from-opinion) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 62 of 63 anchored objectives (0 partial, 58 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 63 open objective(s) in science Grade 6"
+          "Author and qualify remaining 62 open objective(s) in science Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5768,7 +5770,7 @@
             "mechanism": "objective_teaching_pack + companion concept_bundle (bundle.science.ecosystems.matter-energy)",
             "registryPath": "services/learning-svc/src/services/concepts/science-ecosystems-bundle.ts",
             "reviewKind": "concept_bundle",
-            "artifactId": "bundle.science.ecosystems.matter-energy"
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5823,7 +5825,7 @@
             "mechanism": "objective_teaching_pack + companion concept_bundle (bundle.science.ecosystems.matter-energy)",
             "registryPath": "services/learning-svc/src/services/concepts/science-ecosystems-bundle.ts",
             "reviewKind": "concept_bundle",
-            "artifactId": "bundle.science.ecosystems.matter-energy"
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5889,7 +5891,7 @@
             "mechanism": "objective_teaching_pack + companion concept_bundle (bundle.science.ecosystems.matter-energy)",
             "registryPath": "services/learning-svc/src/services/concepts/science-ecosystems-bundle.ts",
             "reviewKind": "concept_bundle",
-            "artifactId": "bundle.science.ecosystems.matter-energy"
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5942,7 +5944,7 @@
             "mechanism": "objective_teaching_pack + companion concept_bundle (bundle.science.ecosystems.matter-energy)",
             "registryPath": "services/learning-svc/src/services/concepts/science-ecosystems-bundle.ts",
             "reviewKind": "concept_bundle",
-            "artifactId": "bundle.science.ecosystems.matter-energy"
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -5996,7 +5998,7 @@
             "mechanism": "objective_teaching_pack + companion concept_bundle (bundle.science.ecosystems.matter-energy)",
             "registryPath": "services/learning-svc/src/services/concepts/science-ecosystems-bundle.ts",
             "reviewKind": "concept_bundle",
-            "artifactId": "bundle.science.ecosystems.matter-energy"
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6024,9 +6026,9 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "science-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
           "templateId": null,
           "templateVersion": null,
           "publishingMechanism": "objective_teaching_pack + companion concept_bundle (bundle.science.ecosystems.matter-energy)"
@@ -6059,12 +6061,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6112,19 +6116,19 @@
         "placementNote": "Exact Grade 7 AIVO science-practices anchor (`aivo.science.7.find-patterns-and-error`). Cross-referenced with the companion Grade 7 Spark ecosystems MS-LS2-3 concept bundle (`aivo.sci.g7.ecosystems-matter-energy` — 'Matter loops, energy flows one way', featuring bounded pond/kelp model construction, accessible relationship editor, and prerequisite Grade 5 particle bridge `ngss.5-PS1-1`); each objective earns separate credit strictly on its own demonstrated skill.",
         "counts": {
           "anchoredObjectivesInCell": 4,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
           "mappingOnly": 1,
-          "remainingBacklog": 4,
+          "remainingBacklog": 3,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.science.7.find-patterns-and-error) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 4 of 4 anchored objectives (0 partial, 1 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.science.7.find-patterns-and-error) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 3 of 4 anchored objectives (0 partial, 1 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 4 open objective(s) in science Grade 7"
+          "Author and qualify remaining 3 open objective(s) in science Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6469,10 +6473,10 @@
             "science-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.8.compare-competing-models"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -6524,10 +6528,10 @@
             "science-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.8.compare-competing-models"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -6590,10 +6594,10 @@
             "science-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.8.compare-competing-models"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -6643,10 +6647,10 @@
             "science-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.8.compare-competing-models"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         },
         {
@@ -6697,10 +6701,10 @@
             "science-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.science.8.compare-competing-models"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "science-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6728,12 +6732,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "science-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6763,12 +6767,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6816,19 +6822,19 @@
         "placementNote": "Exact Grade 8 AIVO science-practices anchor evaluating two competing explanatory models against multiple lines of empirical evidence and explicitly articulating model limitations.",
         "counts": {
           "anchoredObjectivesInCell": 4,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
           "mappingOnly": 2,
-          "remainingBacklog": 4,
+          "remainingBacklog": 3,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.science.8.compare-competing-models) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 4 of 4 anchored objectives (0 partial, 2 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.science.8.compare-competing-models) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 3 of 4 anchored objectives (0 partial, 2 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 4 open objective(s) in science Grade 8"
+          "Author and qualify remaining 3 open objective(s) in science Grade 8"
         ]
       },
       "teacherReviewPacket": {

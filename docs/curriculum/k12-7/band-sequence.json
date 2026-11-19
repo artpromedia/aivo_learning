@@ -434,7 +434,8 @@
       "sequencedOutsideBand": 0,
       "classification": {
         "partial_loop": 7,
-        "mapping_only": 66
+        "mapping_only": 65,
+        "complete": 1
       }
     },
     {
@@ -26919,11 +26920,21 @@
       "outsideBand": [],
       "placement": "anchor_grade",
       "teaching": {
-        "classification": "mapping_only",
-        "boundLoops": [],
-        "missing": [
-          "reviewed teaching activities for the covering skill (no pack, no template)"
-        ]
+        "classification": "complete",
+        "boundLoops": [
+          {
+            "packId": "social-studies-6-8-loops-fall-2026",
+            "packGradeBand": "6",
+            "skillId": "c3.6.d4.com.4",
+            "levels": [
+              "STANDARD",
+              "SUPPORTED",
+              "LOW_VERBAL",
+              "NON_VERBAL"
+            ]
+          }
+        ],
+        "missing": []
       }
     },
     {

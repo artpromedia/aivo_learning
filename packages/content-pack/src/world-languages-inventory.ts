@@ -51,6 +51,12 @@ export interface WorldLanguageBandStatus {
   packIds: readonly string[];
   /** Highest proficiency the band's packs claim for this language. `none` unless a pack anchors on a proficiency graph. */
   proficiencyClaim: WorldLanguageProficiencyClaim;
+  /**
+   * Optional subset of `packIds` that actually back `proficiencyClaim` when a
+   * band carries both a proficiency-anchored pack and a reviewed grade-band
+   * pack that makes no ACTFL proficiency claim. Defaults to `packIds`.
+   */
+  proficiencyPackIds?: readonly string[];
   /** The graph status behind the claim; drafts are servable to no one. */
   graphStatus: "reviewed" | "draft" | "none";
 }
@@ -111,9 +117,9 @@ function platformLocaleCandidate(code: SupportedLocale, name: string): Supported
 }
 
 /**
- * Spanish is the only language with authored content. The K, 3-5 and 9-12
- * packs are Spanish-starter content on reviewed ACTFL graphs whose packs
- * do not anchor on a proficiency graph, so they claim `none`; only the
+ * Spanish is the only language with authored content. The K, 3-5, 6-8
+ * objective-loop and 9-12 packs are Spanish-starter content on reviewed graphs
+ * that do not anchor on a proficiency graph, so they claim `none`; only the
  * novice-low pack (band 6, 6-8 group) claims ACTFL novice-low.
  */
 const SPANISH: SupportedWorldLanguage = {
@@ -125,8 +131,19 @@ const SPANISH: SupportedWorldLanguage = {
     PRE_K: PREK_EXPOSURE,
     "K-2": { status: "authored", packIds: ["world-languages-k-fall-2026", "world-languages-k-lessons-fall-2026"], proficiencyClaim: "none", graphStatus: "reviewed" },
     "3-5": { status: "authored", packIds: ["world-languages-3-5-fall-2026"], proficiencyClaim: "none", graphStatus: "reviewed" },
-    "6-8": { status: "authored", packIds: ["world-languages-novice-low-fall-2026"], proficiencyClaim: "actfl_novice_low", graphStatus: "reviewed" },
-    "9-12": { status: "authored", packIds: ["world-languages-9-12-fall-2026"], proficiencyClaim: "none", graphStatus: "reviewed" },
+    "6-8": {
+      status: "authored",
+      packIds: ["world-languages-novice-low-fall-2026", "world-languages-6-8-fall-2026"],
+      proficiencyClaim: "actfl_novice_low",
+      proficiencyPackIds: ["world-languages-novice-low-fall-2026"],
+      graphStatus: "reviewed",
+    },
+    "9-12": {
+      status: "authored",
+      packIds: ["world-languages-9-12-fall-2026", "world-languages-9-12-depth-fall-2026"],
+      proficiencyClaim: "none",
+      graphStatus: "reviewed",
+    },
   },
 };
 
@@ -181,7 +198,12 @@ export function summarizeWorldLanguageInventory(): WorldLanguageInventorySummary
     for (const band of WORLD_LANGUAGE_BAND_GROUPS) {
       const status = language.bands[band];
       if (status.status === "authored" && status.proficiencyClaim !== "none") {
-        proficiencyClaims.push({ code: language.code, band, claim: status.proficiencyClaim, packIds: [...status.packIds] });
+        proficiencyClaims.push({
+          code: language.code,
+          band,
+          claim: status.proficiencyClaim,
+          packIds: [...(status.proficiencyPackIds ?? status.packIds)],
+        });
       }
     }
   }

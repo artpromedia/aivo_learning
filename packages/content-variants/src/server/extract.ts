@@ -358,6 +358,14 @@ export type LessonTemplateSource = Record<string, unknown> & {
 const SCORED_STEP_KINDS = new Set(["mcq", "guided", "order", "speak", "exit", "manipulate"]);
 
 const LESSON_TOP_FIXED = new Set(["id", "tutorSlug", "skillCode", "graphSkillIds[]", "evidenceRole", "difficultyBand", "gradeBand", "lesson.skillCode"]);
+/**
+ * `courseScope` says which course a lesson's target belongs to and why. It is
+ * planner and educator metadata: no learner surface serves it. Its pathway
+ * tokens, prerequisite skill ids and assignment status are identifiers; the
+ * course names and the grade decision are prose for adults.
+ */
+const LESSON_COURSE_SCOPE_FIXED = new Set(["courseScope.pathways[]", "courseScope.prerequisiteSkillIds[]", "courseScope.courseAssignmentStatus"]);
+const LESSON_COURSE_SCOPE_ADULT = new Set(["courseScope.courseNames[]", "courseScope.gradeDecision"]);
 const LESSON_TOP_TRANSLATABLE = new Set(["lesson.title", "lesson.objective", "lesson.why", "lesson.byEnd", "lesson.nextUp", "lesson.homeworkTie", "lesson.already[]"]);
 const STEP_TRANSLATABLE = new Set([
   "prompt", "simplePrompt", "title", "chunks[]", "vocab[]", "hints[]", "anotherWay", "feedbackRight", "brainWhy",
@@ -463,7 +471,8 @@ export function extractLessonUnit(template: LessonTemplateSource, options: Extra
     },
     classify: (leaf) => {
       const p = leaf.pattern;
-      if (LESSON_TOP_FIXED.has(p)) return fixed("identifier");
+      if (LESSON_TOP_FIXED.has(p) || LESSON_COURSE_SCOPE_FIXED.has(p)) return fixed("identifier");
+      if (LESSON_COURSE_SCOPE_ADULT.has(p)) return outOfScope("course_scope_metadata");
       // teaching-program/v1 provenance (program, digests, realization): never copy.
       if (p.startsWith("teaching.") || p.startsWith("lesson.teaching.")) return fixed("identifier");
       if (LESSON_TOP_TRANSLATABLE.has(p)) return translatable();

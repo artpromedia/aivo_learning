@@ -47,7 +47,9 @@ export const geographyTutor: TutorDefinition = defineTutor({
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "geography-k-lessons-fall-2026",
     "geography-3-5-fall-2026",
+    "geography-3-5-depth-fall-2026",
     "geography-6-8-fall-2026",
+    "geography-6-8-loops-fall-2026",
     "geography-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

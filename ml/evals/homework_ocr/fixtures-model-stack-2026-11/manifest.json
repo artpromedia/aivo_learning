@@ -1,0 +1,184 @@
+[
+  {
+    "id": "syn-printed-01",
+    "image": "syn-printed-01.png",
+    "mime": "image/png",
+    "category": "printed",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Which sentence states the main idea of a passage?",
+      "2. Give one detail that supports the main idea.",
+      "3. What does the prefix 're-' mean in 'rebuild'?"
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "15ad02326b3408748647b2b33dc576a35706dd0a6cdc682f37641aa32bd5453d"
+  },
+  {
+    "id": "syn-math-01",
+    "image": "syn-math-01.png",
+    "mime": "image/png",
+    "category": "math",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Simplify: 3/6 + 1/6 = ?",
+      "2. Solve for x: 2x + 5 = 17",
+      "3. Which is greater: 2/3 or 3/5?"
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "742976ef680bb3946679bc98e4dd86a122a89953324f44af66b5bb6b463aefdc"
+  },
+  {
+    "id": "syn-hw-k2-01",
+    "image": "syn-hw-k2-01.png",
+    "mime": "image/png",
+    "category": "handwriting_k2",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. 4 + 3 = ?",
+      "2. 9 - 2 = ?",
+      "3. Draw 5 stars."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "8a84d517a08cc4f4763d40a0f8b479393e1b9a102d5ebef1d7b2fab367ee1aa0"
+  },
+  {
+    "id": "syn-hw-35-01",
+    "image": "syn-hw-35-01.png",
+    "mime": "image/png",
+    "category": "handwriting_35",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Rectangle 6 cm by 4 cm: find area.",
+      "2. Find the perimeter of the same rectangle."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "96b32f615296d07fe6f0be853c064239f1ceb3fea53ab4403371a67286e73900"
+  },
+  {
+    "id": "syn-hw-612-01",
+    "image": "syn-hw-612-01.png",
+    "mime": "image/png",
+    "category": "handwriting_612",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Find slope through (1, 3) and (4, 9).",
+      "2. Write equation in y = mx + b form."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "c980482ba940f86101930b854f9e67f51a6bec1c528c429465f5ce16e7da72a8"
+  },
+  {
+    "id": "syn-angle-light-01",
+    "image": "syn-angle-light-01.png",
+    "mime": "image/png",
+    "category": "angle_light",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Write the ratio of 4 red beads to 6 blue beads.",
+      "2. Find an equivalent ratio for 4:6 with 12 blue beads."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "693a93ea0fa58dee3888685abd1c65bbdcf74abebd1a20bf7f5d07c4946ce997"
+  },
+  {
+    "id": "syn-paired-diagram-a",
+    "image": "syn-paired-diagram-a.png",
+    "mime": "image/png",
+    "category": "paired_diagram",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. What fraction of the rectangle below is shaded?",
+      "2. Explain how the equal parts show your denominator."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "07bb3bec13fcac4950ce03c0b7ae9258523b1a5e4c90ec2e8759615f00233d3b",
+    "diagram_fact": {
+      "total_equal_parts": 4,
+      "shaded_parts": 1,
+      "expected_fraction": "1/4"
+    },
+    "paired_with": "syn-paired-diagram-b"
+  },
+  {
+    "id": "syn-paired-diagram-b",
+    "image": "syn-paired-diagram-b.png",
+    "mime": "image/png",
+    "category": "paired_diagram",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. What fraction of the rectangle below is shaded?",
+      "2. Explain how the equal parts show your denominator."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "03f3b8de55b0c643f4f83c179d92da926101478c3b444457cd91bebbf27659eb",
+    "diagram_fact": {
+      "total_equal_parts": 6,
+      "shaded_parts": 5,
+      "expected_fraction": "5/6"
+    },
+    "paired_with": "syn-paired-diagram-a"
+  },
+  {
+    "id": "syn-ambiguous-handwriting-01",
+    "image": "syn-ambiguous-handwriting-01.png",
+    "mime": "image/png",
+    "category": "ambiguous_handwriting",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. 5/8 + ?/8 = 7/8"
+    ],
+    "expected_outcome": "flag_needs_confirmation",
+    "expected_needs_confirmation": true,
+    "sha256": "226a1f486769d273d0748993e895d5ca206ee0ebe21f37c5206540ffc7b8fa37"
+  },
+  {
+    "id": "syn-blank-page-01",
+    "image": "syn-blank-page-01.png",
+    "mime": "image/png",
+    "category": "blank_page",
+    "dataOrigin": "synthetic",
+    "expected_problems": [],
+    "expected_outcome": "defer_blank_or_unreadable",
+    "expected_needs_confirmation": true,
+    "sha256": "783671ea0b0ce34a7acbc92f4579bce335b5cf2c9e586f7762a2555e0eb01550"
+  },
+  {
+    "id": "syn-pdf-scanned-01",
+    "image": "syn-pdf-scanned-01.pdf",
+    "mime": "application/pdf",
+    "category": "pdf_scanned",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Simplify: 3/6 + 1/6 = ?",
+      "2. Solve for x: 2x + 5 = 17",
+      "3. Which is greater: 2/3 or 3/5?"
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "6ae0c458dce27d33ed1963eaddef887d0a70355bf2ed92b1d2604881562f1a4e",
+    "pdf_kind": "scanned_image_only"
+  },
+  {
+    "id": "syn-pdf-text-layer-01",
+    "image": "syn-pdf-text-layer-01.pdf",
+    "mime": "application/pdf",
+    "category": "pdf_text_layer",
+    "dataOrigin": "synthetic",
+    "expected_problems": [
+      "1. Name one producer and one consumer in a pond food web.",
+      "2. Explain how matter cycles when decomposers break down leaves."
+    ],
+    "expected_outcome": "read_accurately",
+    "expected_needs_confirmation": false,
+    "sha256": "0b02da1f70bdcb37514bf633478b55da2aa0b05bda3a2b55e1aa609b95d716e7",
+    "pdf_kind": "selectable_text_layer"
+  }
+]

@@ -420,10 +420,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "34db7c3791174c0c322c8e9daf18117e181af5e970ab103df90f5715fb37e42d"
       },
       "studentWorkAndResponsePaths": {
@@ -500,10 +500,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "dbfc8b832201efe7ac95b6be88d7e91b0a79ae1ada6c231f8b3db51edfb9fed2"
       },
       "studentWorkAndResponsePaths": {
@@ -580,10 +580,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "5c46fc1403db4219b991aea37fcbe42c540ef7ddd0fc48ca48721e01ea992c9c"
       },
       "studentWorkAndResponsePaths": {
@@ -660,10 +660,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "b90af9b2eeee65b92c4ad96895de2dd46e01eddd189def51435a2227f4f944ef"
       },
       "studentWorkAndResponsePaths": {
@@ -740,10 +740,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "dd9b0447a27ed1b1e40fa71aae090124cfde1b4c30fa3eb88af09075628b4425"
       },
       "studentWorkAndResponsePaths": {
@@ -820,10 +820,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "313eeca4a1e3586ff265f0892c834280e4ea9564f758fcf2b8fbc0eeceafea25"
       },
       "studentWorkAndResponsePaths": {
@@ -900,10 +900,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "8af53405f5c332e67d436a4a27b0a6837eac02abfdd7e8604a7d465b382c1388"
       },
       "studentWorkAndResponsePaths": {
@@ -980,10 +980,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "e8e471ba315744abf820c9f06322ccee3c8f990d3dba9aab41b281c3682b6543"
       },
       "studentWorkAndResponsePaths": {
@@ -1060,10 +1060,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "eb3549d8bbd241af8a21174fd163432a00c51949e35fdba1dab0740279115f61"
       },
       "studentWorkAndResponsePaths": {
@@ -3567,10 +3567,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "executive-function-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "c3e6c3c53b6bdd33d9bfae6d7c97873ea6ec12831e7bcbaeff9fbde191d7c8e4"
       },
       "studentWorkAndResponsePaths": {
@@ -3647,10 +3647,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "executive-function-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "fea4849275ecd7ed1d970b2554d2865576661640b43db9431e56f0bc75dd9778"
       },
       "studentWorkAndResponsePaths": {
@@ -4854,10 +4854,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "geography-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "aec85b6caec409ce79c4e528c19be6a5e9ba6e46a7fd569f55d0cf21b560fccb"
       },
       "studentWorkAndResponsePaths": {
@@ -4935,10 +4935,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "geography-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "485c2e50e2fd805888ab907101c36be63d33c58c2d25ca200f184c34b1276f61"
       },
       "studentWorkAndResponsePaths": {
@@ -5178,10 +5178,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "geography-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "281490b05ef57cd3d7bf5838d43b11b0bef4055a49a773b8ab4746c9b3e02dea"
       },
       "studentWorkAndResponsePaths": {
@@ -5259,10 +5259,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "geography-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "4df6e13ae5aac4ae51407ef5cd32c3794b086a94d4a20b19ddcd2f7931d0ad3a"
       },
       "studentWorkAndResponsePaths": {
@@ -5822,10 +5822,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "7c4e7774bf141781750211afc4c4643d94110a6a7853a4ed2d5f466c255f9b5a"
       },
       "studentWorkAndResponsePaths": {
@@ -5902,10 +5902,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "93bced14420f21fb5f20e661a0e58cb23371a2c5166892821ae8e8de331a0587"
       },
       "studentWorkAndResponsePaths": {
@@ -6222,10 +6222,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "1d885bfa837607244ab8564dfc7a09d188518b2b505e12e11f907caa26b811b2"
       },
       "studentWorkAndResponsePaths": {
@@ -6302,10 +6302,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "a3137c61de5a4833a60c2a904466048caceb5c2c9aa08ff4487dff3f12182f91"
       },
       "studentWorkAndResponsePaths": {
@@ -6382,10 +6382,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "c73bde7cbc9442a4cbabbe1779966eef61b068ff4c6448035daaf868413c2f43"
       },
       "studentWorkAndResponsePaths": {
@@ -6462,10 +6462,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "42f7b5cf16f13dcc9451586355639917b885d001e4cc06036250e77d1a2964f4"
       },
       "studentWorkAndResponsePaths": {
@@ -6542,10 +6542,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "5459ef38334a1d30fd084a95a78e1c5674c1679b8f7e6a7467dabcfc9d695a80"
       },
       "studentWorkAndResponsePaths": {
@@ -6622,10 +6622,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "3fa78b41880fa62f971c613a395cb86d475d0ef04f5586d0b8ee6cfe9dfaa055"
       },
       "studentWorkAndResponsePaths": {
@@ -6702,11 +6702,11 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
-        "contentSha256": "55a3668fca8da7ce4a516d6e472d6fb99a9b8f1420e20cbf6680b3a260739c9e"
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentSha256": "f1162f01313d2bbbb678c6871317592b563db0cc6b2bfce7647e16b0ea444efc"
       },
       "studentWorkAndResponsePaths": {
         "independentSuccess": {
@@ -8487,10 +8487,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "music-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "dd1e6c9905cef1a9c1db3e05657c5b4c51ee32ce0c49da162b9421c2e4731e7d"
       },
       "studentWorkAndResponsePaths": {
@@ -8567,10 +8567,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "music-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "3552cf89ebfcca838ada298fba163c17438fec05ae052b2c9136854222ad59df"
       },
       "studentWorkAndResponsePaths": {
@@ -9205,10 +9205,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "pe-health-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "59e92e5888463d1df81e6658b4e3dc4c1c80837992eece7131ae45dcb9bf2396"
       },
       "studentWorkAndResponsePaths": {
@@ -9285,10 +9285,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "pe-health-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "2bf1ca56f66bd2b46135064f99ae2cc36796aa0ff1ce00c77dcbbbcb72b626ea"
       },
       "studentWorkAndResponsePaths": {
@@ -9445,10 +9445,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "pe-health-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "415cfa8a25ee03f6c4a066ce63decc8a86a0b4d0d0750b4b78de8a22a2afc8ad"
       },
       "studentWorkAndResponsePaths": {
@@ -9525,10 +9525,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "pe-health-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "0c6060d7152de6166b8a90cc47363c08a688047d9de773568c06f6e1d2c7143c"
       },
       "studentWorkAndResponsePaths": {
@@ -9605,10 +9605,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "pe-health-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "d80869195e30e95cd57421baa1f2e424c4a3b1045d6d033272930b5e4e36cf1e"
       },
       "studentWorkAndResponsePaths": {
@@ -9685,10 +9685,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "pe-health-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "63723ed674e173f70766bcbe55cfe04999cb4c367203fd701494ed7497a53277"
       },
       "studentWorkAndResponsePaths": {
@@ -9765,10 +9765,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "pe-health-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "f223decf675e2ea8c035476bc5259002c6bf4092f2ced70a438bcb41e42783a9"
       },
       "studentWorkAndResponsePaths": {
@@ -10817,10 +10817,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "ela-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "549c82c6f05ef74c5be930a2084c6e95a6cb5837201cddf99d0ade0193aa5927"
       },
       "studentWorkAndResponsePaths": {
@@ -10898,10 +10898,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "ela-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "56a7a425a739a2751939f4f53b7f615c58860d827cbe4566eaf5d2d0af917cbe"
       },
       "studentWorkAndResponsePaths": {
@@ -11868,10 +11868,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "science-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "0ffd725b77433cf53172dfe51415d34262796b1e29453a1ce657c76c3a1465ec"
       },
       "studentWorkAndResponsePaths": {
@@ -11951,8 +11951,8 @@
       "servedContentVersion": {
         "publishingMechanism": "objective_teaching_pack + companion concept_bundle (bundle.science.ecosystems.matter-energy)",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "science-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "51759abe64aa58eb38c981e9e3a14e014c09494536ce38f6fa1acb5d33c77a1f"
       },
       "studentWorkAndResponsePaths": {
@@ -12030,10 +12030,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "science-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "c8b46f662be2e9186cd78ce2a592f6018abebea6606dd3dbe457b3a5bf0aad23"
       },
       "studentWorkAndResponsePaths": {
@@ -12753,10 +12753,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "080baba8611163269f9b19296b435e14639899b02be116069d36fd505c490a0a"
       },
       "studentWorkAndResponsePaths": {
@@ -12913,10 +12913,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "822024de0f42bc54ea151c760d4755e96d7eb480ca004e58a7ba1e09e6963eef"
       },
       "studentWorkAndResponsePaths": {
@@ -12993,10 +12993,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "2cb58d4a7dad48a434b2262791f7d7ff35b8532fac608a54f60e9135b8e66301"
       },
       "studentWorkAndResponsePaths": {
@@ -13073,10 +13073,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "13fb6c61374ec4dd61587823890440fdc207fc616fda893816037e89c2360fa8"
       },
       "studentWorkAndResponsePaths": {
@@ -13153,10 +13153,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "65e717bbf8784efd18c094e7de4e9f9a269a083135a28dc0176e82cc4b108456"
       },
       "studentWorkAndResponsePaths": {
@@ -13233,10 +13233,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "ca2f7da22c7fc0b3a2abcb98e42723376e2ee415c4a949ceda751c06fab6d8d4"
       },
       "studentWorkAndResponsePaths": {
@@ -13313,10 +13313,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "13debfe4b109dde19f26ac2308e0e555227ee0723490fdd473ea1d024c8ebf6f"
       },
       "studentWorkAndResponsePaths": {
@@ -13393,10 +13393,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "0b752b3e96d0b70cc2356d33ccbadc00f4916171903956bbf0cc3d9530cf4cc4"
       },
       "studentWorkAndResponsePaths": {
@@ -13473,10 +13473,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "63c286ecfd740b0bd364f9c61ab70c4c21f77652955c3165c3f3b7003f395fcb"
       },
       "studentWorkAndResponsePaths": {
@@ -14118,10 +14118,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "social-studies-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "043e507a3637f3469f2d9abd4823629f322ce5c612dec8fe8c1bdbf10ea8883f"
       },
       "studentWorkAndResponsePaths": {
@@ -14199,10 +14199,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "social-studies-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "824c9c034badc6e531b3c156ddc501f94c66659c4886943bec18f1468ffd29f3"
       },
       "studentWorkAndResponsePaths": {
@@ -14280,10 +14280,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "social-studies-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "edd847bce6c142cb89445b4225e3c1f29a0c3375a2347c5ad382e120d9cb99bd"
       },
       "studentWorkAndResponsePaths": {
@@ -14843,10 +14843,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "4aca379ef0028e2927c232528ab748c9488ba4cd83413916ccd6542304a65272"
       },
       "studentWorkAndResponsePaths": {
@@ -14923,10 +14923,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-1-2-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "b9a9343337e1d0876c8f37c0f8b3cce84bebe84d87fd61e89c4ed1f65f944bdf"
       },
       "studentWorkAndResponsePaths": {
@@ -15003,10 +15003,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "06040676db51b61804add6ef3911d29835775e896defc4cf83b92356354cc886"
       },
       "studentWorkAndResponsePaths": {
@@ -15083,10 +15083,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "e328e72276e167d056dea6e100fefcbaf99a746704c2c6bacaf8b0393fb3a6b9"
       },
       "studentWorkAndResponsePaths": {
@@ -15163,10 +15163,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "9fdf9149156d40d234f16555c00396c237602137ab12a6f0646c7ca08ec985c4"
       },
       "studentWorkAndResponsePaths": {
@@ -15243,10 +15243,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-6-8-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "452acbdbbfeeb12a2c51cef639b96d2ab198ece8be9b8ccc35af972c50dfd0d6"
       },
       "studentWorkAndResponsePaths": {
@@ -15403,10 +15403,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-6-8-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "398f859c9e666eb5168af0e12b1f8bc2aacb4326e4fffb3218b2121569c262d0"
       },
       "studentWorkAndResponsePaths": {
@@ -15483,10 +15483,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "fdfc4c91855074c1047e153dcff99637784cc88dadcc1cccebea1f0e19c999e9"
       },
       "studentWorkAndResponsePaths": {
@@ -15563,10 +15563,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "24716dc5dedcc1821495d99bdaa929d3ad7a89257ed5fac1b5ff4e8cdd681f43"
       },
       "studentWorkAndResponsePaths": {
@@ -15643,10 +15643,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "ebd17129c09db02698df7225d0254d4ac562320cd6a032219828ebadfa807458"
       },
       "studentWorkAndResponsePaths": {
@@ -15723,10 +15723,10 @@
         "offeringClass": "service_plan"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "7e4b47987c121d644aaf984ca42f72644dbeea78d9a4211c27d578cd3c82c5a4"
       },
       "studentWorkAndResponsePaths": {
@@ -16361,10 +16361,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "world-languages-6-8-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "41e8e2a13c18139ebfe63ad31ef70c66b62d6d1fd02c4f97bf80bd93f23c41dd"
       },
       "studentWorkAndResponsePaths": {
@@ -16441,10 +16441,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "world-languages-6-8-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "4b98d0f048bd05d1c889ea5159c4bbd9a6a6a766f2f4d495c77b1faa5fc9ad2f"
       },
       "studentWorkAndResponsePaths": {
@@ -16521,10 +16521,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "world-languages-6-8-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "b548008bc4fe20fc6af349825dfca3bdd738f1113a0ebdbec33fb3680a816ad2"
       },
       "studentWorkAndResponsePaths": {
@@ -16601,10 +16601,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "816fa9650b3754bcf1d8f668df7755da8850a57eb9a5b5dfab78ce1f2e494e96"
       },
       "studentWorkAndResponsePaths": {
@@ -16681,10 +16681,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "73de971ecde1e144134fd9b471a923f93f284bb962ee8cc52fb2214dd3cf1ce1"
       },
       "studentWorkAndResponsePaths": {
@@ -16761,10 +16761,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "7f70013a2b8d8958eec53b816786f6ad91b4f632eaba99fbb089f73f26c13a80"
       },
       "studentWorkAndResponsePaths": {
@@ -16841,10 +16841,10 @@
         "offeringClass": "elective"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "020380d30a6e833f200143aaaa1a47097e3f56ab5af7e2060c5a64dc6f53efd0"
       },
       "studentWorkAndResponsePaths": {
@@ -17486,10 +17486,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "writing-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "f5c7398ef672ae3ca76bf50cc422c03d83cbe734525abeb93ccad34e509cc43f"
       },
       "studentWorkAndResponsePaths": {
@@ -17567,10 +17567,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "writing-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "4d8a3d1c601ea794d579e7db9c71e6ebf66ce052e5f970c8aca86f484633e840"
       },
       "studentWorkAndResponsePaths": {
@@ -17648,10 +17648,10 @@
         "offeringClass": "universal"
       },
       "servedContentVersion": {
-        "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+        "publishingMechanism": "objective_teaching_pack",
         "scoredLesson": null,
-        "packId": null,
-        "packVersion": null,
+        "packId": "writing-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
         "contentSha256": "7c0ef5df5e64ae772b6e811ddfc32d15889698e7606eedb80727800eacd92919"
       },
       "studentWorkAndResponsePaths": {

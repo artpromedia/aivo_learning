@@ -4,11 +4,11 @@
  "handoffJoined": true,
  "totals": {
   "objectives": 4428,
-  "reviewedPlannerComplete": 683,
-  "structuralComplete": 698,
-  "partialLoop": 133,
-  "mappingOnly": 3612,
-  "remaining": 3745,
+  "reviewedPlannerComplete": 754,
+  "structuralComplete": 769,
+  "partialLoop": 130,
+  "mappingOnly": 3544,
+  "remaining": 3674,
   "adultCountedSeparately": 24
  },
  "scope": {
@@ -24,19 +24,19 @@
    "counts": {
     "reviewedPlannerComplete": {
      "baseline": 683,
-     "now": 683
+     "now": 754
     },
     "structuralComplete": {
      "baseline": 698,
-     "now": 698
+     "now": 769
     },
     "partialLoop": {
      "baseline": 133,
-     "now": 133
+     "now": 130
     },
     "mappingOnly": {
      "baseline": 3612,
-     "now": 3612
+     "now": 3544
     }
    }
   },
@@ -46,17 +46,17 @@
   "joined": true,
   "byStatus": {
    "qualified_scored_teaching": 0,
-   "scored_teaching_unqualified": 495,
+   "scored_teaching_unqualified": 566,
    "observed_or_rubric": 206,
    "review_pending": 6,
    "policy_held": 0,
-   "unscored_practice": 62,
-   "missing_content": 3659
+   "unscored_practice": 61,
+   "missing_content": 3589
   },
   "byAccess": {
-   "all_declared_levels_bound": 648,
+   "all_declared_levels_bound": 719,
    "inaccessible_response_method": 35,
-   "not_applicable": 3745
+   "not_applicable": 3674
   },
   "byRoute": {
    "prek_observation": {
@@ -72,8 +72,8 @@
     "executedJourneys": 0
    },
    "tutor_agent_plan": {
-    "inInventory": 683,
-    "eligibleToServe": 683,
+    "inInventory": 754,
+    "eligibleToServe": 754,
     "withLocalRouteReceipt": 18,
     "executedJourneys": 0
    },
@@ -87,10 +87,10 @@
   "withPlannerAudit": 59,
   "withDelayedForm": 7,
   "workByType": {
-   "content": 3771,
-   "review": 501,
+   "content": 3700,
+   "review": 572,
    "runtime": 1,
-   "device": 701
+   "device": 772
   },
   "studioPracticeWrappers": {
    "ownerAttested": 126,
@@ -232,82 +232,82 @@
    "subject": "art",
    "grade": "4",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 17
   },
   {
    "subject": "art",
    "grade": "5",
    "objectives": 17,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 17
+   "mappingOnly": 16
   },
   {
    "subject": "art",
    "grade": "6",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "art",
    "grade": "7",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 5,
-   "mappingOnly": 13
+   "mappingOnly": 12
   },
   {
    "subject": "art",
    "grade": "8",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "art",
    "grade": "9",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
-   "partialLoop": 0,
-   "mappingOnly": 18
-  },
-  {
-   "subject": "art",
-   "grade": "10",
-   "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
-   "partialLoop": 0,
-   "mappingOnly": 18
-  },
-  {
-   "subject": "art",
-   "grade": "11",
-   "objectives": 17,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
    "mappingOnly": 17
   },
   {
    "subject": "art",
-   "grade": "12",
-   "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "grade": "10",
+   "objectives": 18,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
+   "partialLoop": 0,
+   "mappingOnly": 17
+  },
+  {
+   "subject": "art",
+   "grade": "11",
+   "objectives": 17,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
    "mappingOnly": 16
+  },
+  {
+   "subject": "art",
+   "grade": "12",
+   "objectives": 16,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
+   "partialLoop": 0,
+   "mappingOnly": 15
   },
   {
    "subject": "coding",
@@ -511,19 +511,19 @@
    "subject": "executive-function",
    "grade": "1",
    "objectives": 14,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 14
+   "mappingOnly": 13
   },
   {
    "subject": "executive-function",
    "grade": "2",
    "objectives": 14,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 14
+   "mappingOnly": 13
   },
   {
    "subject": "executive-function",
@@ -655,19 +655,19 @@
    "subject": "geography",
    "grade": "3",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 17
   },
   {
    "subject": "geography",
    "grade": "4",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 17
   },
   {
    "subject": "geography",
@@ -691,19 +691,19 @@
    "subject": "geography",
    "grade": "7",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "geography",
    "grade": "8",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "geography",
@@ -763,19 +763,19 @@
    "subject": "life",
    "grade": "1",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "life",
    "grade": "2",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "life",
@@ -808,64 +808,64 @@
    "subject": "life",
    "grade": "6",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "life",
    "grade": "7",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "life",
    "grade": "8",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "life",
    "grade": "9",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "life",
    "grade": "10",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "life",
    "grade": "11",
    "objectives": 25,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 25
+   "mappingOnly": 24
   },
   {
    "subject": "life",
    "grade": "12",
    "objectives": 25,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 25
+   "mappingOnly": 24
   },
   {
    "subject": "math",
@@ -1051,19 +1051,19 @@
    "subject": "music",
    "grade": "6",
    "objectives": 19,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 3,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "music",
    "grade": "7",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "music",
@@ -1132,19 +1132,19 @@
    "subject": "physical-education",
    "grade": "1",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "physical-education",
    "grade": "2",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 14
   },
   {
    "subject": "physical-education",
@@ -1159,46 +1159,46 @@
    "subject": "physical-education",
    "grade": "4",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "physical-education",
    "grade": "5",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "physical-education",
    "grade": "6",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 3,
-   "mappingOnly": 13
+   "mappingOnly": 12
   },
   {
    "subject": "physical-education",
    "grade": "7",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 14
+   "mappingOnly": 13
   },
   {
    "subject": "physical-education",
    "grade": "8",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 13
+   "mappingOnly": 12
   },
   {
    "subject": "physical-education",
@@ -1312,19 +1312,19 @@
    "subject": "reading",
    "grade": "7",
    "objectives": 29,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 27
+   "mappingOnly": 26
   },
   {
    "subject": "reading",
    "grade": "8",
    "objectives": 29,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 3,
-   "mappingOnly": 26
+   "mappingOnly": 25
   },
   {
    "subject": "reading",
@@ -1411,27 +1411,27 @@
    "subject": "science",
    "grade": "6",
    "objectives": 63,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 4,
-   "mappingOnly": 59
+   "mappingOnly": 58
   },
   {
    "subject": "science",
    "grade": "7",
    "objectives": 4,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
-   "partialLoop": 3,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
+   "partialLoop": 2,
    "mappingOnly": 1
   },
   {
    "subject": "science",
    "grade": "8",
    "objectives": 4,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
-   "partialLoop": 2,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
+   "partialLoop": 1,
    "mappingOnly": 2
   },
   {
@@ -1483,10 +1483,10 @@
    "subject": "social",
    "grade": "3",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 14
   },
   {
    "subject": "social",
@@ -1501,73 +1501,73 @@
    "subject": "social",
    "grade": "5",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 14
   },
   {
    "subject": "social",
    "grade": "6",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 5,
-   "mappingOnly": 10
+   "mappingOnly": 9
   },
   {
    "subject": "social",
    "grade": "7",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
-   "partialLoop": 1,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
+   "partialLoop": 0,
    "mappingOnly": 14
   },
   {
    "subject": "social",
    "grade": "8",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 2,
-   "mappingOnly": 13
+   "mappingOnly": 12
   },
   {
    "subject": "social",
    "grade": "9",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 14
   },
   {
    "subject": "social",
    "grade": "10",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 14
   },
   {
    "subject": "social",
    "grade": "11",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 14
   },
   {
    "subject": "social",
    "grade": "12",
    "objectives": 15,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 15
+   "mappingOnly": 14
   },
   {
    "subject": "social-studies",
@@ -1636,28 +1636,28 @@
    "subject": "social-studies",
    "grade": "6",
    "objectives": 87,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 7,
-   "mappingOnly": 80
+   "mappingOnly": 79
   },
   {
    "subject": "social-studies",
    "grade": "7",
    "objectives": 14,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 1,
-   "mappingOnly": 13
+   "mappingOnly": 12
   },
   {
    "subject": "social-studies",
    "grade": "8",
    "objectives": 14,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 1,
-   "mappingOnly": 13
+   "mappingOnly": 12
   },
   {
    "subject": "social-studies",
@@ -1717,55 +1717,55 @@
    "subject": "speech",
    "grade": "1",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "speech",
    "grade": "2",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "speech",
    "grade": "3",
    "objectives": 21,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 21
+   "mappingOnly": 20
   },
   {
    "subject": "speech",
    "grade": "4",
    "objectives": 19,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 19
+   "mappingOnly": 18
   },
   {
    "subject": "speech",
    "grade": "5",
    "objectives": 19,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 19
+   "mappingOnly": 18
   },
   {
    "subject": "speech",
    "grade": "6",
    "objectives": 19,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 19
+   "mappingOnly": 18
   },
   {
    "subject": "speech",
@@ -1780,46 +1780,46 @@
    "subject": "speech",
    "grade": "8",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 17
   },
   {
    "subject": "speech",
    "grade": "9",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 17
   },
   {
    "subject": "speech",
    "grade": "10",
    "objectives": 8,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 8
+   "mappingOnly": 7
   },
   {
    "subject": "speech",
    "grade": "11",
    "objectives": 18,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 18
+   "mappingOnly": 17
   },
   {
    "subject": "speech",
    "grade": "12",
    "objectives": 8,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 8
+   "mappingOnly": 7
   },
   {
    "subject": "world-languages",
@@ -1888,64 +1888,64 @@
    "subject": "world-languages",
    "grade": "6",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "world-languages",
    "grade": "7",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "world-languages",
    "grade": "8",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "world-languages",
    "grade": "9",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "world-languages",
    "grade": "10",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "world-languages",
    "grade": "11",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "world-languages",
    "grade": "12",
    "objectives": 16,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 0,
-   "mappingOnly": 16
+   "mappingOnly": 15
   },
   {
    "subject": "writing",
@@ -2014,28 +2014,28 @@
    "subject": "writing",
    "grade": "6",
    "objectives": 40,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 4,
-   "mappingOnly": 36
+   "mappingOnly": 35
   },
   {
    "subject": "writing",
    "grade": "7",
    "objectives": 37,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 4,
-   "mappingOnly": 33
+   "mappingOnly": 32
   },
   {
    "subject": "writing",
    "grade": "8",
    "objectives": 39,
-   "reviewedPlannerComplete": 0,
-   "structuralComplete": 0,
+   "reviewedPlannerComplete": 1,
+   "structuralComplete": 1,
    "partialLoop": 3,
-   "mappingOnly": 36
+   "mappingOnly": 35
   },
   {
    "subject": "writing",
@@ -2216,12 +2216,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -2248,12 +2248,12 @@
    "objectivesAnchored": 17,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 17
+    "missing_content": 16
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -2280,167 +2280,7 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
-    "observed_or_rubric": 0,
-    "review_pending": 0,
-    "policy_held": 0,
-    "unscored_practice": 0,
-    "missing_content": 18
-   },
-   "accessGaps": 0,
-   "withDelayedForm": 0,
-   "withLocalRouteReceipt": 0,
-   "executedJourneys": 0,
-   "resolution": {
-    "kind": "exact_grade_objectives",
-    "note": null
-   },
-   "lessonShell": {
-    "authoredLessonsInSpan": 0,
-    "servingCell": "unsupported",
-    "measuredPrepare": {
-     "record": "E",
-     "enforce": "E",
-     "scope": "tutor"
-    }
-   }
-  },
-  {
-   "subject": "art",
-   "grade": "7",
-   "tutor": "muse",
-   "objectivesAnchored": 18,
-   "statusCounts": {
-    "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
-    "observed_or_rubric": 0,
-    "review_pending": 0,
-    "policy_held": 0,
-    "unscored_practice": 0,
-    "missing_content": 18
-   },
-   "accessGaps": 0,
-   "withDelayedForm": 0,
-   "withLocalRouteReceipt": 0,
-   "executedJourneys": 0,
-   "resolution": {
-    "kind": "exact_grade_objectives",
-    "note": null
-   },
-   "lessonShell": {
-    "authoredLessonsInSpan": 0,
-    "servingCell": "unsupported",
-    "measuredPrepare": {
-     "record": "E",
-     "enforce": "E",
-     "scope": "tutor"
-    }
-   }
-  },
-  {
-   "subject": "art",
-   "grade": "8",
-   "tutor": "muse",
-   "objectivesAnchored": 18,
-   "statusCounts": {
-    "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
-    "observed_or_rubric": 0,
-    "review_pending": 0,
-    "policy_held": 0,
-    "unscored_practice": 0,
-    "missing_content": 18
-   },
-   "accessGaps": 0,
-   "withDelayedForm": 0,
-   "withLocalRouteReceipt": 0,
-   "executedJourneys": 0,
-   "resolution": {
-    "kind": "exact_grade_objectives",
-    "note": null
-   },
-   "lessonShell": {
-    "authoredLessonsInSpan": 0,
-    "servingCell": "unsupported",
-    "measuredPrepare": {
-     "record": "E",
-     "enforce": "E",
-     "scope": "tutor"
-    }
-   }
-  },
-  {
-   "subject": "art",
-   "grade": "9",
-   "tutor": "muse",
-   "objectivesAnchored": 18,
-   "statusCounts": {
-    "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
-    "observed_or_rubric": 0,
-    "review_pending": 0,
-    "policy_held": 0,
-    "unscored_practice": 0,
-    "missing_content": 18
-   },
-   "accessGaps": 0,
-   "withDelayedForm": 0,
-   "withLocalRouteReceipt": 0,
-   "executedJourneys": 0,
-   "resolution": {
-    "kind": "exact_grade_objectives",
-    "note": null
-   },
-   "lessonShell": {
-    "authoredLessonsInSpan": 0,
-    "servingCell": "unsupported",
-    "measuredPrepare": {
-     "record": "E",
-     "enforce": "E",
-     "scope": "tutor"
-    }
-   }
-  },
-  {
-   "subject": "art",
-   "grade": "10",
-   "tutor": "muse",
-   "objectivesAnchored": 18,
-   "statusCounts": {
-    "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
-    "observed_or_rubric": 0,
-    "review_pending": 0,
-    "policy_held": 0,
-    "unscored_practice": 0,
-    "missing_content": 18
-   },
-   "accessGaps": 0,
-   "withDelayedForm": 0,
-   "withLocalRouteReceipt": 0,
-   "executedJourneys": 0,
-   "resolution": {
-    "kind": "exact_grade_objectives",
-    "note": null
-   },
-   "lessonShell": {
-    "authoredLessonsInSpan": 0,
-    "servingCell": "unsupported",
-    "measuredPrepare": {
-     "record": "E",
-     "enforce": "E",
-     "scope": "tutor"
-    }
-   }
-  },
-  {
-   "subject": "art",
-   "grade": "11",
-   "tutor": "muse",
-   "objectivesAnchored": 17,
-   "statusCounts": {
-    "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
@@ -2467,17 +2307,177 @@
   },
   {
    "subject": "art",
-   "grade": "12",
+   "grade": "7",
    "tutor": "muse",
-   "objectivesAnchored": 16,
+   "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
+    "observed_or_rubric": 0,
+    "review_pending": 0,
+    "policy_held": 0,
+    "unscored_practice": 0,
+    "missing_content": 17
+   },
+   "accessGaps": 0,
+   "withDelayedForm": 0,
+   "withLocalRouteReceipt": 0,
+   "executedJourneys": 0,
+   "resolution": {
+    "kind": "exact_grade_objectives",
+    "note": null
+   },
+   "lessonShell": {
+    "authoredLessonsInSpan": 0,
+    "servingCell": "unsupported",
+    "measuredPrepare": {
+     "record": "E",
+     "enforce": "E",
+     "scope": "tutor"
+    }
+   }
+  },
+  {
+   "subject": "art",
+   "grade": "8",
+   "tutor": "muse",
+   "objectivesAnchored": 18,
+   "statusCounts": {
+    "qualified_scored_teaching": 0,
+    "scored_teaching_unqualified": 1,
+    "observed_or_rubric": 0,
+    "review_pending": 0,
+    "policy_held": 0,
+    "unscored_practice": 0,
+    "missing_content": 17
+   },
+   "accessGaps": 0,
+   "withDelayedForm": 0,
+   "withLocalRouteReceipt": 0,
+   "executedJourneys": 0,
+   "resolution": {
+    "kind": "exact_grade_objectives",
+    "note": null
+   },
+   "lessonShell": {
+    "authoredLessonsInSpan": 0,
+    "servingCell": "unsupported",
+    "measuredPrepare": {
+     "record": "E",
+     "enforce": "E",
+     "scope": "tutor"
+    }
+   }
+  },
+  {
+   "subject": "art",
+   "grade": "9",
+   "tutor": "muse",
+   "objectivesAnchored": 18,
+   "statusCounts": {
+    "qualified_scored_teaching": 0,
+    "scored_teaching_unqualified": 1,
+    "observed_or_rubric": 0,
+    "review_pending": 0,
+    "policy_held": 0,
+    "unscored_practice": 0,
+    "missing_content": 17
+   },
+   "accessGaps": 0,
+   "withDelayedForm": 0,
+   "withLocalRouteReceipt": 0,
+   "executedJourneys": 0,
+   "resolution": {
+    "kind": "exact_grade_objectives",
+    "note": null
+   },
+   "lessonShell": {
+    "authoredLessonsInSpan": 0,
+    "servingCell": "unsupported",
+    "measuredPrepare": {
+     "record": "E",
+     "enforce": "E",
+     "scope": "tutor"
+    }
+   }
+  },
+  {
+   "subject": "art",
+   "grade": "10",
+   "tutor": "muse",
+   "objectivesAnchored": 18,
+   "statusCounts": {
+    "qualified_scored_teaching": 0,
+    "scored_teaching_unqualified": 1,
+    "observed_or_rubric": 0,
+    "review_pending": 0,
+    "policy_held": 0,
+    "unscored_practice": 0,
+    "missing_content": 17
+   },
+   "accessGaps": 0,
+   "withDelayedForm": 0,
+   "withLocalRouteReceipt": 0,
+   "executedJourneys": 0,
+   "resolution": {
+    "kind": "exact_grade_objectives",
+    "note": null
+   },
+   "lessonShell": {
+    "authoredLessonsInSpan": 0,
+    "servingCell": "unsupported",
+    "measuredPrepare": {
+     "record": "E",
+     "enforce": "E",
+     "scope": "tutor"
+    }
+   }
+  },
+  {
+   "subject": "art",
+   "grade": "11",
+   "tutor": "muse",
+   "objectivesAnchored": 17,
+   "statusCounts": {
+    "qualified_scored_teaching": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
     "missing_content": 16
+   },
+   "accessGaps": 0,
+   "withDelayedForm": 0,
+   "withLocalRouteReceipt": 0,
+   "executedJourneys": 0,
+   "resolution": {
+    "kind": "exact_grade_objectives",
+    "note": null
+   },
+   "lessonShell": {
+    "authoredLessonsInSpan": 0,
+    "servingCell": "unsupported",
+    "measuredPrepare": {
+     "record": "E",
+     "enforce": "E",
+     "scope": "tutor"
+    }
+   }
+  },
+  {
+   "subject": "art",
+   "grade": "12",
+   "tutor": "muse",
+   "objectivesAnchored": 16,
+   "statusCounts": {
+    "qualified_scored_teaching": 0,
+    "scored_teaching_unqualified": 1,
+    "observed_or_rubric": 0,
+    "review_pending": 0,
+    "policy_held": 0,
+    "unscored_practice": 0,
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -3531,12 +3531,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 14
+    "missing_content": 13
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -3563,12 +3563,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 14
+    "missing_content": 13
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4035,11 +4035,11 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
-    "unscored_practice": 1,
+    "unscored_practice": 0,
     "missing_content": 17
    },
    "accessGaps": 0,
@@ -4067,12 +4067,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4163,12 +4163,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4195,12 +4195,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4411,12 +4411,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4443,12 +4443,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4571,12 +4571,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4603,12 +4603,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4635,12 +4635,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4667,12 +4667,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4699,12 +4699,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4731,12 +4731,12 @@
    "objectivesAnchored": 25,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 25
+    "missing_content": 24
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -4763,12 +4763,12 @@
    "objectivesAnchored": 25,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 25
+    "missing_content": 24
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5470,12 +5470,12 @@
    "objectivesAnchored": 19,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 19
+    "missing_content": 18
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5502,12 +5502,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5750,12 +5750,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5782,12 +5782,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5846,12 +5846,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5878,12 +5878,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5910,12 +5910,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5942,12 +5942,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -5974,12 +5974,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -6382,12 +6382,12 @@
    "objectivesAnchored": 29,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 29
+    "missing_content": 28
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -6414,12 +6414,12 @@
    "objectivesAnchored": 29,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 29
+    "missing_content": 28
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -6819,12 +6819,12 @@
    "objectivesAnchored": 63,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 63
+    "missing_content": 62
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -6851,12 +6851,12 @@
    "objectivesAnchored": 4,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 4
+    "missing_content": 3
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -6883,12 +6883,12 @@
    "objectivesAnchored": 4,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 4
+    "missing_content": 3
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7209,12 +7209,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7273,12 +7273,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7305,12 +7305,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7337,12 +7337,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7369,12 +7369,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7401,12 +7401,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7433,12 +7433,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7465,12 +7465,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7497,12 +7497,12 @@
    "objectivesAnchored": 15,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 15
+    "missing_content": 14
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7745,12 +7745,12 @@
    "objectivesAnchored": 87,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 87
+    "missing_content": 86
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7777,12 +7777,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 14
+    "missing_content": 13
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -7809,12 +7809,12 @@
    "objectivesAnchored": 14,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 14
+    "missing_content": 13
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8025,12 +8025,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8057,12 +8057,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8089,12 +8089,12 @@
    "objectivesAnchored": 21,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 21
+    "missing_content": 20
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8121,12 +8121,12 @@
    "objectivesAnchored": 19,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 19
+    "missing_content": 18
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8153,12 +8153,12 @@
    "objectivesAnchored": 19,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 19
+    "missing_content": 18
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8185,12 +8185,12 @@
    "objectivesAnchored": 19,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 19
+    "missing_content": 18
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8249,12 +8249,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8281,12 +8281,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8313,12 +8313,12 @@
    "objectivesAnchored": 8,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 8
+    "missing_content": 7
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8345,12 +8345,12 @@
    "objectivesAnchored": 18,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 18
+    "missing_content": 17
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8377,12 +8377,12 @@
    "objectivesAnchored": 8,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 8
+    "missing_content": 7
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8625,12 +8625,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8657,12 +8657,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8689,12 +8689,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8721,12 +8721,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8753,12 +8753,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8785,12 +8785,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -8817,12 +8817,12 @@
    "objectivesAnchored": 16,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 16
+    "missing_content": 15
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -9065,12 +9065,12 @@
    "objectivesAnchored": 40,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 40
+    "missing_content": 39
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -9097,12 +9097,12 @@
    "objectivesAnchored": 37,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 37
+    "missing_content": 36
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -9129,12 +9129,12 @@
    "objectivesAnchored": 39,
    "statusCounts": {
     "qualified_scored_teaching": 0,
-    "scored_teaching_unqualified": 0,
+    "scored_teaching_unqualified": 1,
     "observed_or_rubric": 0,
     "review_pending": 0,
     "policy_held": 0,
     "unscored_practice": 0,
-    "missing_content": 39
+    "missing_content": 38
    },
    "accessGaps": 0,
    "withDelayedForm": 0,
@@ -9323,10 +9323,91 @@
    }
   },
   "after": {
-   "reviewedPlannerComplete": 683,
-   "structuralComplete": 698
+   "reviewedPlannerComplete": 754,
+   "structuralComplete": 769
   },
   "newlyComplete": [
+   {
+    "id": "u.art.aivo.color.4.match-target-color",
+    "subject": "art",
+    "grade": "4",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.art-history-culture.5.trace-exchange-styles",
+    "subject": "art",
+    "grade": "5",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.critique.6.restate-received-critique",
+    "subject": "art",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.portfolio.7.caption-each-piece",
+    "subject": "art",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.8.push-material-limits",
+    "subject": "art",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.media-making.9.observe-in-two-media",
+    "subject": "art",
+    "grade": "9",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.critique.10.revise-after-critique",
+    "subject": "art",
+    "grade": "10",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.creative-process.11.sustain-inquiry-body",
+    "subject": "art",
+    "grade": "11",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.art.aivo.composition.12.annotate-rejected-layouts",
+    "subject": "art",
+    "grade": "12",
+    "from": "mapping_only",
+    "packs": [
+     "creative-arts-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
    {
     "id": "u.coding.csta.1a-ap-11",
     "subject": "coding",
@@ -9370,6 +9451,141 @@
     "from": "mapping_only",
     "packs": [
      "coding-2-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.flexible-thinking.1.try-second-way",
+    "subject": "executive-function",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.executive-function.aivo.task-initiation.2.first-small-step",
+    "subject": "executive-function",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "executive-function-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.3.compare-two-biomes",
+    "subject": "geography",
+    "grade": "3",
+    "from": "mapping_only",
+    "packs": [
+     "geography-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.environment-society.4.link-trees-erosion",
+    "subject": "geography",
+    "grade": "4",
+    "from": "mapping_only",
+    "packs": [
+     "geography-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.world-in-spatial-terms.7.match-map-purpose",
+    "subject": "geography",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "geography-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.geography.aivo.physical-systems.8.model-monsoon-cycle",
+    "subject": "geography",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "geography-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.self-advocacy.1.report-a-problem",
+    "subject": "life",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.money.2.count-mixed-coins",
+    "subject": "life",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.digital-life.6.email-a-teacher",
+    "subject": "life",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.vocational-skills.7.research-two-jobs",
+    "subject": "life",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.8.cook-two-dish-meal",
+    "subject": "life",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.self-advocacy.9.explain-iep-504",
+    "subject": "life",
+    "grade": "9",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.daily-living.10.meals-within-budget",
+    "subject": "life",
+    "grade": "10",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.transition.11.link-work-to-goals",
+    "subject": "life",
+    "grade": "11",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.life.aivo.community-access.12.use-membership-independently",
+    "subject": "life",
+    "grade": "12",
+    "from": "mapping_only",
+    "packs": [
+     "life-skills-9-12-depth-fall-2026@1.0.0"
     ]
    },
    {
@@ -9472,6 +9688,87 @@
     ]
    },
    {
+    "id": "u.music.aivo.pitch-melody.6.hear-basic-intervals",
+    "subject": "music",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "music-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.music.aivo.harmony.7.add-harmony-line",
+    "subject": "music",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "music-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.mental-emotional-health.1.chart-feelings-movement",
+    "subject": "physical-education",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.fitness.2.sort-fitness-helpers",
+    "subject": "physical-education",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.nutrition.4.plan-recovery-snack",
+    "subject": "physical-education",
+    "grade": "4",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.safety.5.report-head-bumps",
+    "subject": "physical-education",
+    "grade": "5",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.6.sustain-cooperative-rally",
+    "subject": "physical-education",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.motor-skills.7.skills-under-pressure",
+    "subject": "physical-education",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.physical-education.aivo.safety.8.walk-through-aed",
+    "subject": "physical-education",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "pe-health-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.reading.ccss.rf-1-2b",
     "subject": "reading",
     "grade": "1",
@@ -9535,6 +9832,132 @@
     ]
    },
    {
+    "id": "u.reading.ccss.l-7-5a",
+    "subject": "reading",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "ela-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.reading.ccss.l-8-5a",
+    "subject": "reading",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "ela-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.6.sort-evidence-from-opinion",
+    "subject": "science",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "science-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.7.find-patterns-and-error",
+    "subject": "science",
+    "grade": "7",
+    "from": "partial_loop",
+    "packs": [
+     "science-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.science.aivo.science-practices.8.compare-competing-models",
+    "subject": "science",
+    "grade": "8",
+    "from": "partial_loop",
+    "packs": [
+     "science-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.3.split-assignment-dates",
+    "subject": "social",
+    "grade": "3",
+    "from": "mapping_only",
+    "packs": [
+     "sel-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.5.measurable-goal-track",
+    "subject": "social",
+    "grade": "5",
+    "from": "mapping_only",
+    "packs": [
+     "sel-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.6.check-before-sharing",
+    "subject": "social",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "sel-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.7.spot-skew-and-delay",
+    "subject": "social",
+    "grade": "7",
+    "from": "partial_loop",
+    "packs": [
+     "sel-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.responsible-decision-making.8.digital-footprint-audit",
+    "subject": "social",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "sel-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.self-management.9.semester-milestones",
+    "subject": "social",
+    "grade": "9",
+    "from": "mapping_only",
+    "packs": [
+     "sel-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.10.situation-behavior-impact",
+    "subject": "social",
+    "grade": "10",
+    "from": "mapping_only",
+    "packs": [
+     "sel-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.11.repair-after-error",
+    "subject": "social",
+    "grade": "11",
+    "from": "mapping_only",
+    "packs": [
+     "sel-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social.aivo.relationship-skills.12.mentor-younger-student",
+    "subject": "social",
+    "grade": "12",
+    "from": "mapping_only",
+    "packs": [
+     "sel-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
     "id": "u.social-studies.c3.d2-civ-1-k-2",
     "subject": "social-studies",
     "grade": "K",
@@ -9577,6 +10000,195 @@
     "from": "mapping_only",
     "packs": [
      "social-studies-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.c3.d4-4-6-8",
+    "subject": "social-studies",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.personal-finance.7.read-pay-stub",
+    "subject": "social-studies",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.social-studies.aivo.personal-finance.8.scam-red-flags",
+    "subject": "social-studies",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "social-studies-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.articulation-phonology.1.produce-s-z-l",
+    "subject": "speech",
+    "grade": "1",
+    "from": "mapping_only",
+    "packs": [
+     "speech-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.2.hum-into-words",
+    "subject": "speech",
+    "grade": "2",
+    "from": "mapping_only",
+    "packs": [
+     "speech-1-2-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-3-1d",
+    "subject": "speech",
+    "grade": "3",
+    "from": "mapping_only",
+    "packs": [
+     "speech-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-4-3",
+    "subject": "speech",
+    "grade": "4",
+    "from": "mapping_only",
+    "packs": [
+     "speech-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.ccss.sl-5-6",
+    "subject": "speech",
+    "grade": "5",
+    "from": "mapping_only",
+    "packs": [
+     "speech-3-5-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.6.resist-time-pressure",
+    "subject": "speech",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "speech-6-8-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.8.chart-own-sample",
+    "subject": "speech",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "speech-6-8-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.aac.9.organize-own-pages",
+    "subject": "speech",
+    "grade": "9",
+    "from": "mapping_only",
+    "packs": [
+     "speech-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.10.compare-voice-states",
+    "subject": "speech",
+    "grade": "10",
+    "from": "mapping_only",
+    "packs": [
+     "speech-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.fluency.11.self-practice-routine",
+    "subject": "speech",
+    "grade": "11",
+    "from": "mapping_only",
+    "packs": [
+     "speech-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.speech.aivo.voice.12.independent-voice-routine",
+    "subject": "speech",
+    "grade": "12",
+    "from": "mapping_only",
+    "packs": [
+     "speech-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-speaking.6.narrate-picture-sequence",
+    "subject": "world-languages",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-6-8-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-writing.7.photo-essay-captions",
+    "subject": "world-languages",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-6-8-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.interpersonal-communication.8.exchange-opinions-reasons",
+    "subject": "world-languages",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-6-8-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.connections-comparisons-communities.9.compare-time-expression",
+    "subject": "world-languages",
+    "grade": "9",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-speaking.10.extended-anecdote",
+    "subject": "world-languages",
+    "grade": "10",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.scripts-writing-systems.11.transcribe-spoken-passages",
+    "subject": "world-languages",
+    "grade": "11",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-9-12-depth-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.world-languages.aivo.presentational-writing.12.persuasive-essay-rebuttal",
+    "subject": "world-languages",
+    "grade": "12",
+    "from": "mapping_only",
+    "packs": [
+     "world-languages-9-12-depth-fall-2026@1.0.0"
     ]
    },
    {
@@ -9632,6 +10244,33 @@
     "packs": [
      "writing-2-fall-2026@1.0.0"
     ]
+   },
+   {
+    "id": "u.writing.ccss.w-6-3e",
+    "subject": "writing",
+    "grade": "6",
+    "from": "mapping_only",
+    "packs": [
+     "writing-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.w-7-4",
+    "subject": "writing",
+    "grade": "7",
+    "from": "mapping_only",
+    "packs": [
+     "writing-6-8-loops-fall-2026@1.0.0"
+    ]
+   },
+   {
+    "id": "u.writing.ccss.l-8-2b",
+    "subject": "writing",
+    "grade": "8",
+    "from": "mapping_only",
+    "packs": [
+     "writing-6-8-loops-fall-2026@1.0.0"
+    ]
    }
   ],
   "regressed": [],
@@ -9643,11 +10282,179 @@
   },
   "changedCells": [
    {
+    "subject": "art",
+    "grade": "4",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "5",
+    "objectives": 17,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "6",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "7",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "8",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "9",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "10",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "11",
+    "objectives": 17,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "art",
+    "grade": "12",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
     "subject": "coding",
     "grade": "K",
     "objectives": 18,
     "before": 13,
     "after": 18
+   },
+   {
+    "subject": "executive-function",
+    "grade": "1",
+    "objectives": 14,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "executive-function",
+    "grade": "2",
+    "objectives": 14,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "geography",
+    "grade": "3",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "geography",
+    "grade": "4",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "geography",
+    "grade": "7",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "geography",
+    "grade": "8",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "1",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "2",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "6",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "7",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "8",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "9",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "10",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "11",
+    "objectives": 25,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "life",
+    "grade": "12",
+    "objectives": 25,
+    "before": 0,
+    "after": 1
    },
    {
     "subject": "math",
@@ -9664,6 +10471,69 @@
     "after": 5
    },
    {
+    "subject": "music",
+    "grade": "6",
+    "objectives": 19,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "music",
+    "grade": "7",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "physical-education",
+    "grade": "1",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "physical-education",
+    "grade": "2",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "physical-education",
+    "grade": "4",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "physical-education",
+    "grade": "5",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "physical-education",
+    "grade": "6",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "physical-education",
+    "grade": "7",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "physical-education",
+    "grade": "8",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
     "subject": "reading",
     "grade": "1",
     "objectives": 48,
@@ -9678,11 +10548,256 @@
     "after": 7
    },
    {
+    "subject": "reading",
+    "grade": "7",
+    "objectives": 29,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "reading",
+    "grade": "8",
+    "objectives": 29,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "science",
+    "grade": "6",
+    "objectives": 63,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "science",
+    "grade": "7",
+    "objectives": 4,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "science",
+    "grade": "8",
+    "objectives": 4,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "3",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "5",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "6",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "7",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "8",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "9",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "10",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "11",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social",
+    "grade": "12",
+    "objectives": 15,
+    "before": 0,
+    "after": 1
+   },
+   {
     "subject": "social-studies",
     "grade": "K",
     "objectives": 80,
     "before": 75,
     "after": 80
+   },
+   {
+    "subject": "social-studies",
+    "grade": "6",
+    "objectives": 87,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social-studies",
+    "grade": "7",
+    "objectives": 14,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "social-studies",
+    "grade": "8",
+    "objectives": 14,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "1",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "2",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "3",
+    "objectives": 21,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "4",
+    "objectives": 19,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "5",
+    "objectives": 19,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "6",
+    "objectives": 19,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "8",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "9",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "10",
+    "objectives": 8,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "11",
+    "objectives": 18,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "speech",
+    "grade": "12",
+    "objectives": 8,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "world-languages",
+    "grade": "6",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "world-languages",
+    "grade": "7",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "world-languages",
+    "grade": "8",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "world-languages",
+    "grade": "9",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "world-languages",
+    "grade": "10",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "world-languages",
+    "grade": "11",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "world-languages",
+    "grade": "12",
+    "objectives": 16,
+    "before": 0,
+    "after": 1
    },
    {
     "subject": "writing",
@@ -9697,6 +10812,27 @@
     "objectives": 25,
     "before": 0,
     "after": 2
+   },
+   {
+    "subject": "writing",
+    "grade": "6",
+    "objectives": 40,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "writing",
+    "grade": "7",
+    "objectives": 37,
+    "before": 0,
+    "after": 1
+   },
+   {
+    "subject": "writing",
+    "grade": "8",
+    "objectives": 39,
+    "before": 0,
+    "after": 1
    }
   ]
  },
@@ -9705,8 +10841,8 @@
    "subject": "art",
    "file": "work-order/art.json",
    "rows": 235,
-   "remaining": 209,
-   "sha256": "4b79e0e4ac2684d48e6e94904b49bb4450d7906bead12583c8c357ac057087de"
+   "remaining": 200,
+   "sha256": "c1712b307f9e7e80c426cb9b9a663857357f66aeb076c261585a43525aba6e17"
   },
   {
    "subject": "coding",
@@ -9726,22 +10862,22 @@
    "subject": "executive-function",
    "file": "work-order/executive-function.json",
    "rows": 196,
-   "remaining": 157,
-   "sha256": "908f6b230abae2d7e176d0e0185cc7f35fce47cc15e5e006d4638aaa37667d11"
+   "remaining": 155,
+   "sha256": "cb1affa816a42186172cec469bbd1c8db46ed62a8be78a7409d17be20de312e4"
   },
   {
    "subject": "geography",
    "file": "work-order/geography.json",
    "rows": 252,
-   "remaining": 211,
-   "sha256": "0c80e2433b5183c6871567ff8a479e4ae81b9de0c23fed4f56e69a996193b715"
+   "remaining": 207,
+   "sha256": "0309781ee85515fbe1fd1d8f4092b6a6ed6636caf9134f01482a01430d88cead"
   },
   {
    "subject": "life",
    "file": "work-order/life.json",
    "rows": 292,
-   "remaining": 257,
-   "sha256": "dac7e270dfcf2b6146ee4345e759f2980173dc0b28bf884c943e757fa8a78655"
+   "remaining": 248,
+   "sha256": "a12296069b244d1265c355b202a29da12b545220ebf8520863e63a3eedfeba2f"
   },
   {
    "subject": "math",
@@ -9754,64 +10890,64 @@
    "subject": "music",
    "file": "work-order/music.json",
    "rows": 234,
-   "remaining": 199,
-   "sha256": "80c26b08094a45507a147e75cbf1827a918471cf7822e54aa88402215a1490aa"
+   "remaining": 197,
+   "sha256": "38cbfecd09167a1bf1aa997cb324e2ac83399f08a4042aa71e05f46fa5bd7a66"
   },
   {
    "subject": "physical-education",
    "file": "work-order/physical-education.json",
    "rows": 208,
-   "remaining": 178,
-   "sha256": "f53ace58bdafae3f9ed037a926f20b55ba8c1ed56826fbcbd3144681dcfd3fcf"
+   "remaining": 171,
+   "sha256": "fbc864490f275a885186d95e4eabffc93a9afb659195c61093cff5ecd680655e"
   },
   {
    "subject": "reading",
    "file": "work-order/reading.json",
    "rows": 397,
-   "remaining": 314,
-   "sha256": "5f200c2cf0e97837cd3c37f0eb9e66e53bc580b077f463aa5a3bb654551ad6d5"
+   "remaining": 312,
+   "sha256": "75b863c4437bbb1c25258fec3caafb5d95460395d82004fbb32fefb8addd4059"
   },
   {
    "subject": "science",
    "file": "work-order/science.json",
    "rows": 257,
-   "remaining": 218,
-   "sha256": "e26369f1f85d14e19dba2d6525ccc2a5eb7065bf5e2ec4374dd17407a9d58202"
+   "remaining": 215,
+   "sha256": "d1a936a9fb7fe866e0c3cc9f32f2c3d397755fb40cb8c7ff1bd965255c4be728"
   },
   {
    "subject": "social",
    "file": "work-order/social.json",
    "rows": 210,
-   "remaining": 181,
-   "sha256": "0895fc3da50a51f1e1ce1628fd77dc05be0fd419f0cc16518f0ad769762e4a9f"
+   "remaining": 172,
+   "sha256": "4f2d92a4520fbc4624ea0b2c6dc1b2ef3913c0d3a6b2e1b35049bf2cf428b3d6"
   },
   {
    "subject": "social-studies",
    "file": "work-order/social-studies.json",
    "rows": 483,
-   "remaining": 388,
-   "sha256": "6a3509a5d395886341ac0002dbe46bf08eb3909b4da93dfb68e0fd95fc54eb83"
+   "remaining": 385,
+   "sha256": "42d4b0247e3864e0ae4bad96c34afe1bcc7d3b72002263acbbc008ff19b81747"
   },
   {
    "subject": "speech",
    "file": "work-order/speech.json",
    "rows": 250,
-   "remaining": 209,
-   "sha256": "f1594b2769f928cd1f04639871e36f1e681f2f9af31becab8042fc9894f2906e"
+   "remaining": 198,
+   "sha256": "38c709adc25088df1af4e8beb089e0630c78e3dd11f3c15f7384c6d05162c7ad"
   },
   {
    "subject": "world-languages",
    "file": "work-order/world-languages.json",
    "rows": 209,
-   "remaining": 189,
-   "sha256": "780c94b95e0b7e818719360cef25434400a0df213cd254157396fdc4f311d986"
+   "remaining": 182,
+   "sha256": "0eee64534f28d72e5ae5d1db4f7133fb215a528b76ecf6f4ac1f66b2d49a9f87"
   },
   {
    "subject": "writing",
    "file": "work-order/writing.json",
    "rows": 408,
-   "remaining": 363,
-   "sha256": "48aae5b84885f1effe96caaa2a9d1698287105a0f1f8ab48a35c5e877449b68d"
+   "remaining": 360,
+   "sha256": "210bcf266711d67d62ed70501a65445045d71da40048db082b4ec9cd2b7ad7a0"
   }
  ]
 }

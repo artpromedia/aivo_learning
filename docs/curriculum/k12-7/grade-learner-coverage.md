@@ -22,9 +22,9 @@ Compared identity (ID, anchor grade, subject) against 4428 backlog entries. The 
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| web | 0 | 224 | 70 | 0 | 154 |
-| ios | 0 | 224 | 70 | 0 | 154 |
-| android | 0 | 224 | 70 | 0 | 154 |
+| web | 0 | 224 | 0 | 0 | 224 |
+| ios | 0 | 224 | 0 | 0 | 224 |
+| android | 0 | 224 | 0 | 0 | 224 |
 
 ### By grade
 
@@ -32,39 +32,39 @@ Compared identity (ID, anchor grade, subject) against 4428 backlog entries. The 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Pre-K | 0 | 48 | 0 | 0 | 48 |
 | K | 0 | 48 | 0 | 0 | 48 |
-| 1 | 0 | 48 | 12 | 0 | 36 |
-| 2 | 0 | 48 | 12 | 0 | 36 |
-| 3 | 0 | 48 | 6 | 0 | 42 |
-| 4 | 0 | 48 | 12 | 0 | 36 |
-| 5 | 0 | 48 | 12 | 0 | 36 |
-| 6 | 0 | 48 | 30 | 0 | 18 |
-| 7 | 0 | 48 | 33 | 0 | 15 |
-| 8 | 0 | 48 | 33 | 0 | 15 |
-| 9 | 0 | 48 | 15 | 0 | 33 |
-| 10 | 0 | 48 | 15 | 0 | 33 |
-| 11 | 0 | 48 | 15 | 0 | 33 |
-| 12 | 0 | 48 | 15 | 0 | 33 |
+| 1 | 0 | 48 | 0 | 0 | 48 |
+| 2 | 0 | 48 | 0 | 0 | 48 |
+| 3 | 0 | 48 | 0 | 0 | 48 |
+| 4 | 0 | 48 | 0 | 0 | 48 |
+| 5 | 0 | 48 | 0 | 0 | 48 |
+| 6 | 0 | 48 | 0 | 0 | 48 |
+| 7 | 0 | 48 | 0 | 0 | 48 |
+| 8 | 0 | 48 | 0 | 0 | 48 |
+| 9 | 0 | 48 | 0 | 0 | 48 |
+| 10 | 0 | 48 | 0 | 0 | 48 |
+| 11 | 0 | 48 | 0 | 0 | 48 |
+| 12 | 0 | 48 | 0 | 0 | 48 |
 
 ### By subject
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| art | 0 | 42 | 27 | 0 | 15 |
+| art | 0 | 42 | 0 | 0 | 42 |
 | coding | 0 | 42 | 0 | 0 | 42 |
 | engineering | 0 | 42 | 0 | 0 | 42 |
-| executive-function | 0 | 42 | 6 | 0 | 36 |
-| geography | 0 | 42 | 9 | 0 | 33 |
-| life | 0 | 42 | 27 | 0 | 15 |
+| executive-function | 0 | 42 | 0 | 0 | 42 |
+| geography | 0 | 42 | 0 | 0 | 42 |
+| life | 0 | 42 | 0 | 0 | 42 |
 | math | 0 | 42 | 0 | 0 | 42 |
-| music | 0 | 42 | 6 | 0 | 36 |
-| physical-education | 0 | 42 | 21 | 0 | 21 |
-| reading | 0 | 42 | 6 | 0 | 36 |
-| science | 0 | 42 | 9 | 0 | 33 |
-| social | 0 | 42 | 27 | 0 | 15 |
-| social-studies | 0 | 42 | 9 | 0 | 33 |
-| speech | 0 | 42 | 33 | 0 | 9 |
-| world-languages | 0 | 42 | 21 | 0 | 21 |
-| writing | 0 | 42 | 9 | 0 | 33 |
+| music | 0 | 42 | 0 | 0 | 42 |
+| physical-education | 0 | 42 | 0 | 0 | 42 |
+| reading | 0 | 42 | 0 | 0 | 42 |
+| science | 0 | 42 | 0 | 0 | 42 |
+| social | 0 | 42 | 0 | 0 | 42 |
+| social-studies | 0 | 42 | 0 | 0 | 42 |
+| speech | 0 | 42 | 0 | 0 | 42 |
+| world-languages | 0 | 42 | 0 | 0 | 42 |
+| writing | 0 | 42 | 0 | 0 | 42 |
 
 ## Academic-content completeness (distinct objectives)
 
@@ -75,18 +75,18 @@ Objectives can belong to multiple course pathways; do not sum course counts into
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 287 | 254 | 1 | 32 |
-| 10 | 0 | 158 | 154 | 0 | 4 |
-| 11 | 0 | 275 | 265 | 1 | 9 |
-| 12 | 0 | 172 | 167 | 1 | 4 |
-| 2 | 0 | 283 | 256 | 0 | 27 |
-| 3 | 0 | 424 | 386 | 2 | 36 |
-| 4 | 0 | 317 | 297 | 0 | 20 |
-| 5 | 0 | 315 | 298 | 0 | 17 |
-| 6 | 0 | 458 | 446 | 1 | 11 |
-| 7 | 0 | 291 | 285 | 0 | 6 |
-| 8 | 0 | 281 | 276 | 0 | 5 |
-| 9 | 0 | 605 | 575 | 0 | 30 |
+| 1 | 0 | 287 | 250 | 1 | 36 |
+| 10 | 0 | 158 | 149 | 0 | 9 |
+| 11 | 0 | 275 | 260 | 1 | 14 |
+| 12 | 0 | 172 | 162 | 1 | 9 |
+| 2 | 0 | 283 | 252 | 0 | 31 |
+| 3 | 0 | 424 | 384 | 2 | 38 |
+| 4 | 0 | 317 | 293 | 0 | 24 |
+| 5 | 0 | 315 | 294 | 0 | 21 |
+| 6 | 0 | 458 | 436 | 1 | 21 |
+| 7 | 0 | 291 | 274 | 0 | 17 |
+| 8 | 0 | 281 | 265 | 0 | 16 |
+| 9 | 0 | 605 | 570 | 0 | 35 |
 | K | 0 | 356 | 0 | 0 | 356 |
 | Pre-K | 0 | 206 | 0 | 0 | 206 |
 
@@ -94,29 +94,29 @@ Objectives can belong to multiple course pathways; do not sum course counts into
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| art | 0 | 235 | 203 | 0 | 32 |
+| art | 0 | 235 | 194 | 0 | 41 |
 | coding | 0 | 132 | 93 | 1 | 38 |
 | engineering | 0 | 116 | 93 | 0 | 23 |
-| executive-function | 0 | 196 | 157 | 0 | 39 |
-| geography | 0 | 252 | 204 | 0 | 48 |
-| life | 0 | 292 | 257 | 0 | 35 |
+| executive-function | 0 | 196 | 155 | 0 | 41 |
+| geography | 0 | 252 | 201 | 0 | 51 |
+| life | 0 | 292 | 248 | 0 | 44 |
 | math | 0 | 549 | 443 | 4 | 102 |
-| music | 0 | 234 | 192 | 0 | 42 |
-| physical-education | 0 | 208 | 177 | 0 | 31 |
-| reading | 0 | 397 | 312 | 1 | 84 |
-| science | 0 | 257 | 211 | 0 | 46 |
-| social-studies | 0 | 483 | 386 | 0 | 97 |
-| social | 0 | 210 | 175 | 0 | 35 |
-| speech | 0 | 250 | 208 | 0 | 42 |
-| world-languages | 0 | 209 | 185 | 0 | 24 |
-| writing | 0 | 408 | 363 | 0 | 45 |
+| music | 0 | 234 | 190 | 0 | 44 |
+| physical-education | 0 | 208 | 170 | 0 | 38 |
+| reading | 0 | 397 | 310 | 1 | 86 |
+| science | 0 | 257 | 208 | 0 | 49 |
+| social-studies | 0 | 483 | 383 | 0 | 100 |
+| social | 0 | 210 | 166 | 0 | 44 |
+| speech | 0 | 250 | 197 | 0 | 53 |
+| world-languages | 0 | 209 | 178 | 0 | 31 |
+| writing | 0 | 408 | 360 | 0 | 48 |
 
 ### By course
 
 | Group | Passed | Total | Unavailable | Held | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Not course-specific | 0 | 3510 | 2872 | 3 | 635 |
-| Course assignment unresolved | 0 | 894 | 765 | 1 | 128 |
+| Not course-specific | 0 | 3510 | 2803 | 3 | 704 |
+| Course assignment unresolved | 0 | 894 | 764 | 1 | 129 |
 | AP Statistics | 0 | 12 | 11 | 1 | 0 |
 | Calculus | 0 | 12 | 11 | 1 | 0 |
 

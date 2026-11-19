@@ -2990,10 +2990,10 @@
             "social-3-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.3.split-assignment-dates"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -3044,10 +3044,10 @@
             "social-3-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.3.split-assignment-dates"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -3110,10 +3110,10 @@
             "social-3-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.3.split-assignment-dates"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -3163,10 +3163,10 @@
             "social-3-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.3.split-assignment-dates"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -3217,10 +3217,10 @@
             "social-3-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.3.split-assignment-dates"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         }
       ],
@@ -3248,12 +3248,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -3283,12 +3283,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -3337,19 +3339,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.self-management.3.split-assignment-dates; CASEL Self-Management). Emphasizes self-management pacing, emotional calm under multi-day workload, and identifying a support person—accepting multiple feasible schedules.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 15,
-          "remainingBacklog": 15,
+          "mappingOnly": 14,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.sel.3.split-assignment-dates) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.sel.3.split-assignment-dates) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 3"
+          "Author and qualify remaining 14 open objective(s) in social Grade 3"
         ]
       },
       "teacherReviewPacket": {
@@ -4400,10 +4402,10 @@
             "social-5-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.5.measurable-goal-track"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -4454,10 +4456,10 @@
             "social-5-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.5.measurable-goal-track"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -4520,10 +4522,10 @@
             "social-5-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.5.measurable-goal-track"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -4573,10 +4575,10 @@
             "social-5-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.5.measurable-goal-track"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         },
         {
@@ -4627,10 +4629,10 @@
             "social-5-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.5.measurable-goal-track"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-3-5-depth-fall-2026"
           }
         }
       ],
@@ -4658,12 +4660,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -4693,12 +4695,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -4747,19 +4751,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.self-management.5.measurable-goal-track; CASEL Self-Management). Uses private_reflection_or_practice so any learner's personal two-week goal tracker stays private and excluded from generic analytics.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 15,
-          "remainingBacklog": 15,
+          "mappingOnly": 14,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.sel.5.measurable-goal-track) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.sel.5.measurable-goal-track) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 5"
+          "Author and qualify remaining 14 open objective(s) in social Grade 5"
         ]
       },
       "teacherReviewPacket": {
@@ -5105,10 +5109,10 @@
             "social-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.6.check-before-sharing"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -5159,10 +5163,10 @@
             "social-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.6.check-before-sharing"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -5225,10 +5229,10 @@
             "social-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.6.check-before-sharing"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -5278,10 +5282,10 @@
             "social-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.6.check-before-sharing"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -5332,10 +5336,10 @@
             "social-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.6.check-before-sharing"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5363,12 +5367,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5398,12 +5402,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -5452,19 +5458,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.responsible-decision-making.6.check-before-sharing; CASEL Responsible Decision-Making). Uses fictional posts and a two-question source verification routine.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 10,
-          "remainingBacklog": 15,
+          "mappingOnly": 9,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.sel.6.check-before-sharing) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 10 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.sel.6.check-before-sharing) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 9 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 6"
+          "Author and qualify remaining 14 open objective(s) in social Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5811,10 +5817,10 @@
             "social-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.7.spot-skew-and-delay"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -5865,10 +5871,10 @@
             "social-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.7.spot-skew-and-delay"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -5932,10 +5938,10 @@
             "social-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.7.spot-skew-and-delay"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -5985,10 +5991,10 @@
             "social-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.7.spot-skew-and-delay"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -6039,10 +6045,10 @@
             "social-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.7.spot-skew-and-delay"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6070,12 +6076,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6105,12 +6111,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6159,19 +6167,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.responsible-decision-making.7.spot-skew-and-delay; CASEL Responsible Decision-Making). Uses private_reflection_or_practice so personal reflection on pressure triggers stays private and excluded from generic analytics; honors scripted, brief, or indirect culturally respectful delay phrases equally.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
           "mappingOnly": 14,
-          "remainingBacklog": 15,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.sel.7.spot-skew-and-delay) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.sel.7.spot-skew-and-delay) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 7"
+          "Author and qualify remaining 14 open objective(s) in social Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6517,10 +6525,10 @@
             "social-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.8.digital-footprint-audit"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -6571,10 +6579,10 @@
             "social-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.8.digital-footprint-audit"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -6637,10 +6645,10 @@
             "social-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.8.digital-footprint-audit"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -6690,10 +6698,10 @@
             "social-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.8.digital-footprint-audit"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         },
         {
@@ -6744,10 +6752,10 @@
             "social-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.sel.8.digital-footprint-audit"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6775,12 +6783,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6810,12 +6818,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6864,19 +6874,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.responsible-decision-making.8.digital-footprint-audit; CASEL Responsible Decision-Making). Uses private_reflection_or_practice over fictional consent-respecting digital profiles; NEVER asks learners to expose real personal accounts, usernames, or private posts.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 13,
-          "remainingBacklog": 15,
+          "mappingOnly": 12,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.sel.8.digital-footprint-audit) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.sel.8.digital-footprint-audit) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 12 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 8"
+          "Author and qualify remaining 14 open objective(s) in social Grade 8"
         ]
       },
       "teacherReviewPacket": {
@@ -7222,10 +7232,10 @@
             "social-9-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.9.semester-milestones"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -7276,10 +7286,10 @@
             "social-9-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.9.semester-milestones"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -7342,10 +7352,10 @@
             "social-9-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.9.semester-milestones"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -7395,10 +7405,10 @@
             "social-9-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.9.semester-milestones"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -7449,10 +7459,10 @@
             "social-9-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.9.semester-milestones"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         }
       ],
@@ -7480,12 +7490,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -7515,12 +7525,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -7570,19 +7582,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.self-management.9.semester-milestones; CASEL Self-Management). Uses private_reflection_or_practice so personal semester aims and self-review notes stay strictly private and excluded from generic analytics.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 15,
-          "remainingBacklog": 15,
+          "mappingOnly": 14,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.social.9.semester-milestones) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.social.9.semester-milestones) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 9"
+          "Author and qualify remaining 14 open objective(s) in social Grade 9"
         ]
       },
       "teacherReviewPacket": {
@@ -7928,10 +7940,10 @@
             "social-10-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.10.situation-behavior-impact"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -7982,10 +7994,10 @@
             "social-10-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.10.situation-behavior-impact"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -8048,10 +8060,10 @@
             "social-10-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.10.situation-behavior-impact"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -8101,10 +8113,10 @@
             "social-10-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.10.situation-behavior-impact"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -8155,10 +8167,10 @@
             "social-10-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.10.situation-behavior-impact"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8186,12 +8198,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8221,12 +8233,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -8277,19 +8291,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.relationship-skills.10.situation-behavior-impact; CASEL Relationship Skills). Teaches Situation-Behavior-Impact (SBI) feedback while explicitly honoring culturally diverse directness norms, written/scripted delivery, and non-pathologizing neurodivergent communication.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 15,
-          "remainingBacklog": 15,
+          "mappingOnly": 14,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.social.10.situation-behavior-impact) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.social.10.situation-behavior-impact) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 10"
+          "Author and qualify remaining 14 open objective(s) in social Grade 10"
         ]
       },
       "teacherReviewPacket": {
@@ -8636,10 +8650,10 @@
             "social-11-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.11.repair-after-error"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -8690,10 +8704,10 @@
             "social-11-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.11.repair-after-error"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -8756,10 +8770,10 @@
             "social-11-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.11.repair-after-error"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -8809,10 +8823,10 @@
             "social-11-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.11.repair-after-error"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -8863,10 +8877,10 @@
             "social-11-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.11.repair-after-error"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8894,12 +8908,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8929,12 +8943,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -8984,19 +9000,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.relationship-skills.11.repair-after-error; CASEL Relationship Skills). Emphasizes accountable repair across time (Own -> Fix -> Follow Up) without self-shaming or forcing one performative apology style.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 15,
-          "remainingBacklog": 15,
+          "mappingOnly": 14,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.social.11.repair-after-error) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.social.11.repair-after-error) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 11"
+          "Author and qualify remaining 14 open objective(s) in social Grade 11"
         ]
       },
       "teacherReviewPacket": {
@@ -9342,10 +9358,10 @@
             "social-12-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.12.mentor-younger-student"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -9396,10 +9412,10 @@
             "social-12-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.12.mentor-younger-student"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -9462,10 +9478,10 @@
             "social-12-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.12.mentor-younger-student"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -9515,10 +9531,10 @@
             "social-12-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.12.mentor-younger-student"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         },
         {
@@ -9569,10 +9585,10 @@
             "social-12-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.social.12.mentor-younger-student"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "sel-9-12-depth-fall-2026"
           }
         }
       ],
@@ -9600,12 +9616,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "sel-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -9635,12 +9651,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -9691,19 +9709,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed SEL progression (u.social.aivo.relationship-skills.12.mentor-younger-student; CASEL Relationship Skills). Emphasizes ethical peer-mentoring boundaries, permission-based coaching, adult-escalation clarity, and a planned handoff/exit option across a bounded cycle.",
         "counts": {
           "anchoredObjectivesInCell": 15,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 15,
-          "remainingBacklog": 15,
+          "mappingOnly": 14,
+          "remainingBacklog": 14,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.social.12.mentor-younger-student) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 15 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.social.12.mentor-younger-student) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 14 of 15 anchored objectives (0 partial, 14 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 15 open objective(s) in social Grade 12"
+          "Author and qualify remaining 14 open objective(s) in social Grade 12"
         ]
       },
       "teacherReviewPacket": {

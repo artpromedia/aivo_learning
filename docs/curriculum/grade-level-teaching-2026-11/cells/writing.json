@@ -5115,10 +5115,10 @@
             "writing-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.6.w.3e"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -5170,10 +5170,10 @@
             "writing-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.6.w.3e"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -5237,10 +5237,10 @@
             "writing-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.6.w.3e"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -5291,10 +5291,10 @@
             "writing-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.6.w.3e"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -5346,10 +5346,10 @@
             "writing-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.6.w.3e"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5377,12 +5377,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "writing-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5412,12 +5412,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -5465,19 +5467,19 @@
         "placementNote": "Exact grade anchor for CCSS ELA-Literacy W.6.3e (Provide a conclusion that follows from the narrated experiences or events).",
         "counts": {
           "anchoredObjectivesInCell": 40,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 36,
-          "remainingBacklog": 40,
+          "mappingOnly": 35,
+          "remainingBacklog": 39,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.writing.6.w.3e) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 40 of 40 anchored objectives (0 partial, 36 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.writing.6.w.3e) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 39 of 40 anchored objectives (0 partial, 35 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 40 open objective(s) in writing Grade 6"
+          "Author and qualify remaining 39 open objective(s) in writing Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5822,10 +5824,10 @@
             "writing-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.7.w.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -5877,10 +5879,10 @@
             "writing-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.7.w.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -5943,10 +5945,10 @@
             "writing-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.7.w.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -5996,10 +5998,10 @@
             "writing-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.7.w.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -6050,10 +6052,10 @@
             "writing-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.7.w.4"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6081,12 +6083,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "writing-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6116,12 +6118,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6169,19 +6173,19 @@
         "placementNote": "Exact grade anchor for CCSS ELA-Literacy W.7.4 (Produce clear and coherent writing in which the development, organization, and style are appropriate to task, purpose, and audience), aligned with IES Secondary Writing Practice Guide goal-setting and audience revision routines.",
         "counts": {
           "anchoredObjectivesInCell": 37,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 33,
-          "remainingBacklog": 37,
+          "mappingOnly": 32,
+          "remainingBacklog": 36,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.writing.7.w.4) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 37 of 37 anchored objectives (0 partial, 33 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.writing.7.w.4) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 36 of 37 anchored objectives (0 partial, 32 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 37 open objective(s) in writing Grade 7"
+          "Author and qualify remaining 36 open objective(s) in writing Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6526,10 +6530,10 @@
             "writing-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.8.l.2b"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -6581,10 +6585,10 @@
             "writing-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.8.l.2b"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -6647,10 +6651,10 @@
             "writing-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.8.l.2b"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -6700,10 +6704,10 @@
             "writing-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.8.l.2b"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         },
         {
@@ -6754,10 +6758,10 @@
             "writing-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.writing.8.l.2b"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "writing-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6785,12 +6789,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "writing-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6820,12 +6824,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6873,19 +6879,19 @@
         "placementNote": "Exact grade anchor for CCSS ELA-Literacy L.8.2b (Use an ellipsis to indicate an omission). Written punctuation mechanics AND ethical source fidelity are both integral to the construct.",
         "counts": {
           "anchoredObjectivesInCell": 39,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 36,
-          "remainingBacklog": 39,
+          "mappingOnly": 35,
+          "remainingBacklog": 38,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.writing.8.l.2b) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 39 of 39 anchored objectives (0 partial, 36 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.writing.8.l.2b) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 38 of 39 anchored objectives (0 partial, 35 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 39 open objective(s) in writing Grade 8"
+          "Author and qualify remaining 38 open objective(s) in writing Grade 8"
         ]
       },
       "teacherReviewPacket": {

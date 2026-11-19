@@ -1,0 +1,552 @@
+{
+  "schema": "aivo.assessment-and-discovery-gap-manifest/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "liveDatabaseDisclaimer": "Offline inventory computed directly from committed `packages/item-bank/data/assessment-bank-v2.json`, `docs/assessment/k12-7-measurement-scope.json`, and `docs/assessment/k12-7-placement-inventory.json` (which itself explicitly declares `notAStagingOrProductionInventory: true`). No live staging/production DB claims are made.",
+  "baselineCoreV2": {
+    "bankId": "baseline-core",
+    "version": "v2.0.0",
+    "totalItems": 321,
+    "byItemType": {
+      "multiple_choice": 321
+    },
+    "multipleChoiceFraction": 1,
+    "byCalibrationMethod": {
+      "authored_provisional": 309,
+      "field_calibrated_2pl": 12
+    },
+    "provisionalCount": 309,
+    "fieldCalibratedCount": 12,
+    "outsideAbsB3Count": 74,
+    "outsideAbsB3Fraction": 0.2305,
+    "outsideAbsB3Samples": [
+      {
+        "itemKey": "math-9-factoring-05",
+        "subject": "math",
+        "gradeBand": "9",
+        "b": 3.02
+      },
+      {
+        "itemKey": "math-9-quadratic-solve-06",
+        "subject": "math",
+        "gradeBand": "9",
+        "b": 3.2
+      },
+      {
+        "itemKey": "math-10-pythagorean-03",
+        "subject": "math",
+        "gradeBand": "10",
+        "b": 3.21
+      },
+      {
+        "itemKey": "math-10-right-triangle-trig-06",
+        "subject": "math",
+        "gradeBand": "10",
+        "b": 3.75
+      },
+      {
+        "itemKey": "math-10-sector-area-05",
+        "subject": "math",
+        "gradeBand": "10",
+        "b": 3.57
+      },
+      {
+        "itemKey": "math-10-similar-triangles-04",
+        "subject": "math",
+        "gradeBand": "10",
+        "b": 3.39
+      },
+      {
+        "itemKey": "math-10-triangle-angles-02",
+        "subject": "math",
+        "gradeBand": "10",
+        "b": 3.03
+      },
+      {
+        "itemKey": "math-11-complex-numbers-05",
+        "subject": "math",
+        "gradeBand": "11",
+        "b": 4.12
+      },
+      {
+        "itemKey": "math-11-exponential-model-02",
+        "subject": "math",
+        "gradeBand": "11",
+        "b": 3.58
+      },
+      {
+        "itemKey": "math-11-function-eval-01",
+        "subject": "math",
+        "gradeBand": "11",
+        "b": 3.4
+      },
+      {
+        "itemKey": "math-11-logarithms-04",
+        "subject": "math",
+        "gradeBand": "11",
+        "b": 3.94
+      },
+      {
+        "itemKey": "math-11-rational-exponents-03",
+        "subject": "math",
+        "gradeBand": "11",
+        "b": 3.76
+      },
+      {
+        "itemKey": "math-11-remainder-theorem-06",
+        "subject": "math",
+        "gradeBand": "11",
+        "b": 4.3
+      },
+      {
+        "itemKey": "math-12-geometric-series-05",
+        "subject": "math",
+        "gradeBand": "12",
+        "b": 4.67
+      },
+      {
+        "itemKey": "math-12-inverse-function-02",
+        "subject": "math",
+        "gradeBand": "12",
+        "b": 4.13
+      }
+    ],
+    "bySubject": {
+      "math": 82,
+      "reading": 81,
+      "science": 50,
+      "sel": 22,
+      "social_studies": 41,
+      "writing": 45
+    },
+    "bySubjectGrade": {
+      "math": {
+        "1": 7,
+        "2": 6,
+        "3": 7,
+        "4": 6,
+        "5": 7,
+        "6": 6,
+        "7": 6,
+        "8": 6,
+        "9": 6,
+        "10": 6,
+        "11": 6,
+        "12": 6,
+        "K": 7
+      },
+      "reading": {
+        "1": 6,
+        "2": 7,
+        "3": 6,
+        "4": 6,
+        "5": 6,
+        "6": 7,
+        "7": 6,
+        "8": 6,
+        "9": 6,
+        "10": 6,
+        "11": 6,
+        "12": 6,
+        "K": 7
+      },
+      "science": {
+        "1": 4,
+        "2": 4,
+        "3": 5,
+        "4": 4,
+        "5": 5,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4
+      },
+      "sel": {
+        "1": 3,
+        "2": 4,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 3,
+        "K": 3
+      },
+      "social_studies": {
+        "3": 4,
+        "4": 5,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4
+      },
+      "writing": {
+        "2": 4,
+        "3": 4,
+        "4": 5,
+        "5": 4,
+        "6": 4,
+        "7": 4,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4
+      }
+    },
+    "criticalCoverageGaps": [
+      "100% multiple-choice (321/321); zero constructed-response, audio/fluency, AAC, drawing, or performance items.",
+      "309/321 items (96.3%) are authored_provisional with calibrationSampleSize=0; only 12 are field_calibrated_2pl.",
+      "74/321 items (23.1%) have |irt.b| > 3.0, outside the standard [-3, +3] IRT operational range.",
+      "0 Pre-K items (Pre-K uses prek-observation/1 adult observation bank instead — never numeric placement).",
+      "0 Speech items (speech section in discovery-coverage/1 has zero bank items; relies on SLP/caregiver intake).",
+      "0 Adult items.",
+      "SEL stops at Grade 6 (0 items for Grades 7-12).",
+      "Writing starts at Grade 2 (0 items for Grades K-1).",
+      "Science (50 items, G1-12; 0 in K) and Social Studies (41 items, G3-12; 0 in K-2) exist in baseline-core v2 but are EXCLUDED from discovery-coverage/1."
+    ]
+  },
+  "assessmentBankV3": {
+    "totalAuthoredItems": 18810,
+    "totalAcceptedForImport": 0,
+    "totalCalibratedForScale": 0,
+    "bySubject": {
+      "art": {
+        "authoredItems": 687,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "coding": {
+        "authoredItems": 747,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "engineering": {
+        "authoredItems": 360,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "executive-function": {
+        "authoredItems": 546,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "geography": {
+        "authoredItems": 702,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "life": {
+        "authoredItems": 837,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "math": {
+        "authoredItems": 3003,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "music": {
+        "authoredItems": 666,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "physical-education": {
+        "authoredItems": 597,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "reading": {
+        "authoredItems": 2574,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "science": {
+        "authoredItems": 1287,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "social": {
+        "authoredItems": 984,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "social-studies": {
+        "authoredItems": 2514,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "speech": {
+        "authoredItems": 684,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "world-languages": {
+        "authoredItems": 606,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      },
+      "writing": {
+        "authoredItems": 2016,
+        "acceptedForImport": 0,
+        "reviewStatus": "reviewed"
+      }
+    },
+    "operationalStatus": "18,810 authored evidence slots across 16 subjects; 0 accepted for DB import and 0 calibrated. Measures nothing in serving until human acceptance, frozen bank import, and empirical calibration occur."
+  },
+  "discoveryBlueprintAsymmetry": {
+    "blueprint": "discovery-coverage/1",
+    "sectionOrder": [
+      "math",
+      "ela.reading",
+      "ela.writing",
+      "sel",
+      "speech"
+    ],
+    "gradeWindow": 3,
+    "prerequisiteDepth": 4,
+    "asymmetryDescription": "Discovery v1 evaluates a ±3-grade window around enrolled grade while DISCOVERY_V1_PREREQUISITE_DEPTH=4 permits probing -4 grades downward. Above-grade ceiling remains +3 grades, and distant gaps >4 grades below enrolled grade cannot be fully localized within Discovery v1 alone.",
+    "provisionalConstants": {
+      "DISCOVERY_V1_MATH_ITEM_CAP": 8,
+      "DISCOVERY_V1_READING_ITEM_CAP": 8,
+      "DISCOVERY_V1_WRITING_ITEM_CAP": 6,
+      "DISCOVERY_V1_SEL_MIN_TASKS": 4,
+      "DISCOVERY_V1_PREREQUISITE_DEPTH": 4
+    },
+    "subjectsInsideDiscoveryV1": [
+      "math",
+      "reading",
+      "writing",
+      "social",
+      "speech"
+    ],
+    "subjectsOutsideDiscoveryV1": [
+      "art",
+      "coding",
+      "engineering",
+      "executive-function",
+      "geography",
+      "life",
+      "music",
+      "physical-education",
+      "science",
+      "social-studies",
+      "world-languages"
+    ],
+    "nonDiscoveryFirstLessonDeferralRule": "Subjects outside discovery-coverage/1 (11/16 subjects, including science and social-studies despite their baseline-core v2 items) MUST start on the learner's enrolled grade with the lesson's own prerequisite probe and MUST NEVER infer a placement estimate from another subject or from enrolled grade alone."
+  },
+  "missingGradeVsUnknownLevelCases": [
+    {
+      "caseId": "entry-deferral-01-missing-enrolled-grade",
+      "condition": "enrolled_grade is null / missing / invalid",
+      "expectedBehavior": "Defer Discovery placement & grade-bound scoring; prompt caregiver/educator to confirm enrolled grade or open non-scored exploratory onboarding. Never silently default to K, 3, or 6 and never emit a numeric grade-equivalent score.",
+      "coverageState": "deferred"
+    },
+    {
+      "caseId": "entry-deferral-02-known-grade-unknown-working-level-discovery-subject",
+      "condition": "enrolled_grade = 7, subject = math, working_level = unknown",
+      "expectedBehavior": "Run Discovery v1 math section (±3 grade window, -4 prerequisite probe depth). Emit `provisional` if item floor/cap is met without full precision, or `insufficient` / `deferred` if interrupted — never report insufficient/deferred as a low score.",
+      "coverageState": "assessing_to_provisional_or_sufficient"
+    },
+    {
+      "caseId": "entry-deferral-03-known-grade-unknown-working-level-non-discovery-subject",
+      "condition": "enrolled_grade = 7, subject = science, working_level = unknown",
+      "expectedBehavior": "Science is outside discovery-coverage/1. Start on Grade 7 lesson with its prerequisite probe (e.g. Grade 5 ngss.5-PS1-1 bridge for aivo.sci.g7.ecosystems-matter-energy); never copy the learner's math or reading placement into science.",
+      "coverageState": "provisional_first_lesson_probe"
+    },
+    {
+      "caseId": "entry-deferral-04-prek-learner-unknown-level",
+      "condition": "enrolled_grade = Pre-K, any subject",
+      "expectedBehavior": "Never administer Discovery numeric placement test. Use prek-observation/1 adult 4-state ladder (independent/prompted/partner_assisted/not_observed); `not_observed` is a state, never a low score.",
+      "coverageState": "prek_adult_observation_only"
+    },
+    {
+      "caseId": "entry-deferral-05-speech-aac-inaccessible-microphone",
+      "condition": "enrolled_grade = 7, subject = speech or reading, microphone withheld / AAC user",
+      "expectedBehavior": "Mark spoken-input-only items `inaccessible` (never wrong / low mastery) and deliver construct-preserving AAC/visual/text alternative path.",
+      "coverageState": "inaccessible_for_audio_only_rerouted_to_aac"
+    }
+  ],
+  "perSubjectMeasurementMatrix": [
+    {
+      "subject": "art",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 687,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "coding",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 747,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "engineering",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 360,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "executive-function",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 546,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "geography",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 702,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "life",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 837,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "math",
+      "inDiscoveryV1": true,
+      "discoverySection": null,
+      "discoveryNote": null,
+      "v2BankItemCount": 82,
+      "v3AuthoredItems": 3003,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "from the section's placement estimate when it is sufficient or provisional; otherwise on the enrolled grade with the lesson's own prerequisite probe"
+    },
+    {
+      "subject": "music",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 666,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade; a registered entry check may precede the first lesson of its concept and stays provisional while its content is pending review"
+    },
+    {
+      "subject": "physical-education",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 597,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "reading",
+      "inDiscoveryV1": true,
+      "discoverySection": null,
+      "discoveryNote": null,
+      "v2BankItemCount": 81,
+      "v3AuthoredItems": 2574,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "from the section's placement estimate when it is sufficient or provisional; otherwise on the enrolled grade with the lesson's own prerequisite probe"
+    },
+    {
+      "subject": "science",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 50,
+      "v3AuthoredItems": 1287,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade; a registered entry check may precede the first lesson of its concept and stays provisional while its content is pending review"
+    },
+    {
+      "subject": "social",
+      "inDiscoveryV1": true,
+      "discoverySection": null,
+      "discoveryNote": null,
+      "v2BankItemCount": 22,
+      "v3AuthoredItems": 984,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "social-studies",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 41,
+      "v3AuthoredItems": 2514,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "speech",
+      "inDiscoveryV1": true,
+      "discoverySection": null,
+      "discoveryNote": null,
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 684,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "world-languages",
+      "inDiscoveryV1": false,
+      "discoverySection": null,
+      "discoveryNote": "outside the Discovery v1 blueprint: no placement estimate exists for this subject, and none is inferred from the enrolled grade or from another subject",
+      "v2BankItemCount": 0,
+      "v3AuthoredItems": 606,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "on the enrolled grade with the lesson's own prerequisite probe; no placement instrument exists for this subject"
+    },
+    {
+      "subject": "writing",
+      "inDiscoveryV1": true,
+      "discoverySection": null,
+      "discoveryNote": null,
+      "v2BankItemCount": 45,
+      "v3AuthoredItems": 2016,
+      "v3AcceptedForImport": 0,
+      "hasPreKObservationBank": true,
+      "firstLessonStart": "from the section's placement estimate when it is sufficient or provisional; otherwise on the enrolled grade with the lesson's own prerequisite probe"
+    }
+  ]
+}

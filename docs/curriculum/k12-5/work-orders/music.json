@@ -1478,7 +1478,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1504,7 +1505,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1528,7 +1530,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1552,7 +1555,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1576,7 +1580,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1600,7 +1605,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1624,7 +1630,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1648,7 +1655,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1672,7 +1680,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1696,7 +1705,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1720,7 +1730,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1744,7 +1755,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1768,7 +1780,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1792,31 +1805,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "6",
-     "subDomain": "pitch-melody",
-     "universeEntry": "u.music.aivo.pitch-melody.6.hear-basic-intervals",
-     "skillId": "aivo.music.6.hear-basic-intervals",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With varied roots and directions, distinguishes unison, major or minor third, perfect fifth and octave in clear isolated examples using replay and accessible selection.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1840,7 +1830,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1866,7 +1857,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1890,7 +1882,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1916,7 +1909,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1940,7 +1934,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1964,7 +1959,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1988,7 +1984,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2014,31 +2011,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "7",
-     "subDomain": "harmony",
-     "universeEntry": "u.music.aivo.harmony.7.add-harmony-line",
-     "skillId": "aivo.music.7.add-harmony-line",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Writes or performs a part a diatonic third above or below a given tune, checks each pair against the key, and distinguishes the resulting major and minor thirds in two locations.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2062,7 +2036,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2086,7 +2061,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2110,7 +2086,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2134,7 +2111,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2158,7 +2136,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2182,7 +2161,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2206,7 +2186,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2230,7 +2211,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2254,7 +2236,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2278,7 +2261,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2304,7 +2288,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2328,7 +2313,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2352,7 +2338,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2378,7 +2365,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2402,7 +2390,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2428,7 +2417,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2452,7 +2442,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2476,7 +2467,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2500,7 +2492,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2524,7 +2517,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2548,7 +2542,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2572,7 +2567,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2596,7 +2592,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2620,7 +2617,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2646,7 +2644,8 @@
       "music-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2670,7 +2669,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2694,7 +2694,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2718,7 +2719,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "music-6-8-fall-2026"
+      "music-6-8-fall-2026",
+      "music-6-8-loops-fall-2026"
      ],
      "templates": []
     }

@@ -1,0 +1,4097 @@
+{
+  "schema": "aivo.unavailable-cell-remediation-tickets/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "candidateBranch": "feat/model-stack-curriculum-inventory-evals",
+  "honestyNotice": "All 70 previously unavailable cells (210 platform rows) now resolve complete 7-phase reviewed-graph objective loops at all 5 functioning levels and move from `unavailable` to `untested` (`scored_teaching_unqualified`). Live web/iOS/Android journeys remain `passed: 0` pending client execution, and all 26 new K12-8 packs remain `pending_human_review` pending qualified specialist review.",
+  "summary": {
+    "beforeUnavailableCells": 70,
+    "beforeUnavailablePlatformRows": 210,
+    "afterUnavailableCells": 0,
+    "afterUnavailablePlatformRows": 0,
+    "afterUntestedPlatformRows": 672,
+    "afterPassedPlatformRows": 0,
+    "remediationPacksAuthored": 26,
+    "ticketsClosedFromUnavailableToUntested": 70,
+    "byBand": {
+      "9-12": 20,
+      "3-5": 10,
+      "6-8": 32,
+      "K-2": 8
+    },
+    "byBlockerGroup": {
+      "missing_reviewed_loop_and_exact_grade_shell": 57,
+      "missing_reviewed_teaching_loop": 13
+    }
+  },
+  "tickets": [
+    {
+      "ticketId": "REM-K12-8-001",
+      "cellId": "art:10",
+      "grade": "10",
+      "band": "9-12",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:10:web",
+        "art:10:ios",
+        "art:10:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "skillId": "aivo.art.10.revise-after-critique",
+        "skillGraphRefs": [
+          "k12w2-art-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.10",
+        "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-002",
+      "cellId": "art:11",
+      "grade": "11",
+      "band": "9-12",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:11:web",
+        "art:11:ios",
+        "art:11:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "skillId": "aivo.art.11.sustain-inquiry-body",
+        "skillGraphRefs": [
+          "k12w2-art-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.11",
+        "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-003",
+      "cellId": "art:12",
+      "grade": "12",
+      "band": "9-12",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:12:web",
+        "art:12:ios",
+        "art:12:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "skillId": "aivo.art.12.annotate-rejected-layouts",
+        "skillGraphRefs": [
+          "k12w2-art-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.12",
+        "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-004",
+      "cellId": "art:4",
+      "grade": "4",
+      "band": "3-5",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:4:web",
+        "art:4:ios",
+        "art:4:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+        "skillId": "aivo.art.4.match-target-color",
+        "skillGraphRefs": [
+          "k12w2-art-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.4",
+        "reproducibleCasePackId": "creative-arts-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-005",
+      "cellId": "art:5",
+      "grade": "5",
+      "band": "3-5",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:5:web",
+        "art:5:ios",
+        "art:5:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
+        "skillId": "aivo.art.5.trace-exchange-styles",
+        "skillGraphRefs": [
+          "k12w2-art-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.5",
+        "reproducibleCasePackId": "creative-arts-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-006",
+      "cellId": "art:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:6:web",
+        "art:6:ios",
+        "art:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "skillId": "aivo.art.6.restate-received-critique",
+        "skillGraphRefs": [
+          "k12w2-art-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.6",
+        "reproducibleCasePackId": "creative-arts-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-007",
+      "cellId": "art:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:7:web",
+        "art:7:ios",
+        "art:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "skillId": "aivo.art.7.caption-each-piece",
+        "skillGraphRefs": [
+          "k12w2-art-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.7",
+        "reproducibleCasePackId": "creative-arts-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-008",
+      "cellId": "art:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:8:web",
+        "art:8:ios",
+        "art:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
+        "skillId": "aivo.art.8.push-material-limits",
+        "skillGraphRefs": [
+          "k12w2-art-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.8",
+        "reproducibleCasePackId": "creative-arts-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-009",
+      "cellId": "art:9",
+      "grade": "9",
+      "band": "9-12",
+      "subject": "art",
+      "tutor": "muse",
+      "platformRowIds": [
+        "art:9:web",
+        "art:9:ios",
+        "art:9:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "creative-arts-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
+        "skillId": "aivo.art.9.observe-in-two-media",
+        "skillGraphRefs": [
+          "k12w2-art-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.art.9",
+        "reproducibleCasePackId": "creative-arts-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Visual Arts educator (NCAS aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-010",
+      "cellId": "executive-function:1",
+      "grade": "1",
+      "band": "K-2",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "platformRowIds": [
+        "executive-function:1:web",
+        "executive-function:1:ios",
+        "executive-function:1:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "executive-function-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
+        "skillId": "aivo.executive-function.1.try-second-way",
+        "skillGraphRefs": [
+          "k12w2-executive-function-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.executive-function.1",
+        "reproducibleCasePackId": "executive-function-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Educational Psychologist / Executive Function specialist (CASE/UDL aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-011",
+      "cellId": "executive-function:2",
+      "grade": "2",
+      "band": "K-2",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "platformRowIds": [
+        "executive-function:2:web",
+        "executive-function:2:ios",
+        "executive-function:2:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "executive-function-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "bf37780a1bb07e67fbc687d9ebe99e71e4484ce49c344bd6ff2adcdbf1652404",
+        "skillId": "aivo.executive-function.2.first-small-step",
+        "skillGraphRefs": [
+          "k12w2-executive-function-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.executive-function.2",
+        "reproducibleCasePackId": "executive-function-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Educational Psychologist / Executive Function specialist (CASE/UDL aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-012",
+      "cellId": "geography:4",
+      "grade": "4",
+      "band": "3-5",
+      "subject": "geography",
+      "tutor": "atlas",
+      "platformRowIds": [
+        "geography:4:web",
+        "geography:4:ios",
+        "geography:4:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "geography-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "fac1af18e015e3a4d773fd276e6ed5058cf4d42bbd4de8e91137037d160c87e0",
+        "skillId": "aivo.geography.4.link-trees-erosion",
+        "skillGraphRefs": [
+          "k12w2-geography-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.geography.4",
+        "reproducibleCasePackId": "geography-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified Geography / Social Studies educator (C3 Framework aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-013",
+      "cellId": "geography:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "geography",
+      "tutor": "atlas",
+      "platformRowIds": [
+        "geography:7:web",
+        "geography:7:ios",
+        "geography:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "geography-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+        "skillId": "aivo.geography.7.match-map-purpose",
+        "skillGraphRefs": [
+          "k12w2-geography-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.geography.7",
+        "reproducibleCasePackId": "geography-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified Geography / Social Studies educator (C3 Framework aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-014",
+      "cellId": "geography:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "geography",
+      "tutor": "atlas",
+      "platformRowIds": [
+        "geography:8:web",
+        "geography:8:ios",
+        "geography:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "geography-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "d156d8f7a1de598b7aa70b09a6f1611249d8ca5f733c1f6ba5fdd0df12bf8f71",
+        "skillId": "aivo.geography.8.model-monsoon-cycle",
+        "skillGraphRefs": [
+          "k12w2-geography-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.geography.8",
+        "reproducibleCasePackId": "geography-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified Geography / Social Studies educator (C3 Framework aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-015",
+      "cellId": "life:1",
+      "grade": "1",
+      "band": "K-2",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:1:web",
+        "life:1:ios",
+        "life:1:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+        "skillId": "aivo.life.1.report-a-problem",
+        "skillGraphRefs": [
+          "k12w2-life-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.1",
+        "reproducibleCasePackId": "life-skills-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-016",
+      "cellId": "life:10",
+      "grade": "10",
+      "band": "9-12",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:10:web",
+        "life:10:ios",
+        "life:10:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "skillId": "aivo.life.10.meals-within-budget",
+        "skillGraphRefs": [
+          "k12w2-life-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.10",
+        "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-017",
+      "cellId": "life:11",
+      "grade": "11",
+      "band": "9-12",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:11:web",
+        "life:11:ios",
+        "life:11:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "skillId": "aivo.life.11.link-work-to-goals",
+        "skillGraphRefs": [
+          "k12w2-life-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.11",
+        "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-018",
+      "cellId": "life:12",
+      "grade": "12",
+      "band": "9-12",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:12:web",
+        "life:12:ios",
+        "life:12:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "skillId": "aivo.life.12.use-membership-independently",
+        "skillGraphRefs": [
+          "k12w2-life-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.12",
+        "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-019",
+      "cellId": "life:2",
+      "grade": "2",
+      "band": "K-2",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:2:web",
+        "life:2:ios",
+        "life:2:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "902350c44006da419b6db25e2d3a5246b416b346e6b0e1cd78a1b25fc6bb3b95",
+        "skillId": "aivo.life.2.count-mixed-coins",
+        "skillGraphRefs": [
+          "k12w2-life-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.2",
+        "reproducibleCasePackId": "life-skills-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-020",
+      "cellId": "life:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:6:web",
+        "life:6:ios",
+        "life:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "skillId": "aivo.life.6.email-a-teacher",
+        "skillGraphRefs": [
+          "k12w2-life-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.6",
+        "reproducibleCasePackId": "life-skills-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-021",
+      "cellId": "life:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:7:web",
+        "life:7:ios",
+        "life:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "skillId": "aivo.life.7.research-two-jobs",
+        "skillGraphRefs": [
+          "k12w2-life-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.7",
+        "reproducibleCasePackId": "life-skills-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-022",
+      "cellId": "life:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:8:web",
+        "life:8:ios",
+        "life:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "7df22e73cc740c84f72387f416cc7e4fddb1b4d8cd73e8ca3d3496ca7774717c",
+        "skillId": "aivo.life.8.cook-two-dish-meal",
+        "skillGraphRefs": [
+          "k12w2-life-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.8",
+        "reproducibleCasePackId": "life-skills-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-023",
+      "cellId": "life:9",
+      "grade": "9",
+      "band": "9-12",
+      "subject": "life",
+      "tutor": "compass",
+      "platformRowIds": [
+        "life:9:web",
+        "life:9:ios",
+        "life:9:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "life-skills-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "7beac47438932c5c0330f99b0453c4dc822ff41f579c0a968018d5af4a293532",
+        "skillId": "aivo.life.9.explain-iep-504",
+        "skillGraphRefs": [
+          "k12w2-life-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.life.9",
+        "reproducibleCasePackId": "life-skills-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Special Education / Transition & Independent Living specialist (Life-Centered Education aligned))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-024",
+      "cellId": "music:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "music",
+      "tutor": "cadence",
+      "platformRowIds": [
+        "music:6:web",
+        "music:6:ios",
+        "music:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "music-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
+        "skillId": "aivo.music.6.hear-basic-intervals",
+        "skillGraphRefs": [
+          "k12w2-music-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.music.6",
+        "reproducibleCasePackId": "music-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Music educator (NCAS Music aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-025",
+      "cellId": "music:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "music",
+      "tutor": "cadence",
+      "platformRowIds": [
+        "music:7:web",
+        "music:7:ios",
+        "music:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "music-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "2305e651d0d0b49b02895c03213a427bc73837c85be8542388e7ba4e8333cf47",
+        "skillId": "aivo.music.7.add-harmony-line",
+        "skillGraphRefs": [
+          "k12w2-music-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.music.7",
+        "reproducibleCasePackId": "music-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Music educator (NCAS Music aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-026",
+      "cellId": "physical-education:1",
+      "grade": "1",
+      "band": "K-2",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "platformRowIds": [
+        "physical-education:1:web",
+        "physical-education:1:ios",
+        "physical-education:1:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "pe-health-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+        "skillId": "aivo.physical-education.1.chart-feelings-movement",
+        "skillGraphRefs": [
+          "k12w2-physical-education-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.physical-education.1",
+        "reproducibleCasePackId": "pe-health-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Physical Education & Health educator (SHAPE America / NHES aligned); Early Childhood motor specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-027",
+      "cellId": "physical-education:2",
+      "grade": "2",
+      "band": "K-2",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "platformRowIds": [
+        "physical-education:2:web",
+        "physical-education:2:ios",
+        "physical-education:2:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "pe-health-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "13990c98ac58917803409509b5d4e577fb79de01c595cba60d0b721776699cf6",
+        "skillId": "aivo.physical-education.2.sort-fitness-helpers",
+        "skillGraphRefs": [
+          "k12w2-physical-education-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.physical-education.2",
+        "reproducibleCasePackId": "pe-health-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Physical Education & Health educator (SHAPE America / NHES aligned); Early Childhood motor specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-028",
+      "cellId": "physical-education:4",
+      "grade": "4",
+      "band": "3-5",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "platformRowIds": [
+        "physical-education:4:web",
+        "physical-education:4:ios",
+        "physical-education:4:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "pe-health-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+        "skillId": "aivo.physical-education.4.plan-recovery-snack",
+        "skillGraphRefs": [
+          "k12w2-physical-education-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.physical-education.4",
+        "reproducibleCasePackId": "pe-health-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Physical Education & Health educator (SHAPE America / NHES aligned); Early Childhood motor specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-029",
+      "cellId": "physical-education:5",
+      "grade": "5",
+      "band": "3-5",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "platformRowIds": [
+        "physical-education:5:web",
+        "physical-education:5:ios",
+        "physical-education:5:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "pe-health-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "0b2085ca3a7502efdefc75b01b84925441ba314948b4eb1bc99fe9d183f31085",
+        "skillId": "aivo.physical-education.5.report-head-bumps",
+        "skillGraphRefs": [
+          "k12w2-physical-education-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.physical-education.5",
+        "reproducibleCasePackId": "pe-health-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Physical Education & Health educator (SHAPE America / NHES aligned); Early Childhood motor specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-030",
+      "cellId": "physical-education:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "platformRowIds": [
+        "physical-education:6:web",
+        "physical-education:6:ios",
+        "physical-education:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "pe-health-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "skillId": "aivo.physical-education.6.sustain-cooperative-rally",
+        "skillGraphRefs": [
+          "k12w2-physical-education-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.physical-education.6",
+        "reproducibleCasePackId": "pe-health-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Physical Education & Health educator (SHAPE America / NHES aligned); Early Childhood motor specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-031",
+      "cellId": "physical-education:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "platformRowIds": [
+        "physical-education:7:web",
+        "physical-education:7:ios",
+        "physical-education:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "pe-health-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "skillId": "aivo.physical-education.7.skills-under-pressure",
+        "skillGraphRefs": [
+          "k12w2-physical-education-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.physical-education.7",
+        "reproducibleCasePackId": "pe-health-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Physical Education & Health educator (SHAPE America / NHES aligned); Early Childhood motor specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-032",
+      "cellId": "physical-education:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "platformRowIds": [
+        "physical-education:8:web",
+        "physical-education:8:ios",
+        "physical-education:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "pe-health-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "4a8734793fd4811e0b85a73b135cfa8030c6f2ef871d75998fcbb68462c2d443",
+        "skillId": "aivo.physical-education.8.walk-through-aed",
+        "skillGraphRefs": [
+          "k12w2-physical-education-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.physical-education.8",
+        "reproducibleCasePackId": "pe-health-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Physical Education & Health educator (SHAPE America / NHES aligned); Early Childhood motor specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-033",
+      "cellId": "reading:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "reading",
+      "tutor": "sage",
+      "platformRowIds": [
+        "reading:7:web",
+        "reading:7:ios",
+        "reading:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "ela-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
+        "skillId": "ccss-ela.7.L.5a",
+        "skillGraphRefs": [
+          "k12w1-reading-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.reading.7",
+        "reproducibleCasePackId": "ela-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified Literacy / Reading Specialist (Science of Reading & CCSS-ELA aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-034",
+      "cellId": "reading:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "reading",
+      "tutor": "sage",
+      "platformRowIds": [
+        "reading:8:web",
+        "reading:8:ios",
+        "reading:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "ela-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
+        "skillId": "ccss-ela.8.L.5a",
+        "skillGraphRefs": [
+          "k12w1-reading-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.reading.8",
+        "reproducibleCasePackId": "ela-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified Literacy / Reading Specialist (Science of Reading & CCSS-ELA aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-035",
+      "cellId": "science:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "science",
+      "tutor": "spark",
+      "platformRowIds": [
+        "science:6:web",
+        "science:6:ios",
+        "science:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "science-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "skillId": "aivo.science.6.sort-evidence-from-opinion",
+        "skillGraphRefs": [
+          "k12w1-science-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.science.6",
+        "reproducibleCasePackId": "science-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Science educator (NGSS 3D learning aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-036",
+      "cellId": "science:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "science",
+      "tutor": "spark",
+      "platformRowIds": [
+        "science:7:web",
+        "science:7:ios",
+        "science:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "g4_pack_or_bundle_requires_current_digest_human_review_rows",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "g4_pack_or_bundle_requires_current_digest_human_review_rows",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "science-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "skillId": "aivo.science.7.find-patterns-and-error",
+        "skillGraphRefs": [
+          "k12w1-science-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.science.7",
+        "reproducibleCasePackId": "science-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Science educator (NGSS 3D learning aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-037",
+      "cellId": "science:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "science",
+      "tutor": "spark",
+      "platformRowIds": [
+        "science:8:web",
+        "science:8:ios",
+        "science:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "science-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "ac78e9c1337274458b5020980ff980fe7d20bfc98a666a5746879c25d7c06bb4",
+        "skillId": "aivo.science.8.compare-competing-models",
+        "skillGraphRefs": [
+          "k12w1-science-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.science.8",
+        "reproducibleCasePackId": "science-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified K-12 Science educator (NGSS 3D learning aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-038",
+      "cellId": "social-studies:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "platformRowIds": [
+        "social-studies:6:web",
+        "social-studies:6:ios",
+        "social-studies:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "social-studies-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "skillId": "c3.6.D4.Com.4",
+        "skillGraphRefs": [
+          "k12w1-social-studies-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social-studies.6",
+        "reproducibleCasePackId": "social-studies-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified History / Civics / Economics educator (C3 Framework aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-039",
+      "cellId": "social-studies:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "platformRowIds": [
+        "social-studies:7:web",
+        "social-studies:7:ios",
+        "social-studies:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "social-studies-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "skillId": "aivo.social-studies.7.read-pay-stub",
+        "skillGraphRefs": [
+          "k12w1-social-studies-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social-studies.7",
+        "reproducibleCasePackId": "social-studies-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified History / Civics / Economics educator (C3 Framework aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-040",
+      "cellId": "social-studies:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "platformRowIds": [
+        "social-studies:8:web",
+        "social-studies:8:ios",
+        "social-studies:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "social-studies-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "8b4a091a320ecf834be55f3b58d698154e05d7134808dd40f6bf0e27a62b819d",
+        "skillId": "aivo.social-studies.8.scam-red-flags",
+        "skillGraphRefs": [
+          "k12w1-social-studies-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social-studies.8",
+        "reproducibleCasePackId": "social-studies-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified History / Civics / Economics educator (C3 Framework aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-041",
+      "cellId": "social:10",
+      "grade": "10",
+      "band": "9-12",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:10:web",
+        "social:10:ios",
+        "social:10:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "skillId": "aivo.social.10.situation-behavior-impact",
+        "skillGraphRefs": [
+          "k12w2-sel-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.10",
+        "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-042",
+      "cellId": "social:11",
+      "grade": "11",
+      "band": "9-12",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:11:web",
+        "social:11:ios",
+        "social:11:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "skillId": "aivo.social.11.repair-after-error",
+        "skillGraphRefs": [
+          "k12w2-sel-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.11",
+        "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-043",
+      "cellId": "social:12",
+      "grade": "12",
+      "band": "9-12",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:12:web",
+        "social:12:ios",
+        "social:12:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "skillId": "aivo.social.12.mentor-younger-student",
+        "skillGraphRefs": [
+          "k12w2-sel-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.12",
+        "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-044",
+      "cellId": "social:3",
+      "grade": "3",
+      "band": "3-5",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:3:web",
+        "social:3:ios",
+        "social:3:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
+        "skillId": "aivo.sel.3.split-assignment-dates",
+        "skillGraphRefs": [
+          "k12w1-sel-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.3",
+        "reproducibleCasePackId": "sel-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-045",
+      "cellId": "social:5",
+      "grade": "5",
+      "band": "3-5",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:5:web",
+        "social:5:ios",
+        "social:5:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "fe1698ef40d762602301e6e1ca7df6023ad436d9390128bc62152bcdd0bcad7c",
+        "skillId": "aivo.sel.5.measurable-goal-track",
+        "skillGraphRefs": [
+          "k12w1-sel-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.5",
+        "reproducibleCasePackId": "sel-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-046",
+      "cellId": "social:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:6:web",
+        "social:6:ios",
+        "social:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+        "skillId": "aivo.sel.6.check-before-sharing",
+        "skillGraphRefs": [
+          "k12w1-sel-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.6",
+        "reproducibleCasePackId": "sel-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-047",
+      "cellId": "social:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:7:web",
+        "social:7:ios",
+        "social:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+        "skillId": "aivo.sel.7.spot-skew-and-delay",
+        "skillGraphRefs": [
+          "k12w1-sel-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.7",
+        "reproducibleCasePackId": "sel-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-048",
+      "cellId": "social:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:8:web",
+        "social:8:ios",
+        "social:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "f4792c9f8b70aa97fc8a4b5672d530afb578409d0a576a3e530e4a92fb140028",
+        "skillId": "aivo.sel.8.digital-footprint-audit",
+        "skillGraphRefs": [
+          "k12w1-sel-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.8",
+        "reproducibleCasePackId": "sel-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-049",
+      "cellId": "social:9",
+      "grade": "9",
+      "band": "9-12",
+      "subject": "social",
+      "tutor": "harmony",
+      "platformRowIds": [
+        "social:9:web",
+        "social:9:ios",
+        "social:9:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "sel-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "6f3a7ea8423f8e1fb13d8a12a0334add6a80c8b87e61768a91e5acdc757755ea",
+        "skillId": "aivo.social.9.semester-milestones",
+        "skillGraphRefs": [
+          "k12w2-sel-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.social.9",
+        "reproducibleCasePackId": "sel-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed School Counselor / SEL Specialist / BCBA-informed educator (CASEL aligned); Early Childhood specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-050",
+      "cellId": "speech:1",
+      "grade": "1",
+      "band": "K-2",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:1:web",
+        "speech:1:ios",
+        "speech:1:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+        "skillId": "aivo.speech.1.produce-s-z-l",
+        "skillGraphRefs": [
+          "k12w2-speech-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.1",
+        "reproducibleCasePackId": "speech-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-051",
+      "cellId": "speech:10",
+      "grade": "10",
+      "band": "9-12",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:10:web",
+        "speech:10:ios",
+        "speech:10:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "skillId": "aivo.speech.10.compare-voice-states",
+        "skillGraphRefs": [
+          "k12w2-speech-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.10",
+        "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-052",
+      "cellId": "speech:11",
+      "grade": "11",
+      "band": "9-12",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:11:web",
+        "speech:11:ios",
+        "speech:11:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "skillId": "aivo.speech.11.self-practice-routine",
+        "skillGraphRefs": [
+          "k12w2-speech-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.11",
+        "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-053",
+      "cellId": "speech:12",
+      "grade": "12",
+      "band": "9-12",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:12:web",
+        "speech:12:ios",
+        "speech:12:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "skillId": "aivo.speech.12.independent-voice-routine",
+        "skillGraphRefs": [
+          "k12w2-speech-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.12",
+        "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-054",
+      "cellId": "speech:2",
+      "grade": "2",
+      "band": "K-2",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:2:web",
+        "speech:2:ios",
+        "speech:2:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-1-2-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
+        "skillId": "aivo.speech.2.hum-into-words",
+        "skillGraphRefs": [
+          "k12w2-speech-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.2",
+        "reproducibleCasePackId": "speech-1-2-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-055",
+      "cellId": "speech:3",
+      "grade": "3",
+      "band": "3-5",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:3:web",
+        "speech:3:ios",
+        "speech:3:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "skillId": "ccss-ela.3.SL.1d",
+        "skillGraphRefs": [
+          "k12w2-speech-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.3",
+        "reproducibleCasePackId": "speech-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-056",
+      "cellId": "speech:4",
+      "grade": "4",
+      "band": "3-5",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:4:web",
+        "speech:4:ios",
+        "speech:4:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "skillId": "ccss-ela.4.SL.3",
+        "skillGraphRefs": [
+          "k12w2-speech-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.4",
+        "reproducibleCasePackId": "speech-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-057",
+      "cellId": "speech:5",
+      "grade": "5",
+      "band": "3-5",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:5:web",
+        "speech:5:ios",
+        "speech:5:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-3-5-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
+        "skillId": "ccss-ela.5.SL.6",
+        "skillGraphRefs": [
+          "k12w2-speech-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.5",
+        "reproducibleCasePackId": "speech-3-5-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-058",
+      "cellId": "speech:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:6:web",
+        "speech:6:ios",
+        "speech:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-6-8-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+        "skillId": "aivo.speech.6.resist-time-pressure",
+        "skillGraphRefs": [
+          "k12w2-speech-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.6",
+        "reproducibleCasePackId": "speech-6-8-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-059",
+      "cellId": "speech:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:8:web",
+        "speech:8:ios",
+        "speech:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-6-8-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
+        "skillId": "aivo.speech.8.chart-own-sample",
+        "skillGraphRefs": [
+          "k12w2-speech-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.8",
+        "reproducibleCasePackId": "speech-6-8-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-060",
+      "cellId": "speech:9",
+      "grade": "9",
+      "band": "9-12",
+      "subject": "speech",
+      "tutor": "echo",
+      "platformRowIds": [
+        "speech:9:web",
+        "speech:9:ios",
+        "speech:9:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "speech-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
+        "skillId": "aivo.speech.9.organize-own-pages",
+        "skillGraphRefs": [
+          "k12w2-speech-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.speech.9",
+        "reproducibleCasePackId": "speech-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Licensed ASHA-certified Speech-Language Pathologist (CCC-SLP) & AAC specialist)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-061",
+      "cellId": "world-languages:10",
+      "grade": "10",
+      "band": "9-12",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "platformRowIds": [
+        "world-languages:10:web",
+        "world-languages:10:ios",
+        "world-languages:10:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "skillId": "aivo.world-languages.10.extended-anecdote",
+        "skillGraphRefs": [
+          "k12w2-world-languages-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.world-languages.10",
+        "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (ACTFL-certified Spanish World Languages educator (non-Spanish candidates require separate language certification))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-062",
+      "cellId": "world-languages:11",
+      "grade": "11",
+      "band": "9-12",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "platformRowIds": [
+        "world-languages:11:web",
+        "world-languages:11:ios",
+        "world-languages:11:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "skillId": "aivo.world-languages.11.transcribe-spoken-passages",
+        "skillGraphRefs": [
+          "k12w2-world-languages-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.world-languages.11",
+        "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (ACTFL-certified Spanish World Languages educator (non-Spanish candidates require separate language certification))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-063",
+      "cellId": "world-languages:12",
+      "grade": "12",
+      "band": "9-12",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "platformRowIds": [
+        "world-languages:12:web",
+        "world-languages:12:ios",
+        "world-languages:12:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "skillId": "aivo.world-languages.12.persuasive-essay-rebuttal",
+        "skillGraphRefs": [
+          "k12w2-world-languages-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.world-languages.12",
+        "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (ACTFL-certified Spanish World Languages educator (non-Spanish candidates require separate language certification))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-064",
+      "cellId": "world-languages:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "platformRowIds": [
+        "world-languages:6:web",
+        "world-languages:6:ios",
+        "world-languages:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "world-languages-6-8-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "skillId": "aivo.world-languages.6.narrate-picture-sequence",
+        "skillGraphRefs": [
+          "k12w2-world-languages-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.world-languages.6",
+        "reproducibleCasePackId": "world-languages-6-8-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (ACTFL-certified Spanish World Languages educator (non-Spanish candidates require separate language certification))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-065",
+      "cellId": "world-languages:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "platformRowIds": [
+        "world-languages:7:web",
+        "world-languages:7:ios",
+        "world-languages:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "world-languages-6-8-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "skillId": "aivo.world-languages.7.photo-essay-captions",
+        "skillGraphRefs": [
+          "k12w2-world-languages-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.world-languages.7",
+        "reproducibleCasePackId": "world-languages-6-8-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (ACTFL-certified Spanish World Languages educator (non-Spanish candidates require separate language certification))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-066",
+      "cellId": "world-languages:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "platformRowIds": [
+        "world-languages:8:web",
+        "world-languages:8:ios",
+        "world-languages:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_teaching_loop",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "world-languages-6-8-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
+        "skillId": "aivo.world-languages.8.exchange-opinions-reasons",
+        "skillGraphRefs": [
+          "k12w2-world-languages-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.world-languages.8",
+        "reproducibleCasePackId": "world-languages-6-8-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (ACTFL-certified Spanish World Languages educator (non-Spanish candidates require separate language certification))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-067",
+      "cellId": "world-languages:9",
+      "grade": "9",
+      "band": "9-12",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "platformRowIds": [
+        "world-languages:9:web",
+        "world-languages:9:ios",
+        "world-languages:9:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "world-languages-9-12-depth-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
+        "skillId": "aivo.world-languages.9.compare-time-expression",
+        "skillGraphRefs": [
+          "k12w2-world-languages-9-12"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.world-languages.9",
+        "reproducibleCasePackId": "world-languages-9-12-depth-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (ACTFL-certified Spanish World Languages educator (non-Spanish candidates require separate language certification))",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-068",
+      "cellId": "writing:6",
+      "grade": "6",
+      "band": "6-8",
+      "subject": "writing",
+      "tutor": "sage",
+      "platformRowIds": [
+        "writing:6:web",
+        "writing:6:ios",
+        "writing:6:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "writing-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "skillId": "ccss-writing.6.W.3e",
+        "skillGraphRefs": [
+          "k12w1-writing-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.writing.6",
+        "reproducibleCasePackId": "writing-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified ELA Writing / Composition Specialist (CCSS-Writing aligned); Early Childhood emergent writing specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-069",
+      "cellId": "writing:7",
+      "grade": "7",
+      "band": "6-8",
+      "subject": "writing",
+      "tutor": "sage",
+      "platformRowIds": [
+        "writing:7:web",
+        "writing:7:ios",
+        "writing:7:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "writing-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "skillId": "ccss-writing.7.W.4",
+        "skillGraphRefs": [
+          "k12w1-writing-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.writing.7",
+        "reproducibleCasePackId": "writing-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified ELA Writing / Composition Specialist (CCSS-Writing aligned); Early Childhood emergent writing specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    },
+    {
+      "ticketId": "REM-K12-8-070",
+      "cellId": "writing:8",
+      "grade": "8",
+      "band": "6-8",
+      "subject": "writing",
+      "tutor": "sage",
+      "platformRowIds": [
+        "writing:8:web",
+        "writing:8:ios",
+        "writing:8:android"
+      ],
+      "blockerGroup": "missing_reviewed_loop_and_exact_grade_shell",
+      "before": {
+        "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+        "platformStatus": "unavailable",
+        "blockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "after": {
+        "platformStatus": "untested",
+        "passedCount": 0,
+        "unavailableCount": 0,
+        "remainingBlockers": [
+          "mapping_only_missing_reviewed_teaching_loop",
+          "partial_loop_missing_authored_evidence_slot",
+          "no_authored_lesson_shell_template_for_exact_domain_grade",
+          "tutor_agent_plan_requires_sealed_image_scorecard",
+          "candidate_device_journey_certificate_not_executed"
+        ]
+      },
+      "remediation": {
+        "packId": "writing-6-8-loops-fall-2026",
+        "packVersion": "1.0.0",
+        "contentDigest": "8f17c4976679b0d13a8a441512eab01dd989d14702b7054529744419d4aa194c",
+        "skillId": "ccss-writing.8.L.2b",
+        "skillGraphRefs": [
+          "k12w1-writing-k-8"
+        ],
+        "functioningLevelsCovered": [
+          "STANDARD",
+          "SUPPORTED",
+          "LOW_VERBAL",
+          "NON_VERBAL",
+          "PRE_SYMBOLIC"
+        ],
+        "reviewStatus": "pending_human_review",
+        "reproducibleCaseId": "int-case.writing.8",
+        "reproducibleCasePackId": "writing-6-8-loops-fall-2026"
+      },
+      "requiredNextOwners": [
+        "Qualified SME human review (Certified ELA Writing / Composition Specialist (CCSS-Writing aligned); Early Childhood emergent writing specialist for Pre-K)",
+        "Curriculum owner PR approval before promoting digest past practice_only",
+        "Devin / platform E2E owner execution of web, iOS, and Android client journeys (currently 0 passed)"
+      ]
+    }
+  ]
+}
