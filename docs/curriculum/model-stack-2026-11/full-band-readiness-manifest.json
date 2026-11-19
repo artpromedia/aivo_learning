@@ -11,11 +11,11 @@
     "platformGradeSubjectCells": 672,
     "preK12Objectives": 4428,
     "adultObjectivesCountedSeparately": 24,
-    "reviewedPlannerLoopComplete": 2287,
+    "reviewedPlannerLoopComplete": 3279,
     "structuralCoverageComplete": 769,
-    "partialTeachingLoops": 101,
-    "mappingOnlyObjectives": 2040,
-    "remainingPreK12Objectives": 2141,
+    "partialTeachingLoops": 1,
+    "mappingOnlyObjectives": 1148,
+    "remainingPreK12Objectives": 1149,
     "auditBaselineReviewedPlannerLoopCompletePreserved": 683,
     "staticLessonCoverageRegisterK12CellsPreserved": 208,
     "studioKindChecklistTotalPairsPreserved": 168,
@@ -12881,7 +12881,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 23,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],
@@ -13208,7 +13208,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 18,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],
@@ -13433,7 +13433,7 @@
       "remediationPack": null,
       "objectiveCountInCell": 47,
       "expectedServingBranch": "lesson_shell_prepare",
-      "servingClassification": "practice_only_studio_or_unbound",
+      "servingClassification": "ready_to_teach_reviewed",
       "coursesAndPrograms": {
         "courses": [],
         "hsMathCourseSpineNote": null,
@@ -14794,7 +14794,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 13,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],
@@ -15242,7 +15242,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 43,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],
@@ -16041,7 +16041,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 19,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],
@@ -16604,7 +16604,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 13,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],
@@ -17052,7 +17052,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 36,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],
@@ -17161,7 +17161,7 @@
       "remediatedFromUnavailableInK12_8": false,
       "remediationPack": null,
       "objectiveCountInCell": 15,
-      "expectedServingBranch": "lesson_shell_prepare",
+      "expectedServingBranch": "tutor_agent_plan",
       "servingClassification": "practice_only_or_explicit_unavailable",
       "coursesAndPrograms": {
         "courses": [],

@@ -370,7 +370,7 @@
     "of": 4428
    },
    "reviewedPlannerCoverage": {
-    "complete": 2287,
+    "complete": 3279,
     "of": 4428
    },
    "eligibleAssessmentInventory": {
@@ -421,8 +421,8 @@
    "inventory": {
     "out_of_scope": 0,
     "blocked": 0,
-    "mapped": 100,
-    "authored": 108,
+    "mapped": 54,
+    "authored": 154,
     "provisionally_usable": 0,
     "qualified": 0
    },
@@ -451,14 +451,14 @@
    }
   },
   "after": {
-   "reviewedPlannerComplete": 2287,
+   "reviewedPlannerComplete": 3279,
    "structuralComplete": 769
   },
   "denominator": {
    "before": 4428,
    "after": 4428
   },
-  "newlyComplete": 1638,
+  "newlyComplete": 2630,
   "regressed": 0
  },
  "claimDecisions": [
@@ -525,29 +525,29 @@
  ],
  "inputs": {
   "docs/release/adaptive-learning-scope.source.json": "57b92e20b328ef5874735e907aaef05a8f725b667f0810240c725c8ddddf56e7",
-  "docs/curriculum/k12-7/work-order.json": "06749f4ea09f89a8501baaa40cb5da43ea90f29912f00395893b4ce9c2cb213a",
+  "docs/curriculum/k12-7/work-order.json": "c9b42d5a0fd895c4124e4bcab91fc591066050dba9991ef5f1a5fc4a386fe978",
   "docs/release/launch-coverage-matrix.json": "014d48b2fe710661835033d73b4ec0a3f21cd990442beb2469ffbde3b185da08",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "020f6d9631af9daca8c1e65374510c5eb4daec136df9f25603da8cabb95d5aa1",
   "docs/release/adaptive-runtime-policy.json": "2f9e6a0ae76c95a019fd3b4198d337d85fa03f05397971b39a37b43f6e3f8b10",
   "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
-  "docs/curriculum/k12-7/work-order/art.json": "b375214754ef6ee583929cb3ca357b19e613b57a96275006703cbddeead97374",
-  "docs/curriculum/k12-7/work-order/coding.json": "3df06b9273596d2f9aeafc0bf2bd540585973d492c2c80fe178e627e2b280c71",
-  "docs/curriculum/k12-7/work-order/engineering.json": "a4cb286ebb8b596af312bf5c8bb2f16b5d17b38606f6f68d955151f9af9a334a",
-  "docs/curriculum/k12-7/work-order/executive-function.json": "3bb8c8f6e834e52b05063156cd7a0d197e2614a7c6cad05d26403c08793f9491",
-  "docs/curriculum/k12-7/work-order/geography.json": "30f8b17d77bcc87a398c36a2a3d1e5e9febaf0e98848a274cd1dc435985ac8fe",
-  "docs/curriculum/k12-7/work-order/life.json": "1d1fb2dc653b6d19dbf3907ba096fbba7353b3f1b0e155ea36c9e67372fec9aa",
-  "docs/curriculum/k12-7/work-order/math.json": "c6155d255a9875ddb42dce976935fd263c96136b99ff45165978e9e67c9ce207",
-  "docs/curriculum/k12-7/work-order/music.json": "3410140ca115005a8e31b63a95a1e4e48431520686bac841eabe3840bde61cee",
-  "docs/curriculum/k12-7/work-order/physical-education.json": "d0f479b0bba179c382d05bad7463f0de67178f67b30bd94410aea97dc4ed6b12",
-  "docs/curriculum/k12-7/work-order/reading.json": "b0c951c6aacfb28a8f88c59f41c411aeb5a6dd2477fb3f96acebf3170ea00dbe",
-  "docs/curriculum/k12-7/work-order/science.json": "b1f5d63dac8c90727a24543df316f37b25d11ae8cf9eefefffc701d17ebef94d",
-  "docs/curriculum/k12-7/work-order/social.json": "4857356485efd6b8e4e326fd67b16bd5fad28f3a4def1170741147bf18f3cf0b",
-  "docs/curriculum/k12-7/work-order/social-studies.json": "88cfcaac2a818aba258bbf0f462ce14fdc1033460209925902259bf36fb2c1c8",
-  "docs/curriculum/k12-7/work-order/speech.json": "b315488793e8103f204cea30a3480c933f89983481e28bbb9cdcc11883edb68e",
-  "docs/curriculum/k12-7/work-order/world-languages.json": "0530ba01c18e125bf75931074f18c45a95d06a53a325341c35b631e54b874261",
-  "docs/curriculum/k12-7/work-order/writing.json": "61473c11f53997a4e766e7cfa0ad910563391bc668438b99452f706456ea6a22",
+  "docs/curriculum/k12-7/work-order/art.json": "ad5cb05461b6f2afd327b39a9dda4466943c1adb52e61b203687c95829fb18b6",
+  "docs/curriculum/k12-7/work-order/coding.json": "504b4976d62bdfddf69254bf567793d4b81060bbd9c35fcf505ad606d04ba5ba",
+  "docs/curriculum/k12-7/work-order/engineering.json": "aab19ad364b187d0a66dd561186b4cca8ee2efdda5e7d6a1707b6d39400e982c",
+  "docs/curriculum/k12-7/work-order/executive-function.json": "374224474f1c78ba6a1c3f639c819419ef1663254d85a7d40a824964ff9347a0",
+  "docs/curriculum/k12-7/work-order/geography.json": "4e8a7641e799fa7ebb8e93fbaf644350c95ec2978134486ede1245885b433308",
+  "docs/curriculum/k12-7/work-order/life.json": "cb1e483bf7c623c5104669053b9ee7bc80b63bcf4e85761af96b03550461a29a",
+  "docs/curriculum/k12-7/work-order/math.json": "235015724eb1d03ed347f266c306ef071371ee9fea15d83c36d472c29acc02e3",
+  "docs/curriculum/k12-7/work-order/music.json": "8589b027baefb1dee3c183b2d73fb8c3c6e4e8b8fa97c2f1b17a07715ecea144",
+  "docs/curriculum/k12-7/work-order/physical-education.json": "fd0a17b028a366d446f2e479fcc376232f43ee164693bf208160c76a03db1a0e",
+  "docs/curriculum/k12-7/work-order/reading.json": "0e0b4efe06467a8a6d92a379187f610ee7a05e4bdad29b6489ad5ea9737c5948",
+  "docs/curriculum/k12-7/work-order/science.json": "f3faa02bbc6d7497d8f2330f23524de212219e159c14b1db0c211e7e770ce5ac",
+  "docs/curriculum/k12-7/work-order/social.json": "c66cece2e1801125f32fc7975e8c20b9caefccca8944d2053ff827e2932f0861",
+  "docs/curriculum/k12-7/work-order/social-studies.json": "8fb0e5aaf085061937c9b35716515f77f6170bf9431dfbb042df92b99f8f189a",
+  "docs/curriculum/k12-7/work-order/speech.json": "7047a2fa78e2ea41d321afa384bb3da4cb1dc404f85e55a0b9297cb1670537a2",
+  "docs/curriculum/k12-7/work-order/world-languages.json": "77f06ada28e29e1e771edf25e19d286b0ac279e294c9242b614c2e47e1114f32",
+  "docs/curriculum/k12-7/work-order/writing.json": "316184dba294cbd7590561d20f43b3b91a0edc7ef9aec958c50fbdc9dd8ba422",
   "scripts/ci/db-certification-manifest.json#cited-suites": "73a785abcdd081c2ba4a201a437baf5b5ab4b8288bc5b3f7514ece178692a41b"
  },
  "rows": [
@@ -1140,20 +1140,20 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 18,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
    },
    "versions": {
     "packs": [
@@ -1161,6 +1161,16 @@
       "id": "creative-arts-6-8-loops-fall-2026",
       "version": "1.0.0",
       "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "creative-arts-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "947478f5cd64503b68a0b47206d0e410b4aef803cc54bd220f1f55b88e8d7428",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -1177,15 +1187,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "17 of 18 objective(s) have no reviewed loop the planner binds (2 partial, 15 mapping only; first: u.art.aivo.art-history-culture.6.identify-movement-traits)",
-     "owner": "curriculum-art (subject specialist) with muse renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.art.7",
@@ -1221,20 +1225,20 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 5,
-    "mappingOnly": 12,
+    "reviewedPlannerComplete": 18,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
    },
    "versions": {
     "packs": [
@@ -1243,6 +1247,16 @@
       "version": "1.0.0",
       "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "creative-arts-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "26acfb3756cd5de1a0b5dc85a4f0b465244163ec4468a7c2a368d53bb7c9e2a7",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -1258,15 +1272,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "17 of 18 objective(s) have no reviewed loop the planner binds (5 partial, 12 mapping only; first: u.art.aivo.art-history-culture.7.notice-whos-missing)",
-     "owner": "curriculum-art (subject specialist) with muse renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.art.8",
@@ -1302,20 +1310,20 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 18,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
    },
    "versions": {
     "packs": [
@@ -1324,6 +1332,16 @@
       "version": "1.0.0",
       "contentDigest": "f9ba4ae8da222af6aae75c32b3d4e865ac073ebf0391dd2a0acb9b94294e4ba0",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "creative-arts-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "987248f81d244e79feb9b1a53bcd6e97e0789b2c01237c5ef2290f30fa1a9658",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -1339,15 +1357,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "17 of 18 objective(s) have no reviewed loop the planner binds (2 partial, 15 mapping only; first: u.art.aivo.art-history-culture.8.curate-theme-timeline)",
-     "owner": "curriculum-art (subject specialist) with muse renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.art.9",
@@ -2026,17 +2038,32 @@
     "objectives": 23,
     "mapped": 23,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 8,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 23,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 23,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 23,
+    "STANDARD": 23,
+    "SUPPORTED": 23
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "coding-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "9b3f409f58cb4a15e7960e774785c309ad8036e0f1d2c968af491fe252514d83",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "csta-coding-3-12",
@@ -2051,15 +2078,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "23 of 23 objective(s) have no reviewed loop the planner binds (8 partial, 15 mapping only; first: u.coding.csta.2-ap-10)",
-     "owner": "curriculum-coding (subject specialist) with pixel renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.coding.9",
@@ -2848,17 +2869,20 @@
     "objectives": 13,
     "mapped": 13,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 5,
-    "mappingOnly": 7,
+    "reviewedPlannerComplete": 13,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 13,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 12,
+    "NON_VERBAL": 12,
+    "PRE_SYMBOLIC": 12,
+    "STANDARD": 13,
+    "SUPPORTED": 13
    },
    "versions": {
     "packs": [
@@ -2870,6 +2894,26 @@
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-07"
+      }
+     },
+     {
+      "id": "stem-engineering-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "69f2f483ab32dbaf9cfa557f42af893b85125cf6660780d9c30137c3eeaed623",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "stem-engineering-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
+      "gradeLabel": "7",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
       }
      }
     ],
@@ -2887,15 +2931,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "12 of 13 objective(s) have no reviewed loop the planner binds (5 partial, 7 mapping only; first: u.engineering.aivo.circuits.6.predict-bulb-brightness)",
-     "owner": "curriculum-engineering (subject specialist) with forge renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.engineering.7",
@@ -2931,17 +2969,34 @@
     "objectives": 9,
     "mapped": 9,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 1,
-    "mappingOnly": 8,
+    "reviewedPlannerComplete": 9,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 9,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 9,
+    "NON_VERBAL": 9,
+    "PRE_SYMBOLIC": 9,
+    "STANDARD": 9,
+    "SUPPORTED": 9
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "f83c25360c6711afddd8eec2ead4188352eac81d7fb54b0ee1dd7961d916de32",
+      "gradeLabel": "7",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "k12w2-engineering-k-8",
@@ -2951,15 +3006,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "9 of 9 objective(s) have no reviewed loop the planner binds (1 partial, 8 mapping only; first: u.engineering.aivo.circuits.7.build-voltage-divider)",
-     "owner": "curriculum-engineering (subject specialist) with forge renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.engineering.8",
@@ -2995,17 +3044,34 @@
     "objectives": 9,
     "mapped": 9,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 2,
-    "mappingOnly": 7,
+    "reviewedPlannerComplete": 9,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 9,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 9,
+    "NON_VERBAL": 9,
+    "PRE_SYMBOLIC": 9,
+    "STANDARD": 9,
+    "SUPPORTED": 9
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "stem-engineering-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "dbbd6deaa90fca39d6cd91ba3f46e4d5b5a42213dd51b502a367738c122122e5",
+      "gradeLabel": "8",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "k12w2-engineering-k-8",
@@ -3015,15 +3081,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "9 of 9 objective(s) have no reviewed loop the planner binds (2 partial, 7 mapping only; first: u.engineering.aivo.circuits.8.build-sensor-circuit)",
-     "owner": "curriculum-engineering (subject specialist) with forge renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.engineering.9",
@@ -3927,20 +3987,20 @@
     "objectives": 14,
     "mapped": 14,
     "structuralComplete": 2,
-    "reviewedPlannerComplete": 2,
+    "reviewedPlannerComplete": 14,
     "partialLoop": 0,
-    "mappingOnly": 12,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 14,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 2,
-    "NON_VERBAL": 2,
-    "PRE_SYMBOLIC": 2,
-    "STANDARD": 2,
-    "SUPPORTED": 2
+    "LOW_VERBAL": 14,
+    "NON_VERBAL": 14,
+    "PRE_SYMBOLIC": 14,
+    "STANDARD": 14,
+    "SUPPORTED": 14
    },
    "versions": {
     "packs": [
@@ -3953,6 +4013,16 @@
        "kind": "sealed_code_review",
        "date": "2026-11-08"
       }
+     },
+     {
+      "id": "executive-function-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "1ea68d35ec2abbac1f03dbc9a492f4ecea59a59efde5f0fa019a82caf1b4a360",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
      }
     ],
     "graphs": [
@@ -3964,15 +4034,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "12 of 14 objective(s) have no reviewed loop the planner binds (0 partial, 12 mapping only; first: u.executive-function.aivo.flexible-thinking.6.failure-as-data)",
-     "owner": "curriculum-executive-function (subject specialist) with compass renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.executive-function.7",
@@ -4008,20 +4072,20 @@
     "objectives": 14,
     "mapped": 14,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 14,
     "partialLoop": 0,
-    "mappingOnly": 13,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 14,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 14,
+    "NON_VERBAL": 14,
+    "PRE_SYMBOLIC": 14,
+    "STANDARD": 14,
+    "SUPPORTED": 14
    },
    "versions": {
     "packs": [
@@ -4034,6 +4098,16 @@
        "kind": "sealed_code_review",
        "date": "2026-11-08"
       }
+     },
+     {
+      "id": "executive-function-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "ddc4bb16bfa0e05f556204a4965074607d1e7343f072ab01722d230a90f3fd9a",
+      "gradeLabel": "7",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
      }
     ],
     "graphs": [
@@ -4045,15 +4119,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "13 of 14 objective(s) have no reviewed loop the planner binds (0 partial, 13 mapping only; first: u.executive-function.aivo.flexible-thinking.7.build-a-compromise)",
-     "owner": "curriculum-executive-function (subject specialist) with compass renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.executive-function.8",
@@ -4089,20 +4157,20 @@
     "objectives": 14,
     "mapped": 14,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 14,
     "partialLoop": 0,
-    "mappingOnly": 13,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 14,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 14,
+    "NON_VERBAL": 14,
+    "PRE_SYMBOLIC": 14,
+    "STANDARD": 14,
+    "SUPPORTED": 14
    },
    "versions": {
     "packs": [
@@ -4115,6 +4183,16 @@
        "kind": "sealed_code_review",
        "date": "2026-11-08"
       }
+     },
+     {
+      "id": "executive-function-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "3bf8e69722599a3fa81c74331b22eb26909dfa8eb76f2dbaba8eff1c7d301cab",
+      "gradeLabel": "8",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
      }
     ],
     "graphs": [
@@ -4126,15 +4204,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "13 of 14 objective(s) have no reviewed loop the planner binds (0 partial, 13 mapping only; first: u.executive-function.aivo.flexible-thinking.8.adapt-known-method)",
-     "owner": "curriculum-executive-function (subject specialist) with compass renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.executive-function.9",
@@ -5069,17 +5141,34 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 3,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 18,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "geography-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "92c15a8de9daa3b6c5bd79b0dcfc5c4e2d8877148accfd228974f926ab04568d",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "k12w2-geography-k-8",
@@ -5089,15 +5178,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "18 of 18 objective(s) have no reviewed loop the planner binds (3 partial, 15 mapping only; first: u.geography.aivo.environment-society.6.apply-carrying-capacity)",
-     "owner": "curriculum-geography (subject specialist) with atlas renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.geography.7",
@@ -5133,20 +5216,20 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 18,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
    },
    "versions": {
     "packs": [
@@ -5155,6 +5238,16 @@
       "version": "1.0.0",
       "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "geography-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "c4078ae4a3c685897aa045edafbe94d04676b667969d4e5524f2f5f629130310",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -5170,15 +5263,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "17 of 18 objective(s) have no reviewed loop the planner binds (2 partial, 15 mapping only; first: u.geography.aivo.environment-society.7.analyze-water-scarcity)",
-     "owner": "curriculum-geography (subject specialist) with atlas renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.geography.8",
@@ -5214,20 +5301,20 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 18,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
    },
    "versions": {
     "packs": [
@@ -5236,6 +5323,16 @@
       "version": "1.0.0",
       "contentDigest": "531aaf08c868b3c684ed521b4b9967f5ca91e9f969a9c7d2f8a45bdfa754fb77",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "geography-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "658df0b5829f76352105b7609592e61baf8f9c4d38a39bd02fa696eba734771f",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -5251,15 +5348,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "17 of 18 objective(s) have no reviewed loop the planner binds (2 partial, 15 mapping only; first: u.geography.aivo.environment-society.8.analyze-impact-data)",
-     "owner": "curriculum-geography (subject specialist) with atlas renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.geography.9",
@@ -6204,20 +6295,20 @@
     "objectives": 21,
     "mapped": 21,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 21,
     "partialLoop": 0,
-    "mappingOnly": 20,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 21,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 21,
+    "NON_VERBAL": 21,
+    "PRE_SYMBOLIC": 21,
+    "STANDARD": 21,
+    "SUPPORTED": 21
    },
    "versions": {
     "packs": [
@@ -6225,6 +6316,16 @@
       "id": "life-skills-6-8-loops-fall-2026",
       "version": "1.0.0",
       "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "life-skills-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "9b98ac5949718f9afa1d39cfa0678298ce600e43c1e085e619cecb3bdf33c6a7",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -6241,15 +6342,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "20 of 21 objective(s) have no reviewed loop the planner binds (0 partial, 20 mapping only; first: u.life.aivo.community-access.6.navigate-large-store)",
-     "owner": "curriculum-life (subject specialist) with compass renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.life.7",
@@ -6285,20 +6380,20 @@
     "objectives": 21,
     "mapped": 21,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 21,
     "partialLoop": 0,
-    "mappingOnly": 20,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 21,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 21,
+    "NON_VERBAL": 21,
+    "PRE_SYMBOLIC": 21,
+    "STANDARD": 21,
+    "SUPPORTED": 21
    },
    "versions": {
     "packs": [
@@ -6307,6 +6402,16 @@
       "version": "1.0.0",
       "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "life-skills-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "cac43d5fc76a5d00838e1540f540438a54184ed3c08368aabd7683574cf79cf5",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -6322,15 +6427,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "20 of 21 objective(s) have no reviewed loop the planner binds (0 partial, 20 mapping only; first: u.life.aivo.community-access.7.mail-at-post-office)",
-     "owner": "curriculum-life (subject specialist) with compass renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.life.8",
@@ -6366,20 +6465,20 @@
     "objectives": 21,
     "mapped": 21,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 21,
     "partialLoop": 0,
-    "mappingOnly": 20,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 21,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 21,
+    "NON_VERBAL": 21,
+    "PRE_SYMBOLIC": 21,
+    "STANDARD": 21,
+    "SUPPORTED": 21
    },
    "versions": {
     "packs": [
@@ -6388,6 +6487,16 @@
       "version": "1.0.0",
       "contentDigest": "a5c00c0a4bd34b02a01c304e9fe5cf53cf3262481f97ecc82261cc5ae9ce092a",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "life-skills-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "107347ae28c40ee1d5db6549ecfda2f4372e2210d57fc1ce7199772074820356",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -6403,15 +6512,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "20 of 21 objective(s) have no reviewed loop the planner binds (0 partial, 20 mapping only; first: u.life.aivo.community-access.8.ride-familiar-route)",
-     "owner": "curriculum-life (subject specialist) with compass renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.life.9",
@@ -7389,17 +7492,33 @@
     "objectives": 47,
     "mapped": 47,
     "structuralComplete": 2,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 6,
-    "mappingOnly": 41,
+    "reviewedPlannerComplete": 47,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 47,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 47,
+    "NON_VERBAL": 47,
+    "STANDARD": 47,
+    "SUPPORTED": 47
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "math-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "fb55f6186e0a78e991ad01e93a49ceaa7676e5d9f8e4005d32122c2366b6c6f9",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "ccss-math-1-8",
@@ -7414,15 +7533,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "47 of 47 objective(s) have no reviewed loop the planner binds (6 partial, 41 mapping only; first: u.math.ccss.6-ee-a-1)",
-     "owner": "curriculum-math (subject specialist) with nova renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.math.7",
@@ -7458,17 +7571,33 @@
     "objectives": 43,
     "mapped": 43,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 3,
-    "mappingOnly": 40,
+    "reviewedPlannerComplete": 43,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 43,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 43,
+    "NON_VERBAL": 43,
+    "STANDARD": 43,
+    "SUPPORTED": 43
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "math-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d3f1c1538484541e1640f6a43529f51e129c681965b75a52ea734cff3bce62cd",
+      "gradeLabel": "7",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "ccss-math-1-8",
@@ -7483,15 +7612,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "43 of 43 objective(s) have no reviewed loop the planner binds (3 partial, 40 mapping only; first: u.math.ccss.7-ee-a-1)",
-     "owner": "curriculum-math (subject specialist) with nova renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.math.8",
@@ -7527,17 +7650,33 @@
     "objectives": 36,
     "mapped": 36,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 2,
-    "mappingOnly": 34,
+    "reviewedPlannerComplete": 36,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 36,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 36,
+    "NON_VERBAL": 36,
+    "STANDARD": 36,
+    "SUPPORTED": 36
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "math-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "51af1ec225d9c874188043b0f1b71616c44c710724e344b52120adcdc1a773a4",
+      "gradeLabel": "8",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "ccss-math-1-8",
@@ -7552,15 +7691,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "36 of 36 objective(s) have no reviewed loop the planner binds (2 partial, 34 mapping only; first: u.math.ccss.8-ee-a-1)",
-     "owner": "curriculum-math (subject specialist) with nova renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.math.9",
@@ -8374,20 +8507,20 @@
     "objectives": 19,
     "mapped": 19,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 3,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 19,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 19,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 19,
+    "NON_VERBAL": 19,
+    "PRE_SYMBOLIC": 19,
+    "STANDARD": 19,
+    "SUPPORTED": 19
    },
    "versions": {
     "packs": [
@@ -8395,6 +8528,16 @@
       "id": "music-6-8-loops-fall-2026",
       "version": "1.0.0",
       "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "music-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d3f655404e18fa8f7c0e8ff67efe13ed806fc4fd85015e8a66715f673f31e171",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -8411,15 +8554,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "18 of 19 objective(s) have no reviewed loop the planner binds (3 partial, 15 mapping only; first: u.music.aivo.composition.6.layer-tracks-daw)",
-     "owner": "curriculum-music (subject specialist) with cadence renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.music.7",
@@ -8455,20 +8592,20 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 15,
+    "reviewedPlannerComplete": 18,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
    },
    "versions": {
     "packs": [
@@ -8477,6 +8614,16 @@
       "version": "1.0.0",
       "contentDigest": "5e1432aee7b24b3983c8f67a627ff3bf0fda31d1a5dcd4d9adfba762f309d5fb",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "music-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "ce234073423ce3badf054747b6b36ed00734d74e62200814bc717ae4c7e5aeee",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -8492,15 +8639,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "17 of 18 objective(s) have no reviewed loop the planner binds (2 partial, 15 mapping only; first: u.music.aivo.composition.7.percussion-trio)",
-     "owner": "curriculum-music (subject specialist) with cadence renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.music.8",
@@ -8536,17 +8677,34 @@
     "objectives": 15,
     "mapped": 15,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
-    "partialLoop": 3,
-    "mappingOnly": 12,
+    "reviewedPlannerComplete": 15,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 15,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 15,
+    "NON_VERBAL": 15,
+    "PRE_SYMBOLIC": 15,
+    "STANDARD": 15,
+    "SUPPORTED": 15
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "music-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "ea9ff8713188f8c12f86d0408ea6b6b7e8063cf86bede6ef0145c2618a527d2d",
+      "gradeLabel": "8",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "k12w2-music-k-8",
@@ -8556,15 +8714,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "15 of 15 objective(s) have no reviewed loop the planner binds (3 partial, 12 mapping only; first: u.music.aivo.composition.8.score-video-clip)",
-     "owner": "curriculum-music (subject specialist) with cadence renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.music.9",
@@ -9509,20 +9661,20 @@
     "objectives": 16,
     "mapped": 16,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 3,
-    "mappingOnly": 12,
+    "reviewedPlannerComplete": 16,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 16,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 16,
+    "NON_VERBAL": 16,
+    "PRE_SYMBOLIC": 16,
+    "STANDARD": 16,
+    "SUPPORTED": 16
    },
    "versions": {
     "packs": [
@@ -9530,6 +9682,16 @@
       "id": "pe-health-6-8-loops-fall-2026",
       "version": "1.0.0",
       "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "pe-health-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "858eadc006678183fe56cfa80b7212917f1a964e1a955e61a26be7167a63100c",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -9546,15 +9708,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "15 of 16 objective(s) have no reviewed loop the planner binds (3 partial, 12 mapping only; first: u.physical-education.aivo.fitness.6.describe-week-fitt)",
-     "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.physical-education.7",
@@ -9590,20 +9746,20 @@
     "objectives": 16,
     "mapped": 16,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 13,
+    "reviewedPlannerComplete": 16,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 16,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 16,
+    "NON_VERBAL": 16,
+    "PRE_SYMBOLIC": 16,
+    "STANDARD": 16,
+    "SUPPORTED": 16
    },
    "versions": {
     "packs": [
@@ -9612,6 +9768,16 @@
       "version": "1.0.0",
       "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "pe-health-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "13310dcf1f5f799d2d1118ad0fdbf554bd15e8c1e064d9f23ef2f693583edd88",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -9627,15 +9793,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "15 of 16 objective(s) have no reviewed loop the planner binds (2 partial, 13 mapping only; first: u.physical-education.aivo.fitness.7.adjust-fitt-element)",
-     "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.physical-education.8",
@@ -9671,20 +9831,20 @@
     "objectives": 15,
     "mapped": 15,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 12,
+    "reviewedPlannerComplete": 15,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 15,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 15,
+    "NON_VERBAL": 15,
+    "PRE_SYMBOLIC": 15,
+    "STANDARD": 15,
+    "SUPPORTED": 15
    },
    "versions": {
     "packs": [
@@ -9693,6 +9853,16 @@
       "version": "1.0.0",
       "contentDigest": "92f53c67db3bba34317fbaab55b652be2990c235455a680647f07fce4ea5fe6e",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "pe-health-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "3aa843f245ad0a01ce1783d55964238e398a671f1b0bf5f5701a98bc99a0ac99",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -9708,15 +9878,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "14 of 15 objective(s) have no reviewed loop the planner binds (2 partial, 12 mapping only; first: u.physical-education.aivo.fitness.8.create-fitness-plan)",
-     "owner": "curriculum-physical-education (subject specialist) with vigor renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.physical-education.9",
@@ -10721,17 +10885,20 @@
     "objectives": 29,
     "mapped": 29,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 3,
-    "mappingOnly": 25,
+    "reviewedPlannerComplete": 29,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 29,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 28,
+    "NON_VERBAL": 28,
+    "PRE_SYMBOLIC": 28,
+    "STANDARD": 29,
+    "SUPPORTED": 29
    },
    "versions": {
     "packs": [
@@ -10743,6 +10910,16 @@
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-07"
+      }
+     },
+     {
+      "id": "ela-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "0d4a4229cc638eac76833234c39b198e183c4c9544d7b64e882362d3b6963cf8",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
       }
      }
     ],
@@ -10760,15 +10937,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "28 of 29 objective(s) have no reviewed loop the planner binds (3 partial, 25 mapping only; first: u.reading.ccss.l-6-4)",
-     "owner": "curriculum-reading (subject specialist) with sage renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.reading.7",
@@ -10804,20 +10975,20 @@
     "objectives": 29,
     "mapped": 29,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 26,
+    "reviewedPlannerComplete": 29,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 29,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 29,
+    "NON_VERBAL": 29,
+    "PRE_SYMBOLIC": 29,
+    "STANDARD": 29,
+    "SUPPORTED": 29
    },
    "versions": {
     "packs": [
@@ -10826,6 +10997,16 @@
       "version": "1.0.0",
       "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "ela-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "4bb10d03993da24ae37641e7ea2a5f20e14e7875d7bf6f67cd2f12c343af867e",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -10846,15 +11027,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "28 of 29 objective(s) have no reviewed loop the planner binds (2 partial, 26 mapping only; first: u.reading.ccss.l-7-4)",
-     "owner": "curriculum-reading (subject specialist) with sage renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.reading.8",
@@ -10890,20 +11065,20 @@
     "objectives": 29,
     "mapped": 29,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 3,
-    "mappingOnly": 25,
+    "reviewedPlannerComplete": 29,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 29,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 29,
+    "NON_VERBAL": 29,
+    "PRE_SYMBOLIC": 29,
+    "STANDARD": 29,
+    "SUPPORTED": 29
    },
    "versions": {
     "packs": [
@@ -10912,6 +11087,16 @@
       "version": "1.0.0",
       "contentDigest": "055dd7419306e643b0920a340055d53d750f326e229d16e132ce7caa0ee45686",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "ela-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "0024150ced18dbd0e47e6c8b576c66b8778d6e921a9f555344935110ce24b892",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -10932,15 +11117,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "28 of 29 objective(s) have no reviewed loop the planner binds (3 partial, 25 mapping only; first: u.reading.ccss.l-8-4)",
-     "owner": "curriculum-reading (subject specialist) with sage renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.reading.9",
@@ -11798,20 +11977,20 @@
     "objectives": 63,
     "mapped": 63,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 4,
-    "mappingOnly": 58,
+    "reviewedPlannerComplete": 63,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 63,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 63,
+    "NON_VERBAL": 63,
+    "PRE_SYMBOLIC": 63,
+    "STANDARD": 63,
+    "SUPPORTED": 63
    },
    "versions": {
     "packs": [
@@ -11820,6 +11999,36 @@
       "version": "1.0.0",
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "71785e63e1a9a76a238e6f4c52e44072b7ed0f334ef3b3bce6acbefad18bd320",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
+      "gradeLabel": "7",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -11840,15 +12049,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "62 of 63 objective(s) have no reviewed loop the planner binds (4 partial, 58 mapping only; first: u.science.aivo.science-practices.6.compute-from-data)",
-     "owner": "curriculum-science (subject specialist) with spark renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.science.7",
@@ -11884,20 +12087,20 @@
     "objectives": 4,
     "mapped": 4,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 1,
+    "reviewedPlannerComplete": 4,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 4,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 4,
+    "NON_VERBAL": 4,
+    "PRE_SYMBOLIC": 4,
+    "STANDARD": 4,
+    "SUPPORTED": 4
    },
    "versions": {
     "packs": [
@@ -11906,6 +12109,16 @@
       "version": "1.0.0",
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -11921,15 +12134,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "3 of 4 objective(s) have no reviewed loop the planner binds (2 partial, 1 mapping only; first: u.science.aivo.science-practices.7.argue-with-counterargument)",
-     "owner": "curriculum-science (subject specialist) with spark renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.science.8",
@@ -11965,20 +12172,20 @@
     "objectives": 4,
     "mapped": 4,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 1,
-    "mappingOnly": 2,
+    "reviewedPlannerComplete": 4,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 4,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 4,
+    "NON_VERBAL": 4,
+    "PRE_SYMBOLIC": 4,
+    "STANDARD": 4,
+    "SUPPORTED": 4
    },
    "versions": {
     "packs": [
@@ -11987,6 +12194,16 @@
       "version": "1.0.0",
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -12002,15 +12219,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "3 of 4 objective(s) have no reviewed loop the planner binds (1 partial, 2 mapping only; first: u.science.aivo.science-practices.8.evaluate-published-claims)",
-     "owner": "curriculum-science (subject specialist) with spark renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.science.9",
@@ -12757,20 +12968,20 @@
     "objectives": 15,
     "mapped": 15,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 5,
-    "mappingOnly": 9,
+    "reviewedPlannerComplete": 15,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 15,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 15,
+    "NON_VERBAL": 15,
+    "PRE_SYMBOLIC": 15,
+    "STANDARD": 15,
+    "SUPPORTED": 15
    },
    "versions": {
     "packs": [
@@ -12778,6 +12989,16 @@
       "id": "sel-6-8-loops-fall-2026",
       "version": "1.0.0",
       "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "sel-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "4cf8e6bf6bf8456499125ca4c5340b16323c34274524d7b2a4e839bc9cbe1b77",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -12794,15 +13015,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "14 of 15 objective(s) have no reviewed loop the planner binds (5 partial, 9 mapping only; first: u.social.aivo.relationship-skills.6.cool-down-group-chat)",
-     "owner": "curriculum-social (subject specialist) with harmony renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.social.7",
@@ -12838,20 +13053,20 @@
     "objectives": 15,
     "mapped": 15,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 15,
     "partialLoop": 0,
-    "mappingOnly": 14,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 15,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 15,
+    "NON_VERBAL": 15,
+    "PRE_SYMBOLIC": 15,
+    "STANDARD": 15,
+    "SUPPORTED": 15
    },
    "versions": {
     "packs": [
@@ -12860,6 +13075,16 @@
       "version": "1.0.0",
       "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "sel-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "61a3929510c59ad989e031210b29afbc1275f145a8918246c701d04dc04bdba9",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -12880,15 +13105,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "14 of 15 objective(s) have no reviewed loop the planner binds (0 partial, 14 mapping only; first: u.social.aivo.relationship-skills.7.keep-distant-friendship)",
-     "owner": "curriculum-social (subject specialist) with harmony renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.social.8",
@@ -12924,20 +13143,20 @@
     "objectives": 15,
     "mapped": 15,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 2,
-    "mappingOnly": 12,
+    "reviewedPlannerComplete": 15,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 15,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 15,
+    "NON_VERBAL": 15,
+    "PRE_SYMBOLIC": 15,
+    "STANDARD": 15,
+    "SUPPORTED": 15
    },
    "versions": {
     "packs": [
@@ -12946,6 +13165,16 @@
       "version": "1.0.0",
       "contentDigest": "cac4367e2ccf14a4d15178d2bc15f1600ec5571169f57d9b620f8b03eafacbd8",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "sel-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "bb770f40452cf63c483f256c7a0aefc150e7f53f2b40d8aa66355b5a5f877466",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -12961,15 +13190,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "14 of 15 objective(s) have no reviewed loop the planner binds (2 partial, 12 mapping only; first: u.social.aivo.relationship-skills.8.raise-missed-work)",
-     "owner": "curriculum-social (subject specialist) with harmony renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.social.9",
@@ -13927,19 +14150,19 @@
     "objectives": 87,
     "mapped": 87,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 7,
-    "mappingOnly": 79,
+    "reviewedPlannerComplete": 87,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 87,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 87,
+    "NON_VERBAL": 87,
+    "STANDARD": 87,
+    "SUPPORTED": 87
    },
    "versions": {
     "packs": [
@@ -13947,6 +14170,16 @@
       "id": "social-studies-6-8-loops-fall-2026",
       "version": "1.0.0",
       "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "social-studies-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "84bb28de6d2cb97377276a9ef61e05c4438b2cf8ff99a5cf9d610e668e99ec22",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -13968,15 +14201,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "86 of 87 objective(s) have no reviewed loop the planner binds (7 partial, 79 mapping only; first: u.social-studies.aivo.civics.6.ancient-citizenship-today)",
-     "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.social-studies.7",
@@ -14012,19 +14239,19 @@
     "objectives": 14,
     "mapped": 14,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 1,
-    "mappingOnly": 12,
+    "reviewedPlannerComplete": 14,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 14,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 14,
+    "NON_VERBAL": 14,
+    "STANDARD": 14,
+    "SUPPORTED": 14
    },
    "versions": {
     "packs": [
@@ -14033,6 +14260,16 @@
       "version": "1.0.0",
       "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "social-studies-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "27188e369b009028a55c3823d033c498346f1a3b433211033e8b66e2d06138d2",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -14048,15 +14285,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "13 of 14 objective(s) have no reviewed loop the planner binds (1 partial, 12 mapping only; first: u.social-studies.aivo.civics.7.bill-to-law-diagram)",
-     "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.social-studies.8",
@@ -14092,19 +14323,19 @@
     "objectives": 14,
     "mapped": 14,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 1,
-    "mappingOnly": 12,
+    "reviewedPlannerComplete": 14,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 14,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 14,
+    "NON_VERBAL": 14,
+    "STANDARD": 14,
+    "SUPPORTED": 14
    },
    "versions": {
     "packs": [
@@ -14113,6 +14344,16 @@
       "version": "1.0.0",
       "contentDigest": "2faaaab6a185d54522bbc6803d84416059d293827f29c3b3c1f58ce6ed4f7232",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "social-studies-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "8b5cf465bbf143260eeadc33a5d66b5cfe333ef40f33a781fb65848d5224362a",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -14128,15 +14369,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "13 of 14 objective(s) have no reviewed loop the planner binds (1 partial, 12 mapping only; first: u.social-studies.aivo.civics.8.federal-state-powers)",
-     "owner": "curriculum-social-studies (subject specialist) with chrono renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.social-studies.9",
@@ -15074,20 +15309,20 @@
     "objectives": 19,
     "mapped": 19,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 19,
     "partialLoop": 0,
-    "mappingOnly": 18,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 19,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 19,
+    "NON_VERBAL": 19,
+    "PRE_SYMBOLIC": 19,
+    "STANDARD": 19,
+    "SUPPORTED": 19
    },
    "versions": {
     "packs": [
@@ -15095,6 +15330,16 @@
       "id": "speech-6-8-depth-fall-2026",
       "version": "1.0.0",
       "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "speech-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "447bbfdd18b506ef5e14e8947d122522afb1f2fb580fb5ace9d19f9ca469ee14",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -15111,15 +15356,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "18 of 19 objective(s) have no reviewed loop the planner binds (0 partial, 18 mapping only; first: u.speech.aivo.aac.6.join-group-discussion)",
-     "owner": "curriculum-speech (subject specialist) with echo renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.speech.7",
@@ -15160,17 +15399,34 @@
     "objectives": 19,
     "mapped": 19,
     "structuralComplete": 0,
-    "reviewedPlannerComplete": 0,
+    "reviewedPlannerComplete": 19,
     "partialLoop": 0,
-    "mappingOnly": 19,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 19,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
-   "workingLevelReach": {},
+   "workingLevelReach": {
+    "LOW_VERBAL": 19,
+    "NON_VERBAL": 19,
+    "PRE_SYMBOLIC": 19,
+    "STANDARD": 19,
+    "SUPPORTED": 19
+   },
    "versions": {
-    "packs": [],
+    "packs": [
+     {
+      "id": "speech-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "d8aa38b53e775891ad5295b2a118f52b29dcedf9e42276e2b5d5cdd10c250e06",
+      "gradeLabel": "7",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     }
+    ],
     "graphs": [
      {
       "id": "ccss-ela-1-8",
@@ -15185,15 +15441,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "19 of 19 objective(s) have no reviewed loop the planner binds (0 partial, 19 mapping only; first: u.speech.aivo.aac.7.jokes-and-opinions)",
-     "owner": "curriculum-speech (subject specialist) with echo renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.speech.8",
@@ -15234,20 +15484,20 @@
     "objectives": 18,
     "mapped": 18,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 18,
     "partialLoop": 0,
-    "mappingOnly": 17,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 18,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 18,
+    "NON_VERBAL": 18,
+    "PRE_SYMBOLIC": 18,
+    "STANDARD": 18,
+    "SUPPORTED": 18
    },
    "versions": {
     "packs": [
@@ -15256,6 +15506,16 @@
       "version": "1.0.0",
       "contentDigest": "71dda261446e2c08932718c8c76b469ddd524d74dd7192edfee107a940a8b4d9",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "speech-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "52c9cfaeba83402973fbdddecac72f3cb415c7fbb2d23fba605a553e409a4ccd",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -15271,15 +15531,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "17 of 18 objective(s) have no reviewed loop the planner binds (0 partial, 17 mapping only; first: u.speech.aivo.aac.8.enter-conversations)",
-     "owner": "curriculum-speech (subject specialist) with echo renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.speech.9",
@@ -16217,19 +16471,19 @@
     "objectives": 16,
     "mapped": 16,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 16,
     "partialLoop": 0,
-    "mappingOnly": 15,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 16,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 16,
+    "NON_VERBAL": 16,
+    "STANDARD": 16,
+    "SUPPORTED": 16
    },
    "versions": {
     "packs": [
@@ -16237,6 +16491,16 @@
       "id": "world-languages-6-8-fall-2026",
       "version": "1.0.0",
       "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "world-languages-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "9a1f592dd3c047343944fa8f2cbf44a68457134887be782cb5c2db8cbd8acdb9",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -16253,15 +16517,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "15 of 16 objective(s) have no reviewed loop the planner binds (0 partial, 15 mapping only; first: u.world-languages.aivo.connections-comparisons-communities.6.compare-idioms-proverbs)",
-     "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.world-languages.7",
@@ -16297,19 +16555,19 @@
     "objectives": 16,
     "mapped": 16,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 16,
     "partialLoop": 0,
-    "mappingOnly": 15,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 16,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 16,
+    "NON_VERBAL": 16,
+    "STANDARD": 16,
+    "SUPPORTED": 16
    },
    "versions": {
     "packs": [
@@ -16318,6 +16576,16 @@
       "version": "1.0.0",
       "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "world-languages-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "7641bda35e40aea7ed12403754368432c444cdec57ac1691ed98e5d4568d7d45",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -16333,15 +16601,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "15 of 16 objective(s) have no reviewed loop the planner binds (0 partial, 15 mapping only; first: u.world-languages.aivo.connections-comparisons-communities.7.analyze-formality-systems)",
-     "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.world-languages.8",
@@ -16377,19 +16639,19 @@
     "objectives": 16,
     "mapped": 16,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
+    "reviewedPlannerComplete": 16,
     "partialLoop": 0,
-    "mappingOnly": 15,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 16,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 16,
+    "NON_VERBAL": 16,
+    "STANDARD": 16,
+    "SUPPORTED": 16
    },
    "versions": {
     "packs": [
@@ -16398,6 +16660,16 @@
       "version": "1.0.0",
       "contentDigest": "de1042f76d48a5912b65634ef49f09cd4915bf8f49921aa18fd5517966220ead",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "world-languages-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "693028dce9c00fcc39cca2a928ce89d42ce183a63423cc66b07bc70a6cdb9c20",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -16413,15 +16685,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "15 of 16 objective(s) have no reviewed loop the planner binds (0 partial, 15 mapping only; first: u.world-languages.aivo.connections-comparisons-communities.8.document-community-connections)",
-     "owner": "curriculum-world-languages (subject specialist) with lingua renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.world-languages.9",
@@ -17452,20 +17718,20 @@
     "objectives": 40,
     "mapped": 40,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 4,
-    "mappingOnly": 35,
+    "reviewedPlannerComplete": 40,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 40,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 40,
+    "NON_VERBAL": 40,
+    "PRE_SYMBOLIC": 40,
+    "STANDARD": 40,
+    "SUPPORTED": 40
    },
    "versions": {
     "packs": [
@@ -17473,6 +17739,16 @@
       "id": "writing-6-8-loops-fall-2026",
       "version": "1.0.0",
       "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "writing-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "2266f0e5ddfb74db11919249ed74184cd189ab61c1e9c949605386234317a38a",
       "gradeLabel": "6",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
@@ -17494,15 +17770,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "39 of 40 objective(s) have no reviewed loop the planner binds (4 partial, 35 mapping only; first: u.writing.ccss.l-6-1)",
-     "owner": "curriculum-writing (subject specialist) with sage renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.writing.7",
@@ -17538,20 +17808,20 @@
     "objectives": 37,
     "mapped": 37,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 4,
-    "mappingOnly": 32,
+    "reviewedPlannerComplete": 37,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 37,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 37,
+    "NON_VERBAL": 37,
+    "PRE_SYMBOLIC": 37,
+    "STANDARD": 37,
+    "SUPPORTED": 37
    },
    "versions": {
     "packs": [
@@ -17560,6 +17830,16 @@
       "version": "1.0.0",
       "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "writing-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "3c5976dd9a66564a4828d809de094041b08959990a917eb79d7cfb53477b9139",
+      "gradeLabel": "7",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -17580,15 +17860,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "36 of 37 objective(s) have no reviewed loop the planner binds (4 partial, 32 mapping only; first: u.writing.ccss.l-7-1)",
-     "owner": "curriculum-writing (subject specialist) with sage renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.writing.8",
@@ -17624,20 +17898,20 @@
     "objectives": 39,
     "mapped": 39,
     "structuralComplete": 1,
-    "reviewedPlannerComplete": 1,
-    "partialLoop": 3,
-    "mappingOnly": 35,
+    "reviewedPlannerComplete": 39,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 39,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 1,
-    "NON_VERBAL": 1,
-    "PRE_SYMBOLIC": 1,
-    "STANDARD": 1,
-    "SUPPORTED": 1
+    "LOW_VERBAL": 39,
+    "NON_VERBAL": 39,
+    "PRE_SYMBOLIC": 39,
+    "STANDARD": 39,
+    "SUPPORTED": 39
    },
    "versions": {
     "packs": [
@@ -17646,6 +17920,16 @@
       "version": "1.0.0",
       "contentDigest": "3e82dd9664b0ed2c245b96b14ea6d6783b6d4c26a64143a07f7ccf24d6024c25",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "writing-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "795b5b9e6c3516f92e544c2daa37a5a0b34653d23cc7bd492a4b2e69063d747b",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -17666,15 +17950,9 @@
     ]
    },
    "notes": null,
-   "status": "mapped",
-   "reasons": [
-    {
-     "code": "reviewed_loop_missing",
-     "detail": "38 of 39 objective(s) have no reviewed loop the planner binds (3 partial, 35 mapping only; first: u.writing.ccss.l-8-1)",
-     "owner": "curriculum-writing (subject specialist) with sage renderer owner"
-    }
-   ],
-   "next": "author and review the missing objective loops"
+   "status": "authored",
+   "reasons": [],
+   "next": "declare a sequence row with an entrypoint to qualify this scope"
   },
   {
    "id": "inv.writing.9",
@@ -21827,20 +22105,20 @@
     "objectives": 71,
     "mapped": 71,
     "structuralComplete": 3,
-    "reviewedPlannerComplete": 3,
-    "partialLoop": 7,
-    "mappingOnly": 61,
+    "reviewedPlannerComplete": 71,
+    "partialLoop": 0,
+    "mappingOnly": 0,
     "evidenceSlotsAuthored": 71,
     "assessmentAcceptedForImport": 0,
     "objectivesWithAcceptedAssessment": 0,
     "executedQualifyingJourneys": 0
    },
    "workingLevelReach": {
-    "LOW_VERBAL": 3,
-    "NON_VERBAL": 3,
-    "PRE_SYMBOLIC": 3,
-    "STANDARD": 3,
-    "SUPPORTED": 3
+    "LOW_VERBAL": 71,
+    "NON_VERBAL": 71,
+    "PRE_SYMBOLIC": 71,
+    "STANDARD": 71,
+    "SUPPORTED": 71
    },
    "versions": {
     "packs": [
@@ -21849,6 +22127,36 @@
       "version": "1.0.0",
       "contentDigest": "0968aaa6b4362224f30e97979acc8c83fa803e5c944b5341c498b680c4bcf6b7",
       "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g6-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "71785e63e1a9a76a238e6f4c52e44072b7ed0f334ef3b3bce6acbefad18bd320",
+      "gradeLabel": "6",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g7-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "277a88e55893dd1e2bdfa671762ba64a626036fed4fddc77bd33806cb0bf27a9",
+      "gradeLabel": "7",
+      "reviewOfRecord": {
+       "kind": "sealed_code_review",
+       "date": "2026-11-16"
+      }
+     },
+     {
+      "id": "science-g8-lessons-fall-2026",
+      "version": "1.0.0",
+      "contentDigest": "0e5bf7035ec931f3a7721b4539064c6b6decc275c3e40a238e2f102734ae381d",
+      "gradeLabel": "8",
       "reviewOfRecord": {
        "kind": "sealed_code_review",
        "date": "2026-11-16"
@@ -21881,13 +22189,7 @@
     "journey": "journey.family-learning"
    },
    "reasons": {
-    "toAuthored": [
-     {
-      "code": "reviewed_loop_missing",
-      "detail": "68 of 71 objective(s) have no reviewed loop the planner binds (7 partial, 61 mapping only; first: u.science.aivo.science-practices.6.compute-from-data)",
-      "owner": "curriculum-science (subject specialist) with spark renderer owner"
-     }
-    ],
+    "toAuthored": [],
     "toProvisionallyUsable": [
      {
       "code": "provisional_mode_undeclared",
@@ -21898,11 +22200,6 @@
       "code": "route_not_bound",
       "detail": "lesson_shell_prepare: measured enforce-mode prepare for spark at grade 7 is E (needs S, objective-bound serve)",
       "owner": "runtime owner (learning-svc lesson shell)"
-     },
-     {
-      "code": "level_not_bound",
-      "detail": "tutor_agent_plan: 68 objective(s) do not bind a loop at STANDARD (first: u.science.aivo.science-practices.6.compute-from-data)",
-      "owner": "curriculum-science (subject specialist) with spark renderer owner"
      }
     ],
     "toQualified": [

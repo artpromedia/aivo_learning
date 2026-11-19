@@ -153,7 +153,13 @@ const SPANISH: SupportedWorldLanguage = {
     },
     "6-8": {
       status: "authored",
-      packIds: ["world-languages-novice-low-fall-2026", "world-languages-6-8-fall-2026"],
+      packIds: [
+        "world-languages-novice-low-fall-2026",
+        "world-languages-6-8-fall-2026",
+        "world-languages-g6-lessons-fall-2026",
+        "world-languages-g7-lessons-fall-2026",
+        "world-languages-g8-lessons-fall-2026",
+      ],
       proficiencyClaim: "actfl_novice_low",
       proficiencyPackIds: ["world-languages-novice-low-fall-2026"],
       graphStatus: "reviewed",

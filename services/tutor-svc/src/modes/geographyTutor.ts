@@ -55,6 +55,9 @@ export const geographyTutor: TutorDefinition = defineTutor({
     "geography-g5-lessons-fall-2026",
     "geography-6-8-fall-2026",
     "geography-6-8-loops-fall-2026",
+    "geography-g6-lessons-fall-2026",
+    "geography-g7-lessons-fall-2026",
+    "geography-g8-lessons-fall-2026",
     "geography-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

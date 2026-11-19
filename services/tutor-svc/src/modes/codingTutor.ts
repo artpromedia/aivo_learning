@@ -55,6 +55,7 @@ export const codingTutor: TutorDefinition = defineTutor({
     "coding-3-5-fall-2026",
     "coding-g3-lessons-fall-2026",
     "coding-6-8-fall-2026",
+    "coding-g6-lessons-fall-2026",
     "coding-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

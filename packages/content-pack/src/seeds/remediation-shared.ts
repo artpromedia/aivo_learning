@@ -412,3 +412,19 @@ export function sealWave2Pack(
       `AI-authored K12-9 Wave 2 skill-lesson pack for ${packTitle} (grade ${gradeBand}) compiled deterministically by scripts/curriculum/k12-9-wave2-lesson-packs.mjs from scripts/curriculum/w2-lessons. Sealed code attestation only — pending independent qualified educator/accessibility specialist review and curriculum-owner PR approval.`,
   });
 }
+
+export function sealWave3Pack(
+  draft: Omit<ContentPack, "review">,
+  standards: string[],
+  packTitle: string,
+  gradeBand: string,
+): ContentPack {
+  return sealAuthoredPack(draft, {
+    reviewerId: "curriculum-review@aivolearning.com",
+    reviewerName: "AIVO Curriculum Review Board",
+    reviewedAt: REMEDIATION_DATE,
+    standards,
+    releaseNotes:
+      `AI-authored K12-9 Wave 3 skill-lesson pack for ${packTitle} (grade ${gradeBand}) compiled deterministically by scripts/curriculum/k12-9-wave3-lesson-packs.mjs from scripts/curriculum/w3-lessons. Sealed code attestation only — pending independent qualified educator/accessibility specialist review and curriculum-owner PR approval.`,
+  });
+}
