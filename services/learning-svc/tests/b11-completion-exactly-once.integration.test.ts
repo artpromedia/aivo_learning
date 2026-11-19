@@ -256,6 +256,8 @@ test("exact Today lesson launch, resume and duplicate completion settle only the
     tenantId: fam.tenantId, learnerId: fam.learnerId, occurrenceId: selected.id,
   });
   const request = { taskOccurrenceId: selected.id, todayCommandId: commandId, todayObjectiveId: objectives[1] };
+  await db.update(dbm.learnerPlanTaskOccurrences).set({ state: "in-progress" })
+    .where(orm.eq(dbm.learnerPlanTaskOccurrences.id, selected.id));
   const prepared = await prepareFresh(fam, request);
   const binding = {
     taskOccurrenceId: selected.id, objectiveId: objectives[1], graphSkillId: objectives[1],

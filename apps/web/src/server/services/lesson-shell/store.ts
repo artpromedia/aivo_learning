@@ -967,7 +967,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     if (todayBinding) {
       const [locked] = await tx.select().from(s.webAdaptiveTaskOccurrences)
         .where(eq(s.webAdaptiveTaskOccurrences.id, todayBinding.taskOccurrenceId)).for("update");
-      if (!locked || locked.state !== "ready" || locked.launchedSessionId) throw new TodayObjectiveUnconfirmed();
+      if (!locked || !["ready", "in-progress"].includes(locked.state) || locked.launchedSessionId) throw new TodayObjectiveUnconfirmed();
     }
     const [created] = await tx
       .insert(s.webLessonShellSessions)

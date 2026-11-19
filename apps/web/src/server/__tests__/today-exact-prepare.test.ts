@@ -101,6 +101,8 @@ describe("Today exact destinations through the authenticated prepare seam", () =
     const target = { taskOccurrenceId, todayCommandId: commandId, todayObjectiveId: selected.objectiveId };
     expect((await prepare({ ...target, todayLessonId: "different-lesson" })).status).toBe(409);
     expect((await readOccurrence(taskOccurrenceId)).state).toBe("ready");
+    await db.update(s.webAdaptiveTaskOccurrences).set({ state: "in-progress" })
+      .where(eq(s.webAdaptiveTaskOccurrences.id, taskOccurrenceId));
     const prepared = await prepare(target);
     expect(prepared.status).toBe(200);
     const { sessionId, todayBinding } = (await prepared.json()).data;

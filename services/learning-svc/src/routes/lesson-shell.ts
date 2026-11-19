@@ -5074,7 +5074,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (todayBinding) {
         const [lockedOccurrence] = await tx.select().from(learnerPlanTaskOccurrences)
           .where(eq(learnerPlanTaskOccurrences.id, todayBinding.taskOccurrenceId)).for("update");
-        if (!lockedOccurrence || lockedOccurrence.state !== "ready" || lockedOccurrence.launchedSessionId) return null;
+        if (!lockedOccurrence || !["ready", "in-progress"].includes(lockedOccurrence.state) || lockedOccurrence.launchedSessionId) return null;
       }
       const [row] = await tx
         .insert(lessonSessions)
