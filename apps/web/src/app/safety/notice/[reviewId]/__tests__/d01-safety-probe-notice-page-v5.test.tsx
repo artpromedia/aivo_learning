@@ -81,7 +81,13 @@ beforeAll(async () => {
     .values({ id: "lrn-p5", tenantId: T, firstName: "Ngozi", lastName: "Eze", grade: "Grade 5", guardianIds: ["ppl-p5-g1"] })
     .onConflictDoNothing();
   await db.insert(s.people).values([{ id: "ppl-p5-g1", tenantId: T, name: "Chidi Eze", email: "chidi@example.com", role: "parent" }]).onConflictDoNothing();
-  const [review] = await db.insert(s.guardrailReviews).values({ tenantId: T, learnerId: "lrn-p5", kind: "crisis", status: "open", note: "probe" }).returning();
+  // The opening instant is pinned. The page renders it as `<time dateTime>`
+  // with milliseconds, and a clock that happens to read `.504` is not the
+  // diagnostic the cases below forbid.
+  const [review] = await db
+    .insert(s.guardrailReviews)
+    .values({ tenantId: T, learnerId: "lrn-p5", kind: "crisis", status: "open", note: "probe", createdAt: new Date("2026-09-22T01:00:00.000Z") })
+    .returning();
   reviewId = review.id;
   const intent = (channel: string, status: string, extra: Record<string, unknown> = {}) => ({
     tenantId: T,
@@ -184,7 +190,13 @@ describe("D01 safety probe v5 — after the REAL acknowledgement", () => {
     expect(html).not.toContain('data-status="acknowledged"');
     // The diagnostic is a fact on the line, never its text.
     expect(html).not.toContain(DIAG);
-    expect(html).not.toContain("504");
+    // Nor its status code, anywhere on the page: text or attribute. One
+    // instant on this page comes from the clock, the real acknowledgement's,
+    // and it is rendered with milliseconds. A reading of `.504` there is the
+    // time, so that one known value is set aside and the rest is searched.
+    // (CI run 44458464775 failed on a `<time dateTime="…:23.504Z">`.)
+    expect(html).toContain(ackAt);
+    expect(html.replaceAll(ackAt, "")).not.toContain("504");
     expect(html).not.toContain("no safety delivery channel configured");
   });
 

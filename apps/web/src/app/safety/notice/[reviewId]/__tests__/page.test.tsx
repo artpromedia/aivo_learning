@@ -102,7 +102,10 @@ beforeAll(async () => {
     .values({ tenantId: T, profileId: profile.id, name: "Counseling", providerId: "ppl-page-c1", providerName: "Counselor Cole" });
   const [review] = await db
     .insert(s.guardrailReviews)
-    .values({ tenantId: T, learnerId: "lrn-page", kind: "crisis", status: "open", note: SECRET_REASON })
+    // Pinned, like every other instant in this fixture: the page renders it
+    // with milliseconds, and the cases below forbid a diagnostic's status code
+    // anywhere in the HTML. A clock reading `.410` is not that code.
+    .values({ tenantId: T, learnerId: "lrn-page", kind: "crisis", status: "open", note: SECRET_REASON, createdAt: new Date("2026-09-21T08:55:00.000Z") })
     .returning();
   reviewId = review.id;
   const intent = (recipientId: string, role: string, channel: string, status: string, extra: Record<string, unknown> = {}) => ({
