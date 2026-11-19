@@ -306,3 +306,163 @@ def test_kill_switch_and_high_impact_ceiling_fallbacks_never_downgrade_or_leak(
     assert chat_res.status_code == 503
     assert chat_res.json()["detail"]["error"]["code"] == "self_hosted_unavailable"
     assert calls == []
+
+
+# ── Signed serving ceiling: refused is never served, and never hidden ────────
+#
+# The owned Tutor's signed ceiling admits synthetic traffic only. A
+# real-learner request it refuses may be answered by the temporary hosted
+# fallback when the operator has enabled it — that is the current operating
+# mode — but the receipt must then show the owned model was REFUSED, the
+# hosted answer must never carry owned-model identity, and with the fallback
+# off the outcome is a typed unavailability, not content.
+
+_CEILING_ENVELOPE = {
+    "unavailable": {
+        "state": "unavailable",
+        "capabilityId": "model-serving.invoke.aivo-tutor",
+        "reasonCodes": [
+            "serving-ceiling-refused:ceiling:internal_eval:traffic-data-class-forbidden:real_learner"
+        ],
+        "fallback": "none",
+    }
+}
+
+
+class _CeilingPlane:
+    """An httpx stand-in for a healthy plane whose ceiling refuses real
+    learners and serves synthetic traffic."""
+
+    def __init__(self):
+        self.classes: list[str] = []
+
+    def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        plane = self
+
+        class _Resp:
+            def __init__(self, status_code: int, payload: dict):
+                self.status_code = status_code
+                self._payload = payload
+
+            def json(self):
+                return self._payload
+
+        class _Client:
+            def __init__(self, *a, **k):
+                pass
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *a):
+                return False
+
+            async def post(self, _url, json=None, headers=None):
+                traffic = str((json or {}).get("trafficDataClass"))
+                plane.classes.append(traffic)
+                if traffic != "synthetic":
+                    return _Resp(503, _CEILING_ENVELOPE)
+                return _Resp(
+                    200,
+                    {
+                        "modelId": "aivo-tutor",
+                        "deploymentId": "dep-eval",
+                        "modelVersion": "1.0.0",
+                        "artifactDigest": DIGEST,
+                        "stage": "shadow",
+                        "output": {"text": "Count on from eight.", "usage": {}},
+                    },
+                )
+
+        monkeypatch.setattr(self_hosted_route.httpx, "AsyncClient", _Client)
+
+
+def _legacy_owned_route(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(flags.FEATURE_ENV, "false")
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", "aivo-tutor")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_RETRY_SECONDS", "60")
+    self_hosted_route._reset_counters_for_tests()
+
+
+@pytest.mark.asyncio
+async def test_ceiling_refused_real_learner_request_is_typed_unavailable_without_a_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _legacy_owned_route(monkeypatch)
+    plane = _CeilingPlane()
+    plane.install(monkeypatch)
+
+    with pytest.raises(llm_gateway.SelfHostedUnavailable) as raised:
+        await llm_gateway.generate_completion_self_hosted(
+            "You are a tutor.",
+            "What is 8 + 7?",
+            model_chain=["aivo-tutor"],
+            tenant_id="tenant-a",
+        )
+
+    # The exact server outcome: a typed unavailability naming the refusal.
+    assert plane.classes == ["real_learner"]
+    attempted = raised.value.attempted
+    assert attempted == [
+        {"model": "aivo-tutor", "outcome": "self_hosted_fell_back", "reason": "serving_ceiling_refused"}
+    ]
+    assert raised.value.envelope()["code"] == "self_hosted_unavailable"
+
+
+@pytest.mark.asyncio
+async def test_a_ceiling_refusal_of_real_traffic_leaves_the_synthetic_lane_serving(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Before: one refused real-learner request opened the model's breaker
+    and the synthetic evaluation request that followed was skipped."""
+    from ai_svc.routing import signals as routing_signals
+
+    _legacy_owned_route(monkeypatch)
+    plane = _CeilingPlane()
+    plane.install(monkeypatch)
+
+    with pytest.raises(llm_gateway.SelfHostedUnavailable):
+        await llm_gateway.generate_completion_self_hosted(
+            "You are a tutor.", "What is 8 + 7?", model_chain=["aivo-tutor"], tenant_id="tenant-a"
+        )
+
+    synthetic = routing_signals.for_brain(
+        purpose="tutor_turn", tenant_id="tenant-eval", learner_id=None, has_context=False,
+        is_synthetic=True,
+    )
+    served = await llm_gateway.generate_completion_self_hosted(
+        "You are a tutor.",
+        "What is 8 + 7?",
+        model_chain=["aivo-tutor"],
+        tenant_id="tenant-eval",
+        routing=synthetic,
+    )
+
+    assert plane.classes == ["real_learner", "synthetic"]
+    assert served["self_hosted"] is True
+    assert served["artifact_digest"] == DIGEST and served["serving_stage"] == "shadow"
+    counters = self_hosted_route.routing_counters()
+    assert counters["suppressed"] == 0 and counters["halted_skips"] == 0
+
+
+def test_a_ceiling_refused_owned_attempt_is_named_on_the_dual_model_route() -> None:
+    decision = orchestrator.RoutingDecision(
+        policy_version="test", task_type="tutor_conversation", selected_model="aivo-tutor",
+        pool="default-tutoring",
+    )
+    outcome = orchestrator.RoutedOutcome(status="unavailable", decision=decision)
+    outcome.attempts.append(
+        orchestrator.Attempt("aivo-tutor", "default-tutoring", "unavailable", "serving_ceiling_refused")
+    )
+    outcome.attempts.append(orchestrator.Attempt("aivo-reasoner", "advanced-reasoning", "unavailable"))
+    outcome.attempts.append(
+        orchestrator.Attempt("aivo-tutor", "default-tutoring", "validation_failed", "reading_level")
+    )
+
+    assert outcome.route_entries() == [
+        {"model": "aivo-tutor", "outcome": "dual_model_unavailable", "reason": "serving_ceiling_refused"},
+        {"model": "aivo-reasoner", "outcome": "dual_model_unavailable"},
+        # A validation stage is not a refusal reason and is not exposed as one.
+        {"model": "aivo-tutor", "outcome": "dual_model_validation_failed"},
+    ]

@@ -43,6 +43,14 @@ from ai_svc.prompts.versions import prompt_version
 from ai_svc.routing.errors import AnthropicOutputRejected, SelfHostedUnavailable
 from ai_svc.services.gateway_error import gateway_error_reason
 from ai_svc.services.prompt_builder import explicit_response_locale
+from ai_svc.services.teaching_contract import (
+    SupportsVerdict,
+    TurnScope,
+    check_supports,
+    receipt_view,
+    render_prompt_block,
+    resolve_turn_scope,
+)
 
 logger = logging.getLogger("ai-svc.tutor-agent")
 
@@ -86,6 +94,13 @@ class AgentTurnRequest(BaseModel):
     # else stays real_learner, the restrictive class. The serving plane's
     # signed ceiling is the authority — this can only narrow what serves.
     traffic_data_class: str | None = None
+    # The turn's ``teaching-contract/1`` (resolved by tutor-svc through
+    # @aivo/pedagogy). When present it is the single source of the grade,
+    # subject, locale and required supports for the prompt, the routing and
+    # the output checks; ``delivery_level`` and ``locale`` above are then
+    # legacy fields that lose to it. Must be declared — pydantic silently
+    # drops undeclared fields. Absent: the legacy path, labelled as such.
+    teaching_contract: dict | None = None
 
     @model_validator(mode="after")
     def _response_language_is_the_explicit_locale(self) -> AgentTurnRequest:
@@ -116,6 +131,24 @@ class TurnServing(BaseModel):
     artifact_digest: str | None = None
     serving_stage: str | None = None
     prompt_version: str = ""
+    #: True only when THIS turn ran a fresh inference on an Aivo-owned model
+    #: whose artifact identity the gateway attributed. A cached artifact, a
+    #: hosted answer and a deterministic fallback are all False: none of them
+    #: may count toward fresh owned-model acceptance.
+    fresh_owned_inference: bool = False
+    #: True when the served answer came from a provider cache.
+    cache_hit: bool = False
+    #: The routing receipt this turn wrote (opaque id), for joining evidence.
+    receipt_id: str | None = None
+    #: Model attempts whose output was produced and then REJECTED on this
+    #: turn (schema, policy, quality gate or required-support check). Kept
+    #: apart from what was ultimately served.
+    rejected_attempts: int = 0
+    #: ``teaching-contract/1`` provenance: the contract digest, exact grade,
+    #: subject, locale and required supports the turn was composed from, and
+    #: what the output boundary enforced or could not verify. ``None`` only
+    #: on a turn that never resolved a scope.
+    teaching: dict | None = None
 
 
 class TurnResult(BaseModel):
@@ -134,25 +167,66 @@ def _observation_digest(observation: dict) -> str:
     ).hexdigest()[:16]
 
 
-def _gate_action_text(action: AgentAction, req: AgentTurnRequest) -> str | None:
+def _gate_action_text(
+    action: AgentAction,
+    req: AgentTurnRequest,
+    scope: TurnScope | None = None,
+    supports: SupportsVerdict | None = None,
+) -> str | None:
     """Run the quality gate on learner-visible fields; returns the failure
-    detail (for retry feedback) or None when clean."""
+    detail (for retry feedback) or None when clean.
+
+    With a governed ``scope`` the gate reads the SAME contract the prompt was
+    built from: its readability level, and the required supports as gate
+    accommodations and choice limit. The legacy path (no scope, or no
+    contract) is unchanged. ``supports`` accumulates what the boundary
+    enforced or could not verify across the action's fields.
+    """
     texts = learner_visible_text(action)
+    contract = scope.contract if scope is not None else None
+    if contract is not None and supports is not None:
+        # The structured action is checked once (choice limits live in the
+        # surface spec, not in prose); per-text gate failures fold in below.
+        structural = check_supports(contract, action.model_dump(exclude_none=True))
+        supports.violations.extend(structural.violations)
+        supports.enforced.extend(structural.enforced)
+        supports.unverified = structural.unverified
+        if structural.violations:
+            return (
+                "the action breaks a REQUIRED support for this learner: "
+                + "; ".join(structural.violations[:3])
+                + ". Rewrite it within the stated limit"
+            )
     if not texts:
         return None
     # Lazy import — tests inject a stand-in module (speech_buddy pattern).
     from ai_svc.services.quality_gate import run_quality_gate
 
+    gate_kwargs: dict = {}
+    gate_level = req.delivery_level
+    if scope is not None and contract is not None:
+        gate_level = scope.gate_level
+        gate_kwargs = {
+            "accommodations": list(scope.accommodations) or None,
+            "access_plan": scope.access_plan,
+        }
     for text in texts:
         verdict = run_quality_gate(
             text,
-            delivery_level=req.delivery_level,
+            delivery_level=gate_level,
             functioning_level=req.functioning_level,
             tenant_id=req.tenant_id,
             learner_id=req.learner_id,
             session_id=req.session_id,
             content_type="tutor_agent_action",
+            **gate_kwargs,
         )
+        if contract is not None and supports is not None:
+            textual = check_supports(contract, text, gate_verdict=verdict)
+            for key in textual.enforced:
+                if key not in supports.enforced and key != "max_choices":
+                    supports.enforced.append(key)
+            supports.violations.extend(textual.violations)
         if not verdict.get("passed", False):
             failing = [g for g in verdict.get("gates", []) if not g.get("passed", True)]
             names = [g.get("gate", "unknown") for g in failing]
@@ -178,11 +252,25 @@ def _gate_action_text(action: AgentAction, req: AgentTurnRequest) -> str | None:
                         ". Remove every word about weapons, violence, harm, or other "
                         "unsafe topics — talk only about the next safe step in the lesson"
                     )
+                elif gate == "compliance" and details.get("issues"):
+                    # A required support the text broke: say which, so the
+                    # single retry fixes it instead of guessing.
+                    detail += ". " + "; ".join(str(i) for i in details["issues"][:3])
             return detail
     return None
 
 
-def _fallback(req: AgentTurnRequest, reason: str, usage: TurnUsage) -> TurnResult:
+def _fallback(
+    req: AgentTurnRequest,
+    reason: str,
+    usage: TurnUsage,
+    scope: TurnScope | None = None,
+    rejected_attempts: int = 0,
+) -> TurnResult:
+    """A typed fallback. The serving receipt stays ``deterministic_fallback``
+    — never a model success — and still names the contract the turn was
+    scoped to and how many model outputs were rejected on the way here, so a
+    rejected attempt is counted apart from the deterministic result served."""
     logger.warning(
         "tutor-agent fallback tutor=%s session=%s reason=%s obs=%s",
         req.tutor_key,
@@ -190,17 +278,38 @@ def _fallback(req: AgentTurnRequest, reason: str, usage: TurnUsage) -> TurnResul
         reason,
         _observation_digest(req.observation),
     )
-    return TurnResult(kind="fallback", fallback_reason=reason, usage=usage)
+    serving = TurnServing(
+        rejected_attempts=rejected_attempts,
+        teaching=receipt_view(scope) if scope is not None else None,
+    )
+    return TurnResult(kind="fallback", fallback_reason=reason, usage=usage, serving=serving)
 
 
 async def run_turn(req: AgentTurnRequest) -> TurnResult:
     started = time.perf_counter()
     usage = TurnUsage()
 
+    # ONE scope for the whole turn: the prompt block, the routing signals,
+    # the stated readability ceiling and the output checks all read it. A
+    # contract that is present but invalid is a producer bug and fails
+    # closed BEFORE any model is called — the turn is never run on guessed
+    # supports or a guessed grade.
+    scope = resolve_turn_scope(
+        req.teaching_contract,
+        loose_delivery_level=req.delivery_level,
+        loose_locale=req.locale,
+        legacy_level=req.delivery_level,
+    )
+    if scope.state == "invalid":
+        return _fallback(req, "teaching_contract_invalid", usage, scope)
+    turn_locale = scope.locale if scope.governed else req.locale
+    teaching_block = render_prompt_block(scope.contract) if scope.contract is not None else None
+    rejected_attempts = 0
+
     if req.roundtrip > MAX_TOOL_ROUNDTRIPS:
-        return _fallback(req, "tool_roundtrip_cap", usage)
+        return _fallback(req, "tool_roundtrip_cap", usage, scope)
     if envelope_remaining(req.token_envelope) < ENVELOPE_FLOOR_TOKENS:
-        return _fallback(req, "token_envelope_exhausted", usage)
+        return _fallback(req, "token_envelope_exhausted", usage, scope)
 
     allowed_tool_names = [t.name for t in req.allowed_tools]
     try:
@@ -208,7 +317,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         # production-like pod is refused, typed.
         chain = tier_chain(req.model_tier)
     except SelfHostedUnavailable:
-        return _fallback(req, "self_hosted_unavailable", usage)
+        return _fallback(req, "self_hosted_unavailable", usage, scope)
     max_tokens = call_max_tokens(req.model_tier, req.token_envelope)
 
     # Lazy import so tests can inject a stand-in gateway module.
@@ -222,7 +331,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         tutor_key=req.tutor_key,
         model_tier=req.model_tier,
         functioning_level=req.functioning_level,
-        delivery_level=req.delivery_level,
+        delivery_level=scope.gate_level,
         learner_id=req.learner_id,
         session_id=req.session_id,
         roundtrip=req.roundtrip,
@@ -230,6 +339,10 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         is_synthetic=(req.traffic_data_class or "").strip().lower() == "synthetic",
         allowed_actions=req.allowed_actions,
         allowed_tools=allowed_tool_names,
+        locale=turn_locale,
+        routing_level=scope.routing_level,
+        accommodations=scope.accommodations or None,
+        access_plan=scope.access_plan,
     )
 
     validation_feedback: str | None = None
@@ -242,9 +355,10 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
             history_digest=req.history_digest,
             tool_results=[r.model_dump() for r in req.tool_results],
             validation_feedback=validation_feedback,
-            locale=req.locale,
+            locale=turn_locale,
             functioning_level=req.functioning_level,
-            delivery_level=req.delivery_level,
+            delivery_level=scope.gate_level,
+            teaching_block=teaching_block,
         )
         logger.info(
             "agent_generation_started tutor=%s session=%s attempt=%s",
@@ -283,9 +397,10 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                     req.tutor_key,
                     attempt,
                 )
+                rejected_attempts += 1
                 continue
             reason = "validation_retries_exhausted" if exc.retryable else "provider_output_rejected"
-            return _fallback(req, reason, usage)
+            return _fallback(req, reason, usage, scope, rejected_attempts + 1)
         except Exception as exc:  # budget cap, every-model-failed, …
             logger.warning(
                 "agent_generation_failed tutor=%s session=%s reason=%s",
@@ -293,7 +408,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 req.session_id,
                 type(exc).__name__,
             )
-            return _fallback(req, gateway_error_reason(exc), usage)
+            return _fallback(req, gateway_error_reason(exc), usage, scope, rejected_attempts)
 
         usage = TurnUsage(
             prompt_tokens=usage.prompt_tokens + int(completion.get("prompt_tokens") or 0),
@@ -304,19 +419,43 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         # Honest serving receipt: self-hosted only on the gateway's own
         # attribution (with artifact identity); everything else that reached
         # a model is the hosted cascade.
+        if completion.get("refused"):
+            # The plane REFUSED this prompt (guardrail / unsupported scope).
+            # Its safe message is not a tutor action: the turn is a typed
+            # deterministic fallback, the refused prompt is not sent again,
+            # and nothing here is reported as a model success.
+            logger.info(
+                "tutor-agent plane refusal tutor=%s session=%s state=%s",
+                req.tutor_key,
+                req.session_id,
+                completion.get("refusal_state"),
+            )
+            return _fallback(req, "self_hosted_refused", usage, scope, rejected_attempts)
+        self_hosted = bool(completion.get("self_hosted"))
+        artifact_digest = (
+            str(completion["artifact_digest"]) if completion.get("artifact_digest") else None
+        )
+        cache_hit = bool(completion.get("cache_hit"))
+        receipt_id = str(completion["receipt_id"]) if completion.get("receipt_id") else None
+        supports = SupportsVerdict()
         serving = TurnServing(
-            mode="aivo_self_hosted" if completion.get("self_hosted") else "hosted_fallback",
+            mode="aivo_self_hosted" if self_hosted else "hosted_fallback",
             model=str(completion.get("model") or ""),
             deployment_id=(
                 str(completion["deployment_id"]) if completion.get("deployment_id") else None
             ),
-            artifact_digest=(
-                str(completion["artifact_digest"]) if completion.get("artifact_digest") else None
-            ),
+            artifact_digest=artifact_digest,
             serving_stage=(
                 str(completion["serving_stage"]) if completion.get("serving_stage") else None
             ),
             prompt_version=prompt_version("agent_turn"),
+            # Fresh owned inference needs the gateway's own artifact
+            # attribution AND no cache: a model alias proves neither.
+            fresh_owned_inference=self_hosted and artifact_digest is not None and not cache_hit,
+            cache_hit=cache_hit,
+            receipt_id=receipt_id,
+            rejected_attempts=rejected_attempts,
+            teaching=receipt_view(scope),
         )
 
         try:
@@ -333,11 +472,13 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 attempt,
                 exc.detail[:300],
             )
+            rejected_attempts += 1
             continue
 
         if parsed.tool_calls is not None:
             if req.roundtrip >= MAX_TOOL_ROUNDTRIPS:
-                return _fallback(req, "tool_roundtrip_cap", usage)
+                return _fallback(req, "tool_roundtrip_cap", usage, scope, rejected_attempts)
+            _attach_teaching(receipt_id, serving)
             _trace(req, "tool_request", parsed.rationale, usage, started)
             return TurnResult(
                 kind="tool_request",
@@ -366,9 +507,10 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 attempt,
                 req.functioning_level,
             )
+            rejected_attempts += 1
             continue
 
-        gate_failure = _gate_action_text(parsed.action, req)
+        gate_failure = _gate_action_text(parsed.action, req, scope, supports)
         if gate_failure:
             validation_feedback = gate_failure
             logger.info(
@@ -377,8 +519,14 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 attempt,
                 gate_failure[:300],
             )
+            rejected_attempts += 1
             continue
 
+        # The accepted action: record what the output boundary established
+        # about the required supports on the SAME receipt as the serving.
+        if serving.teaching is not None and scope.contract is not None:
+            serving.teaching["supports"] = supports.as_receipt()
+        _attach_teaching(receipt_id, serving)
         _trace(req, f"action:{parsed.action.kind}", parsed.rationale, usage, started)
         return TurnResult(
             kind="action",
@@ -388,7 +536,21 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
             serving=serving,
         )
 
-    return _fallback(req, "validation_retries_exhausted", usage)
+    return _fallback(req, "validation_retries_exhausted", usage, scope, rejected_attempts)
+
+
+def _attach_teaching(receipt_id: str | None, serving: TurnServing) -> None:
+    """Join the teaching-contract provenance to the routing receipt the
+    gateway wrote for this turn. Never raises: a receipt must not take a
+    turn down."""
+    if serving.teaching is None:
+        return
+    try:
+        from ai_svc.services.routing_receipts import attach_teaching_contract
+
+        attach_teaching_contract(receipt_id, serving.teaching)
+    except Exception:  # pragma: no cover - defensive, receipts never fail serving
+        logger.warning("tutor-agent teaching receipt attach failed", exc_info=True)
 
 
 def _trace(

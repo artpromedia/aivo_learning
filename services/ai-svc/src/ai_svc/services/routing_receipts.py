@@ -243,7 +243,11 @@ def emit_routing_receipt(
                 "event": "routing_receipt",
                 "receipt_id": receipt_id,
                 "durable": durable,
-                "tenant_id": tenant_id,
+                # The log line is routine telemetry: it carries a keyed
+                # reference, never the tenant id itself (omitted when no
+                # receipt key is configured). The ledger row keeps the id,
+                # where tenancy scoping and access control apply.
+                "tenant_ref": keyed_hash(tenant_id) if tenant_id else None,
                 "requested_model": requested_model,
                 "served_model": served_model,
                 "route": route,
@@ -732,6 +736,46 @@ def attach_instructional_context(
             }
         )
     )
+    return durable
+
+
+def attach_teaching_contract(receipt_id: str | None, view: dict[str, Any]) -> bool:
+    """Append ``teaching-contract/1`` provenance to a receipt: which contract
+    the turn used, at which exact grade, subject and locale, under which
+    required supports, and what the output boundary enforced or could not
+    verify — or that the turn ran on legacy loose fields.
+
+    Content-free (``services.teaching_contract.receipt_view``): digests,
+    opaque ids and closed values only. Merged into the unconstrained ``gates``
+    jsonb under ``teachingContract``, beside ``instructionalContext``, so the
+    closed-key ``routing`` / ``model_attribution`` columns are untouched and
+    no migration is needed. Never raises.
+    """
+    payload = {"teachingContract": view}
+    event = "routing_receipt_teaching_contract"
+    engine = _engine() if receipt_id else None
+    if engine is None:
+        logger.info(json.dumps({"event": event, "receipt_id": receipt_id, "durable": False, **payload}))
+        return False
+    try:
+        from sqlalchemy import text as sql_text
+
+        with engine.begin() as conn:
+            updated = conn.execute(
+                sql_text(
+                    "UPDATE ai_routing_receipts "
+                    "SET gates = COALESCE(gates, '{}'::jsonb) || CAST(:payload AS jsonb) "
+                    "WHERE receipt_id = :rid RETURNING 1"
+                ),
+                {"payload": json.dumps(payload), "rid": receipt_id},
+            ).fetchone()
+        durable = updated is not None
+    except Exception as exc:
+        logger.error(
+            json.dumps({"event": f"{event}_persist_failed", "receipt_id": receipt_id, "error": str(exc)})
+        )
+        durable = False
+    logger.info(json.dumps({"event": event, "receipt_id": receipt_id, "durable": durable, **payload}))
     return durable
 
 
