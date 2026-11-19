@@ -385,7 +385,9 @@ import {
   lessonContentHash,
   resolveCertifiedTemplate,
   resolveLeveledTemplate,
+  storedGenerationServing,
   type LessonGenerationFailureReason,
+  type LessonServingReceipt,
 } from "../services/lesson-script-generator.js";
 import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe } from "../lib/metrics.js";
 import {
@@ -3928,6 +3930,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // The promotion record rides with the serve so an audit can
               // walk serve → certified row → sealed scorecard → image.
               certified: certified.certified,
+              // A certified script is a stored artifact: this serve ran no
+              // inference, and is recorded as a cache serve whatever model
+              // produced the artifact.
+              servingReceipt: {
+                origin: "cached_artifact",
+                freshOwnedInference: false,
+                generation: storedGenerationServing(certified.qualityGateResult),
+              } satisfies LessonServingReceipt,
             }),
             safetyGateResult: certified.safetyGateResult,
             fallbackReason: null,
@@ -3950,6 +3960,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // once, for every content source, further below).
             qualityGateResult: mergeServeExtras(generated.qualityGateResult, {
               groundingReceipt: generated.groundingReceipt,
+              // Fresh inference vs cached artifact, and what generated it.
+              servingReceipt: generated.servingReceipt,
             }),
             safetyGateResult: generated.safetyGateResult,
             fallbackReason: null,
