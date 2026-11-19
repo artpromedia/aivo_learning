@@ -343,7 +343,11 @@
     "finishedCount": "تم {count}",
     "deferred": "وقت الراحة. ستكون مهمتك التالية جاهزة لاحقًا."
   },
-  "learnerStage": { "exit": "حفظ وخروج", "help": "مساعدة", "next": "التالي" },
+  "learnerStage": {
+    "exit": "حفظ وخروج",
+    "help": "مساعدة",
+    "next": "التالي"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "اخترنا لك صورة.",
     "resumeOutcomeNotResumed": "تعذّر استئناف ذلك الدرس، لذا أصبح درس جديد جاهزًا.",
@@ -2317,6 +2321,15 @@
       "levelUpBody": "المستوى {from} ← المستوى {to}. واصل!",
       "pathTitle": "{tutor}: مسارك",
       "pathUnavailable": "لا يمكن تحميل مسارك الآن. حاول مرة أخرى قريبًا.",
+      "skillsTitle": "المهارات التي عملت عليها",
+      "skillsEmpty": "لم تُسجَّل أي أدلة على المهارات هنا بعد.",
+      "skillsPartial": "تعذّر عرض بعض أدلة المهارات.",
+      "skillsState": {
+        "practised": "مُتدرَّب عليها",
+        "emerging": "ناشئة",
+        "reviewed": "تمت مراجعتها",
+        "demonstrated": "مُتقَنة"
+      },
       "pathEmpty": "سيعرض {tutor} مسارك بعد درسك الأول.",
       "pathNode": "المستوى {band}",
       "pathBack": "العودة إلى المعلمين",
@@ -6058,6 +6071,8 @@
       },
       "hearAgain": "اسمعها مرة أخرى",
       "readAloudHeld": "هذه عن قراءة الحروف بنفسك، لذلك لن أقرأها بصوت عالٍ.",
+      "supportUntimed": "خذ وقتك. لا يوجد مؤقّت.",
+      "supportUnavailable": "هذا الدعم غير جاهز هنا. اطلب من شخص بالغ طريقة أخرى للمشاركة.",
       "helpMe": "ساعدني",
       "check": "تحقّق",
       "done": "انتهيت",

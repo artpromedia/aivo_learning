@@ -4126,6 +4126,9 @@
                   },
                   "deliveryLevel": {
                     "type": "string"
+                  },
+                  "subject": {
+                    "type": "string"
                   }
                 }
               }
@@ -4383,6 +4386,25 @@
             }
           },
           "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
             "description": "Default Response",
             "content": {
               "application/json": {

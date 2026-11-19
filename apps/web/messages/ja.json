@@ -343,7 +343,11 @@
     "finishedCount": "{count}こ完了",
     "deferred": "休けいの時間です。次のタスクはあとで準備されます。"
   },
-  "learnerStage": { "exit": "保存して終了", "help": "ヘルプ", "next": "次へ" },
+  "learnerStage": {
+    "exit": "保存して終了",
+    "help": "ヘルプ",
+    "next": "次へ"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "あなたに合わせて画像を選びました。",
     "resumeOutcomeNotResumed": "レッスンを再開できなかったため、新しいレッスンを用意しました。",
@@ -2317,6 +2321,15 @@
       "levelUpBody": "レベル{from} → レベル{to}。その調子！",
       "pathTitle": "{tutor}：きみの道",
       "pathUnavailable": "いまは道のりを読み込めません。少ししてからもう一度試してね。",
+      "skillsTitle": "これまで取り組んだスキル",
+      "skillsEmpty": "ここにはまだスキルの記録がありません。",
+      "skillsPartial": "一部のスキル記録を表示できませんでした。",
+      "skillsState": {
+        "practised": "練習済み",
+        "emerging": "身につけ中",
+        "reviewed": "復習済み",
+        "demonstrated": "習得済み"
+      },
       "pathEmpty": "最初のレッスンのあと、{tutor}が道のりを見せてくれるよ。",
       "pathNode": "レベル{band}",
       "pathBack": "チューターに戻る",
@@ -6058,6 +6071,8 @@
       },
       "hearAgain": "もういちどきく",
       "readAloudHeld": "これはじぶんで文字を読む問題なので、声に出して読みません。",
+      "supportUntimed": "ゆっくりで大丈夫。タイマーはありません。",
+      "supportUnavailable": "このサポートはここでは使えません。おとなの人に別の参加方法を聞いてね。",
       "helpMe": "てつだって",
       "check": "こたえあわせ",
       "done": "できた",

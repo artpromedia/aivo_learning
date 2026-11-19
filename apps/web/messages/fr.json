@@ -343,7 +343,11 @@
     "finishedCount": "{count} terminées",
     "deferred": "Temps de repos. Ta prochaine tâche sera prête plus tard."
   },
-  "learnerStage": { "exit": "Enregistrer et quitter", "help": "Aide", "next": "Suivant" },
+  "learnerStage": {
+    "exit": "Enregistrer et quitter",
+    "help": "Aide",
+    "next": "Suivant"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "Une image a été choisie pour toi.",
     "resumeOutcomeNotResumed": "Nous n’avons pas pu reprendre cette leçon ; une nouvelle leçon est prête.",
@@ -2317,6 +2321,15 @@
       "levelUpBody": "Niveau {from} → niveau {to}. Continue !",
       "pathTitle": "{tutor} : ton parcours",
       "pathUnavailable": "Ton parcours ne peut pas se charger. Réessaie bientôt.",
+      "skillsTitle": "Compétences que tu as travaillées",
+      "skillsEmpty": "Aucune preuve de compétence n'est encore enregistrée ici.",
+      "skillsPartial": "Certaines preuves de compétence n'ont pas pu être affichées.",
+      "skillsState": {
+        "practised": "Pratiquée",
+        "emerging": "En cours d'acquisition",
+        "reviewed": "Révisée",
+        "demonstrated": "Démontrée"
+      },
       "pathEmpty": "{tutor} te montrera ton parcours après ta première leçon.",
       "pathNode": "Niveau {band}",
       "pathBack": "Retour aux tuteurs",
@@ -6058,6 +6071,8 @@
       },
       "hearAgain": "Réécouter",
       "readAloudHeld": "Ici, tu lis les lettres tout seul, alors je ne le lis pas à voix haute.",
+      "supportUntimed": "Prends ton temps. Il n'y a pas de chronomètre.",
+      "supportUnavailable": "Ce soutien n'est pas prêt ici. Demande à un adulte une autre façon de participer.",
       "helpMe": "Aide-moi",
       "check": "Valider",
       "done": "Terminé",

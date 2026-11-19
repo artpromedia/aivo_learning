@@ -290,7 +290,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     mode: sessionMode,
     holidayPlanItemId,
     resumeSessionId,
-    todayTarget: readTodayStageTarget(intent?.query, { learnerId: learnerId ?? "", tenantId: currentUser?.tenantId }),
+    todayTarget: readTodayStageTarget(
+      {
+        resume: intent?.query?.resume,
+        graphSkillId: intent?.query?.graphSkillId,
+        lessonId: intent?.query?.lessonId,
+        objectiveId: intent?.query?.objectiveId,
+        taskOccurrenceId: intent?.query?.taskOccurrenceId,
+        commandId: intent?.query?.commandId,
+      },
+      { learnerId: learnerId ?? "", tenantId: currentUser?.tenantId },
+    ),
     objectiveGraphSkillId: graphSkillId,
     entrySource,
     assignmentId,

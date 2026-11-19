@@ -343,7 +343,11 @@
     "finishedCount": "{count}개 완료",
     "deferred": "쉬는 시간이에요. 다음 과제는 나중에 준비돼요."
   },
-  "learnerStage": { "exit": "저장 후 나가기", "help": "도움말", "next": "다음" },
+  "learnerStage": {
+    "exit": "저장 후 나가기",
+    "help": "도움말",
+    "next": "다음"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "당신에게 맞는 그림을 골랐어요.",
     "resumeOutcomeNotResumed": "이 수업을 이어서 할 수 없어 새 수업을 준비했어요.",
@@ -2317,6 +2321,15 @@
       "levelUpBody": "레벨 {from} → 레벨 {to}. 계속 가요!",
       "pathTitle": "{tutor}: 나의 길",
       "pathUnavailable": "지금은 길을 불러올 수 없어요. 잠시 후 다시 해 보세요.",
+      "skillsTitle": "지금까지 연습한 기술",
+      "skillsEmpty": "여기에 아직 기록된 기술 근거가 없어요.",
+      "skillsPartial": "일부 기술 근거를 표시할 수 없었어요.",
+      "skillsState": {
+        "practised": "연습함",
+        "emerging": "익히는 중",
+        "reviewed": "복습함",
+        "demonstrated": "보여 줌"
+      },
       "pathEmpty": "첫 수업이 끝나면 {tutor}가 나의 길을 보여 줄 거예요.",
       "pathNode": "레벨 {band}",
       "pathBack": "튜터로 돌아가기",
@@ -6058,6 +6071,8 @@
       },
       "hearAgain": "다시 듣기",
       "readAloudHeld": "이건 글자를 직접 읽는 문제라서 소리 내어 읽어 주지 않을게.",
+      "supportUntimed": "천천히 해도 괜찮아. 타이머는 없어.",
+      "supportUnavailable": "이 도움 기능은 여기에서 준비되지 않았어. 어른에게 다른 참여 방법을 물어봐.",
       "helpMe": "도와줘",
       "check": "확인",
       "done": "다 했어",

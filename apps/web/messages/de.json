@@ -343,7 +343,11 @@
     "finishedCount": "{count} erledigt",
     "deferred": "Pause. Deine nächste Aufgabe ist später bereit."
   },
-  "learnerStage": { "exit": "Speichern und beenden", "help": "Hilfe", "next": "Weiter" },
+  "learnerStage": {
+    "exit": "Speichern und beenden",
+    "help": "Hilfe",
+    "next": "Weiter"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "Ein Bild wurde für dich ausgewählt.",
     "resumeOutcomeNotResumed": "Wir konnten diese Lektion nicht fortsetzen. Eine neue Lektion ist bereit.",
@@ -2317,6 +2321,15 @@
       "levelUpBody": "Stufe {from} → Stufe {to}. Weiter so!",
       "pathTitle": "{tutor}: dein Weg",
       "pathUnavailable": "Dein Weg kann gerade nicht laden. Versuch es bald wieder.",
+      "skillsTitle": "Fähigkeiten, an denen du gearbeitet hast",
+      "skillsEmpty": "Hier sind noch keine Fähigkeitsnachweise gespeichert.",
+      "skillsPartial": "Einige Fähigkeitsnachweise konnten nicht angezeigt werden.",
+      "skillsState": {
+        "practised": "Geübt",
+        "emerging": "Im Aufbau",
+        "reviewed": "Wiederholt",
+        "demonstrated": "Gezeigt"
+      },
       "pathEmpty": "{tutor} zeigt dir deinen Weg nach deiner ersten Lektion.",
       "pathNode": "Stufe {band}",
       "pathBack": "Zurück zu den Tutoren",
@@ -6058,6 +6071,8 @@
       },
       "hearAgain": "Nochmal hören",
       "readAloudHeld": "Hier liest du die Buchstaben selbst, darum lese ich es nicht vor.",
+      "supportUntimed": "Lass dir Zeit. Es gibt keinen Timer.",
+      "supportUnavailable": "Diese Hilfe ist hier noch nicht bereit. Frag eine erwachsene Person nach einer anderen Möglichkeit mitzumachen.",
       "helpMe": "Hilf mir",
       "check": "Überprüfen",
       "done": "Fertig",

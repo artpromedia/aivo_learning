@@ -4881,6 +4881,7 @@ export interface operations {
                     functioningLevel?: string;
                     gradeBand?: string;
                     deliveryLevel?: string;
+                    subject?: string;
                 } & {
                     [key: string]: unknown;
                 };
@@ -5063,6 +5064,19 @@ export interface operations {
             };
             /** @description Default Response */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -343,7 +343,11 @@
     "finishedCount": "{count} hechas",
     "deferred": "Hora de descansar. Tu próxima tarea estará lista más tarde."
   },
-  "learnerStage": { "exit": "Guardar y salir", "help": "Ayuda", "next": "Siguiente" },
+  "learnerStage": {
+    "exit": "Guardar y salir",
+    "help": "Ayuda",
+    "next": "Siguiente"
+  },
   "teachingRuntime": {
     "pictureChosenForYou": "Elegimos una imagen para ti.",
     "resumeOutcomeNotResumed": "No pudimos reanudar esa lección, así que tienes una nueva lista.",
@@ -2317,6 +2321,15 @@
       "levelUpBody": "Nivel {from} → nivel {to}. ¡Sigue así!",
       "pathTitle": "{tutor}: tu camino",
       "pathUnavailable": "Tu camino no se puede cargar ahora. Inténtalo pronto.",
+      "skillsTitle": "Habilidades en las que has trabajado",
+      "skillsEmpty": "Todavía no hay evidencia de habilidades registrada aquí.",
+      "skillsPartial": "No se pudo mostrar parte de la evidencia de habilidades.",
+      "skillsState": {
+        "practised": "Practicada",
+        "emerging": "En desarrollo",
+        "reviewed": "Repasada",
+        "demonstrated": "Demostrada"
+      },
       "pathEmpty": "{tutor} te mostrará tu camino después de tu primera lección.",
       "pathNode": "Nivel {band}",
       "pathBack": "Volver a los tutores",
@@ -6058,6 +6071,8 @@
       },
       "hearAgain": "Escuchar otra vez",
       "readAloudHeld": "Esta es para leer las letras tú solo, así que no la leeré en voz alta.",
+      "supportUntimed": "Tómate tu tiempo. No hay temporizador.",
+      "supportUnavailable": "Este apoyo no está disponible aquí. Pídele a un adulto otra forma de participar.",
       "helpMe": "Ayúdame",
       "check": "Revisar",
       "done": "Listo",
