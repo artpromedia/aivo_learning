@@ -154,6 +154,34 @@ import { speechKLessonsFall2026 } from "./speech-k-lessons-fall-2026.js";
 import { executiveFunctionPreKProtocolsFall2026 } from "./executive-function-prek-protocols-fall-2026.js";
 import { lifeSkillsPreKProtocolsFall2026 } from "./life-skills-prek-protocols-fall-2026.js";
 import { creativeArtsPreKProtocolsFall2026 } from "./creative-arts-prek-protocols-fall-2026.js";
+// K12-8: generated remediation packs closing all 70 unavailable Pre-K–12 cells
+// (scripts/curriculum/k12-8-remediation-packs.mjs).
+import { executiveFunction12Fall2026 } from "./executive-function-1-2-fall-2026.js";
+import { lifeSkills12Fall2026 } from "./life-skills-1-2-fall-2026.js";
+import { peHealth12Fall2026 } from "./pe-health-1-2-fall-2026.js";
+import { speech12Fall2026 } from "./speech-1-2-fall-2026.js";
+import { creativeArts35DepthFall2026 } from "./creative-arts-3-5-depth-fall-2026.js";
+import { geography35DepthFall2026 } from "./geography-3-5-depth-fall-2026.js";
+import { peHealth35DepthFall2026 } from "./pe-health-3-5-depth-fall-2026.js";
+import { sel35DepthFall2026 } from "./sel-3-5-depth-fall-2026.js";
+import { speech35DepthFall2026 } from "./speech-3-5-depth-fall-2026.js";
+import { creativeArts68LoopsFall2026 } from "./creative-arts-6-8-loops-fall-2026.js";
+import { ela68LoopsFall2026 } from "./ela-6-8-loops-fall-2026.js";
+import { geography68LoopsFall2026 } from "./geography-6-8-loops-fall-2026.js";
+import { lifeSkills68LoopsFall2026 } from "./life-skills-6-8-loops-fall-2026.js";
+import { music68LoopsFall2026 } from "./music-6-8-loops-fall-2026.js";
+import { peHealth68LoopsFall2026 } from "./pe-health-6-8-loops-fall-2026.js";
+import { science68LoopsFall2026 } from "./science-6-8-loops-fall-2026.js";
+import { sel68LoopsFall2026 } from "./sel-6-8-loops-fall-2026.js";
+import { socialStudies68LoopsFall2026 } from "./social-studies-6-8-loops-fall-2026.js";
+import { speech68DepthFall2026 } from "./speech-6-8-depth-fall-2026.js";
+import { worldLanguages68Fall2026 } from "./world-languages-6-8-fall-2026.js";
+import { writing68LoopsFall2026 } from "./writing-6-8-loops-fall-2026.js";
+import { creativeArts912DepthFall2026 } from "./creative-arts-9-12-depth-fall-2026.js";
+import { lifeSkills912DepthFall2026 } from "./life-skills-9-12-depth-fall-2026.js";
+import { sel912DepthFall2026 } from "./sel-9-12-depth-fall-2026.js";
+import { speech912DepthFall2026 } from "./speech-9-12-depth-fall-2026.js";
+import { worldLanguages912DepthFall2026 } from "./world-languages-9-12-depth-fall-2026.js";
 
 export {
   mathKFall2026,
@@ -300,6 +328,32 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [writing2Fall2026.id]: writing2Fall2026,
   [mathKLessonsFall2026.id]: mathKLessonsFall2026,
   [speechKLessonsFall2026.id]: speechKLessonsFall2026,
+  [executiveFunction12Fall2026.id]: executiveFunction12Fall2026,
+  [lifeSkills12Fall2026.id]: lifeSkills12Fall2026,
+  [peHealth12Fall2026.id]: peHealth12Fall2026,
+  [speech12Fall2026.id]: speech12Fall2026,
+  [creativeArts35DepthFall2026.id]: creativeArts35DepthFall2026,
+  [geography35DepthFall2026.id]: geography35DepthFall2026,
+  [peHealth35DepthFall2026.id]: peHealth35DepthFall2026,
+  [sel35DepthFall2026.id]: sel35DepthFall2026,
+  [speech35DepthFall2026.id]: speech35DepthFall2026,
+  [creativeArts68LoopsFall2026.id]: creativeArts68LoopsFall2026,
+  [ela68LoopsFall2026.id]: ela68LoopsFall2026,
+  [geography68LoopsFall2026.id]: geography68LoopsFall2026,
+  [lifeSkills68LoopsFall2026.id]: lifeSkills68LoopsFall2026,
+  [music68LoopsFall2026.id]: music68LoopsFall2026,
+  [peHealth68LoopsFall2026.id]: peHealth68LoopsFall2026,
+  [science68LoopsFall2026.id]: science68LoopsFall2026,
+  [sel68LoopsFall2026.id]: sel68LoopsFall2026,
+  [socialStudies68LoopsFall2026.id]: socialStudies68LoopsFall2026,
+  [speech68DepthFall2026.id]: speech68DepthFall2026,
+  [worldLanguages68Fall2026.id]: worldLanguages68Fall2026,
+  [writing68LoopsFall2026.id]: writing68LoopsFall2026,
+  [creativeArts912DepthFall2026.id]: creativeArts912DepthFall2026,
+  [lifeSkills912DepthFall2026.id]: lifeSkills912DepthFall2026,
+  [sel912DepthFall2026.id]: sel912DepthFall2026,
+  [speech912DepthFall2026.id]: speech912DepthFall2026,
+  [worldLanguages912DepthFall2026.id]: worldLanguages912DepthFall2026,
 };
 
 

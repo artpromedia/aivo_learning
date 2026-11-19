@@ -1119,6 +1119,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1144,6 +1145,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1169,6 +1171,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1194,6 +1197,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1219,6 +1223,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1244,6 +1249,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1269,6 +1275,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1294,6 +1301,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1319,6 +1327,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1344,6 +1353,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1369,31 +1379,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
-      "lingua-world-languages-nl-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "6",
-     "subDomain": "presentational-speaking",
-     "universeEntry": "u.world-languages.aivo.presentational-speaking.6.narrate-picture-sequence",
-     "skillId": "aivo.world-languages.6.narrate-picture-sequence",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Present a target-language sequence through voice, sign, or AAC with three connected events and at least two accurate transition or cause links.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1419,6 +1405,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1444,6 +1431,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1469,6 +1457,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1494,6 +1483,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1519,6 +1509,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1544,6 +1535,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1569,6 +1561,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1594,6 +1587,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1619,6 +1613,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1644,6 +1639,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1669,6 +1665,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1694,6 +1691,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1719,6 +1717,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1744,6 +1743,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1769,6 +1769,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1794,6 +1795,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1819,31 +1821,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
-      "lingua-world-languages-nl-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "7",
-     "subDomain": "presentational-writing",
-     "universeEntry": "u.world-languages.aivo.presentational-writing.7.photo-essay-captions",
-     "skillId": "aivo.world-languages.7.photo-essay-captions",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Caption three source-attributed photos and write a short connecting passage that explains a relationship among the images in the target language.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1869,6 +1847,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1894,6 +1873,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1919,6 +1899,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1944,6 +1925,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1969,6 +1951,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -1994,31 +1977,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
-      "lingua-world-languages-nl-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "8",
-     "subDomain": "interpersonal-communication",
-     "universeEntry": "u.world-languages.aivo.interpersonal-communication.8.exchange-opinions-reasons",
-     "skillId": "aivo.world-languages.8.exchange-opinions-reasons",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a target-language exchange about a song, show, or sport, state a view and add a connected reason after the partner responds, using speech, sign, or AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2044,6 +2003,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2069,6 +2029,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2094,6 +2055,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2119,6 +2081,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2144,6 +2107,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2169,6 +2133,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2194,6 +2159,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2219,6 +2185,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2244,6 +2211,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2269,6 +2237,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2294,6 +2263,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "world-languages-novice-low-fall-2026",
+      "world-languages-6-8-fall-2026",
       "lingua-world-languages-nl-starter"
      ],
      "templates": []
@@ -2327,31 +2297,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "9",
-     "subDomain": "connections-comparisons-communities",
-     "universeEntry": "u.world-languages.aivo.connections-comparisons-communities.9.compare-time-expression",
-     "skillId": "aivo.world-languages.9.compare-time-expression",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From a matched passage pair, mark the word, verb form, or phrase that signals an ongoing or completed event in each language and place both on a timeline.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2375,7 +2322,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2399,7 +2347,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2423,7 +2372,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2447,7 +2397,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2471,7 +2422,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2495,7 +2447,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2519,7 +2472,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2543,7 +2497,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2567,7 +2522,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2591,7 +2547,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2615,7 +2572,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2639,7 +2597,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2663,7 +2622,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2687,7 +2647,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2711,7 +2672,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2735,7 +2697,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2759,7 +2722,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2783,7 +2747,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2807,7 +2772,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2831,7 +2797,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2855,7 +2822,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2879,7 +2847,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2903,7 +2872,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2927,31 +2897,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "10",
-     "subDomain": "presentational-speaking",
-     "universeEntry": "u.world-languages.aivo.presentational-speaking.10.extended-anecdote",
-     "skillId": "aivo.world-languages.10.extended-anecdote",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Deliver a multi-part anecdote in speech, sign, or AAC with accurate time markers, then notice or respond to one ambiguous transition by clarifying which event happened when.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2975,7 +2922,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -2999,7 +2947,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3023,7 +2972,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3047,7 +2997,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3071,7 +3022,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3095,7 +3047,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3119,7 +3072,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3143,7 +3097,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3167,7 +3122,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3191,7 +3147,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3215,7 +3172,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3239,7 +3197,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3263,7 +3222,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3287,7 +3247,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3311,7 +3272,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3335,7 +3297,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3359,7 +3322,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3383,7 +3347,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3407,7 +3372,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3431,31 +3397,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "11",
-     "subDomain": "scripts-writing-systems",
-     "universeEntry": "u.world-languages.aivo.scripts-writing-systems.11.transcribe-spoken-passages",
-     "skillId": "aivo.world-languages.11.transcribe-spoken-passages",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From authentic conversational audio, transcribe a short excerpt from memory or an efficient strategy, at the learner's own pace, using pauses or replay and context to distinguish uncertain forms.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3479,7 +3422,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3503,7 +3447,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3527,7 +3472,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3551,7 +3497,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3575,7 +3522,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3599,7 +3547,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3623,7 +3572,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3647,7 +3597,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3671,7 +3622,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3695,7 +3647,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3719,7 +3672,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3743,31 +3697,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "world-languages",
-     "level": "12",
-     "subDomain": "presentational-writing",
-     "universeEntry": "u.world-languages.aivo.presentational-writing.12.persuasive-essay-rebuttal",
-     "skillId": "aivo.world-languages.12.persuasive-essay-rebuttal",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Compose a supported position, state a plausible opposing argument accurately, and rebut it with specific evidence that addresses the objection.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3791,7 +3722,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3815,7 +3747,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     },
@@ -3839,7 +3772,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "world-languages-9-12-fall-2026"
+      "world-languages-9-12-fall-2026",
+      "world-languages-9-12-depth-fall-2026"
      ],
      "templates": []
     }

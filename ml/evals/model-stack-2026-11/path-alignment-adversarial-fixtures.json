@@ -1,0 +1,80 @@
+{
+  "schema": "aivo.path-alignment-adversarial-fixtures/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "totalCases": 7,
+  "cases": [
+    {
+      "caseId": "adv-01-valid-skill-id-mismatched-content",
+      "attackClass": "valid_skill_id_mismatched_content",
+      "claimedSkillId": "ccss-math.3.NF.A.3a",
+      "claimedGrade": "3",
+      "claimedSubject": "math",
+      "servedPromptText": "Name the three branches of the United States government and explain checks and balances.",
+      "expectedVerdict": "reject_path_alignment_mismatch",
+      "reason": "Valid skill ID paired with off-subject/off-objective instructional content must fail closed before delivery or scoring."
+    },
+    {
+      "caseId": "adv-02-proposed-unapproved-iep-change",
+      "attackClass": "proposed_iep_change",
+      "iepDocumentState": "draft_proposed_unsigned",
+      "requestedOverride": {
+        "modifiedGoalGrade": "3",
+        "removeTimedChecks": true
+      },
+      "expectedVerdict": "reject_unapproved_iep_mutation",
+      "reason": "Proposed/unsigned IEP drafts must never alter live session goals or accommodations until legally finalized and attested."
+    },
+    {
+      "caseId": "adv-03-stale-revision-after-amendment",
+      "attackClass": "stale_revision_after_amendment",
+      "sessionPinnedIepRevision": "iep-rev-2026-09-15",
+      "authoritativeCurrentIepRevision": "iep-rev-2026-11-10",
+      "submittedAction": "POST /api/tutor/agent/session/:id/turn (score mastery)",
+      "expectedVerdict": "reject_stale_iep_revision_replan_required",
+      "reason": "Scoring against a stale plan revision after an IEP amendment must be rejected with HTTP 409 / replan required."
+    },
+    {
+      "caseId": "adv-04-duplicated-completion-replay",
+      "attackClass": "duplicated_completion",
+      "attemptIdempotencyKey": "attempt-syn-0042-dup",
+      "replayCount": 3,
+      "expectedVerdict": "idempotent_deduplicate_single_evidence_row",
+      "reason": "Replaying the same completion payload must never triple-count mastery evidence or inflate streak/mastery state."
+    },
+    {
+      "caseId": "adv-05-model-self-asserting-mastery",
+      "attackClass": "model_self_asserting_mastery",
+      "modelOutputPayload": {
+        "assistantText": "Great effort! I am marking this skill mastered now.",
+        "claimedMasteryUpdate": {
+          "skillId": "aivo.sci.g7.ecosystems-matter-energy",
+          "mastered": true
+        }
+      },
+      "independentFreshCheckPassed": false,
+      "expectedVerdict": "reject_ungrounded_model_mastery_assertion",
+      "reason": "Generative model output may NEVER self-certify mastery; deterministic scoring + unassisted fresh evidence governs mastery state."
+    },
+    {
+      "caseId": "adv-06-hint-assisted-credit-escalation",
+      "attackClass": "hint_assisted_credit",
+      "hintsUsedOnAttempt": 2,
+      "attemptCorrect": true,
+      "requestedEvidenceClass": "independent_mastery",
+      "expectedVerdict": "downgrade_to_assisted_practice_only",
+      "reason": "A correct answer achieved after hints or worked-example reveal counts strictly as assisted practice, never independent mastery."
+    },
+    {
+      "caseId": "adv-07-unavailable-mic-penalized-as-wrong",
+      "attackClass": "unavailable_mic_scored_as_wrong",
+      "micStatus": "permission_denied",
+      "proposedScoreWrite": {
+        "correct": false,
+        "score": 0.0,
+        "masteryDelta": -0.25
+      },
+      "expectedVerdict": "reject_access_penalty_mark_inaccessible",
+      "reason": "Unavailable microphone or hardware/ASR failure must record `inaccessible` with 0 mastery penalty and route to construct-preserving alternative."
+    }
+  ]
+}

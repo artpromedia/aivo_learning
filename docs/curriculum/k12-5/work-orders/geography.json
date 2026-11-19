@@ -29,7 +29,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -53,7 +54,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -77,7 +79,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -101,7 +104,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -125,7 +129,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -149,31 +154,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "3",
-     "subDomain": "physical-systems",
-     "universeEntry": "u.geography.aivo.physical-systems.3.compare-two-biomes",
-     "skillId": "aivo.geography.3.compare-two-biomes",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For two biome profiles, compare rainfall and temperature and match a documented organism to a suitable condition in each.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -197,7 +179,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -221,7 +204,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -245,7 +229,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -269,7 +254,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -293,7 +279,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -317,7 +304,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -341,7 +329,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -365,7 +354,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -389,7 +379,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -413,7 +404,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -437,31 +429,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "4",
-     "subDomain": "environment-society",
-     "universeEntry": "u.geography.aivo.environment-society.4.link-trees-erosion",
-     "skillId": "aivo.geography.4.link-trees-erosion",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Compare runoff from equally sloped covered and bare model trays with equal water, identify the tray carrying more sediment, and describe one limit of the model.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -485,7 +454,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -509,7 +479,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -533,7 +504,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -557,7 +529,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -581,7 +554,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -605,7 +579,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -629,7 +604,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -653,7 +629,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -677,7 +654,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -701,7 +679,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -725,7 +704,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -749,7 +729,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -773,7 +754,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -797,7 +779,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -821,7 +804,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -845,7 +829,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -869,7 +854,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -893,7 +879,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -917,7 +904,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -941,7 +929,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -965,7 +954,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -989,7 +979,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1013,7 +1004,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1037,7 +1029,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1061,7 +1054,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1085,7 +1079,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1109,7 +1104,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1133,7 +1129,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1157,7 +1154,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1181,7 +1179,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1205,7 +1204,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1229,7 +1229,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1253,7 +1254,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     },
@@ -1277,7 +1279,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-3-5-fall-2026"
+      "geography-3-5-fall-2026",
+      "geography-3-5-depth-fall-2026"
      ],
      "templates": []
     }
@@ -1310,7 +1313,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1334,7 +1338,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1358,7 +1363,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1384,7 +1390,8 @@
       "geography-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1410,7 +1417,8 @@
       "geography-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1436,7 +1444,8 @@
       "geography-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1460,7 +1469,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1484,7 +1494,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1508,7 +1519,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1532,7 +1544,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1556,7 +1569,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1580,7 +1594,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1604,7 +1619,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1628,7 +1644,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1652,7 +1669,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1676,7 +1694,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1700,7 +1719,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1724,7 +1744,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1750,7 +1771,8 @@
       "geography-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1774,7 +1796,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1798,7 +1821,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1822,7 +1846,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1846,7 +1871,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1870,7 +1896,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1894,7 +1921,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1918,7 +1946,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1942,7 +1971,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1966,7 +1996,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -1990,7 +2021,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2014,7 +2046,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2038,7 +2071,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2062,7 +2096,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2086,7 +2121,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2110,7 +2146,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2136,31 +2173,8 @@
       "geography-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "7",
-     "subDomain": "world-in-spatial-terms",
-     "universeEntry": "u.geography.aivo.world-in-spatial-terms.7.match-map-purpose",
-     "skillId": "aivo.geography.7.match-map-purpose",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Match an area-comparison and a constant-bearing navigation task to suitable projections and justify each choice with the preserved property and one trade-off.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2184,7 +2198,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2208,7 +2223,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2232,7 +2248,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2256,7 +2273,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2280,7 +2298,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2304,7 +2323,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2328,7 +2348,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2352,31 +2373,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "8",
-     "subDomain": "physical-systems",
-     "universeEntry": "u.geography.aivo.physical-systems.8.model-monsoon-cycle",
-     "skillId": "aivo.geography.8.model-monsoon-cycle",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For a selected monsoon region, use paired seasonal pressure and wind maps to draw different surface wind directions and link moisture transport to the regional rain pattern.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2400,7 +2398,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2424,7 +2423,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2448,7 +2448,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2472,7 +2473,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2498,7 +2500,8 @@
       "geography-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2522,7 +2525,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2546,7 +2550,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2572,7 +2577,8 @@
       "geography-6-8-fall-2026"
      ],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     },
@@ -2596,7 +2602,8 @@
      ],
      "reviewedTeachingPacks": [],
      "boundPackIds": [
-      "geography-6-8-fall-2026"
+      "geography-6-8-fall-2026",
+      "geography-6-8-loops-fall-2026"
      ],
      "templates": []
     }

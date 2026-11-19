@@ -5187,10 +5187,10 @@
             "world-languages-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.6.narrate-picture-sequence"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -5241,10 +5241,10 @@
             "world-languages-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.6.narrate-picture-sequence"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -5311,10 +5311,10 @@
             "world-languages-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.6.narrate-picture-sequence"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -5363,10 +5363,10 @@
             "world-languages-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.6.narrate-picture-sequence"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -5416,10 +5416,10 @@
             "world-languages-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.6.narrate-picture-sequence"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         }
       ],
@@ -5447,12 +5447,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "world-languages-6-8-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5482,12 +5482,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -5536,19 +5538,19 @@
         "placementNote": "Calibrated to ACTFL Novice High presentational speaking: narrating a picture sequence in connected Spanish sentences using transition words. Target-language proficiency is strictly decoupled from chronological age. Spanish exemplars require qualified_target_language_speaker_educator validation before leaving draft.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.6.narrate-picture-sequence) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.6.narrate-picture-sequence) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in world-languages Grade 6"
+          "Author and qualify remaining 15 open objective(s) in world-languages Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5907,10 +5909,10 @@
             "world-languages-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.7.photo-essay-captions"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -5961,10 +5963,10 @@
             "world-languages-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.7.photo-essay-captions"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -6031,10 +6033,10 @@
             "world-languages-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.7.photo-essay-captions"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -6083,10 +6085,10 @@
             "world-languages-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.7.photo-essay-captions"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -6136,10 +6138,10 @@
             "world-languages-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.7.photo-essay-captions"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         }
       ],
@@ -6167,12 +6169,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "world-languages-6-8-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6202,12 +6204,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6256,19 +6260,19 @@
         "placementNote": "Calibrated to ACTFL Novice High presentational writing: creating linked Spanish captions and short connected cultural texts for a multi-image photo essay. Proficiency is decoupled from chronological age; Spanish cultural photo essays require qualified_target_language_speaker_educator validation before leaving draft.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.7.photo-essay-captions) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.7.photo-essay-captions) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in world-languages Grade 7"
+          "Author and qualify remaining 15 open objective(s) in world-languages Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6627,10 +6631,10 @@
             "world-languages-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.8.exchange-opinions-reasons"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -6681,10 +6685,10 @@
             "world-languages-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.8.exchange-opinions-reasons"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -6751,10 +6755,10 @@
             "world-languages-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.8.exchange-opinions-reasons"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -6803,10 +6807,10 @@
             "world-languages-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.8.exchange-opinions-reasons"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         },
         {
@@ -6856,10 +6860,10 @@
             "world-languages-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.8.exchange-opinions-reasons"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-6-8-fall-2026"
           }
         }
       ],
@@ -6887,12 +6891,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "world-languages-6-8-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "61a2a9efa2c82c19ea939e9fe7e0d0a946de6e7f502e25c5eef7b47e8dc76c88",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6922,12 +6926,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6976,19 +6982,19 @@
         "placementNote": "Calibrated to ACTFL Novice High interpersonal communication: exchanging opinions in Spanish about music, sports, or shows while explicitly connecting a reason sentence to a partner's stated point. Proficiency is decoupled from chronological age; Spanish dialogue exemplars require qualified_target_language_speaker_educator validation before leaving draft.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.8.exchange-opinions-reasons) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.8.exchange-opinions-reasons) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in world-languages Grade 8"
+          "Author and qualify remaining 15 open objective(s) in world-languages Grade 8"
         ]
       },
       "teacherReviewPacket": {
@@ -7347,10 +7353,10 @@
             "world-languages-9-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.9.compare-time-expression"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -7401,10 +7407,10 @@
             "world-languages-9-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.9.compare-time-expression"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -7471,10 +7477,10 @@
             "world-languages-9-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.9.compare-time-expression"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -7523,10 +7529,10 @@
             "world-languages-9-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.9.compare-time-expression"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -7576,10 +7582,10 @@
             "world-languages-9-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.9.compare-time-expression"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         }
       ],
@@ -7607,12 +7613,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "world-languages-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -7642,12 +7648,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -7694,19 +7702,19 @@
         "placementNote": "Calibrated to ACTFL Intermediate Low Comparisons & Interpretive Reading: analyzing how Spanish and English (or a learner's home language) encode time, aspect, and mood differently using authentic textual extracts. Target-language proficiency is strictly decoupled from chronological age (a high-school beginner starts at Novice Low, whereas a dual-language or heritage learner may reach Intermediate Low earlier). Spanish extracts require qualified_target_language_speaker_educator validation before leaving draft.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.9.compare-time-expression) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.9.compare-time-expression) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in world-languages Grade 9"
+          "Author and qualify remaining 15 open objective(s) in world-languages Grade 9"
         ]
       },
       "teacherReviewPacket": {
@@ -8065,10 +8073,10 @@
             "world-languages-10-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.10.extended-anecdote"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -8119,10 +8127,10 @@
             "world-languages-10-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.10.extended-anecdote"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -8189,10 +8197,10 @@
             "world-languages-10-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.10.extended-anecdote"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -8241,10 +8249,10 @@
             "world-languages-10-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.10.extended-anecdote"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -8294,10 +8302,10 @@
             "world-languages-10-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.10.extended-anecdote"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8325,12 +8333,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "world-languages-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8360,12 +8368,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -8414,19 +8424,19 @@
         "placementNote": "Calibrated to ACTFL Intermediate Mid presentational speaking: narrating an extended personal anecdote across past and present/future time frames while actively monitoring listener comprehension and self-correcting confusing parts using authentic Spanish repair markers. Proficiency is decoupled from chronological age; Spanish audio exemplars require qualified_target_language_speaker_educator validation before leaving draft.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.10.extended-anecdote) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.10.extended-anecdote) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in world-languages Grade 10"
+          "Author and qualify remaining 15 open objective(s) in world-languages Grade 10"
         ]
       },
       "teacherReviewPacket": {
@@ -8785,10 +8795,10 @@
             "world-languages-11-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.11.transcribe-spoken-passages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -8839,10 +8849,10 @@
             "world-languages-11-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.11.transcribe-spoken-passages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -8909,10 +8919,10 @@
             "world-languages-11-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.11.transcribe-spoken-passages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -8961,10 +8971,10 @@
             "world-languages-11-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.11.transcribe-spoken-passages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -9014,10 +9024,10 @@
             "world-languages-11-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.11.transcribe-spoken-passages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         }
       ],
@@ -9045,12 +9055,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "world-languages-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -9080,12 +9090,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -9135,19 +9147,19 @@
         "placementNote": "Calibrated to ACTFL Intermediate Mid interpretive listening and Spanish orthographic precision: transcribing near-natural-speed spoken Spanish passages into standard script while explicitly flagging and resolving unclear segments via phonology, morphosyntax, and replay. Proficiency is decoupled from chronological age; Spanish audio recordings require qualified_target_language_speaker_educator validation before leaving draft.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.11.transcribe-spoken-passages) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.11.transcribe-spoken-passages) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in world-languages Grade 11"
+          "Author and qualify remaining 15 open objective(s) in world-languages Grade 11"
         ]
       },
       "teacherReviewPacket": {
@@ -9506,10 +9518,10 @@
             "world-languages-12-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.12.persuasive-essay-rebuttal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -9560,10 +9572,10 @@
             "world-languages-12-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.12.persuasive-essay-rebuttal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -9630,10 +9642,10 @@
             "world-languages-12-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.12.persuasive-essay-rebuttal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -9682,10 +9694,10 @@
             "world-languages-12-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.12.persuasive-essay-rebuttal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         },
         {
@@ -9735,10 +9747,10 @@
             "world-languages-12-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.world-languages.12.persuasive-essay-rebuttal"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "world-languages-9-12-depth-fall-2026"
           }
         }
       ],
@@ -9766,12 +9778,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "world-languages-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "98a28fa721e315f7b98963655ebdeca8bc73eff4f7ca871f33a9c43cc020bd37",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -9801,12 +9813,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -9856,19 +9870,19 @@
         "placementNote": "Calibrated to ACTFL Intermediate High (bridging toward Advanced Low) presentational writing: composing a persuasive Spanish essay that fairly anticipates a substantive counterargument and rebuts it with nuanced concession and evidence. Proficiency is strictly decoupled from chronological age; Spanish editorial exemplars require qualified_target_language_speaker_educator validation before leaving draft.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.12.persuasive-essay-rebuttal) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.world-languages.12.persuasive-essay-rebuttal) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in world-languages Grade 12"
+          "Author and qualify remaining 15 open objective(s) in world-languages Grade 12"
         ]
       },
       "teacherReviewPacket": {

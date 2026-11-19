@@ -1601,10 +1601,10 @@
             "speech-1-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.1.produce-s-z-l"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -1656,10 +1656,10 @@
             "speech-1-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.1.produce-s-z-l"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -1724,10 +1724,10 @@
             "speech-1-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.1.produce-s-z-l"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -1778,10 +1778,10 @@
             "speech-1-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.1.produce-s-z-l"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -1833,10 +1833,10 @@
             "speech-1-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.1.produce-s-z-l"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         }
       ],
@@ -1864,12 +1864,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -1899,12 +1899,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -1954,19 +1956,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.articulation-phonology.1.produce-s-z-l; service_plan_slp_scoped). Strictly splits digital phonemic-position awareness (start/middle/end sorting) from motor articulation production: AAC/text/tap selection demonstrates sound-spot awareness ONLY and NEVER attests to phonological or motor articulation production of /s/, /z/, or /l/.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.1.produce-s-z-l) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.1.produce-s-z-l) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in speech Grade 1"
+          "Author and qualify remaining 20 open objective(s) in speech Grade 1"
         ]
       },
       "teacherReviewPacket": {
@@ -2318,10 +2320,10 @@
             "speech-2-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.2.hum-into-words"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -2373,10 +2375,10 @@
             "speech-2-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.2.hum-into-words"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -2441,10 +2443,10 @@
             "speech-2-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.2.hum-into-words"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -2495,10 +2497,10 @@
             "speech-2-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.2.hum-into-words"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         },
         {
@@ -2550,10 +2552,10 @@
             "speech-2-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.2.hum-into-words"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-1-2-fall-2026"
           }
         }
       ],
@@ -2581,12 +2583,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-1-2-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "e360b5bd5c0352ef7181c19f82ea1c0017caeb862aa01982d8aa9f9e83c7ca3c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -2616,12 +2618,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -2671,19 +2675,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.voice.2.hum-into-words; service_plan_slp_scoped). Strictly requires an approved school-based SLP plan, consent, and speech_language_pathologist review for any optional vocal turn; text/AAC selection demonstrates concept recognition ONLY and NEVER attests to vocal production.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.2.hum-into-words) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.2.hum-into-words) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in speech Grade 2"
+          "Author and qualify remaining 20 open objective(s) in speech Grade 2"
         ]
       },
       "teacherReviewPacket": {
@@ -3031,10 +3035,10 @@
             "speech-3-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.3.sl.1d"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3085,10 +3089,10 @@
             "speech-3-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.3.sl.1d"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3151,10 +3155,10 @@
             "speech-3-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.3.sl.1d"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3204,10 +3208,10 @@
             "speech-3-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.3.sl.1d"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3258,10 +3262,10 @@
             "speech-3-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.3.sl.1d"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         }
       ],
@@ -3289,12 +3293,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -3324,12 +3328,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -3380,19 +3386,19 @@
         "placementNote": "Exact grade anchor in CCSS-ELA Speaking & Listening (SL.3.1d; u.speech.ccss.sl-3-1d). Universal discourse comprehension and language formulation target: spoken voice, AAC sentence builder, sign, or typed response ALL fully preserve the construct without requiring vocal articulation.",
         "counts": {
           "anchoredObjectivesInCell": 21,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 21,
-          "remainingBacklog": 21,
+          "mappingOnly": 20,
+          "remainingBacklog": 20,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.ela.3.sl.1d) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 21 of 21 anchored objectives (0 partial, 21 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.ela.3.sl.1d) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 20 of 21 anchored objectives (0 partial, 20 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 21 open objective(s) in speech Grade 3"
+          "Author and qualify remaining 20 open objective(s) in speech Grade 3"
         ]
       },
       "teacherReviewPacket": {
@@ -3740,10 +3746,10 @@
             "speech-4-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.4.sl.3"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3794,10 +3800,10 @@
             "speech-4-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.4.sl.3"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3860,10 +3866,10 @@
             "speech-4-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.4.sl.3"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3913,10 +3919,10 @@
             "speech-4-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.4.sl.3"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -3967,10 +3973,10 @@
             "speech-4-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.4.sl.3"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         }
       ],
@@ -3998,12 +4004,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -4033,12 +4039,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -4088,19 +4096,19 @@
         "placementNote": "Exact grade anchor in CCSS-ELA Speaking & Listening (SL.4.3; u.speech.ccss.sl-4-3). Universal listening/transcript comprehension target; captions, transcripts, AAC, and keyboard selection preserve the exact reasoning construct.",
         "counts": {
           "anchoredObjectivesInCell": 19,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 19,
-          "remainingBacklog": 19,
+          "mappingOnly": 18,
+          "remainingBacklog": 18,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.ela.4.sl.3) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 19 of 19 anchored objectives (0 partial, 19 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.ela.4.sl.3) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 19 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 19 open objective(s) in speech Grade 4"
+          "Author and qualify remaining 18 open objective(s) in speech Grade 4"
         ]
       },
       "teacherReviewPacket": {
@@ -4447,10 +4455,10 @@
             "speech-5-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.5.sl.6"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -4501,10 +4509,10 @@
             "speech-5-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.5.sl.6"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -4567,10 +4575,10 @@
             "speech-5-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.5.sl.6"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -4620,10 +4628,10 @@
             "speech-5-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.5.sl.6"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         },
         {
@@ -4674,10 +4682,10 @@
             "speech-5-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.5.sl.6"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-3-5-depth-fall-2026"
           }
         }
       ],
@@ -4705,12 +4713,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "83f9fef9055b984808f9bc2f830d3a0195d33edb8670d092191be3d50e994024",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -4740,12 +4748,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -4796,19 +4806,19 @@
         "placementNote": "Exact grade anchor in CCSS-ELA Speaking & Listening (SL.5.6; u.speech.ccss.sl-5-6). Universal pragmatic register-adaptation objective affirming home/informal registers as warm and valuable while teaching formal academic/civic register shifts across speech, typing, sign, or AAC.",
         "counts": {
           "anchoredObjectivesInCell": 19,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 19,
-          "remainingBacklog": 19,
+          "mappingOnly": 18,
+          "remainingBacklog": 18,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.ela.5.sl.6) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 19 of 19 anchored objectives (0 partial, 19 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.ela.5.sl.6) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 19 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 19 open objective(s) in speech Grade 5"
+          "Author and qualify remaining 18 open objective(s) in speech Grade 5"
         ]
       },
       "teacherReviewPacket": {
@@ -5160,10 +5170,10 @@
             "speech-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.6.resist-time-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -5215,10 +5225,10 @@
             "speech-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.6.resist-time-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -5283,10 +5293,10 @@
             "speech-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.6.resist-time-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -5337,10 +5347,10 @@
             "speech-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.6.resist-time-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -5392,10 +5402,10 @@
             "speech-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.6.resist-time-pressure"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         }
       ],
@@ -5423,12 +5433,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-6-8-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5458,12 +5468,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -5513,19 +5525,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.fluency.6.resist-time-pressure; service_plan_slp_scoped). Requires speech_language_pathologist review. Builds stuttering- and AAC-affirming self-advocacy and comfortable pausing under rush; NEVER equates speed with competence or treats AAC/text choices as vocal fluency samples.",
         "counts": {
           "anchoredObjectivesInCell": 19,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 19,
-          "remainingBacklog": 19,
+          "mappingOnly": 18,
+          "remainingBacklog": 18,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.6.resist-time-pressure) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 19 of 19 anchored objectives (0 partial, 19 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.6.resist-time-pressure) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 19 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 19 open objective(s) in speech Grade 6"
+          "Author and qualify remaining 18 open objective(s) in speech Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -6595,10 +6607,10 @@
             "speech-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.8.chart-own-sample"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -6650,10 +6662,10 @@
             "speech-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.8.chart-own-sample"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -6718,10 +6730,10 @@
             "speech-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.8.chart-own-sample"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -6772,10 +6784,10 @@
             "speech-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.8.chart-own-sample"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         },
         {
@@ -6827,10 +6839,10 @@
             "speech-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.8.chart-own-sample"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-6-8-depth-fall-2026"
           }
         }
       ],
@@ -6858,12 +6870,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-6-8-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "d427a53eb1f8dea8004deb725988a0ae40d0737f97795680ffb4eb0d88d78c2c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6893,12 +6905,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6949,19 +6963,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.fluency.8.chart-own-sample; service_plan_slp_scoped). Requires speech_language_pathologist review. Practices neutral, non-stigmatizing tallying of speech features on supplied neutral exemplars (or strictly private consented self-clips); raw private charts NEVER enter generic analytics, and AAC/text charting demonstrates auditory/analytic awareness ONLY—never vocal fluency production.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.8.chart-own-sample) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.8.chart-own-sample) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in speech Grade 8"
+          "Author and qualify remaining 17 open objective(s) in speech Grade 8"
         ]
       },
       "teacherReviewPacket": {
@@ -7312,10 +7326,10 @@
             "speech-9-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.9.organize-own-pages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -7367,10 +7381,10 @@
             "speech-9-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.9.organize-own-pages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -7434,10 +7448,10 @@
             "speech-9-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.9.organize-own-pages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -7488,10 +7502,10 @@
             "speech-9-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.9.organize-own-pages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -7543,10 +7557,10 @@
             "speech-9-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.9.organize-own-pages"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         }
       ],
@@ -7574,12 +7588,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -7609,12 +7623,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -7664,19 +7680,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.aac.9.organize-own-pages; service_plan_slp_scoped). Requires speech_language_pathologist / AAC specialist review. Teaches high-school learners to customize mock/personal AAC grid pages for faster access while protecting stable core-word motor plans; strictly distinct from vocal speech articulation.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.9.organize-own-pages) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.9.organize-own-pages) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in speech Grade 9"
+          "Author and qualify remaining 17 open objective(s) in speech Grade 9"
         ]
       },
       "teacherReviewPacket": {
@@ -8028,10 +8044,10 @@
             "speech-10-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.10.compare-voice-states"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8083,10 +8099,10 @@
             "speech-10-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.10.compare-voice-states"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8151,10 +8167,10 @@
             "speech-10-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.10.compare-voice-states"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8205,10 +8221,10 @@
             "speech-10-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.10.compare-voice-states"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8260,10 +8276,10 @@
             "speech-10-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.10.compare-voice-states"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8291,12 +8307,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8326,12 +8342,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -8381,19 +8399,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.voice.10.compare-voice-states; service_plan_slp_scoped). Requires speech_language_pathologist review. Uses consented neutral exemplar pairs and non-clinical perceptual descriptors (steady/effortful, clear/breathy, smooth/rough) while strictly prohibiting clinical self-labeling or conflating perceptual text/AAC choices with vocal fold production.",
         "counts": {
           "anchoredObjectivesInCell": 8,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 8,
-          "remainingBacklog": 8,
+          "mappingOnly": 7,
+          "remainingBacklog": 7,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.10.compare-voice-states) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 8 of 8 anchored objectives (0 partial, 8 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.10.compare-voice-states) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 7 of 8 anchored objectives (0 partial, 7 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 8 open objective(s) in speech Grade 10"
+          "Author and qualify remaining 7 open objective(s) in speech Grade 10"
         ]
       },
       "teacherReviewPacket": {
@@ -8745,10 +8763,10 @@
             "speech-11-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.11.self-practice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8800,10 +8818,10 @@
             "speech-11-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.11.self-practice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8868,10 +8886,10 @@
             "speech-11-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.11.self-practice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8922,10 +8940,10 @@
             "speech-11-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.11.self-practice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -8977,10 +8995,10 @@
             "speech-11-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.11.self-practice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         }
       ],
@@ -9008,12 +9026,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -9043,12 +9061,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -9098,19 +9118,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.fluency.11.self-practice-routine; service_plan_slp_scoped). Requires speech_language_pathologist review. Supports juniors in designing a low-friction, voluntary weekly communication practice habit (voice, pacing, self-advocacy, or AAC) with private tracking excluded from generic analytics; planning via text/AAC NEVER attests to vocal fluency production.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.11.self-practice-routine) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.11.self-practice-routine) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in speech Grade 11"
+          "Author and qualify remaining 17 open objective(s) in speech Grade 11"
         ]
       },
       "teacherReviewPacket": {
@@ -9462,10 +9482,10 @@
             "speech-12-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.12.independent-voice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -9517,10 +9537,10 @@
             "speech-12-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.12.independent-voice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -9585,10 +9605,10 @@
             "speech-12-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.12.independent-voice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -9639,10 +9659,10 @@
             "speech-12-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.12.independent-voice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         },
         {
@@ -9694,10 +9714,10 @@
             "speech-12-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.speech.12.independent-voice-routine"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "speech-9-12-depth-fall-2026"
           }
         }
       ],
@@ -9725,12 +9745,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "speech-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "9b980220ec9415ba6463965bd439c3b8262853a353ea0c8138349664f8b3a78b",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -9760,12 +9780,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -9815,19 +9837,19 @@
         "placementNote": "Exact grade anchor in Aivo's proposed Speech & Communication progression (u.speech.aivo.voice.12.independent-voice-routine; service_plan_slp_scoped). Requires speech_language_pathologist review. Supports graduating seniors operating under an existing voice-support plan to independently execute, monitor, and adapt a daily voice-care card (gentle warm-up, hydration, scheduled rest, environmental supports) across postsecondary settings; NEVER equates routine-card selections with clinical vocal-fold production or medical clearance.",
         "counts": {
           "anchoredObjectivesInCell": 8,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 8,
-          "remainingBacklog": 8,
+          "mappingOnly": 7,
+          "remainingBacklog": 7,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.speech.12.independent-voice-routine) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 8 of 8 anchored objectives (0 partial, 8 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.speech.12.independent-voice-routine) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 7 of 8 anchored objectives (0 partial, 7 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 8 open objective(s) in speech Grade 12"
+          "Author and qualify remaining 7 open objective(s) in speech Grade 12"
         ]
       },
       "teacherReviewPacket": {

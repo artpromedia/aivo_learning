@@ -2,9 +2,9 @@
   "schema": "aivo.teaching-scope-registry/1",
   "note": "Generated JOIN of committed artifacts (scripts/release/teaching-scope-registry.mjs). It measures nothing and qualifies nothing: every state is derived from ml/evals/coverage/supported-matrix.json, whose evidence is recorded per pooled grade band. An `evaluated_limited` row is band-pooled evidence, not a per-grade qualification; no row carries a per-grade sample count because none has been recorded.",
   "inputs": {
-    "workOrderSha256": "492227949274c79c1127f6efb4c30c8ff64c8cb6d580be4532a0031d6d9f8737",
+    "workOrderSha256": "7316c028bcc0d48be705673b0c1f1000d39cb89dd11ba904c4c63b31f99d10e6",
     "workOrderScopeVersion": "2026-11-18.1",
-    "unservedCoverageCellsSha256": "011c8b2f9f92861492de8629c3d6cf225d1938f51742e675f1c5d61031d4d6a6",
+    "unservedCoverageCellsSha256": "8363d371c747d3f4937d080966cbfbf03330cb76621988c8796b00f3dc956de2",
     "supportedMatrixSha256": "b7ce1d1741349067a45c48041f67e978f0836607a62b43bda0a61792e0152ca1",
     "supportedMatrixVersion": "2026-10-25.1",
     "servingCeilingSha256": "f7bc730f1dc6b0161f752fdde96bebbe8bc2cef2675176d5e1701c40971fa2db"
@@ -2099,16 +2099,16 @@
       "tutor": "sage",
       "objectives": {
         "anchored": 29,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 27,
+        "mappingOnly": 26,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
         "idsSha256": "9c9f887ec97092558e21f7f0f8e20ebcc56b9fe631606311c15ff926f9e9e463",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -2186,16 +2186,16 @@
       "tutor": "sage",
       "objectives": {
         "anchored": 29,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 3,
-        "mappingOnly": 26,
+        "mappingOnly": 25,
         "shard": "docs/curriculum/k12-7/work-order/reading.json",
         "idsSha256": "1a7e44293465f7394944b2a9a827dae5365c570c04d59bf3549becdc368edd67",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -3225,16 +3225,16 @@
       "tutor": "sage",
       "objectives": {
         "anchored": 40,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 4,
-        "mappingOnly": 36,
+        "mappingOnly": 35,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
         "idsSha256": "3cb88d37d5cf49e44f00e3e2eaa024f18ebe6ef703d99ff99b1f3c9372d59618",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -3312,16 +3312,16 @@
       "tutor": "sage",
       "objectives": {
         "anchored": 37,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 4,
-        "mappingOnly": 33,
+        "mappingOnly": 32,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
         "idsSha256": "b55ce0e1627001d779698d447cb0eac64f234bb7786662f360831c62bd75d869",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -3399,16 +3399,16 @@
       "tutor": "sage",
       "objectives": {
         "anchored": 39,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 3,
-        "mappingOnly": 36,
+        "mappingOnly": 35,
         "shard": "docs/curriculum/k12-7/work-order/writing.json",
         "idsSha256": "ce0cb59dc14b20bcc7184e4ae4c620615d2c8d7ad06f367b49d84bada54af179",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -4432,16 +4432,16 @@
       "tutor": "spark",
       "objectives": {
         "anchored": 63,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 4,
-        "mappingOnly": 59,
+        "mappingOnly": 58,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
         "idsSha256": "bcbacd649628098c519dc4d0dc800ad3d9e7c2d5a75438f268864a1f9f5dcc61",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -4518,9 +4518,9 @@
       "tutor": "spark",
       "objectives": {
         "anchored": 4,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
-        "partialLoop": 3,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
+        "partialLoop": 2,
         "mappingOnly": 1,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
         "idsSha256": "7530f79f3cec8ecd3d3776c09e628bd5c03f8feda6a2e80b468754c3f1927847",
@@ -4604,16 +4604,16 @@
       "tutor": "spark",
       "objectives": {
         "anchored": 4,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
-        "partialLoop": 2,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
+        "partialLoop": 1,
         "mappingOnly": 2,
         "shard": "docs/curriculum/k12-7/work-order/science.json",
         "idsSha256": "54faff8188873a46449717a89ada7cce3c262308d6bab4e0390dc7b323471248",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -5636,16 +5636,16 @@
       "tutor": "chrono",
       "objectives": {
         "anchored": 87,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 7,
-        "mappingOnly": 80,
+        "mappingOnly": 79,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
         "idsSha256": "651c95afa799d7204d855863d972617fb3ee02bdc4b42bce090fde33d9064386",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -5722,16 +5722,16 @@
       "tutor": "chrono",
       "objectives": {
         "anchored": 14,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 1,
-        "mappingOnly": 13,
+        "mappingOnly": 12,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
         "idsSha256": "737e186df1ccbaace6d5700bedba4a35d07ca9eaa60cd89ecd8c4d77e4219b77",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -5808,16 +5808,16 @@
       "tutor": "chrono",
       "objectives": {
         "anchored": 14,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 1,
-        "mappingOnly": 13,
+        "mappingOnly": 12,
         "shard": "docs/curriculum/k12-7/work-order/social-studies.json",
         "idsSha256": "d184e7d8334160841a417ba5dd4f8c62f96f3d0354ecbba51852b6508d568e50",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -7614,21 +7614,21 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "9328e9ddaa5d38f8a805377b7e95186c970419be763dc6eedf4b6ee2e89d606e",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -7700,21 +7700,21 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "158042450095e7ecc90f2c6c1408f3d7b00f13eb7526c5778f88e59d515da91c",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -7786,16 +7786,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "21f9bf74df903ea67e4e583ea2ba372e380127af65f63b73bc1a917871eafd4a",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -7872,16 +7872,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 19,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 19,
+        "mappingOnly": 18,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "73d93914ac8d1680a75898595eae87c06e4ab2faf76c6f4dcbf87563daded7d1",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -7958,16 +7958,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 19,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 19,
+        "mappingOnly": 18,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "04d3e28ee20182ba13f2a8243f7d9b77fa849e5706e08e984fcd8fd708db5892",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -8044,16 +8044,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 19,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 19,
+        "mappingOnly": 18,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "41948baba48f624cb74d27165639ad5c6761b7e5d9028164202e4fe3ecd6d504",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -8216,16 +8216,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "56ac96b0300300466ad44e44ce018cd20f34973aa22328eb09331181e2347ff0",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -8302,16 +8302,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "7bbe1e49c0f7fceb6c1e28aaf3289bf57376968aac01c32e011f21440eaa53b2",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -8388,16 +8388,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 8,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 8,
+        "mappingOnly": 7,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "8d4c9e23d03551e8a545406a469242e4b795d9fe3d187c92673868478de13753",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -8474,16 +8474,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "7497b0f0790b9259707c65eac425050110b4cabb37e65dd97a727304c2286529",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -8560,16 +8560,16 @@
       "tutor": "echo",
       "objectives": {
         "anchored": 8,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 8,
+        "mappingOnly": 7,
         "shard": "docs/curriculum/k12-7/work-order/speech.json",
         "idsSha256": "972d0158fdc0dd9219f9d069126d025f1bdb26791c004fd2e1609d639c5cb4a5",
         "resolution": "resolved_to_band_sequence"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -8990,21 +8990,21 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 15,
+        "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "a98a3d6dbfa58e64b6b7c836e26a92925b5257f81c4ef4c123964b1de381cf1c",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -9162,21 +9162,21 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 15,
+        "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "b5743007de76576d8e692ebf064d0bb25793276dfc903c063e3f5e2c694eb9ce",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -9248,16 +9248,16 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 5,
-        "mappingOnly": 10,
+        "mappingOnly": 9,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "ac5a467fc96654a45ba1ea71c3664c3de9411c78959a81ed272950676be59ac2",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -9334,16 +9334,16 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
-        "partialLoop": 1,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
+        "partialLoop": 0,
         "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "5ddc392f2b9dee5721249f38b62b0c0fd4afac9305646e799f6bb89e7f1118e9",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -9420,16 +9420,16 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 13,
+        "mappingOnly": 12,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "6f1b43529dea36312d219cff8307ce86cf95b381423932e8a34a4eed94c39964",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -9506,16 +9506,16 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 15,
+        "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "907784815bf46a172a74b569a906bf23b53dcb07b1396b6e2825b46f8a8286e2",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -9592,16 +9592,16 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 15,
+        "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "c510d091abbb53149eb0c72f506ac4dd0e9f33aac39fbc51cbbedef32dd7caf6",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -9678,16 +9678,16 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 15,
+        "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "8cdd92db62886b61d0278eb13251d896b842188de616602c61998b12163b9b34",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -9764,16 +9764,16 @@
       "tutor": "harmony",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 15,
+        "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/social.json",
         "idsSha256": "60c9bcc613cc3e4c1fb8db94e090f356f492e68b94768884c588a33364a3b857",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -10194,21 +10194,21 @@
       "tutor": "atlas",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
         "idsSha256": "4d9506c380fad2ea91468d793dbd13a32c9f0fbe3de5846e78763ae26243878d",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -10280,16 +10280,16 @@
       "tutor": "atlas",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
         "idsSha256": "5fa9b4ea823fd16f111f81e0e011df39dc1a944f49a491eba9ff3a26dddcac21",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -10538,16 +10538,16 @@
       "tutor": "atlas",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
         "idsSha256": "3d9d851fd9af7c2926d5f8e23c75392a3a23a702c412ce29198aa29fda5d65a6",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -10624,16 +10624,16 @@
       "tutor": "atlas",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/geography.json",
         "idsSha256": "895ca4eacee31bb35fbe8e303b4266d32e82560318ec4448a1d29b1079e062cf",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -11656,16 +11656,16 @@
       "tutor": "cadence",
       "objectives": {
         "anchored": 19,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 3,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
         "idsSha256": "dbddebb2d334a2a154ca16769ab6675662d103c7865274ae6b3922667a0fb65d",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -11742,16 +11742,16 @@
       "tutor": "cadence",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/music.json",
         "idsSha256": "647ef48232eb61fd03ceb98cdadb4a27663933b5ce3d815f778bc33411000d13",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -12430,21 +12430,21 @@
       "tutor": "vigor",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
         "idsSha256": "a04ad2e55a0ca4d0474366494a7fd2af7f3853c219fdf7615dcb987363e6cc52",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -12516,21 +12516,21 @@
       "tutor": "vigor",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 15,
+        "mappingOnly": 14,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
         "idsSha256": "1b95f5c2dceff6be7633294b4335c5764ad6b9c9245da1442f0f9303c6c93817",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -12688,21 +12688,21 @@
       "tutor": "vigor",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
         "idsSha256": "b83e5a4936f12a8e30ffa86ca0442a5b3c730bf7558d451b832e37d6c1a47306",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -12774,21 +12774,21 @@
       "tutor": "vigor",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
         "idsSha256": "0b7841ef5eaeb16eafbee46f013c5c7104ce75e9f5aad5661490f59143f9a4ba",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -12860,16 +12860,16 @@
       "tutor": "vigor",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 3,
-        "mappingOnly": 13,
+        "mappingOnly": 12,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
         "idsSha256": "929837401314a5083078c6f5c041f3a5272e8cc1c9a62cc6247b8fe8e9d786db",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -12946,16 +12946,16 @@
       "tutor": "vigor",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 14,
+        "mappingOnly": 13,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
         "idsSha256": "4fa5febbc615668418cfccae50c11437fb4e4d4cea5131fb22c9444f14656b43",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -13032,16 +13032,16 @@
       "tutor": "vigor",
       "objectives": {
         "anchored": 15,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 13,
+        "mappingOnly": 12,
         "shard": "docs/curriculum/k12-7/work-order/physical-education.json",
         "idsSha256": "80e1aac4454595cd88356320daafe69fbd548e665f80f7fd06cd0c14f1dae15d",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -14064,21 +14064,21 @@
       "tutor": "lingua",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
         "idsSha256": "de490678e5ebd0f3711b369d76e8974837c950fa8f8555f0fd629b0aa0100b13",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -14150,21 +14150,21 @@
       "tutor": "lingua",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
         "idsSha256": "aafb52b40e4b5e55dffc0013384b110b4127cfbaec00c88ca9c74c27443afd38",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -14236,21 +14236,21 @@
       "tutor": "lingua",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
         "idsSha256": "74febb4ba5db232c61ff61044d1166101e40cd61f406ab1c995656aa1deffa4a",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -14322,16 +14322,16 @@
       "tutor": "lingua",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
         "idsSha256": "50d04ec1a8de4c20edb768c5ccf414e84fd11e3c8e261a887c610e95bb42194f",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -14408,16 +14408,16 @@
       "tutor": "lingua",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
         "idsSha256": "c8719e9aadc588b7e695c96b596b727118910705678e7be6d6b4bd54c4c05de1",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -14494,16 +14494,16 @@
       "tutor": "lingua",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
         "idsSha256": "0b735df0be0cc3b0df0debccdfbdb5a4fcfdc72cc8bcee3d35c630a413152e41",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -14580,16 +14580,16 @@
       "tutor": "lingua",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/world-languages.json",
         "idsSha256": "d587e7ffb34e3ee49f9c31a79fc1be1efef32cd5fb7c6b2a5f8922464c42f29b",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -16042,21 +16042,21 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 14,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 14,
+        "mappingOnly": 13,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
         "idsSha256": "d7d0baaa73b93c60da692240cef14fd7cb796782a4896734aa93273784ccf793",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -16128,21 +16128,21 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 14,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 14,
+        "mappingOnly": 13,
         "shard": "docs/curriculum/k12-7/work-order/executive-function.json",
         "idsSha256": "ed80447ddb8d4cc83aa7e0ba8d90ac94060bb0171a7d31c3a49afc8759f1cb52",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
         "servingBranch": "lesson_shell_prepare",
-        "servingClassification": "practice_only_studio_or_unbound",
+        "servingClassification": "ready_to_teach_reviewed",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
       },
-      "learnerOutcomeWhileUnqualified": "unscored_practice",
+      "learnerOutcomeWhileUnqualified": "reviewed_authored_lesson_in_part",
       "ownedModel": {
         "aivo-tutor": {
           "task": "tutor_decision",
@@ -17246,16 +17246,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "bba192ee3dcb76142fb9d249c7ab30bfb272ba7130626a4cca631e9c9edb51a1",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -17332,16 +17332,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "c9a322e4b7705cbd9281b760dcee4bc3ec87080d5651207c600c3f11cdbc770a",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -17676,16 +17676,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "db0c07a10963f3545f74b9c2245e50173e96b903733e3f53247afb89a7b96243",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -17762,16 +17762,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "f3b8530e9768f5549de351fdb7c5f807b2583714098c7529cb0000b55eafa8d9",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -17848,16 +17848,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "6c225ab6aff06c733a93b655ebb1bb126322c1d8262866d3460d0f41b47d27a4",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -17934,16 +17934,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "5c0b2276ea36e9fe42626d1cd0d8387cfbf1bc26bced4c98974d58f468870c24",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -18020,16 +18020,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 21,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 21,
+        "mappingOnly": 20,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "50ef56aab077d3447a8cd1d9748fd855398cc36975292a5c574c16fe101d9130",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -18106,16 +18106,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 25,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 25,
+        "mappingOnly": 24,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "253c47e551efbfe871a4233c4877d6bc435661aa1a6980b22d253b9ed3422d39",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -18192,16 +18192,16 @@
       "tutor": "compass",
       "objectives": {
         "anchored": 25,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 25,
+        "mappingOnly": 24,
         "shard": "docs/curriculum/k12-7/work-order/life.json",
         "idsSha256": "9bfd463edd99917955464d22f558ae481dbf8bd0ed923447fa83849e76061f96",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -18708,16 +18708,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "7c23e4f2d8aedf576bae65dddcc53ffc8c5a6209a2dfbb9cef0aa1c6ff5f4f24",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -18794,16 +18794,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 17,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 17,
+        "mappingOnly": 16,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "d78102ed2c1dc7dd1e22329d7c95b21c41dad8e7004b7f6e2d28d6133c4ca2de",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -18880,16 +18880,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "ff55e508b5bbce224945e34f415757b1d970da6990d6b208d8b22b788867a515",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -18966,16 +18966,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 5,
-        "mappingOnly": 13,
+        "mappingOnly": 12,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "0cdbf730ccc88bd625ebccae32efad23b907cd2f07e7c8b593b9187540067c55",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -19052,16 +19052,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 2,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "c69fd47c1b1bbd42cbd23fe6fe741bd1387a750ceb7ff26213e3af4881576b24",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -19138,16 +19138,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "9e60c3c3a1ad6dae36d526f0f2925d4cf048e73c037b0ab3b4d20a5591527d79",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -19224,16 +19224,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 18,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 18,
+        "mappingOnly": 17,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "7eaaaff9079bf40429012c34af54d782bebcdbdd738e874c75a02125707e6a23",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -19310,16 +19310,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 17,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 17,
+        "mappingOnly": 16,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "08006b7a24559a038066d6ffd176ebbb23fed2baf602c5bb5731754c0e69d786",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false
@@ -19396,16 +19396,16 @@
       "tutor": "muse",
       "objectives": {
         "anchored": 16,
-        "reviewedPlannerComplete": 0,
-        "structuralComplete": 0,
+        "reviewedPlannerComplete": 1,
+        "structuralComplete": 1,
         "partialLoop": 0,
-        "mappingOnly": 16,
+        "mappingOnly": 15,
         "shard": "docs/curriculum/k12-7/work-order/art.json",
         "idsSha256": "dfdfd3b178a36fd03df6e22ae1f174bef99b7a8afc4dc27b450e2d11dcfd12b5",
         "resolution": "exact_grade_objectives"
       },
       "deterministicPath": {
-        "servingBranch": "lesson_shell_prepare",
+        "servingBranch": "tutor_agent_plan",
         "servingClassification": "practice_only_or_explicit_unavailable",
         "qualifiedScoredRoute": false,
         "qualifiedJourneyExecutedOnAnyPlatform": false

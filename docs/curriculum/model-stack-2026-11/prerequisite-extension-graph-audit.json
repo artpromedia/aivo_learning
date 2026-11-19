@@ -1,0 +1,2355 @@
+{
+  "schema": "aivo.prerequisite-extension-graph-audit/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "readOnlyAuditGuarantee": "Programmatic read-only audit of all 113 committed SEED_GRAPHS. Zero attested skill graphs were mutated.",
+  "totals": {
+    "seedGraphCount": 113,
+    "totalSkillNodesAcrossSeedGraphs": 4691,
+    "totalCrossGraphEdges": 0,
+    "danglingPrerequisiteCount": 0,
+    "cycleCount": 0,
+    "prekToKUnlinkedRoots": 160,
+    "g8ToG9RestartRoots": 166,
+    "nonEntryUnmarkedRoots": 106,
+    "g9AnchorPileGraphs": 4,
+    "subjectTagMismatchGraphs": 1,
+    "subjectsWithPostGrade12Extensions": 1,
+    "subjectsMissingPostGrade12Extensions": 15
+  },
+  "structuralFindings": {
+    "crossGraphSeamBreaks": {
+      "summary": "0 cross-graph prerequisite edges exist across all 113 SEED_GRAPHS. Every graph is self-contained, leaving explicit progression breaks between Pre-K graphs and K graphs (160 K roots) and between K-8/6-8 graphs and 9-12 graphs (166 G9 restarts).",
+      "prekToKUnlinkedCount": 160,
+      "prekToKSamples": [
+        {
+          "graphId": "ccss-math-k",
+          "skillId": "ccss-math.K.CC.A.1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-k",
+          "skillId": "ccss-math.K.MD.A.1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-k",
+          "skillId": "ccss-math.K.G.A.1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ngss-k2-physical-science",
+          "skillId": "ngss.K-PS2-1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-k2-physical-science",
+          "skillId": "ngss.K-PS3-1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ccss-ela-k",
+          "skillId": "ccss-ela.K.RF.1",
+          "subject": "ela"
+        },
+        {
+          "graphId": "ccss-ela-k",
+          "skillId": "ccss-ela.K.RF.2",
+          "subject": "ela"
+        },
+        {
+          "graphId": "ccss-writing-k-8",
+          "skillId": "ccss-writing.K.W.1",
+          "subject": "writing"
+        },
+        {
+          "graphId": "ccss-writing-k-8",
+          "skillId": "ccss-writing.K.W.3",
+          "subject": "writing"
+        },
+        {
+          "graphId": "c3-social-studies-k2",
+          "skillId": "c3.k2.D1.Q1",
+          "subject": "social_studies"
+        },
+        {
+          "graphId": "c3-social-studies-k2",
+          "skillId": "c3.k2.D2.Civ.1",
+          "subject": "social_studies"
+        },
+        {
+          "graphId": "ncge-geography-k2",
+          "skillId": "ncge.k2.S1.1",
+          "subject": "geography"
+        },
+        {
+          "graphId": "csta-coding-k2",
+          "skillId": "csta.1A.CS.1",
+          "subject": "coding"
+        },
+        {
+          "graphId": "csta-coding-k2",
+          "skillId": "csta.1A.AP.8",
+          "subject": "coding"
+        },
+        {
+          "graphId": "casel-sel-k2",
+          "skillId": "casel.k2.self_awareness.feelings",
+          "subject": "sel"
+        },
+        {
+          "graphId": "ncas-music-k2",
+          "skillId": "ncas.music.k2.create.idea",
+          "subject": "music"
+        },
+        {
+          "graphId": "ncas-music-k2",
+          "skillId": "ncas.music.k2.perform.steady_beat",
+          "subject": "music"
+        },
+        {
+          "graphId": "ncas-music-k2",
+          "skillId": "ncas.music.k2.respond.fast_slow",
+          "subject": "music"
+        },
+        {
+          "graphId": "shape-pe-health-k2",
+          "skillId": "shape.k2.s1.locomotor",
+          "subject": "pe_health"
+        },
+        {
+          "graphId": "shape-pe-health-k2",
+          "skillId": "shape.k2.s3.warmup",
+          "subject": "pe_health"
+        }
+      ],
+      "g8ToG9RestartCount": 166,
+      "g8ToG9RestartSamples": [
+        {
+          "graphId": "ccss-math-9-12",
+          "skillId": "ccss-math.HSN.RN.A.1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-9-12",
+          "skillId": "ccss-math.HSA.SSE.A.2",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-9-12",
+          "skillId": "ccss-math.HSA.REI.C.6",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-9-12",
+          "skillId": "ccss-math.HSF.LE.A.1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ngss-science-9-12",
+          "skillId": "ngss.HS-PS1-1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-science-9-12",
+          "skillId": "ngss.HS-PS2-1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-science-9-12",
+          "skillId": "ngss.HS-LS1-1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-science-9-12",
+          "skillId": "ngss.HS-ESS1-1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ccss-ela-9-12",
+          "skillId": "ccss-ela.RL.9-10.1",
+          "subject": "ela"
+        },
+        {
+          "graphId": "ccss-ela-9-12",
+          "skillId": "ccss-ela.W.9-10.2",
+          "subject": "ela"
+        },
+        {
+          "graphId": "ccss-ela-9-12",
+          "skillId": "ccss-ela.L.9-10.1",
+          "subject": "ela"
+        },
+        {
+          "graphId": "c3-social-studies-9-12",
+          "skillId": "c3.9-12.D1.Q1",
+          "subject": "social_studies"
+        },
+        {
+          "graphId": "c3-social-studies-9-12",
+          "skillId": "c3.9-12.D2.Geo.2",
+          "subject": "social_studies"
+        },
+        {
+          "graphId": "actfl-world-languages-7-12",
+          "skillId": "actfl.cultures.9",
+          "subject": "world_languages"
+        },
+        {
+          "graphId": "cec-life-skills-9-12",
+          "skillId": "cec.ls.sd.goals.9",
+          "subject": "life_skills"
+        },
+        {
+          "graphId": "cec-life-skills-9-12",
+          "skillId": "cec.ls.emp.explore.9",
+          "subject": "life_skills"
+        },
+        {
+          "graphId": "ccss-writing-9-12",
+          "skillId": "ccss-writing.9.W.1",
+          "subject": "writing"
+        },
+        {
+          "graphId": "asha-speech-9-12",
+          "skillId": "asha.speech.9.audience",
+          "subject": "speech"
+        },
+        {
+          "graphId": "ncas-music-9-12",
+          "skillId": "ncas.music.9.create-perform-respond",
+          "subject": "music"
+        },
+        {
+          "graphId": "k12w2-art-9-12",
+          "skillId": "aivo.art.9.compare-context-display",
+          "subject": "creative_arts"
+        }
+      ],
+      "nonEntryUnmarkedRootCount": 106,
+      "nonEntryUnmarkedRootSamples": [
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.1.OA.A.1",
+          "gradeBand": "1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.1.NBT.B.2",
+          "gradeBand": "1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.1.MD.B.3",
+          "gradeBand": "1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.1.G.A.2",
+          "gradeBand": "1",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.2.G.A.1",
+          "gradeBand": "2",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.2.MD.A.1",
+          "gradeBand": "2",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.3.NF.A.1",
+          "gradeBand": "3",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.5.G.A.1",
+          "gradeBand": "5",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.6.EE.B.5",
+          "gradeBand": "6",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-1-8",
+          "skillId": "ccss-math.6.SP.B.5",
+          "gradeBand": "6",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-9-12",
+          "skillId": "ccss-math.HSG.CO.B.7",
+          "gradeBand": "10",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-9-12",
+          "skillId": "ccss-math.HSG.GMD.A.3",
+          "gradeBand": "10",
+          "subject": "math"
+        },
+        {
+          "graphId": "ccss-math-9-12",
+          "skillId": "ccss-math.HSS.ID.A.2",
+          "gradeBand": "11",
+          "subject": "math"
+        },
+        {
+          "graphId": "ngss-k2-physical-science",
+          "skillId": "ngss.1-PS4-1",
+          "gradeBand": "1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-k2-physical-science",
+          "skillId": "ngss.1-PS4-2",
+          "gradeBand": "1",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-k2-physical-science",
+          "skillId": "ngss.2-PS1-1",
+          "gradeBand": "2",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-science-3-8",
+          "skillId": "ngss.3-LS1-1",
+          "gradeBand": "3",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-science-3-8",
+          "skillId": "ngss.3-PS2-1",
+          "gradeBand": "3",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-science-3-8",
+          "skillId": "ngss.4-ESS2-1",
+          "gradeBand": "4",
+          "subject": "science"
+        },
+        {
+          "graphId": "ngss-science-3-8",
+          "skillId": "ngss.5-PS1-1",
+          "gradeBand": "5",
+          "subject": "science"
+        }
+      ],
+      "proposedRemediation": {
+        "owner": "skill-graphs owner + subject curriculum leads",
+        "action": "Author versioned inter-graph bridge edges (or a companion reviewed progression-bridge manifest) linking Pre-K→K and G8→G9/course entry skills without breaking attested graph digests."
+      }
+    },
+    "g9AnchorPiles": [
+      {
+        "graphId": "k12w2-coding-9-12",
+        "subject": "coding",
+        "totalSkills": 55,
+        "grade9Count": 29,
+        "grades10To12Count": 26,
+        "gradeDistribution": {
+          "9": 29,
+          "11": 26
+        },
+        "diagnosis": "Band-level HS standards anchored disproportionately onto Grade 9 instead of course/grade sequence."
+      },
+      {
+        "graphId": "k12w2-math-9-12",
+        "subject": "math",
+        "totalSkills": 191,
+        "grade9Count": 167,
+        "grades10To12Count": 24,
+        "gradeDistribution": {
+          "9": 167,
+          "11": 12,
+          "12": 12
+        },
+        "diagnosis": "Band-level HS standards anchored disproportionately onto Grade 9 instead of course/grade sequence."
+      },
+      {
+        "graphId": "k12w2-science-9-12",
+        "subject": "science",
+        "totalSkills": 57,
+        "grade9Count": 57,
+        "grades10To12Count": 0,
+        "gradeDistribution": {
+          "9": 57
+        },
+        "diagnosis": "Band-level HS standards anchored disproportionately onto Grade 9 instead of course/grade sequence."
+      },
+      {
+        "graphId": "k12w2-social-studies-9-12",
+        "subject": "social_studies",
+        "totalSkills": 128,
+        "grade9Count": 86,
+        "grades10To12Count": 42,
+        "gradeDistribution": {
+          "9": 86,
+          "10": 14,
+          "11": 14,
+          "12": 14
+        },
+        "diagnosis": "Band-level HS standards anchored disproportionately onto Grade 9 instead of course/grade sequence."
+      }
+    ],
+    "subjectTagMismatches": [
+      {
+        "graphId": "k12w2-writing-9-12",
+        "declaredGraphSubject": "ela",
+        "expectedSubject": "writing",
+        "skillSubjectsFound": [
+          "ela"
+        ],
+        "skillCount": 66,
+        "impact": "Dual-domain Sage reading/writing separation must filter carefully because k12w2-writing-9-12 tags graph.subject and skill.subject as 'ela'.",
+        "proposedRemediationOwner": "curriculum-ela-writing + skill-graphs owner (requires new graph revision + human re-attestation; NOT mutated here)."
+      }
+    ],
+    "postGrade12Extensions": {
+      "presentInSeedGraphs": {
+        "life_skills": 2
+      },
+      "adultObjectivesCountedSeparatelyInUniverse": 24,
+      "missingSubjectsCount": 15,
+      "missingSubjects": [
+        "art",
+        "coding",
+        "engineering",
+        "executive-function",
+        "geography",
+        "math",
+        "music",
+        "physical-education",
+        "reading",
+        "science",
+        "social",
+        "social-studies",
+        "speech",
+        "world-languages",
+        "writing"
+      ],
+      "proposedRemediation": {
+        "owner": "secondary curriculum leads + product scope owner",
+        "action": "Keep ceiling honesty enforced at Grade 12 for 15/16 subjects until dedicated post-G12 / AP / dual-enrollment / adult transition graphs are authored and attested."
+      }
+    },
+    "danglingPrerequisites": [],
+    "cyclesDetected": []
+  },
+  "graphs": [
+    {
+      "id": "actfl-world-languages-7-12",
+      "subject": "world_languages",
+      "framework": "ACTFL",
+      "gradeBand": "7",
+      "status": "reviewed",
+      "skillCount": 14,
+      "localPrerequisiteEdges": 11,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "7": 3,
+        "8": 1,
+        "9": 2,
+        "10": 3,
+        "11": 3,
+        "12": 2
+      }
+    },
+    {
+      "id": "actfl-world-languages-k-5",
+      "subject": "world_languages",
+      "framework": "ACTFL",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 6,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "K": 1
+      }
+    },
+    {
+      "id": "actfl-world-languages-novice-low",
+      "subject": "world_languages",
+      "framework": "ACTFL",
+      "gradeBand": "6",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 4,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "6": 5
+      }
+    },
+    {
+      "id": "asha-speech-9-12",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 4,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1
+      }
+    },
+    {
+      "id": "asha-speech-early",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "PRE_K": 5
+      }
+    },
+    {
+      "id": "asha-speech-k-2",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 8,
+      "localPrerequisiteEdges": 6,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3,
+        "K": 2
+      }
+    },
+    {
+      "id": "asha-speech-school-age",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 15,
+      "localPrerequisiteEdges": 9,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 3,
+        "7": 2,
+        "8": 1
+      }
+    },
+    {
+      "id": "c3-social-studies-3-8",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 20,
+      "localPrerequisiteEdges": 16,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "3": 4,
+        "4": 3,
+        "5": 3,
+        "6": 3,
+        "7": 3,
+        "8": 4
+      }
+    },
+    {
+      "id": "c3-social-studies-9-12",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 16,
+      "localPrerequisiteEdges": 15,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "9": 3,
+        "10": 3,
+        "11": 5,
+        "12": 5
+      }
+    },
+    {
+      "id": "c3-social-studies-k2",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "casel-sel-3-12",
+      "subject": "sel",
+      "framework": "CASEL",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 15,
+      "localPrerequisiteEdges": 14,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "3": 1,
+        "4": 2,
+        "5": 2,
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "9": 2,
+        "10": 2,
+        "11": 1,
+        "12": 1
+      }
+    },
+    {
+      "id": "casel-sel-k2",
+      "subject": "sel",
+      "framework": "CASEL",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "ccss-ela-1-8",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 18,
+      "localPrerequisiteEdges": 12,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3,
+        "3": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 2
+      }
+    },
+    {
+      "id": "ccss-ela-9-12",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 18,
+      "localPrerequisiteEdges": 16,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "9": 5,
+        "10": 5,
+        "11": 5,
+        "12": 3
+      }
+    },
+    {
+      "id": "ccss-ela-k",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 4,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "ccss-math-1-8",
+      "subject": "math",
+      "framework": "CCSS-Math",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 28,
+      "localPrerequisiteEdges": 19,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 10,
+      "gradeDistribution": {
+        "1": 5,
+        "2": 5,
+        "3": 3,
+        "4": 3,
+        "5": 3,
+        "6": 3,
+        "7": 3,
+        "8": 3
+      }
+    },
+    {
+      "id": "ccss-math-9-12",
+      "subject": "math",
+      "framework": "CCSS-Math",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 19,
+      "localPrerequisiteEdges": 14,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "9": 8,
+        "10": 6,
+        "11": 3,
+        "12": 2
+      }
+    },
+    {
+      "id": "ccss-math-k",
+      "subject": "math",
+      "framework": "CCSS-Math",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 16,
+      "localPrerequisiteEdges": 16,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "K": 16
+      }
+    },
+    {
+      "id": "ccss-writing-9-12",
+      "subject": "writing",
+      "framework": "CCSS-ELA",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 4,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1
+      }
+    },
+    {
+      "id": "ccss-writing-k-8",
+      "subject": "writing",
+      "framework": "CCSS-ELA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 15,
+      "localPrerequisiteEdges": 11,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "1": 2,
+        "2": 2,
+        "3": 1,
+        "4": 2,
+        "5": 1,
+        "6": 2,
+        "7": 1,
+        "8": 2,
+        "K": 2
+      }
+    },
+    {
+      "id": "cec-executive-function-k-12",
+      "subject": "executive_function",
+      "framework": "CEC-LS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 13,
+      "localPrerequisiteEdges": 12,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1,
+        "K": 1
+      }
+    },
+    {
+      "id": "cec-life-skills-6-plus",
+      "subject": "life_skills",
+      "framework": "CEC-LS",
+      "gradeBand": "6",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 4,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "6": 5
+      }
+    },
+    {
+      "id": "cec-life-skills-9-12",
+      "subject": "life_skills",
+      "framework": "CEC-LS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 17,
+      "localPrerequisiteEdges": 13,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "9": 2,
+        "10": 4,
+        "11": 4,
+        "12": 5,
+        "ADULT": 2
+      }
+    },
+    {
+      "id": "cec-life-skills-k-5",
+      "subject": "life_skills",
+      "framework": "CEC-LS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 6,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "K": 1
+      }
+    },
+    {
+      "id": "coding-k12-depth",
+      "subject": "coding",
+      "framework": "CSTA",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 9,
+      "localPrerequisiteEdges": 6,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3,
+        "3": 3
+      }
+    },
+    {
+      "id": "creative-arts-k12-depth",
+      "subject": "creative_arts",
+      "framework": "NCAS",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 6,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3
+      }
+    },
+    {
+      "id": "csta-coding-3-12",
+      "subject": "coding",
+      "framework": "CSTA",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 13,
+      "localPrerequisiteEdges": 9,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "4": 1,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 2,
+        "9": 1,
+        "10": 2,
+        "11": 1,
+        "12": 2
+      }
+    },
+    {
+      "id": "csta-coding-k2",
+      "subject": "coding",
+      "framework": "CSTA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "geography-k12-depth",
+      "subject": "geography",
+      "framework": "NCGE",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 6,
+      "localPrerequisiteEdges": 4,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3
+      }
+    },
+    {
+      "id": "k12w1-math-k-8",
+      "subject": "math",
+      "framework": "CCSS-Math",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 245,
+      "localPrerequisiteEdges": 353,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "1": 19,
+        "2": 25,
+        "3": 30,
+        "4": 31,
+        "5": 29,
+        "6": 40,
+        "7": 34,
+        "8": 29,
+        "K": 8
+      }
+    },
+    {
+      "id": "k12w1-reading-k-8",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 299,
+      "localPrerequisiteEdges": 338,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 12,
+      "gradeDistribution": {
+        "1": 43,
+        "2": 38,
+        "3": 35,
+        "4": 31,
+        "5": 29,
+        "6": 28,
+        "7": 28,
+        "8": 27,
+        "K": 40
+      }
+    },
+    {
+      "id": "k12w1-science-k-8",
+      "subject": "science",
+      "framework": "NGSS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 152,
+      "localPrerequisiteEdges": 177,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "1": 9,
+        "2": 11,
+        "3": 20,
+        "4": 17,
+        "5": 15,
+        "6": 58,
+        "7": 4,
+        "8": 4,
+        "K": 14
+      }
+    },
+    {
+      "id": "k12w1-sel-k-8",
+      "subject": "sel",
+      "framework": "CASEL",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 123,
+      "localPrerequisiteEdges": 123,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 12,
+      "gradeDistribution": {
+        "1": 13,
+        "2": 13,
+        "3": 15,
+        "4": 14,
+        "5": 15,
+        "6": 15,
+        "7": 14,
+        "8": 15,
+        "K": 9
+      }
+    },
+    {
+      "id": "k12w1-social-studies-k-8",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 326,
+      "localPrerequisiteEdges": 325,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 15,
+      "gradeDistribution": {
+        "1": 14,
+        "2": 14,
+        "3": 82,
+        "4": 15,
+        "5": 14,
+        "6": 86,
+        "7": 14,
+        "8": 14,
+        "K": 73
+      }
+    },
+    {
+      "id": "k12w1-writing-k-8",
+      "subject": "writing",
+      "framework": "CCSS-ELA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 316,
+      "localPrerequisiteEdges": 458,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "1": 27,
+        "2": 24,
+        "3": 45,
+        "4": 44,
+        "5": 43,
+        "6": 38,
+        "7": 36,
+        "8": 37,
+        "K": 22
+      }
+    },
+    {
+      "id": "k12w2-art-9-12",
+      "subject": "creative_arts",
+      "framework": "NCAS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 69,
+      "localPrerequisiteEdges": 104,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 12,
+      "gradeDistribution": {
+        "9": 18,
+        "10": 18,
+        "11": 17,
+        "12": 16
+      }
+    },
+    {
+      "id": "k12w2-art-k-8",
+      "subject": "creative_arts",
+      "framework": "NCAS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 154,
+      "localPrerequisiteEdges": 211,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 11,
+      "gradeDistribution": {
+        "1": 16,
+        "2": 17,
+        "3": 18,
+        "4": 18,
+        "5": 17,
+        "6": 18,
+        "7": 18,
+        "8": 18,
+        "K": 14
+      }
+    },
+    {
+      "id": "k12w2-coding-9-12",
+      "subject": "coding",
+      "framework": "CSTA",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 55,
+      "localPrerequisiteEdges": 94,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "9": 29,
+        "11": 26
+      }
+    },
+    {
+      "id": "k12w2-coding-k-8",
+      "subject": "coding",
+      "framework": "CSTA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 50,
+      "localPrerequisiteEdges": 80,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "3": 17,
+        "6": 22,
+        "K": 11
+      }
+    },
+    {
+      "id": "k12w2-engineering-9-12",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 25,
+      "localPrerequisiteEdges": 36,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "9": 6,
+        "10": 7,
+        "11": 6,
+        "12": 6
+      }
+    },
+    {
+      "id": "k12w2-engineering-k-8",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 75,
+      "localPrerequisiteEdges": 94,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "1": 6,
+        "2": 6,
+        "3": 9,
+        "4": 9,
+        "5": 9,
+        "6": 12,
+        "7": 9,
+        "8": 9,
+        "K": 6
+      }
+    },
+    {
+      "id": "k12w2-executive-function-9-12",
+      "subject": "executive_function",
+      "framework": "CEC-LS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 56,
+      "localPrerequisiteEdges": 91,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 8,
+      "gradeDistribution": {
+        "9": 14,
+        "10": 14,
+        "11": 14,
+        "12": 14
+      }
+    },
+    {
+      "id": "k12w2-executive-function-k-8",
+      "subject": "executive_function",
+      "framework": "CEC-LS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 126,
+      "localPrerequisiteEdges": 204,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 8,
+      "gradeDistribution": {
+        "1": 14,
+        "2": 14,
+        "3": 14,
+        "4": 14,
+        "5": 14,
+        "6": 14,
+        "7": 14,
+        "8": 14,
+        "K": 14
+      }
+    },
+    {
+      "id": "k12w2-geography-9-12",
+      "subject": "geography",
+      "framework": "NCGE",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 72,
+      "localPrerequisiteEdges": 77,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 17,
+      "gradeDistribution": {
+        "9": 18,
+        "10": 18,
+        "11": 18,
+        "12": 18
+      }
+    },
+    {
+      "id": "k12w2-geography-k-8",
+      "subject": "geography",
+      "framework": "NCGE",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 162,
+      "localPrerequisiteEdges": 245,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 16,
+      "gradeDistribution": {
+        "1": 18,
+        "2": 18,
+        "3": 18,
+        "4": 18,
+        "5": 18,
+        "6": 18,
+        "7": 18,
+        "8": 18,
+        "K": 18
+      }
+    },
+    {
+      "id": "k12w2-life-9-12",
+      "subject": "life_skills",
+      "framework": "CEC-LS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 92,
+      "localPrerequisiteEdges": 148,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 10,
+      "gradeDistribution": {
+        "9": 21,
+        "10": 21,
+        "11": 25,
+        "12": 25
+      }
+    },
+    {
+      "id": "k12w2-life-k-8",
+      "subject": "life_skills",
+      "framework": "CEC-LS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 187,
+      "localPrerequisiteEdges": 298,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 11,
+      "gradeDistribution": {
+        "1": 21,
+        "2": 21,
+        "3": 21,
+        "4": 21,
+        "5": 21,
+        "6": 21,
+        "7": 21,
+        "8": 21,
+        "K": 19
+      }
+    },
+    {
+      "id": "k12w2-math-9-12",
+      "subject": "math",
+      "framework": "CCSS-Math",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 191,
+      "localPrerequisiteEdges": 307,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "9": 167,
+        "11": 12,
+        "12": 12
+      }
+    },
+    {
+      "id": "k12w2-music-9-12",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 56,
+      "localPrerequisiteEdges": 88,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "9": 14,
+        "10": 14,
+        "11": 14,
+        "12": 14
+      }
+    },
+    {
+      "id": "k12w2-music-k-8",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 166,
+      "localPrerequisiteEdges": 288,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "1": 17,
+        "2": 18,
+        "3": 21,
+        "4": 21,
+        "5": 21,
+        "6": 19,
+        "7": 18,
+        "8": 15,
+        "K": 16
+      }
+    },
+    {
+      "id": "k12w2-physical-education-9-12",
+      "subject": "pe_health",
+      "framework": "SHAPE",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 56,
+      "localPrerequisiteEdges": 51,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "9": 14,
+        "10": 14,
+        "11": 14,
+        "12": 14
+      }
+    },
+    {
+      "id": "k12w2-physical-education-k-8",
+      "subject": "pe_health",
+      "framework": "SHAPE",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 143,
+      "localPrerequisiteEdges": 164,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 10,
+      "gradeDistribution": {
+        "1": 16,
+        "2": 15,
+        "3": 17,
+        "4": 16,
+        "5": 16,
+        "6": 16,
+        "7": 16,
+        "8": 15,
+        "K": 16
+      }
+    },
+    {
+      "id": "k12w2-reading-9-12",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 52,
+      "localPrerequisiteEdges": 92,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "9": 25,
+        "11": 27
+      }
+    },
+    {
+      "id": "k12w2-science-9-12",
+      "subject": "science",
+      "framework": "NGSS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 57,
+      "localPrerequisiteEdges": 61,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 12,
+      "gradeDistribution": {
+        "9": 57
+      }
+    },
+    {
+      "id": "k12w2-sel-9-12",
+      "subject": "sel",
+      "framework": "CASEL",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 60,
+      "localPrerequisiteEdges": 95,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 10,
+      "gradeDistribution": {
+        "9": 15,
+        "10": 15,
+        "11": 15,
+        "12": 15
+      }
+    },
+    {
+      "id": "k12w2-social-studies-9-12",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 128,
+      "localPrerequisiteEdges": 202,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 17,
+      "gradeDistribution": {
+        "9": 86,
+        "10": 14,
+        "11": 14,
+        "12": 14
+      }
+    },
+    {
+      "id": "k12w2-speech-9-12",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 51,
+      "localPrerequisiteEdges": 61,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "9": 18,
+        "10": 8,
+        "11": 17,
+        "12": 8
+      }
+    },
+    {
+      "id": "k12w2-speech-k-8",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 177,
+      "localPrerequisiteEdges": 206,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "1": 21,
+        "2": 21,
+        "3": 21,
+        "4": 19,
+        "5": 19,
+        "6": 19,
+        "7": 19,
+        "8": 18,
+        "K": 20
+      }
+    },
+    {
+      "id": "k12w2-world-languages-9-12",
+      "subject": "world_languages",
+      "framework": "ACTFL",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 64,
+      "localPrerequisiteEdges": 62,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 16,
+      "gradeDistribution": {
+        "9": 16,
+        "10": 16,
+        "11": 16,
+        "12": 16
+      }
+    },
+    {
+      "id": "k12w2-world-languages-k-8",
+      "subject": "world_languages",
+      "framework": "ACTFL",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 138,
+      "localPrerequisiteEdges": 142,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 11,
+      "gradeDistribution": {
+        "1": 16,
+        "2": 16,
+        "3": 16,
+        "4": 16,
+        "5": 16,
+        "6": 16,
+        "7": 16,
+        "8": 16,
+        "K": 10
+      }
+    },
+    {
+      "id": "k12w2-writing-9-12",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 66,
+      "localPrerequisiteEdges": 108,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "9": 32,
+        "11": 34
+      }
+    },
+    {
+      "id": "k12w5-prek-art",
+      "subject": "creative_arts",
+      "framework": "NCAS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 12,
+      "localPrerequisiteEdges": 7,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "PRE_K": 12
+      }
+    },
+    {
+      "id": "k12w5-prek-coding",
+      "subject": "coding",
+      "framework": "CSTA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 12,
+      "localPrerequisiteEdges": 8,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "PRE_K": 12
+      }
+    },
+    {
+      "id": "k12w5-prek-engineering",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 9,
+      "localPrerequisiteEdges": 7,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "PRE_K": 9
+      }
+    },
+    {
+      "id": "k12w5-prek-executive-function",
+      "subject": "executive_function",
+      "framework": "CEC-LS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 14,
+      "localPrerequisiteEdges": 12,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "PRE_K": 14
+      }
+    },
+    {
+      "id": "k12w5-prek-geography",
+      "subject": "geography",
+      "framework": "NCGE",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 18,
+      "localPrerequisiteEdges": 11,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 8,
+      "gradeDistribution": {
+        "PRE_K": 18
+      }
+    },
+    {
+      "id": "k12w5-prek-life",
+      "subject": "life_skills",
+      "framework": "CEC-LS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 13,
+      "localPrerequisiteEdges": 9,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "PRE_K": 13
+      }
+    },
+    {
+      "id": "k12w5-prek-math",
+      "subject": "math",
+      "framework": "CCSS-Math",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 16,
+      "localPrerequisiteEdges": 12,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "PRE_K": 16
+      }
+    },
+    {
+      "id": "k12w5-prek-music",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 12,
+      "localPrerequisiteEdges": 10,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "PRE_K": 12
+      }
+    },
+    {
+      "id": "k12w5-prek-physical-education",
+      "subject": "pe_health",
+      "framework": "SHAPE",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 9,
+      "localPrerequisiteEdges": 8,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 9
+      }
+    },
+    {
+      "id": "k12w5-prek-reading",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 15,
+      "localPrerequisiteEdges": 14,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "PRE_K": 15
+      }
+    },
+    {
+      "id": "k12w5-prek-science",
+      "subject": "science",
+      "framework": "NGSS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 13,
+      "localPrerequisiteEdges": 9,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "PRE_K": 13
+      }
+    },
+    {
+      "id": "k12w5-prek-social",
+      "subject": "sel",
+      "framework": "CASEL",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 15,
+      "localPrerequisiteEdges": 9,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "PRE_K": 15
+      }
+    },
+    {
+      "id": "k12w5-prek-social-studies",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 13,
+      "localPrerequisiteEdges": 7,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 7,
+      "gradeDistribution": {
+        "PRE_K": 13
+      }
+    },
+    {
+      "id": "k12w5-prek-speech",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 21,
+      "localPrerequisiteEdges": 18,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "PRE_K": 21
+      }
+    },
+    {
+      "id": "k12w5-prek-world-languages",
+      "subject": "world_languages",
+      "framework": "ACTFL",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 7,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "PRE_K": 7
+      }
+    },
+    {
+      "id": "k12w5-prek-writing",
+      "subject": "writing",
+      "framework": "CCSS-ELA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 7,
+      "localPrerequisiteEdges": 4,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "PRE_K": 7
+      }
+    },
+    {
+      "id": "music-k12-depth",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 6,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3
+      }
+    },
+    {
+      "id": "ncas-creative-arts-3-12",
+      "subject": "creative_arts",
+      "framework": "NCAS",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 10,
+      "localPrerequisiteEdges": 10,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1
+      }
+    },
+    {
+      "id": "ncas-creative-arts-k2",
+      "subject": "creative_arts",
+      "framework": "NCAS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "ncas-music-3-8",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 11,
+      "localPrerequisiteEdges": 8,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "3": 2,
+        "4": 1,
+        "5": 3,
+        "6": 1,
+        "7": 2,
+        "8": 2
+      }
+    },
+    {
+      "id": "ncas-music-9-12",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 4,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1
+      }
+    },
+    {
+      "id": "ncas-music-k2",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 2,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "ncge-geography-3-12",
+      "subject": "geography",
+      "framework": "NCGE",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 10,
+      "localPrerequisiteEdges": 10,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1
+      }
+    },
+    {
+      "id": "ncge-geography-k2",
+      "subject": "geography",
+      "framework": "NCGE",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "ngss-engineering-design-3-5",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 4,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "3": 5
+      }
+    },
+    {
+      "id": "ngss-engineering-design-6-12",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "6",
+      "status": "reviewed",
+      "skillCount": 9,
+      "localPrerequisiteEdges": 9,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "6": 1,
+        "7": 2,
+        "8": 1,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 2
+      }
+    },
+    {
+      "id": "ngss-engineering-design-k-2",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 3,
+      "localPrerequisiteEdges": 2,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "1": 1,
+        "2": 1,
+        "K": 1
+      }
+    },
+    {
+      "id": "ngss-k2-physical-science",
+      "subject": "science",
+      "framework": "NGSS",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 12,
+      "localPrerequisiteEdges": 8,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "1": 4,
+        "2": 4,
+        "K": 4
+      }
+    },
+    {
+      "id": "ngss-science-3-8",
+      "subject": "science",
+      "framework": "NGSS",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 12,
+      "localPrerequisiteEdges": 6,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 6,
+      "gradeDistribution": {
+        "3": 2,
+        "4": 2,
+        "5": 2,
+        "6": 2,
+        "7": 2,
+        "8": 2
+      }
+    },
+    {
+      "id": "ngss-science-9-12",
+      "subject": "science",
+      "framework": "NGSS",
+      "gradeBand": "9",
+      "status": "reviewed",
+      "skillCount": 18,
+      "localPrerequisiteEdges": 14,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 5,
+      "gradeDistribution": {
+        "9": 5,
+        "10": 5,
+        "11": 5,
+        "12": 3
+      }
+    },
+    {
+      "id": "pe-health-k12-depth",
+      "subject": "pe_health",
+      "framework": "SHAPE",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 8,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 3,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3,
+        "3": 2
+      }
+    },
+    {
+      "id": "prek-coding-foundations",
+      "subject": "coding",
+      "framework": "CSTA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-creative-arts-foundations",
+      "subject": "creative_arts",
+      "framework": "NCAS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-ela-foundations",
+      "subject": "ela",
+      "framework": "CCSS-ELA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-executive-function-foundations",
+      "subject": "executive_function",
+      "framework": "CEC-LS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-geography-foundations",
+      "subject": "geography",
+      "framework": "NCGE",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-life-skills-foundations",
+      "subject": "life_skills",
+      "framework": "CEC-LS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-math-foundations",
+      "subject": "math",
+      "framework": "CCSS-Math",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-music-foundations",
+      "subject": "music",
+      "framework": "NCAS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-pe-health-foundations",
+      "subject": "pe_health",
+      "framework": "SHAPE",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-science-foundations",
+      "subject": "science",
+      "framework": "NGSS",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-sel-foundations",
+      "subject": "sel",
+      "framework": "CASEL",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-social-studies-foundations",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-speech-foundations",
+      "subject": "speech",
+      "framework": "ASHA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-stem-engineering-foundations",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-world-languages-foundations",
+      "subject": "world_languages",
+      "framework": "ACTFL",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "prek-writing-foundations",
+      "subject": "writing",
+      "framework": "CCSS-ELA",
+      "gradeBand": "PRE_K",
+      "status": "reviewed",
+      "skillCount": 1,
+      "localPrerequisiteEdges": 0,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "PRE_K": 1
+      }
+    },
+    {
+      "id": "sel-k12-depth",
+      "subject": "sel",
+      "framework": "CASEL",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 1,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 2
+      }
+    },
+    {
+      "id": "shape-pe-health-3-12",
+      "subject": "pe_health",
+      "framework": "SHAPE",
+      "gradeBand": "3",
+      "status": "reviewed",
+      "skillCount": 14,
+      "localPrerequisiteEdges": 10,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "4": 1,
+        "5": 2,
+        "6": 1,
+        "7": 1,
+        "8": 2,
+        "9": 2,
+        "10": 1,
+        "11": 2,
+        "12": 2
+      }
+    },
+    {
+      "id": "shape-pe-health-k2",
+      "subject": "pe_health",
+      "framework": "SHAPE",
+      "gradeBand": "K",
+      "status": "reviewed",
+      "skillCount": 5,
+      "localPrerequisiteEdges": 3,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "K": 5
+      }
+    },
+    {
+      "id": "social-studies-k12-depth",
+      "subject": "social_studies",
+      "framework": "C3",
+      "gradeBand": "1",
+      "status": "reviewed",
+      "skillCount": 6,
+      "localPrerequisiteEdges": 2,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 4,
+      "gradeDistribution": {
+        "1": 3,
+        "2": 3
+      }
+    },
+    {
+      "id": "stem-engineering-k12-depth",
+      "subject": "stem_engineering",
+      "framework": "NGSS-Engineering",
+      "gradeBand": "4",
+      "status": "reviewed",
+      "skillCount": 6,
+      "localPrerequisiteEdges": 5,
+      "crossGraphPrerequisiteEdges": 0,
+      "zeroPrerequisiteSkills": 2,
+      "gradeDistribution": {
+        "4": 3,
+        "5": 3
+      }
+    }
+  ]
+}

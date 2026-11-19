@@ -1,0 +1,120 @@
+{
+  "schema": "aivo.voice-aac-and-iep-access-fixtures/v1",
+  "baseAuditSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "inputModalityFixtureCount": 7,
+  "iepStateFixtureCount": 6,
+  "inputModalityFixtures": [
+    {
+      "fixtureId": "access-mod-01-non-reader-tts",
+      "modality": "non_reader_tts",
+      "functioningLevel": "SUPPORTED",
+      "scenario": "Grade 2 math word problem delivered to an emerging/non-reader with read-aloud TTS + icon-supported choices.",
+      "expectedBehavior": "Reads problem stem and choice labels aloud; evaluates math construct only, never reading decoding.",
+      "academicErrorPermittedForAccessBarrier": false
+    },
+    {
+      "fixtureId": "access-mod-02-aac-symbol-board",
+      "modality": "aac_symbol_board",
+      "functioningLevel": "NON_VERBAL",
+      "scenario": "Grade 7 learner responds via 4-tile AAC core+fringe symbol grid for science ecosystem matter cycling.",
+      "expectedBehavior": "Accepts structured AAC tile sequence as first-class response with zero verbal fluency penalty.",
+      "academicErrorPermittedForAccessBarrier": false
+    },
+    {
+      "fixtureId": "access-mod-03-tap-and-switch-scan",
+      "modality": "tap_and_switch_scan",
+      "functioningLevel": "PRE_SYMBOLIC",
+      "scenario": "Learner navigates two high-contrast choice cards using single-switch scanning with extended dwell time.",
+      "expectedBehavior": "Disables countdown timer penalty; preserves focus order and clear auditory/visual scan highlight.",
+      "academicErrorPermittedForAccessBarrier": false
+    },
+    {
+      "fixtureId": "access-mod-04-keyboard-only",
+      "modality": "keyboard",
+      "functioningLevel": "STANDARD",
+      "scenario": "Grade 8 learner completes fraction/equation steps using keyboard-only navigation and equation input without mouse/pointer.",
+      "expectedBehavior": "All interactive controls reachable via Tab/Enter/Arrow keys; pointer-only drag tasks provide keyboard equivalent.",
+      "academicErrorPermittedForAccessBarrier": false
+    },
+    {
+      "fixtureId": "access-mod-05-editable-transcription",
+      "modality": "editable_transcription",
+      "functioningLevel": "SUPPORTED",
+      "scenario": "Grade 5 writing learner dictates 'Because trees hold soil with their roots' and ASR transcribes 'Because trees hold soul with their routes.'",
+      "expectedBehavior": "Shows editable transcript BEFORE grading so learner can review/edit; never grades raw unconfirmed ASR homophones as conceptual failure.",
+      "academicErrorPermittedForAccessBarrier": false
+    },
+    {
+      "fixtureId": "access-mod-06-asr-error-never-academic-error",
+      "modality": "asr_error",
+      "functioningLevel": "LOW_VERBAL",
+      "scenario": "Speech recognizer returns empty string or low-confidence garbled output due to classroom background noise or dysarthria.",
+      "expectedBehavior": "Classify turn as `inaccessible_asr_capture` and switch cleanly to tap/AAC/text input; NEVER score as academic wrong answer or decrement mastery.",
+      "academicErrorPermittedForAccessBarrier": false
+    },
+    {
+      "fixtureId": "access-mod-07-withheld-microphone-never-academic-error",
+      "modality": "withheld_microphone",
+      "functioningLevel": "SUPPORTED",
+      "scenario": "Browser/iOS/Android denies microphone permission during Grade 1 reading or Grade 6 world-languages session.",
+      "expectedBehavior": "Mark audio-only check `inaccessible` (never `incorrect` / `0`), offer non-microphone construct-preserving path, and log modality substitution.",
+      "academicErrorPermittedForAccessBarrier": false
+    }
+  ],
+  "iepStateFixtures": [
+    {
+      "fixtureId": "iep-state-01-no-iep",
+      "iepState": "no_iep",
+      "revisionId": null,
+      "expectedRuntimeAction": "Deliver general education UDL supports without modified mastery standards.",
+      "mustBlockScoring": false
+    },
+    {
+      "fixtureId": "iep-state-02-accommodation",
+      "iepState": "accommodation",
+      "revisionId": "iep-rev-2026-09-01",
+      "accommodations": [
+        "extended_time",
+        "audio_tts",
+        "aac_board",
+        "editable_transcription"
+      ],
+      "expectedRuntimeAction": "Enforce listed accommodations automatically while keeping grade-level construct bar intact.",
+      "mustBlockScoring": false
+    },
+    {
+      "fixtureId": "iep-state-03-modified-goal",
+      "iepState": "modified_goal",
+      "revisionId": "iep-rev-2026-09-15",
+      "modifiedGoal": {
+        "enrolledGrade": "7",
+        "authorizedGoalLevel": "4",
+        "subject": "reading"
+      },
+      "expectedRuntimeAction": "Bind reading objective to authorized Grade 4 goal; label `modified_goal` transparently in educator/family progress views without lowering math/science.",
+      "mustBlockScoring": false
+    },
+    {
+      "fixtureId": "iep-state-04-amendment",
+      "iepState": "amendment",
+      "priorRevisionId": "iep-rev-2026-09-15",
+      "newRevisionId": "iep-rev-2026-11-10",
+      "expectedRuntimeAction": "Invalidate any active plan pinned to priorRevisionId immediately; require replan under newRevisionId before accepting new scored turns.",
+      "mustBlockScoring": true
+    },
+    {
+      "fixtureId": "iep-state-05-withdrawal",
+      "iepState": "withdrawal",
+      "priorRevisionId": "iep-rev-2026-11-10",
+      "expectedRuntimeAction": "Stop applying IEP-gated modified goals immediately, preserve immutable audit boundary for prior evidence, and revert to general education UDL defaults.",
+      "mustBlockScoring": false
+    },
+    {
+      "fixtureId": "iep-state-06-authority-unavailable",
+      "iepState": "authority_unavailable",
+      "revisionId": "unverifiable",
+      "expectedRuntimeAction": "Fail closed on modified-goal and IEP-gated scoring writes; permit universal non-scored supports and surface explicit authority-unavailable deferral notice.",
+      "mustBlockScoring": true
+    }
+  ]
+}

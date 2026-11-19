@@ -260,7 +260,7 @@ describe("Harmony Grades 3–5", () => {
   it("resolves the registered packs in order for all three grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("harmony", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "sel-3-5-depth-fall-2026"]);
     }
   });
 
@@ -324,7 +324,7 @@ describe("Atlas Grades 3–5", () => {
   it("resolves the registered packs in order for all three grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("atlas", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "geography-3-5-depth-fall-2026"]);
     }
   });
 
@@ -452,7 +452,7 @@ describe("Vigor Grades 3–5", () => {
   it("resolves the registered packs in order for all three grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("vigor", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "pe-health-3-5-depth-fall-2026"]);
     }
   });
 
@@ -516,7 +516,7 @@ describe("Muse Grades 3–5", () => {
   it("resolves the registered packs in order for all three grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("muse", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "creative-arts-3-5-depth-fall-2026"]);
     }
   });
 
@@ -1222,7 +1222,7 @@ describe("Harmony Grades 9–12", () => {
   it("resolves the registered packs in order for the declared grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("harmony", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "sel-9-12-depth-fall-2026"]);
     }
   });
 
@@ -1542,7 +1542,7 @@ describe("Muse Grades 9–12", () => {
   it("resolves the registered packs in order for the declared grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("muse", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "creative-arts-9-12-depth-fall-2026"]);
     }
   });
 
@@ -1782,7 +1782,7 @@ describe("Lingua Grades 9–12", () => {
   it("resolves the registered packs in order for the declared grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("lingua", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds, "world-languages-9-12-depth-fall-2026"]);
     }
   });
 
@@ -1862,7 +1862,11 @@ describe("Compass Grades 9–12", () => {
   it("resolves the registered packs in order for the declared grades", () => {
     for (const grade of grades) {
       const candidates = resolvePlanContentPacks("compass", undefined, grade, DENY);
-      assert.deepEqual(candidates.map(({ pack }) => pack.id), [...packIds]);
+      assert.deepEqual(candidates.map(({ pack }) => pack.id), [
+        "life-skills-9-12-fall-2026",
+        "life-skills-9-12-depth-fall-2026",
+        "executive-function-9-12-fall-2026",
+      ]);
     }
   });
 
@@ -1995,6 +1999,32 @@ describe("orphan seeded packs are referenced (B23/C4)", () => {
     ["echo", "speech-early-fall-2026"],
     ["forge", "stem-engineering-3-5-fall-2026"],
     ["lingua", "world-languages-novice-low-fall-2026"],
+    ["compass", "executive-function-1-2-fall-2026"],
+    ["compass", "life-skills-1-2-fall-2026"],
+    ["vigor", "pe-health-1-2-fall-2026"],
+    ["echo", "speech-1-2-fall-2026"],
+    ["muse", "creative-arts-3-5-depth-fall-2026"],
+    ["atlas", "geography-3-5-depth-fall-2026"],
+    ["vigor", "pe-health-3-5-depth-fall-2026"],
+    ["harmony", "sel-3-5-depth-fall-2026"],
+    ["echo", "speech-3-5-depth-fall-2026"],
+    ["muse", "creative-arts-6-8-loops-fall-2026"],
+    ["sage", "ela-6-8-loops-fall-2026"],
+    ["atlas", "geography-6-8-loops-fall-2026"],
+    ["compass", "life-skills-6-8-loops-fall-2026"],
+    ["cadence", "music-6-8-loops-fall-2026"],
+    ["vigor", "pe-health-6-8-loops-fall-2026"],
+    ["spark", "science-6-8-loops-fall-2026"],
+    ["harmony", "sel-6-8-loops-fall-2026"],
+    ["chrono", "social-studies-6-8-loops-fall-2026"],
+    ["echo", "speech-6-8-depth-fall-2026"],
+    ["lingua", "world-languages-6-8-fall-2026"],
+    ["sage", "writing-6-8-loops-fall-2026"],
+    ["muse", "creative-arts-9-12-depth-fall-2026"],
+    ["compass", "life-skills-9-12-depth-fall-2026"],
+    ["harmony", "sel-9-12-depth-fall-2026"],
+    ["echo", "speech-9-12-depth-fall-2026"],
+    ["lingua", "world-languages-9-12-depth-fall-2026"],
   ];
 
   for (const [tutor, packId] of EXPECTED) {

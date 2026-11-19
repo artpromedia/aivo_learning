@@ -5835,10 +5835,10 @@
             "reading-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.7.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -5890,10 +5890,10 @@
             "reading-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.7.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -5956,10 +5956,10 @@
             "reading-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.7.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -6009,10 +6009,10 @@
             "reading-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.7.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -6063,10 +6063,10 @@
             "reading-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.7.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6094,12 +6094,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "ela-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6129,12 +6129,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6182,19 +6184,19 @@
         "placementNote": "Exact grade anchor for CCSS ELA-Literacy L.7.5a (Interpret figures of speech, e.g., literary, biblical, and mythological allusions, in context).",
         "counts": {
           "anchoredObjectivesInCell": 29,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 27,
-          "remainingBacklog": 29,
+          "mappingOnly": 26,
+          "remainingBacklog": 28,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.ela.7.l.5a) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 29 of 29 anchored objectives (0 partial, 27 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.ela.7.l.5a) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 28 of 29 anchored objectives (0 partial, 26 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 29 open objective(s) in reading Grade 7"
+          "Author and qualify remaining 28 open objective(s) in reading Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6539,10 +6541,10 @@
             "reading-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.8.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -6594,10 +6596,10 @@
             "reading-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.8.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -6660,10 +6662,10 @@
             "reading-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.8.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -6713,10 +6715,10 @@
             "reading-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.8.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         },
         {
@@ -6767,10 +6769,10 @@
             "reading-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.ccss.ela.8.l.5a"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "ela-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6798,12 +6800,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "ela-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "057de0a483f421e9d3c8d49c00b5ec7e4a12578ab07cc8ad5968a1f07d1c036c",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6833,12 +6835,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "choice-and-criterion-v1-draft",
         "misconceptionMapping": {
@@ -6886,19 +6890,19 @@
         "placementNote": "Exact grade anchor for CCSS ELA-Literacy L.8.5a (Interpret figures of speech, e.g., verbal irony, puns, in context).",
         "counts": {
           "anchoredObjectivesInCell": 29,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 26,
-          "remainingBacklog": 29,
+          "mappingOnly": 25,
+          "remainingBacklog": 28,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (ccss.ela.8.l.5a) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 29 of 29 anchored objectives (0 partial, 26 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (ccss.ela.8.l.5a) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 28 of 29 anchored objectives (0 partial, 25 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 29 open objective(s) in reading Grade 8"
+          "Author and qualify remaining 28 open objective(s) in reading Grade 8"
         ]
       },
       "teacherReviewPacket": {

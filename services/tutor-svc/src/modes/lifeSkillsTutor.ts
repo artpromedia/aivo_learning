@@ -40,6 +40,7 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "cec-life-skills-6-plus",
     "cec-life-skills-9-12",
     "k12w2-life-k-8",
+    "k12w2-life-9-12",
     "k12w2-executive-function-k-8",
     "k12w2-executive-function-9-12",
   ],
@@ -54,11 +55,16 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "executive-function-k-fall-2026",
     // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
     "executive-function-k-lessons-fall-2026",
+    // K12-8: grades 1–2 loops for life skills and executive function.
+    "life-skills-1-2-fall-2026",
+    "executive-function-1-2-fall-2026",
     "life-skills-6-plus-fall-2026",
+    "life-skills-6-8-loops-fall-2026",
     "executive-function-6-8-fall-2026",
     "life-skills-3-5-fall-2026",
     "executive-function-3-5-fall-2026",
     "life-skills-9-12-fall-2026",
+    "life-skills-9-12-depth-fall-2026",
     "executive-function-9-12-fall-2026",
   ],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when

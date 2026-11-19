@@ -3647,10 +3647,10 @@
             "art-4-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.4.match-target-color"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -3701,10 +3701,10 @@
             "art-4-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.4.match-target-color"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -3766,10 +3766,10 @@
             "art-4-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.4.match-target-color"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -3818,10 +3818,10 @@
             "art-4-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.4.match-target-color"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -3871,10 +3871,10 @@
             "art-4-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.4.match-target-color"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         }
       ],
@@ -3902,12 +3902,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -3937,12 +3937,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -3991,19 +3993,19 @@
         "placementNote": "Universal elementary color-theory studio anchor aligned to NCAS VA:Cr2.1.4a and VA:Cr3.1.4a.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.4.match-target-color) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.4.match-target-color) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in art Grade 4"
+          "Author and qualify remaining 17 open objective(s) in art Grade 4"
         ]
       },
       "teacherReviewPacket": {
@@ -4346,10 +4348,10 @@
             "art-5-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.5.trace-exchange-styles"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -4400,10 +4402,10 @@
             "art-5-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.5.trace-exchange-styles"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -4465,10 +4467,10 @@
             "art-5-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.5.trace-exchange-styles"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -4517,10 +4519,10 @@
             "art-5-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.5.trace-exchange-styles"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         },
         {
@@ -4570,10 +4572,10 @@
             "art-5-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.5.trace-exchange-styles"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-3-5-depth-fall-2026"
           }
         }
       ],
@@ -4601,12 +4603,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-3-5-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "42807717f5d5129711534e46a080671c5260c886d5eccc81fd24b3a39d1778b0",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -4636,12 +4638,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -4689,19 +4693,19 @@
         "placementNote": "Universal elementary visual-culture connecting anchor aligned to NCAS VA:Cn11.1.5a and VA:Re7.1.5a.",
         "counts": {
           "anchoredObjectivesInCell": 17,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 17,
-          "remainingBacklog": 17,
+          "mappingOnly": 16,
+          "remainingBacklog": 16,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.5.trace-exchange-styles) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 17 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.5.trace-exchange-styles) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 17 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 17 open objective(s) in art Grade 5"
+          "Author and qualify remaining 16 open objective(s) in art Grade 5"
         ]
       },
       "teacherReviewPacket": {
@@ -5044,10 +5048,10 @@
             "art-6-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.6.restate-received-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5098,10 +5102,10 @@
             "art-6-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.6.restate-received-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5163,10 +5167,10 @@
             "art-6-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.6.restate-received-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5215,10 +5219,10 @@
             "art-6-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.6.restate-received-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5268,10 +5272,10 @@
             "art-6-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.6.restate-received-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5299,12 +5303,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -5334,12 +5338,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -5387,19 +5393,19 @@
         "placementNote": "Middle-school critique literacy anchor aligned to NCAS VA:Cr3.1.6a and VA:Re9.1.6a.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 18,
+          "mappingOnly": 15,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.6.restate-received-critique) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.6.restate-received-critique) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in art Grade 6"
+          "Author and qualify remaining 17 open objective(s) in art Grade 6"
         ]
       },
       "teacherReviewPacket": {
@@ -5742,10 +5748,10 @@
             "art-7-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.7.caption-each-piece"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5796,10 +5802,10 @@
             "art-7-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.7.caption-each-piece"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5861,10 +5867,10 @@
             "art-7-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.7.caption-each-piece"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5913,10 +5919,10 @@
             "art-7-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.7.caption-each-piece"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -5966,10 +5972,10 @@
             "art-7-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.7.caption-each-piece"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         }
       ],
@@ -5997,12 +6003,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6032,12 +6038,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6086,19 +6094,19 @@
         "placementNote": "Middle-school curatorial presentation anchor aligned to NCAS VA:Pr4.1.7a and VA:Pr5.1.7a.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 13,
-          "remainingBacklog": 18,
+          "mappingOnly": 12,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.7.caption-each-piece) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 13 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.7.caption-each-piece) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 12 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in art Grade 7"
+          "Author and qualify remaining 17 open objective(s) in art Grade 7"
         ]
       },
       "teacherReviewPacket": {
@@ -6441,10 +6449,10 @@
             "art-8-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.8.push-material-limits"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -6495,10 +6503,10 @@
             "art-8-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.8.push-material-limits"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -6560,10 +6568,10 @@
             "art-8-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.8.push-material-limits"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -6612,10 +6620,10 @@
             "art-8-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.8.push-material-limits"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         },
         {
@@ -6665,10 +6673,10 @@
             "art-8-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.8.push-material-limits"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-6-8-loops-fall-2026"
           }
         }
       ],
@@ -6696,12 +6704,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-6-8-loops-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "f8e1f729f6475eb3537123fbe809d174bf1e4f6311bca46ec1aecb447bfc145f",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -6731,12 +6739,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -6785,19 +6795,19 @@
         "placementNote": "Middle-school material investigation anchor aligned to NCAS VA:Cr1.1.8a and VA:Cr2.1.8a.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 18,
+          "mappingOnly": 15,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.8.push-material-limits) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.8.push-material-limits) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in art Grade 8"
+          "Author and qualify remaining 17 open objective(s) in art Grade 8"
         ]
       },
       "teacherReviewPacket": {
@@ -7140,10 +7150,10 @@
             "art-9-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.9.observe-in-two-media"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -7194,10 +7204,10 @@
             "art-9-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.9.observe-in-two-media"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -7259,10 +7269,10 @@
             "art-9-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.9.observe-in-two-media"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -7311,10 +7321,10 @@
             "art-9-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.9.observe-in-two-media"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -7364,10 +7374,10 @@
             "art-9-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.9.observe-in-two-media"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         }
       ],
@@ -7395,12 +7405,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -7430,12 +7440,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -7481,19 +7493,19 @@
         "placementNote": "High-school elective studio anchor assigned to Studio Art I (NCAS HS Proficient VA:Cr2.1.Ia and VA:Re7.1.Ia); requires explicit course enrollment rather than universal automatic assignment.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.9.observe-in-two-media) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.9.observe-in-two-media) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in art Grade 9"
+          "Author and qualify remaining 17 open objective(s) in art Grade 9"
         ]
       },
       "teacherReviewPacket": {
@@ -7836,10 +7848,10 @@
             "art-10-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.10.revise-after-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -7890,10 +7902,10 @@
             "art-10-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.10.revise-after-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -7955,10 +7967,10 @@
             "art-10-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.10.revise-after-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -8007,10 +8019,10 @@
             "art-10-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.10.revise-after-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -8060,10 +8072,10 @@
             "art-10-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.10.revise-after-critique"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8091,12 +8103,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8126,12 +8138,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -8180,19 +8194,19 @@
         "placementNote": "High-school elective critique-revision anchor assigned to Studio Art II (NCAS HS Proficient VA:Cr3.1.Ia and VA:Re9.1.Ia); requires explicit course assignment.",
         "counts": {
           "anchoredObjectivesInCell": 18,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 18,
-          "remainingBacklog": 18,
+          "mappingOnly": 17,
+          "remainingBacklog": 17,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.10.revise-after-critique) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 18 of 18 anchored objectives (0 partial, 18 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.10.revise-after-critique) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 18 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 18 open objective(s) in art Grade 10"
+          "Author and qualify remaining 17 open objective(s) in art Grade 10"
         ]
       },
       "teacherReviewPacket": {
@@ -8535,10 +8549,10 @@
             "art-11-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.11.sustain-inquiry-body"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -8589,10 +8603,10 @@
             "art-11-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.11.sustain-inquiry-body"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -8654,10 +8668,10 @@
             "art-11-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.11.sustain-inquiry-body"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -8706,10 +8720,10 @@
             "art-11-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.11.sustain-inquiry-body"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -8759,10 +8773,10 @@
             "art-11-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.11.sustain-inquiry-body"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         }
       ],
@@ -8790,12 +8804,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -8825,12 +8839,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -8879,19 +8895,19 @@
         "placementNote": "High-school elective sustained-body anchor assigned to Studio Inquiry & Sustained Investigation (NCAS HS Accomplished VA:Cr1.2.IIa and VA:Cr2.1.IIa); requires explicit course assignment.",
         "counts": {
           "anchoredObjectivesInCell": 17,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 17,
-          "remainingBacklog": 17,
+          "mappingOnly": 16,
+          "remainingBacklog": 16,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.11.sustain-inquiry-body) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 17 of 17 anchored objectives (0 partial, 17 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.11.sustain-inquiry-body) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 17 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 17 open objective(s) in art Grade 11"
+          "Author and qualify remaining 16 open objective(s) in art Grade 11"
         ]
       },
       "teacherReviewPacket": {
@@ -9234,10 +9250,10 @@
             "art-12-model-1.parallel-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.12.annotate-rejected-layouts"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -9288,10 +9304,10 @@
             "art-12-guided-1.reteach-followup-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.12.annotate-rejected-layouts"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -9353,10 +9369,10 @@
             "art-12-indep-1.recheck-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.12.annotate-rejected-layouts"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -9405,10 +9421,10 @@
             "art-12-transfer-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.12.annotate-rejected-layouts"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         },
         {
@@ -9458,10 +9474,10 @@
             "art-12-delayed-1.alt-v1"
           ],
           "publishingMechanism": {
-            "mechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)",
+            "mechanism": "objective_teaching_pack",
             "registryPath": "services/learning-svc/src/services/content-review/registry.ts",
-            "reviewKind": "scored_lesson_forms",
-            "artifactId": "proposed.aivo.art.12.annotate-rejected-layouts"
+            "reviewKind": "objective_teaching_pack",
+            "artifactId": "creative-arts-9-12-depth-fall-2026"
           }
         }
       ],
@@ -9489,12 +9505,12 @@
         "graphVersion": "0.1.0",
         "lessonAndPackVersions": {
           "scoredLesson": null,
-          "packId": null,
-          "packVersion": null,
-          "packContentDigest": null,
+          "packId": "creative-arts-9-12-depth-fall-2026",
+          "packVersion": "1.0.0",
+          "packContentDigest": "fa682245679aaff40e25167ac016cd0be4157c41f04cdf67a6afad43dec7f473",
           "templateId": null,
           "templateVersion": null,
-          "publishingMechanism": "scored-lesson/v1 or objective_teaching_pack (proposed draft awaiting qualification)"
+          "publishingMechanism": "objective_teaching_pack"
         },
         "activityRolesAndFormLineage": [
           {
@@ -9524,12 +9540,14 @@
           }
         ],
         "permittedResponseMethods": [
-          "selection",
-          "keyboard",
-          "touch",
           "aac_symbol",
-          "audio_read_aloud",
-          "structured_response"
+          "eye_gaze",
+          "gesture",
+          "manipulation",
+          "pointing",
+          "selection",
+          "single_word",
+          "verbal"
         ],
         "rubricRevision": "v1-draft-pending-review",
         "misconceptionMapping": {
@@ -9579,19 +9597,19 @@
         "placementNote": "High-school senior elective capstone anchor assigned to Senior Studio Portfolio & Capstone (NCAS HS Advanced VA:Cr1.1.IIIa, VA:Cr3.1.IIIa, and VA:Pr4.1.IIIa); requires explicit course assignment.",
         "counts": {
           "anchoredObjectivesInCell": 16,
-          "reviewedPlannerComplete": 0,
-          "structuralComplete": 0,
+          "reviewedPlannerComplete": 1,
+          "structuralComplete": 1,
           "partialLoop": 0,
-          "mappingOnly": 16,
-          "remainingBacklog": 16,
+          "mappingOnly": 15,
+          "remainingBacklog": 15,
           "withScoredLessonInRepo": 0,
           "humanQualifiedScoredInProduction": 0
         },
         "exemplarEstablishesSequenceOnly": true,
-        "remainingDispositionSummary": "Exemplar row (aivo.art.12.annotate-rejected-layouts) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 16 of 16 anchored objectives (0 partial, 16 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
+        "remainingDispositionSummary": "Exemplar row (aivo.art.12.annotate-rejected-layouts) establishes 1 inspectable teacher-level sequence only. Backlog explicitly remains OPEN for 15 of 16 anchored objectives (0 partial, 15 mapping-only) until each applicable objective has an eligible, human-reviewed path at its advertised scope.",
         "nextConcreteDependencies": [
           "Qualified human review against contentSha256 digest by required specialist groups",
-          "Author and qualify remaining 16 open objective(s) in art Grade 12"
+          "Author and qualify remaining 15 open objective(s) in art Grade 12"
         ]
       },
       "teacherReviewPacket": {
