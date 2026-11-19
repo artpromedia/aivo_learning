@@ -485,6 +485,16 @@ jobs:
           echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
           npx playwright install chromium
 
+      # The lane's dev server grows to about 7.2 GB next to Chromium, more
+      # than the 7.9 GB of RAM a hosted runner has (measured on the w2/w3
+      # learner lane), so the lane needs swap, and not every hosted runner
+      # brings enough: run 44566295678 was shut down twice at the same test
+      # ("The runner has received a shutdown signal", exit 143). The script
+      # tops swap up to 6 GB and prints `free -m` before and after; it warns
+      # and carries on if the runner refuses.
+      - name: Ensure swap for the dev server
+        run: bash scripts/ci/ensure-swap.sh 6144
+
       - name: Run the lane (fresh dev server, blocking)
         working-directory: e2e
         env:
@@ -614,6 +624,11 @@ jobs:
 
       - name: Build learner-stage browser dependencies
         run: pnpm --filter '@aivo/web^...' build
+
+      # Same dev server as the browser lanes, here next to the whole service
+      # stack and a scratch PostgreSQL. See the note on the ui-journeys step.
+      - name: Ensure swap for the dev server and the service stack
+        run: bash scripts/ci/ensure-swap.sh 6144
 
       - name: Learning loop — real services (blocking)
         run: pnpm e2e:learning-loop
