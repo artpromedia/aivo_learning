@@ -1982,7 +1982,11 @@ export function useLessonSession(options: {
       return;
     }
 
-    const prepareFresh = (resumeSessionId = startOptsRef.current.resumeSessionId ?? (hasTodayTarget ? initialResumeSessionId : undefined)) => prepareLessonShell({
+    const prepare = (input: Parameters<typeof prepareLessonShell>[0]) =>
+      !input.resumeSessionId && activationCommandId
+        ? prepareLessonShell(input, activationCommandId)
+        : prepareLessonShell(input);
+    const prepareFresh = (resumeSessionId = startOptsRef.current.resumeSessionId ?? (hasTodayTarget ? initialResumeSessionId : undefined)) => prepare({
       learnerId,
       tutorSlug,
       mode,
@@ -2000,7 +2004,7 @@ export function useLessonSession(options: {
       acceptsStatuses: [...OPT_IN_PREPARE_STATUSES],
       ...startOptsRef.current,
       ...(resumeSessionId ? { resumeSessionId } : {}),
-    }, resumeSessionId ? undefined : activationCommandId).then((result) => {
+    }).then((result) => {
       if (cancelled) return;
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
