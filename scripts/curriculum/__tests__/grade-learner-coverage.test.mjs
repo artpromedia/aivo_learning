@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { readBacklog, reconcileBacklog } from "../grade-learner-coverage.mjs";
+
+const artifact = new URL("../../../docs/curriculum/k12-7/grade-learner-coverage.generated.json", import.meta.url);
+
+test("reconciles CSV identity additions, removals and grade/subject changes", () => {
+  const csv = '\uFEFFobjective_id,anchor_grade,subject_code,notes\r\nold,Pre-K,art,"comma, and ""quotes"""\r\nmove,1,math,none';
+  const baseline = readBacklog(csv);
+  assert.equal(baseline[0].grade, "PreK");
+  assert.deepEqual(reconcileBacklog(baseline, [{ id: "move", grade: "2", subject: "math" }, { id: "new", grade: "K", subject: "math" }]), {
+    baselineObjectives: 2, addedIds: ["new"], missingIds: ["old"], changedIds: ["move"],
+  });
+  assert.throws(() => reconcileBacklog(baseline, [...baseline, baseline[0]]), /duplicate key/);
+});
+
+test("generated platform, course and objective denominators remain separate", () => {
+  const { platformRows, objectives, adultObjectivesCountedSeparately, backlogReconciliation } =
+    JSON.parse(readFileSync(artifact, "utf8"));
+  assert.equal(platformRows.length, 672);
+  assert.equal(new Set(platformRows.map((row) => row.id)).size, 672);
+  assert.equal(new Set(platformRows.map((row) => row.grade)).size, 14);
+  assert.equal(new Set(platformRows.map((row) => row.subject)).size, 16);
+  assert.equal(new Set(objectives.map((row) => row.id)).size, objectives.length);
+  assert.equal(adultObjectivesCountedSeparately, 24);
+  assert.equal(backlogReconciliation.baselineObjectives, 4428);
+  assert.ok(platformRows.some((row) => row.courses.includes("Calculus") && row.courses.includes("AP Statistics")));
+  assert.ok(objectives.some((row) => row.cellIds.length > 1 && row.gradesSequenced.length > 0));
+  assert.ok(platformRows.every((row) => row.status !== "passed" || row.evidenceLink));
+  assert.ok(objectives.every((row) => row.status !== "passed" || Object.values(row.journeyEvidenceByPlatform).some(Boolean)));
+  assert.ok(objectives.some((row) => row.status === "held"));
+  assert.ok(platformRows.every((row) => row.subject !== "physical-education" || row.tutor === "vigor"));
+});
