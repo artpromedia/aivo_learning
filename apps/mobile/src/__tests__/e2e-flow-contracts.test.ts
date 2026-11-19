@@ -687,3 +687,91 @@ test("each teacher-curriculum flow opens only its own adopted draft", () => {
   }
   assert.ok(!readdirSync(FLOWS).some((f) => readFlow(f).includes("${MAESTRO_CURRICULUM_VERSION_ID}")), "the shared draft name is retired");
 });
+
+/**
+ * Exact-release 43906969965 (android, 1080x2400): the three teacher-curriculum
+ * flows went from objective 1-1 to the end of the review editor with five
+ * fixed swipes, which ended at unit 2 of the two-unit fixture draft, so
+ * review-save and review-publish were never on screen.
+ *
+ * Maestro 2.8.0 (UiElement.isElementNearScreenCenter) accepts a DOWN reveal
+ * with centerElement only when the element's centre is above 70% of the
+ * screen height; the phone tab bar, an absolute overlay, starts at 91%. Going
+ * UP the same option only asks for a centre below 30%, which the first
+ * control of a column never has, so the reveals of the top are plain.
+ */
+type DirectedReveal = { id: string; direction: "UP" | "DOWN"; timeout: number; center: boolean };
+function directedRevealsOf(text: string): DirectedReveal[] {
+  const shape = /-\s*scrollUntilVisible:\s*\n\s+element:\s*\n\s+id:\s*"([^"]+)"\s*\n\s+direction:\s*(UP|DOWN)\s*\n\s+timeout:\s*(\d+)\s*\n(\s+centerElement:\s*true\s*\n)?/g;
+  return [...commandsOf(text).matchAll(shape)].map((m) => ({
+    id: m[1],
+    direction: m[2] as "UP" | "DOWN",
+    timeout: Number(m[3]),
+    center: Boolean(m[4]),
+  }));
+}
+/** The app shape the two rules below rely on: an overlaid tab bar over one shell scroll view with room under its last control. */
+function assertOverlaidTabBarShell(): void {
+  assert.match(readFileSync(join(MOBILE, "src", "components", "navchrome.tsx"), "utf8"), /tabbar:\s*\{\s*position: "absolute", left: 0, right: 0, bottom: 0/);
+  assert.match(readFileSync(join(MOBILE, "App.tsx"), "utf8"), /testID=\{`shell-body-\$\{role\}`\} contentContainerStyle=\{\{ padding: 18, paddingBottom: 120,/);
+}
+
+test("the teacher-curriculum flows reach both ends of the review editor by id, never by a fixed number of swipes", () => {
+  assertOverlaidTabBarShell();
+  const editor = readFileSync(join(MOBILE, "src", "screens", "TeacherSyllabus.tsx"), "utf8");
+  assert.match(editor, /testID="review-back"[\s\S]*testID="review-unsaved-banner"[\s\S]*testID="review-save"[\s\S]*testID="review-check"[\s\S]*testID="review-publish"/);
+
+  const END_OF_EDITOR = /^review-(?:save|check|publish)$/;
+  for (const name of JOURNEY_GROUPS["teacher-curriculum"].flows as string[]) {
+    const file = `${name}.yaml`;
+    const flow = readFlow(file);
+    assert.doesNotMatch(commandsOf(flow), /^\s*-\s*swipe:/m, `${file}: a fixed number of swipes stops short on a longer draft or a shorter screen`);
+    assert.equal(revealsOf(flow).length, directedRevealsOf(flow).length, `${file}: every reveal is by id, with a direction and a timeout`);
+    const reveals = directedRevealsOf(flow);
+    const down = reveals.filter((r) => END_OF_EDITOR.test(r.id));
+    assert.ok(down.length > 0, `${file}: must reveal the editor's closing controls`);
+    for (const r of down) {
+      assert.equal(r.direction, "DOWN", `${file}: ${r.id}`);
+      assert.ok(r.center, `${file}: ${r.id} must be centred, or its tap can land on the tab bar`);
+      // The whole column plus the five centring swipes of a control that ends it.
+      assert.ok(r.timeout >= 60000, `${file}: ${r.id} needs time for the whole trip, has ${r.timeout} ms`);
+    }
+    const up = reveals.filter((r) => r.id === "review-back");
+    assert.ok(up.length > 0, `${file}: must return to the start of the editor by id`);
+    for (const r of up) {
+      assert.equal(r.direction, "UP", file);
+      assert.ok(!r.center, `${file}: the first control of the column can never be centred going up`);
+      assert.ok(r.timeout >= 60000, `${file}: review-back needs time for the whole trip, has ${r.timeout} ms`);
+    }
+    // A tap on a closing control follows a centred reveal of the closing block.
+    const lines = commandsOf(flow).split("\n");
+    for (const tap of tapsOf(flow).filter((t) => t.kind === "id" && END_OF_EDITOR.test(t.value))) {
+      const before = lines.slice(0, tap.line).join("\n");
+      const lastDown = Math.max(...["review-save", "review-check", "review-publish"].map((id) => before.lastIndexOf(`id: "${id}"\n    direction: DOWN`)));
+      assert.ok(lastDown >= 0, `${file}: ${tap.value} is tapped before the closing block was revealed`);
+      assert.doesNotMatch(before.slice(lastDown), /direction: UP/, `${file}: ${tap.value} is tapped after the flow scrolled back up`);
+    }
+  }
+});
+
+/**
+ * Same run, android shard 5: parent-curriculum-sources-plans revealed
+ * weekly-plans-add without centring it. The reveal stopped with the control
+ * at y 2146-2272, its centre under the tab bar (y 2193-2336), and the tap at
+ * (540, 2209) opened the IEP tab instead of the composer.
+ */
+test("parent-curriculum-sources-plans centres every control it reveals downwards and then taps", () => {
+  assertOverlaidTabBarShell();
+  const parent = readFlow("parent-curriculum-sources-plans.yaml");
+  const tapped = new Set(tapsOf(parent).filter((t) => t.kind === "id").map((t) => t.value));
+  const revealedDown = directedRevealsOf(parent).filter((r) => r.direction === "DOWN" && tapped.has(r.id));
+  assert.deepEqual(
+    [...new Set(revealedDown.map((r) => r.id))].sort(),
+    ["weekly-plan-composer-cancel", "weekly-plan-composer-save", "weekly-plans-add", "weekly-plans-toggle"],
+  );
+  for (const r of revealedDown) {
+    assert.ok(r.center, `parent-curriculum-sources-plans: ${r.id} must be centred before its tap`);
+    // Six iterations for a control that ends the column (see END_OF_CONTENT above).
+    assert.ok(r.timeout >= 30000, `parent-curriculum-sources-plans: ${r.id} has ${r.timeout} ms`);
+  }
+});

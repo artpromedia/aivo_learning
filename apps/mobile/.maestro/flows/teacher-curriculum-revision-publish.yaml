@@ -45,6 +45,23 @@ tags:
 # typing-guard-exempt: authored fixture text changes the seeded objective.
 - inputText: Compare fractions using fraction strips.
 - pressKey: Back
+# REACHING THE ENDS OF THE EDITOR (exact-release 43906969965, android shard 1).
+# The review editor is one long column in the shell's scroll view: Save, Save &
+# check and Publish close it, the back link and the unsaved banner open it.
+# This flow used to travel between the two with five fixed swipes. On the
+# 1080x2400 emulator five swipes ended at unit 2 of the two-unit fixture
+# draft, short of the closing controls. Every trip is now a reveal BY ID,
+# which stops where the control is whatever the draft's length.
+#   - Down: the reveal CENTRES its control. The phone tab bar is an absolute
+#     overlay at the bottom of the shell, and a plain reveal can stop with the
+#     control's centre under it, where a tap opens a tab instead (see
+#     care-team-invitation-access). When the control cannot be centred Maestro
+#     gives up centring after five more swipes, at the end of the column, where
+#     the shell's bottom padding holds the control above the tab bar.
+#   - Up: nothing overlays the top of the scroll view, so a plain reveal of
+#     the back link is enough, and it proves the column is at its start, which
+#     is where the unsaved banner would be.
+# The timeouts cover the whole trip (about 2 s per swipe on the emulator).
 - scrollUntilVisible:
     element:
       id: "review-unsaved-banner"
@@ -53,35 +70,33 @@ tags:
     centerElement: true
 - assertVisible:
     id: "review-unsaved-banner"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 88%"
-          end: "50%, 29%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-publish"
+    direction: DOWN
+    timeout: 90000
+    centerElement: true
 - assertVisible:
     id: "review-publish"
     enabled: false
 - takeScreenshot: teacher-curriculum-revision-publish-dirty
+# Save & check is in the row directly above Publish, so the reveal above has
+# already brought it clear of the tab bar.
 - tapOn:
     id: "review-check"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 29%"
-          end: "50%, 88%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-back"
+    direction: UP
+    timeout: 90000
 - assertNotVisible:
     id: "review-unsaved-banner"
-- repeat:
-    times: 5
-    commands:
-      - swipe:
-          start: "50%, 88%"
-          end: "50%, 29%"
-          duration: 500
+- scrollUntilVisible:
+    element:
+      id: "review-publish"
+    direction: DOWN
+    timeout: 90000
+    centerElement: true
 - assertVisible:
     id: "review-publish"
     enabled: true
@@ -92,6 +107,14 @@ tags:
     visible:
       id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
     timeout: 10000
+# The publish panel opens where Publish was and lists every learner, so the
+# target row can sit under the tab bar. Centre it before the tap.
+- scrollUntilVisible:
+    element:
+      id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
 - tapOn:
     id: "publish-target-learner-${MAESTRO_LEARNER_ID}"
 - assertVisible:

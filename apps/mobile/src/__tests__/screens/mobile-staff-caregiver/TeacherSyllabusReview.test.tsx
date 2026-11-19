@@ -8,7 +8,7 @@
  */
 import * as React from "react";
 import { AppState, Linking, StyleSheet } from "react-native";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { C } from "@mobile/theme";
 
@@ -465,6 +465,48 @@ describe("5c — where a goal came from; web handoff", () => {
     fireEvent.press(row);
     await screen.findByTestId("source-excerpt-quote");
   }
+
+  // Device evidence (Mobile E2E 43906969965, android shard 1, 1080x2400): the
+  // pasted-syllabus anchor label "Unit 1: Comparing fractions (term 1, 3w)" is
+  // 760 px wide in a 807 px row. Side by side, the unshrinkable anchor left the
+  // label (flex: 1, minWidth: 0) a width of 0, so it wrapped one character per
+  // line: an empty row about 1150 px tall under every goal, with the label
+  // invisible. jest cannot run layout, so this pins the structure that makes
+  // the squeeze impossible: the two texts are stacked in one column.
+  test("the source row stacks its label over the anchor, so a long anchor label cannot squeeze the label out", async () => {
+    const long = "Unit 1: Comparing fractions (term 1, 3w)";
+    const detail = detailAt(7);
+    (detail.units[0].objectives[0] as { sourceAnchor: unknown }).sourceAnchor = { label: long, page: null, locator: null };
+    await renderReview(detail);
+
+    const row = screen.getByTestId("objective-source-row");
+    type Node = { type: unknown; parent: Node | null; props: { style?: unknown } };
+    const hostParent = (node: Node): Node => {
+      let up = node.parent;
+      while (up && typeof up.type !== "string") up = up.parent;
+      if (!up) throw new Error("no host parent");
+      return up;
+    };
+    const style = (node: Node) => StyleSheet.flatten(node.props.style as never) as Record<string, unknown>;
+    const label = within(row).getByText(`${M}.seeSource`) as unknown as Node;
+    const anchor = within(row).getByText(long) as unknown as Node;
+
+    const column = hostParent(label);
+    expect(hostParent(anchor)).toBe(column); // one shared container
+    expect(column).not.toBe(row as unknown as Node); // not the row itself
+    expect(style(column).flexDirection ?? "column").toBe("column"); // one text per line
+    expect(style(column)).toMatchObject({ flex: 1, minWidth: 0 }); // the row's free width, beside the chevron
+    expect(hostParent(column)).toBe(row as unknown as Node);
+    // Each text is as wide as the column: neither is sized to nothing by the other.
+    for (const text of [label, anchor]) {
+      expect(style(text).flex).toBeUndefined();
+      expect(style(text).width).toBeUndefined();
+    }
+    // The row still names both for assistive tech, and still opens the source.
+    expect(row.props.accessibilityLabel).toBe(`${M}.seeSource, ${long}`);
+    fireEvent.press(row);
+    await screen.findByTestId("source-excerpt-quote");
+  });
 
   test("SC24: the excerpt is shown as inert text with the coverage the server stated", async () => {
     await openSource();
