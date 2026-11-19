@@ -252,3 +252,13 @@ export {
 // shared-capability projection, support planner, transfer hypotheses and
 // multi-facet artifact receipts. Nothing in it credits target mastery.
 export * from "./cross-domain/index.js";
+
+export {
+  TEACHING_CONTRACT_DEFAULT_MAX_AGE_SECONDS,
+  TEXT_CHECKABLE_SUPPORTS,
+  buildTeachingContract,
+  unmappedSupportRef,
+  type BuildTeachingContractInput,
+  type BuildTeachingContractResult,
+  type TeachingContractObjectiveInput,
+} from "./adaptive/teaching-contract.js";
